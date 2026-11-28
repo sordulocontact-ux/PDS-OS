@@ -1,6 +1,7 @@
 "use client";
 
 import { useState } from "react";
+import { StepSection } from "@/components/shell/journey/step-section";
 
 import { OptionSelect } from "@/components/projects/option-select";
 import { catalog } from "@/lib/i18n/fr/catalog";
@@ -53,8 +54,7 @@ export function SourceVersionPick({
   const rank = (i: number) => candidates.length - i;
   if (!chosen) return null;
   return (
-    <div className="flex flex-col gap-3">
-      <h3 className="font-semibold">{index === 0 ? t.detected : t.chosen}</h3>
+    <StepSection className="gap-3" title={index === 0 ? t.detected : t.chosen}>
       <AudioFileCard
         file={chosen}
         badge={{ tone: "warning", label: fr.masterReceived.state.toConfirm }}
@@ -88,6 +88,6 @@ export function SourceVersionPick({
         />
       )}
       {imports}
-    </div>
+    </StepSection>
   );
 }

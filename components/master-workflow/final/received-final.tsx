@@ -1,4 +1,5 @@
 import { AudioFile } from "@/components/ui/audio-file";
+import { StepSection } from "@/components/shell/journey/step-section";
 import { buttonVariants, ButtonRoll } from "@/components/ui/button";
 import { ViewLink } from "@/components/ui/view-link";
 import { routes } from "@/lib/auth/redirects";
@@ -54,8 +55,7 @@ export function ReceivedFinal({
         }
       />
       {others.length > 0 && (
-        <section className="flex flex-col gap-2.5">
-          <h3 className="text-body-md font-semibold">{t.others}</h3>
+        <StepSection title={t.others}>
           {others.map((other) => (
             <AudioFile
               key={other.id}
@@ -66,7 +66,7 @@ export function ReceivedFinal({
               className="max-w-none"
             />
           ))}
-        </section>
+        </StepSection>
       )}
       {canEdit && !checked ? (
         <ReceivedCheckForm

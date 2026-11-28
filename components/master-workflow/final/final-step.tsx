@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { StepSection } from "@/components/shell/journey/step-section";
 
 import { AudioFileCard } from "@/components/master-workflow/shared/audio-file-card";
 import { buttonVariants, ButtonRoll } from "@/components/ui/button";
@@ -19,8 +20,6 @@ const fr = { masterWorkflow, masterFinal, masterReceived };
 
 const t = fr.masterFinal;
 const labels = fr.masterWorkflow.brief.deliverables;
-const h3 =
-  "text-[length:var(--type-body-md)] leading-[var(--type-body-md-lh)] font-semibold";
 
 /**
  * The Master final step (proto `master:final`): per title, the file at the
@@ -85,7 +84,7 @@ function TitleFinal({
   const file = title.final ?? title.before;
   return (
     <section className="flex flex-col gap-3">
-      {several && <h3 className={h3}>« {title.title} »</h3>}
+      {several && <StepSection title={`« ${title.title} »`} />}
       {received ? (
         <ReceivedFinal
           projectId={view.projectId}
@@ -179,8 +178,7 @@ function TitleFinal({
         </>
       )}
       {!received && title.deliverables.length > 0 && (
-        <section className="flex flex-col gap-2.5 modern:gap-2">
-          <h3 className={h3}>{t.deliverables}</h3>
+        <StepSection title={t.deliverables}>
           <FactRows>
             {title.deliverables.map((d) => (
               <FactRow
@@ -230,7 +228,7 @@ function TitleFinal({
                 )}
               </p>
             )}
-        </section>
+        </StepSection>
       )}
     </section>
   );

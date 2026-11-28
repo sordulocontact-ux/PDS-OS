@@ -14,8 +14,8 @@ export type StepDecision = {
  * « À décider » at the head of a step that is reviewed before it is
  * validated (PDS MIC 3, 04, a rule for every module: « mettre les éléments
  * réellement bloquants en tête, puis permettre de corriger directement »):
- * one line per decision, each leading where it is decided, their number by
- * the title. Nothing at all when there is none. The Confirmation juridique
+ * one line per decision, each leading where it is decided, no count by the title (it
+ * filters nothing). Nothing at all when there is none. The Confirmation juridique
  * and the Brief du Master.
  */
 export function StepDecisions({
@@ -30,14 +30,7 @@ export function StepDecisions({
 }) {
   if (items.length === 0) return null;
   return (
-    <StepSection
-      title={title}
-      aside={
-        <span className="text-[length:var(--type-micro)] text-[color:var(--text-secondary)] tabular-nums">
-          {items.length}
-        </span>
-      }
-    >
+    <StepSection title={title}>
       <FactRows>
         {items.map((d) => (
           <FactRow

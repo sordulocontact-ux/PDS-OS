@@ -1,4 +1,5 @@
 import { VersionCard } from "@/components/ui/version-card";
+import { StepSection } from "@/components/shell/journey/step-section";
 import { masterInHouse } from "@/lib/i18n/fr/master-inhouse";
 import { masterJourney } from "@/lib/i18n/fr/master-journey";
 import { masterRound } from "@/lib/i18n/fr/master-round";
@@ -80,11 +81,11 @@ export function RoundVersions({
             />
           ) : null;
         return (
-          <section key={title.masterId} className="flex flex-col gap-3">
-            <h3 className="text-[length:var(--type-body-md)] leading-[var(--type-body-md-lh)] font-semibold">
-              {several ? `« ${title.title} » · ` : ""}
-              {t.versions.title(label, title.versions.length)}
-            </h3>
+          <StepSection
+            key={title.masterId}
+            className="gap-3"
+            title={`${several ? `« ${title.title} » · ` : ""}${t.versions.title(label, title.versions.length)}`}
+          >
             {!inLead && !approved && pending ? (
               <PendingVersion
                 round={round}
@@ -101,7 +102,7 @@ export function RoundVersions({
                 {older.map((v) => card(v))}
               </VersionCard>
             )}
-          </section>
+          </StepSection>
         );
       })}
     </div>
