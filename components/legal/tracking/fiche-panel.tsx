@@ -127,20 +127,24 @@ export function FichePanel({
     );
 
   // Created, to send by hand: the person's page, then « Marquer la fiche
-  // comme envoyée » (the page holds the fiche).
+  // comme envoyée » (the page holds the fiche) — only once that page has a
+  // real link (recette PDS MIC 3, 09; as `ContactLinkCard`, `canEdit &&
+  // link`): its card offers « Créer le lien » until then.
   if (row.state === "link_generated")
     return (
       // The sentence that says it is under the step's title (`ficheLead`).
       <div className="flex flex-col gap-3">
         {personLink}
-        <Button
-          className="self-start"
-          disabled={pending}
-          aria-busy={pending || undefined}
-          onClick={markSent}
-        >
-          {p.markSent}
-        </Button>
+        {row.pageLink && (
+          <Button
+            className="self-start"
+            disabled={pending}
+            aria-busy={pending || undefined}
+            onClick={markSent}
+          >
+            {p.markSent}
+          </Button>
+        )}
       </div>
     );
 

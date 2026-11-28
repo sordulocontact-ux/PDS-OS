@@ -260,6 +260,15 @@ export const legalContracts = {
     failed: "L'action n'a pas pu être faite. Réessayez.",
     forbidden: "Seuls le business manager et la direction valident un modèle.",
   },
+  // The nature of an agreement, one notion for the whole app
+  // (lib/legal/agreement-nature.ts).
+  natures: {
+    licence: "Licence du master",
+    coproduction: "Coproduction",
+    participation: "Participation · featuring",
+    instrumental_licence: "Licence instrumentale",
+    other: "Autre accord",
+  },
   agreements: {
     title: "Contrats",
     description:
@@ -270,15 +279,10 @@ export const legalContracts = {
       "Aucun modèle validé : ajoutez-en un dans la bibliothèque des modèles.",
     empty: "Aucune personne créditée sur les titres du projet.",
     mappingTitle: "Contrats des intervenants",
-    mappingDescription:
-      "Proposés d'après les rôles et les modèles validés. Corrigez si besoin, puis confirmez en une fois quels contrats sont nécessaires : ce n'est ni valider leur contenu, ni les générer. Étape suivante : chaque contrat se prépare seul dès que ses informations sont là.",
     mappingApproved: (name: string, date: string) =>
       `Contrats nécessaires confirmés par ${name} le ${date}.`,
-    editMapping: "Modifier les contrats à prévoir",
-    // JUR-09: the need is confirmed, not the content nor the generation.
-    approveMapping: "Confirmer les contrats nécessaires",
-    approving: "Confirmation…",
-    cancelEdit: "Annuler",
+    // The journey's « À vous » while a person is not decided.
+    approveMapping: "Décider les contrats des intervenants",
     columns: {
       person: "Personne",
       agreement: "Accord",
@@ -292,13 +296,9 @@ export const legalContracts = {
     feeLabel: (name: string) => `Rémunération de ${name}`,
     feeFromFiche: "d'après la fiche",
     existing: (title: string) => `Contrat existant : ${title}`,
-    noContact: "Fiche à préparer d'abord",
     // The proto's « Contrats à prévoir », before the launch (lot 9 J3).
     plan: {
-      editOf: (name: string) => `Modifier le contrat de ${name}`,
-      close: "Fermer",
       contract: "Contrat",
-      choose: "Choisir un contrat",
       // The contract menu of a person without a validated template.
       noTemplate: "Aucun modèle pour ce rôle",
       noDeal: "Pas d'accord nécessaire",
@@ -310,19 +310,70 @@ export const legalContracts = {
         "« Déjà payé » ne suffit pas : un paiement ne cède aucun droit. Dites quel accord couvre ses droits, ou pourquoi sa contribution n'en ouvre pas.",
       noDealReason: (reason: string) =>
         `Pas d'accord nécessaire · justification : « ${reason} »`,
-      noValidated: "Aucun modèle validé pour ce rôle",
       proposedFrom: (role: string) =>
         `Proposé d'après son rôle (${role}) · bibliothèque, validé par la direction`,
-      noTemplateSource:
-        "Aucun modèle de la bibliothèque ne correspond à son rôle : sans modèle validé, pas de contrat",
       newTemplate: "Nouveau modèle de contrat",
       newTemplateBody:
         "Il entre dans la bibliothèque une fois validé par la direction, et sera proposé pour ces rôles sur tous les projets.",
       choiceMissing: (name: string) =>
         `Choisissez un contrat pour ${name}, créez un modèle, ou « Pas d'accord nécessaire ».`,
-      remaining: "Il reste des contrats à régler avant de confirmer.",
       launchFirst: "Confirmez d'abord les contrats à prévoir.",
       done: "Contrats nécessaires confirmés",
+    },
+    // PDS MIC 3 (08, 09): one decision per person, saved alone, beside the
+    // state of their fiche.
+    decisions: {
+      toDecide: (n: number) => `${n} à décider`,
+      columns: {
+        person: "Personne",
+        fiche: "Fiche",
+        decision: "Décision",
+        next: "Ce qui bloque",
+      },
+      openOf: (name: string) => `Ouvrir la décision de ${name}`,
+      legend: "Décision",
+      choices: {
+        agreement: "Un accord",
+        not_needed: "Pas d'accord nécessaire",
+        to_confirm: "À confirmer",
+      },
+      undecided: "À décider",
+      nature: "Nature de l'accord",
+      template: "Modèle de contrat",
+      templateLater: "À choisir pour rédiger",
+      role: "Rôle",
+      fiche: "Fiche",
+      save: "Enregistrer la décision",
+      saving: "Enregistrement…",
+      saved: (name: string) => `Décision enregistrée pour ${name}`,
+      remaining: (names: string) => `Reste à décider : ${names}`,
+      verify: "Vérifier les décisions du projet",
+      verifying: "Vérification…",
+      allDecided: "Toutes les décisions sont prises",
+      choiceMissing: "Choisissez une décision.",
+      natureMissing: "Choisissez la nature de l'accord.",
+      // What blocks next, one word per person.
+      blockers: {
+        fiche: "Fiche requise pour rédiger",
+        template: "Modèle à choisir",
+      },
+      // In a person's démarche, while their contract is not decided.
+      toDecideHere: "Contrat à décider.",
+      goTo: "Décider",
+    },
+    // The state of a person's fiche, apart from the decision.
+    fiche: {
+      none: "Fiche à créer",
+      link_generated: "Fiche à envoyer",
+      sent: "Fiche envoyée",
+      action_required: "Fiche à vérifier",
+      complete: "Fiche validée",
+      expired: "Lien expiré",
+      revoked: "Fiche à créer",
+      // « Marquer la fiche comme envoyée » needs a real link (recette 09).
+      linkMissing:
+        "Créez d'abord le lien de la fiche : sans lien, elle ne peut pas être marquée envoyée.",
+      ownerOnly: "Seul le responsable du projet crée le lien de la fiche.",
     },
     // Where each person's agreement stands (JUR-12, proto Juridique v3).
     states: {
@@ -336,14 +387,6 @@ export const legalContracts = {
       signature_pending: "En signature",
       signed: "Signé",
       ended: "Terminé",
-    },
-    // Before the mapping is confirmed, a person's pill (JUR-12).
-    choiceStates: {
-      needed: "Contrat nécessaire",
-      notNeeded: "Non nécessaire",
-      missingTemplate: "Modèle manquant",
-      pendingTemplate: "Modèle en validation",
-      existing: "Contrat existant",
     },
     // Ibé, 18/11/2026, § 3.5: no contract before the accord of a guest
     // artist. The titles concerned follow, when they are said.
@@ -377,6 +420,7 @@ export const legalContracts = {
           : "En attente de l'accord",
       fee: "Vérifiez les rémunérations (un montant en euros).",
       reason: "Dites pourquoi aucun accord n'est nécessaire.",
+      nature: "Choisissez la nature de l'accord.",
       failed: "L'action n'a pas pu être faite. Réessayez.",
     },
   },

@@ -4,6 +4,11 @@
 // gave. Justine corrects and approves it at once. Pure.
 
 import type { ContractState } from "@/lib/contracts/types";
+import {
+  natureOfContractType,
+  proposedNature,
+  type AgreementNature,
+} from "@/lib/legal/agreement-nature";
 import { legalContracts } from "@/lib/i18n/fr/legal-contracts";
 import {
   FIELD_HOME,
@@ -35,7 +40,37 @@ export type StoredNeed = {
   templateId: string | null;
   feeCents: number | null;
   contractId: string | null;
+  // PDS MIC 3: its nature; null for a need made before natures (then read
+  // from its contract type).
+  nature?: AgreementNature | null;
+  contractType?: string | null;
 };
+
+/** A decision saved alone for a person (legal_agreement_decisions). */
+export type StoredDecision = {
+  personKey: string;
+  contactId: string | null;
+  decision: "to_confirm" | "not_needed" | "agreement";
+  nature: AgreementNature | null;
+  reason: string | null;
+};
+
+/** Each person's contractual decision (PDS MIC 3, 08): apart from their
+ * fiche, never a draft kept in the browser. */
+export type AgreementDecision =
+  | { kind: "undecided" }
+  | { kind: "to_confirm" }
+  | { kind: "not_needed"; reason: string }
+  | { kind: "agreement"; nature: AgreementNature };
+
+/** Where a person's fiche stands, as its list says it (legal_forms). */
+export type AgreementFiche =
+  | "none"
+  | "link_generated"
+  | "sent"
+  | "action_required"
+  | "complete"
+  | "expired";
 
 export type AgreementField = {
   id: string;
@@ -59,6 +94,11 @@ export type AgreementRow = {
   onlyAbandoned?: boolean;
   creditRoles: FormPerson["creditRoles"];
   formRoles: FormRole[];
+  // A guest artist featured on the project's titles.
+  featuring: boolean;
+  // Their fiche and their decision: two separate states (PDS MIC 3, 08).
+  fiche: AgreementFiche;
+  decision: AgreementDecision;
   needId: string | null;
   contract: {
     id: string;
@@ -76,6 +116,8 @@ export type AgreementRow = {
     templateId: string | null;
     feeCents: number | null;
     feeFromFiche: boolean;
+    // The nature its roles call for (agreement-nature.ts), else none.
+    nature: AgreementNature | null;
   };
   // A contract with this person not generated from the mapping.
   existing: { id: string; title: string } | null;
@@ -106,11 +148,14 @@ export type MappingInput = {
   contextOf: Map<string, Omit<ValueContext, "feeCents">>;
   ficheFeeOf: Map<string, number>;
   financialNeedOf: Map<string, number>;
-  mappingApproved: boolean;
   // Contacts whose fiche is out, not back yet (JUR-16).
   ficheWaitingOf?: Set<string>;
   // Why no agreement is needed, by contact.
   noAgreementOf?: Map<string, string>;
+  // The decisions saved alone, by person (legal_agreement_decisions).
+  decisions?: StoredDecision[];
+  // The latest fiche of each contact.
+  ficheOf?: Map<string, AgreementFiche>;
 };
 
 const overlap = (a: readonly string[], b: readonly string[]) =>
@@ -198,6 +243,39 @@ export function agreementRows(input: MappingInput): AgreementRow[] {
     const ready =
       template?.status === "validated" &&
       fields.every((f) => !isBlocking(f.status));
+    // A generated contract, a need or a reason (the tables every reader
+    // uses) come first; else the decision saved for the person (found by
+    // their contact, else their key: decided before their contact existed).
+    const saved =
+      (person.contactId
+        ? input.decisions?.find((d) => d.contactId === person.contactId)
+        : undefined) ??
+      input.decisions?.find((d) => d.personKey === person.key);
+    const contactReason = person.contactId
+      ? (input.noAgreementOf?.get(person.contactId) ?? null)
+      : null;
+    const noAgreementReason = need
+      ? null
+      : (contactReason ??
+        (saved?.decision === "not_needed" ? saved.reason : null));
+    const decision: AgreementDecision = need
+      ? {
+          kind: "agreement",
+          nature:
+            need.nature ??
+            (saved?.decision === "agreement" ? saved.nature : null) ??
+            natureOfContractType(
+              template ? template.type : (need.contractType ?? null),
+            ),
+        }
+      : noAgreementReason !== null
+        ? { kind: "not_needed", reason: noAgreementReason }
+        : saved?.decision === "agreement" && saved.nature
+          ? { kind: "agreement", nature: saved.nature }
+          : saved?.decision === "to_confirm"
+            ? { kind: "to_confirm" }
+            : { kind: "undecided" };
+    const featuring = person.performer?.featuring === true;
 
     return {
       key: person.key,
@@ -205,6 +283,11 @@ export function agreementRows(input: MappingInput): AgreementRow[] {
       contactId: person.contactId,
       creditRoles: person.creditRoles,
       formRoles: person.formRoles,
+      featuring,
+      fiche: person.contactId
+        ? (input.ficheOf?.get(person.contactId) ?? "none")
+        : "none",
+      decision,
       needId: need?.id ?? null,
       contract: generated
         ? {
@@ -224,17 +307,21 @@ export function agreementRows(input: MappingInput): AgreementRow[] {
             templateId: need.templateId,
             feeCents: need.feeCents,
             feeFromFiche: false,
+            nature: proposedNature({ ...person, featuring }),
           }
         : {
             needed: person.contactId !== null && existing === null,
             templateId: compatible[0]?.id ?? null,
             feeCents: ficheFee,
             feeFromFiche: ficheFee !== null,
+            nature: proposedNature({ ...person, featuring }),
           },
       existing: existing ? { id: existing.id, title: existing.title } : null,
       state: agreementStateOf({
-        mapped: need !== null,
-        mappingApproved: input.mappingApproved,
+        // An agreement decided before the person had a contact is planned
+        // too: it waits for their fiche.
+        mapped: need !== null || decision.kind === "agreement",
+        notNeeded: noAgreementReason !== null,
         contract: generated?.state ?? null,
         ready,
       }),
@@ -242,10 +329,7 @@ export function agreementRows(input: MappingInput): AgreementRow[] {
       financialNeedCents: need?.contractId
         ? (input.financialNeedOf.get(need.contractId) ?? null)
         : null,
-      noAgreementReason:
-        !need && person.contactId
-          ? (input.noAgreementOf?.get(person.contactId) ?? null)
-          : null,
+      noAgreementReason,
     };
   });
 }

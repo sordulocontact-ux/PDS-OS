@@ -3,9 +3,12 @@ import "server-only";
 import { can, type Access } from "@/lib/auth/access";
 import { contractStateOf, todayInParis } from "@/lib/contracts/types";
 import { feeCentsOf } from "@/lib/legal/contracts/fields";
+import { isAgreementNature } from "@/lib/legal/agreement-nature";
 import {
   agreementRows,
+  type AgreementFiche,
   type AgreementRow,
+  type StoredDecision,
 } from "@/lib/legal/contracts/mapping";
 import { loadAwaitingAgreements } from "@/lib/legal/title-contracts";
 import { listTemplates } from "@/lib/legal/contracts/templates";
@@ -63,6 +66,7 @@ export async function loadAgreements(
     approval,
     organization,
     noAgreement,
+    decisions,
   ] = await Promise.all([
     readInventoryRows(
       project.id,
@@ -72,13 +76,16 @@ export async function loadAgreements(
     listTemplates(),
     supabase
       .from("legal_agreement_needs")
-      .select("id, contact_id, roles, template_id, fee_cents, contract_id")
+      .select(
+        "id, contact_id, roles, template_id, fee_cents, contract_id, agreement_nature, contract_type",
+      )
       .eq("project_id", project.id),
     supabase
       .from("legal_forms")
-      .select("id, contact_id, status")
+      .select("id, contact_id, status, expires_at")
       .eq("project_id", project.id)
-      .neq("status", "revoked"),
+      .neq("status", "revoked")
+      .order("created_at", { ascending: false }),
     supabase
       .from("financial_needs")
       .select("contract_id, amount_cents")
@@ -103,12 +110,18 @@ export async function loadAgreements(
       .from("legal_no_agreement_reasons")
       .select("contact_id, reason")
       .eq("project_id", project.id),
+    // Each person's decision, saved alone (PDS MIC 3, 09).
+    supabase
+      .from("legal_agreement_decisions")
+      .select("person_key, contact_id, decision, nature, reason")
+      .eq("project_id", project.id),
   ]);
   for (const [scope, result] of Object.entries({
     needs,
     forms,
     money,
     approval,
+    decisions,
   }))
     if (result.error)
       console.error(`loadAgreements ${scope}:`, result.error.message);
@@ -223,6 +236,35 @@ export async function loadAgreements(
       ficheFeeOf.set(contact, cents);
   }
 
+  // The latest fiche of each contact (newest first), as its list says it.
+  const now = new Date().toISOString();
+  const ficheOf = new Map<string, AgreementFiche>();
+  for (const f of forms.data ?? [])
+    if (!ficheOf.has(f.contact_id))
+      ficheOf.set(
+        f.contact_id,
+        (f.status === "link_generated" || f.status === "sent") &&
+          f.expires_at < now
+          ? "expired"
+          : (f.status as AgreementFiche),
+      );
+  const savedDecisions: StoredDecision[] = (decisions.data ?? []).flatMap(
+    (d) =>
+      d.decision === "to_confirm" ||
+      d.decision === "not_needed" ||
+      d.decision === "agreement"
+        ? [
+            {
+              personKey: d.person_key,
+              contactId: d.contact_id,
+              decision: d.decision,
+              nature: isAgreementNature(d.nature) ? d.nature : null,
+              reason: d.reason,
+            },
+          ]
+        : [],
+  );
+
   const today = todayInParis(new Date());
   // A guest artist whose accord is not validated: the contract of their
   // person is not drafted before (the database refuses it too).
@@ -238,6 +280,8 @@ export async function loadAgreements(
       templateId: n.template_id,
       feeCents: n.fee_cents,
       contractId: n.contract_id,
+      nature: isAgreementNature(n.agreement_nature) ? n.agreement_nature : null,
+      contractType: n.contract_type,
     })),
     templates,
     contracts: rows.contracts.map((c) => ({
@@ -253,11 +297,12 @@ export async function loadAgreements(
     financialNeedOf: new Map(
       (money.data ?? []).map((m) => [m.contract_id, m.amount_cents]),
     ),
-    mappingApproved: approval.data !== null,
     ficheWaitingOf,
     noAgreementOf: new Map(
       (noAgreement.data ?? []).map((r) => [r.contact_id, r.reason]),
     ),
+    decisions: savedDecisions,
+    ficheOf,
   });
   // A collective's abandoned titles (lot 9): who is credited only on them
   // has no contract to draft (audit du 28/11/2026), the démarche being

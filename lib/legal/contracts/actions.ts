@@ -16,7 +16,10 @@ import { loadAgreements } from "@/lib/legal/contracts/queries";
 import { legalOutcome } from "@/lib/legal/outcome";
 import { getProject } from "@/lib/projects/queries";
 import { createClient } from "@/lib/supabase/server";
+import { AGREEMENT_NATURES } from "@/lib/legal/agreement-nature";
 import { isOnlyPaid } from "@/lib/legal/contracts/no-deal";
+import { isToDecide } from "@/lib/legal/contracts/decision-view";
+import type { AgreementRow } from "@/lib/legal/contracts/mapping";
 import { feeCentsOf } from "@/lib/legal/contracts/fields";
 import type { WriteResult } from "@/lib/utils/write-result";
 
@@ -70,7 +73,133 @@ function errorOf(message: string, detail?: string | null): string {
   if (message.includes("mapping_reason_required")) return t.reason;
   if (message.includes("mapping_reason_only_paid"))
     return fr.legalContracts.agreements.plan.onlyPaid;
+  if (message.includes("agreement_nature_invalid")) return t.nature;
   return t.failed;
+}
+
+const stillToDecide = (rows: AgreementRow[]) => rows.filter(isToDecide);
+
+const decisionSchema = z.object({
+  projectId: catalogIdSchema,
+  key: z.string().min(1).max(400),
+  decision: z.enum(["to_confirm", "not_needed", "agreement"]),
+  nature: z.enum(AGREEMENT_NATURES).nullable(),
+  reason: z.string().trim().max(1000).nullable(),
+  templateId: catalogIdSchema.nullable(),
+  fee: z.string().trim().max(40).nullable(),
+});
+
+export type DecisionResult =
+  | { ok: true; name: string; remaining: string[] }
+  | { ok: false; error: string };
+
+/**
+ * One person's contractual decision, saved at once and alone (PDS MIC 3,
+ * 09: « Fleetzy reste Pas d'accord nécessaire après rechargement, même si
+ * les autres ne sont pas traitées »): « À confirmer », « Pas d'accord
+ * nécessaire » with why, or an agreement of a nature — with or without a
+ * contact, with or without a template (chosen later, to draft). The person,
+ * their contact and roles are found again on the server.
+ */
+export async function decideAgreement(
+  input: z.input<typeof decisionSchema>,
+): Promise<DecisionResult> {
+  const t = fr.legalContracts.agreements;
+  const parsed = decisionSchema.safeParse(input);
+  if (!parsed.success) return { ok: false, error: t.errors.failed };
+  const { decision, nature, reason, templateId, fee } = parsed.data;
+  if (decision === "agreement" && !nature)
+    return { ok: false, error: t.errors.nature };
+  if (decision === "not_needed" && !reason)
+    return { ok: false, error: t.errors.reason };
+  if (decision === "not_needed" && isOnlyPaid(reason ?? ""))
+    return { ok: false, error: t.plan.onlyPaid };
+  const cents = decision === "agreement" && fee ? feeCentsOf(fee) : null;
+  if (decision === "agreement" && fee && cents === null)
+    return { ok: false, error: t.errors.fee };
+  const loaded = await loadFor(parsed.data.projectId);
+  if (!loaded) return { ok: false, error: fr.auth.errors.forbidden };
+  const row = loaded.agreements.rows.find((r) => r.key === parsed.data.key);
+  if (!row) return { ok: false, error: fr.auth.errors.forbidden };
+  if (row.contract) return { ok: false, error: t.errors.already };
+
+  const supabase = await createClient();
+  const { error } = await supabase.rpc("decide_legal_agreement", {
+    p_project_id: loaded.project.id,
+    p_person_key: row.key,
+    p_contact_id: row.contactId,
+    p_roles: row.formRoles,
+    p_decision: decision,
+    p_nature: decision === "agreement" ? nature : null,
+    p_reason: decision === "not_needed" ? reason : null,
+    p_template_id:
+      decision === "agreement" && row.contactId ? templateId : null,
+    p_fee_cents: cents,
+  });
+  if (error) {
+    console.error("decideAgreement:", error.message);
+    return {
+      ok: false,
+      error:
+        error.code === "42501"
+          ? fr.auth.errors.forbidden
+          : errorOf(error.message),
+    };
+  }
+  // Not needed: its action of the Plan d'action and its task are retired,
+  // as approveContractMapping does (same key, `contract:<person>`).
+  if (decision === "not_needed") {
+    const { error: retireError } = await supabase.rpc(
+      "retire_legal_plan_items",
+      { p_project_id: loaded.project.id, p_keys: [`contract:${row.key}`] },
+    );
+    if (retireError)
+      console.error("decideAgreement retire:", retireError.message);
+  }
+  // An agreement whose values are all there is generated at once.
+  const after =
+    decision === "agreement" && row.contactId && templateId
+      ? await loadAgreementsGenerated(loaded.project, loaded.access)
+      : null;
+  revalidatePath(routes.projectLegal(loaded.project.id), "layout");
+  revalidatePath(routes.contracts, "layout");
+  revalidatePath(routes.projectWork(loaded.project.id));
+  const rows =
+    after?.rows ?? (await loadAgreements(loaded.project, loaded.access)).rows;
+  return {
+    ok: true,
+    name: row.name,
+    remaining: stillToDecide(rows).map((r) => r.name),
+  };
+}
+
+/**
+ * « Vérifier les décisions du projet »: a check of coherence, never the way
+ * decisions are saved (each one is, alone). Names those still to decide;
+ * all decided, the project's contracts are marked confirmed (the journal of
+ * approve_contract_mapping, nothing rewritten).
+ */
+export async function verifyAgreementDecisions(
+  projectId: string,
+): Promise<DecisionResult> {
+  const id = catalogIdSchema.safeParse(projectId);
+  if (!id.success) return { ok: false, error: fr.auth.errors.forbidden };
+  const loaded = await loadFor(id.data);
+  if (!loaded) return { ok: false, error: fr.auth.errors.forbidden };
+  const remaining = stillToDecide(loaded.agreements.rows).map((r) => r.name);
+  if (remaining.length === 0) {
+    const supabase = await createClient();
+    const { error } = await supabase.rpc("approve_contract_mapping", {
+      p_project_id: loaded.project.id,
+      p_items: [],
+    });
+    if (error) {
+      console.error("verifyAgreementDecisions:", error.message);
+      return { ok: false, error: errorOf(error.message) };
+    }
+    revalidatePath(routes.projectLegal(loaded.project.id), "layout");
+  }
+  return { ok: true, name: loaded.project.title, remaining };
 }
 
 /** The fee of one person's contract, changed on its line in their

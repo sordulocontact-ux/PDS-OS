@@ -20,6 +20,7 @@ import {
 } from "@/lib/legal/forms/people";
 import { readInventoryRows } from "@/lib/legal/inventory-rows";
 import { ensureContactLink } from "@/lib/portal/ensure-contact-link";
+import { canEditProject } from "@/lib/projects/edit-access";
 import { getProject } from "@/lib/projects/queries";
 import { createClient } from "@/lib/supabase/server";
 import { ficheMissing } from "@/lib/legal/forms/completeness";
@@ -77,6 +78,12 @@ export async function prepareLegalForm(
   if (!person) return { ok: false, error: t.failed };
   if (person.namesakeId) return { ok: false, error: t.namesake };
   if (person.artistId) return { ok: false, error: t.notInNetwork(person.name) };
+  // The fiche is on the person's page, whose link only the project's owner
+  // makes (issue_contact_link): anyone else would leave a fiche « à
+  // envoyer » with no link at all (recette PDS MIC 3, 09: « Créer le lien
+  // de la fiche » then « Pas de lien »).
+  if (!canEditProject(access, project))
+    return { ok: false, error: fr.legalContracts.agreements.fiche.ownerOnly };
 
   const supabase = await createClient();
   const { data, error } = await supabase.rpc("prepare_legal_form", {
@@ -199,6 +206,11 @@ async function run(
     // The database holds the fiche's completeness too (JUR-06).
     if (error.message.includes("legal_form_incomplete"))
       return { ok: false, error: fr.legalForms.page.incomplete };
+    if (error.message.includes("legal_form_link_missing"))
+      return {
+        ok: false,
+        error: fr.legalContracts.agreements.fiche.linkMissing,
+      };
     console.error("legal form action:", error.message);
     return { ok: false, error: fr.legalForms.page.failed };
   }
@@ -225,19 +237,30 @@ export async function markFicheSent(
   projectId: string,
   formId: string,
 ): Promise<FormActionResult> {
-  const result = await setLegalFormState(projectId, formId, "sent");
+  const parsed = formAction.safeParse({ projectId, formId });
+  if (!parsed.success) return { ok: false, error: fr.auth.errors.forbidden };
+  // Never « envoyée » without a real link (recette PDS MIC 3, 09): the
+  // link first, refused clearly when there is none (the database refuses
+  // it too, set_legal_form_state).
+  const contactId = await formContactId(parsed.data.formId);
+  const link = contactId
+    ? await ensureContactLink(parsed.data.projectId, contactId)
+    : null;
+  if (!link)
+    return { ok: false, error: fr.legalContracts.agreements.fiche.linkMissing };
+  const result = await setLegalFormState(
+    parsed.data.projectId,
+    parsed.data.formId,
+    "sent",
+  );
   if (!result.ok) return result;
-  const contactId = await formContactId(formId);
-  const link = contactId ? await ensureContactLink(projectId, contactId) : null;
-  if (link) {
-    const supabase = await createClient();
-    const { error } = await supabase.rpc("mark_contact_link_sent", {
-      p_link_id: link.id,
-    });
-    if (error && error.code !== "42501")
-      console.error("markFicheSent link:", error.code, error.message);
-  }
-  revalidatePath(routes.projectLegal(projectId), "layout");
+  const supabase = await createClient();
+  const { error } = await supabase.rpc("mark_contact_link_sent", {
+    p_link_id: link.id,
+  });
+  if (error && error.code !== "42501")
+    console.error("markFicheSent link:", error.code, error.message);
+  revalidatePath(routes.projectLegal(parsed.data.projectId), "layout");
   return result;
 }
 

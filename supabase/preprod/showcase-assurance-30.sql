@@ -407,6 +407,8 @@ begin
   select f.form_id, f.token into v_form, v_token
     from public.prepare_legal_form(pg_temp.k('p'), v_contact, p_name, array['artist'],
                                    '{}'::uuid[], '{}'::jsonb, 2) f;
+  -- « Envoyée » needs her page link (20261128190101).
+  perform public.issue_contact_link(pg_temp.k('p'), v_contact);
   perform public.set_legal_form_state(v_form, 'sent');
   -- The person has no account: her private link, as the anonymous role.
   perform set_config('request.jwt.claims', '', true);

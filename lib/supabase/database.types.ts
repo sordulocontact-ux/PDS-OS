@@ -8370,8 +8370,48 @@ export type Database = {
           },
         ]
       }
+      legal_agreement_decisions: {
+        Row: {
+          contact_id: string | null
+          decided_at: string
+          decided_by: string
+          decision: string
+          id: string
+          nature: string | null
+          organization_id: string
+          person_key: string
+          project_id: string
+          reason: string | null
+        }
+        Insert: {
+          contact_id?: string | null
+          decided_at?: string
+          decided_by: string
+          decision: string
+          id?: string
+          nature?: string | null
+          organization_id: string
+          person_key: string
+          project_id: string
+          reason?: string | null
+        }
+        Update: {
+          contact_id?: string | null
+          decided_at?: string
+          decided_by?: string
+          decision?: string
+          id?: string
+          nature?: string | null
+          organization_id?: string
+          person_key?: string
+          project_id?: string
+          reason?: string | null
+        }
+        Relationships: []
+      }
       legal_agreement_needs: {
         Row: {
+          agreement_nature: string | null
           approved_at: string
           approved_by: string | null
           contact_id: string
@@ -8386,6 +8426,7 @@ export type Database = {
           template_id: string | null
         }
         Insert: {
+          agreement_nature?: string | null
           approved_at?: string
           approved_by?: string | null
           contact_id: string
@@ -8400,6 +8441,7 @@ export type Database = {
           template_id?: string | null
         }
         Update: {
+          agreement_nature?: string | null
           approved_at?: string
           approved_by?: string | null
           contact_id?: string
@@ -12731,6 +12773,90 @@ export type Database = {
             isOneToOne: false
             referencedRelation: "organizations"
             referencedColumns: ["id"]
+          },
+        ]
+      }
+      master_title_starts: {
+        Row: {
+          checked_at: string | null
+          checked_by: string | null
+          checked_file_id: string | null
+          created_at: string
+          master_id: string
+          organization_id: string
+          project_id: string
+          reopen_reason: string | null
+          reopened: string | null
+          reopened_at: string | null
+          reopened_by: string | null
+          start: string | null
+          updated_at: string
+        }
+        Insert: {
+          checked_at?: string | null
+          checked_by?: string | null
+          checked_file_id?: string | null
+          created_at?: string
+          master_id: string
+          organization_id: string
+          project_id: string
+          reopen_reason?: string | null
+          reopened?: string | null
+          reopened_at?: string | null
+          reopened_by?: string | null
+          start?: string | null
+          updated_at?: string
+        }
+        Update: {
+          checked_at?: string | null
+          checked_by?: string | null
+          checked_file_id?: string | null
+          created_at?: string
+          master_id?: string
+          organization_id?: string
+          project_id?: string
+          reopen_reason?: string | null
+          reopened?: string | null
+          reopened_at?: string | null
+          reopened_by?: string | null
+          start?: string | null
+          updated_at?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "master_title_starts_checked_by_fkey"
+            columns: ["checked_by"]
+            isOneToOne: false
+            referencedRelation: "people"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "master_title_starts_checked_file_id_fkey"
+            columns: ["checked_file_id"]
+            isOneToOne: false
+            referencedRelation: "master_files"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "master_title_starts_project_same_org"
+            columns: ["project_id", "organization_id"]
+            isOneToOne: false
+            referencedRelation: "projects"
+            referencedColumns: ["id", "organization_id"]
+          },
+          {
+            foreignKeyName: "master_title_starts_reopened_by_fkey"
+            columns: ["reopened_by"]
+            isOneToOne: false
+            referencedRelation: "people"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "master_title_starts_title_in_project"
+            columns: ["project_id", "master_id"]
+            isOneToOne: false
+            referencedRelation: "project_masters"
+            referencedColumns: ["project_id", "master_id"]
           },
         ]
       }
@@ -23886,6 +24012,20 @@ export type Database = {
         }
         Returns: string
       }
+      decide_legal_agreement: {
+        Args: {
+          p_contact_id: string | null
+          p_decision: string
+          p_fee_cents: number | null
+          p_nature: string | null
+          p_person_key: string
+          p_project_id: string
+          p_reason: string | null
+          p_roles: string[]
+          p_template_id: string | null
+        }
+        Returns: undefined
+      }
       delete_network_list: { Args: { p_list_id: string }; Returns: undefined }
       remove_contact_from_network_list: {
         Args: { p_contact_id: string; p_list_id: string }
@@ -24422,6 +24562,10 @@ export type Database = {
         Args: { p_closure_id: string; p_comment: string; p_decision: string }
         Returns: undefined
       }
+      check_received_master: {
+        Args: { p_file_id: string; p_master_id: string; p_project_id: string }
+        Returns: undefined
+      }
       declare_mix_final: {
         Args: {
           p_file_id: string
@@ -24430,6 +24574,19 @@ export type Database = {
           p_project_id: string
         }
         Returns: string
+      }
+      reopen_received_master: {
+        Args: {
+          p_master_id: string
+          p_project_id: string
+          p_reason?: string
+          p_stage: string
+        }
+        Returns: undefined
+      }
+      set_master_title_start: {
+        Args: { p_master_id: string; p_project_id: string; p_start: string }
+        Returns: undefined
       }
       lift_marketing_reserve: {
         Args: { p_note: string; p_reserve_id: string }
@@ -24946,6 +25103,10 @@ export type Database = {
           p_responsible_person_id: string | null
         }
         Returns: undefined
+      }
+      agreement_nature_contract_type: {
+        Args: { p_nature: string }
+        Returns: string
       }
       approve_contract_mapping: {
         Args: { p_items: Json; p_project_id: string }

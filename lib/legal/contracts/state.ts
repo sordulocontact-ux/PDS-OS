@@ -31,13 +31,16 @@ const OF_CONTRACT: Record<ContractState, AgreementState> = {
   expired: "ended",
 };
 
+// Not planned: « not_needed » only when someone said so with why (PDS MIC
+// 3, 09), never because the project's mapping was confirmed once — a
+// person nobody decided for stays « unmapped », whatever the others.
 export function agreementStateOf(input: {
   mapped: boolean;
-  mappingApproved: boolean;
+  notNeeded: boolean;
   contract: ContractState | null;
   ready: boolean;
 }): AgreementState {
   if (input.contract) return OF_CONTRACT[input.contract];
-  if (!input.mapped) return input.mappingApproved ? "not_needed" : "unmapped";
+  if (!input.mapped) return input.notNeeded ? "not_needed" : "unmapped";
   return input.ready ? "ready_to_generate" : "needs_info";
 }

@@ -1,25 +1,42 @@
 "use client";
 
-import { useState } from "react";
+import { useTransition } from "react";
 
-import { AgreementList } from "@/components/legal/contracts/agreement-list";
-import { MappingForm } from "@/components/legal/contracts/mapping-form";
+import {
+  ContractTable,
+  ContractTableRow,
+  rolesOf,
+} from "@/components/legal/contracts/contract-table";
+import { DecisionSheet } from "@/components/legal/contracts/decision-sheet";
 import type { RequestState } from "@/components/legal/contracts/mapping-row";
 import { Button } from "@/components/ui/button";
+import { StatusBadge } from "@/components/ui/status-badge";
+import { toast } from "@/components/ui/toast";
+import { useSheetRow } from "@/components/ui/use-sheet-row";
 import { legalContracts } from "@/lib/i18n/fr/legal-contracts";
+import { verifyAgreementDecisions } from "@/lib/legal/contracts/actions";
+import {
+  decisionOf,
+  ficheBadgeOf,
+  isToDecide,
+  nextOf,
+} from "@/lib/legal/contracts/decision-view";
 import type { AgreementRow } from "@/lib/legal/contracts/mapping";
 
 const fr = { legalContracts };
 
 /**
- * « Contrats à prévoir » (proto « Projet complet »): the form while a
- * person with a contact has no decision, else what was confirmed, by whom
- * and when, and « Modifier les contrats à prévoir ».
+ * « Contrats des intervenants » (retours d'Ibé PDS MIC 3, 08 et 09): every
+ * person in one list, each one openable whatever their fiche or their
+ * contact — their fiche and their decision side by side, what blocks next.
+ * A line opens the person's decision in a side sheet (`?ouvrir=<key>` opens
+ * it from a link: their démarche, a fiche received), where it is saved
+ * alone and at once. « Vérifier les décisions du projet » only checks: it
+ * names who is still to decide.
  */
 export function MappingPanel({
   projectId,
   rows,
-  approval,
   organizationId,
   requests,
   direction,
@@ -27,50 +44,94 @@ export function MappingPanel({
 }: {
   projectId: string;
   rows: AgreementRow[];
-  approval: { by: string; at: string } | null;
+  // Who confirmed last (kept for the callers; not shown, Sacha 06/11/2026).
+  approval?: { by: string; at: string } | null;
   organizationId: string | null;
   requests: Record<string, RequestState>;
   direction: string;
-  // Read the rows again after a change: in « Nouveau contrat », where no
-  // page refresh brings them (the project's page refreshes by itself).
+  // Read the rows again after a change, where no page refresh brings them.
   onChange?: () => void;
 }) {
   const t = fr.legalContracts.agreements;
-  const undecided = rows.some(
-    (r) => r.contactId && !r.contract && r.state === "unmapped",
-  );
-  const [editing, setEditing] = useState(approval === null || undecided);
+  const d = t.decisions;
+  const [index, setSheet] = useSheetRow(rows.map((r) => r.key));
+  const [pending, startTransition] = useTransition();
+  const toDecide = rows.filter(isToDecide).length;
 
-  if (editing)
-    return (
-      <MappingForm
-        projectId={projectId}
-        rows={rows}
-        organizationId={organizationId}
-        requests={requests}
-        direction={direction}
-        onCancel={approval && !undecided ? () => setEditing(false) : undefined}
-        onDone={() => {
-          setEditing(false);
-          onChange?.();
-        }}
-        onRequested={onChange}
-      />
-    );
-  // Who confirmed and when is in the history, not repeated here (Sacha,
-  // 06/11/2026); « Modifier » under the table, where « Confirmer » was.
+  const verify = () =>
+    startTransition(async () => {
+      const result = await verifyAgreementDecisions(projectId);
+      if (!result.ok) return void toast.error(result.error);
+      if (result.remaining.length === 0)
+        return void toast.success(d.allDecided);
+      toast.warning(d.remaining(result.remaining.join(", ")));
+      const first = rows.findIndex(isToDecide);
+      if (first >= 0) setSheet(first);
+    });
+
   return (
-    <div className="flex flex-col gap-4">
-      <AgreementList projectId={projectId} rows={rows} />
-      {approval && (
-        <Button
-          type="button"
-          variant="outline"
-          className="self-start"
-          onClick={() => setEditing(true)}
-        >
-          {t.editMapping}
-        </Button>
+    <div className="flex flex-col gap-3">
+      {toDecide > 0 && (
+        <p className="text-body-sm text-[color:var(--text-secondary)]">
+          {d.toDecide(toDecide)}
+        </p>
+      )}
+      <ContractTable>
+        {rows.map((row, i) => {
+          const decision = decisionOf(row);
+          const next = nextOf(row);
+          return (
+            <ContractTableRow
+              key={row.key}
+              name={row.name}
+              roles={rolesOf(row)}
+              fiche={ficheBadgeOf(row.fiche)}
+              decision={
+                "text" in decision ? (
+                  decision.text
+                ) : (
+                  <StatusBadge tone={decision.tone} size="sm">
+                    {decision.label}
+                  </StatusBadge>
+                )
+              }
+              next={
+                next && typeof next !== "string" ? (
+                  <StatusBadge tone={next.tone} size="sm">
+                    {next.label}
+                  </StatusBadge>
+                ) : (
+                  next
+                )
+              }
+              label={d.openOf(row.name)}
+              onClick={() => setSheet(i)}
+            />
+          );
+        })}
+      </ContractTable>
+      <Button
+        type="button"
+        variant="outline"
+        className="self-start"
+        disabled={pending}
+        aria-busy={pending || undefined}
+        onClick={verify}
+      >
+        {pending ? d.verifying : d.verify}
+      </Button>
+      {index !== null && (
+        <DecisionSheet
+          projectId={projectId}
+          rows={rows}
+          index={index}
+          onMove={setSheet}
+          onClose={() => setSheet(null)}
+          organizationId={organizationId}
+          requests={requests}
+          direction={direction}
+          onChange={onChange}
+        />
       )}
     </div>
   );

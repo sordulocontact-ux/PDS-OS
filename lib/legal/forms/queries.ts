@@ -47,6 +47,10 @@ export type FormRow = FormPerson & {
     sentBy: string | null;
     expiresAt: string;
   } | null;
+  // The person's page has an active link on the project (project_contact_
+  // links): the real URL without which the fiche is never « envoyée »
+  // (PDS MIC 3, 09).
+  pageLink: boolean;
   // PDS OS can e-mail this person itself (SMTP set, address in the Réseau).
   canEmail: boolean;
   // That address, shown in the e-mail before it leaves (rule 19).
@@ -76,7 +80,7 @@ export async function loadForms(
   access: Access,
 ): Promise<FormRow[]> {
   const supabase = await createClient();
-  const [rows, forms] = await Promise.all([
+  const [rows, forms, pageLinks] = await Promise.all([
     readInventoryRows(
       project.id,
       project.masters,
@@ -89,8 +93,15 @@ export async function loadForms(
       )
       .eq("project_id", project.id)
       .order("created_at", { ascending: false }),
+    supabase
+      .from("project_contact_links")
+      .select("contact_id")
+      .eq("project_id", project.id)
+      .is("revoked_at", null)
+      .gt("expires_at", new Date().toISOString()),
   ]);
   if (forms.error) console.error("loadForms:", forms.error.message);
+  const linked = new Set((pageLinks.data ?? []).map((l) => l.contact_id));
 
   // The latest fiche of each contact (rows come newest first).
   const latest = new Map<string, NonNullable<typeof forms.data>[number]>();
@@ -171,6 +182,7 @@ export async function loadForms(
       ? (emailOf.get(person.contactId) ?? null)
       : null;
     const canEmail = email !== null;
+    const pageLink = person.contactId ? linked.has(person.contactId) : false;
     const form = person.contactId ? latest.get(person.contactId) : undefined;
     if (!form)
       return {
@@ -180,6 +192,7 @@ export async function loadForms(
         since: null,
         openedAt: null,
         link: null,
+        pageLink,
         canEmail,
         email,
         revokedReason: null,
@@ -217,6 +230,7 @@ export async function loadForms(
               expiresAt: form.expires_at,
             }
           : null,
+      pageLink,
       canEmail,
       email,
       revokedReason: form.status === "revoked" ? form.revoked_reason : null,

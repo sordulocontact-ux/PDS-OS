@@ -20,11 +20,10 @@ import { isAwaitingAgreement } from "@/lib/legal/title-contracts-rules";
 const fr = { contracts, legalContracts, legalDocuments };
 
 /** A person who still needs a contract: none made, none existing
- * elsewhere, none decided against — a decision always has its reason
- * (approve_contract_mapping). Not the state « not_needed », which the code
- * also gives to a person nobody decided for once the mapping is confirmed. */
+ * elsewhere, not decided against (« Pas d'accord nécessaire », with its
+ * reason). */
 export const toCreate = (row: AgreementRow) =>
-  !row.contract && !row.existing && !row.noAgreementReason;
+  !row.contract && !row.existing && row.decision.kind !== "not_needed";
 
 type Shared = {
   projectId: string;
@@ -119,8 +118,12 @@ function PersonLine({
   };
 
   const action = (() => {
+    // No contact yet: only the drafting waits for their fiche (PDS MIC 3,
+    // 08), never a value of the contract.
     if (!row.contactId)
-      return <Note>{fr.legalContracts.agreements.noContact}</Note>;
+      return (
+        <Note>{fr.legalContracts.agreements.decisions.blockers.fiche}</Note>
+      );
     if (isAwaitingAgreement(row))
       return <Note>{fr.legalContracts.agreements.awaiting}</Note>;
     // Provided for already: its values, then the contract.

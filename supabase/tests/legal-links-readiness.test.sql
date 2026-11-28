@@ -62,6 +62,8 @@ select lives_ok($$ select public.seal_legal_form_link(pg_temp.id_of('form'), 'v1
   'the server keeps the link sealed');
 select throws_ok($$ select public.seal_legal_form_link(pg_temp.id_of('form'), 'v1.x.y.z') $$,
   'P0001', 'legal_form_state_invalid', 'a sealed link is never replaced (« Nouveau lien » makes a new fiche link)');
+-- « Envoyée » needs the person's page link (20261128190101).
+select public.issue_contact_link(pg_temp.id_of('project'), pg_temp.id_of('yanis'));
 select public.set_legal_form_state(pg_temp.id_of('form'), 'sent');
 select is((select sent_by from public.legal_forms where id = pg_temp.id_of('form')),
           pg_temp.id_of('manager_person'), 'who sent the link is kept');

@@ -593,7 +593,7 @@ export function recapContract(input: {
   if (contract.kind === "contract") {
     const state = agreementStateOf({
       mapped: true,
-      mappingApproved: true,
+      notNeeded: false,
       contract: contract.state,
       ready: false,
     });

@@ -197,15 +197,17 @@ export function ContractPanel({
   switch (row.state) {
     case "not_needed":
       return <ToneCallout tone="neutral">{t.notNeeded}</ToneCallout>;
+    // Straight to this person's decision, opened (PDS MIC 3, 08: no
+    // circular return through the Plan d'action).
     case "unmapped":
       return (
         <ToneCallout tone="info">
-          {t.unmapped}{" "}
+          {fr.legalContracts.agreements.decisions.toDecideHere}{" "}
           <Link
-            href={routes.projectLegalStep(projectId, "plan")}
+            href={`${routes.projectLegalStep(projectId, "plan")}?ouvrir=${encodeURIComponent(row.key)}#legal-contracts`}
             className="underline underline-offset-4"
           >
-            {t.toMapping}
+            {fr.legalContracts.agreements.decisions.goTo}
           </Link>
         </ToneCallout>
       );
