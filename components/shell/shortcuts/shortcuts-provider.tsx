@@ -10,20 +10,28 @@ import {
   useState,
 } from "react";
 
+import type { ShortcutMap } from "@/lib/shortcuts/definitions";
 import {
-  DEFAULT_SHORTCUTS,
-  type ShortcutMap,
-} from "@/lib/shortcuts/definitions";
+  DEFAULT_SETTINGS,
+  type ShortcutSettings,
+} from "@/lib/shortcuts/settings";
+import type { ShortcutTarget } from "@/lib/shortcuts/targets";
 
 type ShortcutsValue = {
+  settings: ShortcutSettings;
+  // The app's own (search, « + », PO, capture): `settings.shortcuts`.
   shortcuts: ShortcutMap;
-  // Paramètres › Raccourcis clavier: the page takes the saved map at once.
-  setShortcuts: (shortcuts: ShortcutMap) => void;
+  // What the reader may give a shortcut of their own (read by the layout).
+  targets: readonly ShortcutTarget[];
+  // Paramètres › Raccourcis clavier: the page takes the saved ones at once.
+  setSettings: (settings: ShortcutSettings) => void;
 };
 
 const ShortcutsContext = createContext<ShortcutsValue>({
-  shortcuts: DEFAULT_SHORTCUTS,
-  setShortcuts: () => {},
+  settings: DEFAULT_SETTINGS,
+  shortcuts: DEFAULT_SETTINGS.shortcuts,
+  targets: [],
+  setSettings: () => {},
 });
 
 /**
@@ -33,19 +41,29 @@ const ShortcutsContext = createContext<ShortcutsValue>({
  */
 export function ShortcutsProvider({
   saved,
+  targets,
   children,
 }: {
-  saved: Promise<ShortcutMap> | null;
+  saved: Promise<ShortcutSettings> | null;
+  targets: readonly ShortcutTarget[];
   children: React.ReactNode;
 }) {
-  const [shortcuts, setShortcuts] = useState<ShortcutMap>(DEFAULT_SHORTCUTS);
-  const value = useMemo(() => ({ shortcuts, setShortcuts }), [shortcuts]);
+  const [settings, setSettings] = useState<ShortcutSettings>(DEFAULT_SETTINGS);
+  const value = useMemo(
+    () => ({
+      settings,
+      shortcuts: settings.shortcuts,
+      targets,
+      setSettings,
+    }),
+    [settings, targets],
+  );
   return (
     <ShortcutsContext.Provider value={value}>
       {children}
       {saved && (
         <Suspense fallback={null}>
-          <SavedShortcuts saved={saved} onLoad={setShortcuts} />
+          <SavedShortcuts saved={saved} onLoad={setSettings} />
         </Suspense>
       )}
     </ShortcutsContext.Provider>
@@ -56,11 +74,11 @@ function SavedShortcuts({
   saved,
   onLoad,
 }: {
-  saved: Promise<ShortcutMap>;
-  onLoad: (shortcuts: ShortcutMap) => void;
+  saved: Promise<ShortcutSettings>;
+  onLoad: (settings: ShortcutSettings) => void;
 }) {
-  const shortcuts = use(saved);
-  useEffect(() => onLoad(shortcuts), [shortcuts, onLoad]);
+  const settings = use(saved);
+  useEffect(() => onLoad(settings), [settings, onLoad]);
   return null;
 }
 

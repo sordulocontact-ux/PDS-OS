@@ -6,7 +6,7 @@ import { useDeferredValue, useId, useState } from "react";
 import { SearchTrigger } from "@/components/shell/search-trigger";
 import { useKeyShortcut } from "@/components/shell/shortcuts/use-key-shortcut";
 import { Dialog, DialogContent, DialogTitle } from "@/components/ui/dialog";
-import { Kbd } from "@/components/ui/kbd";
+import { SearchKeysHint } from "@/components/ui/search-keys-hint";
 import { SearchField } from "@/components/ui/search-field";
 import type { FinancePulse } from "@/lib/finance/search-actions";
 import { financeSearch } from "@/lib/i18n/fr/finance-search";
@@ -193,17 +193,7 @@ export function FinanceSearch({
               {t.error}
             </p>
           )}
-          <div className="flex flex-wrap items-center gap-x-4 gap-y-1 border-t border-[color:var(--border-hairline)] px-2 pt-3 text-caption text-[color:var(--text-tertiary)] max-sm:hidden">
-            <span className="flex items-center gap-1.5">
-              <Kbd>↑</Kbd>
-              <Kbd>↓</Kbd>
-              {t.keys.move}
-            </span>
-            <span className="flex items-center gap-1.5">
-              <Kbd>Entrée</Kbd>
-              {t.keys.open}
-            </span>
-          </div>
+          <SearchKeysHint move={t.keys.move} open={t.keys.open} />
         </DialogContent>
       </Dialog>
       <SearchAdd

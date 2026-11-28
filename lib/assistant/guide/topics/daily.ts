@@ -293,7 +293,7 @@ export const dailyTopics: GuideTopic[] = [
     key: "shortcuts",
     title: "Raccourcis clavier",
     summary:
-      "Les touches qui ouvrent la recherche, le « + », PO et la capture d'un retour, que chacun peut changer dans Paramètres.",
+      "Les touches qui ouvrent la recherche, le « + », PO et la capture d'un retour, et les raccourcis que chacun se crée vers une action ou une page, dans Paramètres.",
     keywords: [
       "raccourci",
       "raccourcis",
@@ -302,20 +302,29 @@ export const dailyTopics: GuideTopic[] = [
       "cmd k",
       "espace espace",
       "changer de touche",
+      "nouveau raccourci",
+      "mes raccourcis",
+      "creer un raccourci",
     ],
     href: "/app/settings/raccourcis",
     where: "Paramètres › Raccourcis clavier",
     facts: [
       "Par défaut : ⌘K pour Rechercher, N pour Créer (le « + »), Espace Espace pour ouvrir PO, C pour capturer une zone de la page dans un retour.",
-      "Dans Paramètres › Raccourcis clavier, « Modifier » attend la nouvelle touche : une lettre ou un chiffre, seule ou avec ⌘ ; Espace se presse deux fois. Échap annule.",
-      "Une touche déjà prise par un autre raccourci, ou par le navigateur avec ⌘ (copier, rechercher, nouvel onglet…), est refusée avec sa raison.",
-      "« Rétablir » remet le raccourci par défaut. Les raccourcis sont à chacun : ils suivent la personne sur tous ses ordinateurs.",
+      "« Nouveau raccourci » (section Mes raccourcis) ouvre une liste rangée par catégories : Créer (Nouveau projet, Écrire un mail, Ajouter une dépense…), Pages (Projets, Calendrier, Artistes, Réseau, Contrats…), Finance (Trésorerie, Budgets, Justificatifs…) et Paramètres. On cherche, on choisit, puis on appuie sur les touches. Chacun ne voit que ce qu'il a le droit d'ouvrir.",
+      "Un raccourci est une lettre ou un chiffre seul, deux à la suite (G puis F, en moins d'une seconde), une touche avec ⌘, ou Espace pressé deux fois. Échap annule. Une touche seule ne peut pas aussi commencer une suite (si N ouvre le « + », N ne peut pas commencer une suite).",
+      "Une touche déjà prise par le navigateur avec ⌘ (copier, rechercher, nouvel onglet…) ou par un raccourci de l'app est refusée avec sa raison ; prise par un autre de ses raccourcis, « Remplacer » la lui reprend.",
+      "« Rétablir » remet le raccourci par défaut d'une touche de l'app ; « Retirer » supprime un de ses raccourcis. Les raccourcis sont à chacun : ils suivent la personne sur tous ses ordinateurs.",
+      "Les touches d'un raccourci s'affichent à droite de l'action dans le menu « + » et dans la recherche ⌘K.",
       "Une touche seule ne marche jamais pendant qu'on écrit dans un champ, ni quand une fenêtre est ouverte ; un raccourci avec ⌘ marche partout.",
     ],
     faq: [
       {
         q: "Comment changer le raccourci de la recherche ?",
         a: "Dans Paramètres › Raccourcis clavier, « Modifier » sur la ligne Rechercher, puis appuyez sur la nouvelle touche.",
+      },
+      {
+        q: "Comment créer un raccourci pour aller sur Budgets ou écrire un mail ?",
+        a: "Dans Paramètres › Raccourcis clavier, « Nouveau raccourci », cherchez « Budgets » ou « Écrire un mail », puis appuyez sur les touches voulues, par exemple G puis B.",
       },
     ],
   },

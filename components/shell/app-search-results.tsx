@@ -4,6 +4,7 @@ import { useEffect, useRef } from "react";
 
 import { shell } from "@/lib/i18n/fr/shell";
 import { QUICK_ACTION_ICONS } from "@/components/shell/quick-create/quick-action-icons";
+import { ShortcutKeys } from "@/components/shell/shortcuts/shortcut-keys";
 import { SearchGroupLabel } from "@/components/ui/search-group-label";
 import type { QuickAction } from "@/lib/shell/quick-actions";
 import type { SearchRow } from "@/lib/search/types";
@@ -78,6 +79,15 @@ export function AppSearchResults({
             <span className="min-w-0 flex-1 truncate text-body-sm text-[color:var(--text-primary)]">
               {row.label || t.untitled}
             </span>
+            {row.group === "action" && (
+              <ShortcutKeys
+                target={`create:${row.action}`}
+                className="shrink-0"
+              />
+            )}
+            {row.group === "page" && (
+              <ShortcutKeys target={`go:${row.href}`} className="shrink-0" />
+            )}
             {row.group !== "action" && row.detail && (
               <span className="max-w-[55%] shrink-0 truncate text-caption text-[color:var(--text-secondary)] tabular-nums">
                 {row.detail}

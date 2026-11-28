@@ -432,6 +432,15 @@ Source : maquette Figma « Desktop - 11 » (accueil) et « Devis Sordulo » nœu
   navigateur (copier, rechercher, onglet…), autre chose qu'une lettre ou un chiffre (Espace : deux fois).
   **Toute touche affichée à l'écran** passe par `ShortcutKeys` / `shortcutText` (barre, infobulle du « + »,
   phrase sous PO, accueil), jamais écrite en dur.
+- **Raccourcis personnels (Sacha, 28/11/2026)** : sous les raccourcis de l'app, « Mes raccourcis » liste
+  ceux qu'on s'est créés (touches, « Retirer » en texte à côté de « Modifier » en contour), puis le bouton
+  « Nouveau raccourci » : une fenêtre comme le ⌘K (recherche, accents ignorés ; liste rangée Créer, Pages,
+  Finance, Paramètres, seulement ce qu'on peut ouvrir et qui n'a pas encore de raccourci). Choisir ajoute la
+  ligne en écoute ; Échap la retire. Deux touches à la suite affichées en deux `Kbd` (« G puis F » dans une
+  phrase). Conflit avec un de ses raccourcis : « Remplacer » ; avec un raccourci de l'app : refus. Les
+  touches d'une action ou d'une page s'affichent à droite dans le menu « + » et dans le ⌘K. Choix de la
+  fenêtre plutôt qu'une ligne vide par action : une quarantaine de cibles, une liste à emplacements ne
+  tenait plus.
 - Repliée par défaut sur une page d'un projet lancé, dépliée partout ailleurs ; le
   chevron l'inverse pour la visite en cours seulement, rien n'est mémorisé.
 - Un item sans page encore reste visible, grisé, non cliquable (`disabled` dans `NavItem`),

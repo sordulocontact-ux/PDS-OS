@@ -5,16 +5,9 @@ import { useMemo } from "react";
 import { useQuickCreate } from "@/components/shell/quick-create/quick-create-provider";
 import { shell } from "@/lib/i18n/fr/shell";
 import type { ActionRow, SearchHit, SearchRow } from "@/lib/search/types";
+import { fold } from "@/lib/utils/fold";
 
 const fr = { shell };
-
-// Case and accents do not count: « dep » finds « Ajouter une dépense ».
-function fold(text: string) {
-  return text
-    .normalize("NFD")
-    .replace(/\p{Diacritic}/gu, "")
-    .toLowerCase();
-}
 
 /**
  * The rows of the ⌘K: the reader's « Créer » actions first (all of them

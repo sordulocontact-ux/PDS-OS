@@ -11,6 +11,7 @@ import { MobileNav } from "@/components/shell/mobile-nav";
 import { PdsLogo } from "@/components/shell/pds-logo";
 import { QuickCreateButton } from "@/components/shell/quick-create/quick-create-button";
 import { QuickCreateProvider } from "@/components/shell/quick-create/quick-create-provider";
+import { CustomShortcuts } from "@/components/shell/shortcuts/custom-shortcuts";
 import { ShortcutsProvider } from "@/components/shell/shortcuts/shortcuts-provider";
 import { Sidebar } from "@/components/shell/sidebar";
 import { CollapsedNavProvider } from "@/components/shell/use-collapsed-nav";
@@ -29,6 +30,7 @@ import { countPendingMemberships } from "@/lib/members/queries";
 import { loadNotifications } from "@/lib/notifications/queries";
 import { allowedQuickActions } from "@/lib/shell/quick-actions";
 import { loadMyShortcuts } from "@/lib/shortcuts/queries";
+import { shortcutTargets } from "@/lib/shortcuts/targets";
 import { cn } from "@/lib/utils";
 
 type Notifications = Awaited<ReturnType<typeof loadNotifications>>;
@@ -121,9 +123,11 @@ export default async function AppLayout({
   // The reader's keyboard shortcuts (Paramètres › Raccourcis clavier), read
   // while the page renders: the defaults answer until they arrive.
   const shortcuts = signedIn ? loadMyShortcuts() : null;
+  // What the reader may give a shortcut of their own (28/11/2026).
+  const targets = signedIn ? shortcutTargets(access, quickActions) : [];
 
   return (
-    <ShortcutsProvider saved={shortcuts}>
+    <ShortcutsProvider saved={shortcuts} targets={targets}>
       <FeedbackProvider
         organizationId={signedIn ? access.organizationId : null}
         personId={signedIn ? access.personId : null}
@@ -160,6 +164,7 @@ export default async function AppLayout({
                       {fr.shell.skipToContent}
                     </a>
                     <NavigationProgress />
+                    {signedIn && <CustomShortcuts />}
                     <AccessWatcher
                       current={access.state}
                       role={access.role}

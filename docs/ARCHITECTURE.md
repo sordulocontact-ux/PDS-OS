@@ -853,6 +853,19 @@ Migration `20261010002101_credits_at_creation.sql`, 11 tests pgTAP
   ouverte, touche doublée (Espace Espace) annulée par un défilement, `capture` pour passer avant (⌘K de
   Finance). Ajouter un raccourci = une action dans `SHORTCUT_ACTIONS`, son défaut, son texte
   (`lib/i18n/fr/shortcuts.ts`) et son `useKeyShortcut`.
+- **Raccourcis personnels** (Sacha, 28/11/2026, « des raccourcis pour tout ») : chacun se crée des
+  raccourcis vers une **cible** (`lib/shortcuts/targets.ts`, `shortcutTargets(access, quickActions)`,
+  calculées par le layout et passées à `ShortcutsProvider`) : `create:<action>` du « + », `create:project`,
+  `go:<href>` pour chaque page de `NAV_ITEMS`, `FINANCE_SECTIONS` et Paramètres, filtrées par droits comme
+  la barre ; une page ajoutée à ces listes devient une cible sans rien coder. Touches (`definitions.ts`) :
+  `{ mod, keys }` = touche seule, ⌘ + touche, **suite de deux touches** (G puis F, `SEQUENCE_MS`) ou Espace
+  Espace ; `shortcutsClash` refuse aussi une touche seule qui commence une suite. Réglages
+  (`settings.ts`, `ShortcutSettings { shortcuts, custom }`) gardés dans la même ligne `account_shortcuts`
+  en **codes texte** (« g f », « mod+k », ancien format `{key,mod,double}` relu), 60 personnels au plus
+  (limite de 4096 octets de la table, pas de migration). `saveShortcut({ id, shortcut, replace })` vérifie
+  que la cible est permise et les conflits ; `replace` reprend les touches à un raccourci personnel, jamais
+  à un raccourci de l'app. Écoute : `CustomShortcuts` (layout, sous `QuickCreateProvider`) monte un
+  `useShortcutListener` par raccourci personnel (fenêtre du « + » ou `router.push`).
 - Demandes d'accès en attente : comptées par le layout (`countPendingMemberships`, admins
   seulement) et affichées sur « Équipe », qui ouvre alors `?status=pending`. Un layout ne
   se recalcule pas à chaque navigation : le compteur se met à jour au chargement d'une

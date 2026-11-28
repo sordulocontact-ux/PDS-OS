@@ -101,6 +101,10 @@ export function QuickCreateButton({
             <DropdownMenuItem key={action} onClick={() => open(action)}>
               <Icon aria-hidden />
               {t.actions[action]}
+              <ShortcutKeys
+                target={`create:${action}`}
+                className="ml-auto pl-4"
+              />
             </DropdownMenuItem>
           );
         })}

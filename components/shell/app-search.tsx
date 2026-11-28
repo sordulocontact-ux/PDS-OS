@@ -10,7 +10,7 @@ import { useKeyShortcut } from "@/components/shell/shortcuts/use-key-shortcut";
 import { useAppSearch } from "@/components/shell/use-app-search";
 import { useSearchRows } from "@/components/shell/use-search-rows";
 import { Dialog, DialogContent, DialogTitle } from "@/components/ui/dialog";
-import { Kbd } from "@/components/ui/kbd";
+import { SearchKeysHint } from "@/components/ui/search-keys-hint";
 import { SearchField } from "@/components/ui/search-field";
 import { shell } from "@/lib/i18n/fr/shell";
 import type { SearchRow } from "@/lib/search/types";
@@ -141,17 +141,7 @@ export function AppSearch({
               {t.error}
             </p>
           )}
-          <div className="flex flex-wrap items-center gap-x-4 gap-y-1 border-t border-[color:var(--border-hairline)] px-2 pt-3 text-caption text-[color:var(--text-tertiary)] max-sm:hidden">
-            <span className="flex items-center gap-1.5">
-              <Kbd>↑</Kbd>
-              <Kbd>↓</Kbd>
-              {t.keys.move}
-            </span>
-            <span className="flex items-center gap-1.5">
-              <Kbd>Entrée</Kbd>
-              {t.keys.open}
-            </span>
-          </div>
+          <SearchKeysHint move={t.keys.move} open={t.keys.open} />
         </DialogContent>
       </Dialog>
     </>

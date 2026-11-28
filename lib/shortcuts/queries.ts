@@ -1,14 +1,14 @@
 import "server-only";
 
-import { mergeShortcuts, type ShortcutMap } from "@/lib/shortcuts/definitions";
+import { readShortcuts, type ShortcutSettings } from "@/lib/shortcuts/settings";
 import { createClient } from "@/lib/supabase/server";
 
 /** The reader's shortcuts (their own row only, RLS), defaults otherwise. */
-export async function loadMyShortcuts(): Promise<ShortcutMap> {
+export async function loadMyShortcuts(): Promise<ShortcutSettings> {
   const supabase = await createClient();
   const { data } = await supabase
     .from("account_shortcuts")
     .select("shortcuts")
     .maybeSingle();
-  return mergeShortcuts(data?.shortcuts);
+  return readShortcuts(data?.shortcuts);
 }
