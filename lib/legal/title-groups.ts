@@ -199,7 +199,12 @@ function inTitle(kind: LegalDemarcheKind, step: JourneyStep): JourneyStep {
   const named = step.subject ? ` de « ${step.subject} »` : null;
   return {
     ...step,
-    title: t.inTitle[kind],
+    // The decision to make first, not yet the declaration (PDS MIC 3, 05).
+    title:
+      kind === "sacem" &&
+      step.title === t.titles.sacemDecide(step.subject ?? "")
+        ? t.inTitle.sacemDecide
+        : t.inTitle[kind],
     actor:
       step.actor && named
         ? { ...step.actor, todo: step.actor.todo.replace(named, "") }

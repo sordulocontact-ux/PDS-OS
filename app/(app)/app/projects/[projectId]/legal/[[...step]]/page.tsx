@@ -135,7 +135,9 @@ export default async function ProjectLegalPage({
       return <FramingStep projectId={projectId} question={one("question")} />;
     if (key === "confirmation")
       return <ConfirmationStep projectId={projectId} />;
-    if (key === "plan") return <PlanStep projectId={projectId} />;
+    // « Par actions / Par artistes / Par titres » (PDS MIC 3, 10).
+    if (key === "plan")
+      return <PlanStep projectId={projectId} vue={one("vue")} />;
     // The former Suivi: the démarche its line named, else the first one
     // that waits.
     const ctx = await legalJourneyContext(projectId);

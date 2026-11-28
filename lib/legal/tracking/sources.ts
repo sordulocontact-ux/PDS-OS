@@ -8,15 +8,17 @@ import { legalDemarcheHref } from "@/lib/ui/legal-steps";
 import { contractStateOf } from "@/lib/contracts/types";
 import { contracts } from "@/lib/i18n/fr/contracts";
 import { legal } from "@/lib/i18n/fr/legal";
+import { legalDemarches } from "@/lib/i18n/fr/legal-demarches";
 import type { InventoryRows } from "@/lib/legal/inventory-rows";
 import type { InventoryContributor } from "@/lib/legal/people-facts";
 import type { PlanItemStatus } from "@/lib/legal/plan/proposal";
 import type { PlanRow } from "@/lib/legal/plan/queries";
+import type { TitleSacem } from "@/lib/legal/sacem-titles";
 import type { SplitState } from "@/lib/legal/splits/queries";
 import { titlePublishingLines } from "@/lib/legal/splits/shares";
 import { normalizeSearch } from "@/lib/utils/search";
 
-const fr = { contracts, legal };
+const fr = { contracts, legal, legalDemarches };
 
 export type TrackClearance = {
   id: string;
@@ -52,6 +54,9 @@ export type SourceContext = {
   // and the contract of who is only on them are no longer needed (lot 9,
   // audit du 28/11/2026); computed, so a reactivation brings them back.
   abandonedMasters: Set<string>;
+  // Each title's SACEM as decided (PDS MIC 3, 05), by master: a third
+  // party's declaration is followed, an unknown one is a decision.
+  sacem?: Record<string, TitleSacem>;
 };
 
 export function sourceContext(input: {
@@ -62,6 +67,7 @@ export function sourceContext(input: {
   completeContacts: Set<string>;
   splitOf: Map<string, SplitState>;
   abandonedMasters?: Set<string>;
+  sacem?: Record<string, TitleSacem>;
 }): SourceContext {
   const credits = [...input.rows.creditsOf.values()].flat();
   const contactOf = new Map<string, string | null>();
@@ -265,6 +271,40 @@ export function itemSource(
   if (ctx.abandonedMasters.has(ref))
     return { status: "obsolete", reason: t.titleAbandoned, href: null };
   const sacem = rows.filedOf.get(ref)?.get("sacem");
+  // The title's decision (PDS MIC 3, 05; the stored item follows it,
+  // 20261128190401): nobody said yet → a decision to make now; « Non » →
+  // nothing to declare; a third party → followed until it is registered.
+  const decided = ctx.sacem?.[ref];
+  const r = fr.legalDemarches.reasons;
+  if (decided && kind === "sacem")
+    return decided.declaration === "to_confirm"
+      ? {
+          status: "action_now",
+          decision: true,
+          reason: r.sacemToDecide,
+          href: legalDemarcheHref(projectId, "sacem", ref),
+        }
+      : { status: "done", reason: r.sacemDecided, href: null };
+  if (decided?.declaration === "no")
+    return { status: "done", reason: r.sacemNone, href: null };
+  if (
+    decided?.handledBy === "third_party" &&
+    decided.state !== "done" &&
+    sacem?.status !== "confirmed" &&
+    sacem?.status !== "rejected"
+  )
+    return {
+      status: "waiting_external",
+      reason: r.sacemThirdParty,
+      since: sacem?.date ?? null,
+      href: legalDemarcheHref(projectId, "sacem", ref),
+    };
+  if (decided?.state === "done" && sacem?.status !== "rejected")
+    return {
+      status: "done",
+      reason: t.declared,
+      href: legalDemarcheHref(projectId, "sacem", ref),
+    };
   if (sacem?.status === "confirmed")
     return {
       status: "done",

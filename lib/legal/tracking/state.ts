@@ -12,6 +12,7 @@
 import type { InventoryRows } from "@/lib/legal/inventory-rows";
 import type { PlanItemStatus } from "@/lib/legal/plan/proposal";
 import type { PlanRow } from "@/lib/legal/plan/queries";
+import type { TitleSacem } from "@/lib/legal/sacem-titles";
 import type { SplitState } from "@/lib/legal/splits/queries";
 import {
   itemSource,
@@ -49,6 +50,8 @@ export function trackPlan(input: {
   splitOf: Map<string, SplitState>;
   // A collective's abandoned titles (their masters): out of the Juridique.
   abandonedMasters?: Set<string>;
+  // Each title's SACEM as decided (PDS MIC 3, 05), by master.
+  sacem?: Record<string, TitleSacem>;
 }): TrackedItem[] {
   const ctx = sourceContext(input);
   const sourceOf = (item: PlanRow, depsDone: boolean) =>

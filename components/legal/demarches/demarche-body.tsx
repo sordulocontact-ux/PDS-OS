@@ -73,9 +73,10 @@ export function DemarcheBody({
   const atWork = current ?? parts[parts.length - 1] ?? null;
   const fiche = parts.find((p) => p.panel.kind === "fiche") ?? null;
   const shown = focus === "fiche" && fiche ? fiche : atWork;
-  // Opened on the fiche while the contract is at work: back to it.
+  // Opened on the fiche while the contract is at work: back to it — unless
+  // the fiche is a step of its own, beside the agreement in the journey.
   const back =
-    shown !== atWork && atWork ? (
+    shown !== atWork && atWork && !demarche.ficheStep ? (
       <ViewLink
         href={demarche.step.href}
         className="self-start text-[length:var(--type-body-sm)] font-medium underline underline-offset-4"
@@ -97,7 +98,9 @@ export function DemarcheBody({
   return (
     <PlanSheetProvider projectId={projectId} initialOpen={null} actionable={[]}>
       {shown &&
-        (parts.length === 1 ? (
+        // One part per step: a person's fiche and agreement are two steps
+        // (PDS MIC 3, 09), the h1 already names the part.
+        (parts.length === 1 || demarche.ficheStep ? (
           <div className="flex flex-col gap-4">
             {leadOf(shown) && (
               <p className="text-[length:var(--type-body-sm)] leading-[var(--type-body-sm-lh)] text-[color:var(--text-secondary)]">

@@ -8,23 +8,15 @@ const lower = (text: string) => text.charAt(0).toLowerCase() + text.slice(1);
 // « de » elides before a vowel: « Fiche d'Owen Delacroix ».
 const de = (name: string) =>
   /^[aeiouyàâéèêëîïôûüh]/i.test(name) ? `d'${name}` : `de ${name}`;
+// « 1 fiche », « 3 fiches ».
+const n = (count: number, one: string, many: string) =>
+  `${count} ${count > 1 ? many : one}`;
 
 export const legalDemarches = {
-  // The plan once launched (JUR-05): each démarche, immediate or dependent.
+  // A démarche's responsible and due date (DemarcheOwner).
   launched: {
-    nature: { immediate: "immédiate", dependent: "dépendante" },
-    responsible: (name: string) => `Responsable : ${name}`,
     due: (day: string) => `avant le ${day}`,
-    prereq: (labels: string) => `Prérequis : ${labels}`,
-    edit: "Modifier",
-    state: {
-      done: "Faite",
-      blocked: "Attend son prérequis",
-      overdue: "Échéance dépassée",
-      waiting: "En attente d'un retour",
-      current: "En cours",
-      obsolete: "Obsolète",
-    },
+    state: { overdue: "Échéance dépassée" },
   },
   // From a contract's value to the person's fiche, and back (JUR-10).
   backToContract: "Retour au contrat",
@@ -38,11 +30,16 @@ export const legalDemarches = {
     project: "Projet",
     titleWith: (title: string, artists: string) => `${title} · ${artists}`,
     abandoned: (label: string) => `${label} (abandonné)`,
+    // Folded in the journey (PDS MIC 3, 06): what waits for another step,
+    // and what is done.
+    later: (count: number) => `Plus tard · ${count}`,
+    finished: (count: number) => `Faites · ${count}`,
   },
   // In a title's group of a collective, the title is not said again.
   inTitle: {
     split: "Répartition de l'édition",
     sacem: "Déclaration SACEM",
+    sacemDecide: "Décision SACEM",
   },
   // A collective's title not in the Catalogue yet (§ 3.6 of Ibé's 18/11).
   attach: {
@@ -103,14 +100,19 @@ export const legalDemarches = {
       failed: "La confirmation n'a pas pu être faite. Réessayez.",
     },
   },
+  // A person's fiche, then their agreement: two steps (PDS MIC 3, 09).
   titles: {
-    person: (name: string) => `${name} · fiche et contrat`,
+    fiche: (name: string) => `Fiche ${de(name)}`,
+    person: (name: string) => `Accord ${de(name)}`,
+    sacemDecide: (title: string) => `Décision SACEM « ${title} »`,
     clearance: (work: string) => `Autorisation d'utilisation « ${work} »`,
     split: (title: string) => `Répartition de l'édition « ${title} »`,
     sacem: (title: string) => `Déclaration SACEM « ${title} »`,
     ready: "Prêt pour la sortie",
   },
   why: {
+    fiche:
+      "Ses renseignements, remplis par son lien privé, sans compte : identité, coordonnées, de quoi la payer.",
     person:
       "Sa fiche donne au contrat ce qui lui manque. La direction valide le document avant l'envoi en signature.",
     clearance: "Une œuvre existante non autorisée bloque la sortie.",
@@ -128,6 +130,7 @@ export const legalDemarches = {
   direction: "La direction",
   holders: "les ayants droit",
   sacemOrg: "La SACEM",
+  thirdParty: "un tiers",
   // Prerequisites said in the grid and « Après : … ».
   prereq: {
     fiche: (name: string) => `Fiche ${de(name)}`,
@@ -148,8 +151,10 @@ export const legalDemarches = {
     completeFiche: "Compléter sa fiche",
     link: (name: string) => `Relier ${name} au Réseau`,
     addToNetwork: (name: string) => `Ajouter ${name} au Réseau`,
-    mapping: (name: string) =>
-      `Confirmer les contrats nécessaires pour ${name}`,
+    mapping: (name: string) => `Décider l'accord ${de(name)}`,
+    decideSacem: (title: string) =>
+      `Dire si « ${title} » est à déclarer à la SACEM`,
+    declareTitle: "Déclarer le titre à la SACEM",
     missing: (name: string) => `Compléter ce qui manque au contrat ${de(name)}`,
     prepareContract: (name: string) => `Préparer le contrat ${de(name)}`,
     generate: (name: string) => `Générer le contrat ${de(name)}`,
@@ -199,6 +204,228 @@ export const legalDemarches = {
     sacem: "Enregistrée par la SACEM",
   },
   obsolete: (reason: string) => `Obsolète · ${lower(reason)}`,
+  // Where a title's SACEM item stands, as its decision says (PDS MIC 3, 05).
+  reasons: {
+    sacemToDecide: "Personne n'a encore dit si ce titre est à déclarer",
+    sacemDecided: "Décision SACEM prise",
+    sacemNone: "Aucune déclaration à prévoir",
+    sacemThirdParty: "Un tiers déclare ce titre",
+  },
+  // The launched Plan d'action as a work queue (PDS MIC 3, 06 and 10): one
+  // priority, lots of identical gestures, what waits for an answer, what
+  // comes later; by actions, by artists, by titles.
+  work: {
+    views: {
+      label: "Vue du plan",
+      actions: "Par actions",
+      people: "Par artistes",
+      titles: "Par titres",
+    },
+    priority: "Priorité",
+    sacemOpen: "Décider pour ce titre",
+    sacemSee: "Voir la décision",
+    due: (day: string) => `avant le ${day}`,
+    nothing: "Rien à faire de votre côté pour l'instant.",
+    more: (count: number) =>
+      count > 1 ? `${count} autres lots` : "1 autre lot",
+    ownerOnly: (name: string) => `${name}, responsable du projet, s'en charge.`,
+    lots: {
+      prepareLinks: {
+        title: (c: number) =>
+          c > 1
+            ? `Envoyer les ${c} fiches manquantes`
+            : "Envoyer la fiche manquante",
+        action: (c: number) =>
+          c > 1 ? `Préparer les ${c} liens` : "Préparer le lien",
+        pending: "Préparation…",
+      },
+      sendLinks: {
+        title: (c: number) =>
+          c > 1
+            ? `Envoyer les ${c} liens de fiche`
+            : "Envoyer le lien de fiche",
+        action: "Envoyer",
+      },
+      reviewFiches: {
+        title: (c: number) =>
+          c > 1 ? `Vérifier les ${c} fiches reçues` : "Vérifier la fiche reçue",
+        action: "Vérifier",
+      },
+      network: {
+        title: (c: number) =>
+          c > 1
+            ? `Relier ${c} personnes au Réseau`
+            : "Relier une personne au Réseau",
+        action: "Relier",
+      },
+      decide: {
+        title: (c: number) =>
+          c > 1 ? `Décider les ${c} accords` : "Décider l'accord",
+        action: "Décider",
+      },
+      remind: {
+        title: (c: number) =>
+          c > 1
+            ? `Relancer les ${c} fiches sans réponse`
+            : "Relancer la fiche sans réponse",
+        action: "Relancer",
+      },
+      sacem: {
+        title: (c: number) =>
+          c > 1
+            ? `Décider la SACEM de ${c} titres`
+            : "Décider la SACEM d'un titre",
+        action: "Décider",
+      },
+      addItems: {
+        title: (c: number) =>
+          c > 1
+            ? `Ajouter les ${c} nouvelles actions au plan`
+            : "Ajouter la nouvelle action au plan",
+        action: "Ajouter au plan",
+        pending: "Ajout…",
+      },
+      attach: {
+        title: (c: number) =>
+          c > 1
+            ? `Rattacher ${c} titres au Catalogue`
+            : "Rattacher un titre au Catalogue",
+        action: "Rattacher",
+      },
+      titleCredits: {
+        title: (c: number) =>
+          c > 1
+            ? `Créditer les auteurs de ${c} titres`
+            : "Créditer les auteurs d'un titre",
+        action: "Créditer",
+      },
+      titleContracts: {
+        title: (c: number) =>
+          c > 1
+            ? `Confirmer les contrats de ${c} titres`
+            : "Confirmer les contrats d'un titre",
+        action: "Confirmer",
+      },
+      // One lot per gesture, its count (« Générer 3 contrats »).
+      gestures: {
+        "contract:needs_info": (c: number) =>
+          `Compléter ${n(c, "contrat", "contrats")}`,
+        "contract:ready_to_generate": (c: number) =>
+          `Générer ${n(c, "contrat", "contrats")}`,
+        "contract:draft": (c: number) =>
+          `Soumettre ${n(c, "contrat", "contrats")} à la direction`,
+        "contract:review_required": (c: number) =>
+          `Valider ${n(c, "contrat", "contrats")}`,
+        "contract:ready_for_signature": (c: number) =>
+          `Envoyer ${n(c, "contrat", "contrats")} en signature`,
+        "contract:countersign": (c: number) =>
+          `Signer ${n(c, "contrat", "contrats")} pour PDS`,
+        "contract:check": (c: number) =>
+          `Vérifier ${n(c, "signature", "signatures")}`,
+        "contract:deposit": (c: number) =>
+          `Marquer ${n(c, "contrat signé", "contrats signés")}`,
+        "contract:ended": (c: number) =>
+          `Décider de la suite de ${n(c, "contrat", "contrats")}`,
+        "clearance:ask": (c: number) =>
+          `Demander ${n(c, "autorisation", "autorisations")}`,
+        "clearance:reply": (c: number) =>
+          `Coller ${n(c, "réponse", "réponses")} des ayants droit`,
+        "clearance:terms": (c: number) =>
+          `Valider les conditions de ${n(c, "autorisation", "autorisations")}`,
+        "clearance:send": (c: number) =>
+          `Envoyer ${n(c, "licence", "licences")}`,
+        "clearance:secure": (c: number) =>
+          `Sécuriser ${n(c, "autorisation", "autorisations")}`,
+        "clearance:decide": (c: number) =>
+          `Décider de la suite de ${n(c, "autorisation", "autorisations")}`,
+        "split:propose": (c: number) =>
+          `Proposer ${n(c, "répartition", "répartitions")}`,
+        "split:send": (c: number) =>
+          `Envoyer ${n(c, "répartition", "répartitions")} pour confirmation`,
+        "split:confirm": (c: number) =>
+          `Confirmer ${n(c, "répartition", "répartitions")}`,
+        "split:disputed": (c: number) =>
+          `Proposer à nouveau ${n(c, "répartition", "répartitions")}`,
+        "bulletin:prepare": (c: number) =>
+          `Préparer ${n(c, "bulletin SACEM", "bulletins SACEM")}`,
+        "bulletin:signatures": (c: number) =>
+          `Faire signer ${n(c, "bulletin SACEM", "bulletins SACEM")}`,
+        "bulletin:file": (c: number) =>
+          `Enregistrer ${n(c, "dépôt SACEM", "dépôts SACEM")}`,
+        "bulletin:correct": (c: number) =>
+          `Corriger ${n(c, "déclaration SACEM", "déclarations SACEM")}`,
+        other: (c: number) => `Faire avancer ${n(c, "démarche", "démarches")}`,
+      } as Record<string, (count: number) => string>,
+      open: "Ouvrir",
+    },
+    // What a lot frees, in a few words.
+    impact: {
+      contracts: (c: number) => `Débloque ${n(c, "contrat", "contrats")}`,
+      titles: (c: number) => `Débloque ${n(c, "répartition", "répartitions")}`,
+      both: (contracts: number, titles: number) =>
+        `Débloque ${n(contracts, "contrat", "contrats")} et ${n(titles, "répartition", "répartitions")}`,
+    },
+    // The links just prepared, said in a toast.
+    prepared: {
+      emailed: (c: number) =>
+        c > 1 ? `${c} fiches envoyées par e-mail` : "Fiche envoyée par e-mail",
+      links: (c: number) =>
+        c > 1 ? `${c} liens à envoyer vous-même` : "1 lien à envoyer vous-même",
+      failed: (names: string) => `Pas de lien pour ${names}.`,
+    },
+    reminded: (c: number) =>
+      c > 1 ? `${c} relances envoyées` : "Relance envoyée",
+    remindNone: "Personne à relancer par e-mail : envoyez le lien vous-même.",
+    waiting: {
+      title: "En attente",
+      since: (name: string, days: number) =>
+        days <= 0 ? `${name} · aujourd'hui` : `${name} · depuis ${days} j`,
+      remind: "Relancer",
+      reminding: "Relance…",
+      open: "Voir",
+      groups: {
+        fiches: (c: number) => n(c, "fiche envoyée", "fiches envoyées"),
+        agreements: (c: number) => n(c, "accord attendu", "accords attendus"),
+        signatures: (c: number) =>
+          n(c, "contrat en signature", "contrats en signature"),
+        direction: (c: number) =>
+          `${n(c, "contrat", "contrats")} à valider par la direction`,
+        clearances: (c: number) =>
+          n(c, "autorisation demandée", "autorisations demandées"),
+        splits: (c: number) =>
+          n(c, "répartition à confirmer", "répartitions à confirmer"),
+        sacemThird: (c: number) =>
+          `${n(c, "déclaration SACEM", "déclarations SACEM")} par un tiers`,
+        sacemFiled: (c: number) =>
+          `${n(c, "déclaration SACEM", "déclarations SACEM")} en traitement`,
+      } as Record<string, (count: number) => string>,
+    },
+    later: {
+      title: (c: number) => `Plus tard · ${c}`,
+      after: (labels: string) => `Après : ${labels}`,
+    },
+    people: {
+      columns: {
+        person: "Personne",
+        titles: "Titres",
+        progress: "Avancement",
+        next: "Prochaine action",
+      },
+      progress: (done: number, total: number) => `${done} sur ${total}`,
+      done: "Terminé",
+      open: (name: string) => `Ouvrir la décision ${de(name)}`,
+      empty: "Aucune personne dans ce plan.",
+    },
+    titles: {
+      split: "Répartition",
+      splitStates: {
+        done: "Confirmée",
+        todo: "À proposer",
+        later: "Plus tard",
+      },
+      empty: "Aucun titre dans ce plan.",
+    },
+  },
   // A démarche proposed while the plan is not launched.
   proposed: {
     note: "Proposée par le code d'après le dossier. Elle démarre quand le plan d'action est lancé.",

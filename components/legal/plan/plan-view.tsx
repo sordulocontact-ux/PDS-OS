@@ -43,7 +43,7 @@ export function PlanView({
       </div>
     );
 
-  // Launched, the step shows its démarches (PlanStep, LaunchedDemarches).
+  // Launched, the step shows its work queue (PlanStep).
   if (plan.state !== "proposal") return null;
   return (
     <div className="grid gap-8">

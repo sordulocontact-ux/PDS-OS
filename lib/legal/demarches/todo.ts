@@ -71,7 +71,10 @@ export function expectedOf(row: BoardRow): Expected | null {
       if (f.namesakeId) return owner(t.link(f.name));
       if (f.artistId) return owner(t.addToNetwork(f.name));
       if (f.state === "sent") return outside(f.name, t.fillFiche);
-      if (f.state === "link_generated") return owner(t.markSent(f.name));
+      // « Envoyer le lien » only once a real link exists (PDS MIC 3, 09):
+      // without one, the link is created again first.
+      if (f.state === "link_generated" && f.pageLink)
+        return owner(t.markSent(f.name));
       if (f.state === "action_required" && f.complement)
         return outside(f.name, t.completeFiche);
       if (f.state === "action_required") return owner(t.review(f.name));
@@ -157,6 +160,11 @@ export function expectedOf(row: BoardRow): Expected | null {
     }
     case "sacem": {
       const title = bare(panel.title.title);
+      // Nobody said whether the title is declared (PDS MIC 3, 05).
+      if (row.id.startsWith("sacem:")) return owner(t.decideSacem(title));
+      // A third party declares it: PDS follows (20261128190401).
+      if (!panel.title.formality && row.item?.current === "waiting_external")
+        return outside(fr.legalDemarches.thirdParty, t.declareTitle, false);
       switch (panel.title.formality?.status) {
         case "document_ready":
         case "signatures_pending":

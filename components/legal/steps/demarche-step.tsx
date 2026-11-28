@@ -11,7 +11,11 @@ import { loadProjectInvoices } from "@/lib/invoices/queries";
 import { loadInvoiceStates } from "@/lib/invoices/states";
 import { legalDemarches } from "@/lib/i18n/fr/legal-demarches";
 import { legalJourneyContext } from "@/lib/legal/journey-context";
-import { legalRefSlug, type LegalDemarcheKind } from "@/lib/ui/legal-steps";
+import {
+  legalRefSlug,
+  legalStepHref,
+  type LegalDemarcheKind,
+} from "@/lib/ui/legal-steps";
 
 const fr = { legalDemarches };
 
@@ -40,7 +44,15 @@ export async function DemarcheStep({
   const demarche = ctx.demarches.find(
     (d) => d.kind === kind && legalRefSlug(d.ref) === slug,
   );
-  if (!demarche) notFound();
+  if (!demarche) {
+    // A démarche the launched plan does not hold yet (a title or a person
+    // added since the launch, its split started from elsewhere, recette L6
+    // du 28/11/2026): the Plan d'action, where « Ajouter au plan » is, not
+    // « Page introuvable ».
+    if (ctx.plan.state === "launched")
+      redirect(legalStepHref(projectId, "plan"));
+    notFound();
+  }
   if (demarche.proposed)
     return (
       <LegalStepFrame
@@ -80,12 +92,13 @@ export async function DemarcheStep({
       },
     ]),
   );
+  // A person's fiche is its own step (PDS MIC 3, 09), at `?partie=fiche`.
+  const stepKey =
+    part === "fiche" && demarche.ficheStep
+      ? demarche.ficheStep.key
+      : demarche.step.key;
   return (
-    <LegalStepFrame
-      projectId={projectId}
-      stepKey={demarche.step.key}
-      titre={titre}
-    >
+    <LegalStepFrame projectId={projectId} stepKey={stepKey} titre={titre}>
       <DemarcheBody
         projectId={projectId}
         projectTitle={ctx.project.title}

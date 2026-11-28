@@ -9,10 +9,12 @@ import { fr } from "@/lib/i18n/fr";
 import { loadClearances } from "@/lib/legal/clearance/queries";
 import { loadConfirmation } from "@/lib/legal/confirmation/queries";
 import { loadAgreements } from "@/lib/legal/contracts/queries";
+import { isToDecide } from "@/lib/legal/contracts/decision-view";
 import { loadTemplateRequests } from "@/lib/legal/contracts/template-requests";
 import { withInvoices } from "@/lib/legal/invoices/journey";
 import { loadInvoiceStates } from "@/lib/invoices/states";
 import {
+  demarcheSteps,
   launchedDemarches,
   proposedDemarches,
   type DemarcheContext,
@@ -116,6 +118,7 @@ export const legalJourneyContext = trackedCache(
       },
       owner: ownerPerson,
       validatorName: direction,
+      toDecide: new Set(agreements.rows.filter(isToDecide).map((r) => r.key)),
       pendingContracts: new Set(
         tracking.state === "tracking"
           ? tracking.addedKeys.flatMap((key) =>
@@ -133,11 +136,14 @@ export const legalJourneyContext = trackedCache(
             items: tracking.items,
             forms,
             agreements: agreements.rows,
-            mappingApproved: agreements.approval !== null,
             splits,
             clearances: clearances.items,
             formalities,
             canValidate: clearances.canValidate,
+            // Each title's SACEM as decided (PDS MIC 3, 05).
+            sacem: Object.fromEntries(
+              confirmation.titles.map((title) => [title.masterId, title.sacem]),
+            ),
           })
         : null;
     const built = board
@@ -207,7 +213,8 @@ export const legalJourneyContext = trackedCache(
           .filter((r) => r.status === "draft")
           .map((r) => r.name),
       },
-      demarches: demarches.map((d) => d.step),
+      // A person: their fiche, then their agreement (PDS MIC 3, 09).
+      demarches: demarches.flatMap(demarcheSteps),
       ready: readiness
         ? {
             verdict: readiness.verdict,

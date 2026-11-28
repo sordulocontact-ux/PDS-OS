@@ -14,12 +14,15 @@ import { SplitPanel } from "@/components/legal/tracking/split-panel";
 import { Button } from "@/components/ui/button";
 import { NextCard } from "@/components/ui/next-card";
 import type { ContractProof } from "@/lib/contracts/proof";
+import { ToneCallout } from "@/components/ui/tone-callout";
 import { legal } from "@/lib/i18n/fr/legal";
+import { legalDemarches } from "@/lib/i18n/fr/legal-demarches";
+import { sacemDecisionHref } from "@/lib/legal/plan/work";
 import type { Clearances } from "@/lib/legal/clearance/types";
 import type { ContractCardData } from "@/lib/legal/contracts/document-card";
 import type { BoardRow } from "@/lib/legal/plan/board";
 
-const fr = { legal };
+const fr = { legal, legalDemarches };
 
 /**
  * One step of a démarche, done in place (a person's fiche, their contract,
@@ -125,6 +128,28 @@ export async function DemarchePart({
         />
       );
     case "sacem":
+      // Nobody said whether the title is declared, or a third party
+      // declares it (PDS MIC 3, 05): its decision, in the Plan d'action's
+      // titles, not a bulletin to prepare.
+      if (
+        row.id.startsWith("sacem:") ||
+        (!panel.title.formality && row.item?.current === "waiting_external")
+      )
+        return (
+          <ToneCallout tone={row.id.startsWith("sacem:") ? "action" : "info"}>
+            {row.id.startsWith("sacem:")
+              ? fr.legalDemarches.todo.decideSacem(panel.title.title)
+              : fr.legalDemarches.reasons.sacemThirdParty}{" "}
+            <Link
+              href={sacemDecisionHref(projectId, panel.title.masterId)}
+              className="underline underline-offset-4"
+            >
+              {row.id.startsWith("sacem:")
+                ? fr.legalDemarches.work.sacemOpen
+                : fr.legalDemarches.work.sacemSee}
+            </Link>
+          </ToneCallout>
+        );
       return (
         <>
           {row.item?.current === "blocked" && (

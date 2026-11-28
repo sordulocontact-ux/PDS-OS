@@ -11,11 +11,16 @@ import {
   DataTableRow,
   EMPTY_CELL,
 } from "@/components/ui/data-table";
+import { BadgeLine } from "@/components/ui/badge-line";
 import { StatusBadge } from "@/components/ui/status-badge";
 import { legal } from "@/lib/i18n/fr/legal";
 import { sacemKey } from "@/lib/legal/sacem-titles";
 import type { TitleSynthesis } from "@/lib/legal/title-synthesis";
-import { titleContractTone, titleSacemTone } from "@/lib/ui/state-tones";
+import {
+  titleContractTone,
+  titleSacemTone,
+  type Tone,
+} from "@/lib/ui/state-tones";
 
 const fr = { legal };
 
@@ -65,9 +70,16 @@ function contractCell(title: TitleSynthesis) {
 export function TitleTable({
   titles,
   onOpen,
+  splits,
 }: {
   titles: TitleSynthesis[];
   onOpen: (masterId: string) => void;
+  // The Plan d'action's titles (PDS MIC 3, 10): each title's split apart,
+  // its column's name and its pill by title.
+  splits?: {
+    label: string;
+    byTitle: Record<string, { tone: Tone; label: string } | null>;
+  };
 }) {
   const t = fr.legal.titles;
   return (
@@ -79,12 +91,21 @@ export function TitleTable({
           {t.columns.title}
         </DataTableHead>
         <DataTableHead icon="contract">{t.columns.contract}</DataTableHead>
+        {splits && (
+          <DataTableHead icon="rate" hideBelow="md">
+            {splits.label}
+          </DataTableHead>
+        )}
         <DataTableHead icon="decision" hideBelow="md">
           {t.columns.sacem}
         </DataTableHead>
-        <DataTableHead icon="next" hideBelow="lg">
-          {t.columns.next}
-        </DataTableHead>
+        {/* The plan's titles say their split instead: the next action is
+            in its lots. */}
+        {!splits && (
+          <DataTableHead icon="next" hideBelow="lg">
+            {t.columns.next}
+          </DataTableHead>
+        )}
       </DataTableHeader>
       <DataTableBody>
         {titles.map((title) => {
@@ -106,7 +127,7 @@ export function TitleTable({
                 />
               </DataTableCell>
               <DataTableCell>
-                <Pair
+                <BadgeLine
                   badge={
                     <StatusBadge tone={contract.tone} size="sm">
                       {contract.label}
@@ -115,8 +136,22 @@ export function TitleTable({
                   line={contract.line}
                 />
               </DataTableCell>
+              {splits && (
+                <DataTableCell hideBelow="md">
+                  {splits.byTitle[title.masterId] ? (
+                    <StatusBadge
+                      tone={splits.byTitle[title.masterId]!.tone}
+                      size="sm"
+                    >
+                      {splits.byTitle[title.masterId]!.label}
+                    </StatusBadge>
+                  ) : (
+                    EMPTY_CELL
+                  )}
+                </DataTableCell>
+              )}
               <DataTableCell hideBelow="md">
-                <Pair
+                <BadgeLine
                   badge={
                     <StatusBadge tone={titleSacemTone[key]} size="sm">
                       {t.sacem[key]}
@@ -129,29 +164,17 @@ export function TitleTable({
                   }
                 />
               </DataTableCell>
-              <DataTableCell hideBelow="lg">
-                <span className="line-clamp-2 break-words whitespace-normal">
-                  {title.next ?? EMPTY_CELL}
-                </span>
-              </DataTableCell>
+              {!splits && (
+                <DataTableCell hideBelow="lg">
+                  <span className="line-clamp-2 break-words whitespace-normal">
+                    {title.next ?? EMPTY_CELL}
+                  </span>
+                </DataTableCell>
+              )}
             </DataTableRow>
           );
         })}
       </DataTableBody>
     </DataTable>
-  );
-}
-
-/** A pill and a grey line under it, in one cell. */
-function Pair({ badge, line }: { badge: React.ReactNode; line: string }) {
-  return (
-    <span className="flex min-w-0 flex-col items-start gap-1">
-      {badge}
-      {line && (
-        <span className="text-caption break-words whitespace-normal text-[color:var(--text-secondary)]">
-          {line}
-        </span>
-      )}
-    </span>
   );
 }

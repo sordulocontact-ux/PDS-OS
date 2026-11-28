@@ -15,6 +15,7 @@ import {
 import { routes } from "@/lib/auth/redirects";
 import { legalJourney } from "@/lib/i18n/fr/legal-journey";
 import { legalParticipations } from "@/lib/i18n/fr/legal-participations";
+import { foldDemarches, LEGAL_FOLDS } from "@/lib/legal/demarches/fold";
 import { legalJourneyContext } from "@/lib/legal/journey-context";
 import {
   scopeEntry,
@@ -86,7 +87,15 @@ export async function LegalStepFrame({
   }));
   return (
     <JourneyLayout
-      spine={<JourneySpine steps={spine} openKey={stepKey} />}
+      spine={
+        // The démarches one can act on in view, the others folded
+        // (« Plus tard », « Faites », PDS MIC 3, 06).
+        <JourneySpine
+          steps={foldDemarches(spine)}
+          openKey={stepKey}
+          foldable={LEGAL_FOLDS}
+        />
+      }
       head={
         <>
           <ProjectHeader

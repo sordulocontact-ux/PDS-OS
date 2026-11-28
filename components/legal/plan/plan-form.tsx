@@ -1,5 +1,6 @@
 "use client";
 
+import { useRouter } from "next/navigation";
 import { useState, useTransition } from "react";
 
 import { FormMessage } from "@/components/auth/form-message";
@@ -9,10 +10,10 @@ import {
 } from "@/components/legal/plan/plan-item-row";
 import { EmptyNote } from "@/components/shell/empty-state";
 import { StepSection } from "@/components/shell/journey/step-section";
-import { usePublishResult } from "@/components/shell/module/result-banner";
 import { Button } from "@/components/ui/button";
 import { FactRows } from "@/components/ui/fact-row";
 import { Fold } from "@/components/ui/fold";
+import { toast } from "@/components/ui/toast";
 import { legal } from "@/lib/i18n/fr/legal";
 import { demarcheOfItem } from "@/lib/legal/demarches/build";
 import { launchLegalPlan } from "@/lib/legal/plan/actions";
@@ -56,7 +57,7 @@ export function PlanForm({
   const [openKey, setOpenKey] = useState<string | null>(null);
   const [error, setError] = useState<string | null>(null);
   const [pending, startTransition] = useTransition();
-  const publish = usePublishResult();
+  const router = useRouter();
 
   const demarches = items.flatMap((item) => {
     const demarche = demarcheOfItem(item);
@@ -103,8 +104,11 @@ export function PlanForm({
       );
       if (!result.ok) return setError(result.error);
       setOpenKey(null);
-      // The banner in the step and the toast (rule 7).
-      publish(result);
+      // A toast only (PDS MIC 3, 06): the plan shows at once what to do
+      // now, no banner over it.
+      if (result.notice) toast.warning(result.notice);
+      else if (result.done) toast.success(`${result.done}.`);
+      router.refresh();
     });
 
   if (items.length === 0) return <EmptyNote>{t.nothing}</EmptyNote>;

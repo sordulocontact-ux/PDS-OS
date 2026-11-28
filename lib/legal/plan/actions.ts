@@ -9,6 +9,8 @@ import { routes } from "@/lib/auth/redirects";
 import { catalogIdSchema } from "@/lib/catalog/schemas";
 import { fr } from "@/lib/i18n/fr";
 import { loadAgreements } from "@/lib/legal/contracts/queries";
+import { prepareLegalForm } from "@/lib/legal/forms/actions";
+import { remindContactLink } from "@/lib/portal/contact-link-actions";
 import { todayInParis } from "@/lib/insights/dates";
 import { planDueDates } from "@/lib/legal/plan/due-dates";
 import { planItemPayload } from "@/lib/legal/plan/payload";
@@ -187,4 +189,68 @@ export async function addLegalPlanItems(
   revalidatePath(routes.projectLegal(project.id), "layout");
   revalidatePath(routes.projectWork(project.id));
   return { ok: true };
+}
+
+const keysSchema = z.array(z.string().min(1).max(200)).min(1).max(100);
+
+/**
+ * « Préparer les N liens » of the Plan d'action (PDS MIC 3, 10): each
+ * person's fiche link made in one gesture, as one by one (prepareLegalForm:
+ * the project's owner only, e-mailed when PDS OS can, else the person's
+ * page to send by hand). One after the other: each reads the dossier again.
+ */
+export async function prepareLegalFormLinks(
+  projectId: string,
+  keys: string[],
+): Promise<WriteResult> {
+  const t = fr.legalDemarches.work.prepared;
+  const input = keysSchema.safeParse(keys);
+  if (!input.success) return { ok: false, error: fr.auth.errors.forbidden };
+  let emailed = 0;
+  let links = 0;
+  const failed: string[] = [];
+  let firstError: string | null = null;
+  for (const key of new Set(input.data)) {
+    const result = await prepareLegalForm(projectId, key);
+    if (!result.ok) {
+      failed.push(key);
+      firstError ??= result.error;
+      continue;
+    }
+    if (result.emailed === "sent") emailed += 1;
+    else links += 1;
+  }
+  if (emailed + links === 0)
+    return { ok: false, error: firstError ?? fr.auth.errors.forbidden };
+  const done = [
+    emailed > 0 ? t.emailed(emailed) : null,
+    links > 0 ? t.links(links) : null,
+  ]
+    .filter(Boolean)
+    .join(" · ");
+  return failed.length > 0
+    ? { ok: true, notice: `${done}. ${firstError ?? ""}`.trim() }
+    : { ok: true, done };
+}
+
+const contactsSchema = z.array(z.uuid()).min(1).max(100);
+
+/** « Relancer » the fiches sent without an answer: each person's private
+ * link e-mailed again (remindContactLink). Nothing is sent automatically. */
+export async function remindLegalForms(
+  projectId: string,
+  contactIds: string[],
+): Promise<WriteResult> {
+  const w = fr.legalDemarches.work;
+  const input = contactsSchema.safeParse(contactIds);
+  if (!input.success) return { ok: false, error: w.remindNone };
+  let sent = 0;
+  let firstError: string | null = null;
+  for (const contactId of new Set(input.data)) {
+    const result = await remindContactLink(projectId, contactId);
+    if (result.ok) sent += 1;
+    else firstError ??= result.error;
+  }
+  if (sent === 0) return { ok: false, error: firstError ?? w.remindNone };
+  return { ok: true, done: w.reminded(sent) };
 }

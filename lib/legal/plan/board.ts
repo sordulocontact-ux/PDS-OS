@@ -12,6 +12,7 @@
 import { legal } from "@/lib/i18n/fr/legal";
 import { legalClearance } from "@/lib/i18n/fr/legal-clearance";
 import { legalContracts } from "@/lib/i18n/fr/legal-contracts";
+import { legalDemarches } from "@/lib/i18n/fr/legal-demarches";
 import { legalFormalities } from "@/lib/i18n/fr/legal-formalities";
 import { legalForms } from "@/lib/i18n/fr/legal-forms";
 import { legalSplits } from "@/lib/i18n/fr/legal-splits";
@@ -29,8 +30,11 @@ import {
   clearanceTone,
   formalityTone,
   splitVersionTone,
+  titleSacemTone,
   type Tone,
 } from "@/lib/ui/state-tones";
+import { isToDecide } from "@/lib/legal/contracts/decision-view";
+import { sacemKey, type TitleSacem } from "@/lib/legal/sacem-titles";
 import { isAwaitingAgreement } from "@/lib/legal/title-contracts-rules";
 import { formatInstant } from "@/lib/utils/instant";
 import { ficheBadge } from "@/lib/legal/forms/state";
@@ -39,6 +43,7 @@ const fr = {
   legal,
   legalClearance,
   legalContracts,
+  legalDemarches,
   legalFormalities,
   legalForms,
   legalSplits,
@@ -254,7 +259,9 @@ function ficheRow(row: FormRow, item: TrackedItem | null): BoardRow {
         ? t.verbs.addToNetwork
         : group === "done" || group === "waiting"
           ? t.verbs.open
-          : row.state === "link_generated"
+          : // « Marquer comme envoyée » only with a real link (PDS MIC 3,
+            // 09, as the fiche's panel): without one, prepare it again.
+            row.state === "link_generated" && row.pageLink
             ? t.verbs.markSent
             : row.state === "action_required"
               ? t.verbs.review
@@ -264,9 +271,9 @@ function ficheRow(row: FormRow, item: TrackedItem | null): BoardRow {
     action:
       row.namesakeId || row.artistId
         ? undefined
-        : row.state === "link_generated" && row.formId
+        : row.state === "link_generated" && row.formId && row.pageLink
           ? { kind: "markSent", formId: row.formId }
-          : group === "now" && row.state !== "link_generated"
+          : group === "now"
             ? { kind: "prepareFiche", personKey: row.key }
             : undefined,
   };
@@ -386,11 +393,12 @@ export function planBoard(input: {
   items: TrackedItem[];
   forms: FormRow[];
   agreements: AgreementRow[];
-  mappingApproved: boolean;
   splits: TitleSplit[];
   clearances: Clearance[];
   formalities: TitleFormality[];
   canValidate: boolean;
+  // Each title's SACEM as decided (PDS MIC 3, 05), by master.
+  sacem?: Record<string, TitleSacem>;
 }): PlanBoard {
   const t = fr.legal.board;
   const rows: BoardRow[] = [];
@@ -522,21 +530,37 @@ export function planBoard(input: {
       });
       continue;
     }
-    // formality: the SACEM bulletin of a title
+    // formality: the SACEM bulletin of a title, or the decision to make
+    // first (`sacem:<title>`), or a third party's declaration followed.
     const title = input.formalities.find((f) => f.masterId === ref);
     const status = title?.formality?.status;
+    const decided = input.sacem?.[ref];
+    const sacemWord =
+      decided && (item.key.startsWith("sacem:") || !status)
+        ? sacemKey(decided)
+        : null;
     rows.push({
       ...base,
       label: title ? `« ${title.title} »` : item.label,
       masterId: null,
       meta: metaOf(item, [t.bulletin]),
-      badge: waiting(item, {
-        label: status
-          ? fr.legalFormalities.statuses[status]
-          : fr.legalFormalities.statuses.none,
-        tone: status ? formalityTone[status] : "neutral",
-      }),
-      verb: title ? formalityVerb(title) : t.verbs.open,
+      badge:
+        sacemWord && sacemWord !== "pds"
+          ? {
+              label: fr.legal.titles.sacem[sacemWord],
+              tone: titleSacemTone[sacemWord],
+            }
+          : waiting(item, {
+              label: status
+                ? fr.legalFormalities.statuses[status]
+                : fr.legalFormalities.statuses.none,
+              tone: status ? formalityTone[status] : "neutral",
+            }),
+      verb: item.key.startsWith("sacem:")
+        ? t.verbs.decide
+        : title
+          ? formalityVerb(title)
+          : t.verbs.open,
       panel: title
         ? { kind: "sacem", title }
         : { kind: "link", href: item.sourceHref ?? "" },
@@ -548,28 +572,23 @@ export function planBoard(input: {
     mergeOf.set(item.key, `title:${ref}`);
   }
 
-  // The mapping of the contracts: validated once for every person.
-  if (
-    !input.mappingApproved &&
-    input.agreements.some((a) => a.state === "unmapped")
-  )
+  // « Décider les accords » while someone is still to decide, even once
+  // the project was confirmed (PDS MIC 3, 08-09: each person decided on
+  // their own, without waiting for their fiche).
+  const toDecide = input.agreements.filter(isToDecide);
+  if (toDecide.length > 0)
     rows.unshift({
       id: "mapping",
       section: "contract",
       group: "decision",
-      label: t.mapping,
+      label: fr.legalDemarches.work.lots.decide.title(toDecide.length),
       masterId: null,
-      meta: [
-        input.agreements
-          .filter((a) => a.state === "unmapped")
-          .map((a) => a.name)
-          .join(", "),
-      ],
+      meta: [toDecide.map((a) => a.name).join(", ")],
       badge: {
-        label: fr.legalContracts.agreements.states.unmapped,
+        label: fr.legalContracts.agreements.decisions.undecided,
         tone: agreementTone.unmapped,
       },
-      verb: t.verbs.mapping,
+      verb: fr.legalDemarches.work.lots.decide.action,
       item: null,
       panel: { kind: "mapping" },
     });

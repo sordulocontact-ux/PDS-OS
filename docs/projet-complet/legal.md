@@ -223,6 +223,15 @@ projet » et une ligne par titre (parties, contrat, SACEM, prochaine action) dé
 confirmation, les actions du plan par titre avec responsable et échéance. Le Cadrage juridique est
 groupé en quatre thèmes et pose une fois les règles communes. Détail : `docs/ARCHITECTURE.md` § 8 sexies.
 
+**Mise à jour du 28/11/2026 (PDS MIC 3, 06 et 10, lot L4)** : lancé, le Plan d'action n'est plus la liste
+des démarches avec leurs prérequis. Une priorité en tête (responsable, échéance, personnes, un bouton), puis
+« Par actions » (lots d'un même geste : « Envoyer les N fiches manquantes » → « Préparer les N liens »,
+« Décider les accords », « Relancer les fiches », « Décider la SACEM de N titres »…), « En attente » (depuis
+N j, « Relancer ») et « Plus tard · N » replié ; « Par artistes » et « Par titres » pour contrôler une
+personne ou un titre. Une personne a deux étapes, « Fiche de X » puis « Accord de X ». La frise replie
+« Plus tard » et « Faites ». Plus de bandeau vert au lancement (toast). Détail : `docs/ARCHITECTURE.md`
+§ 8 sexies.
+
 ### E4. Plan d'action (`plan`)
 
 **Proto.** Pourquoi : « Le code propose les démarches et les contrats à prévoir. Vous confirmez les

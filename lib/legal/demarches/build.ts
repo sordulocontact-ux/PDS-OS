@@ -30,6 +30,7 @@ import {
   type LegalDemarcheKind,
 } from "@/lib/ui/legal-steps";
 
+import { isToDecide } from "@/lib/legal/contracts/decision-view";
 import { isAwaitingAgreement } from "@/lib/legal/title-contracts-rules";
 
 import { bare, expectedOf } from "./todo";
@@ -43,7 +44,13 @@ export type Demarche = {
   ref: string;
   // Who or what it is about (« Sami Kader », « Néons »).
   subject: string;
+  // A person: their agreement (« Accord de Sami Kader », key
+  // `person:<ref>` kept from before the split); alone, their fiche.
   step: JourneyStep;
+  // A person with a fiche and an agreement: the fiche, its own step before
+  // the agreement (PDS MIC 3, 09: « Fiche de X » then « Accord de X »), key
+  // `fiche:<ref>`, opened at `?partie=fiche`.
+  ficheStep?: JourneyStep;
   // The steps of the board behind it, in order (a person: fiche, then
   // contract); empty while the plan is only proposed.
   parts: BoardRow[];
@@ -71,6 +78,9 @@ export type DemarcheContext = {
   // guest added after the launch): their démarche is not done until it is
   // (audit du 28/11/2026).
   pendingContracts?: Set<string>;
+  // The people still to decide (isToDecide): their agreement is decided
+  // now, even before their contract is in the plan (PDS MIC 3, 09).
+  toDecide?: Set<string>;
 };
 
 // Most urgent first (lib/legal/plan/board.ts).
@@ -96,9 +106,26 @@ function kindOfPart(id: string): LegalDemarcheKind | null {
   if (["person", "fiche", "contract"].includes(prefix)) return "person";
   if (prefix === "clearance") return "clearance";
   if (prefix === "splits") return "split";
-  if (prefix === "formality") return "sacem";
+  // The declaration, or the decision to make first (`sacem:<title>`, PDS
+  // MIC 3, 05).
+  if (prefix === "formality" || prefix === "sacem") return "sacem";
   return null;
 }
+
+/** The key of a person's fiche step (`fiche:<ref>`). */
+export const ficheStepKey = (ref: string) => `fiche:${ref}`;
+
+/** A démarche's steps in the journey's order: a person's fiche, then
+ * their agreement. */
+export const demarcheSteps = (d: Demarche): JourneyStep[] =>
+  d.ficheStep ? [d.ficheStep, d.step] : [d.step];
+
+/** The title of a SACEM démarche: the decision while nobody said whether
+ * the title is declared, else the declaration. */
+const sacemTitle = (partId: string, subject: string) =>
+  partId.startsWith("sacem:")
+    ? t.titles.sacemDecide(subject)
+    : t.titles.sacem(subject);
 
 /** The board's lines as démarches: a person's line keeps its two steps, a
  * title's line becomes its split and its SACEM declaration. */
@@ -241,7 +268,17 @@ function validatorOf(kind: LegalDemarcheKind, ctx: DemarcheContext) {
     : null;
 }
 
-/** The démarches of a launched plan, in the journey's order. */
+const mostUrgent = (parts: BoardRow[]) =>
+  parts.reduce(
+    (best, part) =>
+      URGENCY.indexOf(part.group) < URGENCY.indexOf(best.group) ? part : best,
+    parts[0],
+  );
+
+/** The démarches of a launched plan, in the journey's order. A person
+ * with a fiche and an agreement has two steps: « Fiche de X », then
+ * « Accord de X » (PDS MIC 3, 09), the agreement decided without waiting
+ * for the fiche. */
 export function launchedDemarches(input: {
   board: PlanBoard;
   forms: FormRow[];
@@ -250,11 +287,6 @@ export function launchedDemarches(input: {
   const { ctx } = input;
   const fiches = ficheprereqs(input.forms);
   const built = groupLines(input.board).map(({ kind, ref, parts }) => {
-    const current = parts.reduce(
-      (best, part) =>
-        URGENCY.indexOf(part.group) < URGENCY.indexOf(best.group) ? part : best,
-      parts[0],
-    );
     const items = [
       ...new Map(
         parts.flatMap((p) => (p.item ? [[p.item.id, p.item] as const] : [])),
@@ -268,54 +300,82 @@ export function launchedDemarches(input: {
         : items[0]) ??
       items[0] ??
       null;
-    const stated = stateOf(current, parts, own, ctx);
-    // A guest's contract waiting for their accord (§ 3.5): nobody of PDS
-    // acts in the démarche, it waits (audit du 28/11/2026).
-    const computed =
-      stated.status === "current" &&
-      !stated.actor &&
-      parts.some(
-        (p) => p.panel.kind === "contract" && isAwaitingAgreement(p.panel.row),
-      )
-        ? { ...stated, status: "waiting" as const }
-        : stated;
-    // A person whose contract is still to add to the plan: the démarche
-    // waits for that gesture, on the Plan d'action, not « fiche seule ».
-    const state =
-      kind === "person" &&
-      computed.status === "done" &&
-      ctx.pendingContracts?.has(ref)
-        ? {
-            status: "current" as const,
-            actor: ctx.owner.name
-              ? {
-                  name: ctx.owner.name,
-                  viewer: ctx.owner.personId === ctx.viewer.personId,
-                  viaLink: false,
-                  todo: t.todo.addContract,
-                  href: legalStepHref(ctx.projectId, "plan"),
-                }
-              : null,
-          }
-        : computed;
+    const fichePart =
+      kind === "person"
+        ? (parts.find((p) => p.panel.kind === "fiche") ?? null)
+        : null;
+    const pending =
+      kind === "person" && Boolean(ctx.pendingContracts?.has(ref));
+    // Two steps when the person has a fiche and an agreement (or one to
+    // add to the plan).
+    const split = Boolean(fichePart) && (parts.length > 1 || pending);
+    const mainParts = split ? parts.filter((p) => p !== fichePart) : parts;
+    const subject = bare(subjectOf(parts) ?? own?.subject ?? own?.label ?? "");
+    const href = legalDemarcheHref(ctx.projectId, kind, ref);
     const deps = own?.dependsOn ?? [];
     const prereq = [
       "plan",
+      ...(split ? [ficheStepKey(ref)] : []),
       ...deps.flatMap((dep) => {
         const k = kindOfPart(dep);
         return k ? [legalDemarcheKey(k, refOf(dep))] : [];
       }),
     ];
-    const subject = bare(subjectOf(parts) ?? own?.subject ?? own?.label ?? "");
+
+    const ficheStep =
+      split && fichePart
+        ? personFicheStep({ ref, subject, href, part: fichePart, own, ctx })
+        : undefined;
+
+    // The step the démarche shows (a person's agreement, or their fiche
+    // alone, a title's split or SACEM, a borrowing).
+    const current = mainParts.length > 0 ? mostUrgent(mainParts) : null;
+    const state = current
+      ? mainState({ kind, ref, current, parts: mainParts, own, ctx })
+      : // An agreement not in the plan yet: decided first when it is still
+        // to decide, else added to the plan.
+        {
+          status: "current" as const,
+          actor: ctx.owner.name
+            ? {
+                name: ctx.owner.name,
+                viewer: ctx.owner.personId === ctx.viewer.personId,
+                viaLink: false,
+                ...(ctx.toDecide?.has(ref)
+                  ? {
+                      todo: t.todo.mapping(subject),
+                      href: decideHref(ctx.projectId, ref),
+                    }
+                  : {
+                      todo: t.todo.addContract,
+                      href: legalStepHref(ctx.projectId, "plan"),
+                    }),
+              }
+            : null,
+        };
+    const ficheAlone = kind === "person" && !split && Boolean(fichePart);
+    const title =
+      kind === "person"
+        ? ficheAlone
+          ? t.titles.fiche(subject)
+          : t.titles.person(subject)
+        : kind === "sacem"
+          ? sacemTitle(current?.id ?? "", subject)
+          : t.titles[kind](subject);
+    const awaiting =
+      !state.actor &&
+      mainParts.some(
+        (p) => p.panel.kind === "contract" && isAwaitingAgreement(p.panel.row),
+      );
     const step: JourneyStep = {
       key: legalDemarcheKey(kind, ref),
-      href: legalDemarcheHref(ctx.projectId, kind, ref),
-      title: t.titles[kind](subject),
+      href,
+      title,
       subject,
-      why: t.why[kind],
+      why: ficheAlone ? t.why.fiche : t.why[kind],
       status: state.status,
       owner: ownerOf(own, ctx),
-      validator: validatorOf(kind, ctx),
+      validator: ficheAlone ? null : validatorOf(kind, ctx),
       prereq,
       external:
         kind !== "person" && deps.includes("onboarding") ? fiches : undefined,
@@ -323,17 +383,14 @@ export function launchedDemarches(input: {
       actor: state.actor,
       summary:
         state.status === "done"
-          ? doneSummary(kind, parts)
+          ? ficheAlone
+            ? t.summary.ficheOnly
+            : doneSummary(kind, mainParts)
           : state.status === "obsolete"
             ? t.obsolete(own?.reason ?? "")
             : // A guest's contract waits for their accord (§ 3.5): said in
               // the journey, where nobody acts.
-              !state.actor &&
-                parts.some(
-                  (p) =>
-                    p.panel.kind === "contract" &&
-                    isAwaitingAgreement(p.panel.row),
-                )
+              awaiting
               ? fr.legalContracts.agreements.awaiting
               : null,
       group: t.groups.tracking,
@@ -345,8 +402,9 @@ export function launchedDemarches(input: {
       ref,
       subject,
       step,
+      ficheStep,
       parts,
-      current,
+      current: current ?? fichePart,
       items,
       own,
       proposed: false,
@@ -355,6 +413,103 @@ export function launchedDemarches(input: {
   return withNext(built);
 }
 
+/** A person's fiche as its own step, before their agreement. */
+function personFicheStep(input: {
+  ref: string;
+  subject: string;
+  href: string;
+  part: BoardRow;
+  own: TrackedItem | null;
+  ctx: DemarcheContext;
+}): JourneyStep {
+  const { part, own, ctx } = input;
+  const state = stateOf(part, [part], own, ctx);
+  return {
+    key: ficheStepKey(input.ref),
+    href: `${input.href}?partie=fiche`,
+    title: t.titles.fiche(input.subject),
+    subject: input.subject,
+    why: t.why.fiche,
+    status: state.status,
+    owner: ownerOf(own, ctx),
+    validator: null,
+    prereq: ["plan"],
+    next: [],
+    actor: state.actor,
+    summary: state.status === "done" ? t.summary.ficheOnly : null,
+    group: t.groups.tracking,
+    alert: state.alert,
+    due: own?.dueOn ?? null,
+  };
+}
+
+/** Where the démarche's shown step stands: a person's agreement still to
+ * decide is decided now, whatever their fiche (PDS MIC 3, 09); a guest's
+ * contract waiting for their accord waits; an agreement to add to the
+ * plan waits for that gesture. */
+function mainState(input: {
+  kind: LegalDemarcheKind;
+  ref: string;
+  current: BoardRow;
+  parts: BoardRow[];
+  own: TrackedItem | null;
+  ctx: DemarcheContext;
+}): ReturnType<typeof stateOf> {
+  const { kind, ref, current, parts, own, ctx } = input;
+  const contract = parts.find((p) => p.panel.kind === "contract");
+  if (
+    contract?.panel.kind === "contract" &&
+    isToDecide(contract.panel.row) &&
+    own?.current !== "obsolete"
+  ) {
+    const responsibleId = own?.responsibleId ?? ctx.owner.personId;
+    return {
+      status: "current",
+      alert: own?.overdue ? "overdue" : undefined,
+      actor: {
+        name: own?.responsibleName ?? ctx.owner.name ?? "—",
+        viewer: Boolean(responsibleId) && responsibleId === ctx.viewer.personId,
+        viaLink: false,
+        todo: t.todo.mapping(contract.panel.row.name),
+        href: decideHref(ctx.projectId, contract.panel.row.key),
+      },
+    };
+  }
+  const stated = stateOf(current, parts, own, ctx);
+  // A guest's contract waiting for their accord (§ 3.5): nobody of PDS
+  // acts in the démarche, it waits (audit du 28/11/2026).
+  const computed =
+    stated.status === "current" &&
+    !stated.actor &&
+    parts.some(
+      (p) => p.panel.kind === "contract" && isAwaitingAgreement(p.panel.row),
+    )
+      ? { ...stated, status: "waiting" as const }
+      : stated;
+  // A person whose contract is still to add to the plan: the démarche
+  // waits for that gesture, on the Plan d'action, not « fiche seule ».
+  return kind === "person" &&
+    computed.status === "done" &&
+    ctx.pendingContracts?.has(ref)
+    ? {
+        status: "current" as const,
+        actor: ctx.owner.name
+          ? {
+              name: ctx.owner.name,
+              viewer: ctx.owner.personId === ctx.viewer.personId,
+              viaLink: false,
+              todo: t.todo.addContract,
+              href: legalStepHref(ctx.projectId, "plan"),
+            }
+          : null,
+      }
+    : computed;
+}
+
+/** A person's decision, opened in the Plan d'action (`?ouvrir=`). */
+export const decideHref = (projectId: string, personKey: string) =>
+  `${legalStepHref(projectId, "plan")}?ouvrir=${encodeURIComponent(personKey)}`;
+
 /** The démarche a plan item becomes, named as the journey will name it
  * (« Sami Kader · fiche et contrat »); none for the shared fiches. */
 export function demarcheOfItem(
@@ -362,7 +517,14 @@ export function demarcheOfItem(
 ): { kind: LegalDemarcheKind; title: string } | null {
   const kind = kindOfPart(item.key);
   if (!kind) return null;
-  return { kind, title: t.titles[kind](bare(item.subject ?? item.label)) };
+  const subject = bare(item.subject ?? item.label);
+  return {
+    kind,
+    title:
+      kind === "sacem"
+        ? sacemTitle(item.key, subject)
+        : t.titles[kind](subject),
+  };
 }
 
 /** The démarches the code proposes while the plan is not launched: locked,
@@ -413,23 +575,32 @@ export function proposedDemarches(input: {
   );
 }
 
-/** What each démarche unlocks: the ones that wait for it, else « Prêt pour
- * la sortie ». A person's fiche frees the titles' démarches. */
+/** What each step unlocks: the ones that wait for it, else « Prêt pour la
+ * sortie ». A person's fiche frees their agreement and the titles'
+ * démarches. */
 function withNext(list: Demarche[]): Demarche[] {
-  return list.map((d) => {
-    const after = list.filter(
+  const all = list.flatMap(demarcheSteps);
+  const nextOf = (step: JourneyStep, fiche: boolean) => {
+    const after = all.filter(
       (o) =>
-        o.step.prereq.includes(d.step.key) ||
-        (d.kind === "person" &&
-          (o.step.external ?? []).some((p) => p.key.startsWith("fiche"))),
+        o.key !== step.key &&
+        (o.prereq.includes(step.key) ||
+          (fiche && (o.external ?? []).some((p) => p.key.startsWith("fiche")))),
     );
+    return after.length > 0 ? after.map((o) => o.key) : [LEGAL_READY_KEY];
+  };
+  return list.map((d) => {
+    const ficheAlone =
+      d.kind === "person" &&
+      !d.ficheStep &&
+      d.parts.some((p) => p.panel.kind === "fiche");
     return {
       ...d,
-      step: {
-        ...d.step,
-        next:
-          after.length > 0 ? after.map((o) => o.step.key) : [LEGAL_READY_KEY],
+      ficheStep: d.ficheStep && {
+        ...d.ficheStep,
+        next: nextOf(d.ficheStep, true),
       },
+      step: { ...d.step, next: nextOf(d.step, ficheAlone) },
     };
   });
 }

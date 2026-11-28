@@ -1,7 +1,7 @@
 import "server-only";
 
 import { can } from "@/lib/auth/access";
-import type { Demarche } from "@/lib/legal/demarches/build";
+import { demarcheSteps, type Demarche } from "@/lib/legal/demarches/build";
 import { readInventoryRows } from "@/lib/legal/inventory-rows";
 import { CREATOR_ROLES } from "@/lib/legal/plan/proposal-titles";
 import { legalJourneyContext } from "@/lib/legal/journey-context";
@@ -95,18 +95,22 @@ export const legalTitleLayout = trackedCache(
     const masterOfClearance = new Map(
       (clearances.data ?? []).map((c) => [c.id, c.master_id]),
     );
-    const anchors = ctx.demarches.map((d): DemarcheAnchor => ({
-      key: d.step.key,
-      kind: d.kind,
-      masterId:
-        d.kind === "split" || d.kind === "sacem"
-          ? d.ref
-          : d.kind === "clearance"
-            ? (masterOfClearance.get(d.ref) ?? null)
-            : null,
-      artistIds:
-        d.kind === "person" ? personArtists(d, ctx.forms, artistsOf) : [],
-    }));
+    // Each step of a démarche (a person's fiche and agreement) goes where
+    // the démarche goes.
+    const anchors = ctx.demarches.flatMap((d) =>
+      demarcheSteps(d).map((step): DemarcheAnchor => ({
+        key: step.key,
+        kind: d.kind,
+        masterId:
+          d.kind === "split" || d.kind === "sacem"
+            ? d.ref
+            : d.kind === "clearance"
+              ? (masterOfClearance.get(d.ref) ?? null)
+              : null,
+        artistIds:
+          d.kind === "person" ? personArtists(d, ctx.forms, artistsOf) : [],
+      })),
+    );
     const extra = Object.fromEntries(
       legalTitles
         .filter((title) => !title.abandoned)

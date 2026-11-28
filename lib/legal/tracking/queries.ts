@@ -109,12 +109,14 @@ async function readTracking(
     ...(items.data ?? []).map((row) => row.item_key),
     ...plan.dismissed_keys,
   ]);
+  // Each title's SACEM as decided (PDS MIC 3, 05): what the proposal holds
+  // and where each SACEM item of the plan stands.
+  const sacem = await loadTitleSacem(project.id, rows);
   const fresh = proposePlan({
     rows,
     completeContacts,
     noAgreement,
-    // Each title's SACEM as decided (PDS MIC 3, 05).
-    sacem: await loadTitleSacem(project.id, rows),
+    sacem,
     clearances: (clearances.data ?? []).map((c) => ({
       id: c.id,
       masterId: c.master_id,
@@ -147,6 +149,7 @@ async function readTracking(
       completeContacts,
       splitOf,
       abandonedMasters,
+      sacem,
       rows,
       clearances: (clearances.data ?? []).map((c) => ({
         id: c.id,
