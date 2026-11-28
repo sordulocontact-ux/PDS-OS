@@ -22,6 +22,7 @@ import type { MasterContributor } from "@/lib/catalog/master/rules";
 import { masterPage } from "@/lib/i18n/fr/master-page";
 
 import { ContributorForm } from "./contributor-form";
+import { InstrumentalField } from "./instrumental-field";
 import {
   AddItemButton,
   DeleteItemDialog,
@@ -36,10 +37,12 @@ const fr = { masterPage };
 export function ContributorsSection({
   masterId,
   contributors,
+  instrumental,
   canEdit,
 }: {
   masterId: string;
   contributors: MasterContributor[];
+  instrumental: boolean;
   canEdit: boolean;
 }) {
   const t = fr.masterPage.credits;
@@ -90,6 +93,11 @@ export function ContributorsSection({
           </DataTableBody>
         </DataTable>
       )}
+      <InstrumentalField
+        masterId={masterId}
+        instrumental={instrumental}
+        canEdit={canEdit}
+      />
 
       <FormDialog
         open={dialogs.editing !== null}

@@ -29,12 +29,14 @@ export function versionLabel(version: NumberedVersion): string {
 export function AudioVersionList({
   masterId,
   versions,
-  canEdit,
+  organizationId,
 }: {
   masterId: string;
   versions: NumberedVersion[];
-  canEdit: boolean;
+  // Who writes the Catalogue; null: read only.
+  organizationId: string | null;
 }) {
+  const canEdit = organizationId !== null;
   const t = fr.masterPage.audio.versions;
   const byId = new Map(versions.map((v) => [v.id, v]));
   return (
@@ -91,7 +93,7 @@ export function AudioVersionList({
                 masterId={masterId}
                 version={version}
                 label={label}
-                canEdit={canEdit}
+                organizationId={organizationId}
               />
             </div>
             {/* Listen, read the notes, then one row of buttons: add a note

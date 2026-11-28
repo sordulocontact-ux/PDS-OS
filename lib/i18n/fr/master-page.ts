@@ -373,6 +373,7 @@ export const masterPage = {
         "Repris des retours d'écoute de cette version : corrigez ou complétez avant d'envoyer.",
       approved: "Version validée.",
       changesRequested: "Corrections demandées.",
+      replace: "Remplacer",
       reclassify: "Corriger l'étape",
       reclassifyTitle: (label: string) => `Corriger l'étape de ${label}`,
       reclassifyLabel: "Étape de ce fichier",
@@ -436,6 +437,9 @@ export const masterPage = {
     description:
       "Auteurs, compositeurs, producteurs, ingénieurs, musiciens : tous les crédits du titre.",
     add: "Ajouter un contributeur",
+    // The title has no lyrics: no author is expected.
+    instrumental: "Instrumental",
+    instrumentalSaved: "Enregistré",
     // Who is credited: a person of the Réseau, or only a name.
     person: "Personne",
     emptyTitle: "Aucun contributeur",

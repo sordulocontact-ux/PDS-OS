@@ -126,6 +126,10 @@ async function readMixVersions(
             row.file && urlOf.get(row.file.path)
               ? withDownloadName(urlOf.get(row.file.path)!, row.file.file_name)
               : null,
+          audioState: row.file?.audio_state ?? stage,
+          mime: row.file?.mime ?? "",
+          bytes: row.file?.bytes ?? 0,
+          durationSeconds: row.file?.duration_seconds ?? null,
           createdAt: row.created_at,
           createdBy: name(row.author),
           status: statusOf(row.status),

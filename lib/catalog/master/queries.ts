@@ -68,6 +68,20 @@ export const getMasterRights = trackedCache(
   },
 );
 
+/** « Instrumental » of a title: its lack of an author is no gap. */
+export async function getMasterInstrumental(
+  masterId: string,
+): Promise<boolean> {
+  const supabase = await createClient();
+  const { data, error } = await supabase
+    .from("masters")
+    .select("instrumental")
+    .eq("id", masterId)
+    .maybeSingle();
+  if (error) failed("getMasterInstrumental", error.message);
+  return data?.instrumental ?? false;
+}
+
 /** Sessions by date (undated last), and every track in the order added. */
 export async function listMasterSessions(masterId: string): Promise<{
   sessions: MasterSession[];

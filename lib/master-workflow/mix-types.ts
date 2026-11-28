@@ -27,6 +27,11 @@ export type MixVersion = {
   // Signed links to listen and download, for whoever reads the version.
   openUrl: string | null;
   downloadUrl: string | null;
+  // What the file's card shows (AudioFileDetails).
+  audioState: string;
+  mime: string;
+  bytes: number;
+  durationSeconds: number | null;
   createdAt: string;
   createdBy: string | null;
   status: MixVersionStatus;

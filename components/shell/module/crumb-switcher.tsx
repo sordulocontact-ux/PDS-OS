@@ -10,6 +10,7 @@ import {
   PopoverContent,
   PopoverTrigger,
 } from "@/components/ui/popover";
+import { StatusDot } from "@/components/ui/status-dot";
 import { SearchableList } from "@/components/ui/searchable-list";
 import { ViewLink } from "@/components/ui/view-link";
 import { moduleFrame } from "@/lib/i18n/fr/module-frame";
@@ -130,6 +131,7 @@ function Options({
                 </span>
               )}
             </span>
+            {o.dot && <StatusDot tone={o.dot.tone} label={o.dot.label} />}
             <MineBadge count={o.mine ?? 0} />
             {o.current && <IconCheck aria-hidden className="size-4 shrink-0" />}
           </ViewLink>

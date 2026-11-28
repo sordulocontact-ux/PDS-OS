@@ -8,7 +8,7 @@ import { masterSource } from "@/lib/i18n/fr/master-source";
 import type { SourceTitle } from "@/lib/master-workflow/source-step";
 
 import { AudioFileActions } from "./audio-file-actions";
-import { AudioFileCard } from "./audio-file-card";
+import { AudioFileCard } from "@/components/master-workflow/shared/audio-file-card";
 import { ExistingMixForm } from "./existing-mix-form";
 import { SourceForm } from "./source-form";
 

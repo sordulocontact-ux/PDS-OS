@@ -3,6 +3,7 @@ import { ViewLink } from "@/components/ui/view-link";
 import { masterReceived } from "@/lib/i18n/fr/master-received";
 import {
   sourceCounts,
+  sourceStateLabel,
   sourceTone,
   type TitleAudioStatus,
 } from "@/lib/master-workflow/title-audio";
@@ -18,20 +19,6 @@ export type SourceListItem = {
   label: string;
   status: TitleAudioStatus;
 };
-
-/** What a title's dot says on the Source (title-audio.ts). */
-export function sourceStateLabel(status: TitleAudioStatus): string {
-  switch (status.source) {
-    case "missing":
-      return status.reopened ? t.state.reopened : t.state.missing;
-    case "to_confirm":
-      return t.state.toConfirm;
-    case "confirmed":
-      return t.state.confirmed;
-    case "received":
-      return status.master === "to_check" ? t.state.toCheck : t.state.checked;
-  }
-}
 
 /** « 6 titres prêts · 1 à confirmer »: the Source of every title at once. */
 export function SourceCounts({ items }: { items: SourceListItem[] }) {

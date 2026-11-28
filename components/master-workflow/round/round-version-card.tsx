@@ -1,9 +1,10 @@
 import type { ReactNode } from "react";
 
 import { IconDisc } from "@/components/icons";
-import { AudioFile } from "@/components/ui/audio-file";
+import { AudioFileDetails } from "@/components/master-workflow/shared/audio-file-card";
 import { DocumentCard } from "@/components/ui/document-card";
 import { StatusBadge } from "@/components/ui/status-badge";
+import { audioStateOf } from "@/lib/catalog/title-rules";
 import { masterJourney } from "@/lib/i18n/fr/master-journey";
 import { masterRound } from "@/lib/i18n/fr/master-round";
 import type { MixVersion } from "@/lib/master-workflow/mix-types";
@@ -101,12 +102,20 @@ export function RoundVersionCard({
       }
     >
       <div className="flex flex-col gap-3 p-3.5 modern:p-4">
-        <AudioFile
-          label={t.versions.name(label, v.number)}
-          name={v.fileName}
-          listenUrl={v.openUrl}
-          downloadUrl={v.downloadUrl}
-          className="max-w-none"
+        <AudioFileDetails
+          file={{
+            fileName: v.fileName,
+            audioState: audioStateOf(v.audioState) ?? "mix",
+            listenUrl: v.openUrl,
+            downloadUrl: v.downloadUrl,
+            mime: v.mime,
+            bytes: v.bytes,
+            durationSeconds: v.durationSeconds,
+            addedBy: null,
+            createdAt: v.createdAt,
+          }}
+          // The head already says who deposited it, when and on which source.
+          omit={["state", "importedBy", "importedOn"]}
         />
         {v.decision === "approved" && !x?.reopenedAt && (
           <p className="text-[length:var(--type-body-sm)] text-[color:var(--text-secondary)]">

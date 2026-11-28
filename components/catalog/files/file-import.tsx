@@ -151,6 +151,12 @@ export function FileImport({
   );
 }
 
+/** Opens the picker of the enclosing FileImport (« Remplacer » of a « ⋯ »
+ * menu); null outside one. */
+export function useFileImportPick(): (() => void) | null {
+  return use(ImportContext)?.pick ?? null;
+}
+
 /**
  * Where files are dropped: the list or the empty frame, under the tabs.
  * While files hover it, an opaque layer takes its place and says so.

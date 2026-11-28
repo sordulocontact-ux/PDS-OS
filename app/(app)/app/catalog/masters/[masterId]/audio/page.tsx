@@ -83,7 +83,7 @@ export default async function MasterAudioPage({
           <AudioVersionList
             masterId={master.id}
             versions={versions}
-            canEdit={!!organizationId}
+            organizationId={organizationId}
           />
         </div>
       )}

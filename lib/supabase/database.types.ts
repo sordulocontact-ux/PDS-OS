@@ -13163,6 +13163,7 @@ export type Database = {
           final_validated_at: string | null
           final_validated_by: string | null
           id: string
+          instrumental: boolean
           isrc: string | null
           iswc: string | null
           organization_id: string
@@ -13189,6 +13190,7 @@ export type Database = {
           final_validated_at?: string | null
           final_validated_by?: string | null
           id?: string
+          instrumental?: boolean
           isrc?: string | null
           iswc?: string | null
           organization_id: string
@@ -13215,6 +13217,7 @@ export type Database = {
           final_validated_at?: string | null
           final_validated_by?: string | null
           id?: string
+          instrumental?: boolean
           isrc?: string | null
           iswc?: string | null
           organization_id?: string
@@ -25981,6 +25984,10 @@ export type Database = {
       legal_form_same_value: {
         Args: { p_after: Json; p_before: Json; p_key: string }
         Returns: boolean
+      }
+      legal_follow_sacem_items: {
+        Args: { p_project_id: string }
+        Returns: undefined
       }
       legal_plan_item_done: {
         Args: {

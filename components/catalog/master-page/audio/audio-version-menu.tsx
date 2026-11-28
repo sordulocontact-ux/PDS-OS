@@ -3,6 +3,11 @@
 import { IconPenWriting2, IconTrash } from "nucleo-sharp-essential";
 import { useState, useTransition } from "react";
 
+import {
+  FileImport,
+  useFileImportPick,
+} from "@/components/catalog/files/file-import";
+import { IconRefresh } from "@/components/icons";
 import { fileOpenActions } from "@/components/catalog/files/file-open-actions";
 import { AudioReclassifyForm } from "@/components/catalog/master-page/audio/audio-reclassify-form";
 import { ConfirmDialog } from "@/components/ui/confirm-dialog";
@@ -22,11 +27,37 @@ const fr = { dialogs, catalogFiles, masterPage };
 
 /**
  * « ⋯ » of an audio version: open, download, then for whoever writes the
- * title « Corriger l'étape » (while nobody examined nor used it) and
- * « Supprimer » — confirmed with its impact, or explained when the version
+ * title (`organizationId`) « Remplacer » (a new version of the file, as on
+ * the Master's Source), « Corriger l'étape » (while nobody examined nor
+ * used it) and « Supprimer » — confirmed with its impact, or explained when the version
  * is validated or used by a project (retour Catalogue 24).
  */
 export function AudioVersionMenu({
+  organizationId,
+  ...props
+}: {
+  masterId: string;
+  version: NumberedVersion;
+  label: string;
+  // Who writes the Catalogue; null: read only.
+  organizationId: string | null;
+}) {
+  if (!organizationId) return <VersionActions {...props} canEdit={false} />;
+  return (
+    <FileImport
+      organizationId={organizationId}
+      owner={{ kind: "master", id: props.masterId }}
+      audio={{
+        defaultState: props.version.audioState,
+        replacesId: props.version.id,
+      }}
+    >
+      <VersionActions {...props} canEdit />
+    </FileImport>
+  );
+}
+
+function VersionActions({
   masterId,
   version,
   label,
@@ -37,6 +68,7 @@ export function AudioVersionMenu({
   label: string;
   canEdit: boolean;
 }) {
+  const pickFile = useFileImportPick();
   const t = fr.masterPage.audio.versions;
   const [reclassifying, setReclassifying] = useState(false);
   const [deleting, setDeleting] = useState(false);
@@ -51,6 +83,16 @@ export function AudioVersionMenu({
 
   const actions: RowAction[] = [
     ...fileOpenActions(version),
+    ...(canEdit && pickFile
+      ? [
+          {
+            key: "replace",
+            label: t.replace,
+            icon: IconRefresh,
+            onSelect: pickFile,
+          },
+        ]
+      : []),
     ...(canEdit && canReclassify(version)
       ? [
           {

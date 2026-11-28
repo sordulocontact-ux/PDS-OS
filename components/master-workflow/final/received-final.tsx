@@ -4,7 +4,7 @@ import { ViewLink } from "@/components/ui/view-link";
 import { routes } from "@/lib/auth/redirects";
 import { masterFinal } from "@/lib/i18n/fr/master-final";
 import { FactRow, FactRows } from "@/components/ui/fact-row";
-import { AudioFileCard } from "@/components/master-workflow/source/audio-file-card";
+import { AudioFileCard } from "@/components/master-workflow/shared/audio-file-card";
 import { masterReceived } from "@/lib/i18n/fr/master-received";
 import type { ReceivedMaster } from "@/lib/master-workflow/received";
 import { formatShortDay } from "@/lib/utils/day";

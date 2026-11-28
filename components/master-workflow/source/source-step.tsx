@@ -13,7 +13,7 @@ import { formatShortDay } from "@/lib/utils/day";
 import { masterReceived } from "@/lib/i18n/fr/master-received";
 
 import { AudioFileActions } from "./audio-file-actions";
-import { AudioFileCard } from "./audio-file-card";
+import { AudioFileCard } from "@/components/master-workflow/shared/audio-file-card";
 import { ReplaceSourceButton } from "./newer-source";
 import { SourceChooser } from "./source-chooser";
 import { SourceImport } from "./source-import";

@@ -43,15 +43,15 @@ export type TitleLine = {
 /**
  * One line per title of a launched collective, in the project's order: its
  * duration, guests, audio (title-audio.ts) and credits (a composer and an
- * author at the Catalogue), read with the viewer's session in two
- * queries. The audio status is read from the Master's facts when the
+ * author at the Catalogue, none expected of an instrumental), read with the
+ * viewer's session in four queries. The audio status is read from the Master's facts when the
  * project has a Master workflow, else every title reads « Sans fichier ».
  */
 export async function loadTitleLines(projectId: string): Promise<TitleLine[]> {
   const titles = await loadProjectTitles(projectId);
   const masterIds = titles.flatMap((t) => (t.master ? [t.master.id] : []));
   const supabase = await createClient();
-  const [statuses, files, credits] = await Promise.all([
+  const [statuses, files, credits, instrumentals] = await Promise.all([
     loadTitleAudioStatuses(projectId).catch(() => new Map()),
     masterIds.length
       ? supabase
@@ -66,12 +66,20 @@ export async function loadTitleLines(projectId: string): Promise<TitleLine[]> {
           .select("master_id, role")
           .in("master_id", masterIds)
       : { data: [], error: null },
+    masterIds.length
+      ? supabase.from("masters").select("id, instrumental").in("id", masterIds)
+      : { data: [], error: null },
   ]);
-  if (files.error || credits.error)
+  if (files.error || credits.error || instrumentals.error)
     console.error(
       "loadTitleLines:",
-      files.error?.message ?? credits.error?.message,
+      files.error?.message ??
+        credits.error?.message ??
+        instrumentals.error?.message,
     );
+  const instrumentalIds = new Set(
+    (instrumentals.data ?? []).flatMap((m) => (m.instrumental ? [m.id] : [])),
+  );
   return titles.map((title) => {
     const masterId = title.master?.id ?? null;
     const own = (files.data ?? []).flatMap((f) => {
@@ -115,6 +123,7 @@ export async function loadTitleLines(projectId: string): Promise<TitleLine[]> {
             (credits.data ?? [])
               .filter((c) => c.master_id === masterId)
               .map((c) => c.role),
+            instrumentalIds.has(masterId),
           )
         : null,
     } satisfies TitleLine;

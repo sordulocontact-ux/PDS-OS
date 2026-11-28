@@ -52,12 +52,18 @@ export function titleDuration(
 /** A title's credits: all there, a composer or an author missing, or no
  * composer at all. The SACEM bulletin lists composers and authors, so a
  * title needs a composer and an author (or lyricist); an arranger alone
- * is neither. */
+ * is neither. An instrumental title (ticked on its credits, Sacha
+ * 28/11/2026) has no lyrics: a composer is enough. */
 export type TitleCreditsState = "complete" | "to_complete" | "no_composer";
 
-export function titleCreditsState(roles: readonly string[]): TitleCreditsState {
+export function titleCreditsState(
+  roles: readonly string[],
+  instrumental = false,
+): TitleCreditsState {
   if (!roles.includes("composer")) return "no_composer";
-  return roles.includes("lyricist") ? "complete" : "to_complete";
+  return instrumental || roles.includes("lyricist")
+    ? "complete"
+    : "to_complete";
 }
 
 export const creditsTone: Record<TitleCreditsState, Tone> = {

@@ -121,8 +121,8 @@ export const masterRound = {
       stage: "mix" | "mastering",
     ) =>
       stage === "mix"
-        ? `Bonjour ${first(engineer)}, voici le dossier du mix de « ${title} ». Tout est sur votre lien privé : les fichiers, le Brief et les dates.`
-        : `Bonjour ${first(engineer)}, le mix final de « ${title} » est validé : le dossier du mastering est sur votre lien.`,
+        ? `Voici le dossier du mix de « ${title} ». Tout est sur votre lien privé : les fichiers, le Brief et les dates.`
+        : `Le mix final de « ${title} » est validé : le dossier du mastering est sur votre lien.`,
     signature: (sender: string) => `${sender}, PDS`,
     open: "Ouvrir votre dossier :",
     validity: (day: string) =>

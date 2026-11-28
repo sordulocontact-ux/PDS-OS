@@ -63,45 +63,74 @@ export function AudioFileCard({
       }
     >
       <div className="flex flex-col gap-4 p-3.5 modern:p-4">
-        <AudioFile
-          label={t.listen(file.fileName)}
-          listenUrl={file.listenUrl}
-          downloadUrl={file.downloadUrl}
-          className="max-w-none"
-        />
-        <FactList
-          className="grid grid-cols-[repeat(auto-fill,minmax(6.5rem,1fr))] gap-x-4 gap-y-3 rounded-none border-0 bg-transparent p-0"
-          facts={[
-            {
-              label: t.state,
-              value: fr.catalog.audioStates[file.audioState],
-            },
-            {
-              label: t.format,
-              value: fileFormat(file.fileName, file.mime) || null,
-            },
-            { label: t.size, value: formatFileSize(file.bytes) },
-            {
-              label: t.duration,
-              value: file.durationSeconds
-                ? formatDuration(file.durationSeconds)
-                : null,
-              valueClassName: "tabular-nums",
-            },
-            // Deposited by an engineer's link: nobody of the team to name.
-            ...(file.addedBy
-              ? [{ label: t.importedBy, value: file.addedBy }]
-              : []),
-            {
-              label: t.importedOn,
-              value: formatShortDay(file.createdAt, { bare: true }),
-              valueClassName: "tabular-nums",
-            },
-          ]}
-          emptyLabel="—"
-        />
+        <AudioFileDetails file={file} />
         {children && <div className="flex flex-wrap gap-2">{children}</div>}
       </div>
     </DocumentCard>
+  );
+}
+
+/**
+ * The player with its waveform and « Télécharger », then what the file is:
+ * audio state, format, weight, duration, who imported it and when. The body
+ * of AudioFileCard, also the file of a version of the Mix and the Mastering
+ * (`omit`: facts its own card already says, like who deposited it).
+ */
+export function AudioFileDetails({
+  file,
+  omit = [],
+}: {
+  file: AudioCardFile;
+  omit?: Array<"state" | "importedBy" | "importedOn">;
+}) {
+  const shown = (key: (typeof omit)[number]) => !omit.includes(key);
+  return (
+    <div className="flex flex-col gap-4">
+      <AudioFile
+        label={t.listen(file.fileName)}
+        listenUrl={file.listenUrl}
+        downloadUrl={file.downloadUrl}
+        className="max-w-none"
+      />
+      <FactList
+        className="grid grid-cols-[repeat(auto-fill,minmax(6.5rem,1fr))] gap-x-4 gap-y-3 rounded-none border-0 bg-transparent p-0"
+        facts={[
+          ...(shown("state")
+            ? [
+                {
+                  label: t.state,
+                  value: fr.catalog.audioStates[file.audioState],
+                },
+              ]
+            : []),
+          {
+            label: t.format,
+            value: fileFormat(file.fileName, file.mime) || null,
+          },
+          { label: t.size, value: formatFileSize(file.bytes) },
+          {
+            label: t.duration,
+            value: file.durationSeconds
+              ? formatDuration(file.durationSeconds)
+              : null,
+            valueClassName: "tabular-nums",
+          },
+          // Deposited by an engineer's link: nobody of the team to name.
+          ...(shown("importedBy") && file.addedBy
+            ? [{ label: t.importedBy, value: file.addedBy }]
+            : []),
+          ...(shown("importedOn")
+            ? [
+                {
+                  label: t.importedOn,
+                  value: formatShortDay(file.createdAt, { bare: true }),
+                  valueClassName: "tabular-nums",
+                },
+              ]
+            : []),
+        ]}
+        emptyLabel="—"
+      />
+    </div>
   );
 }

@@ -6,6 +6,7 @@
 // never from PO (CLAUDE.md, rule 6).
 
 import type { AudioState } from "@/lib/catalog/title-rules";
+import { masterReceived } from "@/lib/i18n/fr/master-received";
 import type { Tone } from "@/lib/ui/state-tones";
 
 /** « On part d'une maquette », « Le mix est déjà prêt », « Le master final
@@ -174,4 +175,20 @@ export function sourceTone(status: TitleAudioStatus): Tone {
   if (status.source === "confirmed") return "success";
   if (status.source === "to_confirm" || status.reopened) return "warning";
   return "neutral";
+}
+
+/** What a title's dot says on the Source, in the Master's title list and in
+ * its switcher (sourceTone's words). */
+export function sourceStateLabel(status: TitleAudioStatus): string {
+  const t = masterReceived.state;
+  switch (status.source) {
+    case "missing":
+      return status.reopened ? t.reopened : t.missing;
+    case "to_confirm":
+      return t.toConfirm;
+    case "confirmed":
+      return t.confirmed;
+    case "received":
+      return status.master === "to_check" ? t.toCheck : t.checked;
+  }
 }

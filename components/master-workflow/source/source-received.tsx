@@ -9,7 +9,7 @@ import { masterStepHref } from "@/lib/ui/master-steps";
 import { formatShortDay } from "@/lib/utils/day";
 
 import { AudioFileActions } from "./audio-file-actions";
-import { AudioFileCard } from "./audio-file-card";
+import { AudioFileCard } from "@/components/master-workflow/shared/audio-file-card";
 import { KeepReceivedButton } from "./keep-received-button";
 
 const fr = { masterReceived };

@@ -8,6 +8,7 @@ import { PageSection } from "@/components/shell/page-section";
 import { can } from "@/lib/auth/access";
 import { requireApproved } from "@/lib/auth/dal";
 import {
+  getMasterInstrumental,
   listMasterContributors,
   listMasterSplits,
 } from "@/lib/catalog/master/queries";
@@ -31,22 +32,30 @@ export default async function MasterCreditsPage({
 }: PageProps<"/app/catalog/masters/[masterId]/credits">) {
   const { masterId } = await params;
   const accessPromise = requireApproved();
-  const [access, master, { contributors, error }, shares, confirmed, review] =
-    await allInOrder([
-      accessPromise,
-      getMaster(masterId),
-      listMasterContributors(masterId),
-      accessPromise.then((known) =>
-        can(known, "manage_catalog") ? listMasterSplits(masterId) : null,
-      ),
-      // Read only with manage_legal (RLS): null for anyone else.
-      accessPromise.then((known) =>
-        can(known, "manage_legal") ? confirmedSplitOf(masterId) : null,
-      ),
-      accessPromise.then((known) =>
-        can(known, "manage_catalog") ? loadSplitReview(masterId) : null,
-      ),
-    ]);
+  const [
+    access,
+    master,
+    { contributors, error },
+    instrumental,
+    shares,
+    confirmed,
+    review,
+  ] = await allInOrder([
+    accessPromise,
+    getMaster(masterId),
+    listMasterContributors(masterId),
+    getMasterInstrumental(masterId),
+    accessPromise.then((known) =>
+      can(known, "manage_catalog") ? listMasterSplits(masterId) : null,
+    ),
+    // Read only with manage_legal (RLS): null for anyone else.
+    accessPromise.then((known) =>
+      can(known, "manage_legal") ? confirmedSplitOf(masterId) : null,
+    ),
+    accessPromise.then((known) =>
+      can(known, "manage_catalog") ? loadSplitReview(masterId) : null,
+    ),
+  ]);
   if (!master) notFound();
   const t = fr.masterPage.credits;
 
@@ -66,6 +75,7 @@ export default async function MasterCreditsPage({
         <ContributorsSection
           masterId={master.id}
           contributors={contributors}
+          instrumental={instrumental}
           canEdit={can(access, "manage_catalog")}
         />
       )}

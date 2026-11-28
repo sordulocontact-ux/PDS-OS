@@ -2,11 +2,17 @@ import "server-only";
 
 import { redirect } from "next/navigation";
 
+import { masterReceived } from "@/lib/i18n/fr/master-received";
 import { routes } from "@/lib/auth/redirects";
 import {
   masterJourneyContext,
   masterTitleJourney,
 } from "@/lib/master-workflow/journey-context";
+import { journeyTitleStatus } from "@/lib/master-workflow/journey";
+import {
+  sourceStateLabel,
+  sourceTone,
+} from "@/lib/master-workflow/title-audio";
 import type { JourneyFileRequest } from "@/lib/master-workflow/journey-facts";
 import {
   titleMasterLabel,
@@ -21,6 +27,7 @@ import { loadProjectTitles } from "@/lib/projects/titles";
 import { createClient } from "@/lib/supabase/server";
 import type { MasterStepKey } from "@/lib/ui/master-steps";
 import type { CrumbOption } from "@/lib/ui/module-frame";
+import type { Tone } from "@/lib/ui/state-tones";
 import { masterStepHref } from "@/lib/ui/master-steps";
 import { trackedCache } from "@/lib/projects/live-deps";
 
@@ -35,6 +42,8 @@ export type MasterTitleChoice = {
   // Where it stands in the Master (« Mix V2 à valider »); null: nothing yet.
   state: string | null;
   done: boolean;
+  // Where its Source stands, the dot of the Source's title list.
+  dot: { tone: Tone; label: string };
   // A version of it waits for a decision.
   pending: boolean;
   // What it waits for, for the Master's overview (lot 9): its source, a
@@ -114,6 +123,8 @@ export const loadMasterTitleScope = trackedCache(
         (t) => t.id === title.master!.id && t.sources.length > 0,
       );
       const waiting = waitingOf(state, sourced);
+      const factTitle = facts.titles.find((t) => t.id === title.master!.id);
+      const audio = factTitle ? journeyTitleStatus(facts, factTitle) : null;
       return [
         {
           masterId: title.master.id,
@@ -124,6 +135,9 @@ export const loadMasterTitleScope = trackedCache(
             masterTitle: masterNameOf(title.master),
             artists: titleGuestNames(title.participations),
           }),
+          dot: audio
+            ? { tone: sourceTone(audio), label: sourceStateLabel(audio) }
+            : { tone: "neutral", label: masterReceived.state.missing },
           state: titleMasterLabel(state),
           done: state.kind === "final",
           pending: state.kind === "round" && state.decision === "pending",
@@ -202,6 +216,7 @@ export function titleCrumb(
       detail: choice.state ?? undefined,
       current: choice.masterId === scope.active.masterId,
       done: choice.done,
+      dot: choice.dot,
     })),
   };
 }

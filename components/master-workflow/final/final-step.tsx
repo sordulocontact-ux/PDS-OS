@@ -1,6 +1,6 @@
 import Link from "next/link";
 
-import { AudioFileCard } from "@/components/master-workflow/source/audio-file-card";
+import { AudioFileCard } from "@/components/master-workflow/shared/audio-file-card";
 import { buttonVariants, ButtonRoll } from "@/components/ui/button";
 import { FactRow, FactRows } from "@/components/ui/fact-row";
 import { ToneCallout } from "@/components/ui/tone-callout";

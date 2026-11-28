@@ -9,7 +9,7 @@ import { masterSource } from "@/lib/i18n/fr/master-source";
 import type { SourceVersion } from "@/lib/master-workflow/source-step";
 
 import { AudioFileActions } from "./audio-file-actions";
-import { AudioFileCard } from "./audio-file-card";
+import { AudioFileCard } from "@/components/master-workflow/shared/audio-file-card";
 
 const fr = { catalog, masterReceived, masterSource };
 
