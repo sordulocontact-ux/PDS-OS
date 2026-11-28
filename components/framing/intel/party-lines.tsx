@@ -1,37 +1,42 @@
 "use client";
 
 import Link from "next/link";
+import { useState } from "react";
 
-import { PartyChoice } from "@/components/framing/intel/party-choice";
+import { PartyCard } from "@/components/framing/intel/party-card";
 import { buttonVariants, ButtonRoll } from "@/components/ui/button";
+import {
+  DataTable,
+  DataTableBody,
+  DataTableCell,
+  DataTableHead,
+  DataTableHeader,
+  DataTableLink,
+  DataTableMedia,
+  DataTableRow,
+} from "@/components/ui/data-table";
 import { StatusBadge } from "@/components/ui/status-badge";
 import { ToneCallout } from "@/components/ui/tone-callout";
+import type { LegalPartyBoard } from "@/lib/framing/legal-parties";
 import {
-  partyDecisionText,
-  type DocumentStatus,
-  type LegalPartyBoard,
-} from "@/lib/framing/legal-parties";
+  partyDocument,
+  partySituation,
+  partyStateLabel,
+} from "@/lib/framing/legal-party-words";
 import { framingIntel } from "@/lib/i18n/fr/framing-intel";
-import { partyStatusTone } from "@/lib/ui/state-tones";
+import { framingPartyTone } from "@/lib/ui/state-tones";
 
 const fr = { framingIntel };
 
-const day = new Intl.DateTimeFormat("fr-FR", {
-  dateStyle: "long",
-  timeZone: "Europe/Paris",
-});
-
 /**
- * « Parties impliquées » (PROJ-BUG-03): every party the project's records
- * name, each qualified by a person — never by its role alone —, in its line
- * with one click (PartyChoice, proto « Qualifier les parties », Sacha
- * 10/11/2026: a window per person was tedious); « n sur N à qualifier » is
- * said under the question's title (QuestionScreen `why`).
- * A party not qualified yet reads « À qualifier » for the others; a contract
- * found in Contrats joins « Trouvé dans », a lead, never applied. Roles nobody holds are
- * named apart: no party.
+ * « Quels contrats faut-il prévoir ? » (PROJ-BUG-03; retours d'Ibé « PDS MIC
+ * 3 », 02): a grid to read — each party with its titles, what it is to the
+ * project, the contract PO proposes, its state —, and a card to decide the
+ * party chosen in it (the first one still open, at first). An artist's
+ * nature is the Juridique's own decision (PartyCard). The decisions left are
+ * named at the head of the step (« À décider »), not counted here.
  * Also in the card « 06 · Cadre juridique » once the question is answered,
- * one party per line, still qualified there while the dimension is open.
+ * still decided there while the dimension is open.
  */
 export function PartyLines({
   projectId,
@@ -39,6 +44,7 @@ export function PartyLines({
   members,
   legacy,
   editable,
+  canDecide,
   nextHref,
 }: {
   projectId: string;
@@ -47,12 +53,17 @@ export function PartyLines({
   // A free-text answer written before the qualification, kept in sight.
   legacy: string | null;
   editable: boolean;
+  // May decide the Juridique's contracts (manage_legal).
+  canDecide: boolean;
   // The question screen goes on to the next question; the card does not.
   nextHref?: string;
 }) {
   const t = fr.framingIntel.parties;
-  const nameOf = (personId: string) =>
-    members.find((m) => m.personId === personId)?.name ?? null;
+  const open = board.lines.find((l) => !l.settled && !l.automatic);
+  const [picked, setPicked] = useState<string | null>(null);
+  const selected = editable
+    ? (board.lines.find((l) => l.key === picked && !l.automatic) ?? open)
+    : undefined;
 
   return (
     <div className="flex flex-col gap-4">
@@ -60,69 +71,73 @@ export function PartyLines({
       {board.lines.length === 0 ? (
         <p className="text-body-md text-muted-foreground">{t.none}</p>
       ) : (
-        // No hairline between parties: each one's choice already sets it
-        // apart (Sacha 10/11/2026).
-        <ul className="flex flex-col gap-5">
-          {board.lines.map((line) => {
-            const d = line.decision;
-            const status = d?.document_status as DocumentStatus | undefined;
-            return (
-              <li key={line.key} className="flex flex-col gap-2.5 modern:gap-2">
-                {/* The party and where it was found, read as one block. */}
-                <div className="flex flex-col gap-0.5">
-                  <span className="flex flex-wrap items-center justify-between gap-2">
-                    <span className="text-body-md font-semibold break-words">
-                      {line.name}
-                      {line.roles.length > 0 && (
-                        <span className="font-medium text-muted-foreground">
-                          {" "}
-                          · {line.roles.join(", ")}
-                        </span>
-                      )}
-                    </span>
-                    {/* The one who qualifies reads the state in the choice. */}
-                    {!editable && (
-                      <StatusBadge
-                        tone={status ? partyStatusTone[status] : "warning"}
-                        size="sm"
+        <DataTable>
+          <DataTableHeader>
+            <DataTableHead icon="person" fill>
+              {t.columns.party}
+            </DataTableHead>
+            <DataTableHead icon="role" hideBelow="md">
+              {t.columns.situation}
+            </DataTableHead>
+            <DataTableHead icon="contract">{t.columns.document}</DataTableHead>
+            <DataTableHead icon="status">{t.columns.state}</DataTableHead>
+          </DataTableHeader>
+          <DataTableBody>
+            {board.lines.map((line) => (
+              <DataTableRow
+                key={line.key}
+                className={
+                  selected?.key === line.key
+                    ? "bg-[var(--selection-bg)] has-[[data-row-link]]:hover:bg-[var(--selection-bg)]"
+                    : undefined
+                }
+              >
+                <DataTableCell fill className="w-full max-w-0">
+                  <DataTableMedia
+                    title={
+                      <DataTableLink
+                        href={null}
+                        onOpen={
+                          editable && !line.automatic
+                            ? () => setPicked(line.key)
+                            : undefined
+                        }
                       >
-                        {status ? t.statuses[status] : t.undecided}
-                      </StatusBadge>
-                    )}
-                  </span>
-                  {d ? (
-                    <span className="text-caption text-muted-foreground">
-                      {partyDecisionText(line, nameOf)}
-                      {" · "}
-                      {t.decidedBy(
-                        d.decided_by ? nameOf(d.decided_by) : null,
-                        day.format(new Date(d.decided_at)),
-                      )}
-                    </span>
-                  ) : (
-                    <span className="text-caption text-muted-foreground">
-                      {t.found(
-                        [
-                          ...line.origins,
-                          ...(line.suggestion
-                            ? [t.inContracts(line.suggestion.contract.title)]
-                            : []),
-                        ].join(", "),
-                      )}
-                    </span>
-                  )}
-                </div>
-                {editable && (
-                  <PartyChoice
-                    projectId={projectId}
-                    line={line}
-                    members={members}
+                        {line.name}
+                      </DataTableLink>
+                    }
+                    subtitle={line.titles.join(" · ") || undefined}
                   />
-                )}
-              </li>
-            );
-          })}
-        </ul>
+                </DataTableCell>
+                <DataTableCell hideBelow="md" className="max-w-56">
+                  <span className="line-clamp-2 break-words whitespace-normal">
+                    {partySituation(line)}
+                  </span>
+                </DataTableCell>
+                <DataTableCell className="max-w-56">
+                  <span className="line-clamp-2 break-words whitespace-normal">
+                    {partyDocument(line)}
+                  </span>
+                </DataTableCell>
+                <DataTableCell>
+                  <StatusBadge tone={framingPartyTone[line.state]} size="sm">
+                    {partyStateLabel(line.state)}
+                  </StatusBadge>
+                </DataTableCell>
+              </DataTableRow>
+            ))}
+          </DataTableBody>
+        </DataTable>
+      )}
+      {selected && (
+        <PartyCard
+          key={selected.key}
+          projectId={projectId}
+          line={selected}
+          members={members}
+          canDecide={canDecide}
+          onSaved={() => setPicked(null)}
+        />
       )}
       {board.unassignedRoles.length > 0 && (
         <p className="text-caption text-muted-foreground">

@@ -60,6 +60,8 @@ export function DimensionRows({
   parties: {
     board: LegalPartyBoard;
     members: Array<{ personId: string; name: string }>;
+    // May decide the Juridique's contracts (manage_legal).
+    canDecide: boolean;
   };
   // « Avancement » and the dictation beside it (the page's).
   header: React.ReactNode;
@@ -196,6 +198,7 @@ export function DimensionRows({
                         projectId={projectId}
                         board={parties.board}
                         members={parties.members}
+                        canDecide={parties.canDecide}
                         legacy={null}
                         editable={mine}
                       />

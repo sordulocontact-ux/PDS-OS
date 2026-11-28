@@ -3,6 +3,7 @@ import "server-only";
 import type { Access } from "@/lib/auth/access";
 import type { AudioState } from "@/lib/catalog/title-rules";
 import type { Provenance } from "@/lib/framing/brief";
+import type { StoredAgreement } from "@/lib/framing/legal-agreements";
 import { provenanceLookup } from "@/lib/framing/provenance";
 import { loadFraming, type FramingData } from "@/lib/framing/queries";
 import { todayInParis } from "@/lib/insights/dates";
@@ -36,6 +37,9 @@ export type KnownCredit = {
   name: string;
   role: string;
   contactId: string | null;
+  // A performer: their artist page, for the Juridique's key of a guest
+  // artist (« artist:<id> »).
+  artistId?: string | null;
 };
 export type KnownContract = {
   id: string;
@@ -104,6 +108,9 @@ export type FramingKnowledge = {
   legalContacts: KnownLegalContact[];
   // What a person decided for each legal party (PROJ-BUG-03).
   legalPartyDecisions: LegalPartyRow[];
+  // Each person's contract as the Juridique holds it (PDS MIC 3, 02): one
+  // source for the nature (project_agreement_natures).
+  agreements: StoredAgreement[];
   partyContracts: PartyContract[];
   masterBriefStarted: boolean;
   legalIntakeStarted: boolean;
@@ -149,6 +156,7 @@ export async function loadFramingKnowledge(
     briefsRes,
     callsRes,
     collectiveTitles,
+    agreementsRes,
   ] = await Promise.all([
     loadFraming(projectId, access),
     supabase
@@ -169,7 +177,7 @@ export async function loadFramingKnowledge(
     masterIds.length
       ? supabase
           .from("master_artists")
-          .select("master_id, role, artist:artists!inner(name)")
+          .select("master_id, role, artist_id, artist:artists!inner(name)")
           .in("master_id", masterIds)
       : none,
     supabase
@@ -237,20 +245,46 @@ export async function loadFramingKnowledge(
       .eq("project_id", projectId)
       .order("occurred_at", { ascending: false }),
     project.collective ? loadProjectTitles(projectId) : Promise.resolve([]),
+    supabase.rpc("project_agreement_natures", { p_project_id: projectId }),
   ]);
   if (!framing) return null;
 
   const deadlines = deadlinesRes.data ?? [];
+  if (agreementsRes.error)
+    console.error("[framing] agreements:", agreementsRes.error.message);
 
   const audioOf = new Map(
     (titlesRes.data ?? []).map((t) => [t.id, t.audio_state as AudioState]),
+  );
+  // A guest artist's page linked to a contact of the Réseau: the person the
+  // Juridique decides for (featuredKey).
+  const performerArtists = [
+    ...new Set(
+      (performersRes.data ?? [])
+        .filter((p) => p.role === "featuring")
+        .map((p) => p.artist_id),
+    ),
+  ];
+  const artistContacts = performerArtists.length
+    ? await supabase
+        .from("network_contacts")
+        .select("id, artist_id")
+        .in("artist_id", performerArtists)
+        .is("archived_at", null)
+    : { data: [] as Array<{ id: string; artist_id: string | null }> };
+  const contactOfArtist = new Map(
+    (artistContacts.data ?? []).map((c) => [c.artist_id, c.id]),
   );
   const credits: KnownCredit[] = [
     ...(performersRes.data ?? []).map((p) => ({
       masterId: p.master_id,
       name: p.artist.name,
       role: p.role === "featuring" ? "featuring" : "performer",
-      contactId: null,
+      contactId:
+        p.role === "featuring"
+          ? (contactOfArtist.get(p.artist_id) ?? null)
+          : null,
+      artistId: p.artist_id,
     })),
     ...(contributorsRes.data ?? []).map((c) => ({
       masterId: c.master_id,
@@ -378,6 +412,15 @@ export async function loadFramingKnowledge(
     })),
     legalContacts,
     legalPartyDecisions: legalPartiesRes.data ?? [],
+    agreements: (agreementsRes.data ?? []).map((r) => ({
+      source: r.source,
+      personKey: r.person_key,
+      contactId: r.contact_id,
+      decision: r.decision,
+      nature: r.nature,
+      contractType: r.contract_type,
+      generated: r.generated,
+    })),
     partyContracts,
     masterBriefStarted: (masterBriefRes.data ?? []).length > 0,
     legalIntakeStarted: (legalRes.data ?? []).length > 0,

@@ -76,7 +76,10 @@ async function loadPlanLaunch(projectId: string) {
  * looking. Null when the project cannot be read or is not launched.
  */
 export const framingJourneyContext = trackedCache(
-  byProjectVersion("framing-context", async (projectId: string) => {
+  // « -2 » (PDS MIC 3, 02, 28/11/2026): what PO knows now holds each
+  // person's contract (project_agreement_natures); a view kept in the
+  // database before did not read it and would never be refreshed by it.
+  byProjectVersion("framing-context-2", async (projectId: string) => {
     const [access, project] = await allInOrder([
       requireApproved(),
       getProject(projectId),

@@ -13,6 +13,7 @@ import { QuestionScreen } from "@/components/framing/intel/question-screen";
 import { ResultLine } from "@/components/shell/module/result-banner";
 import { DimensionListTitle } from "@/components/ui/dimension-list";
 import { ToneCallout } from "@/components/ui/tone-callout";
+import { can } from "@/lib/auth/access";
 import { routes } from "@/lib/auth/redirects";
 import { editableDimensions } from "@/lib/framing/analyse";
 import { needsSomeone, type QuestionState } from "@/lib/framing/assess";
@@ -131,8 +132,30 @@ export default async function FramingDimensionsPage({
       ? checked[0].dimension
       : null;
   const partyBoard = legalPartyBoard(k);
+  const canDecide = can(ctx.access, "manage_legal");
+  // The legal frame's parties still without their contract (PDS MIC 3, 02):
+  // decisions to make, at the head with the contradictions, never counted.
+  const partyDecisions = editableIn("legal")
+    ? partyBoard.lines
+        .filter((l) => !l.settled)
+        .map((l) => ({
+          key: `party:${l.key}`,
+          dimension: "legal" as const,
+          question: "legal_parties" as const,
+          text:
+            l.kind === "artist"
+              ? ti.parties.decision(l.name, l.titles)
+              : ti.parties.toQualifyDecision(l.name),
+        }))
+    : [];
   const lines = Object.fromEntries(
-    Object.keys(QUESTIONS).map((key) => [key, linesOf(key, k)]),
+    Object.keys(QUESTIONS).map((key) => [
+      key,
+      // The parties are the grid under the line: their count on it.
+      key === "legal_parties" && partyBoard.lines.length > 0
+        ? [ti.parties.count(partyBoard.lines.length)]
+        : linesOf(key, k),
+    ]),
   );
 
   // PO's question, in the box or opened in place under its line.
@@ -162,7 +185,6 @@ export default async function FramingDimensionsPage({
       ...requestsAt(openRequests, q.dimension, null),
     ];
     const at = place.variant === "box" ? questions.indexOf(q) : -1;
-    const board = q.key === "legal_parties" ? partyBoard : null;
     return (
       <>
         {asking.length > 0 && (
@@ -188,11 +210,6 @@ export default async function FramingDimensionsPage({
           variant={place.variant}
           close={place.close}
           at={place.at}
-          why={
-            board && board.lines.length > 0
-              ? ti.parties.toQualify(board.undecided, board.lines.length)
-              : undefined
-          }
           nav={
             at >= 0
               ? {
@@ -224,6 +241,7 @@ export default async function FramingDimensionsPage({
               question={q}
               k={k}
               editable
+              canDecide={canDecide}
               nextHref={place.nextHref}
             />
           )}
@@ -323,9 +341,10 @@ export default async function FramingDimensionsPage({
             3, 04: decisions first), for whoever answers there. */}
         <FramingDecisions
           projectId={projectId}
-          conflicts={assessment.conflicts.filter((c) =>
-            editableIn(c.dimension),
-          )}
+          conflicts={[
+            ...assessment.conflicts.filter((c) => editableIn(c.dimension)),
+            ...partyDecisions,
+          ]}
           box={question?.key ?? null}
         />
         {box}
@@ -337,7 +356,7 @@ export default async function FramingDimensionsPage({
           line={line || null}
           keepOpen={keepOpen}
           editable={editableIn}
-          parties={{ board: partyBoard, members: k.framing.members }}
+          parties={{ board: partyBoard, members: k.framing.members, canDecide }}
           verify={checked.map((q) => q.key)}
           openFirst={asked || lineQ ? null : (checked[0]?.dimension ?? null)}
           lastDimension={lastDimension}

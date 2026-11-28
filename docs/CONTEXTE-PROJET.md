@@ -197,6 +197,11 @@ Décisions prises en construisant le lot (`docs/ARCHITECTURE.md` § 8 undecies),
   partie est qualifiée par une personne ; le code ne propose un statut que sur preuve (un
   contrat de Contrats dont la personne est partie). Une règle par rôle (producteur, mixeur,
   masteriseur…) est à donner par le label, avec sa source.
+  **28/11/2026 (PDS MIC 3, 02)** : pour un artiste ou un intervenant, la question est la
+  **nature du contrat** (licence, coproduction, participation / featuring, licence de
+  l'instrumentale, autre), décidée par une personne et tenue par le Juridique ; le document
+  proposé en découle par le code. La règle « tel rôle → tel document » reste ouverte pour les
+  parties qui ne sont pas des artistes (studio, prestataire de l'équipe).
 - **« Continuer sans enregistrement »** (PROJ-BUG-01). Un call sans audio n'a pas d'état
   aujourd'hui (pas de « tenu sans enregistrement ») : à définir avant d'offrir ce choix.
 - **Décisions prises sans le ticket pour les lots 6 à 11 et UX-01** (12/10/2026), à confirmer :

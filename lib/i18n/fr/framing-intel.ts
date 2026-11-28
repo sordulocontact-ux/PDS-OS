@@ -204,10 +204,10 @@ export const framingIntel = {
       none: "Rien n'est commencé",
     },
     legal_parties: {
-      label: "Parties impliquées",
-      ask: "Qui est impliqué juridiquement ?",
-      confirm: "Qualifiez chaque partie",
-      why: "Pour chacun, le document qu'il faut. Travailler sur le projet ne fait pas d'un intervenant une partie au contrat.",
+      label: "Contrats à prévoir",
+      ask: "Quels contrats faut-il prévoir ?",
+      confirm: "Quels contrats faut-il prévoir ?",
+      why: "Pour chaque artiste, la nature de son contrat ; le Juridique la valide.",
       placeholder: (artist: string) =>
         `Ex. ${artistOr(artist)} (interprète), Jo (compositeur)`,
       none: "Personne en dehors de PDS",
@@ -221,12 +221,14 @@ export const framingIntel = {
       none: "Aucun accord",
     },
     legal_needs: {
-      label: "Contrats et droits à prévoir",
-      ask: "Quels autres contrats ou droits faudra-t-il sans doute ?",
-      confirm: "Est-ce bien ce qu'il faudra prévoir ?",
-      why: "En plus des parties qualifiées : une autorisation, un droit à l'image… Le Juridique partira de là.",
+      label: "Autres droits à prévoir",
+      ask: "Faut-il prévoir d'autres contrats ou droits ?",
+      confirm: "Est-ce bien ce qu'il faudra prévoir en plus ?",
+      why: "En plus des contrats des artistes : une autorisation, un droit à l'image… Le Juridique partira de là.",
       placeholder: "Ex. une autorisation pour le sample du refrain",
-      none: "Rien à prévoir",
+      // Never « Rien à prévoir »: the contracts of the parties are apart
+      // (PDS MIC 3, 02, a Brief said « Rien à prévoir » over 7 dossiers).
+      none: "Rien d'autre à prévoir",
     },
     legal_secured: {
       label: "Éléments sécurisés",
@@ -256,7 +258,7 @@ export const framingIntel = {
     notProvided: (label: string) => `${label} : non renseigné`,
     openPoint: (question: string) => `Question d'un call : ${question}`,
     partyAction: (status: string, name: string, owner: string | null) =>
-      `${status} : ${name}${owner ? ` (suivi : ${owner})` : ""}`,
+      `${status} : ${name}${owner ? ` (responsable : ${owner})` : ""}`,
     owner: (name: string) => `Responsable du projet : ${name}`,
     validator: (name: string) => `Valide le Brief : ${name}`,
     blocker: (text: string) => `Blocage juridique : ${text}`,
@@ -358,39 +360,114 @@ export const framingIntel = {
     proofLost: (name: string, contract: string) =>
       `${name} : « Existant », mais le contrat « ${contract} » n'est plus signé.`,
   },
-  // The legal parties, qualified one by one (PROJ-BUG-03).
+  // The legal frame: each party's contract (PROJ-BUG-03; PDS MIC 3, 02).
   parties: {
-    undecided: "À qualifier",
     count: (n: number) => plural(n, "partie", "parties"),
-    // Qualified in the list, one click each (Sacha 10/11/2026).
-    toQualify: (left: number, total: number) =>
-      left
-        ? `${left} sur ${total} à qualifier`
-        : `${plural(total, "partie qualifiée", "parties qualifiées")}`,
     statusFor: (name: string) => `Document avec ${name}`,
-    qualified: (status: string) => `Qualifié · ${status}`,
+    qualified: (status: string) => `Enregistré · ${status}`,
     saveReason: "Enregistrer",
-    addDetails: "Préciser la relation et le suivi",
-    editDetails: "Modifier la relation et le suivi",
-    closeDetails: "Fermer",
-    detailsSaved: "Relation et suivi enregistrés",
     found: (origins: string) => `Trouvé dans : ${origins}`,
-    // Added to « Trouvé dans », never a line of its own (Sacha 10/11/2026).
-    inContracts: (contract: string) => `Contrats (« ${contract} »)`,
-    decidedBy: (name: string | null, date: string) =>
-      `Qualifié${name ? ` par ${name}` : ""} le ${date}`,
     unassigned: (roles: string[]) =>
-      `Rôles non attribués : ${roles.join(", ")}. Ils seront qualifiés une fois attribués : pas de partie, pas de document à prévoir d'ici là.`,
-    legacy: (text: string) => `Réponse écrite avant la qualification : ${text}`,
+      `Rôles non attribués : ${roles.join(", ")}.`,
+    legacy: (text: string) => `Réponse écrite avant : ${text}`,
     none: "Aucune partie dans les crédits, l'équipe ou le Juridique.",
     relationLabel: "Relation avec PDS",
     relationNone: "Non précisée",
-    ownerLabel: "Qui suit",
-    ownerNone: "Personne",
+    ownerLabel: "Responsable du dossier",
+    ownerHint: "Prépare le dossier pour le Juridique",
     noteLabel: "Pourquoi",
     noteRequired: "Dites pourquoi aucun document n'est nécessaire.",
-    contract: (title: string) => `Contrat : ${title}`,
-    owner: (name: string) => `Suivi : ${name}`,
+    owner: (name: string) => `Responsable du dossier : ${name}`,
+    // The grid (titre / situation / contrat proposé / état).
+    columns: {
+      party: "Artiste · titres",
+      situation: "Situation",
+      document: "Contrat proposé",
+      state: "État",
+    },
+    situations: {
+      main: "Artiste principal",
+      featuring: "Artiste invité",
+      beatmaker: "Beatmaker",
+      other: "Intervenant",
+    },
+    states: {
+      automatic: "Automatique",
+      to_choose: "Contrat à choisir",
+      proposed: "Proposé",
+      to_validate: "À valider",
+      validated: "Validé",
+      not_needed: "Pas d'accord nécessaire",
+      to_qualify: "À qualifier",
+      existing: "Existant",
+      to_verify: "À vérifier",
+      to_prepare: "À préparer",
+      not_applicable: "Non applicable",
+    },
+    // The document PDS proposes for a nature: its object and what the
+    // Juridique checks, in one line (code, never the model).
+    documents: {
+      label: "Document proposé",
+      natures: {
+        licence: {
+          title: "Licence du master",
+          clauses: "Durée, territoire, redevances, crédits.",
+        },
+        coproduction: {
+          title: "Contrat de coproduction phonographique",
+          clauses: "Propriété du master, apports, dépenses, recettes, durée.",
+        },
+        participation: {
+          title: "Contrat de participation / featuring",
+          clauses: "Prestation, rémunération, crédits, image.",
+        },
+        instrumental_licence: {
+          title: "Licence d'exploitation de l'instrumentale",
+          clauses:
+            "Une seule licence : exclusivité, durée, territoire, rémunération, crédits, fichiers livrés, samples.",
+        },
+        other: {
+          title: "Autre accord",
+          clauses: null,
+        },
+      },
+      toChoose: "Décision requise",
+      none: "Aucun contrat",
+      noArtistContract: "Aucun contrat artiste",
+      artistContract: "Contrat d'artiste",
+      other: "—",
+      // Apart from the licence: the work's split, then the SACEM.
+      splitApart: "Split sheet puis SACEM : suivis à part, au Juridique.",
+    },
+    // The card of one party, to decide.
+    card: {
+      title: (name: string) => `Contrat avec ${name}`,
+      legend: "Nature du contrat",
+      notNeeded: "Pas d'accord nécessaire",
+      notNeededHint: "Aucun contrat avec cette personne.",
+      natureHints: {
+        licence: "Le master est concédé à PDS.",
+        coproduction: "Financement, risques et revenus partagés.",
+        participation: "Intervient sur le titre produit par PDS.",
+        instrumental_licence:
+          "Concède l'instrumentale qu'il ou elle a composée.",
+        other: "Le dossier reste à qualifier avec le Juridique.",
+      },
+      proposed: "proposé par PO",
+      fromRule: "règle du projet",
+      reasonLabel: "Pourquoi",
+      reasonHint: "Jamais « déjà payé » seul.",
+      saved: (name: string) => `Contrat de ${name} enregistré`,
+      ownerSaved: "Responsable enregistré",
+      statusLegend: (name: string) => `Document avec ${name}`,
+      generated: "Le contrat est rédigé au Juridique.",
+      readOnly: "Le Juridique décide de ce contrat.",
+    },
+    decision: (name: string, titles: string[]) =>
+      titles.length
+        ? `Contrat à choisir : ${name} (${titles.join(", ")})`
+        : `Contrat à choisir : ${name}`,
+    toQualifyDecision: (name: string) => `À qualifier : ${name}`,
     relations: {
       client: "Client",
       provider: "Prestataire",

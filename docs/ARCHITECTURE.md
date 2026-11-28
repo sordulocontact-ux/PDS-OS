@@ -1852,6 +1852,35 @@ liste), est obligatoire ou non, accepte ou non « Rien à signaler » (`{"none":
   signer un contrat » pour une partie existante, non nécessaire ou non applicable
   (`InventoryRows.settledParties`). PO ne lit plus `legal_parties` dans un texte ; la
   consigne lui interdit de prendre un arrangement de production pour un accord juridique.
+  **Contrats à prévoir** (PDS MIC 3, sujet 02, 28/11/2026, `lib/framing/legal-parties.ts`,
+  `legal-party-words.ts`, `legal-agreements.ts`, `…20261128191101`) : la question devient
+  « Quels contrats faut-il prévoir ? ». Trois sortes de parties : un **artiste ou un
+  intervenant** (crédité hors artiste principal, invité, intervenant du Juridique) reçoit la
+  **nature de son contrat**, la notion partagée du Juridique (`AGREEMENT_NATURES` : Licence du
+  master, Coproduction, Participation · featuring, Licence instrumentale pour qui compose,
+  Autre accord) ou « Pas d'accord nécessaire » avec pourquoi ; elle est **la décision du
+  Juridique** (`decidePartyContract` → `decideAgreement` → `decide_legal_agreement`, une seule
+  source, aucune nature dans `framing_legal_parties`, qui ne garde que le responsable et le
+  statut assorti « À préparer » / « Non nécessaire » pour ses lecteurs). Elle est lue par
+  `project_agreement_natures(p_project_id)` (definer, quiconque voit le projet : sorte et nature
+  seulement, jamais la raison ni le montant), dans le même ordre que `agreementRows` (besoin,
+  raison, décision). PO propose la nature (règle du projet, sinon `proposedNature`), jamais
+  appliquée ; le **document proposé** est du code (`partyDocument` : Licence de master, Contrat
+  de coproduction phonographique, Contrat de participation / featuring, Licence d'exploitation
+  de l'instrumentale, une seule licence pour le beatmaker ; split et SACEM suivis à part au
+  Juridique). L'**artiste principal** garde son statut de document (un collectif : PDS lui-même,
+  « Automatique ») ; **les autres** (studio, photographe de l'équipe) gardent statut et
+  « Relation avec PDS », seuls à l'avoir. Chaque partie a un **Responsable du dossier** (ex-« Qui
+  suit », par défaut le responsable du projet). Écran : grille à lire (partie et titres,
+  situation, contrat proposé, état : Contrat à choisir, Proposé, À valider, Validé — par la
+  Confirmation du Juridique —, Pas d'accord nécessaire, Automatique) et une carte pour décider
+  la partie choisie (`PartyLines` → `PartyCard`, `PartyContract`, `PartyChoice`, `PartyOwner`).
+  **Condition de sortie** : la question n'est connue que quand chaque partie a sa nature (ou
+  son statut) et un responsable ; ce qui manque est listé en tête dans « À décider »
+  (`FramingDecisions`), jamais un bouton désactivé. **Brief** : « Contrats à prévoir » ligne par
+  partie (titres, situation, document, état, responsable), les contrats décidés en Prérequis,
+  jamais « Rien à prévoir » (la question voisine devient « Autres droits à prévoir » / « Rien
+  d'autre à prévoir ») ni « Contrats rattachés : Aucun » (fait montré seulement s'il y en a).
 - **Provenance** (PROJ-BUG-02, `components/framing/source-line.tsx`) : toute valeur dit son
   état (« Suggestion de PO · à confirmer », « Repris de … · à vérifier », « Confirmé par X
   le … ») et sa source ; une source de call ouvre **le passage** de la transcription

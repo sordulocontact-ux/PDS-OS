@@ -19,6 +19,7 @@ import {
 } from "@/lib/framing/confirm";
 import { QUESTIONS } from "@/lib/framing/dimensions";
 import { legalPartyBoard } from "@/lib/framing/legal-parties";
+import { decidePartyContract } from "@/lib/framing/actions/legal-parties";
 import {
   loadFramingKnowledge,
   type FramingKnowledge,
@@ -79,10 +80,23 @@ async function fillQuestion(
       manual(fakeValue(q, k));
     return logged(await brief(row), `framing ${q.key}`);
   }
-  // Legal parties: each one qualified « À vérifier », the one status that
-  // asserts nothing (PROJ-BUG-03), never confirmed in bulk.
+  // Legal parties (PROJ-BUG-03; PDS MIC 3, 02): an artist's contract of
+  // the nature PO proposes (else « Autre accord », to qualify with the
+  // Juridique), as the Juridique's decision; anyone else « À vérifier »,
+  // the one status that asserts nothing; never confirmed in bulk.
   if (kind === "parties" && q.status === "to_confirm") {
-    const undecided = legalPartyBoard(k).lines.filter((l) => !l.decision);
+    const lines = legalPartyBoard(k).lines.filter((l) => !l.settled);
+    for (const l of lines.filter((x) => x.kind === "artist"))
+      await decidePartyContract(projectId, {
+        key: l.key,
+        decision: "agreement",
+        nature: l.proposed ?? "other",
+        reason: null,
+      });
+    const undecided = lines.filter(
+      (l) => l.kind !== "artist" && !l.automatic && !l.decision,
+    );
+    if (undecided.length === 0) return true;
     return logged(
       await supabase.from("framing_legal_parties").insert(
         undecided.map((l) => ({

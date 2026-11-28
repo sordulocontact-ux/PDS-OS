@@ -48,8 +48,10 @@ export function BriefVersionDoc({
           ...d.items.map((item) => ({
             key: item.key,
             label: item.label,
+            // One entry per line, as its PDF (PDS MIC 3, 02: a party per
+            // line, never one long sentence).
             value: item.lines.length
-              ? item.lines.join(" · ")
+              ? item.lines.join("\n")
               : (item.value ?? t.notProvided),
             source: item.source ?? null,
           })),

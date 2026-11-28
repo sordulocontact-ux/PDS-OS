@@ -1,13 +1,13 @@
 "use client";
 
-import { IconCheck } from "nucleo-sharp-essential";
-import { useEffect, useState } from "react";
+import { useState } from "react";
 
 import { TextareaField } from "@/components/auth/textarea-field";
 import { OptionSelect } from "@/components/framing/option-select";
 import { useFramingAction } from "@/components/framing/use-framing-action";
 import { Button } from "@/components/ui/button";
 import { SegmentedControl } from "@/components/ui/segmented-control";
+import { toast } from "@/components/ui/toast";
 import { qualifyLegalParty } from "@/lib/framing/actions/legal-parties";
 import {
   DOCUMENT_STATUSES,
@@ -21,27 +21,25 @@ import { framingIntel } from "@/lib/i18n/fr/framing-intel";
 const fr = { framingIntel };
 
 const NONE = "none";
-// How long « ✓ Qualifié · … » stays under the party.
-const DONE_MS = 8000;
 
 /**
- * One legal party qualified in its line (PROJ-BUG-03; proto « Qualifier
- * les parties », Sacha 10/11/2026): the document it needs as one grey
- * segmented choice, saved at the click — no window per person. « Existant »
- * is offered only with a signed contract of Contrats, which proves it;
- * « Non nécessaire » and « Non applicable » open « Pourquoi » under the line
- * and save with the reason only. The relation with PDS and who follows,
- * optional, are given after, from a link under the line. Still one decision
- * by a person for each party, never deduced from a role.
+ * A party that is not an artist, qualified in its card (PROJ-BUG-03; proto
+ * « Qualifier les parties », Sacha 10/11/2026): the main artist, a studio or
+ * a provider of the team. The document it needs as one grey segmented
+ * choice, saved at the click. « Existant » is offered only with a signed
+ * contract of Contrats, which proves it; « Non nécessaire » and « Non
+ * applicable » open « Pourquoi » and save with the reason only. The relation
+ * with PDS (client, provider…) only for a party that is not an artist at
+ * all (PDS MIC 3, 02: never for an artist). Still one decision by a person
+ * for each party, never deduced from a role; an artist's contract is
+ * PartyContract's.
  */
 export function PartyChoice({
   projectId,
   line,
-  members,
 }: {
   projectId: string;
   line: LegalPartyLine;
-  members: Array<{ personId: string; name: string }>;
 }) {
   const t = fr.framingIntel.parties;
   const d = line.decision;
@@ -52,13 +50,6 @@ export function PartyChoice({
   const [reasoned, setReasoned] = useState<DocumentStatus | null>(null);
   const [note, setNote] = useState("");
   const [tried, setTried] = useState(false);
-  const [more, setMore] = useState(false);
-  const [done, setDone] = useState<string | null>(null);
-  useEffect(() => {
-    if (!done) return;
-    const timer = setTimeout(() => setDone(null), DONE_MS);
-    return () => clearTimeout(timer);
-  }, [done]);
 
   const contractFor = (status: DocumentStatus) =>
     status === "existing"
@@ -67,10 +58,10 @@ export function PartyChoice({
   const save = (
     status: DocumentStatus,
     said: string,
-    patch: { relation?: string; owner?: string; note?: string } = {},
+    patch: { relation?: string; note?: string } = {},
   ) => {
     const relation = patch.relation ?? d?.relation ?? NONE;
-    const owner = patch.owner ?? d?.owner_person_id ?? NONE;
+    const owner = d?.owner_person_id ?? NONE;
     run(
       () =>
         qualifyLegalParty(projectId, {
@@ -86,13 +77,12 @@ export function PartyChoice({
       () => {
         setReasoned(null);
         setTried(false);
-        setDone(said);
+        toast.success(said);
       },
     );
   };
   const pick = (status: DocumentStatus | null) => {
     if (!status) return;
-    setDone(null);
     if (REASONED_STATUSES.includes(status)) {
       setReasoned(status);
       setNote(saved === status ? (d?.note ?? "") : "");
@@ -151,7 +141,7 @@ export function PartyChoice({
             <Button
               type="button"
               size="sm"
-              variant="ghost"
+              variant="outline"
               disabled={pending}
               onClick={() => setReasoned(null)}
             >
@@ -160,80 +150,32 @@ export function PartyChoice({
           </div>
         </form>
       )}
-      {done && (
-        <p
-          role="status"
-          className="flex items-center gap-1.5 text-caption font-semibold text-[color:var(--tone-success-fg)]"
-        >
-          <IconCheck aria-hidden className="size-4 shrink-0" />
-          {done}
-        </p>
+      {saved && !reasoned && line.kind === "other" && (
+        <div className="flex flex-col gap-1.5">
+          <label
+            htmlFor={`party-relation-${line.key}`}
+            className="text-caption font-medium"
+          >
+            {t.relationLabel}
+          </label>
+          <OptionSelect
+            id={`party-relation-${line.key}`}
+            label={t.relationLabel}
+            value={d?.relation ?? NONE}
+            disabled={pending}
+            onChange={(relation) =>
+              save(
+                saved,
+                t.qualified(
+                  t.relations[relation as PartyRelation] ?? t.relationNone,
+                ),
+                { relation },
+              )
+            }
+            options={{ [NONE]: t.relationNone, ...t.relations }}
+          />
+        </div>
       )}
-      {saved &&
-        !reasoned &&
-        (more ? (
-          <div className="flex flex-wrap items-end gap-3">
-            <div className="flex flex-col gap-1.5">
-              <label
-                htmlFor={`party-relation-${line.key}`}
-                className="text-caption text-[color:var(--text-secondary)]"
-              >
-                {t.relationLabel}
-              </label>
-              <OptionSelect
-                id={`party-relation-${line.key}`}
-                label={t.relationLabel}
-                value={d?.relation ?? NONE}
-                disabled={pending}
-                onChange={(relation) =>
-                  save(saved, t.detailsSaved, { relation })
-                }
-                options={{ [NONE]: t.relationNone, ...t.relations }}
-              />
-            </div>
-            <div className="flex flex-col gap-1.5">
-              <label
-                htmlFor={`party-owner-${line.key}`}
-                className="text-caption text-[color:var(--text-secondary)]"
-              >
-                {t.ownerLabel}
-              </label>
-              <OptionSelect
-                id={`party-owner-${line.key}`}
-                label={t.ownerLabel}
-                value={d?.owner_person_id ?? NONE}
-                disabled={pending}
-                onChange={(owner) => save(saved, t.detailsSaved, { owner })}
-                options={{
-                  [NONE]: t.ownerNone,
-                  ...Object.fromEntries(
-                    members.map((m) => [m.personId, m.name]),
-                  ),
-                }}
-              />
-            </div>
-            <Button
-              type="button"
-              size="sm"
-              variant="outline"
-              onClick={() => setMore(false)}
-            >
-              {t.closeDetails}
-            </Button>
-          </div>
-        ) : (
-          <div>
-            <Button
-              type="button"
-              size="sm"
-              variant="outline"
-              aria-expanded={false}
-              onClick={() => setMore(true)}
-            >
-              {d?.relation || d?.owner_person_id ? t.editDetails : t.addDetails}
-            </Button>
-          </div>
-        ))}
     </div>
   );
 }

@@ -438,9 +438,11 @@ export const rolesContext = (k: FramingKnowledge) => ({
 });
 
 /**
- * The legal parties (PROJ-BUG-03): known once a person has qualified every
- * one of them; to confirm while one is not; « Personne en dehors de PDS »
- * only stands while the records name nobody.
+ * The legal parties (PROJ-BUG-03; PDS MIC 3, 02): known once each one has
+ * its contract (a nature, or none, with its responsible) or, for a party
+ * that is not an artist, its status; to confirm while one has not — the
+ * Cadrage is never complete over a contract still to choose. « Personne en
+ * dehors de PDS » only stands while the records name nobody.
  */
 function partiesState(
   k: FramingKnowledge,
@@ -640,13 +642,13 @@ function factsOf(dimension: Dimension, k: FramingKnowledge) {
       ];
     case "start":
       return [];
+    // Never « Contrats rattachés : Aucun » beside contracts still to prepare
+    // (PDS MIC 3, 02): the contracts attached, only when there are some;
+    // what is to prepare is the parties' line.
     case "legal":
-      return [
-        {
-          label: t.contracts,
-          value: k.contracts.length ? String(k.contracts.length) : t.none,
-        },
-      ];
+      return k.contracts.length
+        ? [{ label: t.contracts, value: String(k.contracts.length) }]
+        : [];
   }
 }
 

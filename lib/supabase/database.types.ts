@@ -23768,6 +23768,18 @@ export type Database = {
           total_spent_cents: number
         }[]
       }
+      project_agreement_natures: {
+        Args: { p_project_id: string }
+        Returns: {
+          contact_id: string | null
+          contract_type: string | null
+          decision: string | null
+          generated: boolean
+          nature: string | null
+          person_key: string | null
+          source: string
+        }[]
+      }
       open_artist_budget: {
         Args: {
           p_amount_cents: number

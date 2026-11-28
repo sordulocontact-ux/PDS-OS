@@ -323,6 +323,19 @@ export const partyStatusTone: Record<string, Tone> = {
   not_applicable: "neutral",
 };
 
+/** A party of the Cadrage's legal frame (PDS MIC 3, 02): its contract to
+ * choose, proposed, to validate by the Juridique, validated; or the status
+ * of a party that is not an artist (partyStatusTone). */
+export const framingPartyTone: Record<string, Tone> = {
+  ...partyStatusTone,
+  automatic: "neutral",
+  to_choose: "warning",
+  proposed: "info",
+  to_validate: "action",
+  validated: "success",
+  to_qualify: "warning",
+};
+
 export const factTone: Record<string, Tone> = {
   known: "success",
   to_confirm: "info",

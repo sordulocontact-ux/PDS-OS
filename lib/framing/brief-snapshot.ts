@@ -17,7 +17,8 @@ import {
   type Dimension,
 } from "@/lib/framing/dimensions";
 import type { FramingKnowledge } from "@/lib/framing/knowledge";
-import { legalPartyBoard, partyLineText } from "@/lib/framing/legal-parties";
+import { legalPartyBoard } from "@/lib/framing/legal-parties";
+import { partyDocument, partyLineText } from "@/lib/framing/legal-party-words";
 import { teamBoard } from "@/lib/framing/team-board";
 import { framing } from "@/lib/i18n/fr/framing";
 import { framingGuide } from "@/lib/i18n/fr/framing-guide";
@@ -129,8 +130,9 @@ export function linesOf(
       ];
     }
     case "parties": {
-      // Each party with what a person decided (PROJ-BUG-03); a role nobody
-      // holds is said once, never turned into a party.
+      // Each party with its contract, its state and its responsible
+      // (PROJ-BUG-03; PDS MIC 3, 02); a role nobody holds is said once,
+      // never turned into a party.
       const board = legalPartyBoard(k);
       const nameOf = (personId: string) =>
         k.framing.members.find((m) => m.personId === personId)?.name ?? null;
@@ -241,6 +243,17 @@ function summaryOf(
   const nameOf = (personId: string) =>
     k.framing.members.find((m) => m.personId === personId)?.name ?? null;
   const statuses = fr.framingIntel.parties.statuses;
+  const ownerOf = (l: (typeof parties.lines)[number]) =>
+    l.ownerId ? nameOf(l.ownerId) : null;
+  // The contracts to secure, from the parties (PDS MIC 3, 02): an artist's
+  // contract decided (its document), a status « À préparer »; never left
+  // out of the Brief when a dossier is still to prepare.
+  const toPrepare = parties.lines.filter(
+    (l) =>
+      !l.automatic &&
+      ((l.kind === "artist" && l.agreement.kind === "agreement") ||
+        (l.kind !== "artist" && l.decision?.document_status === "to_prepare")),
+  );
   return {
     decisions: [...said("main_priority"), ...said("decisions_made")],
     open: [
@@ -254,16 +267,14 @@ function summaryOf(
         .filter((p) => p.status === "open")
         .map((p) => t.openPoint(p.question)),
       ...parties.lines
-        .filter((l) => l.decision?.document_status === "to_verify")
-        .map((l) =>
-          t.partyAction(
-            statuses.to_verify,
-            l.name,
-            l.decision?.owner_person_id
-              ? nameOf(l.decision.owner_person_id)
-              : null,
-          ),
-        ),
+        .filter((l) => !l.settled)
+        .map((l) => fr.framingIntel.parties.decision(l.name, l.titles)),
+      ...parties.lines
+        .filter(
+          (l) =>
+            l.kind !== "artist" && l.decision?.document_status === "to_verify",
+        )
+        .map((l) => t.partyAction(statuses.to_verify, l.name, ownerOf(l))),
     ],
     risks: [
       ...linesOf("legal_blockers", k).map(t.blocker),
@@ -272,17 +283,13 @@ function summaryOf(
     prerequisites: [
       ...said("prerequisites"),
       ...linesOf("deadlines", k).map(t.deadline),
-      ...parties.lines
-        .filter((l) => l.decision?.document_status === "to_prepare")
-        .map((l) =>
-          t.partyAction(
-            statuses.to_prepare,
-            l.name,
-            l.decision?.owner_person_id
-              ? nameOf(l.decision.owner_person_id)
-              : null,
-          ),
+      ...toPrepare.map((l) =>
+        t.partyAction(
+          l.kind === "artist" ? partyDocument(l) : statuses.to_prepare,
+          l.name,
+          ownerOf(l),
         ),
+      ),
     ],
     owners: [
       ...(k.project.ownerName ? [t.owner(k.project.ownerName)] : []),
