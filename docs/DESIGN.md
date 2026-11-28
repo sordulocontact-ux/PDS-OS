@@ -875,6 +875,15 @@ demander si l'utilisateur en a besoin **pour agir** ; sinon, elle ne s'écrit pa
 - **Dans le doute, retirer** : un texte manquant se rajoute sur demande ; un texte en trop fatigue tout le monde.
 - **Aucun historique à l'écran** (Ibé, 23/11/2026 : « ça ne sert à rien, on dirait que c'est pour des robots ») : ni section, ni page, ni bloc « Historique » / « Déjà fait » ; les journaux restent en base pour la frise, les notifications et PO. Restent à l'écran les listes qui sont des objets qu'on ouvre : versions de fichiers, conversations de PO, validations, fichiers à retélécharger.
 
+### Relecture avant validation (PDS MIC 3, 04, 28/11/2026)
+
+Une étape qu'on relit avant de la valider (Confirmation juridique, Brief du Master, Les 6 dimensions)
+met **ce qui reste à décider en tête** (`StepDecisions`, seulement s'il y en a, chaque ligne mène là où ça
+se décide), puis les **choix communs posés une fois** (« Règles du projet », direction artistique
+commune), puis **une ligne par titre** avec ses exceptions visibles et son détail en `SideSheet` ; une
+exception ne change que son titre. Un projet d'un seul titre n'a que la tête « À décider ». Jamais de
+longue liste brute de réponses ni de badges répétés.
+
 ### Sections d'une étape
 
 Dans une étape ouverte, chaque section a un titre à l'encre (`StepSection`, 18 px, semibold),

@@ -6,6 +6,7 @@ import { FramingStepFrame } from "@/components/framing/framing-step-frame";
 import { CloseLine } from "@/components/framing/dimensions/close-line";
 import { ContextReread } from "@/components/framing/dimensions/context-reread";
 import { DimensionRows } from "@/components/framing/dimensions/dimension-rows";
+import { FramingDecisions } from "@/components/framing/dimensions/framing-decisions";
 import { FramingReturn } from "@/components/framing/dimensions/framing-return";
 import { QuestionLines } from "@/components/framing/dimensions/question-lines";
 import { QuestionScreen } from "@/components/framing/intel/question-screen";
@@ -318,6 +319,15 @@ export default async function FramingDimensionsPage({
         {canEdit && stage === "in_progress" && contextUnread(k) && (
           <ContextReread projectId={projectId} />
         )}
+        {/* What contradicts itself, to resolve before the Brief (PDS MIC
+            3, 04: decisions first), for whoever answers there. */}
+        <FramingDecisions
+          projectId={projectId}
+          conflicts={assessment.conflicts.filter((c) =>
+            editableIn(c.dimension),
+          )}
+          box={question?.key ?? null}
+        />
         {box}
         <DimensionRows
           projectId={projectId}

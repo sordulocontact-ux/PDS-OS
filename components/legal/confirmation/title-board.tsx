@@ -7,9 +7,9 @@ import type { DecideContext } from "@/components/legal/confirmation/title-contra
 import { TitleSheet } from "@/components/legal/confirmation/title-sheet";
 import { TitleTable } from "@/components/legal/confirmation/title-table";
 import { EmptyNote } from "@/components/shell/empty-state";
+import { StepDecisions } from "@/components/shell/journey/step-decisions";
 import { StepSection } from "@/components/shell/journey/step-section";
 import { DataTableViews } from "@/components/ui/data-table";
-import { FactRow, FactRows } from "@/components/ui/fact-row";
 import { legal } from "@/lib/i18n/fr/legal";
 import {
   TITLE_VIEWS,
@@ -58,28 +58,16 @@ export function TitleBoard({
 
   return (
     <>
-      {canAct && decisions.length > 0 && (
-        <StepSection
+      {canAct && (
+        <StepDecisions
           title={t.decisions.title}
-          aside={
-            <span className="text-[length:var(--type-micro)] text-[color:var(--text-secondary)] tabular-nums">
-              {decisions.length}
-            </span>
-          }
-        >
-          <FactRows>
-            {decisions.map((d) => (
-              <FactRow
-                key={d.key}
-                value={d.label}
-                onClick={() =>
-                  setOpen({ masterId: d.masterId, focus: d.focus })
-                }
-                hrefLabel={t.decisions.act}
-              />
-            ))}
-          </FactRows>
-        </StepSection>
+          act={t.decisions.act}
+          items={decisions.map((d) => ({
+            key: d.key,
+            label: d.label,
+            onClick: () => setOpen({ masterId: d.masterId, focus: d.focus }),
+          }))}
+        />
       )}
 
       <RulesCard

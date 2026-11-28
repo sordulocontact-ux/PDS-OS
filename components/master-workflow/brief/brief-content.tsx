@@ -3,10 +3,12 @@
 import { useTransition } from "react";
 import { toast } from "@/components/ui/toast";
 
+import { StepSection } from "@/components/shell/journey/step-section";
 import { FactRow, FactRows } from "@/components/ui/fact-row";
 import { FilterChip } from "@/components/ui/filter-chip";
 import { masterBrief } from "@/lib/i18n/fr/master-brief";
 import { masterWorkflow } from "@/lib/i18n/fr/master-workflow";
+import { BRIEF_ANCHORS } from "@/lib/master-workflow/brief-decisions";
 import { saveBriefFact } from "@/lib/master-workflow/brief-fact-actions";
 import {
   BRIEF_DATES,
@@ -24,9 +26,6 @@ const labels = fr.masterWorkflow.brief.deliverables;
 // The workflow's own results: always delivered.
 const FIXED = ["mix_final", "master_final"];
 
-const sectionTitle =
-  "text-[length:var(--type-body-md)] leading-[var(--type-body-md-lh)] font-semibold";
-
 type Props = {
   projectId: string;
   canEdit: boolean;
@@ -39,6 +38,9 @@ type Props = {
   // not in the Brief: « Demandée à … », then « Réponse de … à ajouter ».
   directionState?: { tone: Tone; label: string } | null;
   changedBy: Partial<Record<string, string>>;
+  // A collective: the direction above is every title's, each title's own
+  // under it (BriefTitles).
+  titles?: React.ReactNode;
 };
 
 const COLUMN: Record<BriefDate, string> = {
@@ -73,8 +75,11 @@ export function BriefContent(props: Props) {
       : null;
   return (
     <>
-      <section className="flex flex-col gap-2.5 modern:gap-2">
-        <h3 className={sectionTitle}>{t.sections.direction}</h3>
+      <StepSection
+        id={BRIEF_ANCHORS.direction}
+        className="scroll-mt-24"
+        title={props.titles ? t.titles.commonDirection : t.sections.direction}
+      >
         <FactRows>
           {(["direction", "references", "constraints"] as const).map((f) => (
             <FactRow
@@ -96,10 +101,11 @@ export function BriefContent(props: Props) {
             />
           ))}
         </FactRows>
-      </section>
+      </StepSection>
 
-      <section className="flex flex-col gap-2.5 modern:gap-2">
-        <h3 className={sectionTitle}>{t.sections.deliverables}</h3>
+      {props.titles}
+
+      <StepSection title={t.sections.deliverables}>
         <Deliverables {...props} />
         <FactRows>
           <FactRow
@@ -124,10 +130,13 @@ export function BriefContent(props: Props) {
             }
           />
         </FactRows>
-      </section>
+      </StepSection>
 
-      <section className="flex flex-col gap-2.5 modern:gap-2">
-        <h3 className={sectionTitle}>{t.sections.dates}</h3>
+      <StepSection
+        id={BRIEF_ANCHORS.dates}
+        className="scroll-mt-24"
+        title={t.sections.dates}
+      >
         <FactRows>
           {BRIEF_DATES.map((key) => {
             const d = props.dates[key];
@@ -166,10 +175,9 @@ export function BriefContent(props: Props) {
             );
           })}
         </FactRows>
-      </section>
+      </StepSection>
 
-      <section className="flex flex-col gap-2.5 modern:gap-2">
-        <h3 className={sectionTitle}>{t.sections.message}</h3>
+      <StepSection title={t.sections.message}>
         <FactRows>
           <FactRow
             openOnRow
@@ -178,7 +186,7 @@ export function BriefContent(props: Props) {
             edit={textEdit("message")}
           />
         </FactRows>
-      </section>
+      </StepSection>
     </>
   );
 }

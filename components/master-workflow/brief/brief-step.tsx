@@ -7,14 +7,17 @@ import { Fold } from "@/components/ui/fold";
 import { PdfExportButton } from "@/components/ui/pdf-export-button";
 import { StatusBadge } from "@/components/ui/status-badge";
 import { ToneCallout } from "@/components/ui/tone-callout";
+import { StepSection } from "@/components/shell/journey/step-section";
 import { StepWaiting } from "@/components/shell/journey/step-waiting";
 import type { CallPrepDefaults } from "@/lib/calls/prep/types";
 import { masterBrief } from "@/lib/i18n/fr/master-brief";
 import {
-  briefStateOf,
-  missingSentence,
-} from "@/lib/master-workflow/brief-rules";
+  BRIEF_ANCHORS,
+  briefDecisions,
+} from "@/lib/master-workflow/brief-decisions";
+import { briefStateOf } from "@/lib/master-workflow/brief-rules";
 import type { BriefStepView } from "@/lib/master-workflow/brief-step";
+import type { BriefTitle } from "@/lib/master-workflow/brief-types";
 import { questionStateOf } from "@/lib/master-workflow/question-types";
 import { briefQuestionTone } from "@/lib/ui/state-tones";
 import { formatShortDay } from "@/lib/utils/day";
@@ -22,9 +25,11 @@ import { formatShortDay } from "@/lib/utils/day";
 import { BriefConditions } from "./brief-conditions";
 import { BriefPeople, type BriefFactsProps } from "./brief-people";
 import { BriefContent } from "./brief-content";
+import { BriefDecisions } from "./brief-decisions";
 import { BriefExchange } from "./brief-exchange";
 import { BriefRecord } from "./brief-record";
 import { BriefStart } from "./brief-start";
+import { BriefTitles } from "./brief-titles";
 
 const fr = { masterBrief };
 
@@ -40,14 +45,13 @@ const NAMES = new Intl.ListFormat("fr-FR", {
   type: "conjunction",
 });
 
-const sectionTitle =
-  "text-[length:var(--type-body-md)] leading-[var(--type-body-md-lh)] font-semibold";
-
 /**
  * The Brief step (proto `master-v2.html`): how to start it, the exchange
  * or the question to the creative director, then the Brief as a document —
- * its state, what is missing, each fact with its source, changed in place —
- * and « Enregistrer le Brief ». For the person asked a question, the
+ * what is left to decide at its head (PDS MIC 3, 04), its state, each fact
+ * with its source, changed in place — and « Enregistrer le Brief ». A
+ * collective's artistic direction is said once for every title, each
+ * title's own apart (BriefTitles). For the person asked a question, the
  * question goes first (QuestionList, the step's lead) and the rest folds
  * under « Le Brief en cours » (lot 4 of Ibé's feedback).
  */
@@ -56,9 +60,13 @@ export function BriefStep({
   exchange,
   ownerName,
   projectTitle,
+  titles = null,
   lead = false,
 }: {
   step: BriefStepView;
+  // A collective's titles with their own artistic direction; null for any
+  // other project.
+  titles?: BriefTitle[] | null;
   // The viewer's open questions are shown at the head of the step.
   lead?: boolean;
   // The common call form's defaults, for the owner.
@@ -80,7 +88,13 @@ export function BriefStep({
     step.recordedAt !== null,
     step.dirty,
   );
-  const missing = missingSentence(step.missing);
+  const decisions = canEdit
+    ? briefDecisions({
+        brief: view.brief,
+        questions: step.questions,
+        dates: step.dates,
+      })
+    : [];
   // The newest exchange not processed yet is recorded and processed in the
   // step (PlannedCallInPlace, Sacha 07/11/2026); the others are listed.
   const current = view.exchanges.find((e) => e.status !== "ready") ?? null;
@@ -123,10 +137,13 @@ export function BriefStep({
   };
   // The people first, as soon as the Master opens (Ibé, 02/11/2026).
   const people = (
-    <section className="flex flex-col gap-2.5 modern:gap-2">
-      <h3 className={sectionTitle}>{t.sections.people}</h3>
+    <StepSection
+      id={BRIEF_ANCHORS.people}
+      className="scroll-mt-24"
+      title={t.sections.people}
+    >
       <BriefPeople {...facts} />
-    </section>
+    </StepSection>
   );
   const body = (
     <>
@@ -154,6 +171,8 @@ export function BriefStep({
         !step.questions.questions.some((q) => q.isMine && !q.answeredAt) && (
           <StepWaiting who={ownerName} todo={t.ownerTodo} />
         )}
+
+      {!choosing && <BriefDecisions items={decisions} />}
 
       {!choosing && (
         <DocumentCard
@@ -210,16 +229,14 @@ export function BriefStep({
 
       {!choosing && (
         <>
-          {missing && <ToneCallout tone="warning">{missing}</ToneCallout>}
           {step.sentAt && (
             <ToneCallout tone="info">
               {t.document.sent(formatShortDay(step.sentAt))}
             </ToneCallout>
           )}
-          <section className="flex flex-col gap-2.5 modern:gap-2">
-            <h3 className={sectionTitle}>{t.sections.conditions}</h3>
+          <StepSection title={t.sections.conditions}>
             <BriefConditions {...facts} />
-          </section>
+          </StepSection>
           <BriefContent
             projectId={view.projectId}
             canEdit={canEdit}
@@ -238,6 +255,20 @@ export function BriefStep({
                 : null
             }
             changedBy={step.changedBy}
+            titles={
+              titles && titles.length > 0 ? (
+                <BriefTitles
+                  projectId={view.projectId}
+                  titles={titles}
+                  common={{
+                    direction: view.brief.direction,
+                    references: view.brief.references,
+                    constraints: view.brief.constraints,
+                  }}
+                  canEdit={canEdit}
+                />
+              ) : undefined
+            }
           />
           {canEdit && (
             <BriefRecord
@@ -251,7 +282,7 @@ export function BriefStep({
     </>
   );
   return (
-    <div className="flex flex-col gap-5">
+    <div className="flex flex-col gap-3.5">
       {lead ? <Fold summary={t.lead.more}>{body}</Fold> : body}
     </div>
   );

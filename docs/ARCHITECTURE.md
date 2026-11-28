@@ -4320,6 +4320,19 @@ Parcours interne : État des lieux → Cadrage juridique → Confirmation → Pl
     `AgreementRow.contract`. Écran : « Vérification de la signature » (version, signataire,
     signature pour PDS, dispositifs) dans `ContractReceived`, et `SignatureGate` (signer pour
     PDS, case « J'ai vérifié… », « Marquer comme signé ») partagé avec `ContractSign`.
+  - *Répartition guidée* (ticket PDS MIC 3, sujet 11, 28/11/2026, aucun changement de
+    stockage) : l'éditeur (`SplitEditor`) pose quatre questions sur la même page, dans cet ordre —
+    « Qui a écrit les paroles ? » (avec « Instrumental, pas de paroles » : lit et écrit
+    `masters.instrumental` par `setMasterInstrumental`), « Qui a composé la musique ? »,
+    « Quelle part proposez-vous à chacun ? » (`SplitParts`, total visible), puis « Quel éditeur
+    pour chacun ? » (« Pas d'éditeur » en premier, parts des éditeurs sous les choix :
+    `SplitPublisherParts`, dans les mêmes 100 %). Une personne qui a fait les deux est une seule
+    ligne `author_composer`, listée sous les deux questions (`pickIn` / `remove` de
+    `useSplitDraft` fusionnent et démontent). Paroles obligatoires sauf instrumental, musique
+    obligatoire (`lyrics` / `music` de `draftErrors`). L'aide « Comprendre la répartition »
+    (DEP / DR) est repliée en bas ; « Confirmée par tous » est un `StatusBadge`, plus un bandeau.
+    Les rôles disent « Paroles », « Musique », « Paroles et musique », « Arrangement », y compris
+    sur la page publique `/s`.
   - *Lot 5, répartition* (JUR-01, migration `20261024000301_split_publishers`, test pgTAP
     `legal-split-publishers`) : trois sections distinctes dans l'éditeur (`SplitEditor`) —
     « Qui a créé quoi » (créateurs, rôle `author_composer` pour paroles et musique),
@@ -4696,6 +4709,39 @@ Parcours interne : État des lieux → Cadrage juridique → Confirmation → Pl
   autres titres » sur l'élément repris et l'éditeur, réponses repliées. *Beatmaker* = compositeur·rice,
   jamais réalisateur·rice (`producer`) : consigne et schéma de PO, `intake/roles.ts` (le mot
   « beatmaker » dans la citation remplace `producer` par `composer`), Réseau → crédit et fiche.
+- **Plan d'action par priorité et par lots (PDS MIC 3, 06 et 10, lot L4 du 28/11/2026,
+  `…20261128190401_legal_plan_sacem_follow.sql`, test `legal-plan-sacem-follow.test.sql`)** : lancé, le
+  Plan d'action répond à « que dois-je faire maintenant ? ». `lib/legal/plan/work.ts` (`planWork`, pur)
+  lit les démarches, fiches, décisions, la synthèse par titre et les étapes de titre d'un collectif :
+  *lots* = un même geste pour plusieurs personnes ou titres (`gestureOf` : préparer les liens, décider les
+  accords `isToDecide`, vérifier les fiches, relancer, décisions SACEM `sacemToDecide`, contrats par état,
+  autorisations, répartitions, bulletins, ajouter au plan, titres à rattacher / créditer / confirmer),
+  triés par ce qu'ils débloquent (`TIERS`), le premier = la *priorité* (responsable, échéance la plus
+  proche, personnes, un bouton plein), 4 lots ouverts puis le reste replié ; *En attente* = ce qu'un tiers
+  doit faire (fiches envoyées « depuis N j », accords attendus, signatures, direction, autorisations,
+  répartitions, SACEM d'un tiers) avec « Relancer » quand PDS OS peut écrire (`remindLegalForms` →
+  `remindContactLink`, aucun envoi automatique) ; une fiche sans réponse depuis `REMIND_AFTER_DAYS` (7 j)
+  passe dans le lot « Relancer » ; *Plus tard* (replié) = les démarches verrouillées et ce qu'elles
+  attendent. Vues `?vue=` : *Par actions* (défaut), *Par artistes* (`PlanPeople` : titres, avancement fiche
+  · accord · contrat, une prochaine action ; la ligne ouvre la décision `DecisionSheet`, `?ouvrir=<clé>`)
+  et *Par titres* (`PlanPeople`/`PlanTitles` montés dans toutes les vues ; `TitleTable` + colonne
+  Répartition, `TitleSheet`, `?sacem=<titre>` l'ouvre sur sa SACEM). « Préparer les N liens »
+  (`prepareLegalFormLinks`) = `prepareLegalForm` pour chacun, responsable du projet seul. Le bandeau vert
+  « Plan d'action lancé » et le cadre « N actions apparues » ont disparu (toast au lancement, lot « Ajouter
+  au plan »), comme la liste « ✓ / ○ prérequis » (`launched-demarches.tsx`, `added-actions.tsx`
+  supprimés). *Personne en deux étapes* : « Fiche de X » (`fiche:<ref>`, `?partie=fiche`) puis « Accord de
+  X » (clé `person:<ref>` gardée : outils d'étape, tâches et liens existants) ; l'accord se décide sans
+  attendre la fiche (`mainState` : « Décider l'accord de X » vers `?ouvrir=`), puis attend la fiche pour le
+  contrat (prérequis `fiche:<ref>`) ; `demarcheSteps(d)` donne les étapes au parcours et au découpage par
+  titre. *SACEM* : `sacem:<titre>` est une démarche (« Décision SACEM « X » ») ; le Suivi lit la décision
+  (`sources.ts` : à confirmer = décision, non = faite, tiers = attente) ; un plan lancé suit la décision
+  en SQL (`legal_follow_sacem_items`, déclenché par `legal_sacem_titles` et `legal_project_rules` : clé,
+  libellé, statut, prérequis et titre de la tâche, rouverte si besoin ; libellés recopiés de
+  `fr.legal.plan.items`). *Frise* : `foldDemarches` (`lib/legal/demarches/fold.ts`) replie dans la frise
+  du Juridique seulement les démarches verrouillées (« Plus tard · N ») et faites (« Faites · N »), via
+  `foldable` de `JourneySpine` (composant inchangé) ; Dossier, étapes de titre et Sortie restent. Board :
+  « Marquer comme envoyée » seulement avec un vrai lien (`pageLink`), « Décider les accords » tant que
+  quelqu'un reste à décider (plus « Valider les contrats à prévoir »).
 - **Lot 2 : Cadrage juridique** (`/legal/framing`, `…20261004001001_legal_intake.sql`,
   tests `supabase/tests/legal-intake.test.sql`), d'après le ticket Juridique 01 :
   - **Questions** calculées par le code (`lib/legal/intake/questions.ts`), une seule à la
@@ -9131,3 +9177,6 @@ clés VAPID et `PUSH_CLAIM_SECRET` (≥ 32 car., même valeur que le secret Vaul
 - `finance_receipts` = encaissements des recettes, pas les justificatifs : la boîte est `finance_proofs`.
 - Le lien signé d'un justificatif posé par la Finance sur une dépense de projet vient de `finance-files` (lecture
   `read_finance`) : le chef de projet voit son nom dans son Budget, sans lien.
+
+### Fiche de renseignements publique v4 (PDS MIC 3, 07, 28/11/2026)
+`LEGAL_FORM_VERSION` 4, sans migration (réponses en JSON). `entity_type` = « Je réponds en mon nom » / « Je représente une société » (`ChoiceCards`) ; `FormField.only` + `fieldsFor(…, { entity })` n'affichent et n'enregistrent que les champs du statut (jamais de SIREN pour une personne ; pour une société, prénom / nom = représentant légal, pas de champ de plus). « Votre rôle sur le titre » = `category` (composer, main, featuring, musician, backing, other ; `secondary` lu mais plus proposé) ; `performance` n'est plus demandé, reste lisible. `label_management` et `existing_contract` sont `gated` : `YesNoChoice` Oui / Non, le détail n'existe qu'après « Oui ». Les lecteurs (fiche reçue, contrats, crédits) lisent ces clés par libellé, rien d'autre n'a changé. En-tête : `portalTitle` = « Bonjour {nom} » sur toutes les pages privées.

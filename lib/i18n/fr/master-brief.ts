@@ -49,6 +49,32 @@ export const masterBrief = {
     direction: "la direction artistique",
   },
   missingSentence: (list: string) => `Il manque ${list}.`,
+  // What the owner still decides, at the head of the Brief (PDS MIC 3, 04).
+  decisions: {
+    title: "À décider",
+    act: "Y aller",
+    mix: "Choisir l'ingénieur du mix",
+    mastering: "Choisir l'ingénieur du mastering",
+    answer: (person: string) => `Ajouter la réponse de ${person} au Brief`,
+    direction: "Donner la direction artistique",
+    masterFinal: "Fixer la date du master final",
+    dates: "Vérifier les dates proposées",
+  },
+  // A collective: the artistic direction once, a title's own apart.
+  titles: {
+    heading: "Titres",
+    commonDirection: "Direction artistique commune",
+    columns: {
+      title: "Titre",
+      source: "Source",
+      direction: "Direction artistique",
+    },
+    common: "Commune",
+    own: "Propre au titre",
+    // Under a field the title does not change.
+    sameAsAll: "Comme tous les titres",
+    open: (title: string) => `Ouvrir « ${title} »`,
+  },
   // « Exporter en PDF » (lib/master-workflow/brief-html.ts).
   pdf: {
     export: "Télécharger le PDF",

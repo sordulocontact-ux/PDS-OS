@@ -133,6 +133,8 @@ export const framingJourney = {
     summaryNext: "Le Brief de cadrage part en validation",
   },
   dimensions: {
+    // The contradictions to resolve, at the head (PDS MIC 3, 04).
+    decisions: { title: "À décider", act: "Ouvrir la question" },
     question: "Question de PO",
     missing: "Information manquante",
     toConfirm: "À vérifier",

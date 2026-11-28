@@ -10,6 +10,7 @@ import type {
   NetworkEngineer,
   NetworkOther,
 } from "@/lib/master-workflow/types";
+import type { Tone } from "@/lib/ui/state-tones";
 
 /** What the engineers deliver (ticket § 3): chosen, never all imposed. */
 export const BRIEF_DELIVERABLES = [
@@ -134,3 +135,33 @@ export type BriefView = {
   canAddContact: boolean;
   organizationId: string | null;
 };
+
+/** The artistic direction of the Brief, said once for every title. */
+export type BriefDirection = {
+  direction: string | null;
+  references: string | null;
+  constraints: string | null;
+};
+export const BRIEF_DIRECTION_FIELDS = [
+  "direction",
+  "references",
+  "constraints",
+] as const;
+export type BriefDirectionField = (typeof BRIEF_DIRECTION_FIELDS)[number];
+
+/**
+ * A title of a collective in its Brief (master_brief_titles, PDS MIC 3,
+ * 04: common answers once, a title's exceptions apart): where its source
+ * stands, and its own artistic direction, field by field (null: the
+ * Brief's).
+ */
+export type BriefTitle = {
+  masterId: string;
+  label: string;
+  source: { tone: Tone; label: string };
+  own: BriefDirection;
+};
+
+/** A title departs from the Brief's artistic direction. */
+export const hasOwnDirection = (own: BriefDirection) =>
+  BRIEF_DIRECTION_FIELDS.some((f) => own[f] !== null);

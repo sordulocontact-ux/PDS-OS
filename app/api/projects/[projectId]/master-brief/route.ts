@@ -2,6 +2,7 @@ import { getAccess } from "@/lib/auth/dal";
 import { fr } from "@/lib/i18n/fr";
 import { briefHtml } from "@/lib/master-workflow/brief-html";
 import { loadBriefStep } from "@/lib/master-workflow/brief-step";
+import { loadBriefTitleDirections } from "@/lib/master-workflow/brief-titles";
 import { BRIEF_DATES, type BriefDate } from "@/lib/master-workflow/brief-types";
 import { htmlToPdf } from "@/lib/pdf/render";
 import { getProject } from "@/lib/projects/queries";
@@ -25,7 +26,10 @@ export async function GET(
   const project = await getProject(projectId);
   if (!project || project.stages.length === 0)
     return Response.json({ ok: false, error: "not_found" }, { status: 404 });
-  const step = await loadBriefStep(project, access, null);
+  const [step, own] = await Promise.all([
+    loadBriefStep(project, access, null),
+    loadBriefTitleDirections(projectId),
+  ]);
   const t = fr.masterBrief;
   // A contact of the Réseau, or the in-house engineer (a member).
   const name = (id: string | null, personId: string | null) =>
@@ -35,6 +39,11 @@ export async function GET(
   const html = briefHtml({
     project: project.title,
     titles: project.masters.map((m) => m.title),
+    // A collective's titles with their own artistic direction (PDS MIC 3, 04).
+    ownDirections: project.masters.flatMap((m) => {
+      const d = own.get(m.id);
+      return d ? [{ title: m.title, ...d }] : [];
+    }),
     state: step.recordedAt ? t.pdf.recorded : t.pdf.draft,
     brief: {
       ...step.view.brief,

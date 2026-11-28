@@ -44,6 +44,8 @@ export const masterRound = {
     },
     stems: "Pistes séparées",
     direction: "Direction artistique",
+    // A collective whose titles have their own (PDS MIC 3, 04).
+    directionCommon: "Direction artistique commune",
     directionGroups: {
       direction: "Direction",
       references: "Références",

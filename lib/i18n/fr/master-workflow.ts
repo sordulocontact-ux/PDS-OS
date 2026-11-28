@@ -334,6 +334,8 @@ export const masterWorkflow = {
       direction: "Direction",
       references: "Références",
       constraints: "Contraintes",
+      // A collective's title with its own artistic direction (PDS MIC 3, 04).
+      ofTitle: (label: string, title: string) => `${label} · « ${title} »`,
       deliverables: "Livrables",
       revisions: "Allers-retours inclus dans le tarif",
       mixV1Due: "Mix V1 attendu le",

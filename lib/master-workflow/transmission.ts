@@ -9,7 +9,11 @@ import {
 } from "@/lib/master-workflow/audio-source";
 import { loadDistributionFormats } from "@/lib/distribution/requirements";
 import { briefFromRow } from "@/lib/master-workflow/brief-row";
-import type { MasterBrief } from "@/lib/master-workflow/brief-types";
+import { loadBriefTitleDirections } from "@/lib/master-workflow/brief-titles";
+import type {
+  BriefDirection,
+  MasterBrief,
+} from "@/lib/master-workflow/brief-types";
 import { readMasterRows } from "@/lib/master-workflow/inventory-rows";
 import type { TransmissionRow } from "@/lib/master-workflow/transmission-types";
 import { canEditProject } from "@/lib/projects/edit-access";
@@ -35,6 +39,9 @@ export type PlannedTitle = {
   source: FlowAudio | null;
   // Separated tracks: for the mix only.
   stems: number;
+  // A collective's title with its own artistic direction (PDS MIC 3, 04);
+  // null: the Brief's.
+  own: BriefDirection | null;
 };
 
 /** Who the package goes to: the mix engineer, then the mastering one. */
@@ -103,22 +110,30 @@ async function readStepView(
   role: PackageRole,
 ): Promise<StepView> {
   const supabase = await createClient();
-  const [rows, briefRow, history, finals, recorded, distributionFormats] =
-    await Promise.all([
-      readMasterRows(project.id, project.masters),
-      // The brief, the sendings and the versions are read once per render
-      // for every loader of the Master (lib/master-workflow/shared-rows.ts).
-      masterBriefRow(project.id),
-      whereRows(masterTransmissionRows(project.id), (t) => t.role === role),
-      // The validated Mix final of each title: what the mastering works from.
-      whereRows(masterVersionRows(project.id), (v) => v.stage === "mix"),
-      // Recorded and unchanged since: what the engineer will receive.
-      masterBriefRow(project.id),
-      // What the Distribution asks of the audio, when the Brief says nothing.
-      access.organizationId
-        ? loadDistributionFormats(access.organizationId)
-        : Promise.resolve(null),
-    ]);
+  const [
+    rows,
+    briefRow,
+    history,
+    finals,
+    recorded,
+    distributionFormats,
+    ownDirections,
+  ] = await Promise.all([
+    readMasterRows(project.id, project.masters),
+    // The brief, the sendings and the versions are read once per render
+    // for every loader of the Master (lib/master-workflow/shared-rows.ts).
+    masterBriefRow(project.id),
+    whereRows(masterTransmissionRows(project.id), (t) => t.role === role),
+    // The validated Mix final of each title: what the mastering works from.
+    whereRows(masterVersionRows(project.id), (v) => v.stage === "mix"),
+    // Recorded and unchanged since: what the engineer will receive.
+    masterBriefRow(project.id),
+    // What the Distribution asks of the audio, when the Brief says nothing.
+    access.organizationId
+      ? loadDistributionFormats(access.organizationId)
+      : Promise.resolve(null),
+    loadBriefTitleDirections(project.id),
+  ]);
   // Every version of the mix round, for where each title stands (PROJ-BUG-06).
   const mixVersions = finals.data ?? [];
   const mixFinal = new Set(
@@ -219,6 +234,7 @@ async function readStepView(
             ? (audio.find((file) => file.id === sourceId) ?? null)
             : (finalOf.get(title.id) ?? null),
         stems: role === "mix" ? (rows.stemsOf.get(title.id) ?? 0) : 0,
+        own: ownDirections.get(title.id) ?? null,
       },
     ];
   });

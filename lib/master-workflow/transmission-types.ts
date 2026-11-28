@@ -28,6 +28,11 @@ export const masterPackageSchema = z.object({
       stems: z.array(file),
       // The source replaced on the live link (final vocals arrived).
       sourceUpdatedAt: z.string().nullable().default(null),
+      // A collective's title with its own artistic direction (PDS MIC 3,
+      // 04); null: the package's, above.
+      direction: z.string().nullable().default(null),
+      references: z.string().nullable().default(null),
+      constraints: z.string().nullable().default(null),
     }),
   ),
   direction: z.string().nullable(),

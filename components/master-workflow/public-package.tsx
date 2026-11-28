@@ -122,6 +122,15 @@ export function PublicPackageView({ data }: { data: Open }) {
             { label: p.direction, value: pack.direction },
             { label: p.references, value: pack.references },
             { label: p.constraints, value: pack.constraints },
+            // A collective's title with its own direction (PDS MIC 3, 04).
+            ...pack.titles.flatMap((title) =>
+              (["direction", "references", "constraints"] as const).flatMap(
+                (f) =>
+                  title[f]
+                    ? [{ label: p.ofTitle(p[f], title.title), value: title[f] }]
+                    : [],
+              ),
+            ),
           ]}
         />
       </details>

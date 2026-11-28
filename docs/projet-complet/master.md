@@ -188,6 +188,23 @@ L (> 2 j). « Migr. » = migration SQL nécessaire.
 
 ## 2. Étape **Brief**
 
+### Relecture et exceptions par titre (PDS MIC 3, 04, lot L10 du 28/11/2026)
+- « À décider » en tête pour le responsable (`BriefDecisions`, `lib/master-workflow/brief-decisions.ts`) :
+  ingénieur du mix / du mastering à choisir, réponse d'un directeur créatif à ajouter, direction artistique
+  que personne ne donne (pas tant qu'une question attend sa réponse), date du master final, dates proposées à
+  vérifier. Chaque ligne mène à sa section. Remplace l'encart « Il manque … » (le refus à l'enregistrement
+  reste).
+- Collectif : le Brief reste un seul document (un seul dossier part pour tous les titres : ingénieurs,
+  tarifs, allers-retours, livrables, dates communs). Seule la **direction artistique** peut changer par titre
+  (un invité par titre, un son par titre) : « Direction artistique commune », puis « Titres » (une ligne par
+  titre : source, direction « Commune » / « Propre au titre »), détail en `SideSheet`. Une exception ne
+  change que son titre ; vidée, le titre suit la commune. Table `master_brief_titles` (migration
+  `20261128191001`, écrite par `set_master_brief_title`, responsable seul ; rend le Brief « à enregistrer »).
+  Elle part avec le titre dans le dossier de l'ingénieur (`titles[].direction/references/constraints` du
+  paquet), l'aperçu du dossier (Mixage) et le PDF du Brief.
+- Pas encore par titre : livrables (instrumental pour un seul titre…) et dates ; à ouvrir si un retour le
+  demande (le Master final lit les livrables du Brief pour tous les titres).
+
 ### Proto (scénarios `master:brief`, `master:brieflots`, `master:noeng`)
 - Pourquoi : « Ce que l'ingénieur du mix puis celui du mastering doivent savoir : direction, livrables, formats,
   dates. C'est le dossier qu'ils recevront. » Prérequis : « Source confirmée », « Équipe et temporalité (Cadrage ›

@@ -140,6 +140,11 @@ export async function transmitPackage(
           )
           .map(fileOf),
         sourceUpdatedAt: null,
+        // A collective's title with its own artistic direction (PDS MIC 3,
+        // 04): said with the title, the common one above.
+        direction: title.own?.direction ?? null,
+        references: title.own?.references ?? null,
+        constraints: title.own?.constraints ?? null,
       },
     ];
   });

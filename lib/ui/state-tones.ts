@@ -549,6 +549,13 @@ export const titleContractTone: Record<string, Tone> = {
   not_needed: "neutral",
 };
 
+/** A title's artistic direction in a collective's Brief (PDS MIC 3, 04):
+ * the common one, or its own. */
+export const briefTitleDirectionTone: Record<"common" | "own", Tone> = {
+  common: "neutral",
+  own: "info",
+};
+
 /** A version of a split sheet (Juridique 04): being written, sent, partly
  * or fully confirmed, disputed, replaced. */
 export const splitVersionTone: Record<string, Tone> = {

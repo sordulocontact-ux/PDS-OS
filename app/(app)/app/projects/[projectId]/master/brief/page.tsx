@@ -7,6 +7,7 @@ import { MasterStepFrame } from "@/components/master-workflow/master-step-frame"
 import { ContractGapsCallout } from "@/components/legal/contract-gaps-notice";
 import { can } from "@/lib/auth/access";
 import { loadContractGaps } from "@/lib/legal/contract-gaps";
+import { loadBriefTitleDirections } from "@/lib/master-workflow/brief-titles";
 import { loadBriefStep } from "@/lib/master-workflow/brief-step";
 import { masterExchangeDefaults } from "@/lib/master-workflow/exchange-defaults";
 import { liveTransmission } from "@/lib/master-workflow/journey";
@@ -33,7 +34,7 @@ export default async function ProjectMasterBriefPage({
     access,
     liveTransmission(facts, "mix")?.createdAt ?? null,
   );
-  const [exchange, shootGaps, releaseGaps] = await Promise.all([
+  const [exchange, shootGaps, releaseGaps, own] = await Promise.all([
     step.view.canEdit
       ? masterExchangeDefaults(step.view, project.ownerPersonId)
       : null,
@@ -45,7 +46,23 @@ export default async function ProjectMasterBriefPage({
     project.collective
       ? loadContractGaps(projectId, "release")
       : Promise.resolve([]),
+    // A collective's artistic direction: once, each title's own apart
+    // (PDS MIC 3, 04).
+    scope ? loadBriefTitleDirections(projectId) : null,
   ]);
+  const titles =
+    scope && own
+      ? scope.choices.map((c) => ({
+          masterId: c.masterId,
+          label: c.label,
+          source: c.dot,
+          own: own.get(c.masterId) ?? {
+            direction: null,
+            references: null,
+            constraints: null,
+          },
+        }))
+      : null;
   // A question asked to the viewer (Nadia's answer) comes first, the Brief
   // folded under it (lot 4 of Ibé's feedback).
   const mine = step.questions.questions.filter(isOpenForViewer);
@@ -79,6 +96,7 @@ export default async function ProjectMasterBriefPage({
         exchange={exchange}
         ownerName={project.ownerName}
         projectTitle={project.title}
+        titles={titles}
         lead={mine.length > 0}
       />
     </MasterStepFrame>

@@ -35,12 +35,7 @@ export function BriefQuestions({
   view: BriefQuestionsView;
 }) {
   return (
-    <PageSection
-      id="brief-questions"
-      title={t.title}
-      description={t.description}
-      card
-    >
+    <PageSection id="brief-questions" title={t.title} card>
       {view.failed ? (
         <EmptyNote>{fr.facts.failed}</EmptyNote>
       ) : (

@@ -3,6 +3,7 @@ import { DocumentCard } from "@/components/ui/document-card";
 import { FactRow, FactRows } from "@/components/ui/fact-row";
 import { masterRound } from "@/lib/i18n/fr/master-round";
 import { masterWorkflow } from "@/lib/i18n/fr/master-workflow";
+import type { BriefDirection } from "@/lib/master-workflow/brief-types";
 import type { StepView } from "@/lib/master-workflow/transmission";
 import { formatDay } from "@/lib/utils/day";
 
@@ -21,11 +22,7 @@ export function PackagePreview({ view }: { view: StepView }) {
   const d = t.dossier;
   const role = view.role;
   const brief = view.brief;
-  const groups = brief
-    ? (["direction", "references", "constraints"] as const).flatMap((key) =>
-        brief[key] ? [{ key, text: brief[key] }] : [],
-      )
-    : [];
+  const groups = brief ? directionGroups(brief) : [];
   const dates = brief
     ? (role === "mix"
         ? ([
@@ -57,29 +54,10 @@ export function PackagePreview({ view }: { view: StepView }) {
         ))}
         {role === "mix" && (
           <FactRow
-            label={d.direction}
-            value={
-              groups.length ? (
-                <span className="flex flex-col gap-1.5">
-                  {groups.map((g) => (
-                    <span key={g.key} className="flex flex-col gap-0.5">
-                      <span className="text-caption text-muted-foreground">
-                        {d.directionGroups[g.key]}
-                      </span>
-                      <ul className="list-disc pl-5">
-                        {g.text
-                          .split("\n")
-                          .map((line) => line.trim())
-                          .filter(Boolean)
-                          .map((line) => (
-                            <li key={line}>{line}</li>
-                          ))}
-                      </ul>
-                    </span>
-                  ))}
-                </span>
-              ) : null
+            label={
+              view.titles.some((x) => x.own) ? d.directionCommon : d.direction
             }
+            value={groups.length ? <DirectionGroups groups={groups} /> : null}
             missing={groups.length === 0}
             source={groups.length ? d.from.brief : null}
           />
@@ -183,6 +161,49 @@ function TitleRows({
             title={title.title}
           />
         ))}
+      {/* A collective's title with its own artistic direction (PDS MIC 3,
+          04): among the title's rows, the common one below. */}
+      {role === "mix" && title.own && (
+        <FactRow
+          label={d.direction}
+          value={<DirectionGroups groups={directionGroups(title.own)} />}
+          source={d.from.brief}
+        />
+      )}
     </>
+  );
+}
+
+const directionGroups = (direction: BriefDirection) =>
+  (["direction", "references", "constraints"] as const).flatMap((key) =>
+    direction[key] ? [{ key, text: direction[key] }] : [],
+  );
+
+/** The artistic direction by group, one line said per bullet. */
+function DirectionGroups({
+  groups,
+}: {
+  groups: ReturnType<typeof directionGroups>;
+}) {
+  const d = t.dossier;
+  return (
+    <span className="flex flex-col gap-1.5">
+      {groups.map((g) => (
+        <span key={g.key} className="flex flex-col gap-0.5">
+          <span className="text-caption text-muted-foreground">
+            {d.directionGroups[g.key]}
+          </span>
+          <ul className="list-disc pl-5">
+            {g.text
+              .split("\n")
+              .map((line) => line.trim())
+              .filter(Boolean)
+              .map((line) => (
+                <li key={line}>{line}</li>
+              ))}
+          </ul>
+        </span>
+      ))}
+    </span>
   );
 }

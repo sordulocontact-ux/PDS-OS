@@ -2,6 +2,8 @@ import { masterBrief } from "@/lib/i18n/fr/master-brief";
 import { masterWorkflow } from "@/lib/i18n/fr/master-workflow";
 import {
   BRIEF_DATES,
+  BRIEF_DIRECTION_FIELDS,
+  type BriefDirection,
   type MasterBrief,
 } from "@/lib/master-workflow/brief-types";
 import { formatDay } from "@/lib/utils/day";
@@ -32,6 +34,9 @@ const t = fr.masterBrief;
 export function briefHtml(input: {
   project: string;
   titles: string[];
+  // A collective's titles with their own artistic direction (PDS MIC 3, 04),
+  // said after the common one.
+  ownDirections?: Array<BriefDirection & { title: string }>;
   state: string;
   brief: MasterBrief;
   dates: Record<(typeof BRIEF_DATES)[number], string | null>;
@@ -74,7 +79,24 @@ th{width:34%;font-weight:600}.none{color:#888}
     t.sections.direction,
     row(t.fields.direction, b.direction) +
       row(t.fields.references, b.references) +
-      row(t.fields.constraints, b.constraints),
+      row(t.fields.constraints, b.constraints) +
+      (input.ownDirections ?? [])
+        .flatMap((own) =>
+          BRIEF_DIRECTION_FIELDS.flatMap((f) =>
+            own[f]
+              ? [
+                  row(
+                    fr.masterWorkflow.mix.package.ofTitle(
+                      t.fields[f],
+                      own.title,
+                    ),
+                    own[f],
+                  ),
+                ]
+              : [],
+          ),
+        )
+        .join(""),
   )}${section(
     t.sections.deliverables,
     row(t.fields.deliverables, deliverables || null) +

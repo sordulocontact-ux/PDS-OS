@@ -10960,6 +10960,64 @@ export type Database = {
           },
         ]
       }
+      master_brief_titles: {
+        Row: {
+          constraints_text: string | null
+          created_at: string
+          direction: string | null
+          master_id: string
+          organization_id: string
+          project_id: string
+          references_text: string | null
+          updated_at: string
+          updated_by: string | null
+        }
+        Insert: {
+          constraints_text?: string | null
+          created_at?: string
+          direction?: string | null
+          master_id: string
+          organization_id: string
+          project_id: string
+          references_text?: string | null
+          updated_at?: string
+          updated_by?: string | null
+        }
+        Update: {
+          constraints_text?: string | null
+          created_at?: string
+          direction?: string | null
+          master_id?: string
+          organization_id?: string
+          project_id?: string
+          references_text?: string | null
+          updated_at?: string
+          updated_by?: string | null
+        }
+        Relationships: [
+          {
+            foreignKeyName: "master_brief_titles_project_same_org"
+            columns: ["project_id", "organization_id"]
+            isOneToOne: false
+            referencedRelation: "projects"
+            referencedColumns: ["id", "organization_id"]
+          },
+          {
+            foreignKeyName: "master_brief_titles_title_in_project"
+            columns: ["project_id", "master_id"]
+            isOneToOne: false
+            referencedRelation: "project_masters"
+            referencedColumns: ["project_id", "master_id"]
+          },
+          {
+            foreignKeyName: "master_brief_titles_updated_by_fkey"
+            columns: ["updated_by"]
+            isOneToOne: false
+            referencedRelation: "people"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       master_briefs: {
         Row: {
           changed_by: Json
@@ -24655,6 +24713,16 @@ export type Database = {
       }
       set_master_title_start: {
         Args: { p_master_id: string; p_project_id: string; p_start: string }
+        Returns: undefined
+      }
+      set_master_brief_title: {
+        Args: {
+          p_constraints: string
+          p_direction: string
+          p_master_id: string
+          p_project_id: string
+          p_references: string
+        }
         Returns: undefined
       }
       lift_marketing_reserve: {
