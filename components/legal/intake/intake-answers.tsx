@@ -30,6 +30,7 @@ export function IntakeAnswers({
   activeKey,
   keyOf,
   onOpen,
+  heading = true,
 }: {
   questions: IntakeQuestion[];
   notAsked: NotAskedQuestion[];
@@ -37,6 +38,8 @@ export function IntakeAnswers({
   activeKey: string | null;
   keyOf: (q: IntakeQuestion) => string;
   onOpen: (q: IntakeQuestion) => void;
+  // false: inside a fold that names the list already.
+  heading?: boolean;
 }) {
   const t = fr.legal.intake;
   const answered = questions.filter((q) => q.answered).length;
@@ -48,42 +51,48 @@ export function IntakeAnswers({
     several
       ? `${t.questions[q.key].short} · ${q.title ?? t.project}`
       : t.questions[q.key].short;
+  const rows = (
+    <FactRows>
+      {questions.map((q) => {
+        const key = keyOf(q);
+        const current = key === activeKey;
+        return (
+          <FactRowFrame
+            key={key}
+            label={labelOf(q)}
+            value={answerOf(q)}
+            source={quotesOf(q)}
+            // Not answered: « À répondre » on the right, as the
+            // Master's « À renseigner »; the question in the box is
+            // the tinted row, no badge (as the Cadrage, 09/11/2026).
+            missing={!q.answered}
+            missingAs="badge"
+            missingLabel={t.toAnswerPill}
+            current={current}
+            onClick={() => onOpen(q)}
+            hrefLabel={q.answered ? t.edit : t.answer}
+          />
+        );
+      })}
+    </FactRows>
+  );
   return (
     <div className="flex flex-col gap-4">
-      {questions.length > 0 && (
-        <StepSection
-          title={t.answers}
-          aside={
-            <span className="text-[length:var(--type-micro)] text-[color:var(--text-secondary)] tabular-nums">
-              {t.answersOf(answered, questions.length)}
-            </span>
-          }
-        >
-          <FactRows>
-            {questions.map((q) => {
-              const key = keyOf(q);
-              const current = key === activeKey;
-              return (
-                <FactRowFrame
-                  key={key}
-                  label={labelOf(q)}
-                  value={answerOf(q)}
-                  source={quotesOf(q)}
-                  // Not answered: « À répondre » on the right, as the
-                  // Master's « À renseigner »; the question in the box is
-                  // the tinted row, no badge (as the Cadrage, 09/11/2026).
-                  missing={!q.answered}
-                  missingAs="badge"
-                  missingLabel={t.toAnswerPill}
-                  current={current}
-                  onClick={() => onOpen(q)}
-                  hrefLabel={q.answered ? t.edit : t.answer}
-                />
-              );
-            })}
-          </FactRows>
-        </StepSection>
-      )}
+      {questions.length > 0 &&
+        (heading ? (
+          <StepSection
+            title={t.answers}
+            aside={
+              <span className="text-[length:var(--type-micro)] text-[color:var(--text-secondary)] tabular-nums">
+                {t.answersOf(answered, questions.length)}
+              </span>
+            }
+          >
+            {rows}
+          </StepSection>
+        ) : (
+          rows
+        ))}
       {notAsked.length > 0 && (
         <details className="group rounded-xl border border-[color:var(--border-hairline)] bg-card px-3.5 py-2.5 modern:px-4 modern:py-3">
           <summary className="flex cursor-pointer list-none flex-col marker:hidden">

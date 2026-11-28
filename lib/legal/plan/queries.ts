@@ -18,6 +18,7 @@ import {
 } from "@/lib/legal/plan/proposal";
 import { personName } from "@/lib/projects/types";
 import { listLegalPeople } from "@/lib/legal/legal-people";
+import { loadTitleSacem } from "@/lib/legal/sacem-queries";
 import {
   legalClearanceRows,
   legalIntakeRow,
@@ -90,7 +91,14 @@ export async function proposeLegalPlan(
     completeFormContacts(project.id),
     noAgreementContacts(project.id),
   ]);
-  return proposePlan({ rows, clearances, completeContacts, noAgreement });
+  const sacem = await loadTitleSacem(project.id, rows);
+  return proposePlan({
+    rows,
+    clearances,
+    completeContacts,
+    noAgreement,
+    sacem,
+  });
 }
 
 export async function loadLegalPlan(

@@ -217,6 +217,12 @@ différences : « Corriger » / « Répondre » par ligne dans l'app au lieu d'u
 réponse » (garder les deux) ; l'aperçu de l'app compte « fiches » et « contrats » à part, le proto
 aussi → OK. Effort **S** (quelques mots) ; pas de migration.
 
+**Mise à jour du 28/11/2026 (PDS MIC 3, 04-05, lot L3)** : la Confirmation n'a plus de sections par
+type de fait. Elle s'ouvre sur « À décider » (contrat à choisir, SACEM à confirmer), puis « Règles du
+projet » et une ligne par titre (parties, contrat, SACEM, prochaine action) détaillée en panneau ; avant
+confirmation, les actions du plan par titre avec responsable et échéance. Le Cadrage juridique est
+groupé en quatre thèmes et pose une fois les règles communes. Détail : `docs/ARCHITECTURE.md` § 8 sexies.
+
 ### E4. Plan d'action (`plan`)
 
 **Proto.** Pourquoi : « Le code propose les démarches et les contrats à prévoir. Vous confirmez les

@@ -4669,6 +4669,33 @@ Parcours interne : État des lieux → Cadrage juridique → Confirmation → Pl
   (`unlinkedCreditsByName`).
 - **Étapes** : seules celles de `LEGAL_BUILT_STEPS` ont une page (`builtLegalStepOf` lit
   l'adresse). Les autres sont grisées (« Bientôt disponible ») et répondent 404.
+- **Cadre juridique par titre (PDS MIC 3, 04-05, lot L3 du 28/11/2026, `…20261128190301_legal_project_rules.sql`,
+  test `legal-project-rules.test.sql`)** : *Règles du projet* dites une fois (`legal_project_rules` :
+  « Dépôt SACEM géré hors PDS », accord par défaut d'un artiste invité et d'un beatmaker, natures de
+  `agreement-nature.ts`) par `set_legal_project_rules` ; enregistrer applique une nature par défaut à
+  chaque personne encore sans décision (`saveProjectRules` → `decide_legal_agreement`), jamais à une
+  décision prise. *SACEM par titre* : une exception `legal_sacem_titles` (`set_legal_sacem_title`,
+  null = retour à la règle) dit « déclaration à prévoir ? » oui / non / à confirmer, qui (PDS / tiers
+  nommé), à faire / déjà effectuée ; sans exception le titre hérite de la règle (sans règle : à
+  confirmer) ; une déclaration confirmée au Catalogue vaut « déjà effectuée » (`legal_title_sacem` en SQL,
+  `titleSacem` en TS). Le rôle éditorial de PDS n'est pas stocké : ce sont les éditeurs du titre (splits,
+  réponses). *Plan* (`proposal-titles.ts`) : `formality:<titre>` = déclaration par PDS (tâche), suivi d'un
+  tiers (`waiting_external`) ou preuve (`done`) ; `sacem:<titre>` = décider (fait dès que décidé,
+  `legal_plan_item_done`) ; rien si non requise. Un plan déjà lancé ne réécrit pas ses actions SACEM :
+  leur fin suit la décision. *Synthèse* pure `lib/legal/title-synthesis.ts` (`buildTitleSynthesis` :
+  parties, contrat de chaque personne avec nature et état, accord déclaré joint / vérifié, SACEM,
+  éditeurs, crédits, prochaine action, vue décider / suivre / clair), partagée avec le Plan et le Cadrage.
+  *Confirmation* (`components/legal/confirmation/`) : « À décider » seulement s'il y en a (une ligne ouvre
+  le titre sur la décision), « Règles du projet » (`RulesCard`), un `DataTable` d'une ligne par titre
+  filtré Tous / À décider / À suivre / Clairs, le détail en `SideSheet` (`TitleSheet` : chaque contrat et
+  sa décision `DecisionEditor` dessous, SACEM `SacemForm`, crédits), avant confirmation les actions du
+  plan par titre avec responsable et échéance (`PlanPreview`), « Voir les réponses sources » replié.
+  *Cadrage juridique* : une question à la fois et une frise compacte en quatre thèmes (`themes.ts`,
+  `StepFrieze` : Participants et crédits → Contrats → Édition / SACEM → Contrôle final, pas des étapes
+  du parcours), les règles demandées une fois dans leur thème (`RuleCard`), « Même réponse pour les
+  autres titres » sur l'élément repris et l'éditeur, réponses repliées. *Beatmaker* = compositeur·rice,
+  jamais réalisateur·rice (`producer`) : consigne et schéma de PO, `intake/roles.ts` (le mot
+  « beatmaker » dans la citation remplace `producer` par `composer`), Réseau → crédit et fiche.
 - **Lot 2 : Cadrage juridique** (`/legal/framing`, `…20261004001001_legal_intake.sql`,
   tests `supabase/tests/legal-intake.test.sql`), d'après le ticket Juridique 01 :
   - **Questions** calculées par le code (`lib/legal/intake/questions.ts`), une seule à la

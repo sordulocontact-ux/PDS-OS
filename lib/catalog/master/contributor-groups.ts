@@ -56,7 +56,8 @@ export function groupContributors(
 // recording, mixing or mastering is not known from the Réseau.
 const CREDIT_ROLES_OF: Partial<Record<NetworkRole, ContributorRole[]>> = {
   songwriter: ["lyricist", "composer"],
-  beatmaker: ["composer", "producer"],
+  // A beatmaker composes; never réalisateur·rice (PDS MIC 3, 04).
+  beatmaker: ["composer"],
   producer: ["producer"],
   musician: ["musician"],
 };

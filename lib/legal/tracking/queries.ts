@@ -16,6 +16,7 @@ import {
 import { trackPlan, type TrackedItem } from "@/lib/legal/tracking/state";
 import { personName } from "@/lib/projects/types";
 import { listLegalPeople } from "@/lib/legal/legal-people";
+import { loadTitleSacem } from "@/lib/legal/sacem-queries";
 import { legalClearanceRows, legalPlanRow } from "@/lib/legal/shared-rows";
 import { createClient } from "@/lib/supabase/server";
 import { argsKey, memoPerRequest } from "@/lib/utils/request-memo";
@@ -112,6 +113,8 @@ async function readTracking(
     rows,
     completeContacts,
     noAgreement,
+    // Each title's SACEM as decided (PDS MIC 3, 05).
+    sacem: await loadTitleSacem(project.id, rows),
     clearances: (clearances.data ?? []).map((c) => ({
       id: c.id,
       masterId: c.master_id,

@@ -2,7 +2,8 @@ import { IntakeWorkspace } from "@/components/legal/intake/intake-workspace";
 import { LegalStepFrame } from "@/components/legal/legal-step-frame";
 import { legalJourneyContext } from "@/lib/legal/journey-context";
 
-/** Cadrage juridique: one question at a time, then the answers. */
+/** Cadrage juridique: one question at a time, grouped in four themes, then
+ * the answers. */
 export async function FramingStep({
   projectId,
   question,
@@ -11,7 +12,7 @@ export async function FramingStep({
   // `?question=<key>:<title|project>`: that question opens first.
   question: string | null;
 }) {
-  const { intake } = await legalJourneyContext(projectId);
+  const { intake, confirmation } = await legalJourneyContext(projectId);
   return (
     <LegalStepFrame projectId={projectId} stepKey="framing">
       <IntakeWorkspace
@@ -21,6 +22,7 @@ export async function FramingStep({
         projectId={projectId}
         questions={intake.questions}
         notAsked={intake.notAsked}
+        rules={confirmation.rules}
         initialQuestion={question}
       />
     </LegalStepFrame>

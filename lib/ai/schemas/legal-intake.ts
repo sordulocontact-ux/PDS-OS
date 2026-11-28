@@ -27,7 +27,7 @@ export const legalContributorsSchema = z.object({
           .array(z.enum(PERSON_ROLES))
           .min(1)
           .describe(
-            "Ses rôles sur ce titre : composer (composition, musique), lyricist (texte, paroles, topline écrite), arranger, producer (réalisation, production), co_producer, recording_engineer (enregistrement), mix_engineer, mastering_engineer, musician (instrument), performer (chant, interprétation), other.",
+            "Ses rôles sur ce titre : composer (composition, musique, instru ; un beatmaker est toujours composer), lyricist (texte, paroles, topline écrite), arranger, producer (réalisation artistique de l'enregistrement, jamais un beatmaker), co_producer (coréalisation), recording_engineer (enregistrement), mix_engineer, mastering_engineer, musician (instrument), performer (chant, interprétation), other.",
           ),
         quote,
       }),

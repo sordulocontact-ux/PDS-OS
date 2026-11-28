@@ -65,6 +65,9 @@ export const legalJourneyContext = trackedCache(
     const project = await withProjectTitleNames(launched);
     const viewerName =
       personName(access.firstName ?? "", access.lastName ?? "") || null;
+    // The people's contracts, read once: the Confirmation's titles use
+    // them too.
+    const agreementsRead = loadAgreements(project, access);
     const [
       intake,
       inventory,
@@ -83,11 +86,11 @@ export const legalJourneyContext = trackedCache(
     ] = await Promise.all([
       loadIntake(project),
       loadLegalInventory(project, access),
-      loadConfirmation(project, access),
+      loadConfirmation(project, access, agreementsRead),
       loadLegalPlan(project, access),
       loadTracking(project, access),
       loadForms(project, access),
-      loadAgreements(project, access),
+      agreementsRead,
       loadSplits(project, access),
       loadClearances(project, access),
       loadFormalities(project, access),

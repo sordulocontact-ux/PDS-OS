@@ -256,9 +256,10 @@ select public.set_deal_term(pg_temp.k('d:elio'), 'master_split', '{"units": 5000
 select public.set_deal_stage(pg_temp.k('d:elio'), 'agreement', 'Accord sur 50 % du master.');
 select pg_temp.as_user('claire.morel@preprod.pds');
 select public.decide_deal_agreement(pg_temp.k('d:elio'), true);
--- Catalogue credit of the beatmaker (Network contact).
+-- Catalogue credit of the beatmaker (Network contact): compositeur·rice, never
+-- réalisateur·rice (PDS MIC 3, 04).
 insert into public.master_contributors (organization_id, master_id, name, role, contact_id)
-select pg_temp.k('org'), pg_temp.k('m:elio'), c.name, 'producer', c.id
+select pg_temp.k('org'), pg_temp.k('m:elio'), c.name, 'composer', c.id
   from public.network_contacts c where c.id = pg_temp.k('c:nilo');
 
 -- « Sortie oui » on Elio's title -------------------------------------------------

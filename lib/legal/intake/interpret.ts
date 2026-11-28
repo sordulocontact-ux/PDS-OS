@@ -14,6 +14,7 @@ import {
 } from "@/lib/ai/schemas/legal-intake";
 import { verbatimFrom } from "@/lib/assistant/verbatim";
 import { fr } from "@/lib/i18n/fr";
+import { beatmakerRoles, saysBeatmaker } from "@/lib/legal/intake/roles";
 import type { ProposedFact, QuestionKey } from "@/lib/legal/intake/types";
 
 export type Interpretation =
@@ -75,7 +76,12 @@ export async function interpretAnswer(
       facts = output.people.flatMap((person) => {
         const name = quote(person.name);
         if (!name) return [];
-        return person.roles.map((role): ProposedFact => ({
+        // « beatmaker » in their words: compositeur·rice, never
+        // réalisateur·rice (PDS MIC 3, 04), whatever the model read.
+        const roles = saysBeatmaker(person.quote)
+          ? beatmakerRoles(person.roles)
+          : person.roles;
+        return roles.map((role): ProposedFact => ({
           kind: "contribution",
           value: { name, role },
           quote: quote(person.quote),

@@ -7,7 +7,8 @@ import type { NetworkRole } from "@/lib/network/types";
 
 const FORM_ROLE_OF: Record<NetworkRole, FormRole> = {
   artist: "performer",
-  beatmaker: "producer",
+  // Compositeur·rice, never réalisateur·rice (PDS MIC 3, 04).
+  beatmaker: "composer",
   musician: "musician",
   songwriter: "composer",
   engineer: "provider",

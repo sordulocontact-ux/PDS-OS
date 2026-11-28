@@ -153,6 +153,29 @@ export const legal = {
     yesNoLegend: "Votre réponse",
     saveNone: "Enregistrer la réponse",
     project: "Projet",
+    // The four themes of the questions (PDS MIC 3, 04): they group the
+    // questions, they are not steps of the journey.
+    themes: {
+      people: "Participants et crédits",
+      contracts: "Contrats",
+      publishing: "Édition / SACEM",
+      control: "Contrôle final",
+    },
+    themesLabel: "Avancement du cadrage juridique",
+    themeDone: "fait",
+    themeCount: (answered: number, total: number) => `${answered} / ${total}`,
+    // The project's common choices, asked once in their theme.
+    rules: {
+      natures:
+        "Quel accord par défaut avec les artistes invités et les beatmakers ?",
+      sacem: "Le dépôt SACEM est-il géré hors PDS ?",
+    },
+    // A question asked for each title: the same answer for the others
+    // still open, unticked for an exception.
+    sameForAll: (n: number) =>
+      n === 1
+        ? "Même réponse pour l'autre titre"
+        : `Même réponse pour les ${n} autres titres`,
     // The domain of a question, in the eyebrow of « Question de PO ».
     domains: {
       contributors: "Participants",
@@ -269,23 +292,7 @@ export const legal = {
     title: "Confirmation",
     notice:
       "Confirmer le dossier ne vaut ni signature, ni autorisation, ni dépôt.",
-    sections: {
-      people: "Personnes",
-      third_party: "Éléments repris",
-      agreements: "Contrats",
-      publishers: "Éditeurs",
-    },
-    empty: "Rien dans cette partie pour l'instant.",
-    sources: {
-      intake: "Cadrage juridique",
-      // What « À vérifier » no longer says (Sacha 06/11/2026).
-      declared: "Cadrage juridique · déclaré, pas encore prouvé",
-      deduced: "Cadrage juridique · déduit par PO",
-    },
     states: {
-      credited: "Crédité",
-      inSplit: "Dans le split édition",
-      unanswered: "Sans réponse",
       answer: {
         // Plain states (Ibé 01/11, Sacha 06/11/2026): the provenance
         // (declared, deduced…) stays in the source line under the value.
@@ -311,9 +318,6 @@ export const legal = {
     // JUR-06: the button says what it does.
     confirm: "Confirmer et générer le plan d'action",
     confirmAgain: "Confirmer à nouveau le dossier",
-    correct: "Corriger une réponse",
-    // A line's way back to its question (ticket Juridique 01).
-    actions: { answer: "Répondre", correct: "Corriger" },
     // The question opened in a modal from its line (Sacha, 05/11/2026).
     questionDialog: {
       title: {
@@ -327,38 +331,18 @@ export const legal = {
           "Votre nouvelle réponse remplace l'ancienne, et le dossier se met à jour ici.",
       },
     },
-    confirmedTitle: "Le dossier confirmé",
     preview: {
       title: "Le plan d'action qui sera généré",
       empty: "Aucune démarche à prévoir avec le dossier tel qu'il est.",
-      kind: {
-        onboarding: (n: number) =>
-          n === 1
-            ? "1 fiche de renseignements à recueillir"
-            : `${n} fiches de renseignements à recueillir`,
-        contract: (n: number) =>
-          n === 1 ? "1 contrat à prévoir" : `${n} contrats à prévoir`,
-        splits: (n: number) =>
-          n === 1
-            ? "1 répartition de l'édition à faire confirmer"
-            : `${n} répartitions de l'édition à faire confirmer`,
-        clearance: (n: number) =>
-          n === 1
-            ? "1 autorisation d'utilisation à obtenir"
-            : `${n} autorisations d'utilisation à obtenir`,
-        formality: (n: number) =>
-          n === 1 ? "1 déclaration SACEM" : `${n} déclarations SACEM`,
-      },
-      // JUR-06: what stays open after confirming.
-      then: "Vous gardez ou retirez chaque action, et choisissez responsables et échéances avant de lancer le plan. Rien n'est envoyé à personne.",
+      action: "Action",
+      project: "Projet",
     },
+    sourceAnswers: "Voir les réponses sources",
     confirming: "Confirmation…",
     confirmed: (date: string, name: string | null) =>
       name
         ? `Dossier confirmé le ${date} par ${name}.`
         : `Dossier confirmé le ${date}.`,
-    confirmedNote:
-      "Corriger une réponse le rouvrira : il faudra le confirmer à nouveau.",
     openPlan: "Passer au plan d'action",
     reopened:
       "Une réponse a changé depuis la dernière confirmation : relisez le dossier et confirmez-le à nouveau.",
@@ -393,6 +377,22 @@ export const legal = {
       formality: (title: string) => `Déclarer « ${title} » à la SACEM`,
       formalityWhy:
         "La déclaration ouvre les droits d'auteur. Elle attend les informations des créateurs, la répartition, les autorisations d'œuvres existantes et le master final.",
+      // The SACEM of a title as decided (PDS MIC 3, 05): a third party's
+      // declaration is followed, a done one has its proof, an unknown one is
+      // a decision to make.
+      sacemFollow: (title: string, who: string | null) =>
+        who
+          ? `Suivre la déclaration SACEM de « ${title} » par ${who}`
+          : `Suivre la déclaration SACEM de « ${title} »`,
+      sacemFollowWhy:
+        "Un tiers déclare ce titre : PDS vérifie que la déclaration est faite et en garde la preuve.",
+      sacemProof: (title: string) =>
+        `Déclaration SACEM de « ${title} » effectuée`,
+      sacemProofWhy: "La preuve de la déclaration se consulte au Catalogue.",
+      sacemClarify: (title: string) =>
+        `Décider si « ${title} » est à déclarer à la SACEM`,
+      sacemClarifyWhy:
+        "Personne n'a encore dit si ce titre doit être déclaré, ni qui s'en charge.",
     },
     // JUR-05: immediate actions apart from dependent ones.
     sections: {
@@ -861,5 +861,154 @@ export const legal = {
         "Un contrat est déjà prévu pour cette personne avec ce rôle : retirez-le des contrats à prévoir pour changer son rôle.",
       failed: "L'intervenant n'a pas pu être enregistré. Réessaie.",
     },
+  },
+  // The legal frame read title by title (PDS MIC 3, 04 and 05): what is to
+  // decide first, then one line per title — its parties, contract, SACEM and
+  // next action — and its detail in a side sheet.
+  titles: {
+    heading: "Titres",
+    columns: {
+      title: "Titre et parties",
+      contract: "Contrat",
+      sacem: "SACEM",
+      next: "Prochaine action",
+    },
+    viewsLabel: "Filtrer les titres",
+    views: {
+      all: "Tous",
+      decide: "À décider",
+      follow: "À suivre",
+      clear: "Clairs",
+    },
+    empty: {
+      all: "Aucun titre dans ce projet.",
+      decide: "Aucune décision à prendre.",
+      follow: "Rien à suivre pour l'instant.",
+      clear: "Aucun titre n'est encore entièrement clair.",
+    },
+    open: (title: string) => `Ouvrir « ${title} »`,
+    contract: {
+      toChoose: "Contrat à choisir",
+      pending: (n: number) =>
+        n === 1 ? "1 contrat à sécuriser" : `${n} contrats à sécuriser`,
+      signed: "Contrats signés",
+      none: "Aucun contrat",
+    },
+    // A person's contract on the title, while it is not a contract yet.
+    contractStatus: {
+      to_choose: "Contrat à choisir",
+      to_confirm: "À confirmer",
+      not_needed: "Pas d'accord nécessaire",
+    },
+    sacem: {
+      to_confirm: "À confirmer",
+      no: "Non requise",
+      pds: "À faire par PDS",
+      third_party: "Gérée par un tiers",
+      done: "Déjà effectuée",
+      inherited: "Règle du projet",
+      exception: "Exception",
+    },
+    next: {
+      chooseContract: (name: string) => `Choisir le contrat de ${name}`,
+      decideSacem: "Décider si une déclaration SACEM est à prévoir",
+      sign: (name: string) => `Faire signer ${name}`,
+      fiche: (name: string) => `Obtenir la fiche de ${name}`,
+      template: (name: string) => `Choisir le modèle du contrat de ${name}`,
+      generate: (name: string) => `Générer le contrat de ${name}`,
+      declare: "Déclarer le titre à la SACEM",
+      follow: (who: string | null) =>
+        who
+          ? `Suivre la déclaration par ${who}`
+          : "Suivre la déclaration SACEM",
+      none: "Rien à faire",
+    },
+    decisions: {
+      title: "À décider",
+      contract: (name: string, title: string) =>
+        `Choisir le contrat de ${name} sur « ${title} »`,
+      sacem: (title: string) => `Confirmer qui gère la SACEM de « ${title} »`,
+      act: "Décider",
+    },
+    sheet: {
+      parties: "Parties",
+      credits: "Crédits",
+      contracts: "Contrats",
+      sacem: "SACEM",
+      publishing: "Édition",
+      elements: "Éléments repris",
+      noCredits: "Aucun crédit sur ce titre.",
+      noContracts: "Aucun contrat à prévoir sur ce titre.",
+      publishers: {
+        none: "Sans éditeur",
+        unknown: "Éditeur non renseigné",
+      },
+      decision: "Déclaration",
+      who: "Qui s'en charge",
+      state: "État",
+      proof: "Preuve",
+      proofJoined: "Preuve jointe",
+      proofMissing: "Aucune preuve jointe",
+      proofLink: "Voir au Catalogue",
+      choose: "Choisir",
+      change: "Modifier",
+      openContract: "Ouvrir le contrat",
+      proposed: (nature: string) => `Proposé : ${nature}`,
+      fromRule: "Règle du projet",
+      declared: {
+        verified: "Accord déclaré · document vérifié",
+        attached: "Accord déclaré · document joint",
+        missing: "Accord déclaré · document à joindre",
+      },
+      close: "Fermer",
+    },
+    // « Une déclaration SACEM est-elle à prévoir pour ce titre ? »
+    sacemForm: {
+      question: "Une déclaration SACEM est-elle à prévoir pour ce titre ?",
+      answers: { yes: "Oui", no: "Non", to_confirm: "À confirmer" },
+      who: "Qui s'en charge ?",
+      handlers: { pds: "PDS", third_party: "Un tiers" },
+      thirdParty: "Le tiers",
+      state: "Où en est-elle ?",
+      states: { to_do: "À faire", done: "Déjà effectuée" },
+      backToRule: "Revenir à la règle du projet",
+      save: "Enregistrer",
+      saving: "Enregistrement…",
+      cancel: "Annuler",
+      saved: (title: string) => `SACEM de « ${title} » enregistrée`,
+      reset: (title: string) => `« ${title} » suit la règle du projet`,
+      failed: "La décision n'a pas pu être enregistrée. Réessayez.",
+    },
+  },
+  // The project's common legal choices, said once (PDS MIC 3, 04).
+  rules: {
+    title: "Règles du projet",
+    artist: "Contrat artiste par défaut",
+    beatmaker: "Beatmaker",
+    sacem: "Dépôt SACEM",
+    sacemValue: {
+      outside: "Géré hors PDS",
+      pds: "Déclaré par PDS",
+      unset: "À choisir",
+    },
+    unset: "À choisir",
+    exceptions: (titles: string) => `Exceptions : ${titles}`,
+    edit: "Modifier",
+    sacemQuestion: "Le dépôt SACEM est-il géré hors PDS ?",
+    sacemAnswers: {
+      yes: "Oui, un tiers déclare les titres",
+      no: "Non, PDS déclare les titres",
+    },
+    artistQuestion: "Accord par défaut avec un artiste invité",
+    beatmakerQuestion: "Accord par défaut avec un beatmaker",
+    save: "Enregistrer",
+    saving: "Enregistrement…",
+    cancel: "Annuler",
+    saved: "Règles du projet enregistrées",
+    applied: (n: number) =>
+      n === 1
+        ? "Règles du projet enregistrées, appliquées à 1 personne"
+        : `Règles du projet enregistrées, appliquées à ${n} personnes`,
+    failed: "Les règles n'ont pas pu être enregistrées. Réessayez.",
   },
 } as const;

@@ -9595,6 +9595,36 @@ export type Database = {
           },
         ]
       }
+      legal_project_rules: {
+        Row: {
+          artist_nature: string | null
+          beatmaker_nature: string | null
+          organization_id: string
+          project_id: string
+          sacem_managed_outside: boolean | null
+          updated_at: string
+          updated_by: string
+        }
+        Insert: {
+          artist_nature?: string | null
+          beatmaker_nature?: string | null
+          organization_id: string
+          project_id: string
+          sacem_managed_outside?: boolean | null
+          updated_at?: string
+          updated_by: string
+        }
+        Update: {
+          artist_nature?: string | null
+          beatmaker_nature?: string | null
+          organization_id?: string
+          project_id?: string
+          sacem_managed_outside?: boolean | null
+          updated_at?: string
+          updated_by?: string
+        }
+        Relationships: []
+      }
       legal_project_contacts: {
         Row: {
           contact_id: string
@@ -9729,6 +9759,42 @@ export type Database = {
           received_on?: string
           submitted_via?: string
           added_by?: string | null
+        }
+        Relationships: []
+      }
+      legal_sacem_titles: {
+        Row: {
+          declaration: string
+          handled_by: string | null
+          master_id: string
+          organization_id: string
+          project_id: string
+          state: string | null
+          third_party: string | null
+          updated_at: string
+          updated_by: string
+        }
+        Insert: {
+          declaration: string
+          handled_by?: string | null
+          master_id: string
+          organization_id: string
+          project_id: string
+          state?: string | null
+          third_party?: string | null
+          updated_at?: string
+          updated_by: string
+        }
+        Update: {
+          declaration?: string
+          handled_by?: string | null
+          master_id?: string
+          organization_id?: string
+          project_id?: string
+          state?: string | null
+          third_party?: string | null
+          updated_at?: string
+          updated_by?: string
         }
         Relationships: []
       }
@@ -26632,6 +26698,26 @@ export type Database = {
       }
       set_legal_form_state: {
         Args: { p_form_id: string; p_state: string }
+        Returns: undefined
+      }
+      set_legal_project_rules: {
+        Args: {
+          p_artist_nature: string | null
+          p_beatmaker_nature: string | null
+          p_project_id: string
+          p_sacem_managed_outside: boolean | null
+        }
+        Returns: undefined
+      }
+      set_legal_sacem_title: {
+        Args: {
+          p_declaration: string | null
+          p_handled_by: string | null
+          p_master_id: string
+          p_project_id: string
+          p_state: string | null
+          p_third_party: string | null
+        }
         Returns: undefined
       }
       set_legal_project_contact_role: {

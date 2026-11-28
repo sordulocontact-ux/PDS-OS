@@ -18,7 +18,8 @@ Règles :
 - Tu ne décides de rien : pas de statut, pas d'autorisation, pas de part, pas de date.`;
 
 const BY_QUESTION: Record<QuestionKey, string> = {
-  contributors: `La question porte sur les personnes qui ont participé au titre et leurs rôles. Une même personne peut avoir plusieurs rôles : liste-les tous. Le chant ou l'interprétation d'un artiste est "performer".`,
+  contributors: `La question porte sur les personnes qui ont participé au titre et leurs rôles. Une même personne peut avoir plusieurs rôles : liste-les tous. Le chant ou l'interprétation d'un artiste est "performer".
+Un beatmaker (celui ou celle qui fait l'instru, la prod) est "composer" : jamais "producer" ni "co_producer", qui désignent la réalisation artistique de l'enregistrement. N'écris "producer" que si la réponse parle de réalisation ou de réalisateur.`,
   third_party: `La question porte sur un élément repris d'une œuvre existante (topline, sample, interpolation, reprise). Si la réponse dit qu'il n'y en a pas, mets "none" à vrai et laisse la liste vide.`,
   agreements: `La question porte sur les accords déjà conclus pour le projet (contrats, cessions, licences, éditions). Si la réponse dit qu'il n'y en a pas, mets "none" à vrai et laisse la liste vide.`,
   publisher: `La question porte sur l'éditeur de l'œuvre. Si la réponse dit qu'il n'y en a pas, mets "none" à vrai et laisse la liste vide.`,

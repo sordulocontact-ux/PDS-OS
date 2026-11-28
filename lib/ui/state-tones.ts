@@ -526,6 +526,29 @@ export const agreementTone: Record<string, Tone> = {
   ended: "neutral",
 };
 
+/** A title's SACEM in the legal frame (PDS MIC 3, 05): unknown is a
+ * decision to make, PDS's own declaration an action, a third party's
+ * followed, done settled. */
+export const titleSacemTone: Record<string, Tone> = {
+  to_confirm: "warning",
+  no: "neutral",
+  pds: "action",
+  third_party: "info",
+  done: "success",
+};
+
+/** A title's contracts in the legal frame (PDS MIC 3, 05), and a person's
+ * contract before it is an agreement. */
+export const titleContractTone: Record<string, Tone> = {
+  toChoose: "warning",
+  pending: "info",
+  signed: "success",
+  none: "neutral",
+  to_choose: "action",
+  to_confirm: "warning",
+  not_needed: "neutral",
+};
+
 /** A version of a split sheet (Juridique 04): being written, sent, partly
  * or fully confirmed, disputed, replaced. */
 export const splitVersionTone: Record<string, Tone> = {

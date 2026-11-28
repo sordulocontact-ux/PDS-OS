@@ -22,6 +22,7 @@ import { legalForms } from "@/lib/i18n/fr/legal-forms";
 import { masterPage } from "@/lib/i18n/fr/master-page";
 import type { InventoryRows } from "@/lib/legal/inventory-rows";
 import { titleItems } from "@/lib/legal/plan/proposal-titles";
+import type { TitleSacem } from "@/lib/legal/sacem-titles";
 import { featuredArtists, featuredKey } from "@/lib/legal/forms/people";
 import { normalizeSearch } from "@/lib/utils/search";
 
@@ -85,6 +86,8 @@ export function proposePlan(input: {
   completeContacts: Set<string>;
   // Contacts said to need no agreement (« Pas d'accord nécessaire »).
   noAgreement?: Set<string>;
+  // Each title's SACEM as decided (lib/legal/sacem-queries.ts), by title.
+  sacem: Record<string, TitleSacem>;
 }): PlanItem[] {
   const { rows } = input;
   const titleOf = new Map(rows.titles.map((m) => [m.id, m.title]));
@@ -231,7 +234,7 @@ export function proposePlan(input: {
       };
     });
 
-  const perTitle = titleItems(rows, afterOnboarding, clearances);
+  const perTitle = titleItems(rows, afterOnboarding, clearances, input.sacem);
 
   return [...onboarding, ...clearances, ...contracts, ...perTitle];
 }

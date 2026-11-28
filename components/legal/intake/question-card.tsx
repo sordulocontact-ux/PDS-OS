@@ -5,6 +5,7 @@ import { useState, useTransition } from "react";
 import { FormMessage } from "@/components/auth/form-message";
 import { AnswerInput } from "@/components/legal/intake/answer-input";
 import { Button } from "@/components/ui/button";
+import { CheckboxField } from "@/components/ui/checkbox-field";
 import { PoQuestion, type PoQuestionNav } from "@/components/ui/po-question";
 import { PoReading } from "@/components/ui/po-reading";
 import { ToneCallout } from "@/components/ui/tone-callout";
@@ -49,6 +50,7 @@ export function QuestionCard({
   correcting,
   onCancel,
   onSaved,
+  siblings = [],
 }: {
   projectId: string;
   question: IntakeQuestion;
@@ -62,6 +64,10 @@ export function QuestionCard({
   // « Annuler » (the Confirmation's dialog); none when arrows lead away.
   onCancel?: () => void;
   onSaved: () => void;
+  // The same question still open on the project's other titles: answered
+  // with this answer too unless unticked (PDS MIC 3, 04: the common choice
+  // once, then only the exceptions).
+  siblings?: IntakeQuestion[];
 }) {
   const t = fr.legal.intake;
   const q = t.questions[question.key];
@@ -133,11 +139,28 @@ export function QuestionCard({
         ? [NONE_FACT]
         : []
     : [];
+  // Only for what is the same from one title to the next (an element
+  // taken, a publisher), never the people.
+  const shared =
+    !correcting &&
+    siblings.length > 0 &&
+    (question.key === "third_party" || question.key === "publisher");
+  const [forAll, setForAll] = useState(true);
   const record = (answer: string, facts: ProposedFact[]) =>
     startSaving(async () => {
       setError(null);
       const result = await saveLegalAnswer({ ...input, text: answer, facts });
       if (!result.ok) return setError(result.error);
+      if (shared && forAll)
+        for (const other of siblings) {
+          const again = await saveLegalAnswer({
+            ...input,
+            masterId: other.masterId,
+            text: answer,
+            facts,
+          });
+          if (!again.ok) return setError(again.error);
+        }
       onSaved();
     });
   const save = () => review && record(text, kept);
@@ -190,6 +213,14 @@ export function QuestionCard({
           text={text}
           onText={setText}
           disabled={reading || saving}
+        />
+      )}
+      {shared && (review || field || choice === "no") && (
+        <CheckboxField
+          name={`${answerName}-all`}
+          label={t.sameForAll(siblings.length)}
+          checked={forAll}
+          onChange={setForAll}
         />
       )}
       {error && <FormMessage kind="error">{error}</FormMessage>}

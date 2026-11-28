@@ -1,12 +1,7 @@
 import "server-only";
 
 import { can, type Access } from "@/lib/auth/access";
-import { todayInParis } from "@/lib/contracts/types";
-import {
-  buildSynthesis,
-  type AnswerFact,
-  type SynthesisSection,
-} from "@/lib/legal/confirmation/synthesis";
+import type { Agreements } from "@/lib/legal/contracts/queries";
 import { readInventoryRows } from "@/lib/legal/inventory-rows";
 import { mainArtistOf } from "@/lib/legal/main-artist";
 import { loadIntake } from "@/lib/legal/intake/queries";
@@ -16,7 +11,18 @@ import {
   type QuestionKey,
 } from "@/lib/legal/intake/types";
 import { personName } from "@/lib/projects/types";
+import {
+  loadProjectRules,
+  loadSacemExceptions,
+  sacemByTitle,
+} from "@/lib/legal/sacem-queries";
+import type { ProjectRules } from "@/lib/legal/sacem-titles";
 import { legalIntakeRow } from "@/lib/legal/shared-rows";
+import {
+  buildTitleSynthesis,
+  type AnswerFact,
+  type TitleSynthesis,
+} from "@/lib/legal/title-synthesis";
 import { createClient } from "@/lib/supabase/server";
 
 export type Confirmation = {
@@ -30,13 +36,17 @@ export type Confirmation = {
   reopened: boolean;
   // Questions still without an answer: confirmation waits for them.
   openQuestions: number;
-  sections: SynthesisSection[];
+  // The dossier by title (PDS MIC 3, 04 and 05), JSON-safe.
+  titles: TitleSynthesis[];
+  // The project's common choices, said once.
+  rules: ProjectRules;
 };
 
 const isQuestionKey = (value: string): value is QuestionKey =>
   (QUESTION_KEYS as readonly string[]).includes(value);
 
-/** Everything the Confirmation step shows, read with the viewer's session. */
+/** Everything the Confirmation step shows, read with the viewer's session.
+ * `agreements`: the people's contracts, read once by the journey. */
 export async function loadConfirmation(
   project: {
     id: string;
@@ -47,23 +57,28 @@ export async function loadConfirmation(
     artistName?: string | null;
   },
   access: Access,
+  agreements: Promise<Agreements>,
 ): Promise<Confirmation> {
   const supabase = await createClient();
-  const [rows, intake, intakeRow, facts] = await Promise.all([
-    readInventoryRows(
-      project.id,
-      project.masters,
-      can(access, "manage_catalog"),
-    ),
-    loadIntake(project),
-    legalIntakeRow(project.id),
-    supabase
-      .from("legal_facts")
-      .select("question_key, master_id, kind, value, status, source_quote")
-      .eq("project_id", project.id)
-      .is("superseded_by_answer_id", null)
-      .order("created_at"),
-  ]);
+  const [rows, intake, intakeRow, facts, rules, exceptions, people] =
+    await Promise.all([
+      readInventoryRows(
+        project.id,
+        project.masters,
+        can(access, "manage_catalog"),
+      ),
+      loadIntake(project),
+      legalIntakeRow(project.id),
+      supabase
+        .from("legal_facts")
+        .select("question_key, master_id, kind, value, status, source_quote")
+        .eq("project_id", project.id)
+        .is("superseded_by_answer_id", null)
+        .order("created_at"),
+      loadProjectRules(project.id),
+      loadSacemExceptions(project.id),
+      agreements,
+    ]);
   if (intakeRow.error)
     console.error("loadConfirmation intake:", intakeRow.error.message);
   if (facts.error)
@@ -115,13 +130,14 @@ export async function loadConfirmation(
       intakeRow.data?.status === "draft" &&
       answers.some((a) => a.status === "confirmed"),
     openQuestions: intake.questions.filter((q) => !q.answered).length,
-    sections: buildSynthesis({
-      projectId: project.id,
+    titles: buildTitleSynthesis({
       rows,
-      questions: intake.questions,
+      agreements: people.rows,
       answers,
-      today: todayInParis(new Date()),
+      rules,
+      sacem: sacemByTitle(rows, rules, exceptions),
       mainArtist: mainArtistOf(project),
     }),
+    rules,
   };
 }
