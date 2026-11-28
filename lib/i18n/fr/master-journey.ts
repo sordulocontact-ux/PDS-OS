@@ -86,6 +86,13 @@ export const masterJourney = {
       n > 1
         ? `Importer la version de départ de ${titles(n)}`
         : "Importer la version de départ du mix",
+    // One title without audio, its point of departure known (subject 12).
+    importStart: (start: "demo" | "mix" | "final") =>
+      start === "final"
+        ? "Importer le master final reçu"
+        : start === "mix"
+          ? "Importer le mix reçu"
+          : "Importer la version de départ du mix",
     replaceSource: "Remplacer la source du master",
     // Lot 9 bis: the files asked of a member of the team.
     depositFiles: (n: number) =>
@@ -125,13 +132,24 @@ export const masterJourney = {
     acceptRate: (first: string) => `Accepter le tarif de ${first}`,
     depositDeliverables: (n: number) =>
       n > 1 ? `Déposer ${n} livrables` : "Déposer le livrable",
+    checkReceived: (n: number) =>
+      n > 1
+        ? `Contrôler les masters finals reçus de ${titles(n)}`
+        : "Contrôler le master final reçu",
     noteDeliverables: (n: number) =>
       n > 1 ? `Noter les ${n} livrables reçus` : "Noter le livrable reçu",
   },
   // What a done step gave (journey's subtitle).
   summary: {
     noTitle: "Aucun titre dans le projet",
-    allFinal: "Chaque titre avait déjà son master final",
+    // Source, Brief, Mixage and Mastering of a master final received from
+    // outside (subject 12).
+    external: "Fait à l'extérieur",
+    received: "Master final reçu, contrôlé",
+    toCheck: (n: number) =>
+      n > 1
+        ? `${titles(n)} reçus à contrôler`
+        : "Master final reçu à contrôler",
     source: (fileName: string, replaced: boolean) =>
       replaced ? `${fileName} · voix définitives` : fileName,
     sources: (n: number) => `Source confirmée pour ${titles(n)}`,

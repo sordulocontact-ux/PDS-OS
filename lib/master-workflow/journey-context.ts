@@ -13,7 +13,12 @@ import { allInOrder } from "@/lib/utils/parallel";
 
 import { masterJourney as masterJourneyText } from "@/lib/i18n/fr/master-journey";
 
-import { liveTransmission, masterJourney } from "./journey";
+import {
+  journeyTitleStatus,
+  liveTransmission,
+  masterJourney,
+  startsOf,
+} from "./journey";
 import {
   loadMasterJourneyFacts,
   type MasterJourneyFacts,
@@ -86,6 +91,7 @@ export function titleFacts(
     received: facts.received.filter((r) => r.masterId === masterId),
     fileRequests: facts.fileRequests.filter((r) => r.masterId === masterId),
     fileRequestLog: facts.fileRequestLog.filter((r) => r.masterId === masterId),
+    starts: startsOf(facts).filter((s) => s.masterId === masterId),
     messages: [],
     invoices: [],
   };
@@ -108,6 +114,12 @@ export const masterTitleJourney = trackedCache(
     );
     const others = othersWithoutSource(facts, masterId);
     const sourced = own.find((s) => s.key === "source")?.status === "done";
+    // A master final received from outside: its Brief was done elsewhere
+    // too, never the project's.
+    const title = facts.titles.find((x) => x.id === masterId);
+    const received =
+      title !== undefined &&
+      journeyTitleStatus(facts, title).source === "received";
     return own.map((step) => {
       // A title added after the Brief: its Mixage waits for its own source
       // (the Brief, shared, is done already).
@@ -115,7 +127,7 @@ export const masterTitleJourney = trackedCache(
         return { ...step, status: "blocked" as const, actor: null };
       // One Brief for the project (décision 4): the same step on every
       // title, never open on one and locked on another (audit du 28/11).
-      if (step.key === "brief")
+      if (step.key === "brief" && !received)
         return steps.find((s) => s.key === "brief") ?? step;
       // The package leaves for every title at once: while another title
       // waits for its source, nothing can be sent for this one either.
@@ -147,24 +159,16 @@ export const masterTitleJourney = trackedCache(
 );
 
 /** The other titles in the Master's flow still without a confirmed source
- * (none, a mix validated or a master final: past it). */
+ * (none, a mix validated or a master final received: past it). */
 function othersWithoutSource(
   facts: MasterJourneyFacts,
   masterId: string,
 ): string[] {
-  return facts.titles.flatMap((title) =>
-    title.id !== masterId &&
-    title.sources.length === 0 &&
-    !title.audio.some((a) => a.audioState === "final_master") &&
-    !facts.versions.some(
-      (v) =>
-        v.masterId === title.id &&
-        v.stage === "mix" &&
-        v.decision === "approved",
-    )
-      ? [title.title]
-      : [],
-  );
+  return facts.titles.flatMap((title) => {
+    if (title.id === masterId) return [];
+    const { source } = journeyTitleStatus(facts, title);
+    return source === "missing" || source === "to_confirm" ? [title.title] : [];
+  });
 }
 
 /** The direction (permission `validate`), who pays and arbitrates: the

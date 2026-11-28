@@ -38,6 +38,15 @@ export default async function ProjectMasterSourcePage({
     asked ?? pickSourceTitle(all, null)?.id ?? null,
   );
   const titleId = scope?.active.masterId ?? asked;
+  // Every title with its state beside the one shown (subject 03), named as
+  // the project names it (a collective's « Titre de Jay (à nommer) »).
+  const list = all.titles.map((x) => ({
+    id: x.id,
+    label:
+      scope?.choices.find((choice) => choice.masterId === x.id)?.label ??
+      x.title,
+    status: x.status,
+  }));
   const view = scope
     ? { ...all, titles: all.titles.filter((x) => x.id === titleId) }
     : all;
@@ -82,7 +91,7 @@ export default async function ProjectMasterSourcePage({
     ) : gesture ? (
       <div className="flex flex-col gap-4">
         {notice}
-        <SourceLead view={view} title={title} />
+        <SourceLead view={view} title={title} list={list} />
       </div>
     ) : null;
   return (
@@ -93,7 +102,7 @@ export default async function ProjectMasterSourcePage({
       slots={lead ? { lead } : undefined}
     >
       {!gesture && notice}
-      <SourceStep view={view} titleId={titleId} />
+      <SourceStep view={view} titleId={titleId} list={list} />
     </MasterStepFrame>
   );
 }

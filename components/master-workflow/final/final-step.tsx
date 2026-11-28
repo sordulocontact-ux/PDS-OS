@@ -1,19 +1,21 @@
 import Link from "next/link";
 
-import { AudioFile } from "@/components/ui/audio-file";
+import { AudioFileCard } from "@/components/master-workflow/source/audio-file-card";
 import { buttonVariants, ButtonRoll } from "@/components/ui/button";
 import { FactRow, FactRows } from "@/components/ui/fact-row";
-import { StatusBadge } from "@/components/ui/status-badge";
 import { ToneCallout } from "@/components/ui/tone-callout";
 import { routes } from "@/lib/auth/redirects";
 import { masterFinal } from "@/lib/i18n/fr/master-final";
 import { masterWorkflow } from "@/lib/i18n/fr/master-workflow";
+import { masterReceived } from "@/lib/i18n/fr/master-received";
 import type { FinalTitle, FinalView } from "@/lib/master-workflow/final";
+import type { ReceivedMaster } from "@/lib/master-workflow/received";
 import { formatShortDay, formatShortInstant } from "@/lib/utils/day";
 
 import { DeliverableReceived } from "./deliverable-received";
+import { ReceivedFinal } from "./received-final";
 
-const fr = { masterWorkflow, masterFinal };
+const fr = { masterWorkflow, masterFinal, masterReceived };
 
 const t = fr.masterFinal;
 const labels = fr.masterWorkflow.brief.deliverables;
@@ -29,18 +31,26 @@ const h3 =
 export function FinalStep({
   view,
   whole = view,
+  received,
 }: {
   view: FinalView;
   // A collective shows one title at a time (lot 8): what is still missing
   // is counted on all its titles all the same, never on the one shown.
   whole?: FinalView;
+  // The masters finals received from outside, to check (subject 12).
+  received?: Map<string, ReceivedMaster>;
 }) {
   const missing = whole.titles.reduce(
     (n, x) => n + x.deliverables.filter((d) => !d.received).length,
     0,
   );
   const allFinal =
-    whole.titles.length > 0 && whole.titles.every((x) => x.final ?? x.before);
+    whole.titles.length > 0 &&
+    whole.titles.every((x) => x.final ?? x.before) &&
+    // A master final received is final once checked (subject 12); with
+    // only received ones, no deliverable of a Brief to say received.
+    [...(received?.values() ?? [])].every((r) => r.checked) &&
+    whole.titles.some((x) => !received?.has(x.id));
   return (
     <div className="flex flex-col gap-5">
       {view.titles.map((title) => (
@@ -49,6 +59,7 @@ export function FinalStep({
           title={title}
           view={view}
           several={view.titles.length > 1}
+          received={received?.get(title.id) ?? null}
         />
       ))}
       {allFinal && (
@@ -64,48 +75,53 @@ function TitleFinal({
   title,
   view,
   several,
+  received,
 }: {
   title: FinalTitle;
   view: FinalView;
   several: boolean;
+  received: ReceivedMaster | null;
 }) {
   const file = title.final ?? title.before;
   return (
     <section className="flex flex-col gap-3">
       {several && <h3 className={h3}>« {title.title} »</h3>}
-      {!file ? (
+      {received ? (
+        <ReceivedFinal
+          projectId={view.projectId}
+          masterId={title.id}
+          received={received}
+          canEdit={view.canEdit}
+        />
+      ) : !file ? (
         <ToneCallout tone="info">{t.waiting}</ToneCallout>
       ) : (
         <>
-          <div className="flex flex-col gap-2 rounded-2xl border border-[color:var(--border-hairline)] bg-card p-4">
-            <div className="flex flex-wrap items-center justify-between gap-2">
-              <b className="font-semibold break-all">{t.card(file.fileName)}</b>
-              <StatusBadge
-                tone={
-                  title.audioState === "final_master" ? "success" : "neutral"
-                }
-                size="sm"
-              >
-                {title.audioState === "final_master" ? t.atCatalogue : t.notYet}
-              </StatusBadge>
-            </div>
-            <p className="text-[length:var(--type-caption)] text-[color:var(--text-secondary)]">
-              {title.final
+          <AudioFileCard
+            file={{
+              ...file,
+              audioState: "final_master",
+              addedBy: null,
+            }}
+            badge={
+              title.audioState === "final_master"
+                ? { tone: "success", label: t.atCatalogue }
+                : { tone: "neutral", label: t.notYet }
+            }
+            line={
+              title.final
                 ? t.validated(
                     title.final.number,
                     title.final.decidedBy,
                     formatShortDay(title.final.decidedAt, { bare: true }),
                   )
                 : t.before(
-                    formatShortDay(title.before?.addedAt ?? "", { bare: true }),
-                  )}
-            </p>
-            <AudioFile
-              label={t.card(file.fileName)}
-              listenUrl={file.listenUrl}
-              downloadUrl={file.downloadUrl}
-            />
-          </div>
+                    formatShortDay(title.before?.addedAt ?? "", {
+                      bare: true,
+                    }),
+                  )
+            }
+          />
           <FactRows>
             <FactRow
               label={t.catalogue}
@@ -162,7 +178,7 @@ function TitleFinal({
           </FactRows>
         </>
       )}
-      {title.deliverables.length > 0 && (
+      {!received && title.deliverables.length > 0 && (
         <section className="flex flex-col gap-2.5 modern:gap-2">
           <h3 className={h3}>{t.deliverables}</h3>
           <FactRows>

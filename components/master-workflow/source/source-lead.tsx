@@ -1,27 +1,30 @@
-import { SegmentedLinks } from "@/components/ui/segmented-control";
-import { masterSource } from "@/lib/i18n/fr/master-source";
 import type {
   SourceStepView,
   SourceTitle,
 } from "@/lib/master-workflow/source-step";
-import { masterStepHref } from "@/lib/ui/master-steps";
 
 import { SourceChooser } from "./source-chooser";
 import { SourceImport } from "./source-import";
-
-const fr = { masterSource };
-
-const t = fr.masterSource;
+import { ReopenedLine } from "./source-received";
+import { SourceStart } from "./source-start";
+import {
+  SourceCounts,
+  type SourceListItem,
+  SourceTitleList,
+} from "./source-title-list";
 
 /** The title the step shows: the one in the URL, else the first still to
- * confirm, else the first whose vocals are awaited, else the first. */
+ * confirm or without a file, else the first whose vocals are awaited, else
+ * the first. */
 export function pickSourceTitle(
   view: SourceStepView,
   titleId: string | null,
 ): SourceTitle | null {
   return (
     view.titles.find((x) => x.id === titleId) ??
-    view.titles.find((x) => !x.current && !x.declared) ??
+    view.titles.find(
+      (x) => x.status.source === "to_confirm" || x.status.source === "missing",
+    ) ??
     view.titles.find((x) => x.awaited) ??
     view.titles[0] ??
     null
@@ -29,66 +32,88 @@ export function pickSourceTitle(
 }
 
 /** The owner has the title's source to give: their gesture heads the step
- * (StepPanel `lead`, Akili's feedback of 02/11/2026). */
+ * (StepPanel `lead`, Akili's feedback of 02/11/2026). A master final
+ * received is not one: its gesture is at the Master final. */
 export function sourceGestureFirst(
   view: SourceStepView,
   title: SourceTitle | null,
 ): title is SourceTitle {
-  return Boolean(view.canConfirm && title && !title.current && !title.declared);
+  return Boolean(
+    view.canConfirm &&
+    title &&
+    !title.current &&
+    !title.declared &&
+    title.status.source !== "received",
+  );
 }
 
-/** The project's titles as pills, when it has several. */
-export function SourceTitlePills({
-  view,
-  title,
+/**
+ * The Source of every title at once (subject 03, maquette « Sources
+ * audio »): « 6 titres prêts · 1 à confirmer », the titles with their dot on
+ * the left, the title shown on the right. One title: its content alone.
+ */
+export function SourceFrame({
+  projectId,
+  list,
+  activeId,
+  children,
 }: {
-  view: SourceStepView;
-  title: SourceTitle;
+  projectId: string;
+  list: SourceListItem[];
+  activeId: string;
+  children: React.ReactNode;
 }) {
-  if (view.titles.length < 2) return null;
-  const base = masterStepHref(view.projectId, "source");
+  if (list.length < 2)
+    return <div className="flex min-w-0 flex-col gap-5">{children}</div>;
   return (
-    <SegmentedLinks
-      label={t.titles}
-      className="self-start"
-      options={view.titles.map((x) => ({
-        key: x.id,
-        href: `${base}?titre=${x.id}`,
-        current: x.id === title.id,
-        label: x.title,
-      }))}
-    />
+    <div className="flex flex-col gap-4">
+      <SourceCounts items={list} />
+      <div className="grid gap-6 lg:grid-cols-[13rem_minmax(0,1fr)]">
+        <SourceTitleList
+          projectId={projectId}
+          items={list}
+          activeId={activeId}
+        />
+        <div className="flex min-w-0 flex-col gap-5">{children}</div>
+      </div>
+    </div>
   );
 }
 
 /**
  * The owner's gesture on a title not confirmed yet, at the head of the
- * step: nothing at the Catalogue → one sentence and « Importer une
- * version »; else the form, its checks between the versions and the
- * question on the vocals (proto).
+ * step: no audio → « D'où part ce titre ? » and the import of that file;
+ * else the file's card, the question on the vocals and « Confirmer ce
+ * fichier » (or, for a mix ready, « Utiliser ce mix comme mix final »).
  */
 export function SourceLead({
   view,
   title,
+  list,
 }: {
   view: SourceStepView;
   title: SourceTitle;
+  list: SourceListItem[];
 }) {
   const empty = title.candidates.length === 0 && !title.existingMix;
   return (
-    <div className="flex flex-col gap-4">
-      <SourceTitlePills view={view} title={title} />
+    <SourceFrame projectId={view.projectId} list={list} activeId={title.id}>
+      <ReopenedLine view={view} title={title} />
       {empty ? (
-        <SourceImport
-          organizationId={view.organizationId}
+        <SourceStart
+          projectId={view.projectId}
           masterId={title.id}
-          first
+          start={title.status.start}
+          // A reopened step already says where the title starts again.
+          canChoose={view.canConfirm && !title.status.reopened}
+          organizationId={view.organizationId}
         />
       ) : (
         <SourceChooser
           projectId={view.projectId}
           title={title}
           mixV1Due={view.mixV1Due}
+          organizationId={view.organizationId}
           imports={
             <SourceImport
               organizationId={view.organizationId}
@@ -97,6 +122,6 @@ export function SourceLead({
           }
         />
       )}
-    </div>
+    </SourceFrame>
   );
 }

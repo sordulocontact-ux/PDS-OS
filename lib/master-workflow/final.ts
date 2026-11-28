@@ -28,6 +28,11 @@ export type FinalFile = {
   fileName: string;
   listenUrl: string | null;
   downloadUrl: string | null;
+  // What its card shows (AudioFileCard, subject 03).
+  mime: string;
+  bytes: number;
+  durationSeconds: number | null;
+  createdAt: string;
 };
 
 export type FinalTitle = {
@@ -108,7 +113,9 @@ async function readFinalView(
       ids.length
         ? supabase
             .from("master_files")
-            .select("id, master_id, file_name, path, created_at")
+            .select(
+              "id, master_id, file_name, path, created_at, mime, bytes, duration_seconds",
+            )
             .in("master_id", ids)
             .eq("audio_state", "final_master")
             .order("created_at", { ascending: false })
@@ -145,13 +152,25 @@ async function readFinalView(
       entry.path && entry.signedUrl ? [[entry.path, entry.signedUrl]] : [],
     ),
   );
-  const fileOf = (file: { id: string; file_name: string; path: string }) => {
+  const fileOf = (file: {
+    id: string;
+    file_name: string;
+    path: string;
+    mime: string;
+    bytes: number;
+    duration_seconds: number | null;
+    created_at: string;
+  }): FinalFile => {
     const url = urlOf.get(file.path) ?? null;
     return {
       fileId: file.id,
       fileName: file.file_name,
       listenUrl: url,
       downloadUrl: url && withDownloadName(url, file.file_name),
+      mime: file.mime,
+      bytes: file.bytes,
+      durationSeconds: file.duration_seconds,
+      createdAt: file.created_at,
     };
   };
   const failed = Boolean(

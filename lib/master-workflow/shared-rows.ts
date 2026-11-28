@@ -33,7 +33,7 @@ export const masterVersionRows = trackedCache(async (projectId: string) => {
   return supabase
     .from("master_mix_versions")
     .select(
-      "id, master_id, stage, number, status, created_at, feedback_summary, feedback_sent_at, decision, decision_note, decided_at, reopened_at, reopen_reason, source_file_id, file:master_files!master_mix_versions_file_id_fkey(id, file_name, path, audio_state, version, created_at), author:people!master_mix_versions_created_by_fkey(first_name, last_name), decider:people!master_mix_versions_decided_by_fkey(first_name, last_name)",
+      "id, master_id, stage, number, status, created_at, feedback_summary, feedback_sent_at, decision, decision_note, decided_at, reopened_at, reopen_reason, source_file_id, file:master_files!master_mix_versions_file_id_fkey(id, file_name, path, audio_state, version, created_at, mime, bytes, duration_seconds), author:people!master_mix_versions_created_by_fkey(first_name, last_name), decider:people!master_mix_versions_decided_by_fkey(first_name, last_name)",
     )
     .eq("project_id", projectId)
     .order("number", { ascending: false });

@@ -24,6 +24,7 @@ import { formatDay, formatShortDay } from "@/lib/utils/day";
 import type { JourneyTransmission, MasterJourneyFacts } from "./journey-facts";
 import { invoiceDueOn } from "@/lib/invoices/rules";
 import { newerThan, replacedForVocals, vocalsAwaited } from "./source-rules";
+import { titleAudioStatus } from "./title-audio";
 
 const fr = {
   shell,
@@ -69,9 +70,22 @@ type Action = {
 
 const firstName = (name: string) => name.split(" ")[0] ?? name;
 
-/** The title has its master final in the Catalogue. */
-const isFinal = (audio: MasterJourneyFacts["titles"][number]["audio"]) =>
-  audio.some((a) => a.audioState === "final_master");
+/** The titles' start rows; none in a view kept before they were read (the
+ * project's view cache serves an older shape once, lib/projects/version-cache.ts). */
+export const startsOf = (facts: MasterJourneyFacts) => facts.starts ?? [];
+
+/** A title's audio status in this project (lib/master-workflow/title-audio.ts). */
+export function journeyTitleStatus(
+  facts: MasterJourneyFacts,
+  title: MasterJourneyFacts["titles"][number],
+) {
+  return titleAudioStatus({
+    audio: title.audio,
+    sources: title.sources,
+    versions: facts.versions.filter((v) => v.masterId === title.id),
+    start: startsOf(facts).find((s) => s.masterId === title.id) ?? null,
+  });
+}
 
 /** The live link of a round: the newest one, unless replaced. */
 export function liveTransmission(
@@ -88,15 +102,18 @@ export function masterJourney(input: MasterJourneyInput): MasterJourneyStep[] {
   const approved = (masterId: string, stage: Stage) =>
     versionsOf(masterId, stage).find((v) => v.decision === "approved") ?? null;
 
-  // Titles of the round: the ones already at their master final before the
-  // workflow (no source, no version) are left out, nothing to mix.
+  // Titles of the round: a master final received from outside (no source,
+  // no version, no step reopened) is left out, its Source, Brief, Mixage and
+  // Mastering done elsewhere; it waits for « Contrôler le master final
+  // reçu » at the Master final (subject 12).
+  const statusOf = new Map(
+    facts.titles.map((title) => [title.id, journeyTitleStatus(facts, title)]),
+  );
   const inFlow = facts.titles.filter(
-    (title) =>
-      !(
-        isFinal(title.audio) &&
-        title.sources.length === 0 &&
-        facts.versions.every((v) => v.masterId !== title.id)
-      ),
+    (title) => statusOf.get(title.id)?.source !== "received",
+  );
+  const toCheck = facts.titles.filter(
+    (title) => statusOf.get(title.id)?.master === "to_check",
   );
   const several = inFlow.length > 1;
   const titleOf = (id: string) =>
@@ -168,12 +185,19 @@ export function masterJourney(input: MasterJourneyInput): MasterJourneyStep[] {
   const arrived = awaited.filter((x) => newerThan(x.audio, x.sources[0]));
   // Nothing at the Catalogue for any of them: the gesture is the import
   // (Akili, 02/11/2026: « on ne sait pas quoi faire en arrivant »).
-  const nothingToConfirm = toConfirm.every((x) => x.audio.length === 0);
+  // (A received master reopened has audio, but nothing to start from.)
+  const nothingToConfirm = toConfirm.every(
+    (x) => statusOf.get(x.id)?.source === "missing",
+  );
   const ownSourceActions: Action[] =
     toConfirm.length > 0
       ? ownerDoes(
           nothingToConfirm
-            ? t.todo.importSource(toConfirm.length)
+            ? toConfirm.length === 1
+              ? t.todo.importStart(
+                  statusOf.get(toConfirm[0].id)?.start ?? "demo",
+                )
+              : t.todo.importSource(toConfirm.length)
             : t.todo.confirmSource(toConfirm.length),
         ).map((a) => ({ ...a, lead: true }))
       : arrived.length > 0
@@ -215,7 +239,7 @@ export function masterJourney(input: MasterJourneyInput): MasterJourneyStep[] {
     facts.titles.length === 0
       ? t.summary.noTitle
       : inFlow.length === 0
-        ? t.summary.allFinal
+        ? t.summary.external
         : several
           ? t.summary.sources(inFlow.length)
           : allDeclared
@@ -405,6 +429,14 @@ export function masterJourney(input: MasterJourneyInput): MasterJourneyStep[] {
       )
     : [];
   const finalActions: Action[] = [
+    // A master final received from outside: the owner checks it (player,
+    // format, weight, duration), at the head of the step.
+    ...(toCheck.length > 0
+      ? ownerDoes(t.todo.checkReceived(toCheck.length)).map((a) => ({
+          ...a,
+          lead: true,
+        }))
+      : []),
     // The mastering engineer deposits them on their link (proto); without
     // one, the owner notes them received.
     ...(missingDeliverables > 0
@@ -435,7 +467,9 @@ export function masterJourney(input: MasterJourneyInput): MasterJourneyStep[] {
     brief: nothingToDo || briefDone,
     mix: nothingToDo || roundDone("mix"),
     mastering: nothingToDo || roundDone("mastering"),
-    final: nothingToDo || (roundDone("mastering") && missingDeliverables === 0),
+    final:
+      toCheck.length === 0 &&
+      (nothingToDo || (roundDone("mastering") && missingDeliverables === 0)),
   };
   const actionsOf: Record<MasterStepKey, Action[]> = {
     source: sourceActions,
@@ -446,10 +480,23 @@ export function masterJourney(input: MasterJourneyInput): MasterJourneyStep[] {
   };
   const summaryOf: Record<MasterStepKey, string> = {
     source: sourceSummary,
-    brief: brief?.dirty ? t.summary.briefDirty : t.summary.brief,
-    mix: nothingToDo ? t.summary.allFinal : roundSummary("mix"),
-    mastering: nothingToDo ? t.summary.allFinal : roundSummary("mastering"),
-    final: [t.summary.final, invoiceSummary].filter(Boolean).join(" · "),
+    brief: nothingToDo
+      ? t.summary.external
+      : brief?.dirty
+        ? t.summary.briefDirty
+        : t.summary.brief,
+    mix: nothingToDo ? t.summary.external : roundSummary("mix"),
+    mastering: nothingToDo ? t.summary.external : roundSummary("mastering"),
+    final: [
+      toCheck.length > 0
+        ? t.summary.toCheck(toCheck.length)
+        : nothingToDo
+          ? t.summary.received
+          : t.summary.final,
+      invoiceSummary,
+    ]
+      .filter(Boolean)
+      .join(" · "),
   };
   const day = (value: string | null) => (value ? formatShortDay(value) : null);
   const externalOf: Record<MasterStepKey, JourneyPrereq[]> = {

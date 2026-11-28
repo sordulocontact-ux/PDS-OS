@@ -6,13 +6,21 @@ import { audioStateOf, type AudioState } from "@/lib/catalog/title-rules";
 import { proposeMasterCalendar } from "@/lib/master-workflow/calendar";
 import { loadFramingDefaults } from "@/lib/master-workflow/framing-defaults";
 import { masterJourneyContext } from "@/lib/master-workflow/journey-context";
-import { liveTransmission } from "@/lib/master-workflow/journey";
 import {
   newerThan,
   replacedForVocals,
   sourceCandidates,
   vocalsAwaited,
 } from "@/lib/master-workflow/source-rules";
+import {
+  journeyTitleStatus,
+  liveTransmission,
+  startsOf,
+} from "@/lib/master-workflow/journey";
+import type {
+  TitleAudioStatus,
+  TitleStartRow,
+} from "@/lib/master-workflow/title-audio";
 import { canEditProject } from "@/lib/projects/edit-access";
 import { personName } from "@/lib/projects/types";
 import { createClient } from "@/lib/supabase/server";
@@ -28,12 +36,26 @@ export type SourceVersion = {
   createdAt: string;
   listenUrl: string | null;
   downloadUrl: string | null;
+  mime: string;
+  bytes: number;
+  durationSeconds: number | null;
+  // A step depends on it (a source, a version of a round, a checked master
+  // final) or it was approved: never deleted (master_file_in_use).
+  locked: boolean;
 };
 
 export type SourceTitle = {
   id: string;
   title: string;
   artists: string;
+  // Point of departure, source and master final (title-audio.ts).
+  status: TitleAudioStatus;
+  start: TitleStartRow | null;
+  // The master final received from outside, when it is the title's entry.
+  received: SourceVersion | null;
+  // A step reopened on it: the received master, still shown (the proof of
+  // its deposit stays, subject 12).
+  reopenedFrom: SourceVersion | null;
   // Maquettes and mises à plat, newest first: the first is detected.
   candidates: SourceVersion[];
   // A mix found in the Catalogue (not a version of this round).
@@ -92,7 +114,7 @@ export async function loadSourceStep(
       ? supabase
           .from("master_files")
           .select(
-            "id, master_id, series_id, category, file_name, audio_state, version, path, created_at, author:people!master_files_created_by_fkey(first_name, last_name)",
+            "id, master_id, series_id, category, file_name, audio_state, version, path, mime, bytes, duration_seconds, review_status, created_at, author:people!master_files_created_by_fkey(first_name, last_name)",
           )
           .in("master_id", ids)
           .in("category", ["audio", "stems"])
@@ -121,6 +143,16 @@ export async function loadSourceStep(
       e.path && e.signedUrl ? [[e.path, e.signedUrl] as const] : [],
     ),
   );
+  // What a step depends on (master_file_in_use, approved reviews).
+  const used = new Set([
+    ...facts.titles.flatMap((title) => title.sources.map((x) => x.fileId)),
+    ...startsOf(facts).flatMap((x) =>
+      x.checkedFileId ? [x.checkedFileId] : [],
+    ),
+  ]);
+  const roundNames = new Set(
+    facts.versions.map((v) => `${v.masterId}|${v.fileName}`),
+  );
   const versionOf = (f: (typeof rows)[number]): SourceVersion | null => {
     const state = audioStateOf(f.audio_state);
     if (!state) return null;
@@ -136,6 +168,13 @@ export async function loadSourceStep(
       createdAt: f.created_at,
       listenUrl: url,
       downloadUrl: url && withDownloadName(url, f.file_name),
+      mime: f.mime,
+      bytes: f.bytes,
+      durationSeconds: f.duration_seconds,
+      locked:
+        used.has(f.id) ||
+        f.review_status === "approved" ||
+        roundNames.has(`${f.master_id}|${f.file_name}`),
     };
   };
   const versionsOf = (masterId: string) =>
@@ -143,12 +182,13 @@ export async function loadSourceStep(
       .flatMap((f) => (f.master_id === masterId ? [versionOf(f)] : []))
       .filter((v): v is SourceVersion => v !== null);
 
-  const roundFiles = new Set(
-    facts.versions.map((v) => `${v.masterId}|${v.fileName}`),
-  );
   const titles: SourceTitle[] = facts.titles.map((title) => {
     const all = versionsOf(title.id);
-    const candidates = sourceCandidates(all);
+    const status = journeyTitleStatus(facts, title);
+    // The mastering reopened on a received master: a mix to use, never a
+    // maquette to mix.
+    const candidates =
+      status.reopened === "mastering" ? [] : sourceCandidates(all);
     const source = title.sources[0] ?? null;
     const approved = facts.versions.find(
       (v) =>
@@ -169,12 +209,18 @@ export async function loadSourceStep(
       id: title.id,
       title: title.title,
       artists: title.artists,
+      status,
+      start: startsOf(facts).find((x) => x.masterId === title.id) ?? null,
+      received: all.find((v) => v.id === status.receivedFileId) ?? null,
+      reopenedFrom: status.reopened
+        ? (all.find((v) => v.audioState === "final_master") ?? null)
+        : null,
       candidates,
       existingMix:
         all.find(
           (v) =>
             v.audioState === "mix" &&
-            !roundFiles.has(`${title.id}|${v.fileName}`),
+            !roundNames.has(`${title.id}|${v.fileName}`),
         ) ?? null,
       current: source
         ? {

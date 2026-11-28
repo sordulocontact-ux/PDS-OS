@@ -3,30 +3,36 @@
 import { useState } from "react";
 
 import { Button } from "@/components/ui/button";
+import { masterReceived } from "@/lib/i18n/fr/master-received";
 import { masterSource } from "@/lib/i18n/fr/master-source";
 import type { SourceTitle } from "@/lib/master-workflow/source-step";
 
+import { AudioFileActions } from "./audio-file-actions";
+import { AudioFileCard } from "./audio-file-card";
 import { ExistingMixForm } from "./existing-mix-form";
 import { SourceForm } from "./source-form";
 
-const fr = { masterSource };
+const fr = { masterReceived, masterSource };
 
 /**
  * The owner's gesture on a title's source: the form when nothing is
- * confirmed yet (after « Un mix existe déjà » when one is found), else
- * « Changer la source », which reopens it.
+ * confirmed yet (after « Le mix est déjà prêt », its card and « Utiliser ce
+ * mix comme mix final », when one is found), else « Changer la source »,
+ * which reopens it.
  */
 export function SourceChooser({
   projectId,
   title,
   mixV1Due,
   imports,
+  organizationId,
 }: {
   projectId: string;
   title: SourceTitle;
   mixV1Due: string | null;
   // « Importer une version », from the server.
   imports?: React.ReactNode;
+  organizationId: string | null;
 }) {
   const [editing, setEditing] = useState(false);
   const [redo, setRedo] = useState(false);
@@ -44,14 +50,33 @@ export function SourceChooser({
     );
   const existing = !confirmed && title.existingMix;
   return (
-    <div className="flex flex-col gap-4">
+    <div className="flex flex-col gap-6">
       {existing && (
-        <ExistingMixForm
-          projectId={projectId}
-          masterId={title.id}
-          fileId={existing.id}
-          onRedo={setRedo}
-        />
+        <>
+          <AudioFileCard
+            file={existing}
+            badge={{
+              tone: "warning",
+              label: fr.masterReceived.state.toConfirm,
+            }}
+          >
+            {organizationId && (
+              <AudioFileActions
+                organizationId={organizationId}
+                masterId={title.id}
+                file={existing}
+              />
+            )}
+          </AudioFileCard>
+          <ExistingMixForm
+            projectId={projectId}
+            masterId={title.id}
+            fileId={existing.id}
+            onRedo={setRedo}
+            // The mastering reopened: the mix is the way, never a new mixing.
+            redoAllowed={title.status.reopened !== "mastering"}
+          />
+        </>
       )}
       {(!existing || redo) && (
         <>
@@ -61,6 +86,7 @@ export function SourceChooser({
               title={title}
               mixV1Due={mixV1Due}
               imports={imports}
+              organizationId={organizationId}
               onCancel={confirmed ? () => setEditing(false) : undefined}
             />
           )}

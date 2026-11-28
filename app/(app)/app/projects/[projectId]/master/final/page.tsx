@@ -11,6 +11,7 @@ import { loadProjectInvoices } from "@/lib/invoices/queries";
 import { loadMasterBudgetLines } from "@/lib/master-workflow/budget-lines";
 import { loadFinalView } from "@/lib/master-workflow/final";
 import { masterJourneyContext } from "@/lib/master-workflow/journey-context";
+import { loadReceivedMasters } from "@/lib/master-workflow/received";
 import { loadMasterTitleScope } from "@/lib/master-workflow/title-scope";
 
 // Master, last step: each title's validated Master final, its place in the
@@ -22,7 +23,7 @@ export default async function ProjectMasterFinalPage({
   const [{ projectId }, { titre }] = await Promise.all([params, searchParams]);
   const { access, project, facts } = await masterJourneyContext(projectId);
 
-  const [whole, invoices, budget, scope] = await Promise.all([
+  const [whole, invoices, budget, scope, received] = await Promise.all([
     loadFinalView(project, access),
     loadProjectInvoices(projectId, project.ownerPersonId),
     loadMasterBudgetLines(projectId),
@@ -31,6 +32,7 @@ export default async function ProjectMasterFinalPage({
       "final",
       typeof titre === "string" ? titre : null,
     ),
+    loadReceivedMasters(projectId),
   ]);
   // A collective: the active title's Master final (lot 8); the invoice and
   // what is still missing stay the project's.
@@ -43,20 +45,40 @@ export default async function ProjectMasterFinalPage({
   // The direction opens on the invoice to pay (lot 5 of Ibé's feedback):
   // the Master final and the budget fold under it.
   const lead = leadInvoicesOf(invoices);
+  const finalStep = <FinalStep view={view} whole={whole} received={received} />;
+  // A master final received to check (subject 12): « Contrôler le master
+  // final reçu » heads the step, where Travail opens it.
+  const toCheck =
+    view.canEdit &&
+    view.titles.some((x) => received.get(x.id)?.checked === false);
+  const invoiceBlock = (
+    <InvoiceBlock
+      projectId={projectId}
+      view={invoices}
+      budget={budget}
+      leadIds={new Set(lead.map((i) => i.id))}
+      inHouse={Boolean(
+        facts.brief?.mixPerson &&
+        (facts.brief.masteringSame || facts.brief.masteringPerson) &&
+        whole.titles.some((x) => x.final),
+      )}
+    />
+  );
+  if (toCheck)
+    return (
+      <MasterStepFrame
+        projectId={projectId}
+        stepKey="final"
+        titleScope={scope}
+        slots={{ lead: finalStep }}
+      >
+        {invoiceBlock}
+      </MasterStepFrame>
+    );
   const body = (
     <div className="flex flex-col gap-6">
-      <FinalStep view={view} whole={whole} />
-      <InvoiceBlock
-        projectId={projectId}
-        view={invoices}
-        budget={budget}
-        leadIds={new Set(lead.map((i) => i.id))}
-        inHouse={Boolean(
-          facts.brief?.mixPerson &&
-          (facts.brief.masteringSame || facts.brief.masteringPerson) &&
-          whole.titles.some((x) => x.final),
-        )}
-      />
+      {finalStep}
+      {invoiceBlock}
     </div>
   );
   return (

@@ -26,14 +26,12 @@ export const masterSource = {
     ]
       .filter(Boolean)
       .join(" · "),
+  // The line of the file card: its rank, « la plus récente ».
+  versionLine: (version: number, latest: boolean) =>
+    latest ? `v${version} · la plus récente` : `v${version}`,
   listen: (name: string) => `Écouter ${name}`,
-  catalogNote:
-    "Les versions audio du titre au Catalogue. Un master final ne peut pas être une source.",
   notListed: "Une version manque ?",
   importVersion: "Importer une version",
-  // The step's gesture when the title has no audio (Akili, 02/11/2026): the
-  // button says it, no paragraph before it (Sacha, 27/11/2026).
-  importFirst: "Importer la maquette ou la mise à plat",
   stems: {
     value: (n: number, latest: string | null) =>
       n === 0
@@ -74,7 +72,7 @@ export const masterSource = {
     linkFailed:
       "La source est remplacée, mais le lien de l'ingénieur n'a pas pu être mis à jour : renvoyez le dossier depuis le Mixage.",
   },
-  submit: "Utiliser cette version",
+  submit: "Confirmer ce fichier",
   submitting: "Enregistrement…",
   done: "Source confirmée",
   current: {

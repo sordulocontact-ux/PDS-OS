@@ -169,6 +169,23 @@ L (> 2 j). « Migr. » = migration SQL nécessaire.
 
 ---
 
+### Point de départ et master final reçu (retours d'Ibé « PDS MIC 3 », sujets 03 et 12, 28/11/2026)
+- Trois départs par titre, lus sur l'audio du titre (sinon demandés une fois, `ChoiceCards` « D'où part ce titre ? ») :
+  « On part d'une maquette » (Source → Brief → Mixage → Mastering), « Le mix est déjà prêt » (« Utiliser ce mix
+  comme mix final », puis Mastering), « Le master final est déjà prêt » (Source, Brief, Mixage, Mastering « Fait à
+  l'extérieur » ; geste « Contrôler le master final reçu » au Master final, puis « Valider le master final »).
+- Un master final importé reste affiché sur Source, rechargement compris ; la page ne dit plus « Un master final ne
+  peut pas être une source » (un master final reste refusé comme source **du mix**, trigger inchangé : c'est un
+  point d'entrée, pas une source).
+- Chaque fichier en carte (`AudioFileCard`) : lecteur et onde, nom, état audio, format, poids, durée, importé par et
+  le, « Remplacer », « Supprimer » (tant qu'aucune étape n'en dépend), « Télécharger ». Bouton principal :
+  « Confirmer ce fichier » (maquette) ou « Contrôler le master final reçu ».
+- Titres de la page avec leur pastille et « n titres prêts · n à confirmer · n sans fichier ».
+- « Qui a mixé ? » / « Qui a masterisé ? » : crédits du titre seulement, aucune tâche. « Rouvrir une étape » (mixage ou
+  mastering, raison obligatoire) remet le titre dans le workflow, le master reçu reste visible ; « Garder le master
+  reçu » tant que rien n'a repris.
+- Pas de bandeau « Parcours adapté » : la frise dit « Fait à l'extérieur ».
+
 ## 2. Étape **Brief**
 
 ### Proto (scénarios `master:brief`, `master:brieflots`, `master:noeng`)

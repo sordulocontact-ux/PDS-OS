@@ -65,7 +65,11 @@ export function FileImport({
       basePath: string;
       audio?: never;
     }
-  | { audio: { defaultState: AudioState }; view?: never; basePath?: never }
+  | {
+      audio: { defaultState: AudioState; replacesId?: string };
+      view?: never;
+      basePath?: never;
+    }
 )) {
   const router = useRouter();
   const input = useRef<HTMLInputElement>(null);
@@ -97,7 +101,11 @@ export function FileImport({
       router.push(viewHref(target.basePath, { category }));
   }
   const mode: AddFilesMode = target.audio
-    ? { kind: "audio", defaultState: target.audio.defaultState }
+    ? {
+        kind: "audio",
+        defaultState: target.audio.defaultState,
+        replacesId: target.audio.replacesId,
+      }
     : {
         kind: "library",
         suggested: allowedOrNull(
@@ -182,22 +190,26 @@ export function FileImportButton({
   label = fr.catalogFiles.upload.add,
   compact = false,
   row = false,
+  plain = false,
 }: {
   label?: string;
   compact?: boolean;
   row?: boolean;
+  // A secondary gesture on a file shown (« Remplacer »): outline, small,
+  // no icon.
+  plain?: boolean;
 }) {
   const context = use(ImportContext);
   const Icon = compact ? IconPlus : IconPaperclip;
   return (
     <Button
       type="button"
-      variant={compact || row ? "outline" : "default"}
-      size={row ? "xs" : compact ? "sm" : "lg"}
+      variant={compact || row || plain ? "outline" : "default"}
+      size={row ? "xs" : compact || plain ? "sm" : "lg"}
       className={row ? "relative z-10" : undefined}
       onClick={() => context?.pick()}
     >
-      {!row && <Icon aria-hidden data-icon="inline-start" />}
+      {!row && !plain && <Icon aria-hidden data-icon="inline-start" />}
       {label}
     </Button>
   );

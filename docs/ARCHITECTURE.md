@@ -5523,6 +5523,30 @@ Remplace l'étape « Suivi » et les pages de branche (`docs/projet-complet/lega
   dans l'Historique). Migration `20261019090101`, tests `legal-contracts-before-launch.test.sql`.
   Validation du modèle dans l'étape et « document en tête » : voir « Le reste du Juridique »
   ci-dessous.
+- **Décisions par personne (retours d'Ibé PDS MIC 3, sujets 08 et 09, 28/11/2026)** : remplace le
+  formulaire tout-ou-rien ci-dessus (`MappingForm`, `AgreementList` supprimés). « Contrats des
+  intervenants » = une liste (`MappingPanel`, `ContractTable`) : Personne · **Fiche** · **Décision**
+  · Ce qui bloque, deux états séparés ; chaque ligne ouvre la personne en `SideSheet`
+  (`DecisionSheet` → `DecisionEditor`, `?ouvrir=<clé>` depuis un lien : la démarche
+  « Contrat à décider · Décider »), quel que soit l'état de sa fiche ou de son contact. Décision :
+  « Un accord » d'une **nature** (`lib/legal/agreement-nature.ts`, notion unique de l'app :
+  `licence`, `coproduction`, `participation`, `instrumental_licence`, `other` ; proposée d'après
+  le rôle : invité en featuring → participation, compositeur·rice / beatmaker → licence
+  instrumentale), « Pas d'accord nécessaire » + pourquoi, ou « À confirmer » ; le modèle de contrat
+  est un choix ultérieur (même fiche, facultatif). « Enregistrer la décision » écrit **cette
+  personne seule, tout de suite** (`decideAgreement` → SQL `decide_legal_agreement`, table
+  `legal_agreement_decisions` clé `(project_id, person_key)`, avec ou sans contact ; avec contact,
+  `legal_agreement_needs.agreement_nature` / `legal_no_agreement_reasons` tenus à jour) ; le toast
+  nomme la personne et celles qui restent. « Vérifier les décisions du projet »
+  (`verifyAgreementDecisions`) ne fait que contrôler : il nomme les personnes à décider, et
+  journalise `contract_mapping.approved` quand il n'en reste aucune. Lecture
+  (`agreementRows`) : contrat généré > besoin > raison > décision enregistrée ; l'état
+  `not_needed` vient seulement d'une raison, plus jamais de la confirmation du projet (avant, une
+  personne non décidée passait « Non nécessaire · justifié »). « Fiche envoyée » exige le lien de
+  la page de la personne (`set_legal_form_state` refuse `legal_form_link_missing`, `markFicheSent`
+  crée le lien d'abord, bouton masqué sans lien) ; « Créer le lien de la fiche » est réservé au
+  responsable du projet (seul `issue_contact_link` l'accepte : un autre membre laissait une fiche
+  « à envoyer » sans lien). Migration `20261128190101`, test `legal-agreement-decisions.test.sql`.
 
 - **« Prêt pour la sortie » (J11), un seul calcul** — contrat pour la Distribution et la Vue
   d'ensemble : **`loadLegalReadiness(projectId)`** (`lib/legal/readiness/load.ts`, serveur) rend
@@ -5789,6 +5813,22 @@ est la préparation », modale de transmission, `BriefForm` : retirés de l'écr
   `/master` redirige vers l'étape qui attend la personne ; `/master/source`, `/brief`, `/mix`,
   `/mastering`, `/final`, `/history` (filtre `?par=`, CSV). Historique reconstruit des tables
   (`lib/master-workflow/history.ts`), sans journal à part.
+- **Point de départ d'un titre et master final reçu** (retours d'Ibé « PDS MIC 3 », sujets 03 et 12, 28/11/2026,
+  migration `20261128190201_master_title_start`) : `lib/master-workflow/title-audio.ts` (pur, **fonction réutilisable**
+  `titleAudioStatus` : départ `demo|mix|final` lu sur l'audio, sinon la réponse gardée ; Source
+  `missing|to_confirm|confirmed|received` ; master `none|in_progress|to_check|final` ; `sourceCounts`, `sourceTone`),
+  `journeyTitleStatus` (`journey.ts`) et `loadTitleAudioStatuses` (`received.ts`, projet lancé). Table
+  `master_title_starts` (une ligne par projet × titre, écrite par `set_master_title_start`, `check_received_master`,
+  `reopen_received_master`, responsable seul ; cascade avec le projet et `project_masters`, `zz_project_live` posé par
+  nom ; `master_file_in_use` compte le master contrôlé). Un master final sans source ni version ni étape rouverte est
+  l'entrée du titre : Source, Brief, Mixage, Mastering « Fait à l'extérieur », le geste « Contrôler le master final
+  reçu » au Master final (`ReceivedFinal` : carte, versions complémentaires = autres séries de masters finals, « Qui a
+  mixé ? / Qui a masterisé ? » écrits en crédits `master_contributors` sans tâche, « Valider le master final »,
+  « Rouvrir une étape » avec raison). Page Source : `SourceFrame` (« n titres prêts · n à confirmer », titres avec
+  pastille), `AudioFileCard` (carte d'un fichier audio : lecteur, état, format, poids, durée, import ;
+  `AudioFileActions` « Remplacer » = nouvelle version de la série, « Supprimer » tant que rien n'en dépend),
+  `SourceStart` (« D'où part ce titre ? » sans audio, puis l'import de ce fichier). Tests
+  `supabase/tests/master-title-start.test.sql`.
 - **Projet collectif, titre par titre** (lot 8 de `docs/pds-mic-plan.md`, 13/11/2026, sans migration) : pour un collectif seulement, chaque étape montre **un titre à la fois** (`?titre=<master>`), choisi dans le fil d'Ariane « Master ▸ titre ▸ étape » (`CrumbSwitcher` : les titres du Master dans l'ordre du projet, leur état Master en gris, coche du Master final, « Abandonné » ; recherche au-delà de 9) et gardé d'étape en étape (chevrons et `StepPanel` reçoivent l'URL avec `?titre`). `loadMasterTitleScope` (`lib/master-workflow/title-scope.ts`, nul pour tout autre projet) : titre de l'URL, sinon le premier dont une version attend une décision (Mixage, Mastering), la règle de la Source (`pickSourceTitle`), ou le premier titre vivant ; nom du titre dans le projet (jamais un nom provisoire). Filtré au titre actif : sources (Source), versions, retours, commentaires et décisions (`loadRoundStep(…, masterId)`, « Mix non nécessaire »), Master final et ses livrables (`FinalStep` avec `whole` pour le bilan de tous les titres). Restent ceux du projet : le Brief (décision 4), le paquet, le lien, le tarif, l'ingénieur, le fil, la facture, l'Historique ; « tout est validé » (`RoundStepView.finished`) compte tous les titres du tour. `/master?titre=` garde le titre jusqu'à l'étape ; la ligne d'un titre de « Titres et artistes » y mène. Un collectif de type Contenu a son Master dès qu'il a un titre au Catalogue (`applicableWorkflows`, inchangé). Projet simple : rien ne change (pas de segment de titre, pastilles de la Source). Test : `collective-master.test.sql`.
 - **Entrée des modules d'un collectif et titre gardé** (Sacha, 28/11/2026, proto « Entrée du Master », sans
   migration ; remplace l'ouverture sur un titre choisi par le code et « Où en sont les titres » sous chaque étape,

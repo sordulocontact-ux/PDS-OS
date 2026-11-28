@@ -30,10 +30,13 @@ export function SourceForm({
   mixV1Due,
   imports,
   onCancel,
+  organizationId,
 }: {
   projectId: string;
   title: SourceTitle;
   mixV1Due: string | null;
+  // manage_catalog: the file card's « Remplacer », « Supprimer ».
+  organizationId: string | null;
   // « Importer une version », under the version (Sacha, 09/11/2026).
   imports?: React.ReactNode;
   // « Annuler » when the form reopens a confirmed source.
@@ -91,6 +94,7 @@ export function SourceForm({
           value={fileId ?? ""}
           onChange={setFileId}
           imports={imports}
+          organizationId={organizationId}
         />
         {tried && (
           <FieldError id="source-version-error">{errors.version}</FieldError>

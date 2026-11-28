@@ -24,13 +24,19 @@ export function ExistingMixForm({
   masterId,
   fileId,
   onRedo,
+  redoAllowed = true,
 }: {
   projectId: string;
   masterId: string;
   fileId: string;
   onRedo: (redo: boolean) => void;
+  // false: the mix is the only way (the mastering of a received master
+  // reopened), no choice asked.
+  redoAllowed?: boolean;
 }) {
-  const [choice, setChoice] = useState<"use" | "redo" | null>(null);
+  const [choice, setChoice] = useState<"use" | "redo" | null>(
+    redoAllowed ? null : "use",
+  );
   const [reason, setReason] = useState("");
   const [tried, setTried] = useState(false);
   const submit = useWriteSubmit(() => undefined, t.existing.done);
@@ -48,29 +54,33 @@ export function ExistingMixForm({
         );
       }}
     >
-      <div className="flex flex-col gap-1.5">
-        <ChoiceCards
-          name={`existing-${masterId}`}
-          legend={t.existing.legend}
-          required
-          value={choice}
-          onChange={(value) => {
-            setChoice(value);
-            onRedo(value === "redo");
-          }}
-          choices={[
-            { value: "use", label: t.existing.use, hint: t.existing.useHint },
-            {
-              value: "redo",
-              label: t.existing.redo,
-              hint: t.existing.redoHint,
-            },
-          ]}
-        />
-        {tried && !choice && (
-          <FieldError id="existing-choice-error">{t.errors.choice}</FieldError>
-        )}
-      </div>
+      {redoAllowed && (
+        <div className="flex flex-col gap-1.5">
+          <ChoiceCards
+            name={`existing-${masterId}`}
+            legend={t.existing.legend}
+            required
+            value={choice}
+            onChange={(value) => {
+              setChoice(value);
+              onRedo(value === "redo");
+            }}
+            choices={[
+              { value: "use", label: t.existing.use, hint: t.existing.useHint },
+              {
+                value: "redo",
+                label: t.existing.redo,
+                hint: t.existing.redoHint,
+              },
+            ]}
+          />
+          {tried && !choice && (
+            <FieldError id="existing-choice-error">
+              {t.errors.choice}
+            </FieldError>
+          )}
+        </div>
+      )}
       {choice === "use" && (
         <>
           <TextareaField

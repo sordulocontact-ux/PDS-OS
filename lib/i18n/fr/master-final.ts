@@ -6,7 +6,6 @@ const duration = (s: number) =>
   `${Math.floor(s / 60)} min ${String(s % 60).padStart(2, "0")}`;
 
 export const masterFinal = {
-  card: (file: string) => `Master final · ${file}`,
   validated: (n: number, by: string | null, day: string) =>
     `Master V${n} validé${by ? ` par ${by}` : ""} le ${day}`,
   before: (day: string) =>

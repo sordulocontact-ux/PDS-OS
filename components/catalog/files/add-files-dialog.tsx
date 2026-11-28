@@ -35,7 +35,8 @@ export type AddFilesMode =
       // A scoped writer: only these categories are offered.
       categories?: readonly string[];
     }
-  | { kind: "audio"; defaultState: AudioState };
+  // `replacesId`: a new version of that file (the Source's « Remplacer »).
+  | { kind: "audio"; defaultState: AudioState; replacesId?: string };
 
 // Files just dropped or picked: where to classify them, then Ajouter. They
 // share the category and the precision (or the audio state); once recorded,
@@ -133,6 +134,7 @@ function AddFilesForm({
               file,
               audioState,
               durationSeconds: await readAudioDuration(file),
+              replacesId: mode.replacesId,
             }
           : { organizationId, owner, category, description, file },
       (failed, lastError) => {

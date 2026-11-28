@@ -16,6 +16,10 @@ import {
   type ProjectTitle,
 } from "@/lib/projects/title-rules";
 import { createClient } from "@/lib/supabase/server";
+import {
+  isMasterStart,
+  type TitleStartRow,
+} from "@/lib/master-workflow/title-audio";
 
 // What the Master's journey reads (lib/master-workflow/journey.ts), in one
 // round of parallel queries with the viewer's session: RLS decides what
@@ -160,6 +164,9 @@ export type MasterJourneyFacts = {
   rates: Array<{ stage: "mix" | "mastering"; status: string }>;
   // The engineers' invoices (owner and direction only, RLS).
   invoices: JourneyInvoice[];
+  // Each title's point of departure, its received master final checked,
+  // a step reopened (master_title_starts, subjects 03 and 12).
+  starts: TitleStartRow[];
   failed: boolean;
 };
 
@@ -247,6 +254,7 @@ export async function loadMasterJourneyFacts(project: {
     invoices,
     fileRequests,
     projectTitles,
+    starts,
   ] = await Promise.all([
     ids.length
       ? supabase
@@ -327,6 +335,12 @@ export async function loadMasterJourneyFacts(project: {
       : none,
     // A collective names its titles as the project does (lot 12 bis fix).
     project.collective ? loadProjectTitles(project.id) : Promise.resolve([]),
+    supabase
+      .from("master_title_starts")
+      .select(
+        "master_id, start, checked_file_id, checked_at, reopened, reopen_reason, reopened_at, checker:people!master_title_starts_checked_by_fkey(first_name, last_name), reopener:people!master_title_starts_reopened_by_fkey(first_name, last_name)",
+      )
+      .eq("project_id", project.id),
   ]);
   // Whether a new RIB waits, per engineer (never a digit): few rows, only
   // once an invoice was received with a new RIB.
@@ -348,6 +362,7 @@ export async function loadMasterJourneyFacts(project: {
     transmissions.error,
     versions.error,
     fileRequests.error,
+    starts.error,
   ].filter(Boolean);
   if (errors.length)
     console.error("loadMasterJourneyFacts:", errors[0]?.message);
@@ -548,6 +563,18 @@ export async function loadMasterJourneyFacts(project: {
       paidOn: i.paid_on,
       paidAt: i.paid_at,
       paidBy: nameOf(i.payer),
+    })),
+    starts: (starts.data ?? []).map((r) => ({
+      masterId: r.master_id,
+      start: isMasterStart(r.start) ? r.start : null,
+      checkedFileId: r.checked_file_id,
+      checkedAt: r.checked_at,
+      checkedBy: nameOf(r.checker),
+      reopened:
+        r.reopened === "mix" || r.reopened === "mastering" ? r.reopened : null,
+      reopenReason: r.reopen_reason,
+      reopenedAt: r.reopened_at,
+      reopenedBy: nameOf(r.reopener),
     })),
     failed: errors.length > 0,
   };
