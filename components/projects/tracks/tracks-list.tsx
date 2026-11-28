@@ -74,7 +74,12 @@ export function TracksList({
       />
     );
   }
-  const live = rows.filter((r) => !r.abandoned);
+  // The real titles first, the titles still to be named apart (Ibé « PDS
+  // MIC 3 », subject 01), the abandoned ones last.
+  const isNamed = (r: TitleProgress) =>
+    Boolean(r.title.workingTitle ?? masterNameOf(r.title.master));
+  const live = rows.filter((r) => !r.abandoned && isNamed(r));
+  const toName = rows.filter((r) => !r.abandoned && !isNamed(r));
   const abandoned = rows.filter((r) => r.abandoned);
   // The owner's « ⋯ » closes each row (« Nommer le titre »).
   const columns = 1 + workflows.length + (canManage ? 1 : 0);
@@ -113,6 +118,14 @@ export function TracksList({
       </DataTableHeader>
       <DataTableBody>
         {live.map(row)}
+        {toName.length > 0 && (
+          <DataTableGroupRow columns={columns}>
+            <span className="text-[length:var(--type-body-md)] font-semibold">
+              {fr.projectTitles.lines.toName}
+            </span>
+          </DataTableGroupRow>
+        )}
+        {toName.map(row)}
         {abandoned.length > 0 && (
           <DataTableGroupRow columns={columns}>
             <span className="text-[length:var(--type-body-md)] font-semibold">

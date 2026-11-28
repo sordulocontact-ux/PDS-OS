@@ -7,6 +7,34 @@ const de = (name: string) =>
 
 export const projectTitles = {
   empty: "Aucun titre pour l'instant.",
+  // « Titres » of a launched collective, one line a title with its next
+  // gesture (TitleLines, Ibé « PDS MIC 3 », subject 01).
+  lines: {
+    title: "Titres",
+    columns: {
+      title: "Titre",
+      duration: "Durée",
+      artists: "Artistes",
+      audio: "Audio",
+      credits: "Crédits",
+    },
+    // The real titles first, then these apart; the abandoned ones last.
+    toName: "À nommer",
+    audio: {
+      none: "Sans fichier",
+      demo: "Maquette",
+      mix: "Mix",
+      to_check: "Master à contrôler",
+      final: "Master final",
+    },
+    credits: {
+      complete: "Complet",
+      to_complete: "Crédits à compléter",
+      no_composer: "Compositeurs manquants",
+    },
+    // A guest not confirmed yet, after their name.
+    proposed: "à confirmer",
+  },
   // A title without a working title nor a master (Ibé 18/11 : « pourquoi il
   // y a titre sans nom ? ») is called by its guests: « Titre de Jay (à
   // nommer) », « Titre d'Iris Moon & Jay (à nommer) » ; with no guest left,

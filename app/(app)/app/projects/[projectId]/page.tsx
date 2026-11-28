@@ -13,6 +13,7 @@ import { ProjectCoverEdit } from "@/components/projects/project-cover-edit";
 import { ProjectHeader } from "@/components/projects/project-header";
 import { TitlesActions } from "@/components/projects/titles/titles-actions";
 import { TitlesBoard } from "@/components/projects/titles/titles-board";
+import { TitleLines } from "@/components/projects/titles/title-lines";
 import { TitlesRecapCompact } from "@/components/projects/titles/titles-recap-compact";
 import { UnlaunchedOverview } from "@/components/projects/unlaunched-overview";
 import { PageSection } from "@/components/shell/page-section";
@@ -35,6 +36,7 @@ import { projectCoverUrls } from "@/lib/projects/covers";
 import { projectKindLabel } from "@/lib/projects/labels";
 import { getProject, listAssignablePeople } from "@/lib/projects/queries";
 import { loadTitleRecap } from "@/lib/projects/recap";
+import { loadTitleLines } from "@/lib/projects/title-lines";
 import { titleBoardChoices } from "@/lib/projects/title-board";
 import type { ProjectDetail } from "@/lib/projects/types";
 import { projectCollectiveHue } from "@/lib/ui/category-hues";
@@ -124,6 +126,7 @@ export default async function ProjectOverviewPage({
     shootGaps,
     releaseGaps,
     recap,
+    titleLines,
   ] = await Promise.all([
     loadShellJourneys(project.id),
     loadWorkflowStates(project.id),
@@ -141,6 +144,7 @@ export default async function ProjectOverviewPage({
     project.collective
       ? loadTitleRecap(project, access, { planCalls: false })
       : Promise.resolve(null),
+    project.collective ? loadTitleLines(project.id) : Promise.resolve(null),
   ]);
   const framing =
     all.journeys.find((journey) => journey.module === "framing")?.steps ?? [];
@@ -230,6 +234,29 @@ export default async function ProjectOverviewPage({
         )}
       </div>
       {!(launchedAt && flows) && brief && <FramingDeliverable brief={brief} />}
+      {/* Its titles, one line each with its next gesture (Ibé « PDS MIC 3 »,
+          subject 01). */}
+      {titleLines && (
+        <PageSection
+          id="title-lines"
+          title={fr.projectTitles.lines.title}
+          action={
+            <ViewLink
+              href={routes.projectTracks(project.id)}
+              className={buttonVariants({ variant: "outline", size: "sm" })}
+            >
+              <ButtonRoll>{fr.projectTitles.recap.overview.seeAll}</ButtonRoll>
+            </ViewLink>
+          }
+        >
+          <TitleLines
+            projectId={project.id}
+            lines={titleLines}
+            mainArtist={project.artistName}
+            canManage={canEditProject(access, project)}
+          />
+        </PageSection>
+      )}
       {/* Last (retour de Maël du 23/11/2026): long, it hid the rest. */}
       {recap && (
         <PageSection
