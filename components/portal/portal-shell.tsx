@@ -26,12 +26,15 @@ export function PortalShell({
   frame,
   role,
   title,
+  lead,
   children,
 }: {
   frame: PortalFrame | null;
   // The person's part (« Ingénieur du mix »), when the frame has none.
   role?: string | null;
   title: string;
+  // One sentence under the title: who asks, for what.
+  lead?: string | null;
   children: React.ReactNode;
 }) {
   const caption = frame
@@ -71,6 +74,7 @@ export function PortalShell({
             <p className="text-caption text-muted-foreground">{caption}</p>
           )}
           <h1 className="text-display-md font-medium text-balance">{title}</h1>
+          {lead && <p className="text-muted-foreground">{lead}</p>}
         </div>
         {children}
         {frame?.owner && (

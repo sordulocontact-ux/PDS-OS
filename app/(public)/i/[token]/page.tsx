@@ -46,7 +46,7 @@ export default async function InfluenceAgreementPage({
     <PortalShell
       frame={frame}
       role={fr.portal.roles.influence}
-      title={portalTitle(cards)}
+      title={portalTitle(cards, frame?.person ?? null)}
     >
       <PortalSections cards={cards} />
     </PortalShell>

@@ -6,7 +6,9 @@ import { FormMessage } from "@/components/auth/form-message";
 import { Button } from "@/components/ui/button";
 import { CheckboxField } from "@/components/ui/checkbox-field";
 import { legalForms } from "@/lib/i18n/fr/legal-forms";
-import type { FormField, FormRole } from "@/lib/legal/forms/definition";
+import { fieldLabel } from "@/components/legal/forms/form-field";
+import type { FormField } from "@/lib/legal/forms/definition";
+import type { RolePick } from "@/lib/legal/forms/picks";
 
 const fr = { legalForms };
 
@@ -17,7 +19,7 @@ const fr = { legalForms };
  * change anything.
  */
 export function FormReview({
-  roles,
+  picks,
   otherRole,
   fields,
   answers,
@@ -27,7 +29,7 @@ export function FormReview({
   onBack,
   onSend,
 }: {
-  roles: FormRole[];
+  picks: RolePick[];
   otherRole: string;
   fields: FormField[];
   answers: Record<string, string>;
@@ -54,13 +56,22 @@ export function FormReview({
 
   return (
     <div className="flex flex-col gap-6">
-      <section className="flex flex-col gap-4 rounded-2xl border bg-background p-6">
+      <section className="flex flex-col gap-4 rounded-2xl border bg-background p-4 sm:p-6">
         <h2 className="text-lg font-semibold">{r.title}</h2>
         <dl className="flex flex-col gap-4">
           <div className="flex flex-col gap-1">
             <dt className="text-sm text-muted-foreground">{r.roles}</dt>
             <dd className="font-medium break-words">
-              {[...roles.map((role) => t.roles[role]), otherRole.trim()]
+              {[
+                ...picks
+                  .filter((pick) => pick !== "other")
+                  .map(
+                    (pick) =>
+                      t.picks[pick] ??
+                      (t.roles as Record<string, string>)[pick],
+                  ),
+                otherRole.trim(),
+              ]
                 .filter(Boolean)
                 .join(", ")}
             </dd>
@@ -75,7 +86,7 @@ export function FormReview({
                     .map((f) => (
                       <div key={f.id} className="contents">
                         <dt className="text-sm text-muted-foreground">
-                          {t.fields[f.id]}
+                          {fieldLabel(f.id, answers.entity_type === "company")}
                         </dt>
                         <dd className="text-sm break-words">{shown(f)}</dd>
                       </div>
@@ -86,7 +97,7 @@ export function FormReview({
           ))}
         </dl>
       </section>
-      <section className="flex flex-col gap-3 rounded-2xl border bg-background p-6">
+      <section className="flex flex-col gap-3 rounded-2xl border bg-background p-4 sm:p-6">
         <h2 className="text-lg font-semibold">{r.consentTitle}</h2>
         <CheckboxField
           checked={consent}

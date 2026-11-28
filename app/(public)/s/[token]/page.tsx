@@ -43,7 +43,7 @@ export default async function SplitConfirmationPage({
     <PortalShell
       frame={frame}
       role={fr.portal.roles.split}
-      title={portalTitle(cards)}
+      title={portalTitle(cards, frame?.person ?? null)}
     >
       <PortalSections cards={cards} />
     </PortalShell>

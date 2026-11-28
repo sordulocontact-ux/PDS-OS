@@ -31,7 +31,7 @@ export const productionProvider = {
   // The provider's page.
   pageTitle: "Espace prestataire",
   intro: (provider: string, deliverable: string, project: string) =>
-    `Bonjour ${provider}, voici votre espace pour « ${deliverable} » (${project}).`,
+    `Voici votre espace pour « ${deliverable} » (${project}).`,
   managed: (manager: string) => `${manager} suit la production côté label.`,
   replaced:
     "Ce lien a été remplacé par un plus récent : demandez-le à la production.",

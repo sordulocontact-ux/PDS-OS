@@ -3,11 +3,14 @@
 export const legalForms = {
   public: {
     title: "Fiche de renseignements",
-    intro: (person: string, project: string, organization: string | null) =>
-      `Bonjour ${person}. ${organization ?? "L'équipe"} prépare le projet « ${project} » et a besoin de quelques informations vous concernant. Remplissez seulement ce qui vous concerne : vous n'avez pas besoin de compte.`,
+    // Under the greeting of the page (« Bonjour {nom} »): who asks, for what,
+    // how long. The private link and the absence of account are said once,
+    // in the page's top bar.
+    intro: (project: string, organization: string | null) =>
+      `${organization ?? "L'équipe"} prépare le projet « ${project} » et a besoin de quelques informations pour encadrer votre participation. Le formulaire prend environ 4 minutes et vous ne remplissez que ce qui vous concerne.`,
     // A Réseau fiche, without a project (Sacha, 23/11/2026).
-    introNetwork: (person: string, organization: string | null) =>
-      `Bonjour ${person}. ${organization ?? "L'équipe"} a besoin de quelques informations vous concernant pour travailler avec vous. Remplissez seulement ce qui vous concerne : vous n'avez pas besoin de compte.`,
+    introNetwork: (organization: string | null) =>
+      `${organization ?? "L'équipe"} a besoin de quelques informations pour travailler avec vous. Le formulaire prend environ 4 minutes et vous ne remplissez que ce qui vous concerne.`,
     // Who asks and whom to write to (UX test of 09/10/2026).
     requester: {
       title: "Une question ?",
@@ -44,9 +47,18 @@ export const legalForms = {
       follow:
         "Si votre rôle demande un contrat ou une répartition des droits, l'équipe vous les enverra à relire avant toute signature.",
     },
-    rolesTitle: "Quel est votre rôle sur ce projet ?",
+    rolesTitle: "Votre rôle sur le titre",
+    moreRoles: "Autre rôle",
     rolesTitleNetwork: "Que faites-vous ?",
     rolesHint: "Plusieurs choix possibles.",
+    // « Je réponds en mon nom » / « Je représente une société ».
+    entityLegend: "Vous répondez",
+    entity: {
+      person: "Je réponds en mon nom",
+      company: "Je représente une société",
+    },
+    yes: "Oui",
+    no: "Non",
     otherRole: "Précisez votre rôle",
     next: "Continuer",
     back: "Modifier mes rôles",
@@ -56,7 +68,7 @@ export const legalForms = {
     review: {
       next: "Vérifier ma fiche",
       title: "Vérifiez votre fiche",
-      roles: "Vos rôles",
+      roles: "Votre rôle sur le titre",
       edit: "Modifier mes réponses",
       consentTitle: "Votre accord",
       consent: (organization: string | null) =>
@@ -67,8 +79,8 @@ export const legalForms = {
     // A complement asked by the team (JUR-06): only what is missing.
     complement: {
       title: "Il manque une information à votre fiche",
-      intro: (person: string) =>
-        `Bonjour ${person}. Votre fiche est bien arrivée, il n'y manque que ceci. Le reste est gardé tel quel.`,
+      intro:
+        "Votre fiche est bien arrivée, il n'y manque que ceci. Le reste est gardé tel quel.",
       send: "Compléter ma fiche",
       sending: "Envoi…",
       done: "Merci, votre fiche est complétée : l'équipe la vérifie.",
@@ -95,6 +107,16 @@ export const legalForms = {
   },
   // The same words as the credits and the Réseau (UX test of 09/10/2026:
   // three lists of roles).
+  // The choices of « Votre rôle sur le titre » that are not a role of the
+  // definition: main and featuring are both a performer.
+  picks: {
+    composer: "Compositeur / beatmaker",
+    author: "Auteur (paroles)",
+    main: "Artiste principal",
+    featuring: "Featuring",
+    musician: "Musicien",
+    backing_vocalist: "Choriste",
+  } as Record<string, string>,
   roles: {
     author: "Auteur·rice (paroles)",
     composer: "Compositeur·rice",
@@ -111,16 +133,17 @@ export const legalForms = {
     other: "Autre",
   },
   blocks: {
-    common: "Vous",
+    common: "Vos informations",
     creator: "Auteur, compositeur, arrangeur",
-    artist: "Interprétation",
+    artist: "Votre participation au titre",
     producer: "Production",
     provider: "Prestation",
     publisher: "Édition",
   },
   // A field's own help, under its label (the public fiche).
   fieldHints: {
-    birth_date: "Par exemple 14/03/1998. Une société n'a rien à remplir ici.",
+    birth_date:
+      "Nécessaire pour identifier correctement les parties au contrat.",
     birth_place: "Ville et pays, par exemple Lyon (France).",
     proposed_split:
       "En pourcentage, par exemple 50 %. C'est indicatif et n'engage personne : la répartition officielle vous sera proposée à part, par un lien de confirmation.",
@@ -145,11 +168,13 @@ export const legalForms = {
     contribution: "Votre contribution au morceau",
     // JUR-13: which share, in what unit, and that it binds nobody.
     proposed_split: "Votre part d'auteur ou de compositeur, à votre avis",
-    credit_name: "Nom à créditer",
+    credit_name: "Comment souhaitez-vous être crédité ?",
+    // No longer asked (v4: merged into « Votre rôle sur le titre »), still
+    // read on a fiche received before.
     performance: "Nature de l'interprétation",
-    category: "Catégorie",
+    category: "Votre rôle sur le titre",
     label_management: "Label ou management",
-    existing_contract: "Contrat existant (label, édition…)",
+    existing_contract: "Détails du contrat ou de l'accord",
     structure: "Structure",
     master_ownership: "Propriété de l'enregistrement",
     financing: "Financement",
@@ -167,6 +192,21 @@ export const legalForms = {
     publisher_share: "Part d'édition",
     territory: "Territoire",
   } as Record<string, string>,
+  // The Non / Oui asked before a detail (shown only after « Oui »).
+  gates: {
+    label_management:
+      "Êtes-vous représenté par un label ou un management pour ce titre ?",
+    existing_contract:
+      "Avez-vous déjà un contrat ou un accord concernant ce titre ?",
+  } as Record<string, string>,
+  // The same fields, said for a company (the person named is its legal
+  // representative).
+  companyFields: {
+    legal_first_name: "Prénom du représentant légal",
+    legal_last_name: "Nom du représentant légal",
+    email: "E-mail de contact",
+    phone: "Téléphone de contact",
+  } as Record<string, string>,
   options: {
     entity_type: { person: "Personne", company: "Société" },
     management_org: {
@@ -175,11 +215,14 @@ export const legalForms = {
       none: "Aucune",
     },
     category: {
+      composer: "Compositeur / beatmaker",
       main: "Artiste principal",
       featuring: "Featuring",
-      secondary: "Artiste secondaire",
       musician: "Musicien",
       backing: "Choriste",
+      other: "Autre",
+      // Written by the fiche before v4.
+      secondary: "Artiste secondaire",
     },
     deal_type: {
       coproduction: "Coproduction",

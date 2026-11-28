@@ -3,9 +3,10 @@
 export const portal = {
   bar: (project: string, person: string | null) =>
     person ? `« ${project} » · ${person}` : `« ${project} »`,
-  lock: "Lien privé · sans compte",
+  lock: "Lien privé · aucun compte requis",
   headings: {
-    todo: "Ce que PDS attend de vous",
+    // The page's greeting, when something is asked of the person.
+    todo: (person: string | null) => (person ? `Bonjour ${person}` : "Bonjour"),
     idle: "Rien à faire pour l'instant",
     invited: "Votre prochain rendez-vous avec PDS",
   },

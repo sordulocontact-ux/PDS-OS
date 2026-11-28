@@ -58,7 +58,7 @@ export default async function ProviderSpacePage({
           ? fr.roles.production.creativeExt
           : fr.portal.roles.provider
       }
-      title={portalTitle(cards)}
+      title={portalTitle(cards, frame?.person ?? null)}
     >
       <p className="text-muted-foreground">
         {t.intro(space.provider, space.deliverable, space.project)}{" "}

@@ -34,7 +34,8 @@ export type CheckedSubmission =
 const email = z.email();
 
 export function checkSubmission(input: SubmissionInput): CheckedSubmission {
-  const fields = fieldsFor(input.roles);
+  // Only the fields of the chosen status: a person never leaves a SIREN.
+  const fields = fieldsFor(input.roles, { entity: input.answers.entity_type });
   // What the contract needs is required too (the same list as the team's).
   const needed = new Set(ficheNeeded(input.roles, input.answers));
   const missing: string[] = [];

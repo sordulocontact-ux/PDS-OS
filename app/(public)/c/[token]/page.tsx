@@ -47,7 +47,10 @@ export default async function ContactPage({ params }: PageProps<"/c/[token]">) {
     ownerRole: page.ownerRole,
   };
   return (
-    <PortalShell frame={frame} title={portalTitle(cards)}>
+    <PortalShell
+      frame={frame}
+      title={portalTitle(cards, frame?.person ?? null)}
+    >
       {cards.length > 0 && <PortalSections cards={cards} grouped />}
     </PortalShell>
   );

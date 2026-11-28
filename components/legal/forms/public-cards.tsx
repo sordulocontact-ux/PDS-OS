@@ -10,6 +10,17 @@ const fr = { legalForms, portal };
 
 const t = fr.legalForms.public;
 
+/** The sentence under the greeting: who asks, for what, how long. Null once
+ * the fiche is no longer to fill. */
+export function formIntro(
+  form: Exclude<PublicFormData, { state: "expired" | "revoked" }>,
+): string | null {
+  if (form.state !== "open") return null;
+  return form.project === null
+    ? t.introNetwork(form.requester.organization)
+    : t.intro(form.project, form.requester.organization);
+}
+
 /**
  * The fiche de renseignements as a card of a private page (ticket Juridique
  * 02): to fill while open, then « Fait ». On the fiche's own link (/f) and
@@ -18,9 +29,12 @@ const t = fr.legalForms.public;
 export function formPortalCard({
   linkKey,
   form,
+  withIntro = true,
 }: {
   linkKey: string;
   form: Exclude<PublicFormData, { state: "expired" | "revoked" }>;
+  // False on the fiche's own page: its sentence is under the page title.
+  withIntro?: boolean;
 }): PortalCardItem {
   const open = form.state === "open" || form.state === "complement";
   return {
@@ -34,11 +48,7 @@ export function formPortalCard({
     body:
       form.state === "open" ? (
         <PublicForm
-          intro={
-            form.project === null
-              ? t.introNetwork(form.person, form.requester.organization)
-              : t.intro(form.person, form.project, form.requester.organization)
-          }
+          intro={withIntro ? formIntro(form) : null}
           // A Réseau fiche: no project, only what is kept on the person.
           network={form.project === null}
           token={linkKey}
@@ -49,9 +59,7 @@ export function formPortalCard({
         />
       ) : form.state === "complement" ? (
         <>
-          <p className="text-muted-foreground">
-            {t.complement.intro(form.person)}
-          </p>
+          <p className="text-muted-foreground">{t.complement.intro}</p>
           {form.note && <p className="whitespace-pre-line">{form.note}</p>}
           <ComplementForm linkKey={linkKey} missing={form.missing} />
           <RequesterNote requester={form.requester} />

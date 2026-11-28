@@ -56,7 +56,7 @@ export default async function MasterPackagePage({
     <PortalShell
       frame={frame}
       role={fr.portal.roles[data.package.role]}
-      title={portalTitle(cards)}
+      title={portalTitle(cards, frame?.person ?? null)}
     >
       <PortalSections cards={cards} />
     </PortalShell>

@@ -10,7 +10,10 @@
 
 // v2 (10/10/2026): « Featuring » among the categories of a performer.
 // v3 (25/11/2026): date and place of birth, for « né(e) le … à … ».
-export const LEGAL_FORM_VERSION = 3;
+// v4 (28/11/2026): the person or the company chosen first (each its own
+// fields), one « Votre rôle sur le titre » (category, with composer and
+// other), Oui / Non before the label and the existing contract.
+export const LEGAL_FORM_VERSION = 4;
 
 // « Quel est votre rôle sur ce projet ? », multi-selection with « Autre ».
 export const FORM_ROLES = [
@@ -38,9 +41,9 @@ export type FormBlock =
 // Which blocks a role opens (the ticket's « Branches de formulaire »): a
 // mix or mastering provider never sees the SACEM questions of a creator.
 export const BLOCKS_OF: Record<FormRole, FormBlock[]> = {
-  author: ["creator"],
-  composer: ["creator"],
-  arranger: ["creator"],
+  author: ["creator", "artist"],
+  composer: ["creator", "artist"],
+  arranger: ["creator", "artist"],
   performer: ["artist"],
   musician: ["artist"],
   backing_vocalist: ["artist"],
@@ -55,9 +58,20 @@ export const BLOCKS_OF: Record<FormRole, FormBlock[]> = {
 
 export type FieldType = "text" | "email" | "tel" | "textarea" | "select";
 
+// Who a field is for: « Je réponds en mon nom » (person) or « Je représente
+// une société » (company). No `only`: both.
+export type FormEntity = "person" | "company";
+
 export type FormField = {
   id: string;
   block: FormBlock;
+  only?: FormEntity;
+  // Worked out from the roles ticked (« Votre rôle sur le titre »): never
+  // asked a second time, never listed.
+  derived?: boolean;
+  // Asked after a Non / Oui (« représenté par un label ? »): shown, and
+  // kept, only after « Oui ».
+  gated?: boolean;
   type: FieldType;
   // person: kept on the contact (permanent); contribution: this project.
   target: "person" | "contribution";
@@ -66,8 +80,31 @@ export type FormField = {
 };
 
 export const FORM_FIELDS: readonly FormField[] = [
-  // Tronc commun : identité, pseudonyme, contacts, adresse, personne ou
-  // société, raison sociale, SIREN/SIRET, facturation.
+  // Tronc commun : personne ou société d'abord, puis ce que chacune
+  // donne (un SIREN n'est jamais demandé à une personne).
+  {
+    id: "entity_type",
+    block: "common",
+    type: "select",
+    target: "person",
+    options: ["person", "company"],
+    required: true,
+  },
+  {
+    id: "company_name",
+    block: "common",
+    only: "company",
+    type: "text",
+    target: "person",
+  },
+  {
+    id: "siret",
+    block: "common",
+    only: "company",
+    type: "text",
+    target: "person",
+  },
+  // For a company, the first and last name are the legal representative's.
   {
     id: "legal_first_name",
     block: "common",
@@ -82,7 +119,27 @@ export const FORM_FIELDS: readonly FormField[] = [
     target: "person",
     required: true,
   },
-  { id: "pseudonym", block: "common", type: "text", target: "person" },
+  {
+    id: "birth_date",
+    block: "common",
+    only: "person",
+    type: "text",
+    target: "person",
+  },
+  {
+    id: "birth_place",
+    block: "common",
+    only: "person",
+    type: "text",
+    target: "person",
+  },
+  {
+    id: "pseudonym",
+    block: "common",
+    only: "person",
+    type: "text",
+    target: "person",
+  },
   {
     id: "email",
     block: "common",
@@ -91,20 +148,20 @@ export const FORM_FIELDS: readonly FormField[] = [
     required: true,
   },
   { id: "phone", block: "common", type: "tel", target: "person" },
-  { id: "address", block: "common", type: "textarea", target: "person" },
-  { id: "birth_date", block: "common", type: "text", target: "person" },
-  { id: "birth_place", block: "common", type: "text", target: "person" },
   {
-    id: "entity_type",
+    id: "address",
     block: "common",
-    type: "select",
+    only: "person",
+    type: "textarea",
     target: "person",
-    options: ["person", "company"],
-    required: true,
   },
-  { id: "company_name", block: "common", type: "text", target: "person" },
-  { id: "siret", block: "common", type: "text", target: "person" },
-  { id: "billing", block: "common", type: "textarea", target: "person" },
+  {
+    id: "billing",
+    block: "common",
+    only: "company",
+    type: "textarea",
+    target: "person",
+  },
   // Auteur / compositeur / arrangeur.
   {
     id: "management_org",
@@ -133,22 +190,38 @@ export const FORM_FIELDS: readonly FormField[] = [
     type: "text",
     target: "contribution",
   },
-  // Artiste / musicien / choriste.
+  // Participation au titre : crédit, rôle, label, contrat existant.
   { id: "credit_name", block: "artist", type: "text", target: "contribution" },
-  { id: "performance", block: "artist", type: "text", target: "contribution" },
   {
     id: "category",
     block: "artist",
     type: "select",
     target: "contribution",
-    options: ["main", "featuring", "secondary", "musician", "backing"],
+    derived: true,
+    options: [
+      "composer",
+      "main",
+      "featuring",
+      "musician",
+      "backing",
+      "other",
+      // Written by the earlier fiche (v3), still read.
+      "secondary",
+    ],
   },
-  { id: "label_management", block: "artist", type: "text", target: "person" },
+  {
+    id: "label_management",
+    block: "artist",
+    type: "text",
+    target: "person",
+    gated: true,
+  },
   {
     id: "existing_contract",
     block: "artist",
     type: "textarea",
     target: "contribution",
+    gated: true,
   },
   // Producteur / label.
   { id: "structure", block: "producer", type: "text", target: "person" },
@@ -222,15 +295,22 @@ export const FORM_FIELDS: readonly FormField[] = [
  * person, never a project's contribution. */
 export function fieldsFor(
   roles: readonly FormRole[],
-  { network = false }: { network?: boolean } = {},
+  {
+    network = false,
+    entity,
+  }: { network?: boolean; entity?: string | null } = {},
 ): FormField[] {
+  // `entity` unknown (nothing chosen yet): a person, the first choice.
+  const who: FormEntity = entity === "company" ? "company" : "person";
   const blocks = new Set<FormBlock>([
     "common",
     ...roles.flatMap((role) => BLOCKS_OF[role]),
   ]);
   return FORM_FIELDS.filter(
     (field) =>
-      blocks.has(field.block) && (!network || field.target === "person"),
+      blocks.has(field.block) &&
+      (!field.only || field.only === who) &&
+      (!network || field.target === "person"),
   );
 }
 

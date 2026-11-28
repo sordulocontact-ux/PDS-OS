@@ -272,7 +272,7 @@ export const activationInfluence = {
   public: {
     title: "Accord de collaboration",
     intro: (creator: string, campaign: string, project: string) =>
-      `${creator}, voici le récapitulatif de la collaboration « ${campaign} » (${project}).`,
+      `Voici le récapitulatif de la collaboration « ${campaign} » (${project}).`,
     terms: "Conditions",
     rights: "Droits",
     none: "Non précisé",

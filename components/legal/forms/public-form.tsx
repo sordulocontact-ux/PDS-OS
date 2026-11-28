@@ -2,22 +2,27 @@
 
 import { useState, useTransition } from "react";
 
-import { Field } from "@/components/auth/field";
 import { FormMessage } from "@/components/auth/form-message";
-import { TextareaField } from "@/components/auth/textarea-field";
 import { ficheNeeded } from "@/lib/legal/forms/completeness";
-import { OptionSelect } from "@/components/projects/option-select";
 import { Button } from "@/components/ui/button";
+import { YesNoChoice, type YesNo } from "@/components/ui/yes-no-choice";
 import { legalForms } from "@/lib/i18n/fr/legal-forms";
 import {
   fieldsFor,
   type FormBlock,
   type FormRole,
 } from "@/lib/legal/forms/definition";
+import {
+  categoryOfPicks,
+  picksOfRoles,
+  rolesOfPicks,
+  type RolePick,
+} from "@/lib/legal/forms/picks";
 import type { FormRequester } from "@/lib/legal/forms/public";
 import { submitLegalForm } from "@/lib/legal/forms/public-actions";
 
 import { FormDone } from "./form-done";
+import { FormFieldInput, fieldLabel } from "./form-field";
 import { FormReview } from "./form-review";
 import { DataUseNote, RequesterNote } from "./requester-note";
 import { RoleStep } from "./role-step";
@@ -35,7 +40,7 @@ export function PublicForm({
   intro,
   requester,
   ...props
-}: Omit<FormStepsProps, "onSent"> & { intro: string }) {
+}: Omit<FormStepsProps, "onSent"> & { intro: string | null }) {
   // Once sent, the end is alone in the card: no greeting, no « Une
   // question ? » twice, no data notice (retour d'Akili, 02/11/2026).
   const [sent, setSent] = useState<Sent | null>(null);
@@ -49,7 +54,7 @@ export function PublicForm({
     );
   return (
     <>
-      <p className="text-muted-foreground">{intro}</p>
+      {intro && <p className="text-muted-foreground">{intro}</p>}
       <FormSteps {...props} requester={requester} onSent={setSent} />
       <RequesterNote requester={requester} />
       <DataUseNote requester={requester} network={props.network} />
@@ -83,19 +88,40 @@ function FormSteps({
 }: FormStepsProps) {
   const t = fr.legalForms;
   const [step, setStep] = useState<"roles" | "fields" | "review">("roles");
-  const [roles, setRoles] = useState<FormRole[]>(prefillRoles);
+  const [picks, setPicks] = useState<RolePick[]>(() =>
+    picksOfRoles(prefillRoles, known.category),
+  );
+  const roles = rolesOfPicks(picks);
   const [otherRole, setOtherRole] = useState("");
-  const [answers, setAnswers] = useState<Record<string, string>>(known);
+  // « Je réponds en mon nom » unless they say otherwise.
+  const [answers, setAnswers] = useState<Record<string, string>>({
+    entity_type: "person",
+    ...known,
+  });
+  const [gates, setGates] = useState<Record<string, YesNo>>({});
   const [error, setError] = useState<string | null>(null);
   const [flagged, setFlagged] = useState<string[]>([]);
   const [pending, startTransition] = useTransition();
 
-  const toggle = (role: FormRole) =>
-    setRoles((current) =>
-      current.includes(role)
-        ? current.filter((r) => r !== role)
-        : [...current, role],
+  // « Artiste principal » and « Featuring » exclude each other.
+  const toggle = (pick: RolePick) =>
+    setPicks((current) =>
+      current.includes(pick)
+        ? current.filter((p) => p !== pick)
+        : [
+            ...current.filter(
+              (p) =>
+                !(
+                  (pick === "main" && p === "featuring") ||
+                  (pick === "featuring" && p === "main")
+                ),
+            ),
+            pick,
+          ],
     );
+  // The contribution's category comes from the picks, never asked again.
+  const category = categoryOfPicks(picks);
+  const given = { ...answers, category: category ?? "" };
 
   const submit = () =>
     startTransition(async () => {
@@ -103,7 +129,7 @@ function FormSteps({
       const result = await submitLegalForm(token, {
         roles,
         otherRole: otherRole || null,
-        answers,
+        answers: given,
       });
       if (result.ok) {
         onSent({ status: result.status, sentAt: new Date().toISOString() });
@@ -119,7 +145,7 @@ function FormSteps({
   if (step === "roles")
     return (
       <RoleStep
-        roles={roles}
+        picks={picks}
         otherRole={otherRole}
         network={network}
         onToggle={toggle}
@@ -128,7 +154,8 @@ function FormSteps({
       />
     );
 
-  const fields = fieldsFor(roles, { network });
+  const fields = fieldsFor(roles, { network, entity: answers.entity_type });
+  const asked = fields.filter((field) => !field.derived);
   // Required: the fiche's own, and what the contract needs (an address for
   // a person, the company's details for a company, the IPI for a creator).
   const needed = new Set(ficheNeeded(roles, answers));
@@ -137,9 +164,9 @@ function FormSteps({
   if (step === "review")
     return (
       <FormReview
-        roles={roles}
+        picks={picks}
         otherRole={otherRole}
-        fields={fields}
+        fields={asked}
         answers={answers}
         organization={requester.organization}
         pending={pending}
@@ -148,81 +175,69 @@ function FormSteps({
         onSend={submit}
       />
     );
-  const blocks = [...new Set(fields.map((f) => f.block))] as FormBlock[];
+  const blocks = [...new Set(asked.map((f) => f.block))] as FormBlock[];
+  const company = answers.entity_type === "company";
+  const set = (id: string, value: string) =>
+    setAnswers((current) => ({ ...current, [id]: value }));
+  // A detail asked after « Oui » only: « Non » forgets what was typed.
+  const gateOf = (id: string): YesNo | null =>
+    gates[id] ?? (answers[id]?.trim() ? "yes" : null);
+  const setGate = (id: string, value: YesNo) => {
+    setGates((current) => ({ ...current, [id]: value }));
+    if (value !== "yes") set(id, "");
+  };
   return (
     <div className="flex flex-col gap-6">
       {blocks.map((block) => (
         <fieldset
           key={block}
-          className="flex flex-col gap-4 rounded-2xl border bg-background p-6"
+          className="flex flex-col gap-4 rounded-2xl border bg-background p-4 sm:p-6"
         >
           <legend className="sr-only">{t.blocks[block]}</legend>
           <h2 className="text-lg font-semibold">{t.blocks[block]}</h2>
-          {fields
+          {asked
             .filter((field) => field.block === block)
             .map((field) => {
-              const label = t.fields[field.id];
               const hint =
                 [
                   t.fieldHints[field.id],
-                  known[field.id] ? t.public.known : null,
+                  known[field.id] && field.id !== "entity_type"
+                    ? t.public.known
+                    : null,
                 ]
                   .filter(Boolean)
                   .join(" ") || undefined;
+              const required = isRequired(field.id, field.required);
               const err = flagged.includes(field.id)
-                ? isRequired(field.id, field.required) && !answers[field.id]
+                ? required && !answers[field.id]
                   ? t.public.required
                   : t.public.invalid
                 : undefined;
-              const set = (value: string) =>
-                setAnswers((current) => ({ ...current, [field.id]: value }));
-              if (field.type === "select")
-                return (
-                  <OptionSelect
-                    key={field.id}
-                    name={field.id}
-                    label={label}
-                    required={isRequired(field.id, field.required)}
-                    items={t.options[field.id] ?? {}}
-                    defaultValue={answers[field.id] ?? null}
-                    hint={hint}
-                    error={err}
-                    onValueChange={set}
-                  />
-                );
-              if (field.type === "textarea")
-                return (
-                  <TextareaField
-                    key={field.id}
-                    name={field.id}
-                    label={label}
-                    aria-required={
-                      isRequired(field.id, field.required) || undefined
-                    }
-                    hint={hint}
-                    error={err}
-                    rows={3}
-                    maxLength={2000}
-                    value={answers[field.id] ?? ""}
-                    onChange={(event) => set(event.target.value)}
-                  />
-                );
-              return (
-                <Field
-                  key={field.id}
-                  name={field.id}
-                  type={field.type}
-                  label={label}
-                  aria-required={
-                    isRequired(field.id, field.required) || undefined
-                  }
+              const input = (
+                <FormFieldInput
+                  field={field}
+                  label={fieldLabel(field.id, company)}
+                  value={answers[field.id] ?? ""}
+                  required={required}
                   hint={hint}
                   error={err}
-                  maxLength={300}
-                  autoComplete="off"
-                  value={answers[field.id] ?? ""}
-                  onChange={(event) => set(event.target.value)}
+                  onChange={(value) => set(field.id, value)}
                 />
+              );
+              if (!field.gated) return <div key={field.id}>{input}</div>;
+              const gate = gateOf(field.id);
+              return (
+                <div key={field.id} className="flex flex-col gap-3">
+                  <p className="text-sm font-medium">{t.gates[field.id]}</p>
+                  <YesNoChoice
+                    name={`gate-${field.id}`}
+                    legend={t.gates[field.id]}
+                    labels={{ yes: t.public.yes, no: t.public.no }}
+                    value={gate}
+                    onChange={(value) => setGate(field.id, value)}
+                  />
+                  {gate === "yes" && input}
+                </div>
               );
             })}
         </fieldset>

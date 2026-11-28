@@ -89,14 +89,17 @@ export function PortalSections({
           {(grouped || workflows.length > 1) && w && (
             <GroupTitle>{t.workflows[w]}</GroupTitle>
           )}
-          <Groups cards={cards.filter((c) => c.workflow === w)} />
+          <Groups
+            cards={cards.filter((c) => c.workflow === w)}
+            quiet={todo.length === 1}
+          />
         </div>
       ))}
     </>
   );
 }
 
-function Groups({ cards }: { cards: PortalCardItem[] }) {
+function Groups({ cards, quiet }: { cards: PortalCardItem[]; quiet: boolean }) {
   const todo = cards.filter((c) => c.state === "todo").sort(byDue);
   const waiting = cards.filter((c) => c.state === "waiting").sort(byJourney);
   const done = cards.filter((c) => c.state === "done").sort(byJourney);
@@ -109,6 +112,7 @@ function Groups({ cards }: { cards: PortalCardItem[] }) {
       badge={c.badge}
       action={c.action}
       lead={c.lead}
+      quiet={quiet && !c.invite}
     >
       {c.body}
     </PortalCard>
@@ -142,11 +146,14 @@ function GroupTitle({ children }: { children: React.ReactNode }) {
   );
 }
 
-/** The title of a private page: « Ce que PDS attend de vous » when a card
- * is « À vous », else « Votre prochain rendez-vous avec PDS » when invited
+/** The title of a private page: « Bonjour {nom} » when a card is « À vous »
+ * (the page then says what is asked, never an order), else « Votre prochain rendez-vous avec PDS » when invited
  * to a call, else « Rien à faire pour l'instant ». */
-export function portalTitle(cards: PortalCardItem[]): string {
+export function portalTitle(
+  cards: PortalCardItem[],
+  person: string | null = null,
+): string {
   if (cards.some((c) => c.state === "todo" && !c.invite))
-    return t.headings.todo;
+    return t.headings.todo(person);
   return cards.some((c) => c.invite) ? t.headings.invited : t.headings.idle;
 }

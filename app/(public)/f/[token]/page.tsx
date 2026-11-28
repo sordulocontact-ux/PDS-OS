@@ -1,7 +1,10 @@
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 
-import { formPortalCard } from "@/components/legal/forms/public-cards";
+import {
+  formIntro,
+  formPortalCard,
+} from "@/components/legal/forms/public-cards";
 import { PortalShell } from "@/components/portal/portal-shell";
 import {
   PortalSections,
@@ -35,12 +38,13 @@ export default async function LegalFormPage({
         <p className="text-muted-foreground">{t.states[form.state]}</p>
       </PortalShell>
     );
-  const cards = [formPortalCard({ linkKey: token, form })];
+  const cards = [formPortalCard({ linkKey: token, form, withIntro: false })];
   return (
     <PortalShell
       frame={frame}
       role={fr.portal.roles.form}
-      title={portalTitle(cards)}
+      lead={formIntro(form)}
+      title={portalTitle(cards, frame?.person ?? null)}
     >
       <PortalSections cards={cards} />
     </PortalShell>

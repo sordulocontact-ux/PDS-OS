@@ -208,6 +208,10 @@ export function formAnswersOf(person: FormPerson): Record<string, string> {
           pseudonym: performer.name,
           category: performer.featuring ? "featuring" : "main",
         }
-      : {}),
+      : // A beatmaker or composer credited alone (« Votre rôle sur le titre »).
+        person.formRoles.includes("composer") &&
+          !person.formRoles.includes("performer")
+        ? { category: "composer" }
+        : {}),
   };
 }

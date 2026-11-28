@@ -178,7 +178,7 @@ export const legalSplits = {
   public: {
     title: "Confirmation de répartition",
     intro: (person: string, title: string, project: string) =>
-      `Bonjour ${person}. Voici la répartition de l'édition proposée pour « ${title} » (projet « ${project} »). Votre réponse vaut pour cette version exacte.`,
+      `Voici la répartition de l'édition proposée pour « ${title} » (projet « ${project} »). Votre réponse vaut pour cette version exacte.`,
     you: "vous",
     confirm: "Je confirme",
     dispute: "Je conteste",

@@ -27,6 +27,7 @@ export function PortalCard({
   badge,
   action,
   lead = false,
+  quiet = false,
   className,
   children,
 }: {
@@ -38,6 +39,9 @@ export function PortalCard({
   action?: PortalAction | null;
   // « À vous » framed like a step's lead (StepPanel `lead`).
   lead?: boolean;
+  // The page asks one thing only: its title says it, so no « À vous » pill
+  // and no action line repeating it.
+  quiet?: boolean;
   className?: string;
   children?: React.ReactNode;
 }) {
@@ -52,11 +56,13 @@ export function PortalCard({
     >
       <div className="flex flex-wrap items-center justify-between gap-2.5 modern:gap-2">
         <h2 className="text-display-sm font-medium text-balance">{title}</h2>
-        <StatusBadge size="sm" tone={TONE[state]}>
-          {badge ?? t.states[state]}
-        </StatusBadge>
+        {!(quiet && state === "todo" && !badge) && (
+          <StatusBadge size="sm" tone={TONE[state]}>
+            {badge ?? t.states[state]}
+          </StatusBadge>
+        )}
       </div>
-      {action && state === "todo" && (
+      {action && state === "todo" && !quiet && (
         <p className="text-muted-foreground">
           <b className="font-semibold text-foreground">{action.label}</b>
           {action.due && ` · ${t.due(action.due)}`}

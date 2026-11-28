@@ -75,8 +75,12 @@ export function ficheBadge(row: FicheInput): { label: string; tone: Tone } {
 
 /** The sentence under the fiche's title in its démarche, when its state
  * asks for one (a link to send by hand). */
-export function ficheLead(row: Pick<FormRow, "state" | "name">): string | null {
-  return row.state === "link_generated"
+export function ficheLead(
+  row: Pick<FormRow, "state" | "name" | "pageLink">,
+): string | null {
+  // « Envoyez ce lien » only when a link exists: without one, the card
+  // offers « Créer le lien » and says nothing more.
+  return row.state === "link_generated" && row.pageLink
     ? fr.legal.panels.fiche.sendYourself(row.name)
     : null;
 }
