@@ -5,6 +5,9 @@ import { useState } from "react";
 import { usePickerLoad } from "@/components/network/use-picker-load";
 import {
   draftOf,
+  isLyricRole,
+  isMusicRole,
+  mergeRoles,
   type CreatorDraft,
   type PublishingHint,
   type SplitDraft,
@@ -14,6 +17,30 @@ import {
   listSplitPublishers,
 } from "@/lib/legal/splits/party-actions";
 import type { SplitLine } from "@/lib/legal/splits/queries";
+import type { CreatorRole } from "@/lib/legal/splits/shares";
+import { normalizeSearch } from "@/lib/utils/search";
+
+/** Which question a creator is listed under. */
+export type SplitKind = "lyrics" | "music";
+
+/** The role a person takes in the list they are picked in: the credit's
+ * when it fits the question, else the one the question asks for. */
+function roleIn(
+  kind: SplitKind,
+  credit: CreatorRole | null,
+  current: CreatorRole | null,
+): CreatorRole {
+  if (kind === "lyrics") {
+    if (credit && isLyricRole(credit)) return credit;
+    return current && isLyricRole(current) ? current : "author";
+  }
+  if (credit && isMusicRole(credit)) return credit;
+  return current && isMusicRole(current) ? current : "composer";
+}
+
+const same = (a: CreatorDraft, b: CreatorDraft) =>
+  (a.contactId !== null && a.contactId === b.contactId) ||
+  (a.name.trim() !== "" && normalizeSearch(a.name) === normalizeSearch(b.name));
 
 const EMPTY: Omit<CreatorDraft, "key"> = {
   name: "",
@@ -34,7 +61,9 @@ export function useSplitDraft(
   masterId: string,
   initial: SplitLine[],
   hints: Record<string, PublishingHint>,
+  initialInstrumental: boolean,
 ) {
+  const [instrumental, setInstrumentalState] = useState(initialInstrumental);
   const [draft, setDraft] = useState<SplitDraft>(() =>
     draftOf(initial, (line) =>
       line.contactId ? (hints[line.contactId] ?? null) : null,
@@ -56,19 +85,64 @@ export function useSplitDraft(
     people,
     publishers,
     setCreator,
-    // Picking a person fills what PDS OS knows of their publisher.
-    pickCreator: (key: number, change: Partial<CreatorDraft>) => {
-      const hint = change.contactId ? hints[change.contactId] : undefined;
-      setCreator(key, {
-        ...change,
-        ...(hint && {
-          mode: hint.mode,
-          coedition: hint.coedition,
-          source: hint.source,
-        }),
-      });
+    instrumental,
+    // Ticked: the words list is emptied (a person who also composed stays
+    // in the music list).
+    setInstrumental: (on: boolean) => {
+      setInstrumentalState(on);
+      if (!on) return;
+      setDraft((d) => ({
+        ...d,
+        creators: d.creators.flatMap((c) =>
+          c.role === "author"
+            ? []
+            : c.role === "author_composer"
+              ? [{ ...c, role: "composer" as const }]
+              : [c],
+        ),
+      }));
     },
-    add: () =>
+    // Picking a person in a list: fills what PDS OS knows of their
+    // publisher and their role for this question; someone already listed
+    // under the other question becomes one line (words and music).
+    pickIn: (
+      kind: SplitKind,
+      key: number,
+      change: Partial<CreatorDraft>,
+      credit: CreatorRole | null,
+    ) =>
+      setDraft((d) => {
+        const hint = change.contactId ? hints[change.contactId] : undefined;
+        const row = d.creators.find((c) => c.key === key);
+        if (!row) return d;
+        const next: CreatorDraft = {
+          ...row,
+          ...change,
+          ...(hint && {
+            mode: hint.mode,
+            coedition: hint.coedition,
+            source: hint.source,
+          }),
+          role: roleIn(kind, credit, row.role),
+        };
+        const other = d.creators.find((c) => c.key !== key && same(c, next));
+        if (!other)
+          return {
+            ...d,
+            creators: d.creators.map((c) => (c.key === key ? next : c)),
+          };
+        return {
+          ...d,
+          creators: d.creators.flatMap((c) =>
+            c.key === key
+              ? []
+              : c.key === other.key
+                ? [{ ...c, role: mergeRoles(c.role, next.role) }]
+                : [c],
+          ),
+        };
+      }),
+    add: (kind: SplitKind) =>
       setDraft((d) => ({
         ...d,
         creators: [
@@ -76,13 +150,19 @@ export function useSplitDraft(
           {
             key: Math.max(-1, ...d.creators.map((c) => c.key)) + 1,
             ...EMPTY,
+            role: kind === "lyrics" ? "author" : "composer",
           },
         ],
       })),
-    remove: (key: number) =>
+    // Taken off one list: a person on both stays on the other.
+    remove: (kind: SplitKind, key: number) =>
       setDraft((d) => ({
         ...d,
-        creators: d.creators.filter((c) => c.key !== key),
+        creators: d.creators.flatMap((c) => {
+          if (c.key !== key) return [c];
+          if (c.role !== "author_composer") return [];
+          return [{ ...c, role: kind === "lyrics" ? "composer" : "author" }];
+        }),
       })),
     setPublisherShare: (key: string, share: string) =>
       setDraft((d) => ({

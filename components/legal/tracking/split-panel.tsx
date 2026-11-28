@@ -4,6 +4,7 @@ import { SplitLinks } from "@/components/legal/splits/split-links";
 import { NextCard } from "@/components/ui/next-card";
 import { SplitEditorInline } from "@/components/legal/tracking/split-editor-inline";
 import { EmptyNote } from "@/components/shell/empty-state";
+import { StatusBadge } from "@/components/ui/status-badge";
 import { ToneCallout } from "@/components/ui/tone-callout";
 import { legal } from "@/lib/i18n/fr/legal";
 import { legalSplits } from "@/lib/i18n/fr/legal-splits";
@@ -42,6 +43,7 @@ export function SplitPanel({
       masterId={split.masterId}
       initial={initial}
       hints={hints}
+      instrumental={split.instrumental}
       version={version}
       startOpen={startOpen}
       label={label}
@@ -128,9 +130,9 @@ export function SplitPanel({
   if (active.status === "confirmed")
     return (
       <>
-        <ToneCallout tone="success">
-          <span className="font-medium">{t.confirmed}</span> — {t.confirmedBody}
-        </ToneCallout>
+        <StatusBadge tone="success" className="self-start">
+          {t.confirmed}
+        </StatusBadge>
         {lines}
       </>
     );

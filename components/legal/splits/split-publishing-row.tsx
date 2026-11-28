@@ -10,7 +10,7 @@ import type { SplitPersonOption } from "@/lib/legal/splits/party-actions";
 
 const fr = { legalSplits };
 
-const MODES: PublishingMode[] = ["house", "other", "none"];
+const MODES: PublishingMode[] = ["none", "house", "other"];
 
 /** Who publishes one creator's share (JUR-01): PDS Éditions, another
  * publisher picked in the Réseau (possibly coedited by PDS Éditions), or
@@ -28,14 +28,11 @@ export function SplitPublishingRow({
 }) {
   const t = fr.legalSplits.editor;
   const name = creator.name || t.thisCreator;
+  // The choice says the rest; only a coedition needs saying.
   const badge =
-    creator.mode === "other"
-      ? creator.coedition
-        ? t.modeBadges.coedition
-        : t.modeBadges.other
-      : creator.mode
-        ? t.modeBadges[creator.mode]
-        : null;
+    creator.mode === "other" && creator.coedition
+      ? t.modeBadges.coedition
+      : null;
   return (
     <FactRow
       label={name}
@@ -57,11 +54,7 @@ export function SplitPublishingRow({
         />
       }
       source={creator.source ? t.proposed(creator.source) : undefined}
-      state={
-        badge
-          ? { tone: creator.mode === "none" ? "neutral" : "info", label: badge }
-          : undefined
-      }
+      state={badge ? { tone: "info" as const, label: badge } : undefined}
       below={
         creator.mode === "other" && (
           <>

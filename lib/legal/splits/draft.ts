@@ -61,6 +61,25 @@ export type SplitDraft = {
 
 export const HOUSE_KEY = "house";
 
+/** Who wrote the words / who made the music, from a creator's role: a
+ * person who did both is one line (author and composer), in both lists. */
+export const isLyricRole = (role: CreatorRole | null) =>
+  role === "author" || role === "author_composer";
+export const isMusicRole = (role: CreatorRole | null) =>
+  role === "composer" || role === "arranger" || role === "author_composer";
+
+/** The role of a person who did both, or the single one that remains. */
+export function mergeRoles(
+  a: CreatorRole | null,
+  b: CreatorRole | null,
+): CreatorRole | null {
+  const lyric = isLyricRole(a) || isLyricRole(b);
+  const music = isMusicRole(a) || isMusicRole(b);
+  if (lyric && music) return "author_composer";
+  if (lyric) return "author";
+  return a === "arranger" || b === "arranger" ? "arranger" : (a ?? b);
+}
+
 /** The publishers that follow from each creator's publishing: the house
  * first, then each publisher of the Réseau once. */
 export function publishersOf(creators: CreatorDraft[]): PublisherDraft[] {
@@ -154,21 +173,38 @@ export type DraftErrors = {
     }
   >;
   publishers: Record<string, string>;
+  // « Qui a écrit les paroles ? » / « Qui a composé la musique ? » left empty.
+  lyrics: string | null;
+  music: string | null;
   total: string | null;
   note: string | null;
   count: number;
 };
 
 /** On « Enregistrer » only: each miss on its field, and the total. */
-export function draftErrors(draft: SplitDraft, withNote: boolean): DraftErrors {
+export function draftErrors(
+  draft: SplitDraft,
+  withNote: boolean,
+  instrumental: boolean,
+): DraftErrors {
   const t = fr.legalSplits.editor;
   const out: DraftErrors = {
     creators: {},
     publishers: {},
+    lyrics: null,
+    music: null,
     total: null,
     note: null,
     count: 0,
   };
+  if (!instrumental && !draft.creators.some((c) => isLyricRole(c.role))) {
+    out.lyrics = t.lyricsMissing;
+    out.count += 1;
+  }
+  if (!draft.creators.some((c) => isMusicRole(c.role))) {
+    out.music = t.musicMissing;
+    out.count += 1;
+  }
   const publishers = publishersOf(draft.creators);
   let shareMissing = false;
   for (const c of draft.creators) {

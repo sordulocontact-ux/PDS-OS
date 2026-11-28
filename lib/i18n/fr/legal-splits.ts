@@ -3,10 +3,10 @@
 // contributor answers from.
 export const legalSplits = {
   roles: {
-    author: "Auteur·rice (paroles)",
-    composer: "Compositeur·rice",
-    author_composer: "Auteur·rice et compositeur·rice",
-    arranger: "Arrangeur·se",
+    author: "Paroles",
+    composer: "Musique",
+    author_composer: "Paroles et musique",
+    arranger: "Arrangement",
     publisher: "Éditeur",
     other: "Autre",
   },
@@ -72,27 +72,38 @@ export const legalSplits = {
   // parts, typed by a person.
   editor: {
     title: (title: string) => `Répartition de « ${title} »`,
-    intro:
-      "Trois choses distinctes, dans cet ordre : qui a créé quoi, qui édite la part de chacun, puis les parts de l'œuvre. La répartition SACEM (DEP / DR) est calculée plus tard à partir de ces parts.",
-    creators: "Qui a créé quoi",
-    creatorsBody:
-      "Une contribution ne donne pas de part par elle-même : les parts se saisissent plus bas. L'interprétation passe par les contrats, pas par cette répartition.",
-    publishing: "Qui édite la part de chaque créateur",
-    parts: "Parts de l'œuvre",
-    partsBody: "Saisies par une personne : PO ne propose jamais de part.",
+    lyrics: "Qui a écrit les paroles ?",
+    instrumental: "Instrumental, pas de paroles",
+    music: "Qui a composé la musique ?",
+    parts: "Quelle part proposez-vous à chacun ?",
+    publishing: "Quel éditeur pour chacun ?",
+    lyricsMissing:
+      "Ajoutez qui a écrit les paroles, ou cochez « Instrumental ».",
+    musicMissing: "Ajoutez qui a composé la musique.",
+    helpTitle: "Comprendre la répartition",
+    help: [
+      "Chaque créateur a une part de l'œuvre : le total fait 100 %.",
+      "Un éditeur reçoit une part prise sur ces 100 % : celle de PDS Éditions, ou celle d'un autre éditeur.",
+      "La répartition SACEM (DEP : exécution publique, DR : reproduction) est calculée plus tard à partir de ces parts.",
+      "L'interprétation passe par les contrats, pas par cette répartition.",
+    ],
     name: "Personne",
     role: "Rôle",
+    musicRoles: {
+      composer: "Compositeur·rice",
+      arranger: "Arrangeur·se",
+    },
     share: "Part",
     sharePlaceholder: "0",
-    add: "Ajouter un créateur",
+    add: "Ajouter une personne",
     remove: (name: string) => `Retirer ${name || "cette ligne"}`,
     house: "PDS Éditions",
     modePlaceholder: "À choisir",
     modeLabel: (name: string) => `Éditeur de ${name || "ce créateur"}`,
     modes: {
+      none: "Pas d'éditeur",
       house: "PDS Éditions",
       other: "Un autre éditeur, choisi dans le Réseau",
-      none: "Aucun éditeur : il garde toute sa part",
     },
     modeBadges: {
       house: "PDS Éditions",
@@ -116,8 +127,7 @@ export const legalSplits = {
     note: "Raison du changement",
     notePlaceholder: (version: number) =>
       `Ce qui change par rapport à la version ${version}`,
-    save: "Enregistrer la répartition",
-    saveNew: "Proposer la nouvelle version",
+    save: "Enregistrer en brouillon",
     saving: "Enregistrement…",
     totalOk: "Total : 100 %",
     total: (value: string) => `Total : ${value}`,

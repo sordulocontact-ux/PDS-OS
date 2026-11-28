@@ -723,7 +723,6 @@ export const legal = {
         "Seule la confirmation de chacun clôt la démarche. Une contestation ouvre une décision, sans rien effacer.",
       disputed: "Répartition contestée",
       confirmed: "Confirmée par tous",
-      confirmedBody: "Chaque réponse est gardée avec le contenu exact montré.",
     },
     sacem: {
       waits: "Le bulletin attend d'autres démarches",

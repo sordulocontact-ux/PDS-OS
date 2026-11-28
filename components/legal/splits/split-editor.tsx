@@ -4,19 +4,27 @@ import { IconPlus } from "nucleo-sharp-essential";
 import { useEffect, useRef, useState, useTransition } from "react";
 
 import { Field } from "@/components/auth/field";
-import { FormMessage } from "@/components/auth/form-message";
+import { FieldError, FormMessage } from "@/components/auth/form-message";
 import { SplitEditorRow } from "@/components/legal/splits/split-editor-row";
-import { SplitParts } from "@/components/legal/splits/split-parts";
+import {
+  SplitParts,
+  SplitPublisherParts,
+} from "@/components/legal/splits/split-parts";
 import { SplitPublishingRow } from "@/components/legal/splits/split-publishing-row";
 import { useSplitDraft } from "@/components/legal/splits/use-split-draft";
+import { Fold } from "@/components/ui/fold";
 import { StepSection } from "@/components/shell/journey/step-section";
 import { Button } from "@/components/ui/button";
+import { CheckboxField } from "@/components/ui/checkbox-field";
 import { FactRows } from "@/components/ui/fact-row";
+import { setMasterInstrumental } from "@/lib/catalog/master/instrumental-actions";
 import { legalSplits } from "@/lib/i18n/fr/legal-splits";
 import { saveSplitDraft } from "@/lib/legal/splits/actions";
 import {
   draftErrors,
   entriesOf,
+  isLyricRole,
+  isMusicRole,
   type DraftErrors,
   type PublishingHint,
 } from "@/lib/legal/splits/draft";
@@ -37,6 +45,7 @@ export function SplitEditor({
   masterId,
   initial,
   hints,
+  instrumental: startInstrumental,
   version,
   onDone,
   onCancel,
@@ -45,14 +54,16 @@ export function SplitEditor({
   masterId: string;
   initial: SplitLine[];
   hints: Record<string, PublishingHint>;
+  // « Instrumental » on the title as it is now.
+  instrumental: boolean;
   // The version this one follows: why it changes is asked.
   version: number | null;
   onDone: () => void;
   onCancel: () => void;
 }) {
   const t = fr.legalSplits.editor;
-  const s = useSplitDraft(masterId, initial, hints);
-  const { draft } = s;
+  const s = useSplitDraft(masterId, initial, hints, startInstrumental);
+  const { draft, instrumental } = s;
   const [errors, setErrors] = useState<DraftErrors | null>(null);
   const [tried, setTried] = useState(0);
   const [failure, setFailure] = useState<string | null>(null);
@@ -60,7 +71,7 @@ export function SplitEditor({
   const [pending, startTransition] = useTransition();
   const withNote = version !== null;
   // Once tried, the errors follow what is corrected.
-  const shown = errors ? draftErrors(draft, withNote) : null;
+  const shown = errors ? draftErrors(draft, withNote, instrumental) : null;
 
   useEffect(() => {
     if (!tried) return;
@@ -71,10 +82,15 @@ export function SplitEditor({
 
   function save() {
     setFailure(null);
-    const found = draftErrors(draft, withNote);
+    const found = draftErrors(draft, withNote, instrumental);
     setErrors(found);
     if (found.count > 0) return setTried((n) => n + 1);
     startTransition(async () => {
+      // « Instrumental » belongs to the title: written there, once.
+      if (instrumental !== startInstrumental) {
+        const flag = await setMasterInstrumental(masterId, instrumental);
+        if (!flag.ok) return setFailure(flag.error);
+      }
       const result = await saveSplitDraft({
         projectId,
         masterId,
@@ -86,37 +102,73 @@ export function SplitEditor({
     });
   }
 
+  const list = (kind: "lyrics" | "music") => {
+    const rows = draft.creators.filter((c) =>
+      kind === "lyrics"
+        ? isLyricRole(c.role)
+        : isMusicRole(c.role) || c.role === null,
+    );
+    return (
+      <>
+        {rows.length > 0 && (
+          <ul className="flex flex-col gap-3">
+            {rows.map((creator) => (
+              <SplitEditorRow
+                key={creator.key}
+                kind={kind}
+                row={creator}
+                load={s.people}
+                errors={shown?.creators[creator.key] ?? null}
+                onPick={(change, credit) =>
+                  s.pickIn(kind, creator.key, change, credit)
+                }
+                onRole={(role) => s.setCreator(creator.key, { role })}
+                onRemove={() => s.remove(kind, creator.key)}
+              />
+            ))}
+          </ul>
+        )}
+        {!(kind === "lyrics" && instrumental) && (
+          <Button
+            type="button"
+            variant="outline"
+            size="sm"
+            className="self-start"
+            onClick={() => s.add(kind)}
+          >
+            <IconPlus aria-hidden />
+            {t.add}
+          </Button>
+        )}
+      </>
+    );
+  };
+
   return (
     <div ref={root} className="flex flex-col gap-3.5 modern:gap-4">
-      <p className="text-[length:var(--type-body-sm)] text-[color:var(--text-secondary)]">
-        {t.intro}
-      </p>
-      <StepSection title={t.creators}>
-        <ul className="flex flex-col gap-3">
-          {draft.creators.map((creator) => (
-            <SplitEditorRow
-              key={creator.key}
-              row={creator}
-              load={s.people}
-              canRemove={draft.creators.length > 1}
-              errors={shown?.creators[creator.key] ?? null}
-              onPick={(change) => s.pickCreator(creator.key, change)}
-              onChange={(change) => s.setCreator(creator.key, change)}
-              onRemove={() => s.remove(creator.key)}
-            />
-          ))}
-        </ul>
-        <Button
-          type="button"
-          variant="outline"
-          size="sm"
-          className="self-start"
-          onClick={s.add}
-        >
-          <IconPlus aria-hidden />
-          {t.add}
-        </Button>
-        <p className="text-caption text-muted-foreground">{t.creatorsBody}</p>
+      <StepSection title={t.lyrics}>
+        {list("lyrics")}
+        <CheckboxField
+          label={t.instrumental}
+          checked={instrumental}
+          onChange={s.setInstrumental}
+        />
+        {shown?.lyrics && (
+          <FieldError id="split-lyrics-error">{shown.lyrics}</FieldError>
+        )}
+      </StepSection>
+      <StepSection title={t.music}>
+        {list("music")}
+        {shown?.music && (
+          <FieldError id="split-music-error">{shown.music}</FieldError>
+        )}
+      </StepSection>
+      <StepSection title={t.parts}>
+        <SplitParts
+          draft={draft}
+          errors={shown}
+          onCreator={(key, share) => s.setCreator(key, { share })}
+        />
       </StepSection>
       <StepSection title={t.publishing}>
         <FactRows>
@@ -130,12 +182,9 @@ export function SplitEditor({
             />
           ))}
         </FactRows>
-      </StepSection>
-      <StepSection title={t.parts} description={t.partsBody}>
-        <SplitParts
+        <SplitPublisherParts
           draft={draft}
           errors={shown}
-          onCreator={(key, share) => s.setCreator(key, { share })}
           onPublisher={s.setPublisherShare}
         />
       </StepSection>
@@ -156,7 +205,7 @@ export function SplitEditor({
           (shown && shown.count > 0 ? t.missingCount(shown.count) : null)}
       </FormMessage>
       <div className="flex flex-col-reverse gap-2 sm:flex-row sm:justify-end">
-        <Button type="button" variant="ghost" size="lg" onClick={onCancel}>
+        <Button type="button" variant="outline" size="lg" onClick={onCancel}>
           {fr.legalSplits.public.cancel}
         </Button>
         <Button
@@ -166,9 +215,16 @@ export function SplitEditor({
           aria-busy={pending || undefined}
           onClick={save}
         >
-          {pending ? t.saving : withNote ? t.saveNew : t.save}
+          {pending ? t.saving : t.save}
         </Button>
       </div>
+      <Fold summary={t.helpTitle}>
+        <ul className="flex flex-col gap-1.5 text-[length:var(--type-body-sm)] text-[color:var(--text-secondary)]">
+          {t.help.map((line) => (
+            <li key={line}>{line}</li>
+          ))}
+        </ul>
+      </Fold>
     </div>
   );
 }

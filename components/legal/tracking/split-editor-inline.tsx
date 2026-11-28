@@ -14,6 +14,7 @@ export function SplitEditorInline({
   masterId,
   initial,
   hints,
+  instrumental,
   version,
   startOpen,
   label,
@@ -22,6 +23,7 @@ export function SplitEditorInline({
   masterId: string;
   initial: SplitLine[];
   hints: Record<string, PublishingHint>;
+  instrumental: boolean;
   // The version a new one follows (why it changes is asked), else null.
   version: number | null;
   startOpen: boolean;
@@ -31,7 +33,7 @@ export function SplitEditorInline({
   if (!open)
     return (
       <Button
-        variant="ghost"
+        variant="outline"
         className="self-start"
         onClick={() => setOpen(true)}
       >
@@ -44,6 +46,7 @@ export function SplitEditorInline({
       masterId={masterId}
       initial={initial}
       hints={hints}
+      instrumental={instrumental}
       version={version}
       onDone={() => {
         setOpen(false);

@@ -82,6 +82,8 @@ export type TitleSplit = {
   // creators credited on the title, with no part (PO never proposes one).
   proposal: SplitLine[];
   fromTitle: boolean;
+  // « Instrumental » on the master: no lyricist to name.
+  instrumental: boolean;
   // What PDS OS knows of each creator's publisher, by contact.
   hints: Record<string, PublishingHint>;
 };
@@ -96,7 +98,7 @@ export async function loadSplits(
   access: Access,
 ): Promise<TitleSplit[]> {
   const supabase = await createClient();
-  const [rows, sheets] = await Promise.all([
+  const [rows, sheets, instrumentals] = await Promise.all([
     readInventoryRows(
       project.id,
       project.masters,
@@ -106,7 +108,17 @@ export async function loadSplits(
       .from("legal_split_sheets")
       .select("id, master_id")
       .eq("project_id", project.id),
+    supabase
+      .from("masters")
+      .select("id, instrumental")
+      .in(
+        "id",
+        project.masters.map((m) => m.id),
+      ),
   ]);
+  const instrumentalIds = new Set(
+    (instrumentals.data ?? []).filter((m) => m.instrumental).map((m) => m.id),
+  );
   if (sheets.error) console.error("loadSplits sheets:", sheets.error.message);
   const sheetIds = (sheets.data ?? []).map((s) => s.id);
   const versions =
@@ -292,6 +304,7 @@ export async function loadSplits(
             confirmation: NO_ANSWER,
           })),
       fromTitle,
+      instrumental: instrumentalIds.has(master.id),
       hints,
     };
   });
