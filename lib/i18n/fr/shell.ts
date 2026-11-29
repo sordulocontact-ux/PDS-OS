@@ -37,6 +37,9 @@ export const shell = {
     feedback: "Retours",
     labo: "Repérage",
     mailbox: "Mails",
+    settings: "Paramètres",
+    // The sidebar's titled groups (lib/ui/nav-items.ts, NAV_GROUPS).
+    groups: { space: "Mon espace", label: "Label", business: "Business" },
     // Read after "Équipe" or "Ouvrir le menu" when requests are waiting.
     pendingMembers: (count: number) =>
       count === 1

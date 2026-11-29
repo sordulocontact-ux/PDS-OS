@@ -1,24 +1,24 @@
 "use client";
 
-import Link from "next/link";
+import { IconChevronDown } from "nucleo-sharp-essential";
 import { usePathname } from "next/navigation";
+import { useId, useState } from "react";
 
-import { navItemActiveClass, navItemClass } from "@/components/shell/nav-item";
+import { NavLink } from "@/components/shell/nav-link";
 import { useWorkCount } from "@/components/shell/work-count";
-import { CountBadge } from "@/components/ui/count-badge";
-import { LinkPendingReporter } from "@/components/ui/navigation-progress";
-import {
-  Tooltip,
-  TooltipContent,
-  TooltipTrigger,
-} from "@/components/ui/tooltip";
+import { FoldRegion } from "@/components/ui/fold-region";
 import { routes, type Permission } from "@/lib/auth/redirects";
-import { moduleFrame } from "@/lib/i18n/fr/module-frame";
 import { shell } from "@/lib/i18n/fr/shell";
-import { NAV_ITEMS, navItemAllowed } from "@/lib/ui/nav-items";
+import {
+  NAV_GROUPS,
+  NAV_ITEMS,
+  navItemAllowed,
+  type NavGroup,
+  type NavItem,
+} from "@/lib/ui/nav-items";
 import { cn } from "@/lib/utils";
 
-const fr = { shell, moduleFrame };
+const fr = { shell };
 
 function isActive(pathname: string, href: string, exact: boolean): boolean {
   return exact
@@ -26,15 +26,25 @@ function isActive(pathname: string, href: string, exact: boolean): boolean {
     : pathname === href || pathname.startsWith(`${href}/`);
 }
 
+function itemActive(pathname: string, item: NavItem): boolean {
+  return (
+    isActive(pathname, item.href, item.exact ?? false) ||
+    (item.alsoActiveOn ?? []).some((path) => isActive(pathname, path, false))
+  );
+}
+
 // Main navigation, shared by the desktop sidebar (full-width or collapsed to
-// icons, Figma "Nav1 open" / "Double sidebar") and the mobile drawer.
-// Hiding "Équipe" is comfort only: the page itself requires an admin.
-// Access requests waiting for a decision show as a count on "Équipe", which
-// then opens straight on them (the team page opens on approved members).
-// « Travail » always opens the global Travail (Sacha, 28/10/2026: from a
-// project too; the project's own Travail is in the project's navigation) and
-// carries the viewer's « À vous » count over every project
-// (lib/work/journeys.ts).
+// icons, Figma "Nav1 open" / "Double sidebar") and the mobile drawer. In
+// groups (Sacha 29/11/2026, after Accordee): Accueil and PO, then « Mon
+// espace », « Label », « Business », whose title folds them, then Équipe,
+// Retours and Paramètres, untitled, after them in the same scrolling list
+// (not pinned: Sacha 29/11/2026). A group with no page for the reader is
+// not shown; collapsed, a rule parts the groups and nothing folds. A group
+// folds and opens by sliding (FoldRegion, as Accordee's).
+// Folded groups are kept for the visit; opening one of their pages (⌘K, a
+// link) unfolds it. Hiding "Équipe" is comfort only: the page itself
+// requires an admin. « Travail » always opens the global Travail and
+// carries the viewer's « À vous » count over every project.
 export function NavLinks({
   isAdmin,
   permissions = [],
@@ -50,93 +60,117 @@ export function NavLinks({
   onNavigate?: () => void;
 }) {
   const pathname = usePathname();
-  const t = fr.shell.nav;
   const workCount = useWorkCount();
+  const items = NAV_ITEMS.filter(
+    (item) => (!item.adminOnly || isAdmin) && navItemAllowed(item, permissions),
+  );
+  const activeGroup = items.find((item) => itemActive(pathname, item))?.group;
+
+  const [folded, setFolded] = useState<ReadonlySet<NavGroup>>(new Set());
+  // A page of a folded group opened: its group unfolds (adjusted while
+  // rendering, React's « storing information from previous renders »).
+  const [seenPath, setSeenPath] = useState(pathname);
+  if (seenPath !== pathname) {
+    setSeenPath(pathname);
+    if (activeGroup && folded.has(activeGroup))
+      setFolded(new Set([...folded].filter((group) => group !== activeGroup)));
+  }
+  const toggle = (group: NavGroup) =>
+    setFolded((current) => {
+      const next = new Set(current);
+      if (!next.delete(group)) next.add(group);
+      return next;
+    });
+
+  const groups = NAV_GROUPS.map((group) => ({
+    group,
+    items: items.filter((item) => item.group === group),
+  })).filter(({ items }) => items.length > 0);
+  if (groups.length === 0) return null;
 
   return (
-    <nav aria-label={t.label}>
-      <ul className="flex flex-col gap-1 modern:gap-0.5">
-        {NAV_ITEMS.filter(
-          (item) =>
-            (!item.adminOnly || isAdmin) && navItemAllowed(item, permissions),
-        ).map((item) => {
-          const href = item.href;
-          const active =
-            isActive(pathname, href, item.exact ?? false) ||
-            (item.alsoActiveOn ?? []).some((path) =>
-              isActive(pathname, path, false),
-            );
-          const Icon = item.icon;
-          const mine = item.href === routes.work ? workCount : 0;
-          const count = item.href === routes.members ? pendingMembers : 0;
-          const label = item.disabled
-            ? `${item.label} — ${t.comingSoon}`
-            : count > 0
-              ? `${item.label}, ${t.pendingMembers(count)}`
-              : mine > 0
-                ? `${item.label}, ${fr.moduleFrame.mine(mine)}`
-                : item.label;
-
-          const link = (
-            <Link
-              href={
-                item.disabled
-                  ? item.href
-                  : count > 0
-                    ? `${item.href}?status=pending`
-                    : href
-              }
-              onClick={
-                item.disabled ? (event) => event.preventDefault() : onNavigate
-              }
-              aria-current={active ? "page" : undefined}
-              aria-disabled={item.disabled}
-              aria-label={
-                collapsed || item.disabled || count > 0 || mine > 0
-                  ? label
-                  : undefined
-              }
-              className={cn(
-                navItemClass,
-                "relative",
-                collapsed && "justify-center px-0",
-                active && navItemActiveClass,
-                item.disabled &&
-                  "cursor-not-allowed text-[color:var(--nav-fg-muted)] hover:bg-transparent",
-              )}
-            >
-              <Icon className="size-5 shrink-0 modern:size-4.5" aria-hidden />
-              {!collapsed && item.label}
-              {!collapsed && count > 0 && (
-                <CountBadge count={count} className="ml-auto" />
-              )}
-              {mine > 0 && (
-                <CountBadge
-                  count={mine}
-                  size="sm"
-                  className={
-                    collapsed ? "absolute top-0.5 right-1.5" : "ml-auto"
-                  }
-                />
-              )}
-              <LinkPendingReporter />
-            </Link>
-          );
-
-          return (
-            <li key={item.label}>
-              {collapsed ? (
-                <Tooltip>
-                  <TooltipTrigger render={link} />
-                  <TooltipContent>{label}</TooltipContent>
-                </Tooltip>
-              ) : (
-                link
-              )}
-            </li>
-          );
-        })}
-      </ul>
+    <nav aria-label={fr.shell.nav.label} className="flex flex-col">
+      {groups.map(({ group, items }, index) => (
+        <NavGroupList
+          key={group}
+          group={group}
+          first={index === 0}
+          collapsed={collapsed}
+          folded={!collapsed && folded.has(group)}
+          onToggle={() => toggle(group)}
+        >
+          {items.map((item) => (
+            <NavLink
+              key={item.href}
+              item={item}
+              active={itemActive(pathname, item)}
+              count={item.href === routes.members ? pendingMembers : 0}
+              mine={item.href === routes.work ? workCount : 0}
+              collapsed={collapsed}
+              onNavigate={onNavigate}
+            />
+          ))}
+        </NavGroupList>
+      ))}
     </nav>
+  );
+}
+
+/** One group of the navigation: its title, which folds it (« Mon espace »
+ * ▾), then its pages; `top` and `app` have no title. */
+function NavGroupList({
+  group,
+  first,
+  collapsed,
+  folded,
+  onToggle,
+  children,
+}: {
+  group: NavGroup;
+  first: boolean;
+  collapsed: boolean;
+  folded: boolean;
+  onToggle: () => void;
+  children: React.ReactNode;
+}) {
+  const listId = useId();
+  const title =
+    group === "top" || group === "app" ? null : fr.shell.nav.groups[group];
+  return (
+    <div
+      className={cn(
+        !first &&
+          collapsed &&
+          "mt-2 border-t border-[color:var(--nav-border)] pt-2",
+        !first && !collapsed && !title && "pt-3",
+      )}
+    >
+      {title && !collapsed && (
+        <button
+          type="button"
+          aria-expanded={!folded}
+          aria-controls={listId}
+          onClick={onToggle}
+          className="group/fold flex cursor-pointer items-center gap-1 rounded-md px-4 pt-4 pb-1 text-[length:var(--type-micro)] leading-[var(--type-micro-lh)] text-[color:var(--nav-fg-muted)] transition-colors duration-[var(--duration-fast)] ease-[var(--ease-standard)] hover:text-[color:var(--nav-fg)] modern:px-3"
+        >
+          {title}
+          <IconChevronDown
+            aria-hidden
+            className={cn(
+              "size-3 transition-transform duration-[var(--duration-base)] ease-[var(--ease-out)] motion-reduce:transition-none",
+              folded && "-rotate-90",
+            )}
+          />
+        </button>
+      )}
+      <FoldRegion id={listId} open={!folded}>
+        <ul
+          aria-label={title ?? undefined}
+          className="flex flex-col gap-1 modern:gap-0.5"
+        >
+          {children}
+        </ul>
+      </FoldRegion>
+    </div>
   );
 }

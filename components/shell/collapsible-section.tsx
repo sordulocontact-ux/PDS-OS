@@ -4,6 +4,7 @@ import { IconChevronDown } from "nucleo-sharp-essential";
 import { useState } from "react";
 
 import { Button } from "@/components/ui/button";
+import { FoldRegion } from "@/components/ui/fold-region";
 import { shell } from "@/lib/i18n/fr/shell";
 import { cn } from "@/lib/utils";
 
@@ -11,9 +12,9 @@ import { sectionClass, sectionHeaderClass } from "./page-section-classes";
 
 const fr = { shell };
 
-// PageSection `collapsible`: a chevron on the right folds the content. The
-// content stays mounted while folded (hidden), so a form keeps what was
-// typed. The whole header toggles too; the chevron is the control read by
+// PageSection `collapsible`: a chevron on the right folds the content, which
+// slides shut (FoldRegion). The content stays mounted while folded (inert),
+// so a form keeps what was typed. The whole header toggles too; the chevron is the control read by
 // the keyboard and screen readers.
 export function CollapsibleSection({
   id,
@@ -70,8 +71,16 @@ export function CollapsibleSection({
           </Button>
         </div>
       </div>
-      <div id={bodyId} hidden={!open} className="flex min-w-0 flex-col gap-5">
-        {children}
+      {/* The section's gap moves inside the region, so a folded section
+          keeps no space under its header. */}
+      <div className="-mt-5 modern:-mt-2">
+        <FoldRegion
+          id={bodyId}
+          open={open}
+          className="flex flex-col gap-5 pt-5 modern:pt-2"
+        >
+          {children}
+        </FoldRegion>
       </div>
     </section>
   );

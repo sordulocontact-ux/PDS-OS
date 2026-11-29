@@ -3546,6 +3546,20 @@ Sacha : « fais tout ce qui est le plus logique pour toi ». Migrations `2026112
   le contrat d'une personne créditée seulement sur des titres abandonnés n'est plus généré, ni automatiquement ni
   par le bouton (`AgreementRow.onlyAbandoned`).
 
+## Barre de gauche en groupes, Paramètres dans la barre (29/11/2026, branche `pre-prod`)
+
+Demande de Sacha : « déplace la page des paramètres dans la nav, aussi je veux que tu crées des groupes de page comme
+Accordee ».
+
+- `NavItem.group` et `NAV_GROUPS` (`lib/ui/nav-items.ts`) : Accueil, PO ; Mon espace (Travail, Calendrier, Notes,
+  Mails) ; Label (Projets, Sessions studio, Artistes, Catalogue, Fichiers, Repérage) ; Business (Réseau, Contrats,
+  Deals, Dépenses, Finance) ; puis Équipe, Retours, Paramètres, à la suite dans la liste qui
+  défile (pas fixés en bas, Sacha). Titres repliables (`NavLinks`, page d'un groupe
+  replié ouverte = groupe rouvert), filet entre les groupes en barre repliée ; une page = `NavLink`.
+- Paramètres retiré du menu du compte et du pied du menu sur téléphone ; ⌘K et raccourcis le trouvent comme page.
+- Guide de PO : sujet « Barre de gauche » (groupes, pied), Paramètres lu dans la barre.
+- **Reste** : passage navigateur (serveur local muet le 29/11, machine saturée).
+
 ## Cas limites du test « PDS Mic 31 (cas) » (29/11/2026, branche `pre-prod`)
 
 Bugs relevés par le test des cas limites (`ux-tests/2026-11-29-parcours-complet/sessions/cas.md`), corrigés :

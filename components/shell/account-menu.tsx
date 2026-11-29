@@ -1,11 +1,6 @@
 "use client";
 
-import {
-  IconCircleLogout,
-  IconGauge3,
-  IconMsgSmile,
-} from "nucleo-sharp-essential";
-import Link from "next/link";
+import { IconCircleLogout, IconMsgSmile } from "nucleo-sharp-essential";
 import { useTransition } from "react";
 
 import { useOpenFeedback } from "@/components/feedback/feedback-provider";
@@ -25,19 +20,17 @@ import {
   DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu";
 import { signOut } from "@/lib/auth/actions";
-import { routes } from "@/lib/auth/redirects";
-import { aiUsage } from "@/lib/i18n/fr/ai-usage";
 import { auth } from "@/lib/i18n/fr/auth";
 import { feedback } from "@/lib/i18n/fr/feedback";
 import { onboarding } from "@/lib/i18n/fr/onboarding";
 import { shell } from "@/lib/i18n/fr/shell";
 import { cn } from "@/lib/utils";
 
-const fr = { aiUsage, auth, shell, feedback, onboarding };
+const fr = { auth, shell, feedback, onboarding };
 
 // Bottom of the desktop sidebar (Figma "PDS OS", node 47:12055): the signed-in
 // person's avatar and name, opening a menu with who they are, "Envoyer un
-// retour", the settings (requests to PO of the day), the theme and "Se
+// retour", the theme and "Se
 // déconnecter". Collapsed, the avatar alone. The mobile drawer
 // keeps UserPanel, which has room to list the same things.
 export function AccountMenu({
@@ -81,10 +74,6 @@ export function AccountMenu({
         <DropdownMenuItem onClick={() => openFeedback()}>
           <IconMsgSmile aria-hidden />
           {fr.feedback.navLink}
-        </DropdownMenuItem>
-        <DropdownMenuItem render={<Link href={routes.settings} />}>
-          <IconGauge3 aria-hidden />
-          {fr.aiUsage.settings.navLink}
         </DropdownMenuItem>
         {presentation && (
           <DropdownMenuItem onClick={presentation.replay}>

@@ -355,6 +355,19 @@ qui a été fait.
 
 ---
 
+## 29/11/2026 : barre de gauche en groupes, Paramètres dedans
+
+- **Ce que Sacha a dit** : « déplace la page des paramètres dans la nav, aussi je veux que tu crées des groupes de
+  page comme Accordee » (19 pages à plat, Paramètres caché dans le menu du compte).
+- **Fait** : Accueil et PO en tête, puis trois groupes titrés qui se replient (Mon espace, Label, Business), et
+  Équipe, Retours, Paramètres à la suite, comme la barre d'Accordee (Agents, Dashboard… puis Your Space,
+  Company, Finance, puis Settings). Paramètres quitte le menu du compte.
+- **Puis Sacha** : « retours et paramètre ne doivent pas être en fixe » (ils avaient été fixés au-dessus du compte,
+  hors de la zone qui défile). Ils suivent les autres pages et défilent avec elles.
+- **À retenir** : au-delà d'une dizaine de pages, une barre se range en groupes nommés par ce qu'on y fait, pas par
+  le code ; une page qu'on cherche ne se cache pas dans un menu de compte ; un seul chemin vers chaque page ; ne pas
+  épingler une partie de la navigation hors de la liste qui défile sans qu'on le demande.
+
 ## 29/11/2026 : la ligne sous le titre d'un module, trop loin
 
 - **Ce que Sacha a dit** : « je trouve que le header avec le texte en dessous sont trop éloignés » (Master d'un
@@ -423,3 +436,22 @@ qui a été fait.
   mène au premier manque, ouvert, en rouge avec sa raison ; « Ajouter les pistes » visible sur sa ligne.
 - **À retenir** : chaque blocage nomme ce qu'il attend (le titre, la personne) et mène au geste en un clic ;
   jamais deux encadrés qui disent la même chose ; jamais un bouton mort, y compris dans un contenu inerte.
+
+## 29/11/2026 : des animations simples, comme Accordee
+
+- **Ce que Sacha a dit** : « regarde les animations simples d'Accordee, par exemple la fermeture ouverture des
+  groupes dans la nav, les filtres des tableaux, etc. pour améliorer l'expérience utilisateur ».
+- **Relevé sur la démo d'Accordee** : une seule courbe (`cubic-bezier(.16, 1, .3, 1)`) et cinq durées
+  (150 / 200 / 240 / 280 / 300 ms) ; groupe de la barre replié par la hauteur (`grid-template-rows` 1fr → 0fr) et
+  l'opacité en 200 ms, chevron qui tourne d'un quart ; popover de filtres qui grandit depuis son bouton (95 % →
+  100 %, 200 ms, sortie 150 ms) ; puces et onglets en couleur seule ; **lignes filtrées sans animation** ; barre
+  d'actions groupées toujours montée, qui monte et redescend (300 ms) ; contenu d'une page en fondu montant de 6 px.
+- **Fait** : la courbe devient notre `--ease-out` ; repli animé de la barre de gauche, des sections repliables et
+  de tout `<details>` (`FoldRegion`, `::details-content`) ; la barre de sélection redescend au lieu de disparaître
+  d'un coup. Déjà là, gardé : popovers et menus depuis leur bouton, indicateur d'onglet qui glisse, survol des
+  lignes, cases à cocher.
+- **Pas repris, exprès** : animer les lignes quand un filtre change (Accordee ne le fait pas non plus, une liste
+  qu'on filtre vingt fois par jour doit répondre tout de suite) ; le fondu de chaque page (nos `loading.tsx` font
+  déjà la transition, un fondu de plus retarderait chaque clic de la barre).
+- **À retenir** : une animation accompagne un changement d'état (ouvrir, replier, apparaître, partir), jamais un
+  geste répété au clavier ; ce qui part part plus vite que ce qui arrive ; une seule courbe pour toute l'app.

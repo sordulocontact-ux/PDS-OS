@@ -395,6 +395,14 @@ Source : maquette Figma « Desktop - 11 » (accueil) et « Devis Sordulo » nœu
   carte flottante à 16 px du bord, `--shell-inset` vaut désormais 0). Largeur
   `--nav-width` (218 px) ou `--nav-width-collapsed` (68 px), marge intérieure 8 px.
   `components/shell/sidebar.tsx`.
+- **Pages en groupes (Sacha, 29/11/2026, d'après Accordee)** : Accueil et PO en tête sans titre, puis « Mon
+  espace » (Travail, Calendrier, Notes, Mails), « Label » (Projets, Sessions studio, Artistes, Catalogue, Fichiers,
+  Repérage) et « Business » (Réseau, Contrats, Deals, Dépenses, Finance) ; puis, sans titre, Équipe,
+  Retours et **Paramètres** (sortis du menu du compte), à la suite dans la même liste qui défile, **pas fixés en
+  bas** (Sacha, 29/11/2026). Le titre d'un groupe (13 px, `--nav-fg-muted`, chevron) le
+  replie ou le déplie, pour la visite ; ouvrir une page d'un groupe replié le rouvre. Un groupe sans page permise au
+  lecteur n'apparaît pas. Barre repliée en icônes : un filet entre les groupes, rien ne se replie. Un groupe de plus
+  = une valeur de `NAV_GROUPS` et son titre dans `fr.shell.nav.groups`.
 - En haut, le monogramme PDS OS (`PdsLogo`, `Logo.svg` du 30/10/2026, 36 px de large, couleur
   `--nav-brand-fg`) dans un carré noir de 60 px arrondi 16 px (`--nav-brand-bg`) et le bouton pour replier / déplier (icône 20 px). Dessous, la navigation
   (`lib/ui/nav-items.ts`) : éléments de 40 px, icône 20 px (nouveau style : 36 px, texte 15, icône 18, 2 px entre eux), fond `--nav-item-active-bg`
@@ -1154,8 +1162,21 @@ n'a plus de variante. Toute nouvelle modale passe par `Dialog` / `FormDialog` /
   Menu et popover sortent de leur bouton (`transform-origin` = `--transform-origin` de Base UI) :
   opacité et `scale(.97 → 1)` en `--duration-fast` (120 ms) `--ease-out`, sortie en opacité,
   `--duration-instant` (80 ms). Info-bulle : fondu de 120 ms, aucun quand elle s'ouvre aussitôt
-  depuis une voisine (`data-instant`). Mouvement réduit : opacité seule. Le contenu replié
-  (`Fold`) reste sans animation (choix du 03/11/2026).
+  depuis une voisine (`data-instant`). Mouvement réduit : opacité seule.
+- **Repli animé** (Sacha, 29/11/2026, d'après les groupes de la barre d'Accordee ; remplace le choix
+  du 03/11 d'un `Fold` sans animation) : tout ce qui se replie sous un titre glisse au lieu de sauter.
+  Hauteur de 0 à son contenu en `--duration-base`, contenu en fondu (`--duration-fast` en fermant),
+  chevron qui tourne au même rythme, `--ease-out`. Groupes de la barre de gauche et sections
+  repliables : `FoldRegion` (contenu gardé monté mais `inert` une fois replié) ; tout `<details>`
+  (`Fold`, `VersionCard`…) : `::details-content` dans `app/globals.css`, d'un coup là où le
+  navigateur ne sait pas l'animer. Rogné pendant le trajet seulement (contours de focus intacts une
+  fois ouvert). Mouvement réduit : rien ne bouge.
+- **Barre de sélection** (`SelectionBar`, 29/11/2026, d'après Accordee) : monte du bas (12 px et
+  opacité, `--duration-slide`) à la première case cochée et **redescend** quand la dernière est
+  décochée (`--duration-fast`), en gardant son nombre et ses gestes jusqu'à disparaître.
+- **Courbe** : `--ease-out` = `cubic-bezier(0.16, 1, 0.3, 1)` depuis le 29/11/2026 (celle d'Accordee,
+  rapide puis posée) ; l'ancienne, `cubic-bezier(0, 0, 0.2, 1)`, faisait arriver menus et modales
+  mous. `--ease-standard` reste pour les survols et les couleurs.
 - **Boutons d'une modale ou d'une décision** (décision C0) : le **principal d'abord, à
   gauche**, puis les secondaires (« Annuler » en dernier), comme le proto. Un seul endroit :
   `DialogFormActions` et `ReasonForm` ; aucune modale ne range ses boutons à la main.

@@ -248,10 +248,18 @@ export const dailyTopics: GuideTopic[] = [
   },
   {
     key: "quick-create",
-    title: "Créer et rechercher depuis n'importe quelle page",
+    title: "Barre de gauche : pages, créer et rechercher",
     summary:
-      "Le « + » et la recherche ⌘K en haut de la barre de gauche : créer une conversation, un mail, une dépense, une réunion, un contact ou un deal sans quitter la page.",
+      "Les pages rangées en groupes, le « + » et la recherche ⌘K en haut de la barre de gauche : créer une conversation, un mail, une dépense, une réunion, un contact ou un deal sans quitter la page.",
     keywords: [
+      "barre laterale",
+      "barre de gauche",
+      "navigation",
+      "menu",
+      "groupe",
+      "replier",
+      "mon espace",
+      "ou sont les parametres",
       "plus",
       "bouton plus",
       "creer",
@@ -266,6 +274,7 @@ export const dailyTopics: GuideTopic[] = [
     ],
     where: "En haut de la barre de gauche ; sur téléphone, dans l'en-tête",
     facts: [
+      "La barre de gauche range les pages en groupes : Accueil et PO en tête, puis « Mon espace » (Travail, Calendrier, Notes, Mails), « Label » (Projets, Sessions studio, Artistes, Catalogue, Fichiers, Repérage) et « Business » (Réseau, Contrats, Deals, Dépenses, Finance), chacun avec les seules pages que vous pouvez ouvrir ; un clic sur le titre d'un groupe le replie ou le déplie. Puis, à la suite : Équipe (direction), Retours et Paramètres.",
       "En haut de la barre de gauche, « Rechercher… » (⌘K) trouve une page, un projet, un artiste, un titre, un contact, un contrat, un deal, un call ou une session studio et l'ouvre.",
       "Le « + » en haut de la barre de gauche, à côté du bouton qui la replie (barre repliée : sous la loupe), ouvre un menu pour créer sans changer de page : Nouvelle conversation (avec PO), Écrire un mail, Ajouter une dépense, Nouvelle réunion, Nouvelle note, Nouveau contact, Nouveau deal. Chacun ne voit que ce qu'il a le droit de faire.",
       "La touche N (par défaut, à changer dans Paramètres › Raccourcis clavier), hors d'un champ, ouvre ce menu. Les mêmes actions sont en tête de la recherche ⌘K, sous « Créer » : taper « dépense » propose « Ajouter une dépense ».",

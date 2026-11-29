@@ -767,7 +767,10 @@
   --radius-pill: 999px;
 
   --ease-standard: cubic-bezier(0.2, 0, 0.2, 1);
-  --ease-out: cubic-bezier(0, 0, 0.2, 1);
+  /* Ce qui entre ou sort : une sortie franche, rapide puis posée (la courbe
+     d'Accordee, 29/11/2026). L'ancienne, cubic-bezier(0, 0, 0.2, 1), trop
+     molle, laissait les menus et les modales arriver mous. */
+  --ease-out: cubic-bezier(0.16, 1, 0.3, 1);
 
   /* The bar of a pending navigation (components/ui/navigation-progress.tsx):
      shown only past 150 ms, so a fast click never flashes it. */
@@ -1564,3 +1567,68 @@ button[data-busy]::before {
    mot) valent dans toute l'app depuis le 16/11/2026, et dans Finance seule en
    style classique. Boutons (6 px) et tableaux : ceux du design system, aux
    tailles des tokens. */
+
+/* ==========================================================================
+   Repli animé (29/11/2026, d'après les groupes de la barre d'Accordee)
+   ==========================================================================
+   Ce qui se replie sous un titre se ferme et s'ouvre en glissant au lieu de
+   sauter : la hauteur va de 0 à son contenu, le contenu passe en fondu.
+   - `.fold-region` (FoldRegion, components/ui/fold-region.tsx) : groupes de la
+     barre de gauche, sections repliables. Grille d'une rangée 0fr ↔ 1fr.
+   - tout <details> de l'app (Fold, VersionCard, « Voir le détail »…), par
+     ::details-content (Chrome, Safari récents ; ailleurs il s'ouvre d'un coup).
+   Le contenu est rogné pendant le trajet seulement : une fois ouvert, il
+   déborde de nouveau (contours de focus, ombres), rogné aussitôt qu'il se
+   referme. Mouvement réduit : ni trajet ni fondu. */
+.fold-region {
+  display: grid;
+  grid-template-rows: 0fr;
+  opacity: 0;
+  transition:
+    grid-template-rows var(--duration-base) var(--ease-out),
+    opacity var(--duration-fast) var(--ease-out);
+}
+.fold-region[data-open] {
+  grid-template-rows: 1fr;
+  opacity: 1;
+  transition:
+    grid-template-rows var(--duration-base) var(--ease-out),
+    opacity var(--duration-base) var(--ease-out);
+}
+.fold-region > * {
+  min-height: 0;
+  overflow: clip;
+}
+.fold-region[data-open] > * {
+  overflow: visible;
+  transition: overflow 0s var(--duration-base) allow-discrete;
+}
+details {
+  interpolate-size: allow-keywords;
+}
+details::details-content {
+  block-size: 0;
+  opacity: 0;
+  overflow: clip;
+  transition:
+    block-size var(--duration-base) var(--ease-out),
+    opacity var(--duration-fast) var(--ease-out),
+    content-visibility var(--duration-base) allow-discrete;
+}
+details[open]::details-content {
+  block-size: auto;
+  opacity: 1;
+  overflow: visible;
+  transition:
+    block-size var(--duration-base) var(--ease-out),
+    opacity var(--duration-base) var(--ease-out),
+    content-visibility var(--duration-base) allow-discrete,
+    overflow 0s var(--duration-base) allow-discrete;
+}
+@media (prefers-reduced-motion: reduce) {
+  .fold-region,
+  .fold-region > *,
+  details::details-content {
+    transition: none !important;
+  }
+}

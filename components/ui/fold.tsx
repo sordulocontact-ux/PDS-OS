@@ -6,8 +6,9 @@ import { cn } from "@/lib/utils";
 /**
  * Something kept folded under a text link (proto `details.infos`: « Voir
  * le détail ›»): the summary and a chevron that turns, the content below.
- * A native <details>, no state. For a version or a group with a state and
- * a frame, use VersionCard.
+ * A native <details>, no state; it opens by sliding, as every <details>
+ * (app/globals.css, « Repli animé »). For a version or a group
+ * with a state and a frame, use VersionCard.
  */
 export function Fold({
   summary,
@@ -39,7 +40,7 @@ export function Fold({
         <IconChevronRight
           aria-hidden
           className={cn(
-            "size-4 shrink-0 transition-transform duration-[var(--duration-base)] ease-[var(--ease-standard)] group-open:rotate-90 motion-reduce:transition-none",
+            "size-4 shrink-0 transition-transform duration-[var(--duration-base)] ease-[var(--ease-out)] group-open:rotate-90 motion-reduce:transition-none",
             row && "text-[color:var(--text-secondary)]",
           )}
         />

@@ -103,8 +103,7 @@ export const adminTopics: GuideTopic[] = [
       "sombre",
       "clair",
     ],
-    href: "/app/settings",
-    where: "Dans le menu du compte, en bas de la barre latérale.",
+    nav: "/app/settings",
     facts: [
       "Paramètres a sa propre colonne à gauche (la barre principale se replie en icônes), comme Finance : Mes paramètres (Utilisation de PO, Apparence, Notifications, Raccourcis clavier, Connexions), puis Administration pour la direction (Coordonnées de PDS, Distribution). Sur téléphone, ces pages sont des onglets.",
       "Apparence : le thème (Système, Clair, Sombre) et le style de l'interface. Notifications : activer les notifications du navigateur sur cet ordinateur.",

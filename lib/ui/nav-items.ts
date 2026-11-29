@@ -4,6 +4,7 @@ import {
   IconEnvelopeOpen,
   IconFile,
   IconFolderOpen,
+  IconGear2,
   IconHandshake,
   IconHouse2,
   IconMicrophone,
@@ -24,14 +25,23 @@ import { shell } from "@/lib/i18n/fr/shell";
 
 const fr = { shell };
 
-// The 8 items of the main sidebar (Figma "Devis Sordulo", node 120:47 and
-// 120:74), plus the MVP's Réseau, Contrats and Fichiers, and "Retours": one
-// source, used full-width and icon-only. "Calendrier" gathers every visible
+// The items of the main sidebar (Figma "Devis Sordulo", node 120:47 and
+// 120:74, then the MVP's pages), in their groups (NAV_GROUPS): one source,
+// used full-width and icon-only, by the ⌘K and by PO's guide. "Calendrier" gathers every visible
 // project's dates (27/10/2026). "Notes" gathers the calls' reports and written notes. `disabled` keeps an item without a page visible,
 // greyed (docs/DESIGN.md § 4). « PO », the assistant's page and the history
 // of one's conversations with it (03/11/2026).
+/**
+ * The sidebar's groups (Sacha 29/11/2026, after Accordee: a few pages on
+ * top, then titled groups that fold, then the app's own at the bottom):
+ * `top` and `app` have no title; `app` sits at the foot of the column.
+ */
+export const NAV_GROUPS = ["top", "space", "label", "business", "app"] as const;
+export type NavGroup = (typeof NAV_GROUPS)[number];
+
 export type NavItem = {
   href: string;
+  group: NavGroup;
   label: string;
   icon: typeof IconHouse2;
   exact?: boolean;
@@ -45,14 +55,32 @@ export type NavItem = {
 };
 
 export const NAV_ITEMS: readonly NavItem[] = [
-  { href: routes.app, label: fr.shell.nav.home, icon: IconHouse2, exact: true },
-  { href: routes.assistant, label: fr.shell.nav.po, icon: IconSparkle3 },
-  { href: routes.work, label: fr.shell.nav.work, icon: IconBriefcase },
-  { href: routes.projects, label: fr.shell.nav.projects, icon: IconFolderOpen },
+  {
+    href: routes.app,
+    label: fr.shell.nav.home,
+    icon: IconHouse2,
+    exact: true,
+    group: "top",
+  },
+  {
+    href: routes.assistant,
+    label: fr.shell.nav.po,
+    icon: IconSparkle3,
+    group: "top",
+  },
+  // Mon espace: what is the reader's own (their work, their days, their
+  // notes, their e-mails), as Accordee's « Your Space ».
+  {
+    href: routes.work,
+    label: fr.shell.nav.work,
+    icon: IconBriefcase,
+    group: "space",
+  },
   {
     href: routes.calendar,
     label: fr.shell.nav.calendar,
     icon: IconCalendarDays,
+    group: "space",
   },
   // Notes (Sacha, 27/11/2026): the calls' reports and transcripts and the
   // written notes; a call opened from there keeps it lit. The planning of the
@@ -62,24 +90,76 @@ export const NAV_ITEMS: readonly NavItem[] = [
     label: fr.shell.nav.notes,
     icon: IconPenWriting4,
     alsoActiveOn: [routes.calls],
+    group: "space",
   },
-  // Studio sessions, planned and reported (retour d'Ibé du 01/11/2026).
-  { href: routes.sessions, label: fr.shell.nav.sessions, icon: IconSliders },
-  { href: routes.artists, label: fr.shell.nav.artists, icon: IconMicrophone },
-  { href: routes.masters, label: fr.shell.nav.masters, icon: IconDisc },
-  { href: routes.network, label: fr.shell.nav.network, icon: IconNodes },
-  {
-    href: routes.contracts,
-    label: fr.shell.nav.contracts,
-    icon: IconHandshake,
-  },
-  { href: routes.files, label: fr.shell.nav.files, icon: IconFile },
   // PO's mailbox (Sacha 23/11/2026): everyone reads the e-mails that are
   // theirs, the direction every one.
   {
     href: routes.mailbox,
     label: fr.shell.nav.mailbox,
     icon: IconEnvelopeOpen,
+    group: "space",
+  },
+  // Label: the music, from the project to the catalogue.
+  {
+    href: routes.projects,
+    label: fr.shell.nav.projects,
+    icon: IconFolderOpen,
+    group: "label",
+  },
+  // Studio sessions, planned and reported (retour d'Ibé du 01/11/2026).
+  {
+    href: routes.sessions,
+    label: fr.shell.nav.sessions,
+    icon: IconSliders,
+    group: "label",
+  },
+  {
+    href: routes.artists,
+    label: fr.shell.nav.artists,
+    icon: IconMicrophone,
+    group: "label",
+  },
+  {
+    href: routes.masters,
+    label: fr.shell.nav.masters,
+    icon: IconDisc,
+    group: "label",
+  },
+  {
+    href: routes.files,
+    label: fr.shell.nav.files,
+    icon: IconFile,
+    group: "label",
+  },
+  // Repérage (Sacha 03/11): artists spotted on TikTok, read from a screenshot.
+  {
+    href: routes.labo,
+    label: fr.shell.nav.labo,
+    icon: IconUserSearch,
+    group: "label",
+  },
+  // Business: the people, the agreements and the money.
+  {
+    href: routes.network,
+    label: fr.shell.nav.network,
+    icon: IconNodes,
+    group: "business",
+  },
+  {
+    href: routes.contracts,
+    label: fr.shell.nav.contracts,
+    icon: IconHandshake,
+    group: "business",
+  },
+  // The Business module's deals (BIZ 4): the negotiators, the direction,
+  // and the project managers who open the deals of their projects.
+  {
+    href: routes.deals,
+    label: fr.shell.nav.deals,
+    icon: IconScale,
+    permission: ["negotiate", "validate", "pilot_projects"],
+    group: "business",
   },
   // Every spend the reader may see, of the projects and the artists (BUD 3).
   {
@@ -87,6 +167,7 @@ export const NAV_ITEMS: readonly NavItem[] = [
     label: fr.shell.nav.expenses,
     icon: IconMoneyBillCoin,
     permission: "read_artist_budgets",
+    group: "business",
   },
   // Finance (Ibé's ticket « Cockpit Finance », 13/11/2026): the treasury,
   // the money in, the budgets; the direction and the Finance (business
@@ -96,26 +177,31 @@ export const NAV_ITEMS: readonly NavItem[] = [
     label: fr.shell.nav.finance,
     icon: IconChartBarTrendUp,
     permission: "read_finance",
+    group: "business",
   },
-  // The Business module's deals (BIZ 4): the negotiators, the direction,
-  // and the project managers who open the deals of their projects.
-  {
-    href: routes.deals,
-    label: fr.shell.nav.deals,
-    icon: IconScale,
-    permission: ["negotiate", "validate", "pilot_projects"],
-  },
+  // At the foot: the team (direction), the feedback page (the director's
+  // inbox, everyone else's own feedback; sending opens the feedback window
+  // instead), and Paramètres (Sacha 29/11/2026: out of the account menu,
+  // into the sidebar, as Accordee's Settings).
   {
     href: routes.members,
     label: fr.shell.nav.members,
     icon: IconUsers2,
     adminOnly: true,
+    group: "app",
   },
-  // Not in the Figma: the feedback page (the director's inbox, everyone
-  // else's own feedback). Sending opens the feedback window instead.
-  { href: routes.feedback, label: fr.shell.nav.feedback, icon: IconMsgs },
-  // Repérage (Sacha 03/11): artists spotted on TikTok, read from a screenshot.
-  { href: routes.labo, label: fr.shell.nav.labo, icon: IconUserSearch },
+  {
+    href: routes.feedback,
+    label: fr.shell.nav.feedback,
+    icon: IconMsgs,
+    group: "app",
+  },
+  {
+    href: routes.settings,
+    label: fr.shell.nav.settings,
+    icon: IconGear2,
+    group: "app",
+  },
 ] as const;
 
 /** Whether an item is shown to whoever holds these permissions. */
