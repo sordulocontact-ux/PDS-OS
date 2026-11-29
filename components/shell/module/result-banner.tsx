@@ -161,15 +161,14 @@ export function ResultBannerView({
   );
 }
 
-// How long a quiet result stays (proto « Les dimensions »): read, then gone.
-const LINE_MS = 8000;
-
 /**
  * « ✓ Réponse enregistrée · Contraintes calendaires », in one quiet line
  * where the gesture was made (`at`, given by the gesture's result): a
  * Cadrage has dozens of answers, the step's green banner for each was noise
- * (Akili's feedback, proto « Les dimensions », Sacha 09/11/2026). Gone after
- * 8 s, or at the next gesture.
+ * (Akili's feedback, proto « Les dimensions », Sacha 09/11/2026). It stays
+ * until the next gesture replaces it: a line gone by itself moved the page
+ * under the pointer and the next click landed on another answer (UX test of
+ * 29/11/2026).
  */
 export function ResultLine({
   at,
@@ -180,12 +179,6 @@ export function ResultLine({
 }) {
   const ctx = use(StepResult);
   const result = ctx?.result?.at === at ? ctx.result : null;
-  const show = ctx?.show;
-  useEffect(() => {
-    if (!result || !show) return;
-    const timer = setTimeout(() => show(null), LINE_MS);
-    return () => clearTimeout(timer);
-  }, [result, show]);
   if (!result?.done) return null;
   return (
     <p

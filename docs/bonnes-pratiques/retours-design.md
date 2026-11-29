@@ -352,3 +352,12 @@ qui a été fait.
   bloquent, les voix définitives redisaient la réponse que la personne venait de donner.
 - **À retenir** : un fait n'a sa place que s'il change ce que la personne fait à cette étape ; pas de bloc « ce que la
   machine a vérifié » qui redit l'étape, une réponse déjà donnée ou une vérification faite plus loin.
+
+## 29/11/2026 : la ligne sous le titre d'un module, trop loin
+
+- **Ce que Sacha a dit** : « je trouve que le header avec le texte en dessous sont trop éloignés » (Master d'un
+  collectif : « Master » puis « Échéance du projet Sam. 05/12/2026 » une cinquantaine de pixels plus bas).
+- **Fait** : dans `ModuleHeader`, les faits du module passent dans le bloc du titre (6 px dessous) au lieu d'un bloc
+  à part, 20 px sous une ligne rehaussée par les boutons. Tous les modules en profitent.
+- **À retenir** : ce qui qualifie un titre (échéance, sous-titre) se colle au titre ; l'espace d'une section sépare
+  des blocs, pas un titre de sa propre ligne.

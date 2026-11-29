@@ -320,6 +320,14 @@ const wordsOf = (item: SnapshotItem | undefined) =>
       ? item.lines.join(" · ")
       : (item.value ?? fr.framingIntel.notProvided);
 
+// The same lines in another order are the same answer: rows saved in one
+// gesture share their `created_at`, so their order is not stable (« Ce qu'il
+// faut produire » said changed on a plan nobody touched, UX test 29/11/2026).
+const sameWords = (a: SnapshotItem | undefined, b: SnapshotItem) =>
+  a && a.lines.length && b.lines.length
+    ? [...a.lines].sort().join("\n") === [...b.lines].sort().join("\n")
+    : wordsOf(a) === wordsOf(b);
+
 /** What changed from one version to the next, item by item. */
 export function briefChanges(
   previous: BriefSnapshot,
@@ -330,11 +338,16 @@ export function briefChanges(
     const after = next.dimensions.find((d) => d.dimension === dimension);
     return (after?.items ?? []).flatMap((item) => {
       const old = before?.items.find((i) => i.key === item.key);
-      const a = wordsOf(old);
-      const b = wordsOf(item);
-      return a === b
+      return sameWords(old, item)
         ? []
-        : [{ dimension, label: item.label, before: a, after: b }];
+        : [
+            {
+              dimension,
+              label: item.label,
+              before: wordsOf(old),
+              after: wordsOf(item),
+            },
+          ];
     });
   });
 }

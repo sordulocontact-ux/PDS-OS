@@ -110,8 +110,10 @@ export function ModuleHeader({
             </div>
           )}
         </div>
+        {/* Right under the title (« Échéance du projet … »), not a block of
+            its own 20 px below the line of buttons (Sacha, 29/11/2026). */}
+        {facts && <ModuleFacts facts={facts} />}
       </div>
-      {facts && <ModuleFacts facts={facts} />}
     </header>
   );
 }

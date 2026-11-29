@@ -118,7 +118,8 @@ export async function loadFraming(
       .select("*")
       .eq("project_id", projectId)
       .neq("review_status", "rejected")
-      .order("created_at"),
+      .order("created_at")
+      .order("id"),
     supabase
       .from("project_team_members")
       .select("*")
