@@ -1,5 +1,8 @@
 import "server-only";
 
+import { headers } from "next/headers";
+import { z } from "zod";
+
 import { withQueryBatching } from "@/lib/supabase/batch";
 import { actionHref, isLocked, OPEN_STATUSES } from "@/lib/ui/journey";
 import type {
@@ -152,9 +155,12 @@ export async function withOutcome<R extends WriteResult>(
 }
 
 /** A collective's Master is worked title by title: a step of it named
- * without its title would open on a title chosen by the code. It opens the
- * Master's entry instead, the list of the titles with the viewer's next
- * gestures (or the only title), audit du 28/11/2026. */
+ * without its title would open on a title chosen by the code. It opens on
+ * the title the gesture was made from (its page's `titre`): a count that
+ * changed (« Confirmer la source de 1 titre ») then stays on that page, a
+ * step really opened (the Brief) opens for that title. Without one, the
+ * Master's entry, the list of its titles (audit du 28/11/2026). Sacha,
+ * 29/11/2026: « ça m'a changé de page sans que je demande ». */
 async function titledOpen(
   projectId: string,
   open: ResultOpen,
@@ -163,5 +169,28 @@ async function titledOpen(
   if (!open.href.startsWith(`${master}/`) || open.href.includes("titre="))
     return open;
   const project = await getProject(projectId);
-  return project?.collective ? { ...open, href: master } : open;
+  if (!project?.collective) return open;
+  const titre = await gestureTitle(master);
+  if (!titre) return { ...open, href: master };
+  const [path, anchor] = open.href.split("#");
+  return {
+    ...open,
+    href: `${path}${path.includes("?") ? "&" : "?"}titre=${titre}${anchor ? `#${anchor}` : ""}`,
+  };
+}
+
+/** The title of the Master page the gesture was made from: the `titre` of
+ * the page that called the Server Action (its Referer), null elsewhere. */
+async function gestureTitle(master: string): Promise<string | null> {
+  try {
+    const referer = (await headers()).get("referer");
+    if (!referer) return null;
+    const url = new URL(referer);
+    if (!url.pathname.startsWith(master)) return null;
+    const titre = z.uuid().safeParse(url.searchParams.get("titre"));
+    return titre.success ? titre.data : null;
+  } catch {
+    // Outside a request (a cron): no page, no title.
+    return null;
+  }
 }

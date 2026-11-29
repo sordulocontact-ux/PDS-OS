@@ -90,6 +90,10 @@ export type JourneyPrereq = {
   // The other module's name, when it is not this journey's.
   module?: string;
   source?: string;
+  // Where it is lifted, one link per place, shown under « Se débloque
+  // quand … » (a collective's titles still without a confirmed source:
+  // Sacha 29/11/2026, « ça ne me donne pas de raccourci »).
+  links?: { label: string; href: string }[];
 };
 
 /** Something that stops an action, and the page where it is lifted (null:

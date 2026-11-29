@@ -7,6 +7,8 @@ import type { Access } from "@/lib/auth/access";
 import { requireApproved } from "@/lib/auth/dal";
 import { requireLaunchedProject } from "@/lib/projects/queries";
 import { personName, type ProjectDetail } from "@/lib/projects/types";
+import type { JourneyPrereq } from "@/lib/ui/journey";
+import { masterStepHref } from "@/lib/ui/master-steps";
 import { byProjectVersion } from "@/lib/projects/version-cache";
 import { createClient } from "@/lib/supabase/server";
 import { allInOrder } from "@/lib/utils/parallel";
@@ -112,7 +114,19 @@ export const masterTitleJourney = trackedCache(
       project,
       titleFacts(facts, masterId),
     );
-    const others = othersWithoutSource(facts, masterId);
+    const unsourced = titlesWithoutSource(facts);
+    const others = unsourced.filter((x) => x.id !== masterId);
+    // A shortcut to each title's Source still to confirm (Sacha 29/11/2026:
+    // « ça me dit que je suis bloqué, mais ne me donne pas de raccourci »).
+    const linksOf = (titles: Unsourced[]) =>
+      titles.map((x) => ({
+        label: masterJourneyText.prereq.sourceLink(x.title, x.missing),
+        href: `${masterStepHref(projectId, "source")}?titre=${x.id}`,
+      }));
+    const withLinks = (prereq: JourneyPrereq): JourneyPrereq =>
+      prereq.key === "source-confirmed" && !prereq.done
+        ? { ...prereq, links: linksOf(unsourced) }
+        : prereq;
     const sourced = own.find((s) => s.key === "source")?.status === "done";
     // A master final received from outside: its Brief was done elsewhere
     // too, never the project's.
@@ -127,8 +141,10 @@ export const masterTitleJourney = trackedCache(
         return { ...step, status: "blocked" as const, actor: null };
       // One Brief for the project (décision 4): the same step on every
       // title, never open on one and locked on another (audit du 28/11).
-      if (step.key === "brief" && !received)
-        return steps.find((s) => s.key === "brief") ?? step;
+      if (step.key === "brief" && !received) {
+        const shared = steps.find((s) => s.key === "brief") ?? step;
+        return { ...shared, external: shared.external?.map(withLinks) };
+      }
       // The package leaves for every title at once: while another title
       // waits for its source, nothing can be sent for this one either.
       if (
@@ -146,10 +162,11 @@ export const masterTitleJourney = trackedCache(
             {
               key: "others-source",
               label: masterJourneyText.prereq.othersSource(
-                others.map((x) => `« ${x} »`).join(", "),
+                others.map((x) => `« ${x.title} »`).join(", "),
                 others.length > 1,
               ),
               done: false,
+              links: linksOf(others),
             },
           ],
         };
@@ -158,16 +175,17 @@ export const masterTitleJourney = trackedCache(
   },
 );
 
-/** The other titles in the Master's flow still without a confirmed source
- * (none, a mix validated or a master final received: past it). */
-function othersWithoutSource(
-  facts: MasterJourneyFacts,
-  masterId: string,
-): string[] {
+type Unsourced = { id: string; title: string; missing: boolean };
+
+/** The titles in the Master's flow still without a confirmed source (none,
+ * a mix validated or a master final received: past it), `missing` when
+ * there is no file to confirm yet. */
+function titlesWithoutSource(facts: MasterJourneyFacts): Unsourced[] {
   return facts.titles.flatMap((title) => {
-    if (title.id === masterId) return [];
     const { source } = journeyTitleStatus(facts, title);
-    return source === "missing" || source === "to_confirm" ? [title.title] : [];
+    return source === "missing" || source === "to_confirm"
+      ? [{ id: title.id, title: title.title, missing: source === "missing" }]
+      : [];
   });
 }
 

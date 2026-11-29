@@ -59,6 +59,11 @@ export const masterJourney = {
       many
         ? `Sources de ${titles} confirmées`
         : `Source de ${titles} confirmée`,
+    // The shortcut to a title's Source, under « Se débloque quand … ».
+    sourceLink: (title: string, missing: boolean) =>
+      missing
+        ? `Importer la source de « ${title} »`
+        : `Confirmer la source de « ${title} »`,
     plan: "Plan du projet lancé",
     planSource: (day: string | null) =>
       day ? `Plan du projet · fait ${day}` : "Plan du projet",

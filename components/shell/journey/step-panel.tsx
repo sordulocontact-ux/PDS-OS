@@ -4,8 +4,10 @@ import {
   ResultBanner,
   StepResultProvider,
 } from "@/components/shell/module/result-banner";
+import { buttonVariants } from "@/components/ui/button";
 import { StatusBadge } from "@/components/ui/status-badge";
 import { ToneCallout } from "@/components/ui/tone-callout";
+import { ViewLink } from "@/components/ui/view-link";
 import { journey } from "@/lib/i18n/fr/journey";
 import {
   isLocked,
@@ -79,9 +81,10 @@ export function StepPanel({
   children?: React.ReactNode;
 }) {
   const locked = isLocked(step.status);
-  const missing = prereqsOf(step, steps)
-    .filter((p) => !p.done)
-    .map(withModule);
+  const pending = prereqsOf(step, steps).filter((p) => !p.done);
+  const missing = pending.map(withModule);
+  // Where each missing prerequisite is lifted, as shortcuts.
+  const links = pending.flatMap((p) => p.links ?? []);
   // A gesture the viewer has stays usable on a locked step (an invoice to
   // pay never waits for the mastering).
   const lead =
@@ -117,8 +120,29 @@ export function StepPanel({
           </>
         )}
         {locked && missing.length > 0 && (
-          <ToneCallout tone="info" icon={<IconLock />}>
-            {blockedLabel(missing.join(" et "))}
+          <ToneCallout
+            tone="info"
+            icon={<IconLock />}
+            as={links.length > 0 ? "div" : "p"}
+            contentClassName="flex flex-col gap-3"
+          >
+            <span>{blockedLabel(missing.join(" et "))}</span>
+            {links.length > 0 && (
+              <span className="flex flex-wrap gap-2">
+                {links.map((link) => (
+                  <ViewLink
+                    key={link.href}
+                    href={link.href}
+                    className={buttonVariants({
+                      variant: "outline",
+                      size: "sm",
+                    })}
+                  >
+                    {link.label}
+                  </ViewLink>
+                ))}
+              </span>
+            )}
           </ToneCallout>
         )}
         {slots.returned}
