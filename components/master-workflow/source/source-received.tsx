@@ -18,9 +18,11 @@ const t = fr.masterReceived;
 
 /**
  * A master final received from outside, on the Source (subject 12): its
- * card stays, whatever was filed, and the one gesture is « Contrôler le
- * master final reçu », at the Master final (« Voir le Master final » once
- * it is checked). No sentence: the journey says « Fait à l'extérieur ».
+ * card stays, whatever was filed, and the way to « Contrôler le master final
+ * reçu », at the Master final (« Voir le Master final » once it is checked).
+ * The Source is done outside: no warning tone nor primary button here, the
+ * check belongs to the Master final, where the journey points (Sacha,
+ * 29/11/2026). No sentence: the journey says « Fait à l'extérieur ».
  */
 export function ReceivedSource({
   view,
@@ -39,7 +41,7 @@ export function ReceivedSource({
       badge={
         checked
           ? { tone: "success", label: t.check.checked }
-          : { tone: "warning", label: t.check.toCheck }
+          : { tone: "neutral", label: t.check.received }
       }
       line={
         checked && start?.checkedAt
@@ -49,10 +51,7 @@ export function ReceivedSource({
     >
       <ViewLink
         href={`${masterStepHref(view.projectId, "final")}?titre=${title.id}`}
-        className={buttonVariants({
-          variant: checked ? "outline" : "default",
-          size: "sm",
-        })}
+        className={buttonVariants({ variant: "outline", size: "sm" })}
       >
         {checked ? t.check.toFinal : t.check.go}
       </ViewLink>
