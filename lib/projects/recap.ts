@@ -313,7 +313,10 @@ export async function loadTitleRecap(
       form ? ficheForm(form) : null,
       form ? (submissionOf.get(form.id) ?? null) : null,
       now,
-      demarche ? `${demarche}?partie=fiche` : null,
+      // The démarche already names its title (`?titre=`): `&partie=`.
+      demarche
+        ? `${demarche}${demarche.includes("?") ? "&" : "?"}partie=fiche`
+        : null,
     );
   };
 
