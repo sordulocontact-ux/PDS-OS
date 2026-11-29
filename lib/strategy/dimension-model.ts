@@ -60,7 +60,12 @@ export type StrategyModel = {
   firstToDecide: StrategyDimension | null;
   firstToComplete: StrategyDimension | null;
   // « Restant à arbitrer » of the Brief, without blocking it.
-  openPoints: Array<{ dimension: StrategyDimension; text: string }>;
+  // `href`: where it is settled outside the Stratégie (a legal action).
+  openPoints: Array<{
+    dimension: StrategyDimension;
+    text: string;
+    href?: string;
+  }>;
 };
 
 export type ModelInput = {
@@ -96,6 +101,7 @@ export type ModelInput = {
     label: string;
     status: string;
     dueOn: string | null;
+    href?: string;
   }>;
   ctx: ItemContext;
 };
@@ -310,9 +316,21 @@ export function strategyModel(i: ModelInput): StrategyModel {
     // A legal dependency blocked or without a date stays to arbitrate.
     ...(i.legalDependencies ?? []).flatMap((d) =>
       d.status === "blocked"
-        ? [{ dimension: "levers" as const, text: t.legalBlocked(d.label) }]
+        ? [
+            {
+              dimension: "levers" as const,
+              text: t.legalBlocked(d.label),
+              href: d.href,
+            },
+          ]
         : d.dueOn === null
-          ? [{ dimension: "levers" as const, text: t.legalNoDate(d.label) }]
+          ? [
+              {
+                dimension: "levers" as const,
+                text: t.legalNoDate(d.label),
+                href: d.href,
+              },
+            ]
           : [],
     ),
   ];

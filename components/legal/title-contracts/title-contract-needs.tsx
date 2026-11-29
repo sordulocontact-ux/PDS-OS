@@ -1,13 +1,11 @@
 "use client";
 
-import { useRouter } from "next/navigation";
 import { useState } from "react";
 
 import { useLegalAction } from "@/components/legal/use-legal-action";
 import { Button } from "@/components/ui/button";
 import { CheckboxField } from "@/components/ui/checkbox-field";
 import { StatusBadge } from "@/components/ui/status-badge";
-import { routes } from "@/lib/auth/redirects";
 import { legalDemarches } from "@/lib/i18n/fr/legal-demarches";
 import {
   confirmAllTitleContractNeeds,
@@ -76,14 +74,11 @@ export function TitleContractNeedsForm({
     tickedKinds(needs, proposed),
   );
   const { pending, run } = useLegalAction();
-  const router = useRouter();
-  // A first confirmation opens the title's next step (règle 7, Sacha
-  // 28/11/2026: one stayed on a finished page); a correction stays here.
-  const confirmed = () => {
-    setEditing(false);
-    if (!needs.confirmed)
-      router.push(`${routes.projectLegal(projectId)}?titre=${titleId}`);
-  };
+  // Confirmed: the page stays (Sacha, 29/11/2026: « un geste ne fait pas
+  // changer de page sans que je demande »); the banner says what follows
+  // and opens the title's next step only when it is new to the viewer
+  // (lib/journey/outcome.ts).
+  const confirmed = () => setEditing(false);
 
   if (!canConfirm || (needs.confirmed && !editing))
     return (

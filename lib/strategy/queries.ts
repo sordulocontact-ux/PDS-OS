@@ -6,6 +6,7 @@ import type {
 } from "@/lib/projects/title-scope-rules";
 import { loadTitleScopes } from "@/lib/projects/title-scopes";
 import type { Access } from "@/lib/auth/access";
+import { routes } from "@/lib/auth/redirects";
 import {
   BRIEF_TEXT_FIELDS,
   NARRATIVE_PARTS,
@@ -45,6 +46,7 @@ import {
   type ChoiceValue,
 } from "@/lib/strategy/choices";
 import { personName } from "@/lib/projects/types";
+import { isPlanItemKind, legalActionHref } from "@/lib/legal/plan/where";
 import { isLegalItem } from "@/lib/strategy/legal-items";
 import { createClient } from "@/lib/supabase/server";
 import { snapshotOf, type BriefSnapshot } from "@/lib/framing/brief-snapshot";
@@ -73,6 +75,9 @@ export type LegalDependency = {
   status: string;
   dueOn: string | null;
   responsibleName: string | null;
+  // Where it is done in the Juridique (its démarche), one click away from
+  // « Juridique : « X » est bloqué » (audit des parcours du 29/11/2026).
+  href: string;
 };
 
 export type StrategyData = {
@@ -232,7 +237,7 @@ export async function loadStrategy(
     supabase
       .from("legal_plan_items")
       .select(
-        "id, label, status, due_on, responsible:people!legal_plan_items_responsible_person_id_fkey(first_name, last_name)",
+        "id, kind, label, status, due_on, responsible:people!legal_plan_items_responsible_person_id_fkey(first_name, last_name)",
       )
       .eq("project_id", projectId)
       .not("status", "in", "(done,obsolete)")
@@ -393,6 +398,9 @@ export async function loadStrategy(
       responsibleName: item.responsible
         ? personName(item.responsible.first_name, item.responsible.last_name)
         : null,
+      href: isPlanItemKind(item.kind)
+        ? legalActionHref(projectId, item.kind)
+        : routes.projectLegal(projectId),
     })),
     deliverables: deliverablesRes.data ?? [],
     milestones: milestonesRes.data ?? [],

@@ -1,6 +1,9 @@
 import { EngineerThreadPanel } from "@/components/master-workflow/engineer-thread-panel";
 import { todayInParis } from "@/lib/insights/dates";
-import { loadEngineerMessages } from "@/lib/master-workflow/engineer-thread";
+import {
+  loadEngineerMessages,
+  type TeamEngineerMessage,
+} from "@/lib/master-workflow/engineer-thread";
 import type { StepView } from "@/lib/master-workflow/transmission";
 
 /**
@@ -12,12 +15,16 @@ export async function EngineerThreadSection({
   view,
   isDirection,
   direction,
+  messages: given,
 }: {
   view: StepView;
   isDirection: boolean;
   direction: string;
+  // Already read by the step (RoundStep, which puts an open question
+  // first).
+  messages?: TeamEngineerMessage[];
 }) {
-  const messages = await loadEngineerMessages(view.projectId);
+  const messages = given ?? (await loadEngineerMessages(view.projectId));
   return (
     <EngineerThreadPanel
       projectId={view.projectId}

@@ -57,6 +57,16 @@ export type JourneyActor = JourneyPerson & {
 /** Anchor of the viewer's gesture at the head of a step (StepPanel `lead`). */
 export const LEAD_ANCHOR = "a-vous";
 
+/**
+ * What a locked step's « Se débloque quand … » already says, in its content
+ * (read-only, inert): hidden there, never a second box that says it again
+ * nor a button that does nothing (Sacha, 29/11/2026: « chaque blocage nomme
+ * ce qu'il attend et mène au geste »). StepPanel marks that content
+ * `data-step-locked`; BlockerCallout and a step's « arrive avec … » carry
+ * this class.
+ */
+export const HIDDEN_IN_LOCKED_STEP = "[[data-step-locked]_&]:hidden";
+
 /** The step's page, opened on its lead. */
 export const leadHref = (href: string) => `${href}#${LEAD_ANCHOR}`;
 

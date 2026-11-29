@@ -30,10 +30,12 @@ export const legalDemarches = {
     project: "Projet",
     titleWith: (title: string, artists: string) => `${title} · ${artists}`,
     abandoned: (label: string) => `${label} (abandonné)`,
+    abandonedState: "Abandonné",
     // Folded in the journey (PDS MIC 3, 06): what waits for another step,
     // and what is done.
     later: (count: number) => `Plus tard · ${count}`,
     finished: (count: number) => `Faites · ${count}`,
+    struck: (count: number) => `Abandonnées · ${count}`,
   },
   // In a title's group of a collective, the title is not said again.
   inTitle: {
@@ -65,11 +67,20 @@ export const legalDemarches = {
     title: "Créditer les auteurs",
     summary: "Compositeur, auteur ou arrangeur au Catalogue",
     open: "Ouvrir les crédits du titre",
+    expected: (title: string) =>
+      `Ajoutez au moins un compositeur, un auteur ou un arrangeur de « ${title} ».`,
   },
-  // Its split and SACEM declaration, not in the plan launched before it.
+  // Its split and SACEM declaration, not in the plan launched before it: a
+  // step of its own, on its title (audit du 29/11/2026).
   titlePlan: {
     title: "Ajouter au plan",
     summary: "Sa répartition et sa déclaration SACEM",
+    expected: (title: string) =>
+      `Ces démarches de « ${title} » ne sont pas encore dans le plan d'action :`,
+    others: (count: number) =>
+      count > 1
+        ? `Les ${count} autres nouvelles actions du projet sont ajoutées en même temps.`
+        : "L'autre nouvelle action du projet est ajoutée en même temps.",
   },
   // The contracts a collective's title needs (Ibé, 18/11/2026, § 3.4): one
   // step in the title's group, a reminder in the Plan d'action.
@@ -99,6 +110,14 @@ export const legalDemarches = {
       invalid: "Choisissez parmi les contrats proposés.",
       failed: "La confirmation n'a pas pu être faite. Réessayez.",
     },
+  },
+  // A collective's title steps as Travail and the home say them: the title
+  // named (audit du 29/11/2026).
+  titleTodo: {
+    attach: (title: string) => `Rattacher « ${title} » au Catalogue`,
+    contracts: (title: string) => `Confirmer les contrats de « ${title} »`,
+    credits: (title: string) => `Créditer les auteurs de « ${title} »`,
+    plan: (title: string) => `Ajouter les démarches de « ${title} » au plan`,
   },
   // A person's fiche, then their agreement: two steps (PDS MIC 3, 09).
   titles: {
@@ -134,6 +153,13 @@ export const legalDemarches = {
   // Prerequisites said in the grid and « Après : … ».
   prereq: {
     fiche: (name: string) => `Fiche ${de(name)}`,
+    // Its shortcut in a collective: the title it opens on.
+    ficheOn: (name: string, title: string) => `Fiche ${de(name)} · ${title}`,
+    // Beyond three people: the fiches still missing, counted.
+    fiches: (count: number) =>
+      count === 1
+        ? "1 fiche de renseignements"
+        : `${count} fiches de renseignements`,
   },
   // What is expected now, by whom (the journey's « À vous · … »). A gesture
   // of the démarche's responsible or of the direction names its object and
@@ -210,6 +236,12 @@ export const legalDemarches = {
     sacemDecided: "Décision SACEM prise",
     sacemNone: "Aucune déclaration à prévoir",
     sacemThirdParty: "Un tiers déclare ce titre",
+    sacemThirdPartyOf: (name: string) => `${name} déclare ce titre`,
+  },
+  // A third party's declaration said done (its decision « Déjà effectuée »).
+  sacemDeclared: {
+    label: "Marquer comme déclarée",
+    pending: "Enregistrement…",
   },
   // The launched Plan d'action as a work queue (PDS MIC 3, 06 and 10): one
   // priority, lots of identical gestures, what waits for an answer, what
@@ -413,7 +445,7 @@ export const legalDemarches = {
       },
       progress: (done: number, total: number) => `${done} sur ${total}`,
       done: "Terminé",
-      open: (name: string) => `Ouvrir la décision ${de(name)}`,
+      open: (name: string) => `Décider l'accord ${de(name)}`,
       empty: "Aucune personne dans ce plan.",
     },
     titles: {
@@ -428,7 +460,6 @@ export const legalDemarches = {
   },
   // A démarche proposed while the plan is not launched.
   proposed: {
-    note: "Proposée par le code d'après le dossier. Elle démarre quand le plan d'action est lancé.",
     comes: "Ce qui viendra",
     owner: "Le responsable",
     person: (name: string) => name,

@@ -14,6 +14,7 @@ import { masterReceived } from "@/lib/i18n/fr/master-received";
 
 import { AudioFileActions } from "./audio-file-actions";
 import { AudioFileCard } from "@/components/master-workflow/shared/audio-file-card";
+import { MissingStemsRow } from "@/components/master-workflow/round/stems-row";
 import { ReplaceSourceButton } from "./newer-source";
 import { SourceChooser } from "./source-chooser";
 import { SourceImport } from "./source-import";
@@ -21,6 +22,7 @@ import {
   pickSourceTitle,
   SourceFrame,
   sourceGestureFirst,
+  sourceTitleLabel,
 } from "./source-lead";
 import { ReceivedSource, ReopenedLine } from "./source-received";
 import { SourceStart } from "./source-start";
@@ -32,7 +34,7 @@ const t = fr.masterSource;
 
 /**
  * The Source step's content (proto `master-v2.html`, subject 03): one title
- * at a time, the project's titles with their state beside it (SourceFrame),
+ * at a time, chosen in the trail, under the titles' counts (SourceFrame),
  * its file as a card — the source in force, the final vocals awaited or
  * arrived, or the master final received. The owner's gesture on a title
  * still to confirm heads the step instead (SourceLead, the page's `lead`).
@@ -50,9 +52,19 @@ export function SourceStep({
   if (!title) return <ToneCallout tone="info">{t.noTitle}</ToneCallout>;
   const shown: SourceTitle = title;
   if (sourceGestureFirst(view, title)) return null;
+  // A master final received: its Source was done outside, the titles'
+  // counts say nothing about it (Sacha, 29/11/2026).
   return (
-    <SourceFrame projectId={view.projectId} list={list} activeId={shown.id}>
-      <TitleSource view={view} title={shown} />
+    <SourceFrame
+      view={view}
+      list={shown.received ? [] : list}
+      activeId={shown.id}
+    >
+      <TitleSource
+        view={view}
+        title={shown}
+        label={sourceTitleLabel(shown, list)}
+      />
     </SourceFrame>
   );
 }
@@ -60,9 +72,11 @@ export function SourceStep({
 function TitleSource({
   view,
   title,
+  label,
 }: {
   view: SourceStepView;
   title: SourceTitle;
+  label: string;
 }) {
   if (title.received)
     return <ReceivedSource view={view} title={title} file={title.received} />;
@@ -78,6 +92,7 @@ function TitleSource({
       <SourceStart
         projectId={view.projectId}
         masterId={title.id}
+        title={label}
         start={title.status.start}
         canChoose={false}
         organizationId={view.organizationId}
@@ -98,6 +113,17 @@ function TitleSource({
   return (
     <>
       <ReopenedLine view={view} title={title} />
+      {/* Its final vocals awaited: their import, for this title, is the
+          gesture the step waits for (Sacha, 29/11/2026: « on ne sait pas
+          c'est quel son et où le faire »); once dropped, the new version is
+          proposed as the source below. */}
+      {title.awaited && !title.newer && (
+        <SourceImport
+          organizationId={view.organizationId}
+          masterId={title.id}
+          vocals
+        />
+      )}
       {title.newer && (
         <section className="flex flex-col gap-3">
           <ToneCallout tone="success">
@@ -132,16 +158,11 @@ function TitleSource({
           )}
         </section>
       )}
-      {title.awaited && !title.newer && current && (
-        <ToneCallout tone="warning">
-          {t.waiting(title.artists, current.vocalsPending)} {t.watching}
-        </ToneCallout>
-      )}
-
       {current && <CurrentSource view={view} title={title} current={current} />}
 
-      {/* Who else waits is said once, by the step (« En attente de … »,
-          StepPanel), never again here (Sacha, 27/11/2026). */}
+      {/* Who else waits, the final vocals included, is said once, by the
+          step (« En attente de … », StepPanel), never again here (Sacha,
+          27/11/2026; audit of 29/11/2026). */}
       {view.canConfirm && (
         // A confirmed source: « Changer la source » reopens the form.
         <SourceChooser
@@ -150,7 +171,10 @@ function TitleSource({
           mixV1Due={view.mixV1Due}
           organizationId={view.organizationId}
           imports={
+            // A server element handed to a client one: keyed (React's
+            // « unique key » warning, audit of 29/11/2026).
             <SourceImport
+              key="import"
               organizationId={view.organizationId}
               masterId={title.id}
             />
@@ -178,13 +202,28 @@ function CurrentSource({
     formatShortDay(current.confirmedAt),
     working,
   );
-  const plan = current.plan && (
+  // The separated tracks the mix asks for, said where the source is
+  // confirmed, not discovered at the sending (audit du 29/11/2026, 16).
+  // Until the package left (the mix link's engineer) and never for a mix
+  // declared final.
+  const stemsMissing =
+    title.stems.count === 0 && !title.declared && view.engineer === null;
+  const plan = (current.plan || stemsMissing) && (
     <FactRows>
-      <FactRow
-        label={t.plan.chosen}
-        value={current.plan === "wait" ? t.plan.wait : t.plan.anticipate}
-        source={t.plan.decidedBy(current.confirmedBy)}
-      />
+      {current.plan && (
+        <FactRow
+          label={t.plan.chosen}
+          value={current.plan === "wait" ? t.plan.wait : t.plan.anticipate}
+          source={t.plan.decidedBy(current.confirmedBy)}
+        />
+      )}
+      {stemsMissing && (
+        <MissingStemsRow
+          organizationId={view.organizationId}
+          masterId={title.id}
+          title={title.title}
+        />
+      )}
     </FactRows>
   );
   if (!current.version)

@@ -3,7 +3,7 @@ import { LegalStepFrame } from "@/components/legal/legal-step-frame";
 import { can } from "@/lib/auth/access";
 import { legalDemarches } from "@/lib/i18n/fr/legal-demarches";
 import { previewByTitle } from "@/lib/legal/confirmation/synthesis";
-import { latestRequestOf } from "@/lib/legal/contracts/template-requests";
+import { requestStatesOf } from "@/lib/legal/contracts/template-requests";
 import { legalJourneyContext } from "@/lib/legal/journey-context";
 import { planDueDates } from "@/lib/legal/plan/due-dates";
 import { proposeLegalPlan } from "@/lib/legal/plan/queries";
@@ -43,12 +43,7 @@ export async function ConfirmationStep({ projectId }: { projectId: string }) {
   );
   // The templates asked of the direction, by person (as the Plan's
   // « Contrats des intervenants »).
-  const requests = Object.fromEntries(
-    [...latestRequestOf(templateRequests)].map(([key, r]) => [
-      key,
-      { name: r.name, pending: r.status === "draft", refusal: r.refusal },
-    ]),
-  );
+  const requests = requestStatesOf(templateRequests);
   return (
     <LegalStepFrame projectId={projectId} stepKey="confirmation">
       <ConfirmationView

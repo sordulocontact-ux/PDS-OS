@@ -7,13 +7,18 @@ import { assessFraming } from "@/lib/framing/assess";
 import { framingJourney } from "@/lib/framing/journey";
 import { framingStarted, loadFramingKnowledge } from "@/lib/framing/knowledge";
 import { toVerify } from "@/lib/framing/verify";
-import { projectPlanRow } from "@/lib/plan/queries";
+import { workflowsToLaunch } from "@/lib/framing/plan-to-launch";
+import { framingIntel } from "@/lib/i18n/fr/framing-intel";
+import { loadLaunchedPlan, projectPlanRow } from "@/lib/plan/queries";
 import { canEditProject } from "@/lib/projects/edit-access";
 import { getProject } from "@/lib/projects/queries";
 import { personName } from "@/lib/projects/types";
 import { byProjectVersion } from "@/lib/projects/version-cache";
 import { createClient } from "@/lib/supabase/server";
 import { allInOrder } from "@/lib/utils/parallel";
+import { applicableWorkflows } from "@/lib/workflow-status/rules";
+
+const fr = { framingIntel };
 
 export type FramingCallInfo = {
   callId: string;
@@ -57,16 +62,32 @@ async function loadFramingCall(
 }
 
 /** When the plan was launched, and by whom (project_plans). */
-async function loadPlanLaunch(projectId: string) {
+async function loadPlanLaunch(
+  projectId: string,
+  project: { type: string; masters: unknown[]; collective: boolean },
+) {
   const { data } = await projectPlanRow(projectId);
-  return data
-    ? {
-        launchedAt: data.launched_at,
-        launchedBy: data.launcher
-          ? personName(data.launcher.first_name, data.launcher.last_name)
-          : null,
-      }
-    : null;
+  if (!data) return null;
+  // What the launched plan still has to launch (the owner's gesture on
+  // « Plan du projet »).
+  const launched = await loadLaunchedPlan(projectId);
+  const { waiting, absent } = workflowsToLaunch(
+    launched?.items ?? [],
+    applicableWorkflows({
+      type: project.type,
+      masterCount: project.masters.length,
+      collective: project.collective,
+    }),
+  );
+  return {
+    launchedAt: data.launched_at,
+    launchedBy: data.launcher
+      ? personName(data.launcher.first_name, data.launcher.last_name)
+      : null,
+    toLaunch: [...waiting, ...absent].map(
+      (w) => fr.framingIntel.plan.workflows[w],
+    ),
+  };
 }
 
 /**
@@ -88,7 +109,7 @@ export const framingJourneyContext = trackedCache(
     const [k, call, plan] = await Promise.all([
       loadFramingKnowledge(projectId, access),
       loadFramingCall(projectId),
-      loadPlanLaunch(projectId),
+      loadPlanLaunch(projectId, project),
     ]);
     if (!k) return null;
     const assessment = assessFraming(k);

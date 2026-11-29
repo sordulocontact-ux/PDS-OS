@@ -1,22 +1,59 @@
 import { buttonVariants, ButtonRoll } from "@/components/ui/button";
 import { ToneCallout } from "@/components/ui/tone-callout";
 import { ViewLink } from "@/components/ui/view-link";
+import { routes } from "@/lib/auth/redirects";
 import { participationWaivers } from "@/lib/i18n/fr/participation-waivers";
 import { gapNames, type ContractGap } from "@/lib/legal/contract-gaps";
-import { legalParticipationsHref } from "@/lib/ui/legal-steps";
+import { withTitre } from "@/lib/legal/title-groups";
+import { getProject } from "@/lib/projects/queries";
 
 const fr = { participationWaivers };
 const t = fr.participationWaivers;
 
-/** The way to the waivers and contracts, for whoever opens the Juridique. */
-function ParticipationsLink({ projectId }: { projectId: string }) {
+/**
+ * Where each missing contract is made (audit du 29/11/2026: one generic
+ * link, for the Juridique only): whoever opens the Juridique gets one link
+ * per person, on their title's journey; anyone else reads who answers for
+ * the Juridique (the project's owner).
+ */
+async function GapWays({
+  projectId,
+  gaps,
+  canOpenLegal,
+}: {
+  projectId: string;
+  gaps: ContractGap[];
+  canOpenLegal: boolean;
+}) {
+  if (!canOpenLegal) {
+    const owner = (await getProject(projectId))?.ownerName;
+    return owner ? (
+      <p className="text-[length:var(--type-body-sm)] text-[color:var(--text-secondary)]">
+        {t.callout.owner(owner)}
+      </p>
+    ) : null;
+  }
+  const ways = [
+    ...new Map(
+      gaps.map((gap) => [`${gap.titleId}|${gap.artist}`, gap] as const),
+    ).values(),
+  ];
   return (
-    <ViewLink
-      href={legalParticipationsHref(projectId)}
-      className={buttonVariants({ variant: "outline", size: "sm" })}
-    >
-      <ButtonRoll>{t.callout.link}</ButtonRoll>
-    </ViewLink>
+    <div className="flex flex-wrap gap-2">
+      {ways.map((gap) => (
+        <ViewLink
+          key={`${gap.titleId}|${gap.artist}`}
+          href={withTitre(routes.projectLegal(projectId), gap.titleId)}
+          className={buttonVariants({ variant: "outline", size: "sm" })}
+        >
+          <ButtonRoll>
+            {gap.named
+              ? t.callout.openOn(gap.artist, gap.title)
+              : t.callout.open(gap.artist)}
+          </ButtonRoll>
+        </ViewLink>
+      ))}
+    </div>
   );
 }
 
@@ -36,7 +73,7 @@ export function ContractGapsCallout({
   projectId: string;
   shoot: ContractGap[];
   release: ContractGap[];
-  // manage_legal: the link to « Participations et contrats ».
+  // manage_legal: a link per missing contract, else who answers for it.
   canOpenLegal: boolean;
   // Outside the project's pages (a studio session): which project.
   projectTitle?: string;
@@ -66,7 +103,11 @@ export function ContractGapsCallout({
           <span>{t.callout.body}</span>
         </span>
       </ToneCallout>
-      {canOpenLegal && <ParticipationsLink projectId={projectId} />}
+      <GapWays
+        projectId={projectId}
+        gaps={[...shoot, ...release]}
+        canOpenLegal={canOpenLegal}
+      />
     </div>
   );
 }
@@ -101,7 +142,7 @@ export function ShootContractNotice({
           </span>
         )}
       </ToneCallout>
-      {canOpenLegal && <ParticipationsLink projectId={projectId} />}
+      <GapWays projectId={projectId} gaps={gaps} canOpenLegal={canOpenLegal} />
     </div>
   );
 }

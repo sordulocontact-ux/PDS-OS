@@ -105,7 +105,13 @@ export function ActivationsTable({
           </DataTableHeader>
           <DataTableBody>
             {shown.map((a) => (
-              <Row key={a.id} projectId={projectId} a={a} />
+              <Row
+                key={a.id}
+                href={viewHref(routes.projectActivation(projectId, a.id), {
+                  titre: filterParamOf(titles?.current ?? []),
+                })}
+                a={a}
+              />
             ))}
           </DataTableBody>
         </DataTable>
@@ -140,7 +146,9 @@ export function ActivationsTable({
   );
 }
 
-function Row({ projectId, a }: { projectId: string; a: ActivationRow }) {
+// `href`: the activation's page, the titles chosen kept (`?titre=`) for the
+// way back to the list.
+function Row({ href, a }: { href: string; a: ActivationRow }) {
   const sentence = activationSentence(
     { ...a, waitsFor: a.waitsFor, closedFigure: a.lastFigure },
     a.actions,
@@ -149,9 +157,7 @@ function Row({ projectId, a }: { projectId: string; a: ActivationRow }) {
     <DataTableRow>
       <DataTableCell fill className="whitespace-normal">
         <span className="flex min-w-0 flex-col gap-0.5">
-          <DataTableLink href={routes.projectActivation(projectId, a.id)}>
-            {a.title}
-          </DataTableLink>
+          <DataTableLink href={href}>{a.title}</DataTableLink>
           <span
             className={cn(
               "text-[length:var(--type-caption)] leading-[var(--type-caption-lh)]",

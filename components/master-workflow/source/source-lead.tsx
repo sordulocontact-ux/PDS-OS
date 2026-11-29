@@ -7,11 +7,7 @@ import { SourceChooser } from "./source-chooser";
 import { SourceImport } from "./source-import";
 import { ReopenedLine } from "./source-received";
 import { SourceStart } from "./source-start";
-import {
-  SourceCounts,
-  type SourceListItem,
-  SourceTitleList,
-} from "./source-title-list";
+import { SourceCounts, type SourceListItem } from "./source-title-list";
 
 /** The title the step shows: the one in the URL, else the first still to
  * confirm or without a file, else the first whose vocals are awaited, else
@@ -48,41 +44,51 @@ export function sourceGestureFirst(
 }
 
 /**
- * The Source of every title at once (subject 03, maquette « Sources
- * audio »): « 6 titres prêts · 1 à confirmer », the titles with their dot on
- * the left, the title shown on the right. One title: its content alone.
+ * The Source of a title, under « À confirmer : Marée basse · Prêt : Ciel
+ * bas » when the project has several (subject 03, maquette « Sources
+ * audio »): each title named and leading to its own Source, the one shown
+ * marked. No list of titles beside the step, a third way to choose one
+ * beside a journey that is already that title's (Sacha, 29/11/2026).
  */
 export function SourceFrame({
-  projectId,
+  view,
   list,
   activeId,
   children,
 }: {
-  projectId: string;
+  view: SourceStepView;
   list: SourceListItem[];
   activeId: string;
   children: React.ReactNode;
 }) {
-  if (list.length < 2)
-    return <div className="flex min-w-0 flex-col gap-5">{children}</div>;
+  // The vocals awaited, read on the step's titles when the page did not
+  // say it (a collective's view holds the title shown only).
+  const items = list.map((item) => ({
+    ...item,
+    awaited: item.awaited ?? view.titles.find((x) => x.id === item.id)?.awaited,
+  }));
   return (
-    <div className="flex flex-col gap-4">
-      <SourceCounts items={list} />
-      <div className="grid gap-6 lg:grid-cols-[13rem_minmax(0,1fr)]">
-        <SourceTitleList
-          projectId={projectId}
-          items={list}
+    <div className="flex min-w-0 flex-col gap-5">
+      {list.length > 1 && (
+        <SourceCounts
+          projectId={view.projectId}
+          items={items}
           activeId={activeId}
         />
-        <div className="flex min-w-0 flex-col gap-5">{children}</div>
-      </div>
+      )}
+      {children}
     </div>
   );
 }
 
+/** The title as the project names it (a collective's « Titre de Jay (à
+ * nommer) »), else its Catalogue name. */
+export const sourceTitleLabel = (title: SourceTitle, list: SourceListItem[]) =>
+  list.find((item) => item.id === title.id)?.label ?? title.title;
+
 /**
  * The owner's gesture on a title not confirmed yet, at the head of the
- * step: no audio → « D'où part ce titre ? » and the import of that file;
+ * step: no audio → « D'où part « titre » ? » and the import of that file;
  * else the file's card, the question on the vocals and « Confirmer ce
  * fichier » (or, for a mix ready, « Utiliser ce mix comme mix final »).
  */
@@ -97,12 +103,13 @@ export function SourceLead({
 }) {
   const empty = title.candidates.length === 0 && !title.existingMix;
   return (
-    <SourceFrame projectId={view.projectId} list={list} activeId={title.id}>
+    <SourceFrame view={view} list={list} activeId={title.id}>
       <ReopenedLine view={view} title={title} />
       {empty ? (
         <SourceStart
           projectId={view.projectId}
           masterId={title.id}
+          title={sourceTitleLabel(title, list)}
           start={title.status.start}
           // A reopened step already says where the title starts again.
           canChoose={view.canConfirm && !title.status.reopened}
@@ -115,7 +122,10 @@ export function SourceLead({
           mixV1Due={view.mixV1Due}
           organizationId={view.organizationId}
           imports={
+            // A server element handed to a client one: keyed (React's
+            // « unique key » warning, audit of 29/11/2026).
             <SourceImport
+              key="import"
               organizationId={view.organizationId}
               masterId={title.id}
             />

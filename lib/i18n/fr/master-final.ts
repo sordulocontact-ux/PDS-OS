@@ -11,6 +11,8 @@ export const masterFinal = {
   before: (day: string) =>
     `Déjà au Catalogue avant le workflow, ajouté le ${day}`,
   atCatalogue: "Au Catalogue",
+  // The Master's fact « Master final attendu le … », past.
+  late: (day: string) => `${day} · dépassée`,
   notYet: "Pas encore",
   catalogue: "État au Catalogue",
   catalogueValue: (title: string, isrc: string | null) =>
@@ -18,17 +20,16 @@ export const masterFinal = {
       .filter(Boolean)
       .join(" · "),
   catalogueSource: "Rattaché au titre du Catalogue, même fichier",
-  lineage: "Filiation",
+  lineage: "Origine",
   lineageSource: (file: string) => `Source confirmée : ${file}`,
   lineageMix: (n: number, file: string) => `Mix final V${n} : ${file}`,
   lineageMaster: (n: number, file: string) => `Master final V${n} : ${file}`,
-  unlocks: "Ce que ça débloque",
-  unlocksDistribution: "Distribution · prérequis « Master final » : fait",
+  unlocks: "Repris par",
+  unlocksDistribution: "La Distribution, pour la sortie",
   unlocksLegal: (s: number | null) =>
     s
-      ? `Juridique · durée du bulletin SACEM : ${duration(s)}`
-      : "Juridique · durée du bulletin SACEM : à lire sur le fichier",
-  unlocksSource: "Lus directement sur ce master final, sans import",
+      ? `Le Juridique, pour la durée du bulletin SACEM (${duration(s)})`
+      : "Le Juridique, pour la durée du bulletin SACEM",
   toDistribution: "Aller à la Distribution",
   deliverables: "Autres livrables attendus",
   expected: "Attendu",
@@ -57,4 +58,9 @@ export const masterFinal = {
   done: "Master final au Catalogue, livrables reçus. Le paiement reste à suivre : il ne bloque rien.",
   missing: (n: number) =>
     n > 1 ? `En attente de ${n} livrables.` : "En attente d'un livrable.",
+  // The other titles of a Master of several titles, named (audit du
+  // 29/11/2026: « En attente de 3 livrables » counted them all).
+  othersMissing: (titles: string[]) =>
+    `Livrables attendus pour ${titles.map((x) => `« ${x} »`).join(", ")}.`,
+  openTitle: (title: string) => `Ouvrir « ${title} »`,
 } as const;

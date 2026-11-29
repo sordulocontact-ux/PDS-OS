@@ -5,7 +5,7 @@ import { requireApproved } from "@/lib/auth/dal";
 import { catalogIdSchema } from "@/lib/catalog/schemas";
 import { fr } from "@/lib/i18n/fr";
 import type { AgreementRow } from "@/lib/legal/contracts/mapping";
-import { latestRequestOf } from "@/lib/legal/contracts/template-requests";
+import { requestStatesOf } from "@/lib/legal/contracts/template-requests";
 import { legalJourneyContext } from "@/lib/legal/journey-context";
 import { getProject } from "@/lib/projects/queries";
 
@@ -55,12 +55,7 @@ export async function loadProjectContracts(
     rows: agreements.rows,
     approval: agreements.approval,
     organizationId: clearances.organizationId,
-    requests: Object.fromEntries(
-      [...latestRequestOf(templateRequests)].map(([key, r]) => [
-        key,
-        { name: r.name, pending: r.status === "draft", refusal: r.refusal },
-      ]),
-    ),
+    requests: requestStatesOf(templateRequests),
     direction: direction ?? fr.legalDemarches.direction,
   };
 }

@@ -6,11 +6,13 @@ export const roles = {
   description:
     "Chaque rôle, qui le tient et ce qu'il fait ; les liens privés de ceux qui n'ont pas de compte.",
   kinds: { exec: "Exécute", coord: "Coordonne", valid: "Valide" },
-  none: "Aucune",
+  // A role nobody holds yet (« Ingénieur du mastering · Personne »):
+  // neither « Aucun » nor « Aucune », whatever the role's gender.
+  none: "Personne",
   viaLink: "lien privé",
   change: "Changer",
   multi: (name: string, count: number) =>
-    `${name} tient ${count} rôles : chaque action dit à quel titre elle est faite.`,
+    `${name} tient ${count} rôles : chaque action dit en quelle qualité elle est faite.`,
   // « Lina Haddad a confié la production à Studio Ressac · 19/10, 11:16 ».
   production: {
     company: "Production exécutive",

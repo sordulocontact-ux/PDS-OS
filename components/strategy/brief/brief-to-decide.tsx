@@ -9,8 +9,9 @@ const fr = { strategyBrief };
 /**
  * What the Brief still leaves to arbitrate, and only that (ticket § 8), said
  * before the document as the Brief de sortie says it (a warning callout,
- * never inside the card): each line opens its dimension's work panel — not
- * in a frozen version (`projectId` null). Nothing left: one quiet line.
+ * never inside the card): each line opens its dimension's work panel, or
+ * where it is settled when that is elsewhere (a legal action) — not in a
+ * frozen version (`projectId` null). Nothing left: one quiet line.
  */
 export function BriefToDecide({
   projectId,
@@ -31,10 +32,10 @@ export function BriefToDecide({
             <li key={item.key}>
               {projectId ? (
                 <ViewLink
-                  href={routes.projectStrategyDimension(
-                    projectId,
-                    item.dimension,
-                  )}
+                  href={
+                    item.href ??
+                    routes.projectStrategyDimension(projectId, item.dimension)
+                  }
                   className="underline-offset-2 hover:underline"
                 >
                   {item.text}

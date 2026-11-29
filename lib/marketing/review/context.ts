@@ -62,7 +62,7 @@ export const reviewJourneyContext = trackedCache(
       viewerId: access.personId,
       owner,
       validator,
-      activationsCount: activations.length,
+      activations,
       releaseDate,
       today,
       reports,

@@ -104,6 +104,9 @@ export async function decideLightVersion(
       await schedulePendingPushes();
       return prepDone(p.projectId);
     },
+    // The clip's edit validated unlocks its teasers: the viewer stays on
+    // the deliverable of the gesture (audit des parcours du 29/11/2026).
+    { openNext: false },
   );
 }
 

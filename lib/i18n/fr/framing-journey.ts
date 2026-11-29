@@ -14,11 +14,9 @@ export const framingJourney = {
     owner: "Mène le cadrage, crée le Brief et lance le plan",
     validator: "Valide le Brief de cadrage",
   },
-  // « S'ouvre quand Les 6 dimensions est fait. » (proto, Marketing wording).
+  // « S'ouvre après : Les 6 dimensions. » (Marketing wording).
   blocked: (prereqs: string) =>
-    prereqs.includes(" et ")
-      ? `S'ouvre quand ${prereqs} sont faits.`
-      : `S'ouvre quand ${prereqs} est fait.`,
+    `S'ouvre après : ${prereqs}${/[.?!]$/.test(prereqs) ? "" : "."}`,
   steps: {
     start: {
       title: "Démarrer le cadrage",
@@ -57,6 +55,8 @@ export const framingJourney = {
     send: "Envoyer le Brief de cadrage en validation",
     validate: "Valider le Brief de cadrage",
     launch: "Lancer le plan du projet",
+    // The plan launched, a workflow left to launch from it.
+    launchWorkflows: (names: string) => `Lancer depuis le plan : ${names}`,
   },
   summary: {
     exchange: (day: string) => `Échange du ${day}`,

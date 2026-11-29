@@ -12,6 +12,7 @@ import type { ReadinessItem } from "@/lib/distribution/readiness";
 import type { InvoiceStateRow } from "@/lib/invoices/states";
 import { invoiceHref } from "@/lib/invoices/href";
 import type { Demarche } from "@/lib/legal/demarches/build";
+import { isToDecide } from "@/lib/legal/contracts/decision-view";
 import { formatDay } from "@/lib/utils/day";
 import { legalRefSlug } from "@/lib/ui/legal-steps";
 
@@ -151,6 +152,13 @@ function fromDemarches(
         sacem?.kind === "sacem" &&
         SACEM_FILED.includes(sacem.title.formality?.status ?? "");
       const ok = done || filed;
+      // A person's agreement still to decide says so (« À décider »), not
+      // the state of their fiche.
+      const toDecide =
+        d.kind === "person" &&
+        d.parts.some(
+          (p) => p.panel.kind === "contract" && isToDecide(p.panel.row),
+        );
       return {
         key: keyOf(`${d.kind}:${legalRefSlug(d.ref)}`),
         domain: "rights",
@@ -159,7 +167,9 @@ function fromDemarches(
         status: ok ? "ok" : "open",
         reason: ok
           ? (d.step.summary ?? t.done)
-          : (d.current?.badge.label ?? t.notYet),
+          : toDecide
+            ? t.toDecide
+            : (d.current?.badge.label ?? t.notYet),
         next: ok ? null : (d.step.actor?.todo ?? null),
         responsible: d.step.owner?.name ?? null,
         source: t.sources.legal,

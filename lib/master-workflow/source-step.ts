@@ -16,6 +16,7 @@ import {
   journeyTitleStatus,
   liveTransmission,
   startsOf,
+  vocalsFrom,
 } from "@/lib/master-workflow/journey";
 import type {
   TitleAudioStatus,
@@ -47,6 +48,8 @@ export type SourceVersion = {
 export type SourceTitle = {
   id: string;
   title: string;
+  // Whose final vocals it would wait for (its guests, else the artists
+  // featured: vocalsFrom), never the whole line of artists.
   artists: string;
   // Point of departure, source and master final (title-audio.ts).
   status: TitleAudioStatus;
@@ -208,7 +211,7 @@ export async function loadSourceStep(
     return {
       id: title.id,
       title: title.title,
-      artists: title.artists,
+      artists: vocalsFrom(title),
       status,
       start: startsOf(facts).find((x) => x.masterId === title.id) ?? null,
       received: all.find((v) => v.id === status.receivedFileId) ?? null,

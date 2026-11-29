@@ -29,6 +29,8 @@ export type RoleRow = {
   what?: string;
   // The module's « Changer » (a button opening its form), owner only.
   action?: React.ReactNode;
+  // Where an empty role is given (the Master's Brief): the row opens it.
+  href?: string | null;
 };
 
 export type RolesPanelProps = {
@@ -63,6 +65,7 @@ export function RolesPanel({
             key={r.key}
             icon={KIND_ICON[r.kind]}
             label={r.label}
+            href={r.holder ? null : (r.href ?? null)}
             value={
               r.holder ? (
                 <span className="inline-flex items-center gap-2">

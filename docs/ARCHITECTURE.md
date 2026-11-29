@@ -2199,6 +2199,12 @@ l'étape qui attend la personne (`framingLanding`) et les anciennes URL (`?step=
   Gestes en `WriteResult` avec `withOutcome` (`lib/framing/actions/brief-step.ts`).
 - **Après le plan** : tout le Cadrage se lit (étapes faites, rien de modifiable), le Brief validé reste
   consultable dans son étape.
+- **Workflow resté à lancer** (audit des parcours du 29/11/2026) : plan lancé, un workflow du projet
+  encore en attente (« Lancer maintenant ») ou retiré du plan (Stratégie, Master, Juridique : « Ajouter
+  et lancer ») garde l'étape Plan du projet ouverte, avec l'action du responsable « Lancer depuis le
+  plan : … » (Travail, « Maintenant ») ; `workflowsToLaunch` (`lib/framing/plan-to-launch.ts`) est la
+  seule règle, lue par la page et par le parcours. Chaque étape verrouillée du Cadrage, de la Stratégie
+  et du Suivi & bilan mène à l'étape ouverte qui la tient (`linkLockedSteps`).
 
 ---
 
@@ -2728,6 +2734,11 @@ Migration `…20261012101201_strategy_audiences_kpi_owner`.
   dispositif, jalons clés, budget, KPI, risques et manques, date d'établissement), tiré des
   sections du même instantané ; le détail des huit dimensions est replié à l'écran, déplié
   dans le PDF qui garde le même ordre.
+- **Raccourcis** (audit des parcours du 29/11/2026) : « Démarrer la stratégie » verrouillée dit
+  « Plan du projet », ou « Stratégie lancée depuis le Plan du projet » quand le plan est lancé sans elle,
+  avec « Ouvrir le Plan du projet » ; une action juridique bloquée ou sans échéance (`LegalDependency.href`,
+  `legalActionHref`) ouvre sa démarche depuis « Prérequis / dépendances », « Restant à arbitrer » et le
+  Brief de sortie (`openPoints` stockés `{ text, href }`, les anciens en texte seul).
 
 ## 6 ter. Plan du Projet
 
@@ -5928,6 +5939,32 @@ est la préparation », modale de transmission, `BriefForm` : retirés de l'écr
   `/master` redirige vers l'étape qui attend la personne ; `/master/source`, `/brief`, `/mix`,
   `/mastering`, `/final`, `/history` (filtre `?par=`, CSV). Historique reconstruit des tables
   (`lib/master-workflow/history.ts`), sans journal à part.
+- **Un titre à la fois, blocages nommés** (audit des blocages du 29/11/2026, Sacha : « on ne sait pas c'est
+  quel son et où le faire ») :
+  - **Tout Master de plusieurs titres**, collectif ou non, se fait titre par titre : `loadMasterTitleScope`
+    (`title-scope.ts`) rend le sélecteur « Master / titre ⌄ » dès deux titres (`scope.collective` dit si ses
+    titres sont ceux du projet ; sinon ses masters, sans page « Titres »). `/master` d'un projet non collectif
+    ouvre le titre nommé, sinon le premier où la personne agit ; `titledOpen` (`lib/journey/outcome.ts`) garde
+    le titre après un geste.
+  - **Un seul état par titre** : `journeyStand` (`lib/overview/cards.ts`) = l'étape de l'action de la
+    personne, sinon la première ouverte. Il sert la ligne de la liste des titres, le menu du fil (`detail` =
+    étape, point = « À vous » / « En cours » / « Terminé ») et, pour la colonne Source du Brief › Titres,
+    l'étape Source du parcours du titre (« Voix attendues » tant qu'elle n'est pas faite).
+  - **Toute étape verrouillée nomme ce qu'elle attend et y mène** : `linkPrereqs` (`journey.ts`) transforme un
+    prérequis encore ouvert en raccourci vers son geste et reporte sur l'étape ceux d'un prérequis lui-même
+    verrouillé (le Mastering bloqué par un Brief qui attend des sources nomme ces sources). Le Brief dit
+    « Sources de « A », « B » confirmées » avec un lien par titre ; le Mixage d'un titre attend sa propre
+    source (une version de travail « Anticiper » suffit : seule la validation du mix final attend les voix)
+    et celles des autres tant que le dossier n'est pas parti ; le Mastering attend aussi le Brief quand tous
+    les mix existaient déjà. Les voix attendues nomment l'invité du titre (`vocalsFrom`), pas la ligne
+    d'artistes.
+  - **Travail, Accueil, navigation** : `lib/journey/master.ts` met dans le lien de chaque action le titre où
+    elle se fait (`actionTitle`, jamais pour le Brief, commun) ; la pastille de la barre latérale compte les
+    titres « À vous » plus les gestes propres au projet (`ModuleJourney.count`, lu par `countMine`).
+  - Le Brief ouvert sans titre (bouton de l'entrée du Master) est celui du projet : « Master / Brief » et son
+    parcours commun. Le statut commun du Master (`lib/workflow-status/load.ts`, `followJourney`) suit le
+    parcours : jamais « Terminé » tant qu'une étape reste à faire. Un titre abandonné nommé dans l'adresse
+    est dit au-dessus de la liste des titres, jamais remplacé par un autre.
 - **Point de départ d'un titre et master final reçu** (retours d'Ibé « PDS MIC 3 », sujets 03 et 12, 28/11/2026,
   migration `20261128190201_master_title_start`) : `lib/master-workflow/title-audio.ts` (pur, **fonction réutilisable**
   `titleAudioStatus` : départ `demo|mix|final` lu sur l'audio, sinon la réponse gardée ; Source
@@ -6667,6 +6704,16 @@ plateformes. Ses colonnes de `releases` restent (données), plus rien ne les éc
   en correction → résolue / écartée, motif). **Nouvelle version** (`prepare_distribution_version`,
   depuis la validation du Dossier) : la version validée est marquée remplacée avec son cycle, les
   six contrôles repartent à « non vérifié » (anciens résultats dans l'historique), CA13.
+- **Verrous du parcours** (audit des parcours du 29/11/2026, `lib/distribution/journey.ts`) : le
+  **Dépôt** non déclaré attend le Dossier **validé et non « À revoir »** (un écart à la source depuis
+  la version validée le verrouille, son « Se débloque après » mène à « Préparer la V(n+1) ») et le
+  Juridique « Prêt pour la sortie » validé (bouton vers l'étape `ready`) ; un dépôt déclaré reste fait.
+  La base n'impose pas encore ces deux conditions à `declare_distribution_*` (verrou d'interface seul).
+  Chaque étape verrouillée passe par `linkLockedSteps`. Une anomalie ouverte se suit au Dossier (geste
+  « Suivre l'anomalie » → étape Dossier, « Préparer la V(n+1) » sur chaque anomalie ouverte,
+  `PrepareNextLink`) ; « Corriger dans … » ouvre le titre de la sortie quand elle n'en a qu'un
+  (`anomalyMasterId`, `?titre=`), sinon l'entrée du module. Blocages et notes d'une étape d'une sortie
+  de collectif portent `subject_id` = la sortie (`stepHref` y ramène).
 - **Plateformes** (`/release/online`) : `distribution_platforms` — Spotify, Apple Music, Deezer,
   YouTube Music, Amazon Music, d'autres par leur nom ; lien officiel et disponibilité déclarée
   (responsable), **vérification** (disponible / indisponible) et **conformité** (conforme / non
@@ -8261,6 +8308,12 @@ Migrations `20261020040101_activation_stats_states.sql`, `20261020040201_activat
   un refus ; recalculée quand le journaliste est choisi.
 - **Lien de la personne** : `ContactLinkOffer` sur la carte d'une créatrice dès qu'elle a un lien
   d'accord ; `ContactLinksSection` dans « Qui fait quoi » de la Conception et de la Distribution.
+- **Activation qui attend un prérequis** (`isGated`, audit des parcours du 29/11/2026) : seuls les
+  gestes qui la préparent restent (désigner, échéance, reprendre : `trunkAction`), aucun geste de module
+  (presse, agence) ; la page montre « Elle attend » ligne par ligne (`waitsForItems`, `BlockerCallout`,
+  lien vers la dépendance ou vers `#blockers`, « Informations » alors dépliée) puis « Maintenant ». Une
+  activation verrouillée avec un geste de préparation est `current` dans le parcours. `?titre=` (projet
+  collectif) suit la ligne du tableau, le sélecteur d'activation et le retour au tableau.
 
 ## 8 terdecies. Marketing : Suivi & bilan et clôture du Marketing (`/review`, `lib/marketing/`, `components/marketing/`)
 
@@ -8424,6 +8477,12 @@ Migrations `20261026400101_activation_recette_guards.sql`, `20261026400201_marke
   `request_marketing_closure` et `decide_marketing_closure` refusent `activations_uncovered:<titres>`
   (`marketing_uncovered_activations`). Code : `BilanIssue.locked`, `reserveDecisionsFor`
   (`lib/marketing/closure/reserves.ts`), ligne « Avant la clôture » non prête.
+- **Parcours** (audit des parcours du 29/11/2026) : le Bilan provisoire attend « Activations › Première
+  activation » (lien vers les Activations) ; la Clôture reste verrouillée tant que
+  `uncoveredActivations` (même règle que `marketing_uncovered_activations`, lue, jamais réécrite) en
+  trouve, prérequis « Activations clôturées ou suivies (…) » avec les liens Activations et Réserves —
+  plus de « Demander la clôture » refusé ensuite. Chaque ligne « Pas prêt » / « Attention » d'« Avant la
+  clôture » ouvre l'endroit où elle se règle (Bilan, Réserves, Activations, Budget, Juridique).
 - **Budget et objectifs** : `budget_lines.activation_id` (même projet, `check_budget_line_activation`),
   `marketing_report_budgets.invoiced_cents` ; `lib/marketing/review/budget-breakdown.ts` et
   `objectives.ts` (purs), `StandingGoals` sous « Voir le détail » ; figure `budget_invoiced` du tableau de

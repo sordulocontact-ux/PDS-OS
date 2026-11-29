@@ -4,7 +4,12 @@ import { emailEnabled } from "@/lib/email/send";
 import { transmissionExpiry } from "@/lib/master-workflow/link-expiry";
 import { isBudgetStatus, type BudgetStatus } from "@/lib/budget/types";
 import { fr } from "@/lib/i18n/fr";
-import { liveTransmission } from "@/lib/master-workflow/journey";
+import {
+  liveTransmission,
+  masterTitleName,
+  titleSourceHref,
+  vocalsWaitedFor,
+} from "@/lib/master-workflow/journey";
 import {
   loadDirectionPerson,
   masterJourneyContext,
@@ -13,7 +18,7 @@ import { can } from "@/lib/auth/access";
 import type { JourneyTransmission } from "@/lib/master-workflow/journey-facts";
 import { loadMixVersions } from "@/lib/master-workflow/mix-versions";
 import type { MixVersionsView } from "@/lib/master-workflow/mix-types";
-import { vocalsAwaited } from "@/lib/master-workflow/source-rules";
+import { withTitre } from "@/lib/legal/title-groups";
 import {
   loadStepView,
   type StepView,
@@ -23,7 +28,6 @@ import { loadContactLinks } from "@/lib/portal/contact-links";
 import { canSeeProjectBudget } from "@/lib/projects/edit-access";
 import { createClient } from "@/lib/supabase/server";
 import type { Blocker } from "@/lib/ui/journey";
-import { masterStepHref } from "@/lib/ui/master-steps";
 
 type Stage = "mix" | "mastering";
 
@@ -85,8 +89,11 @@ export type RoundStepView = {
   brief: "ready" | "dirty" | "never";
   briefChangedSinceSent: boolean;
   // The titles of the round the engineer's package does not hold (added
-  // after the sending, audit du 28/11/2026): the package is sent again.
+  // after the sending, audit du 28/11/2026): the package is sent again. A
+  // title's page: that title only; the others are `missingElsewhere`, a
+  // line that opens their page (audit du 29/11/2026).
   missingFromPackage: string[];
+  missingElsewhere: Array<{ id: string; title: string }>;
   // What prevents the package from leaving, worded, with the step where it
   // is lifted: the final vocals awaited (« Attendre »), then the view's own.
   // Read by the page and by PO (step_status), so both say the same thing.
@@ -238,12 +245,16 @@ export async function loadRoundStep(
         revoked: pageRow.revoked,
       }
     : null;
-  const awaited =
-    stage === "mix" &&
-    facts.titles.some(
-      (t) =>
-        vocalsAwaited(t.sources[0] ?? null) && t.sources[0]?.plan === "wait",
-    );
+  // The titles whose final vocals hold the package (« Attendre »), each
+  // with its own Source.
+  const awaited = stage === "mix" ? vocalsWaitedFor(facts) : [];
+  const nameOf = (id: string, fallback: string) => {
+    const title = facts.titles.find((x) => x.id === id);
+    return title ? masterTitleName(title) : fallback;
+  };
+  const outOfPackage = live?.packageTitles
+    ? view.titles.filter((x) => !live.packageTitles?.includes(x.id))
+    : [];
   return {
     stage,
     emailEnabled: emailEnabled(),
@@ -260,15 +271,20 @@ export async function loadRoundStep(
     ).toISOString(),
     view: shown,
     blockers: [
-      ...(awaited
-        ? [
-            {
-              text: fr.masterRound.blockers.vocals,
-              href: `${masterStepHref(projectId, "source")}${masterId ? `?titre=${masterId}` : ""}`,
-            },
-          ]
-        : []),
-      ...shown.blockers,
+      ...awaited.map((x) => ({
+        text:
+          facts.titles.length > 1
+            ? fr.masterRound.blockers.vocalsOf(masterTitleName(x))
+            : fr.masterRound.blockers.vocals,
+        href: titleSourceHref(projectId, x.id),
+      })),
+      // A title's page keeps its title: « Résoudre » opens the Brief (one
+      // for the project) on it, never on another one (audit du 29/11/2026).
+      ...shown.blockers.map((b) =>
+        masterId && b.href && !b.href.includes("titre=")
+          ? { ...b, href: withTitre(b.href, masterId) }
+          : b,
+      ),
     ],
     versions: masterId
       ? {
@@ -297,10 +313,13 @@ export async function loadRoundStep(
     briefChangedSinceSent: Boolean(
       live && brief && brief.contentChangedAt > live.createdAt,
     ),
-    missingFromPackage: live?.packageTitles
-      ? view.titles
-          .filter((x) => !live.packageTitles?.includes(x.id))
-          .map((x) => x.title)
+    missingFromPackage: outOfPackage
+      .filter((x) => !masterId || x.id === masterId)
+      .map((x) => nameOf(x.id, x.title)),
+    missingElsewhere: masterId
+      ? outOfPackage
+          .filter((x) => x.id !== masterId)
+          .map((x) => ({ id: x.id, title: nameOf(x.id, x.title) }))
       : [],
     notNeeded: mixVersions.flatMap((v) =>
       v.declared && (!masterId || v.masterId === masterId)

@@ -14,7 +14,9 @@ import {
 import { UpstreamBlock } from "@/components/strategy/dimensions/upstream-block";
 import { StrategyStepFrame } from "@/components/strategy/journey/strategy-step-frame";
 import { StrategyQuestionBox } from "@/components/strategy/questions/strategy-question-box";
+import { buttonVariants } from "@/components/ui/button";
 import { ToneCallout } from "@/components/ui/tone-callout";
+import { ViewLink } from "@/components/ui/view-link";
 import { routes } from "@/lib/auth/redirects";
 import { loadMeeting } from "@/lib/calls/meeting/queries";
 import { fr } from "@/lib/i18n/fr";
@@ -103,8 +105,21 @@ export default async function StrategyDimensionsPage({
       <EditAccessProvider canEdit={canEdit}>
         <div className="flex flex-col gap-4">
           {frozen && (
-            <ToneCallout tone="info" icon={<IconLock />}>
-              {t.frozenCallout}
+            <ToneCallout
+              tone="info"
+              icon={<IconLock />}
+              as="div"
+              contentClassName="flex flex-col gap-3"
+            >
+              <span>{t.frozenCallout}</span>
+              <span>
+                <ViewLink
+                  href={routes.projectStrategyStep(projectId, "validation")}
+                  className={buttonVariants({ variant: "outline", size: "sm" })}
+                >
+                  {t.frozenOpen}
+                </ViewLink>
+              </span>
             </ToneCallout>
           )}
           {/* Started directly, the step says nothing of it: « Départ » is

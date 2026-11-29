@@ -87,6 +87,7 @@ export type PreviewGroup = {
 export function previewByTitle(
   items: Array<
     Pick<PlanItem, "key" | "kind" | "masterId" | "label" | "status"> & {
+      detail?: string | null;
       responsibleName: string | null;
       dueOn: string | null;
     }
@@ -110,7 +111,12 @@ export function previewByTitle(
       : item.masterId;
     (groups.get(masterId) ?? groups.get(null))!.actions.push({
       key: item.key,
-      label: item.label,
+      // The fiches to have filled, named (audit du 29/11/2026: « 4 fiches »,
+      // which?).
+      label:
+        item.kind === "onboarding" && item.detail
+          ? fr.legal.plan.items.onboardingOf(item.label, item.detail)
+          : item.label,
       responsible: item.responsibleName,
       dueOn: item.dueOn,
     });

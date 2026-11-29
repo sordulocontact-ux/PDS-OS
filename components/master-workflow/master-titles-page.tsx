@@ -9,6 +9,7 @@ import {
 import { WhoDoesWhatButton } from "@/components/shell/module/who-does-what-button";
 import { buttonVariants } from "@/components/ui/button";
 import { MineBadge } from "@/components/ui/mine-badge";
+import { ToneCallout } from "@/components/ui/tone-callout";
 import { ViewLink } from "@/components/ui/view-link";
 import { can } from "@/lib/auth/access";
 import { legalDemarches } from "@/lib/i18n/fr/legal-demarches";
@@ -43,9 +44,17 @@ const fr = { legalDemarches, masterJourney };
  * gesture that brings it in, « Rattacher au Catalogue » (the Juridique's
  * step of the title, the project's owner's: « À vous »), and opens it for
  * who may open the Juridique (Sacha, 28/11/2026: « Son attendu » said
- * nothing to do and led nowhere).
+ * nothing to do and led nowhere). A title named in the address but
+ * abandoned is said above the list (`abandoned`, its name), never replaced
+ * by another title (audit du 29/11/2026).
  */
-export async function MasterTitlesPage({ projectId }: { projectId: string }) {
+export async function MasterTitlesPage({
+  projectId,
+  abandoned = null,
+}: {
+  projectId: string;
+  abandoned?: string | null;
+}) {
   const [ctx, rows, scope] = await Promise.all([
     masterJourneyContext(projectId),
     loadTitlesProgress(projectId),
@@ -62,7 +71,7 @@ export async function MasterTitlesPage({ projectId }: { projectId: string }) {
       ? await loadFileRequestRecipients(projectId)
       : [];
   const brief = steps.find((s) => s.key === "brief");
-  const roles = masterRoles(facts, project.ownerName);
+  const roles = masterRoles(facts, project.ownerName, projectId);
   return (
     <div className="flex flex-col gap-6">
       <ProjectHeader
@@ -103,6 +112,11 @@ export async function MasterTitlesPage({ projectId }: { projectId: string }) {
           </>
         }
       />
+      {abandoned && (
+        <ToneCallout tone="neutral">
+          {fr.masterJourney.abandoned(abandoned)}
+        </ToneCallout>
+      )}
       <ModuleScopesList
         rows={rows
           .filter((row) => !row.abandoned)

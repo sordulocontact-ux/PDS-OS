@@ -9,6 +9,7 @@ import { productionJourney } from "@/lib/i18n/fr/production-journey";
 import { productionLight } from "@/lib/i18n/fr/production-light";
 import { productionProposal } from "@/lib/i18n/fr/production-proposal";
 import { type JourneyRole, nowOf } from "@/lib/ui/journey";
+import { linkLockedSteps } from "@/lib/ui/journey-prereqs";
 import { formatShortDay } from "@/lib/utils/day";
 
 import { stepHref } from "./href";
@@ -34,8 +35,14 @@ const r = t.roles;
 type Def = {
   key: StepKey;
   prereq: StepKey[];
-  // A prerequisite of another journey (« Montage du clip validé »).
-  gate?: { label: string; source: string; done: boolean } | null;
+  // A prerequisite of another journey (« Montage du clip validé »), and
+  // where it is lifted.
+  gate?: {
+    label: string;
+    source: string;
+    done: boolean;
+    link?: { label: string; href: string };
+  } | null;
   roles: (JourneyRole | null)[];
   done: boolean;
   // Who acts now when the step is open.
@@ -72,7 +79,7 @@ export function journeySteps(input: JourneyInput): JourneyStep[] {
         ? stepsOf(i)
         : lightSteps(i);
   const status = new Map<StepKey, JourneyStep["status"]>();
-  return defs.map((def) => {
+  const steps = defs.map((def): JourneyStep => {
     const ready =
       def.prereq.every((p) => status.get(p) === "done") &&
       (def.gate?.done ?? true);
@@ -107,6 +114,7 @@ export function journeySteps(input: JourneyInput): JourneyStep[] {
               label: def.gate.label,
               done: def.gate.done,
               module: def.gate.source,
+              ...(def.gate.link && { links: [def.gate.link] }),
             },
           ]
         : undefined,
@@ -116,6 +124,9 @@ export function journeySteps(input: JourneyInput): JourneyStep[] {
       blocked: i.blockedSteps.includes(def.key),
     };
   });
+  // Each lock names what it waits for and leads to it in one click (audit
+  // des parcours du 29/11/2026).
+  return linkLockedSteps(steps);
 }
 
 function whoProduces(i: JourneyInput): Def {
@@ -148,7 +159,12 @@ function lightSteps(i: JourneyInput): Def[] {
   const versions: Def = {
     key: "post",
     prereq: ["organisation"],
-    gate: L.gate && { label: tl.gate, source: L.gate.clip, done: L.gate.done },
+    gate: L.gate && {
+      label: tl.gate,
+      source: L.gate.clip,
+      done: L.gate.done,
+      link: { label: tl.gateOpen(L.gate.clip), href: L.gate.href },
+    },
     roles: [
       role("exec", exec, ext ? r.company : r.producer),
       role("coord", i.owner, r.owner),

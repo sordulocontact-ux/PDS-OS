@@ -87,6 +87,12 @@ export type FactRowProps = {
   current?: boolean;
   // `href` opens without moving the page (a line opened in place).
   keepScroll?: boolean;
+  // The row's anchor: « À décider » leads there, opens it and focuses its
+  // field (StepDecisions `target`, goToField).
+  id?: string;
+  // Refused at the validation (CLAUDE.md « Formulaires » 4): the row in
+  // red with its reason, its pill too; never before the first try.
+  error?: string | null;
 };
 
 /** The source line under the value (« Modifié par … » once changed). */
@@ -144,6 +150,8 @@ export function FactRowFrame({
   hrefLabel,
   current,
   keepScroll,
+  id,
+  error,
   sourceNode,
   hoverAction,
   buttonRef,
@@ -160,8 +168,19 @@ export function FactRowFrame({
   const pill = missing && missingAs === "badge";
   // Nothing chosen yet: the label reads as the title, its source under it.
   const titleOnly = pill && empty && !control;
-  const shownState =
-    state ?? (pill ? { tone: "warning" as const, label: missingLabel } : null);
+  const shownState = error
+    ? { tone: "danger" as const, label: state?.label ?? missingLabel }
+    : (state ??
+      (pill ? { tone: "warning" as const, label: missingLabel } : null));
+  // Inside a button sometimes: a span, never FieldError's paragraph.
+  const errorLine = error ? (
+    <span
+      id={id ? `${id}-error` : undefined}
+      className="text-xs font-medium text-error"
+    >
+      {error}
+    </span>
+  ) : null;
   // One line per fact (Sacha, 27/11/2026, after Accordee): the label in a
   // column on the left, the value beside it; a plain source (a place: « Réseau »,
   // « Crédits du titre ») in a hint on the right. What was said (a quote, PO's
@@ -198,6 +217,7 @@ export function FactRowFrame({
             {missing && empty && !pill ? missingLabel : value}
           </span>
           {sourceLine}
+          {errorLine}
         </span>
       </div>
       {(hint || shownState || side || hoverAction) && (
@@ -251,6 +271,7 @@ export function FactRowFrame({
           (sourceNode ?? (
             <FactSourceText source={source} changedBy={changedBy} />
           ))}
+        {!control && errorLine}
       </div>
       {(shownState || side || hoverAction) && (
         <div className="flex flex-wrap items-center gap-2 md:justify-end">
@@ -272,13 +293,21 @@ export function FactRowFrame({
           {sourceNode ?? (
             <FactSourceText source={source} changedBy={changedBy} />
           )}
+          {errorLine}
         </div>
       )}
       {below && <div className="flex flex-col gap-2 md:col-span-2">{below}</div>}
     </>
   );
+  // An anchored row: clear of the sticky head when scrolled to; refused,
+  // its tint says it before its words.
+  const anchored = cn(
+    id && "scroll-mt-24",
+    error && "bg-[var(--tone-danger-bg)]",
+  );
   const actionFrame = cn(
     frame,
+    anchored,
     "outline-none [transition:var(--transition-control)] focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-[color:var(--focus-ring)]",
     current
       ? "bg-[var(--surface-sunken)]"
@@ -290,7 +319,9 @@ export function FactRowFrame({
         ref={buttonRef}
         type="button"
         onClick={onClick}
+        id={id}
         aria-current={current || undefined}
+        aria-describedby={error && id ? `${id}-error` : undefined}
         className={cn(actionFrame, "group/fact w-full cursor-pointer text-left")}
       >
         {content}
@@ -298,6 +329,7 @@ export function FactRowFrame({
     );
   return href ? (
     <ViewLink
+      id={id}
       href={href}
       scroll={keepScroll ? false : undefined}
       aria-current={current || undefined}
@@ -306,7 +338,9 @@ export function FactRowFrame({
       {content}
     </ViewLink>
   ) : (
-    <div className={frame}>{content}</div>
+    <div id={id} className={cn(frame, anchored)}>
+      {content}
+    </div>
   );
 }
 

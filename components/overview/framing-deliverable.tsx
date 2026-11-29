@@ -15,11 +15,15 @@ const fr = { journey, projectShell };
  * le Brief de cadrage », rather than every workflow to come): its name, then
  * where it stands, read from the Cadrage's step « Brief de cadrage » — still
  * to write, whom it waits for, or what it gave — and « Ouvrir le Brief »
- * once it exists.
+ * once it exists; locked, the shortcut to the step that holds it
+ * (linkLockedSteps: « Les 6 dimensions » or the viewer's gesture there).
  */
 export function FramingDeliverable({ brief }: { brief: JourneyStep }) {
   const t = fr.projectShell.overview.deliverable;
   const locked = isLocked(brief.status);
+  const link = locked
+    ? (brief.external ?? []).flatMap((p) => (p.done ? [] : (p.links ?? [])))[0]
+    : { label: t.open, href: brief.href };
   const actor = brief.status === "done" ? null : brief.actor;
   const state = locked
     ? t.locked
@@ -51,12 +55,12 @@ export function FramingDeliverable({ brief }: { brief: JourneyStep }) {
           </p>
         )}
       </div>
-      {!locked && (
+      {link && (
         <ViewLink
-          href={brief.href}
+          href={link.href}
           className={buttonVariants({ variant: "outline", size: "sm" })}
         >
-          <ButtonRoll>{t.open}</ButtonRoll>
+          <ButtonRoll>{link.label}</ButtonRoll>
         </ViewLink>
       )}
     </ContentCard>

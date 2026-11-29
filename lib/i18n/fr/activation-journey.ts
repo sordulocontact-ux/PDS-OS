@@ -32,6 +32,7 @@ export const activationJourney = {
     mode: "Mode",
     empty:
       "Les activations arrivent quand la Stratégie est validée : chaque levier retenu peut en devenir une.",
+    openStrategy: "Ouvrir la validation de la Stratégie",
   },
   now: {
     title: "Maintenant",
@@ -145,7 +146,8 @@ export const activationJourney = {
   },
   detail: {
     gate: (what: string) => `Elle commence quand ${what}.`,
-    gateBlocker: (what: string) => `Elle attend : ${what}.`,
+    // Above what a gated activation waits for, one line each.
+    waitsTitle: "Elle attend",
     // « Clip officiel livré » (list), « le Clip officiel est livré » (callout).
     deliveredShort: (title: string) => `${title} livré`,
     cancelled: (by: string, day: string, why: string) =>

@@ -2,8 +2,12 @@ import "server-only";
 
 import { can, type Access } from "@/lib/auth/access";
 import { contractStateOf, todayInParis } from "@/lib/contracts/types";
+import { mergePeopleFacts } from "@/lib/legal/inventory-people";
 import { readInventoryRows } from "@/lib/legal/inventory-rows";
-import { legalClearanceRows } from "@/lib/legal/shared-rows";
+import {
+  abandonedMasterIds,
+  legalClearanceRows,
+} from "@/lib/legal/shared-rows";
 import { splitStates, type SplitState } from "@/lib/legal/splits/queries";
 import { unlinkedCreditsByName } from "@/lib/facts/credit-contact";
 import { isMainArtist, mainArtistOf } from "@/lib/legal/main-artist";
@@ -44,14 +48,21 @@ export async function loadLegalInventory(
   // (credits, shares, rights, declarations). The database checks it again.
   const readSplits = can(access, "manage_catalog");
   const canEditCatalog = readSplits;
-  const [rows, splitOf, clearances] = await Promise.all([
+  const [allRows, splitOf, clearances, abandoned] = await Promise.all([
     readInventoryRows(project.id, project.masters, readSplits),
     readSplits
       ? splitStates(project.id)
       : Promise.resolve(new Map<string, SplitState>()),
     // Counted from the project's clearances, read once per render.
     legalClearanceRows(project.id),
+    abandonedMasterIds(project.id),
   ]);
+  // A collective's abandoned titles ask nothing more: out of what is to do
+  // and of the counts (as the borrowings and the fiches).
+  const rows = {
+    ...allRows,
+    titles: allRows.titles.filter((master) => !abandoned.has(master.id)),
+  };
   // The borrowings the project follows: where a Cadrage constraint goes.
   const borrowings = (clearances.data ?? []).filter(
     (c) => c.status !== "abandoned",
@@ -96,16 +107,22 @@ export async function loadLegalInventory(
     ),
     section("people", [
       ...(main && credited ? [mainArtistFact(main)] : []),
-      ...perTitle((master) =>
-        peopleFacts(
-          master,
-          rows.performersOf.get(master.id) ?? [],
-          rows.creditsOf.get(master.id) ?? [],
-          rows.network,
-          { addToNetwork: can(access, "manage_network"), link: canEditCatalog },
-          sameName,
-          main,
-        ),
+      ...mergePeopleFacts(
+        rows.titles.map((master) => ({
+          title: master.title,
+          facts: peopleFacts(
+            master,
+            rows.performersOf.get(master.id) ?? [],
+            rows.creditsOf.get(master.id) ?? [],
+            rows.network,
+            {
+              addToNetwork: can(access, "manage_network"),
+              link: canEditCatalog,
+            },
+            sameName,
+            main,
+          ),
+        })),
       ),
     ]),
     ...(readSplits

@@ -304,8 +304,6 @@ export const distributionJourney = {
   deposit: {
     manual:
       "Le dépôt se fait à la main dans The Orchard. PDS OS ne transmet rien au distributeur : il prépare, contrôle et garde la trace de ce que vous déclarez.",
-    drift: (lines: string, n: number) =>
-      `Le dossier validé ne correspond plus à la source (${lines}). Préparez la V${n} avant de déposer.`,
     copyTitle: "Ce que vous saisissez dans The Orchard",
     copyMeta: "Chaque valeur se copie",
     title: "Dépôt manuel effectué dans The Orchard",
@@ -491,6 +489,7 @@ export const distributionJourney = {
     closedReserves: "Distribution clôturée avec réserves.",
     closedReservesBody:
       "Les vérifications s'arrêtent ici ; rouvrir la clôture les relance.",
+    toClosure: "Ouvrir la clôture",
   },
   closure: {
     conditions: "Conditions d'une clôture normale",
@@ -618,6 +617,7 @@ export const distributionJourney = {
       `Juridique › Prêt pour la sortie · validée par ${by} ${on}`,
     notValidated:
       "Juridique › Prêt pour la sortie · pas encore validée par la direction",
+    open: "Ouvrir Prêt pour la sortie",
     restricted:
       "Le détail se lit avec l'accès au Juridique ; la validation de la direction se voit ici.",
     states: { ok: "Validé à la source", open: "Non validé" },

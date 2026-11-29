@@ -1,5 +1,9 @@
 // Contrats générés depuis des modèles (ticket Juridique 03): the template
 // library, the mapping of a project's agreements, the filled copy.
+// « de » elides before a vowel: « Décider l'accord d'Inès Robin ».
+const deOf = (name: string) =>
+  /^[aeiouyàâéèêëîïôûüh]/i.test(name) ? `d'${name}` : `de ${name}`;
+
 export const legalContracts = {
   fields: {
     "personne.nom_civil": "Nom civil",
@@ -282,7 +286,7 @@ export const legalContracts = {
     mappingApproved: (name: string, date: string) =>
       `Contrats nécessaires confirmés par ${name} le ${date}.`,
     // The journey's « À vous » while a person is not decided.
-    approveMapping: "Décider les contrats des intervenants",
+    approveMapping: "Décider les accords des intervenants",
     columns: {
       person: "Personne",
       agreement: "Accord",
@@ -317,7 +321,12 @@ export const legalContracts = {
         "Il entre dans la bibliothèque une fois validé par la direction, et sera proposé pour ces rôles sur tous les projets.",
       choiceMissing: (name: string) =>
         `Choisissez un contrat pour ${name}, créez un modèle, ou « Pas d'accord nécessaire ».`,
-      launchFirst: "Confirmez d'abord les contrats à prévoir.",
+      // Said before the click, with the names (audit du 29/11/2026).
+      launchFirst: (names: string, many: boolean) =>
+        many
+          ? `Avant de lancer le plan, décidez les accords de ${names}.`
+          : `Avant de lancer le plan, décidez l'accord ${deOf(names)}.`,
+      decideOf: (name: string) => `Décider l'accord ${deOf(name)}`,
       done: "Contrats nécessaires confirmés",
     },
     // PDS MIC 3 (08, 09): one decision per person, saved alone, beside the
@@ -330,7 +339,9 @@ export const legalContracts = {
         decision: "Décision",
         next: "Ce qui bloque",
       },
-      openOf: (name: string) => `Ouvrir la décision de ${name}`,
+      openOf: (name: string) => `Décider l'accord ${deOf(name)}`,
+      // A line still to decide, its gesture in view.
+      act: "Décider",
       legend: "Décision",
       choices: {
         agreement: "Un accord",
@@ -347,7 +358,7 @@ export const legalContracts = {
       saving: "Enregistrement…",
       saved: (name: string) => `Décision enregistrée pour ${name}`,
       remaining: (names: string) => `Reste à décider : ${names}`,
-      verify: "Vérifier les décisions du projet",
+      verify: "Vérifier qui reste à décider",
       verifying: "Vérification…",
       allDecided: "Toutes les décisions sont prises",
       choiceMissing: "Choisissez une décision.",
@@ -390,12 +401,24 @@ export const legalContracts = {
     },
     // Ibé, 18/11/2026, § 3.5: no contract before the accord of a guest
     // artist. The titles concerned follow, when they are said.
-    awaiting: "En attente de l'accord",
-    awaitingOf: (names: string) => `En attente de l'accord · ${names}`,
+    // That accord is the Business module's negotiation (audit du
+    // 29/11/2026: « accord » also named the person's contract): said so.
+    awaiting: "Négociation à conclure",
+    awaitingOf: (names: string) => `Négociation à conclure · ${names}`,
     // Who gives it and on what (audit du 28/11/2026: « … · Néons » said
     // neither); the link after it opens « Participations et contrats ».
     awaitingGuest: (name: string, titles: string | null) =>
-      `En attente de l'accord ${/^[aeiouyhéèêàâîïôûù]/i.test(name) ? "d'" : "de "}${name}${titles ? ` sur ${titles}` : ""}.`,
+      `Négociation avec ${name} à conclure${titles ? ` sur ${titles}` : ""}.`,
+    // Each guest's negotiation in « Contrats du titre »: who carries it,
+    // where it is, or who opens it.
+    deal: {
+      carried: (who: string) => `Portée par ${who}`,
+      unassigned: "Dossier sans négociateur",
+      none: "Pas encore de dossier de négociation",
+      opens: (who: string) => `${who} ouvre le dossier`,
+      opener: (owner: string) => `La direction ou ${owner}`,
+      open: "Ouvrir la négociation",
+    },
     awaitingWhere: "Participations et contrats",
     generate: "Générer le contrat",
     generating: "Génération…",

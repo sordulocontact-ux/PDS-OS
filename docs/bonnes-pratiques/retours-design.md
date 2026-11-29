@@ -353,6 +353,8 @@ qui a été fait.
 - **À retenir** : un fait n'a sa place que s'il change ce que la personne fait à cette étape ; pas de bloc « ce que la
   machine a vérifié » qui redit l'étape, une réponse déjà donnée ou une vérification faite plus loin.
 
+---
+
 ## 29/11/2026 : la ligne sous le titre d'un module, trop loin
 
 - **Ce que Sacha a dit** : « je trouve que le header avec le texte en dessous sont trop éloignés » (Master d'un
@@ -361,3 +363,63 @@ qui a été fait.
   à part, 20 px sous une ligne rehaussée par les boutons. Tous les modules en profitent.
 - **À retenir** : ce qui qualifie un titre (échéance, sous-titre) se colle au titre ; l'espace d'une section sépare
   des blocs, pas un titre de sa propre ligne.
+
+## 29/11/2026 : deux colonnes de titres côte à côte, « Projet » comme un titre
+
+- **Ce que Sacha a dit** : sur la Source du Master d'un collectif, « sidebar de parcours et des titres, tu penses
+  vraiment que c'est la même chose ? […] on n'a vraiment pas beaucoup d'espace sur la droite pour le contenu » ; au
+  Juridique, « Projet » « a la même taille de tableau, presque tout pareil » que les titres. Proto à deux sujets,
+  puis « on peut partir sur tes deux choses recommandées […] les typos sont très grosses ».
+- **Fait** : la liste des titres de la Source (maquette d'Ibé du 15/11, d'avant le Master titre par titre) est
+  retirée ; le titre se choisit dans le fil, dont le menu montre l'état de chaque titre, et « n titres prêts · n à
+  confirmer » reste en tête. Au Juridique, « Projet » sort du tableau : une carte (`LegalProjectCard`) avec son
+  étape et ses trois parties (Dossier, Suivi, Sortie), au corps du tableau. Le titre de « Maintenant » de la Vue
+  d'ensemble passe de 24 à 18 px, son explication de 15 à 14.
+- **À retenir** : un seul sélecteur pour un même choix ; le parcours d'un titre ne se met pas à côté de la liste
+  des titres qui le change. Ce qui vaut pour tout le projet ne se range pas comme une ligne de plus parmi ses
+  parties : sa forme le dit, sans phrase. Un titre de carte reste à la taille d'un titre de section, pas d'un h1.
+
+## 29/11/2026 : le tableau des titres d'un module, moins bon que les autres
+
+- **Ce que Sacha a dit** : « Le tableau des titres comparé aux autres, il est vraiment pas bon. Dans la page
+  distribution, » (message coupé ; référence prise : le tableau « Sorties »).
+- **Fait** : `ModuleScopesList` (entrée du Master et du Juridique d'un collectif) quitte ses deux colonnes à moitié
+  (anneau, étape, « À vous » en bleu sur deux lignes) pour le modèle de « Sorties » : le nom prend la place, les
+  invités dessous (au Juridique aussi, plus « Titre · Invité » sur une ligne), puis Étape, Avancement (barre et
+  n/N, comme les parties de la carte « Projet ») et État en pastille (`WorkflowStateBadge`). La carte « Projet »
+  dit son état avec la même pastille.
+- **À retenir** : les tableaux d'un même projet parlent la même langue : une colonne par information, à la largeur
+  de ce qu'elle dit, l'état en pastille, jamais deux colonnes à 50 % qui laissent du vide.
+
+## 29/11/2026 : « À contrôler » sur une Source cochée
+
+- **Ce que Sacha a dit** : « c'est normal que le master doit être contrôlé mais la source est check ? » (titre reçu
+  avec son master final, Source « Fait à l'extérieur »).
+- **Fait** : sur la Source, la carte du master final reçu passe en pastille neutre « Master final reçu » et le lien
+  vers le contrôle en contour (`ReceivedSource`) ; le compteur « n titres prêts · … » n'y est plus (`SourceStep`).
+  L'alerte et le geste principal restent au Master final, là où le parcours dit « À vous ».
+- **À retenir** : une page montre l'état de **son** étape. Une étape cochée n'affiche jamais une couleur d'alerte ni
+  un bouton principal qui appartiennent à une autre étape ; au plus un lien discret vers elle.
+
+## 29/11/2026 : bloqué sans raccourci, et changé de page sans le demander
+
+- **Ce que Sacha a dit** : « J'ai validé la source, ça m'a changé de page sans que je demande […] ça me dit que je
+  suis bloqué, mais ça ne me donne pas de raccourci pour aller, ni comment on fait. »
+- **Fait** : « Se débloque quand … » porte un bouton par endroit où lever le blocage (`JourneyPrereq.links`,
+  `StepPanel`) : au Brief et au Mixage d'un collectif, « Confirmer / Importer la source de « titre » » pour chaque
+  titre en attente. Après un geste, l'étape ouverte d'elle-même garde le titre de la page (`titledOpen`) : un
+  compteur qui baisse ne fait plus quitter la page pour la liste des titres.
+- **À retenir** : un blocage dit **quoi** faire et **où**, avec le lien ; jamais une condition seule. Un geste
+  n'emmène ailleurs que vers une étape réellement nouvelle, et sur le même objet.
+
+## 29/11/2026 : un blocage qui ne dit ni quel son ni où
+
+- **Ce que Sacha a dit** : « s'il n'y a pas une source validée sur un titre on ne peut pas avancer mais on ne
+  sait pas c'est quel son et où le faire […] je veux que tous les parcours possibles soient fluides ».
+- **Fait (écrans)** : la Source nomme le titre (« D'où part « Ciel bas » ? ») et ses compteurs nomment chaque
+  titre avec un lien vers sa Source ; une étape verrouillée ne redit plus son blocage dans un encadré inerte
+  (`HIDDEN_IN_LOCKED_STEP`) et les blocages signalés / informations notées restent utilisables (slots de
+  `StepPanel`) ; « À décider » ouvre le champ et lui donne le focus (`StepDecisions target`) ; un Brief refusé
+  mène au premier manque, ouvert, en rouge avec sa raison ; « Ajouter les pistes » visible sur sa ligne.
+- **À retenir** : chaque blocage nomme ce qu'il attend (le titre, la personne) et mène au geste en un clic ;
+  jamais deux encadrés qui disent la même chose ; jamais un bouton mort, y compris dans un contenu inerte.

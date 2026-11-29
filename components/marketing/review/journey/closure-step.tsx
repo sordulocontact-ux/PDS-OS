@@ -14,9 +14,12 @@ import {
   isClosedState,
   referenceOf,
   reservesInTheWay,
+  uncoveredActivations,
 } from "@/lib/marketing/review/journey";
 import { money } from "@/lib/marketing/review/standing";
 import { canSeeProjectBudget } from "@/lib/projects/edit-access";
+import { routes } from "@/lib/auth/redirects";
+import { reviewStepHref } from "@/lib/ui/review-steps";
 import { reviewCheckTone } from "@/lib/ui/state-tones";
 import { createClient } from "@/lib/supabase/server";
 import { formatShortInstant } from "@/lib/utils/day";
@@ -42,6 +45,8 @@ type Check = {
   key: string;
   text: string;
   kind: keyof typeof reviewCheckTone;
+  // Where it is settled, when it is not ready.
+  href?: string;
 };
 
 /**
@@ -71,9 +76,8 @@ export async function ClosureStep({ ctx }: { ctx: ReviewContext }) {
   );
   // Each open activation is followed or accepted before the closure
   // (MKT-BIL-001; SQL marketing_uncovered_activations).
-  const uncovered = open.filter(
-    (a) => !followed.some((r) => r.activationId === a.id),
-  );
+  const uncovered = uncoveredActivations(activations, reserves);
+  const activationsHref = routes.projectActivations(project.id);
   const [flows, lines] = await Promise.all([
     loadWorkflowStates(project.id),
     canSeeProjectBudget(access, project)
@@ -97,6 +101,7 @@ export async function ClosureStep({ ctx }: { ctx: ReviewContext }) {
       key: "bilan",
       text: t.approved,
       kind: reference ? "ready" : "not_ready",
+      href: reference ? undefined : reviewStepHref(project.id, "bilan"),
     },
     {
       key: "reserves",
@@ -105,6 +110,10 @@ export async function ClosureStep({ ctx }: { ctx: ReviewContext }) {
         unarbitrated.length + toLift.length === 0 && reference
           ? "ready"
           : "not_ready",
+      href:
+        unarbitrated.length + toLift.length === 0 && reference
+          ? undefined
+          : reviewStepHref(project.id, "reserves"),
     },
     ...(uncovered.length
       ? [
@@ -115,6 +124,7 @@ export async function ClosureStep({ ctx }: { ctx: ReviewContext }) {
               uncovered.map((a) => a.title).join(", "),
             ),
             kind: "not_ready" as const,
+            href: activationsHref,
           },
         ]
       : open.length
@@ -126,6 +136,7 @@ export async function ClosureStep({ ctx }: { ctx: ReviewContext }) {
                 open.map((a) => a.title).join(", "),
               ),
               kind: "with_reserves" as const,
+              href: activationsHref,
             },
           ]
         : []),
@@ -144,6 +155,7 @@ export async function ClosureStep({ ctx }: { ctx: ReviewContext }) {
             key: "unpaid",
             text: t.unpaid(money(unpaid)),
             kind: "attention" as const,
+            href: routes.projectBudget(project.id),
           },
         ]
       : []),
@@ -153,6 +165,7 @@ export async function ClosureStep({ ctx }: { ctx: ReviewContext }) {
             key: "legal",
             text: t.legal(fr.workflowStatus.statuses[legal.status]),
             kind: "attention" as const,
+            href: routes.projectLegal(project.id),
           },
         ]
       : []),
@@ -207,6 +220,7 @@ export async function ClosureStep({ ctx }: { ctx: ReviewContext }) {
             <InfoRow
               key={c.key}
               title={c.text}
+              href={c.href}
               badge={
                 <StatusBadge tone={reviewCheckTone[c.kind]} size="sm">
                   {LABEL[c.kind]}

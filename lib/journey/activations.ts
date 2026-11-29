@@ -23,8 +23,10 @@ function statusOf(a: ActivationSummary): JourneyStatus {
   const phase = phaseOf(a);
   if (phase === 5) return "done";
   if (phase === -1) return "obsolete";
-  if (isGated(a)) return "blocked";
   const first = a.actions[0];
+  // Waiting for a prerequisite: locked, unless someone prepares it now
+  // (designate, due date, resume: its only gestures then).
+  if (isGated(a) && !first) return "blocked";
   if (!first) return "upcoming";
   // Someone else's answer, through a link or a decision, holds it.
   return !first.who.viewer && (first.who.viaLink || first.kind === "validate")

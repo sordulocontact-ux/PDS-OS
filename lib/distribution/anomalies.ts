@@ -54,24 +54,35 @@ export const DEFAULT_MODULE: Record<AnomalyKind, AnomalyModule> = {
   other: "distribution",
 };
 
-/** The screen of the owner module where the correction is made. */
+/**
+ * The screen of the owner module where the correction is made, on the
+ * release's title when it has one (a single, a collective's title release):
+ * its Catalogue sheet, its Master final and its Juridique (`?titre=`, the
+ * title carried, lib/projects/title-carry-rules.ts). An anomaly does not
+ * name its title: a release of several (an album, a compilation) opens the
+ * Catalogue's list and the modules' entries, which open on the title that
+ * waits (audit des parcours du 29/11/2026).
+ */
 export function moduleHref(
   module: AnomalyModule,
   input: {
     projectId: string;
-    firstMasterId: string | null;
+    // The release's master when it has only one, else null.
+    masterId: string | null;
     // A collective's release (lot 15).
     releaseId?: string | null;
   },
 ): string {
-  const { projectId, firstMasterId, releaseId } = input;
+  const { projectId, masterId, releaseId } = input;
+  const titre = (href: string) =>
+    masterId ? `${href}?titre=${masterId}` : href;
   switch (module) {
     case "catalog":
-      return firstMasterId ? routes.master(firstMasterId) : routes.masters;
+      return masterId ? routes.master(masterId) : routes.masters;
     case "master":
-      return masterStepHref(projectId, "final");
+      return titre(masterStepHref(projectId, "final"));
     case "legal":
-      return routes.projectLegal(projectId);
+      return titre(routes.projectLegal(projectId));
     case "design":
       return routes.projectDesign(projectId);
     case "project":
@@ -82,6 +93,10 @@ export function moduleHref(
       return distributionStepHref(projectId, "orchard", releaseId);
   }
 }
+
+/** The master a release's anomalies are about: its only one, else none. */
+export const anomalyMasterId = (masters: readonly { id: string }[]) =>
+  masters.length === 1 ? masters[0].id : null;
 
 export type Anomaly = {
   id: string;

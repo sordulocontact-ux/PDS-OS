@@ -20,6 +20,7 @@ import {
   distributionStepHref,
   type DistributionStep,
 } from "@/lib/ui/distribution-steps";
+import { linkLockedSteps } from "@/lib/ui/journey-prereqs";
 
 const fr = { distribution, distributionJourney: frDistributionJourney };
 
@@ -43,7 +44,8 @@ export type DistributionJourneyInput = {
   };
   params: { confirmedBy: string | null } | null;
   // « Juridique › Prêt pour la sortie » (loadLegalReadiness), what the
-  // deposit waits for from the Juridique.
+  // deposit waits for from the Juridique: counted, as the app says it
+  // (audit des parcours du 29/11/2026).
   legalReady: JourneyPrereq | null;
   dossier: {
     // The number of the version being prepared or decided.
@@ -217,11 +219,19 @@ export function distributionJourney(
   };
 
   const status = new Map<DistributionStep, JourneyStep["status"]>();
-  return DISTRIBUTION_STEPS.map((key) => {
+  const steps = DISTRIBUTION_STEPS.map((key): JourneyStep => {
     const o = outcomes[key];
-    const ready = PREREQ[key].every(
-      (p) => status.get(p) === "done" || status.get(p) === "rework",
-    );
+    // A deposit not declared yet waits for the dossier as validated (not
+    // « À revoir »: the approved version no longer matches the source, the
+    // next one is to prepare first) and for the Juridique « Prêt pour la
+    // sortie » (audit des parcours du 29/11/2026). A deposit declared stays
+    // done whatever changes after it.
+    const ready =
+      key === "deposit" && !o.done
+        ? status.get("dossier") === "done" && (i.legalReady?.done ?? true)
+        : PREREQ[key].every(
+            (p) => status.get(p) === "done" || status.get(p) === "rework",
+          );
     const st: JourneyStep["status"] = !ready
       ? "blocked"
       : o.rework
@@ -267,6 +277,8 @@ export function distributionJourney(
       reserve: o.reserve,
     };
   });
+  // Each lock names what it waits for and leads to it in one click.
+  return linkLockedSteps(steps);
 }
 
 function platformsOutcome(
@@ -304,8 +316,20 @@ function platformsOutcome(
           : t.todo.detectionTodoUndated,
       ),
     };
-  if (p.openAnomalies > 0 && p.allLooked)
-    return { done: false, summary: null, actor: owner(t.todo.followAnomaly) };
+  // An anomaly is followed where the next version of the dossier is
+  // prepared, once its source is corrected (audit des parcours du
+  // 29/11/2026: « Préparer la V(n+1) » is on the Dossier).
+  if (p.openAnomalies > 0 && p.allLooked) {
+    const follow = owner(t.todo.followAnomaly);
+    return {
+      done: false,
+      summary: null,
+      actor: follow && {
+        ...follow,
+        href: distributionStepHref(i.projectId, "dossier", i.releaseId),
+      },
+    };
+  }
   return {
     done: false,
     summary: null,

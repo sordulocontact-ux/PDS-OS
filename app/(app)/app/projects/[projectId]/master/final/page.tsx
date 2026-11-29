@@ -45,7 +45,18 @@ export default async function ProjectMasterFinalPage({
   // The direction opens on the invoice to pay (lot 5 of Ibé's feedback):
   // the Master final and the budget fold under it.
   const lead = leadInvoicesOf(invoices);
-  const finalStep = <FinalStep view={view} whole={whole} received={received} />;
+  const finalStep = (
+    <FinalStep
+      view={view}
+      whole={whole}
+      received={received}
+      labels={
+        scope
+          ? new Map(scope.choices.map((c) => [c.masterId, c.label]))
+          : undefined
+      }
+    />
+  );
   // A master final received to check (subject 12): « Contrôler le master
   // final reçu » heads the step, where Travail opens it.
   const toCheck =

@@ -119,8 +119,11 @@ export type PlanWorkInput = {
   forms: FormRow[];
   agreements: AgreementRow[];
   titles: TitleSynthesis[];
-  // What the dossier asks since the launch (« Ajouter au plan »).
+  // What the dossier asks since the launch (« Ajouter au plan »), named as
+  // the journey will name them (audit du 29/11/2026: « 8 nouvelles
+  // actions », which?).
   added: number;
+  addedNames?: string[];
   // A collective's title steps still open (attach, contracts, authors),
   // with their title's name.
   titleSteps: Array<{ step: JourneyStep; title: string }>;
@@ -418,7 +421,10 @@ export function planWork(input: PlanWorkInput): PlanWork {
       key: "addItems",
       title: w.lots.addItems.title(input.added),
       impact: null,
-      who: [],
+      who: [...new Set(input.addedNames ?? [])].map((label) => ({
+        label,
+        href: null,
+      })),
       responsible: input.owner.name,
       due: null,
       action: viewerIsOwner

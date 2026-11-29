@@ -1,7 +1,8 @@
 "use client";
 
+import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { useState, useTransition } from "react";
+import { Fragment, useState, useTransition } from "react";
 
 import { FormMessage } from "@/components/auth/form-message";
 import {
@@ -14,12 +15,15 @@ import { Button } from "@/components/ui/button";
 import { FactRows } from "@/components/ui/fact-row";
 import { Fold } from "@/components/ui/fold";
 import { toast } from "@/components/ui/toast";
+import { ToneCallout } from "@/components/ui/tone-callout";
 import { legal } from "@/lib/i18n/fr/legal";
+import { legalContracts } from "@/lib/i18n/fr/legal-contracts";
+import { joinNames } from "@/lib/legal/contracts/decision-view";
 import { demarcheOfItem } from "@/lib/legal/demarches/build";
 import { launchLegalPlan } from "@/lib/legal/plan/actions";
 import type { PlanRow } from "@/lib/legal/plan/queries";
 
-const fr = { legal };
+const fr = { legal, legalContracts };
 
 // The fiches of every incomplete person: one item, no démarche of its own
 // (each person's fiche is the first step of their démarche).
@@ -39,10 +43,15 @@ export function PlanForm({
   projectId,
   items,
   people,
+  undecided = [],
 }: {
   projectId: string;
   items: PlanRow[];
   people: Array<{ personId: string; name: string }>;
+  // The people whose agreement is still to decide: the launch is refused
+  // while one is left, so it is said before the click, each with the link
+  // that opens their decision (audit du 29/11/2026).
+  undecided?: Array<{ key: string; name: string }>;
 }) {
   const t = fr.legal.plan;
   const d = t.demarches;
@@ -180,6 +189,26 @@ export function PlanForm({
         </p>
       </Fold>
       <div className="flex flex-col items-start gap-3">
+        {undecided.length > 0 && (
+          <ToneCallout tone="warning">
+            {fr.legalContracts.agreements.plan.launchFirst(
+              joinNames(undecided.map((u) => u.name)),
+              undecided.length > 1,
+            )}{" "}
+            {undecided.map((u, index) => (
+              <Fragment key={u.key}>
+                {index > 0 && " · "}
+                <Link
+                  href={`?ouvrir=${encodeURIComponent(u.key)}`}
+                  scroll={false}
+                  className="font-medium underline underline-offset-2"
+                >
+                  {fr.legalContracts.agreements.plan.decideOf(u.name)}
+                </Link>
+              </Fragment>
+            ))}
+          </ToneCallout>
+        )}
         <Button
           type="button"
           size="lg"

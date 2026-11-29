@@ -58,6 +58,7 @@ export const productionLight = {
   },
   derived: "Décliné du Clip officiel",
   gate: "Montage du clip validé",
+  gateOpen: (clip: string) => `Ouvrir le montage de « ${clip} »`,
   gateWait: (clip: string) =>
     `Les versions attendent la validation du montage de « ${clip} ».`,
   facts: {

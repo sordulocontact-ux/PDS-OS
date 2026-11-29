@@ -1,4 +1,5 @@
 import { routes } from "@/lib/auth/redirects";
+import { withRelease } from "@/lib/distribution/scope";
 import type { ProjectPlan } from "@/lib/project-plan/queries";
 import { upstreamChains, type UpstreamStepKey } from "@/lib/strategy/upstream";
 
@@ -93,7 +94,8 @@ export function buildTimeline(
               date: d.dueDate,
               kind: "deliverable" as const,
               title: d.title,
-              href: routes.projectDeliverables(projectId),
+              // Its own production, opened on the viewer's step.
+              href: routes.projectProductionSheet(projectId, d.id),
             },
           ]
         : [],
@@ -104,7 +106,8 @@ export function buildTimeline(
       kind: "task" as const,
       title: t.title,
       done: t.done,
-      href: routes.projectWork(projectId),
+      // Where it is done, not the Travail at large.
+      href: t.href,
     })),
   ];
   if (plan.plannedReleaseDate)
@@ -113,7 +116,8 @@ export function buildTimeline(
       date: plan.plannedReleaseDate,
       kind: "release",
       title: releaseTitle,
-      href: routes.projectRelease(projectId),
+      // A collective: that date's release (its title's, or the compilation).
+      href: withRelease(routes.projectRelease(projectId), plan.releaseId),
     });
   // One date, one truth: once the Release tab has its planned date, it
   // stands for the project's due date too (as for the strategy countdown).

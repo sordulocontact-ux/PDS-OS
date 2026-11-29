@@ -19,6 +19,9 @@ import {
 import type { Tone } from "@/lib/ui/state-tones";
 import { formatDay } from "@/lib/utils/day";
 
+import { BRIEF_FIELDS, briefDateField } from "./brief-fields";
+import { useBriefTried } from "./brief-tried";
+
 const fr = { masterWorkflow, masterBrief };
 
 const t = fr.masterBrief;
@@ -58,6 +61,10 @@ const COLUMN: Record<BriefDate, string> = {
  */
 export function BriefContent(props: Props) {
   const { brief, canEdit, projectId, changedBy } = props;
+  // « Enregistrer le Brief » refused: the direction in red (BriefRecord).
+  const [tried] = useBriefTried();
+  const noDirection =
+    !brief.direction && !brief.references && !brief.constraints;
   // The Brief's own formats, else what the Distribution asks (ticket § 14).
   const formats = brief.formats ?? props.distributionFormats;
   const save = (patch: Parameters<typeof saveBriefFact>[1]) =>
@@ -85,16 +92,17 @@ export function BriefContent(props: Props) {
             <FactRow
               openOnRow
               key={f}
+              id={f === "direction" ? BRIEF_FIELDS.direction : undefined}
               label={t.fields[f]}
               value={brief[f]}
               missingAs="badge"
               missingLabel={t.toFill}
               state={f === "direction" ? props.directionState : null}
-              missing={
-                !brief.direction &&
-                !brief.references &&
-                !brief.constraints &&
-                f === "direction"
+              missing={noDirection && f === "direction"}
+              error={
+                tried && noDirection && f === "direction"
+                  ? t.required.direction
+                  : null
               }
               source={null}
               edit={textEdit(f)}
@@ -144,10 +152,13 @@ export function BriefContent(props: Props) {
               <FactRow
                 openOnRow
                 key={key}
+                id={briefDateField(key)}
                 label={t.fields[key]}
                 value={d.value ? formatDay(d.value) : null}
                 missingAs="badge"
-                missingLabel={t.toFill}
+                // Not asked to record the Brief: « À fixer », never the
+                // « À faire » of what blocks (audit of 29/11/2026).
+                missingLabel={t.toSet}
                 missing={!d.value && key === "masterFinalDue"}
                 // Proposed by the code, not yet in the Brief.
                 state={d.proposed ? { tone: "info", label: t.toConfirm } : null}

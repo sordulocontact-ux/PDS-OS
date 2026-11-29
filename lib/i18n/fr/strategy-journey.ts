@@ -43,13 +43,14 @@ export const strategyJourney = {
     creative: "Valide le Brief de sortie quand elle est sollicitée",
   },
   blocked: (prereqs: string) =>
-    prereqs.includes(" et ")
-      ? `S'ouvre quand ${prereqs} sont faits.`
-      : `S'ouvre quand ${prereqs} est fait.`,
+    `S'ouvre après : ${prereqs}${/[.?!]$/.test(prereqs) ? "" : "."}`,
   plan: {
     label: "Plan du projet",
+    // The plan launched without the Stratégie: launched from it.
+    toLaunch: "Stratégie lancée depuis le Plan du projet",
     module: "Cadrage",
     launched: (day: string) => `Lancé le ${day}`,
+    open: "Ouvrir le Plan du projet",
   },
   nextExternal: {
     design: { label: "Accueil", module: "Conception" },

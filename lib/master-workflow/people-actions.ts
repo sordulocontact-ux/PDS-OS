@@ -35,34 +35,42 @@ export async function setMasterPerson(
   await requireApproved();
   if (!parsed.success) return { ok: false, error: t.errors.failed };
   const p = parsed.data;
-  return withOutcome(p.projectId, ["master"], t.changed, async () => {
-    const supabase = await createClient();
-    const { error } = await supabase.rpc("direction_set_master_person", {
-      p_project_id: p.projectId,
-      p_field: p.field,
-      p_value: p.value,
-    });
-    if (error) {
-      console.error("setMasterPerson:", error.code, error.message);
-      return {
-        ok: false,
-        error:
-          error.code === "42501"
-            ? t.errors.forbidden
-            : error.message.includes("round_validated")
-              ? t.errors.roundValidated
-              : error.message.includes("validator_not_in_project")
-                ? t.errors.validator
-                : t.errors.failed,
-      };
-    }
-    if (p.value.startsWith("contact:"))
-      await addContactRole(
-        supabase,
-        p.value.slice("contact:".length),
-        "engineer",
-      );
-    revalidatePath(routes.projectMaster(p.projectId), "layout");
-    return { ok: true };
-  });
+  // A correction made on the Brief: the viewer stays there, never taken to
+  // the Mixage it reopens (audit du 29/11/2026).
+  return withOutcome(
+    p.projectId,
+    ["master"],
+    t.changed,
+    async () => {
+      const supabase = await createClient();
+      const { error } = await supabase.rpc("direction_set_master_person", {
+        p_project_id: p.projectId,
+        p_field: p.field,
+        p_value: p.value,
+      });
+      if (error) {
+        console.error("setMasterPerson:", error.code, error.message);
+        return {
+          ok: false,
+          error:
+            error.code === "42501"
+              ? t.errors.forbidden
+              : error.message.includes("round_validated")
+                ? t.errors.roundValidated
+                : error.message.includes("validator_not_in_project")
+                  ? t.errors.validator
+                  : t.errors.failed,
+        };
+      }
+      if (p.value.startsWith("contact:"))
+        await addContactRole(
+          supabase,
+          p.value.slice("contact:".length),
+          "engineer",
+        );
+      revalidatePath(routes.projectMaster(p.projectId), "layout");
+      return { ok: true };
+    },
+    { openNext: false },
+  );
 }

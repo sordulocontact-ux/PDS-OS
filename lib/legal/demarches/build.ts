@@ -16,11 +16,12 @@ import type { FormRow } from "@/lib/legal/forms/queries";
 import type { BoardRow, PlanBoard } from "@/lib/legal/plan/board";
 import type { PlanItem } from "@/lib/legal/plan/proposal";
 import type { TrackedItem } from "@/lib/legal/tracking/state";
-import type {
-  JourneyActor,
-  JourneyPrereq,
-  JourneyStatus,
-  JourneyStep,
+import {
+  type JourneyActor,
+  type JourneyPrereq,
+  type JourneyStatus,
+  type JourneyStep,
+  leadHref,
 } from "@/lib/ui/journey";
 import {
   legalDemarcheHref,
@@ -81,6 +82,9 @@ export type DemarcheContext = {
   // The people still to decide (isToDecide): their agreement is decided
   // now, even before their contract is in the plan (PDS MIC 3, 09).
   toDecide?: Set<string>;
+  // A collective's live titles by master id (project title id, label): a
+  // fiche waited for names its person's title and opens on it.
+  titleOfMaster?: Map<string, { id: string; label: string }>;
 };
 
 // Most urgent first (lib/legal/plan/board.ts).
@@ -121,7 +125,7 @@ export const demarcheSteps = (d: Demarche): JourneyStep[] =>
   d.ficheStep ? [d.ficheStep, d.step] : [d.step];
 
 /** The title of a SACEM démarche: the decision while nobody said whether
- * the title is declared, else the declaration. */
+ * the title is declared (and no bulletin is begun), else the declaration. */
 const sacemTitle = (partId: string, subject: string) =>
   partId.startsWith("sacem:")
     ? t.titles.sacemDecide(subject)
@@ -179,24 +183,52 @@ function doneSummary(kind: LegalDemarcheKind, parts: BoardRow[]) {
 }
 
 /** The fiches a title's démarches wait for (the plan's « onboarding »):
- * each credited person's, or one line beyond three. */
-function ficheprereqs(forms: FormRow[]): JourneyPrereq[] {
+ * each credited person's, or beyond three one line that counts the fiches
+ * missing. Each fiche missing has its shortcut, on its person's title in a
+ * collective (audit du 29/11/2026: « 5 fiches » named nobody, led nowhere). */
+function ficheprereqs(forms: FormRow[], ctx: DemarcheContext): JourneyPrereq[] {
   // Who is only on abandoned titles is waited for by no title.
   const credited = forms.filter(
     (f) => f.creditRoles.length > 0 && !f.onlyAbandoned,
   );
-  if (credited.length > 3)
+  // Their one live title, when they are on one only (else the page picks).
+  const titleOf = (f: FormRow) => {
+    const titles = [
+      ...new Map(
+        f.masterIds.flatMap((m) => {
+          const title = ctx.titleOfMaster?.get(m);
+          return title ? [[title.id, title] as const] : [];
+        }),
+      ).values(),
+    ];
+    return titles.length === 1 ? titles[0] : null;
+  };
+  const link = (f: FormRow) => {
+    const title = titleOf(f);
+    const href = `${legalDemarcheHref(ctx.projectId, "person", f.key)}?partie=fiche`;
+    return {
+      label: title
+        ? t.prereq.ficheOn(f.name, title.label)
+        : t.prereq.fiche(f.name),
+      href: title ? `${href}&titre=${title.id}` : href,
+    };
+  };
+  if (credited.length > 3) {
+    const missing = credited.filter((f) => f.state !== "complete");
     return [
       {
         key: "fiches",
-        label: fr.legal.plan.items.onboarding(credited.length),
-        done: credited.every((f) => f.state === "complete"),
+        label: t.prereq.fiches(missing.length || credited.length),
+        done: missing.length === 0,
+        ...(missing.length > 0 && { links: missing.map(link) }),
       },
     ];
+  }
   return credited.map((f) => ({
     key: `fiche:${f.key}`,
     label: t.prereq.fiche(f.name),
     done: f.state === "complete",
+    ...(f.state !== "complete" && { links: [link(f)] }),
   }));
 }
 
@@ -288,21 +320,13 @@ export function launchedDemarches(input: {
   ctx: DemarcheContext;
 }): Demarche[] {
   const { ctx } = input;
-  const fiches = ficheprereqs(input.forms);
+  const fiches = ficheprereqs(input.forms, ctx);
   const built = groupLines(input.board).map(({ kind, ref, parts }) => {
     const items = [
       ...new Map(
         parts.flatMap((p) => (p.item ? [[p.item.id, p.item] as const] : [])),
       ).values(),
     ];
-    // A person: their contract's item (delegated per person), else the
-    // fiches' item.
-    const own =
-      (kind === "person"
-        ? items.find((i) => i.kind === "contract")
-        : items[0]) ??
-      items[0] ??
-      null;
     const fichePart =
       kind === "person"
         ? (parts.find((p) => p.panel.kind === "fiche") ?? null)
@@ -312,6 +336,18 @@ export function launchedDemarches(input: {
     // Two steps when the person has a fiche and an agreement (or one to
     // add to the plan).
     const split = Boolean(fichePart) && (parts.length > 1 || pending);
+    // A person: their contract's item (delegated per person); the fiches'
+    // item only when the fiche is the démarche's one step. An agreement not
+    // in the plan yet has none: never the fiche's due date nor delay
+    // (audit du 29/11/2026, « Accord d'Inès Robin » showed the fiche's).
+    const contractItem =
+      kind === "person"
+        ? (items.find((i) => i.kind === "contract") ?? null)
+        : null;
+    const own =
+      kind === "person"
+        ? (contractItem ?? (split ? null : (items[0] ?? null)))
+        : (items[0] ?? null);
     const mainParts = split ? parts.filter((p) => p !== fichePart) : parts;
     const subject = bare(subjectOf(parts) ?? own?.subject ?? own?.label ?? "");
     const href = legalDemarcheHref(ctx.projectId, kind, ref);
@@ -343,9 +379,19 @@ export function launchedDemarches(input: {
     };
     const goneSummary = t.obsolete(fr.legal.tracking.reasons.titleAbandoned);
 
+    // The fiche's own item (the plan's « onboarding »): its due date, its
+    // responsible and its state, never the agreement's (audit du
+    // 29/11/2026: the fiche inherited the contract's delay or « obsolète »).
     const fiche =
       split && fichePart
-        ? personFicheStep({ ref, subject, href, part: fichePart, own, ctx })
+        ? personFicheStep({
+            ref,
+            subject,
+            href,
+            part: fichePart,
+            own: fichePart.item ?? null,
+            ctx,
+          })
         : undefined;
     const ficheStep =
       fiche && gone ? { ...fiche, ...struck, summary: goneSummary } : fiche;
@@ -358,9 +404,11 @@ export function launchedDemarches(input: {
       : current
         ? mainState({ kind, ref, current, parts: mainParts, own, ctx })
         : // An agreement not in the plan yet: decided first when it is still
-          // to decide, else added to the plan.
+          // to decide, else added to the plan; a due date passed said in
+          // red, as on any other.
           {
             status: "current" as const,
+            alert: own?.overdue ? ("overdue" as const) : undefined,
             actor: ctx.owner.name
               ? {
                   name: ctx.owner.name,
@@ -369,11 +417,11 @@ export function launchedDemarches(input: {
                   ...(ctx.toDecide?.has(ref)
                     ? {
                         todo: t.todo.mapping(subject),
-                        href: decideHref(ctx.projectId, ref),
+                        href: decideLeadHref(href, ref),
                       }
                     : {
                         todo: t.todo.addContract,
-                        href: legalStepHref(ctx.projectId, "plan"),
+                        href: leadHref(href),
                       }),
                 }
               : null,
@@ -385,7 +433,12 @@ export function launchedDemarches(input: {
           ? t.titles.fiche(subject)
           : t.titles.person(subject)
         : kind === "sacem"
-          ? sacemTitle(current?.id ?? "", subject)
+          ? sacemTitle(
+              current?.panel.kind === "sacem" && current.panel.title.formality
+                ? "formality:"
+                : (current?.id ?? ""),
+              subject,
+            )
           : t.titles[kind](subject);
     const awaiting =
       !state.actor &&
@@ -498,7 +551,10 @@ function mainState(input: {
         viewer: Boolean(responsibleId) && responsibleId === ctx.viewer.personId,
         viaLink: false,
         todo: t.todo.mapping(contract.panel.row.name),
-        href: decideHref(ctx.projectId, contract.panel.row.key),
+        href: decideLeadHref(
+          legalDemarcheHref(ctx.projectId, kind, ref),
+          contract.panel.row.key,
+        ),
       },
     };
   }
@@ -526,12 +582,18 @@ function mainState(input: {
               viewer: ctx.owner.personId === ctx.viewer.personId,
               viaLink: false,
               todo: t.todo.addContract,
-              href: legalStepHref(ctx.projectId, "plan"),
+              href: leadHref(legalDemarcheHref(ctx.projectId, kind, ref)),
             }
           : null,
       }
     : computed;
 }
+
+/** A person's decision opened at the head of their démarche (DecideLead,
+ * `?ouvrir=`): Travail and the home land on the gesture, not on the Plan
+ * d'action (audit du 29/11/2026). */
+export const decideLeadHref = (demarcheHref: string, personKey: string) =>
+  leadHref(`${demarcheHref}?ouvrir=${encodeURIComponent(personKey)}`);
 
 /** A person's decision, opened in the Plan d'action (`?ouvrir=`). */
 export const decideHref = (projectId: string, personKey: string) =>

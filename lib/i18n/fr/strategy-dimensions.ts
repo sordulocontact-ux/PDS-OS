@@ -99,6 +99,7 @@ export const strategyDimensions = {
   counter: (complete: number, toDecide: number, toComplete: number) =>
     `${complete} ${complete > 1 ? "complétées" : "complétée"} · ${toDecide} à arbitrer · ${toComplete} à compléter`,
   frozenCallout: "La Stratégie est figée pendant sa validation.",
+  frozenOpen: "Ouvrir la validation",
   nothingYet: "Rien de renseigné pour l'instant.",
   // Facts at the head of the step.
   // Sources of a line.

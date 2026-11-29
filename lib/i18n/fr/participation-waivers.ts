@@ -29,7 +29,13 @@ export const participationWaivers = {
     shoot: (names: string) => `Tournage bloqué sans dérogation : ${names}.`,
     release: (names: string) => `Sortie bloquée sans dérogation : ${names}.`,
     body: "La préparation et l'enregistrement continuent. Faites signer les contrats, ou demandez à la direction une dérogation.",
-    link: "Participations et contrats",
+    // One way per missing contract (audit du 29/11/2026), on its title's
+    // Juridique.
+    open: (artist: string) => `Contrat ${de(artist)}`,
+    openOn: (artist: string, title: string) =>
+      `Contrat ${de(artist)} · ${title}`,
+    // Anyone without the Juridique: who answers for it.
+    owner: (name: string) => `Le Juridique est suivi par ${name}.`,
   },
   // The shoot step.
   shoot: {

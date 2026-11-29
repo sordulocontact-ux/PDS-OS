@@ -72,7 +72,24 @@ export function DemarcheBody({
   // « Déjà fait ». A done démarche shows its last part.
   const atWork = current ?? parts[parts.length - 1] ?? null;
   const fiche = parts.find((p) => p.panel.kind === "fiche") ?? null;
-  const shown = focus === "fiche" && fiche ? fiche : atWork;
+  // A person's agreement whose contract is not in the plan yet: its page is
+  // its gesture (the lead), never the fiche again, which has its own step
+  // (audit du 29/11/2026).
+  const agreementOnly =
+    focus !== "fiche" &&
+    Boolean(demarche.ficheStep) &&
+    parts.every((p) => p.panel.kind === "fiche");
+  const shown = agreementOnly
+    ? null
+    : focus === "fiche" && fiche
+      ? fiche
+      : atWork;
+  // Who answers for the step shown: on the fiche's own step, the fiche's
+  // item (its responsible, due date and delay), never the agreement's
+  // (audit du 29/11/2026).
+  const ficheStep = focus === "fiche" ? demarche.ficheStep : undefined;
+  const ownerItem = ficheStep ? (fiche?.item ?? null) : own;
+  const ownerStep = ficheStep ?? demarche.step;
   // Opened on the fiche while the contract is at work: back to it — unless
   // the fiche is a step of its own, beside the agreement in the journey.
   const back =
@@ -127,20 +144,22 @@ export function DemarcheBody({
       {/* Who answers for it, the exchanges, then the rare way out: one group
           at the foot (Sacha, 09/11/2026: « cette partie est vraiment moche »). */}
       <div className="mt-3.5 flex flex-col gap-2">
-        {own && demarche.step.status !== "done" && (
-          <DemarcheOwner
-            owner={{
-              projectId,
-              itemId: own.id,
-              label: demarche.step.title,
-              responsibleId: own.responsibleId,
-              responsibleName: own.responsibleName,
-              dueOn: own.dueOn,
-              people,
-            }}
-            overdue={demarche.step.alert === "overdue"}
-          />
-        )}
+        {ownerItem &&
+          ownerStep.status !== "done" &&
+          ownerStep.status !== "obsolete" && (
+            <DemarcheOwner
+              owner={{
+                projectId,
+                itemId: ownerItem.id,
+                label: ownerStep.title,
+                responsibleId: ownerItem.responsibleId,
+                responsibleName: ownerItem.responsibleName,
+                dueOn: ownerItem.dueOn,
+                people,
+              }}
+              overdue={ownerStep.alert === "overdue"}
+            />
+          )}
         {shown?.panel.kind === "clearance" && (
           <ClearanceExchanges clearance={shown.panel.clearance} />
         )}

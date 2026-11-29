@@ -80,7 +80,9 @@ export function usePublishResult() {
       const open = result.open;
       const away = open && pathOf(open.href) !== pathname ? open : null;
       if (away && result.done) carried = { path: pathOf(away.href), result };
-      else if (result.done) show?.(result);
+      // Nothing opened: never « Étape ouverte pour vous » on the page where
+      // the person already is (audit des parcours du 29/11/2026).
+      else if (result.done) show?.({ ...result, open: undefined });
       if (away) router.push(away.href);
     },
     [show, router, pathname],

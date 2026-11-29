@@ -12,6 +12,7 @@ import { ToneCallout } from "@/components/ui/tone-callout";
 import type { YesNo } from "@/components/ui/yes-no-choice";
 import { auth } from "@/lib/i18n/fr/auth";
 import { legal } from "@/lib/i18n/fr/legal";
+import { saysNothing } from "@/lib/legal/intake/cadrage";
 import { factLabel } from "@/lib/legal/intake/labels";
 import {
   interpretLegalAnswer,
@@ -82,8 +83,16 @@ export function QuestionCard({
   const yesNo = noneLabel ? t.yesNo[question.key] : undefined;
   // What the question already holds says where the choice starts: a « none »
   // answered or said by the Cadrage → « Non », anything else said → « Oui ».
+  // A Cadrage text saying « nothing » ticks nothing: it is shown as the source.
+  const cadrageDenies =
+    !correcting &&
+    from === "cadrage" &&
+    !!yesNo &&
+    question.suggestion !== null &&
+    question.suggestion !== t.cadrageNone[question.key] &&
+    saysNothing(question.suggestion);
   const startChoice = ((): YesNo | null => {
-    if (!yesNo) return null;
+    if (!yesNo || cadrageDenies) return null;
     if (correcting)
       return question.facts.some((f) => f.kind === "none") ? "no" : "yes";
     if (question.suggestion === null) return null;
@@ -92,7 +101,7 @@ export function QuestionCard({
   const [choice, setChoice] = useState(startChoice);
   // A « none » is the choice, never words left in the field for « Oui ».
   const [text, setText] = useState(
-    startChoice === "no"
+    startChoice === "no" || cadrageDenies
       ? ""
       : correcting
         ? (question.lastAnswer ?? "")
@@ -210,6 +219,7 @@ export function QuestionCard({
               : q.hint
           }
           noFromCadrage={from === "cadrage"}
+          cadrageSaid={cadrageDenies ? question.suggestion : null}
           text={text}
           onText={setText}
           disabled={reading || saving}
@@ -218,7 +228,7 @@ export function QuestionCard({
       {shared && (review || field || choice === "no") && (
         <CheckboxField
           name={`${answerName}-all`}
-          label={t.sameForAll(siblings.length)}
+          label={t.sameForAll(siblings.length, siblings[0]?.title ?? null)}
           checked={forAll}
           onChange={setForAll}
         />

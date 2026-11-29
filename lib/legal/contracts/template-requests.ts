@@ -92,3 +92,21 @@ export function latestRequestOf(
   for (const r of requests) if (!out.has(r.key)) out.set(r.key, r);
   return out;
 }
+
+/** Per person, their latest request as « Contrats à prévoir » and the
+ * decision panel read it (RequestState). */
+export function requestStatesOf(requests: TemplateRequest[]): Record<
+  string,
+  {
+    name: string;
+    pending: boolean;
+    refusal: TemplateRequest["refusal"];
+  }
+> {
+  return Object.fromEntries(
+    [...latestRequestOf(requests)].map(([key, r]) => [
+      key,
+      { name: r.name, pending: r.status === "draft", refusal: r.refusal },
+    ]),
+  );
+}

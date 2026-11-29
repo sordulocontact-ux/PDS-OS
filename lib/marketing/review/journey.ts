@@ -5,6 +5,7 @@
 // from PO (CLAUDE.md, rule 6). The project's responsible prepares, submits,
 // arbitrates and asks; the direction (the holder of « validate ») decides.
 
+import { routes } from "@/lib/auth/redirects";
 import { reviewJourney as frReviewJourney } from "@/lib/i18n/fr/review-journey";
 import type { MarketingClosure } from "@/lib/marketing/closure/queries";
 import type { Approval } from "@/lib/marketing/reports/approvals";
@@ -16,6 +17,7 @@ import type {
   JourneyStep,
   JourneyStatus,
 } from "@/lib/ui/journey";
+import { linkLockedSteps } from "@/lib/ui/journey-prereqs";
 import { reviewStepHref, type ReviewStepKey } from "@/lib/ui/review-steps";
 
 const fr = { reviewJourney: frReviewJourney };
@@ -30,7 +32,10 @@ export type ReviewJourneyInput = {
   owner: Person | null;
   // The direction: the organisation's one holder of « validate ».
   validator: Person | null;
-  activationsCount: number;
+  // The project's activations: the bilan opens at the first one, the
+  // closure asks each open one followed or accepted (SQL
+  // marketing_uncovered_activations).
+  activations: Array<{ id: string; title: string; status: string }>;
   // The release (ISO day): the bilan is prepared from that day on.
   releaseDate: string | null;
   today: string;
@@ -72,6 +77,29 @@ export const activeClosureOf = (closures: MarketingClosure[]) =>
 export const isClosedState = (state: string) =>
   state === "closed_clean" || state === "closed_with_reserves";
 
+/**
+ * The open activations (neither closed nor cancelled) without a reserve
+ * followed after the closure or accepted as a limit: request_marketing_
+ * closure refuses them (`activations_uncovered`, MKT-BIL-001). The same
+ * rule as SQL marketing_uncovered_activations, read here, never rewritten.
+ */
+export function uncoveredActivations<A extends { id: string; status: string }>(
+  activations: A[],
+  reserves: Reserve[],
+): A[] {
+  return activations.filter(
+    (a) =>
+      a.status !== "closed" &&
+      a.status !== "cancelled" &&
+      !reserves.some(
+        (r) =>
+          r.activationId === a.id &&
+          r.status === "arbitrated" &&
+          (r.decision === "follow_up" || r.decision === "accepted_limit"),
+      ),
+  );
+}
+
 /** Reserves no closing may pass: not arbitrated, or « à lever » not lifted. */
 export const reservesInTheWay = (reserves: Reserve[]) => ({
   unarbitrated: reserves.filter((r) => r.status === "open"),
@@ -111,6 +139,7 @@ export function reviewJourney(input: ReviewJourneyInput): ReviewJourneyStep[] {
       : []),
   ];
   const href = (key: ReviewStepKey) => reviewStepHref(input.projectId, key);
+  const activationsHref = routes.projectActivations(input.projectId);
 
   // 1. Bilan provisoire.
   const latest = reports[0] ?? null;
@@ -119,8 +148,9 @@ export function reviewJourney(input: ReviewJourneyInput): ReviewJourneyStep[] {
   const bilanDone = reference !== null && !open;
   const released =
     input.releaseDate === null || input.today >= input.releaseDate;
+  const activationsCount = input.activations.length;
   let bilanActor: JourneyActor | null = null;
-  if (!bilanDone && input.activationsCount > 0) {
+  if (!bilanDone && activationsCount > 0) {
     if (!latest || latest.state === "changes_requested")
       bilanActor = released
         ? actor(owner, t.todo.prepare((latest?.version ?? 0) + 1))
@@ -132,7 +162,7 @@ export function reviewJourney(input: ReviewJourneyInput): ReviewJourneyStep[] {
     else if (latest.state === "to_validate")
       bilanActor = actor(validator, t.todo.approve, "validate");
   }
-  const bilanLocked = input.activationsCount === 0 && reports.length === 0;
+  const bilanLocked = activationsCount === 0 && reports.length === 0;
   const status = (done: boolean, locked: boolean): JourneyStatus =>
     done ? "done" : locked ? "blocked" : "current";
 
@@ -147,17 +177,23 @@ export function reviewJourney(input: ReviewJourneyInput): ReviewJourneyStep[] {
         ? actor(owner, t.todo.arbitrate(unarbitrated.length))
         : actor(owner, t.todo.lift(toLift[0].description));
 
-  // 3. Clôture du Marketing.
+  // 3. Clôture du Marketing: asked once the reserves are settled and every
+  // open activation is followed or accepted (the SQL refuses it otherwise).
   const active = activeClosureOf(closures);
   const closed = active !== null && isClosedState(active.state);
+  const uncovered = active
+    ? []
+    : uncoveredActivations(input.activations, reserves);
+  const closureLocked = !reservesDone || uncovered.length > 0;
   const closureActor =
-    !reservesDone || closed
+    closureLocked || closed
       ? null
       : active?.state === "requested"
         ? actor(validator, t.todo.close, "validate")
         : actor(owner, t.todo.request);
 
-  return [
+  // A locked step leads to the open step that holds it.
+  return linkLockedSteps<ReviewJourneyStep>([
     {
       key: "bilan",
       href: href("bilan"),
@@ -168,12 +204,14 @@ export function reviewJourney(input: ReviewJourneyInput): ReviewJourneyStep[] {
       validator: null,
       roles,
       prereq: [],
+      // The first activation created, in the Activations.
       external: [
         {
           key: "activations",
           label: t.prereq.label,
           module: t.prereq.module,
-          done: input.activationsCount > 0,
+          done: activationsCount > 0,
+          links: [{ label: t.prereq.open, href: activationsHref }],
         },
       ],
       next: ["reserves"],
@@ -210,11 +248,28 @@ export function reviewJourney(input: ReviewJourneyInput): ReviewJourneyStep[] {
       href: href("closure"),
       title: t.steps.closure.title,
       why: t.steps.closure.why,
-      status: status(closed, !reservesDone),
+      status: status(closed, closureLocked),
       owner: null,
       validator: null,
       roles,
       prereq: ["reserves"],
+      external: uncovered.length
+        ? [
+            {
+              key: "covered",
+              label: t.prereq.covered(uncovered.map((a) => a.title).join(", ")),
+              done: false,
+              links: [
+                { label: t.prereq.open, href: activationsHref },
+                ...(reserves.some((r) =>
+                  uncovered.some((a) => a.id === r.activationId),
+                )
+                  ? [{ label: t.prereq.openReserves, href: href("reserves") }]
+                  : []),
+              ],
+            },
+          ]
+        : undefined,
       next: [],
       actor: closureActor,
       summary: closed
@@ -222,5 +277,5 @@ export function reviewJourney(input: ReviewJourneyInput): ReviewJourneyStep[] {
         : null,
       reserve: active?.state === "closed_with_reserves",
     },
-  ];
+  ]);
 }

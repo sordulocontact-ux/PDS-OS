@@ -14,6 +14,7 @@ import type {
 } from "@/lib/utils/write-result";
 
 import { routes } from "@/lib/auth/redirects";
+import { countedTitlesProject } from "@/lib/projects/counted-titles";
 import { getProject } from "@/lib/projects/queries";
 import { projectVersion } from "@/lib/projects/version-cache";
 
@@ -26,8 +27,14 @@ const MAX = 4;
 const id = (place: string, key: string, href: string) =>
   `${place}|${key}|${href}`;
 
+// Who acts where: the place, the step, its page (its anchor left out) and
+// the person, never the wording of the action. A count that changed
+// (« Confirmer la source de 2 titres » → « de 1 titre », « Vérifier les
+// plateformes (2 sur 5) » → « (3 sur 5) ») or a name that moved on (« Valider
+// la fiche A » → « … B ») is the same action, not a new one to open or to
+// announce (audit des parcours du 29/11/2026).
 const actingId = (a: ProjectAction) =>
-  `${id(a.place, a.step.key, a.step.href)}|${a.step.actor?.name}|${a.step.actor?.todo}`;
+  `${id(a.place, a.step.key, a.step.href.split("#")[0])}|${a.step.actor?.name}`;
 
 /**
  * What a gesture changed (VISION-UX rule 7): who acts now that did not
@@ -52,7 +59,18 @@ export function outcomeOf(
     todo: a.step.actor?.todo ?? "",
     step: `${a.place} › ${a.step.title}`,
   }));
-  const mine = fresh.find((a) => a.step.actor?.viewer);
+  // Opened by itself only on a step the viewer had nothing to do on before:
+  // the same step on another title or another person's fiche is not new
+  // to them (« ça m'a changé de page sans que je demande », Sacha
+  // 29/11/2026).
+  const hadStep = new Set(
+    before.mine
+      .filter((a) => a.step.actor?.viewer)
+      .map((a) => `${a.place}|${a.step.key}`),
+  );
+  const mine = fresh.find(
+    (a) => a.step.actor?.viewer && !hadStep.has(`${a.place}|${a.step.key}`),
+  );
   const open: ResultOpen | undefined = mine && {
     href: actionHref(mine.step),
     step: `${mine.place} › ${mine.step.title}`,
@@ -154,7 +172,7 @@ export async function withOutcome<R extends WriteResult>(
   } as R;
 }
 
-/** A collective's Master is worked title by title: a step of it named
+/** A Master of several titles is worked title by title: a step of it named
  * without its title would open on a title chosen by the code. It opens on
  * the title the gesture was made from (its page's `titre`): a count that
  * changed (« Confirmer la source de 1 titre ») then stays on that page, a
@@ -168,8 +186,13 @@ async function titledOpen(
   const master = routes.projectMaster(projectId);
   if (!open.href.startsWith(`${master}/`) || open.href.includes("titre="))
     return open;
+  // Any Master of several titles is worked title by title (29/11/2026).
   const project = await getProject(projectId);
-  if (!project?.collective) return open;
+  if (
+    !project ||
+    (!project.collective && countedTitlesProject(project).masters.length < 2)
+  )
+    return open;
   const titre = await gestureTitle(master);
   if (!titre) return { ...open, href: master };
   const [path, anchor] = open.href.split("#");

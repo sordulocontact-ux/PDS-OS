@@ -9,7 +9,10 @@ import { fr } from "@/lib/i18n/fr";
 import { loadClearances } from "@/lib/legal/clearance/queries";
 import { loadConfirmation } from "@/lib/legal/confirmation/queries";
 import { loadAgreements } from "@/lib/legal/contracts/queries";
-import { isToDecide } from "@/lib/legal/contracts/decision-view";
+import {
+  isToDecide,
+  undecidedAgreements,
+} from "@/lib/legal/contracts/decision-view";
 import { loadTemplateRequests } from "@/lib/legal/contracts/template-requests";
 import { withInvoices } from "@/lib/legal/invoices/journey";
 import { loadInvoiceStates } from "@/lib/invoices/states";
@@ -25,7 +28,11 @@ import { loadIntake } from "@/lib/legal/intake/queries";
 import { loadLegalInventory } from "@/lib/legal/inventory";
 import { legalJourney } from "@/lib/legal/journey";
 import { planBoard } from "@/lib/legal/plan/board";
-import { withProjectTitleNames } from "@/lib/legal/title-contracts";
+import {
+  legalProjectTitles,
+  withProjectTitleNames,
+} from "@/lib/legal/title-contracts";
+import { titleLabelOf } from "@/lib/legal/title-contracts-rules";
 import { legalReadiness } from "@/lib/legal/readiness/controls";
 import { loadReadinessInputs } from "@/lib/legal/readiness/queries";
 import { loadLegalPlan, proposeLegalPlan } from "@/lib/legal/plan/queries";
@@ -109,8 +116,28 @@ export const legalJourneyContext = trackedCache(
     const ownerPerson = project.ownerPersonId
       ? { personId: project.ownerPersonId, name: project.ownerName ?? "—" }
       : { personId: access.personId, name: viewerName };
+    // A collective's live titles by master: a fiche waited for names the
+    // title of its person and opens on it (audit du 29/11/2026). Read once
+    // per render (withProjectTitleNames read them already).
+    const liveTitles = project.collective
+      ? (await legalProjectTitles(projectId)).filter(
+          (title) => title.master && title.status !== "abandoned",
+        )
+      : [];
     const ctx: DemarcheContext = {
       projectId,
+      titleOfMaster: new Map(
+        liveTitles.flatMap((title) =>
+          title.master
+            ? [
+                [
+                  title.master.id,
+                  { id: title.id, label: titleLabelOf(title) },
+                ] as const,
+              ]
+            : [],
+        ),
+      ),
       viewer: {
         personId: access.personId,
         name: viewerName,
@@ -205,9 +232,7 @@ export const legalJourneyContext = trackedCache(
       plan: {
         launched: plan.state === "launched",
         items: plan.state === "launched" ? plan.items.length : 0,
-        contractsToConfirm: agreements.rows.some(
-          (r) => r.contactId && !r.contract && r.state === "unmapped",
-        ),
+        contractsToConfirm: undecidedAgreements(agreements.rows).length > 0,
         // Templates asked of the direction: its decision, in this step.
         templatesToValidate: templateRequests
           .filter((r) => r.status === "draft")

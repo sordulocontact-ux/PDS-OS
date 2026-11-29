@@ -10,6 +10,7 @@ import { contractSignerDraft } from "@/lib/contracts/signer-email";
 import { FormalityCard } from "@/components/legal/formalities/formality-card";
 import { ContractPanel } from "@/components/legal/tracking/contract-panel";
 import { FichePanel } from "@/components/legal/tracking/fiche-panel";
+import { SacemDeclaredButton } from "@/components/legal/demarches/sacem-declared-button";
 import { SplitPanel } from "@/components/legal/tracking/split-panel";
 import { Button } from "@/components/ui/button";
 import { NextCard } from "@/components/ui/next-card";
@@ -130,26 +131,52 @@ export async function DemarchePart({
     case "sacem":
       // Nobody said whether the title is declared, or a third party
       // declares it (PDS MIC 3, 05): its decision, in the Plan d'action's
-      // titles, not a bulletin to prepare.
+      // titles, not a bulletin to prepare. A bulletin already begun is
+      // shown as it is (audit du 29/11/2026).
       if (
-        row.id.startsWith("sacem:") ||
-        (!panel.title.formality && row.item?.current === "waiting_external")
-      )
-        return (
-          <ToneCallout tone={row.id.startsWith("sacem:") ? "action" : "info"}>
-            {row.id.startsWith("sacem:")
-              ? fr.legalDemarches.todo.decideSacem(panel.title.title)
-              : fr.legalDemarches.reasons.sacemThirdParty}{" "}
-            <Link
-              href={sacemDecisionHref(projectId, panel.title.masterId)}
-              className="underline underline-offset-4"
+        !panel.title.formality &&
+        (row.id.startsWith("sacem:") ||
+          row.item?.current === "waiting_external")
+      ) {
+        // The decision: its button, never a link inside a grey note
+        // (audit du 29/11/2026).
+        if (row.id.startsWith("sacem:"))
+          return (
+            <Button
+              className="self-start"
+              nativeButton={false}
+              render={
+                <Link
+                  href={sacemDecisionHref(projectId, panel.title.masterId)}
+                />
+              }
             >
-              {row.id.startsWith("sacem:")
-                ? fr.legalDemarches.work.sacemOpen
-                : fr.legalDemarches.work.sacemSee}
-            </Link>
-          </ToneCallout>
+              {fr.legalDemarches.work.sacemOpen}
+            </Button>
+          );
+        // The third party's declaration: PDS says it is done (audit du
+        // 29/11/2026: nothing ended the step).
+        return (
+          <div className="flex flex-col gap-3">
+            <ToneCallout tone="info">
+              {panel.thirdParty
+                ? fr.legalDemarches.reasons.sacemThirdPartyOf(panel.thirdParty)
+                : fr.legalDemarches.reasons.sacemThirdParty}{" "}
+              <Link
+                href={sacemDecisionHref(projectId, panel.title.masterId)}
+                className="underline underline-offset-4"
+              >
+                {fr.legalDemarches.work.sacemSee}
+              </Link>
+            </ToneCallout>
+            <SacemDeclaredButton
+              projectId={projectId}
+              masterId={panel.title.masterId}
+              thirdParty={panel.thirdParty ?? null}
+            />
+          </div>
         );
+      }
       return (
         <>
           {row.item?.current === "blocked" && (

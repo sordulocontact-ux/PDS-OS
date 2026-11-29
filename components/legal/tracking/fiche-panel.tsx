@@ -16,6 +16,7 @@ import { toast } from "@/components/ui/toast";
 import { ToneCallout } from "@/components/ui/tone-callout";
 import { routes } from "@/lib/auth/redirects";
 import { legal } from "@/lib/i18n/fr/legal";
+import { legalDemarches } from "@/lib/i18n/fr/legal-demarches";
 import { legalForms } from "@/lib/i18n/fr/legal-forms";
 import { masterPage } from "@/lib/i18n/fr/master-page";
 import {
@@ -25,12 +26,13 @@ import {
   reviewLegalForm,
 } from "@/lib/legal/forms/actions";
 import { ficheMissing } from "@/lib/legal/forms/completeness";
+import { remindLegalForms } from "@/lib/legal/plan/actions";
 import type { FormRow } from "@/lib/legal/forms/queries";
 import { missingLabels } from "@/lib/legal/forms/state";
 import { formatInstant } from "@/lib/utils/instant";
 import type { WriteResult } from "@/lib/utils/write-result";
 
-const fr = { legal, legalForms, masterPage };
+const fr = { legal, legalDemarches, legalForms, masterPage };
 
 const muted =
   "text-[length:var(--type-body-sm)] leading-[var(--type-body-sm-lh)] text-[color:var(--text-secondary)]";
@@ -59,6 +61,7 @@ export function FichePanel({
 }) {
   const t = fr.legalForms.page;
   const p = fr.legal.panels.fiche;
+  const w = fr.legalDemarches.work.waiting;
   const [pending, startTransition] = useTransition();
   const [message, setMessage] = useState<string>(t.emailed.body);
   const publish = usePublishResult();
@@ -175,12 +178,26 @@ export function FichePanel({
       </div>
     );
 
-  // Awaited, said as the Master says it (Sacha, 06/11/2026), then the
-  // link; when it was sent is in « Déjà fait ».
+  // Awaited: whom it waits for is said once, by the step (StepWaiting,
+  // audit du 29/11/2026: twice), then « Relancer » in view, never only in
+  // the link's fold, then the link; when it was sent is in « Déjà fait ».
   if (row.state === "sent")
     return (
       <div className="flex flex-col gap-3">
-        <ToneCallout tone="info">{p.waiting(row.name)}</ToneCallout>
+        {row.contactId && row.canEmail && (
+          <Button
+            type="button"
+            variant="outline"
+            className="self-start"
+            disabled={pending}
+            aria-busy={pending || undefined}
+            onClick={() =>
+              decide(() => remindLegalForms(projectId, [row.contactId!]))
+            }
+          >
+            {pending ? w.reminding : w.remind}
+          </Button>
+        )}
         {personLink}
       </div>
     );

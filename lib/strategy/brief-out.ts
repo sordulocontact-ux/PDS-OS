@@ -35,7 +35,11 @@ export const briefOutSchema = z.object({
     lines: z.number().optional(),
     envelopeToConfirm: z.boolean().optional(),
   }),
-  openPoints: z.array(z.string()),
+  // A point settled elsewhere (a legal action) carries where; older
+  // versions hold the text alone.
+  openPoints: z.array(
+    z.union([z.string(), z.object({ text: z.string(), href: z.string() })]),
+  ),
 });
 export type BriefOut = z.infer<typeof briefOutSchema>;
 
@@ -81,6 +85,8 @@ export function briefOutFrom(
       lines: (budget?.lines ?? []).filter((l) => l.state === "proposed").length,
       envelopeToConfirm: budget?.envelope === "to_confirm",
     },
-    openPoints: model.openPoints.map((p) => p.text),
+    openPoints: model.openPoints.map((p) =>
+      p.href ? { text: p.text, href: p.href } : p.text,
+    ),
   };
 }

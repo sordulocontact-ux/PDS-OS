@@ -18,8 +18,10 @@ import {
   SACEM_STATES,
 } from "@/lib/legal/sacem-titles";
 import { ruleNatureOf } from "@/lib/legal/title-synthesis";
+import { legalOutcome } from "@/lib/legal/outcome";
 import { getProject } from "@/lib/projects/queries";
 import { createClient } from "@/lib/supabase/server";
+import type { WriteResult } from "@/lib/utils/write-result";
 
 const fr = { auth, legal };
 
@@ -156,4 +158,49 @@ export async function saveTitleSacem(
   revalidatePath(routes.projectLegal(loaded.project.id), "layout");
   revalidatePath(routes.projectWork(loaded.project.id));
   return { ok: true };
+}
+
+const thirdPartyDoneSchema = z.object({
+  projectId: catalogIdSchema,
+  masterId: catalogIdSchema,
+  thirdParty: z.string().trim().max(200).nullable(),
+});
+
+/** « Marquer comme déclarée »: the third party who declares a title said it
+ * is done (audit du 29/11/2026: the step waited for « un tiers » with no
+ * way to end it). The title's own SACEM (set_legal_sacem_title) becomes
+ * « Oui · un tiers · déjà effectuée », its third party kept; the plan's
+ * follow-up then reads done (legal_follow_sacem_items). */
+export async function markThirdPartySacemDone(
+  input: z.input<typeof thirdPartyDoneSchema>,
+): Promise<WriteResult> {
+  const t = fr.legal.titles.sacemForm;
+  const parsed = thirdPartyDoneSchema.safeParse(input);
+  if (!parsed.success) return { ok: false, error: t.failed };
+  const loaded = await projectFor(parsed.data.projectId);
+  if (!loaded) return { ok: false, error: fr.auth.errors.forbidden };
+  const d = parsed.data;
+  if (!loaded.project.masters.some((m) => m.id === d.masterId))
+    return { ok: false, error: fr.auth.errors.forbidden };
+  return legalOutcome(loaded.project.id, t.thirdPartyDone, async () => {
+    const supabase = await createClient();
+    const { error } = await supabase.rpc("set_legal_sacem_title", {
+      p_project_id: loaded.project.id,
+      p_master_id: d.masterId,
+      p_declaration: "yes",
+      p_handled_by: "third_party",
+      p_state: "done",
+      p_third_party: d.thirdParty || null,
+    });
+    if (error) {
+      console.error("markThirdPartySacemDone:", error.message);
+      return {
+        ok: false,
+        error: error.code === "42501" ? fr.auth.errors.forbidden : t.failed,
+      };
+    }
+    revalidatePath(routes.projectLegal(loaded.project.id), "layout");
+    revalidatePath(routes.projectWork(loaded.project.id));
+    return { ok: true };
+  });
 }

@@ -4,15 +4,19 @@
 // (CLAUDE.md, rule 6). Several titles: each step is done when every title
 // of the round is; the first title still waiting names the action.
 
+import { routes } from "@/lib/auth/redirects";
 import { masterInHouse } from "@/lib/i18n/fr/master-inhouse";
 import { masterInvoice } from "@/lib/i18n/fr/master-invoice";
 import { masterJourney as frMasterJourney } from "@/lib/i18n/fr/master-journey";
 import { shell } from "@/lib/i18n/fr/shell";
+import { withTitre } from "@/lib/legal/title-groups";
 import {
+  actionHref,
   type JourneyActor,
   type JourneyPrereq,
   type JourneyStep,
   leadHref,
+  OPEN_STATUSES,
 } from "@/lib/ui/journey";
 import {
   MASTER_STEP_KEYS,
@@ -87,6 +91,81 @@ export function journeyTitleStatus(
   });
 }
 
+type FactTitle = MasterJourneyFacts["titles"][number];
+
+/** A title as the project names it (a collective's « Titre de Jay (à
+ * nommer) », never a provisional name of the Catalogue), else its name. */
+export const masterTitleName = (title: FactTitle) =>
+  title.projectLabel ?? title.title;
+
+/**
+ * Whose final vocals a title waits for: its guests (a collective's
+ * participations), else the artists featured on it, never the whole line
+ * of artists (« PDS feat. Aya Nour » waits for Aya Nour, audit du
+ * 29/11/2026).
+ */
+export function vocalsFrom(title: FactTitle): string {
+  if (title.guests && title.guests.length > 0) return title.guests.join(", ");
+  const [, featured] = title.artists.split(" feat. ");
+  return featured || title.artists || "—";
+}
+
+/** A title's Source, opened on that title. */
+export const titleSourceHref = (projectId: string, masterId: string) =>
+  `${masterStepHref(projectId, "source")}?titre=${masterId}`;
+
+/** A title's mix final validated (a mix declared included). */
+const mixApproved = (facts: MasterJourneyFacts, masterId: string) =>
+  facts.versions.some(
+    (v) =>
+      v.masterId === masterId && v.stage === "mix" && v.decision === "approved",
+  );
+
+/**
+ * The titles whose final vocals the Mixage waits for (« Attendre les voix
+ * définitives » chosen at their Source, their mix final not validated): the
+ * package leaves for every title at once, so none of them can be sent
+ * before (audit du 29/11/2026).
+ */
+export function vocalsWaitedFor(facts: MasterJourneyFacts): FactTitle[] {
+  return facts.titles.filter(
+    (x) =>
+      !mixApproved(facts, x.id) &&
+      vocalsAwaited(x.sources[0] ?? null) &&
+      x.sources[0]?.plan === "wait",
+  );
+}
+
+/**
+ * The titles of the mastering's package still without their mix final
+ * (a title at its master final, received or not, is out of the package).
+ * The package leaves for every title at once (lib/master-workflow/
+ * transmission.ts), so a title's Mastering waits for them too.
+ */
+export function mixesToValidate(facts: MasterJourneyFacts): FactTitle[] {
+  return facts.titles.filter((x) => {
+    const status = journeyTitleStatus(facts, x);
+    return (
+      status.source !== "received" &&
+      status.master !== "final" &&
+      !mixApproved(facts, x.id)
+    );
+  });
+}
+
+/** A round's package has left: the engineer's link, or the in-house
+ * engineer assigned. */
+export function roundStarted(facts: MasterJourneyFacts, stage: Stage) {
+  return (
+    liveTransmission(facts, stage) !== null ||
+    Boolean(
+      stage === "mix"
+        ? facts.brief?.mixAssignedAt
+        : facts.brief?.masteringAssignedAt,
+    )
+  );
+}
+
 /** The live link of a round: the newest one, unless replaced. */
 export function liveTransmission(
   facts: MasterJourneyFacts,
@@ -95,7 +174,15 @@ export function liveTransmission(
   return facts.transmissions.find((x) => x.role === stage) ?? null;
 }
 
-export function masterJourney(input: MasterJourneyInput): MasterJourneyStep[] {
+/** The journey, each locked step linked to what it waits for. */
+export const masterJourney = (input: MasterJourneyInput) =>
+  linkPrereqs(masterJourneySteps(input));
+
+/** The journey as the facts give it, before its locked steps are linked
+ * (masterTitleJourney changes some of a title's steps first). */
+export function masterJourneySteps(
+  input: MasterJourneyInput,
+): MasterJourneyStep[] {
   const { facts, viewerId, owner, now } = input;
   const versionsOf = (masterId: string, stage: Stage) =>
     facts.versions.filter((v) => v.masterId === masterId && v.stage === stage);
@@ -116,8 +203,10 @@ export function masterJourney(input: MasterJourneyInput): MasterJourneyStep[] {
     (title) => statusOf.get(title.id)?.master === "to_check",
   );
   const several = inFlow.length > 1;
-  const titleOf = (id: string) =>
-    several ? (inFlow.find((x) => x.id === id)?.title ?? null) : null;
+  const titleOf = (id: string) => {
+    const title = several ? inFlow.find((x) => x.id === id) : undefined;
+    return title ? masterTitleName(title) : null;
+  };
 
   const ownerWho: Who | null = owner
     ? { name: owner.name, personId: owner.personId }
@@ -205,7 +294,7 @@ export function masterJourney(input: MasterJourneyInput): MasterJourneyStep[] {
         : awaited.length > 0
           ? [
               {
-                who: { name: awaited[0].artists || "—" },
+                who: { name: vocalsFrom(awaited[0]) },
                 todo: t.todo.recordVocals(
                   awaited[0].sources[0]?.vocalsPending ?? null,
                 ),
@@ -228,7 +317,8 @@ export function masterJourney(input: MasterJourneyInput): MasterJourneyStep[] {
       lead: true,
     })),
   ];
-  const waitForVocals = awaited.some((x) => x.sources[0]?.plan === "wait");
+  const waitingVocals = vocalsWaitedFor({ ...facts, titles: inFlow });
+  const waitForVocals = waitingVocals.length > 0;
   const allDeclared =
     inFlow.length > 0 &&
     inFlow.every((x) => approved(x.id, "mix")?.declared ?? false);
@@ -321,7 +411,7 @@ export function masterJourney(input: MasterJourneyInput): MasterJourneyStep[] {
           ...ownerDoes(
             t.todo.addToPackage(
               firstName(engineer.name),
-              missing.map((x) => `« ${x.title} »`).join(", "),
+              missing.map((x) => `« ${masterTitleName(x)} »`).join(", "),
             ),
           ),
         );
@@ -355,9 +445,12 @@ export function masterJourney(input: MasterJourneyInput): MasterJourneyStep[] {
     const open = facts.messages.filter(
       (m) => m.stage === stage && m.status === "open",
     ).length;
+    // The question heads the step (RoundStepPage's lead).
     if (open > 0)
       actions.push(
-        ...ownerDoes(t.todo.answerEngineer(firstName(engineer.name), open)),
+        ...ownerDoes(t.todo.answerEngineer(firstName(engineer.name), open)).map(
+          (a) => ({ ...a, lead: true }),
+        ),
       );
     // A delay sent to the direction: it decides (proto `master:thread`).
     if (
@@ -499,6 +592,41 @@ export function masterJourney(input: MasterJourneyInput): MasterJourneyStep[] {
       .join(" · "),
   };
   const day = (value: string | null) => (value ? formatShortDay(value) : null);
+  // The titles the Brief waits for, named, each with its shortcut (audit du
+  // 29/11/2026: « Source confirmée » read as the Source of the title shown).
+  const sourcePrereq: JourneyPrereq =
+    several && toConfirm.length > 0
+      ? {
+          key: "source-confirmed",
+          label: t.prereq.othersSource(
+            toConfirm.map((x) => `« ${masterTitleName(x)} »`).join(", "),
+            toConfirm.length > 1,
+          ),
+          done: false,
+          links: toConfirm.map((x) => ({
+            label: t.prereq.sourceLink(
+              masterTitleName(x),
+              statusOf.get(x.id)?.source === "missing",
+            ),
+            href: titleSourceHref(input.projectId, x.id),
+          })),
+        }
+      : {
+          key: "source-confirmed",
+          label: t.prereq.sourceConfirmed,
+          done: sourceConfirmed || nothingToDo,
+          ...(toConfirm.length > 0 && {
+            links: [
+              {
+                label: t.prereq.sourceLink(
+                  masterTitleName(toConfirm[0]),
+                  statusOf.get(toConfirm[0].id)?.source === "missing",
+                ),
+                href: masterStepHref(input.projectId, "source"),
+              },
+            ],
+          }),
+        };
   const externalOf: Record<MasterStepKey, JourneyPrereq[]> = {
     source: [
       {
@@ -509,21 +637,34 @@ export function masterJourney(input: MasterJourneyInput): MasterJourneyStep[] {
       },
     ],
     brief: [
-      {
-        key: "source-confirmed",
-        label: t.prereq.sourceConfirmed,
-        done: sourceConfirmed || nothingToDo,
-      },
+      sourcePrereq,
       {
         key: "team",
         label: t.prereq.team,
         module: fr.shell.project.sidebar.framing,
         done: input.framingValidatedAt !== null,
         source: t.prereq.teamSource(day(input.framingValidatedAt)),
+        // Where it is validated (audit du 29/11/2026: a lock without a way).
+        links: [
+          {
+            label: t.prereq.teamLink,
+            href: routes.projectFramingBrief(input.projectId),
+          },
+        ],
       },
     ],
     mix: waitForVocals
-      ? [{ key: "vocals", label: t.prereq.vocals, done: false }]
+      ? [
+          {
+            key: "vocals",
+            label: t.prereq.vocals,
+            done: false,
+            links: waitingVocals.map((x) => ({
+              label: t.prereq.vocalsLink(masterTitleName(x)),
+              href: titleSourceHref(input.projectId, x.id),
+            })),
+          },
+        ]
       : [],
     mastering: [],
     final: [],
@@ -532,7 +673,10 @@ export function masterJourney(input: MasterJourneyInput): MasterJourneyStep[] {
     source: [],
     brief: [],
     mix: ["brief"],
-    mastering: ["mix"],
+    // The mastering's engineer is chosen in the Brief and its package
+    // leaves from it: a Mixage done without the Brief (every mix existed
+    // already) never opens the Mastering before it (audit du 29/11/2026).
+    mastering: doneOf.mix && !doneOf.brief ? ["brief", "mix"] : ["mix"],
     final: ["mastering"],
   };
   const NEXT: Record<MasterStepKey, MasterStepKey[]> = {
@@ -559,7 +703,7 @@ export function masterJourney(input: MasterJourneyInput): MasterJourneyStep[] {
     return Boolean(who && (who.viaLink || !who.personId));
   };
   const status = new Map<MasterStepKey, JourneyStep["status"]>();
-  return MASTER_STEP_KEYS.map((key) => {
+  return MASTER_STEP_KEYS.map((key): MasterJourneyStep => {
     const ready =
       PREREQ[key].every((p) => status.get(p) === "done") &&
       // « Source confirmée », not the Source step done: anticipating with a
@@ -600,10 +744,13 @@ export function masterJourney(input: MasterJourneyInput): MasterJourneyStep[] {
               { key: "legal", label: `${t.next.legal} · ${t.next.legalWhy}` },
             ]
           : undefined,
-      // A done Master final still names who pays an invoice (proto).
+      // A done Master final still names who pays an invoice (proto); a
+      // master final received is checked before the others' mastering
+      // (Travail lists it, audit du 29/11/2026).
       actor:
         open ||
-        (key === "final" && invoiceActions.length > 0) ||
+        (key === "final" &&
+          (invoiceActions.length > 0 || toCheck.length > 0)) ||
         ((key === "mix" || key === "mastering") &&
           input.direction &&
           facts.messages.some(
@@ -614,5 +761,61 @@ export function masterJourney(input: MasterJourneyInput): MasterJourneyStep[] {
       summary: summaryOf[key],
       clipSummary: key === "source" && sourceNamesFile,
     };
+  });
+}
+
+/**
+ * A locked step names what it waits for and leads to it in one click
+ * (audit du 29/11/2026): a prerequisite step still open becomes a shortcut
+ * to its gesture (the viewer's) or to the step; one itself locked passes on
+ * what it waits for (a Mastering locked by a Brief that waits for two
+ * sources names them, with their links). Run again after a title's journey
+ * changed a step (masterTitleJourney); `titre`: the title its pages show,
+ * kept in the shortcuts.
+ */
+export function linkPrereqs(
+  steps: MasterJourneyStep[],
+  titre: string | null = null,
+): MasterJourneyStep[] {
+  const byKey = new Map(steps.map((s) => [s.key, s]));
+  const keep = (href: string) => (titre ? withTitre(href, titre) : href);
+  return steps.map((step) => {
+    if (step.status !== "blocked") return step;
+    const own: MasterStepKey[] = [];
+    const added: JourneyPrereq[] = [];
+    const known = (key: string) =>
+      added.some((p) => p.key === key) ||
+      (step.external ?? []).some((p) => p.key === key);
+    for (const key of step.prereq) {
+      const prereq = byKey.get(key);
+      if (!prereq || prereq.status === "done") {
+        own.push(key);
+      } else if (OPEN_STATUSES.includes(prereq.status)) {
+        added.push({
+          key,
+          label: prereq.title,
+          done: false,
+          links: [
+            {
+              label: prereq.actor?.viewer
+                ? prereq.actor.todo
+                : t.prereq.stepLink[key],
+              href: keep(actionHref(prereq)),
+            },
+          ],
+        });
+      } else {
+        own.push(key);
+        for (const p of prereq.external ?? [])
+          if (!p.done && p.links?.length && !known(p.key)) added.push(p);
+      }
+    }
+    return added.length === 0
+      ? step
+      : {
+          ...step,
+          prereq: own,
+          external: [...added, ...(step.external ?? [])],
+        };
   });
 }

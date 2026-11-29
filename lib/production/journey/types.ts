@@ -69,7 +69,8 @@ export type JourneyInput = {
     checkedAt: string | null;
     deliveredAt: string | null;
     // Teasers drawn from the clip: « Montage du clip validé ».
-    gate: { clip: string; done: boolean } | null;
+    // `href`: the clip's edit, where it is validated.
+    gate: { clip: string; done: boolean; href: string } | null;
   };
   // How the preproduction is organised: with PO, a call, an import.
   mode: ProductionMode;

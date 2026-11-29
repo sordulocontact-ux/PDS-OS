@@ -1,7 +1,6 @@
 // Texts of the generic journey (components/shell/journey), shared by the
 // modules that guide step by step (proto « Projet complet »).
 
-const joined = (titles: string) => titles.includes(" et ");
 // « de » elides before a vowel: « En attente d'Éditions Nocturne ».
 const de = (name: string) =>
   /^[aeiouyàâéèêëîïôûüh]/i.test(name) ? `d'${name}` : `de ${name}`;
@@ -15,6 +14,8 @@ export const journey = {
   joinTodo: (who: string, todo: string) => `${who} : ${todo}`,
   waitingFor: (who: string) => `En attente ${de(who)}`,
   rework: "À revoir",
+  // A struck out step without a reason of its own (StepPanel).
+  obsolete: "Plus nécessaire : rien à faire ici.",
   alert: {
     overdue: "Échéance dépassée",
     decision: "Décision requise",
@@ -30,11 +31,16 @@ export const journey = {
   meta: {
     due: (day: string) => `avant le ${day}`,
   },
-  // A locked step: what it waits for, joined by « et ».
+  // A locked step: what it waits for, joined by commas (StepPanel).
   blocked: (titles: string) =>
-    joined(titles)
-      ? `Se débloque quand ${titles} sont faits.`
-      : `Se débloque quand ${titles} est fait.`,
+    `Se débloque après : ${titles}${/[.?!]$/.test(titles) ? "" : "."}`,
+  // The shortcuts under « Se débloque quand … » (lib/ui/journey-prereqs.ts):
+  // the real cause up the chain, and who it waits for.
+  prereqLinks: {
+    chain: (step: string, root: string) => `${step} (${root} d'abord)`,
+    open: (step: string) => `Ouvrir ${step}`,
+    openWho: (step: string, who: string) => `${step} · ${who}`,
+  },
   now: {
     label: "Maintenant",
     mine: "À vous",

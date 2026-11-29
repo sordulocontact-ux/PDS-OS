@@ -1,6 +1,8 @@
 import "server-only";
 
+import { routes } from "@/lib/auth/redirects";
 import { isOverdue, todayInParis } from "@/lib/insights/dates";
+import { taskHref } from "@/lib/project-work/task-href";
 import { personName } from "@/lib/projects/types";
 import { referenceDate } from "@/lib/strategy/calendar";
 import { createClient } from "@/lib/supabase/server";
@@ -47,6 +49,9 @@ export type PlanTask = {
   title: string;
   dueDate: string;
   done: boolean;
+  // Where it is done (lib/project-work/task-href.ts): the Juridique, the
+  // Conception's deliverable, the activation…, else the project's Travail.
+  href: string;
 };
 
 export type PlanMilestone = {
@@ -71,6 +76,9 @@ export type ProjectPlan = {
   today: string;
   referenceDate: string | null;
   plannedReleaseDate: string | null;
+  // A collective: the release of that date (its title's, or the
+  // compilation), so the planning opens its Distribution.
+  releaseId: string | null;
   projectDueDate: string | null;
   levers: PlanLever[];
   deliverables: PlanDeliverable[];
@@ -113,7 +121,11 @@ export async function loadProjectPlan(projectId: string): Promise<ProjectPlan> {
     peopleRes,
     callsRes,
   ] = await Promise.all([
-    supabase.from("projects").select("due_date").eq("id", projectId).single(),
+    supabase
+      .from("projects")
+      .select("due_date, collective")
+      .eq("id", projectId)
+      .single(),
     supabase
       .from("levers")
       .select("id, label, family, state, need_id")
@@ -133,7 +145,9 @@ export async function loadProjectPlan(projectId: string): Promise<ProjectPlan> {
       .order("occurs_on"),
     supabase
       .from("tasks")
-      .select("id, title, due_date, status")
+      .select(
+        "id, project_id, title, due_date, status, master_question_id, deliverable_id, activation_id, design_version_id, legal_plan_item_id",
+      )
       .eq("project_id", projectId)
       .order("due_date"),
     // « The » release date (lot 13): a simple project's release, a
@@ -151,6 +165,22 @@ export async function loadProjectPlan(projectId: string): Promise<ProjectPlan> {
       .eq("project_id", projectId)
       .order("occurred_at"),
   ]);
+  const plannedReleaseDate = releaseRes.data?.planned_release_date ?? null;
+  // A collective's release of « the » date (next_release_date): the
+  // earliest live one.
+  const releaseId =
+    projectRes.data?.collective && plannedReleaseDate
+      ? ((
+          await supabase
+            .from("releases")
+            .select("id")
+            .eq("project_id", projectId)
+            .eq("planned_release_date", plannedReleaseDate)
+            .is("archived_at", null)
+            .limit(1)
+            .maybeSingle()
+        ).data?.id ?? null)
+      : null;
 
   const names = new Map(
     (peopleRes.data ?? []).map((p) => [
@@ -198,13 +228,13 @@ export async function loadProjectPlan(projectId: string): Promise<ProjectPlan> {
     // Selected first; the sort is stable, so creation order stays inside.
     .sort((a, b) => stateOrder[a.state] - stateOrder[b.state]);
 
-  const plannedReleaseDate = releaseRes.data?.planned_release_date ?? null;
   const projectDueDate = projectRes.data?.due_date ?? null;
 
   return {
     today,
     referenceDate: referenceDate(plannedReleaseDate, projectDueDate),
     plannedReleaseDate,
+    releaseId,
     projectDueDate,
     levers,
     deliverables,
@@ -225,6 +255,9 @@ export async function loadProjectPlan(projectId: string): Promise<ProjectPlan> {
               title: t.title,
               dueDate: t.due_date,
               done: t.status === "done",
+              href: t.legal_plan_item_id
+                ? routes.projectLegal(projectId)
+                : (taskHref(t, undefined) ?? routes.projectWork(projectId)),
             },
           ]
         : [],

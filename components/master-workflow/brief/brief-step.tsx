@@ -27,7 +27,9 @@ import { BriefPeople, type BriefFactsProps } from "./brief-people";
 import { BriefContent } from "./brief-content";
 import { BriefDecisions } from "./brief-decisions";
 import { BriefExchange } from "./brief-exchange";
-import { BriefRecord } from "./brief-record";
+import { BRIEF_FIELDS } from "./brief-fields";
+import { BriefRecord, type BriefMissingField } from "./brief-record";
+import { BriefTriedProvider } from "./brief-tried";
 import { BriefStart } from "./brief-start";
 import { BriefTitles } from "./brief-titles";
 
@@ -39,6 +41,13 @@ const STATE_TONE = {
   draft: "neutral",
   ready: "success",
 } as const;
+
+// The field of each thing the Brief lacks (briefMissing's words).
+const MISSING_FIELD: Record<string, string> = {
+  [t.missing.mix]: BRIEF_FIELDS.mix,
+  [t.missing.mastering]: BRIEF_FIELDS.mastering,
+  [t.missing.direction]: BRIEF_FIELDS.direction,
+};
 
 const NAMES = new Intl.ListFormat("fr-FR", {
   style: "long",
@@ -95,6 +104,10 @@ export function BriefStep({
         dates: step.dates,
       })
     : [];
+  // What « Enregistrer le Brief » refuses, each with its field.
+  const missing: BriefMissingField[] = step.missing.flatMap((label) =>
+    MISSING_FIELD[label] ? [{ field: MISSING_FIELD[label], label }] : [],
+  );
   // The newest exchange not processed yet is recorded and processed in the
   // step (PlannedCallInPlace, Sacha 07/11/2026); the others are listed.
   const current = view.exchanges.find((e) => e.status !== "ready") ?? null;
@@ -258,6 +271,9 @@ export function BriefStep({
             titles={
               titles && titles.length > 0 ? (
                 <BriefTitles
+                  // A server element handed to a client one: keyed
+                  // (React's « unique key » warning, audit of 29/11).
+                  key="titles"
                   projectId={view.projectId}
                   titles={titles}
                   common={{
@@ -275,6 +291,7 @@ export function BriefStep({
               projectId={view.projectId}
               recorded={step.recordedAt !== null}
               dirty={step.dirty}
+              missing={missing}
             />
           )}
         </>
@@ -282,9 +299,11 @@ export function BriefStep({
     </>
   );
   return (
-    <div className="flex flex-col gap-3.5">
-      {lead ? <Fold summary={t.lead.more}>{body}</Fold> : body}
-    </div>
+    <BriefTriedProvider>
+      <div className="flex flex-col gap-3.5">
+        {lead ? <Fold summary={t.lead.more}>{body}</Fold> : body}
+      </div>
+    </BriefTriedProvider>
   );
 }
 

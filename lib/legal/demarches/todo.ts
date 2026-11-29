@@ -160,11 +160,19 @@ export function expectedOf(row: BoardRow): Expected | null {
     }
     case "sacem": {
       const title = bare(panel.title.title);
-      // Nobody said whether the title is declared (PDS MIC 3, 05).
-      if (row.id.startsWith("sacem:")) return owner(t.decideSacem(title));
+      // Nobody said whether the title is declared (PDS MIC 3, 05). A
+      // bulletin already begun says it is (audit du 29/11/2026): its next
+      // gesture, not the decision.
+      if (row.id.startsWith("sacem:") && !panel.title.formality)
+        return owner(t.decideSacem(title));
       // A third party declares it: PDS follows (20261128190401).
       if (!panel.title.formality && row.item?.current === "waiting_external")
-        return outside(fr.legalDemarches.thirdParty, t.declareTitle, false);
+        // Named when the decision names them (audit du 29/11/2026).
+        return outside(
+          panel.thirdParty || fr.legalDemarches.thirdParty,
+          t.declareTitle,
+          false,
+        );
       switch (panel.title.formality?.status) {
         case "document_ready":
         case "signatures_pending":

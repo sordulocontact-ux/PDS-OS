@@ -16,6 +16,7 @@ import type {
   JourneyStatus,
   JourneyStep,
 } from "@/lib/ui/journey";
+import { linkLockedSteps } from "@/lib/ui/journey-prereqs";
 import { formatShortDay } from "@/lib/utils/day";
 
 const fr = { strategyDimensions, strategyJourney: frStrategyJourney };
@@ -159,15 +160,22 @@ export function strategyJourney(i: StrategyJourneyInput): JourneyStep[] {
     validator: null,
     roles: exec,
     prereq: [],
+    // The plan not launched yet, or launched without the Stratégie (to
+    // launch from it, as workflowGate says): both lifted in the Plan du
+    // projet (audit des parcours du 29/11/2026).
     external: [
       {
         key: "plan",
-        label: t.plan.label,
+        label: i.plan.at && !i.plan.launched ? t.plan.toLaunch : t.plan.label,
         module: t.plan.module,
         done: i.plan.launched,
-        source: i.plan.at
-          ? t.plan.launched(formatShortDay(i.plan.at, { bare: true }))
-          : undefined,
+        source:
+          i.plan.launched && i.plan.at
+            ? t.plan.launched(formatShortDay(i.plan.at, { bare: true }))
+            : undefined,
+        links: i.plan.launched
+          ? undefined
+          : [{ label: t.plan.open, href: routes.projectPlan(i.projectId) }],
       },
     ],
     next: ["dimensions"],
@@ -298,7 +306,9 @@ export function strategyJourney(i: StrategyJourneyInput): JourneyStep[] {
       : null,
   };
 
-  return [start, dimensions, validation, validatedStep];
+  // A locked step leads to the open step that holds it (« S'ouvre après :
+  // Les 8 dimensions » → the viewer's gesture there).
+  return linkLockedSteps([start, dimensions, validation, validatedStep]);
 }
 
 // « validé » once a version was validated, whatever a newer draft says.

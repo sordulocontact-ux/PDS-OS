@@ -4,18 +4,15 @@
 // « Rouvrir le mixage / le mastering ».
 
 export const masterReceived = {
-  // « 6 titres prêts · 1 à confirmer · 1 sans fichier ».
-  counts: (ready: number, toConfirm: number, missing: number) =>
-    [
-      ready > 0
-        ? `${ready} ${ready > 1 ? "titres prêts" : "titre prêt"}`
-        : null,
-      toConfirm > 0 ? `${toConfirm} à confirmer` : null,
-      missing > 0 ? `${missing} sans fichier` : null,
-    ]
-      .filter(Boolean)
-      .join(" · "),
-  titles: "Titres",
+  // « À confirmer : Marée basse · Sans fichier : Velours · Prêt : Ciel
+  // bas »: each title named under where its Source stands.
+  groups: {
+    toConfirm: "À confirmer",
+    missing: "Sans fichier",
+    awaited: "Voix attendues",
+    ready: "Prêt",
+  },
+  // « D'où part « Ciel bas » ? »: the title named, never « ce titre ».
   // The state of a title on the Source, said by its dot.
   state: {
     missing: "Sans fichier",
@@ -26,7 +23,7 @@ export const masterReceived = {
     checked: "Master final contrôlé",
   },
   start: {
-    legend: "D'où part ce titre ?",
+    legend: (title: string) => `D'où part « ${title} » ?`,
     demo: "On part d'une maquette",
     demoHint: "Mixage puis mastering.",
     mix: "Le mix est déjà prêt",

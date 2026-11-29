@@ -41,12 +41,16 @@ export function StepWaiting(
         props.auto && "group-has-[[data-step-waiting=page]]/step:hidden",
       )}
     >
-      <span
-        aria-hidden
-        className="grid size-6 shrink-0 place-items-center rounded-full bg-[var(--surface-sunken)] text-[length:var(--type-micro)] leading-[var(--type-micro-lh)] font-semibold"
-      >
-        {initials(who)}
-      </span>
+      {/* A person's initials; none for someone unnamed (« un tiers »,
+          lowercase): « UT » read as a person (audit du 29/11/2026). */}
+      {/^\p{Lu}/u.test(who) && (
+        <span
+          aria-hidden
+          className="grid size-6 shrink-0 place-items-center rounded-full bg-[var(--surface-sunken)] text-[length:var(--type-micro)] leading-[var(--type-micro-lh)] font-semibold"
+        >
+          {initials(who)}
+        </span>
+      )}
       <span className="min-w-0 flex-1">
         {fr.journey.now.waitingOfName(who)}
         <b className="font-semibold">{who}</b>

@@ -28,6 +28,7 @@ const t = fr.masterSource;
 export function SourceVersionPick({
   id,
   candidates,
+  currentId = null,
   value,
   onChange,
   imports,
@@ -38,6 +39,10 @@ export function SourceVersionPick({
   organizationId: string | null;
   // Newest first: the first is the detected one.
   candidates: SourceVersion[];
+  // « Changer la source »: the source in force, already shown above as
+  // « Source confirmée », never again here as « À confirmer » (audit of
+  // 29/11/2026).
+  currentId?: string | null;
   value: string;
   onChange: (fileId: string) => void;
   imports?: React.ReactNode;
@@ -53,21 +58,27 @@ export function SourceVersionPick({
   // « v3 »: its rank among the title's versions, oldest first.
   const rank = (i: number) => candidates.length - i;
   if (!chosen) return null;
+  const kept = chosen.id === currentId;
   return (
-    <StepSection className="gap-3" title={index === 0 ? t.detected : t.chosen}>
-      <AudioFileCard
-        file={chosen}
-        badge={{ tone: "warning", label: fr.masterReceived.state.toConfirm }}
-        line={t.versionLine(rank(index), index === 0)}
-      >
-        {organizationId && (
-          <AudioFileActions
-            organizationId={organizationId}
-            masterId={id}
-            file={chosen}
-          />
-        )}
-      </AudioFileCard>
+    <StepSection
+      className="gap-3"
+      title={kept ? t.current.change : index === 0 ? t.detected : t.chosen}
+    >
+      {!kept && (
+        <AudioFileCard
+          file={chosen}
+          badge={{ tone: "warning", label: fr.masterReceived.state.toConfirm }}
+          line={t.versionLine(rank(index), index === 0)}
+        >
+          {organizationId && (
+            <AudioFileActions
+              organizationId={organizationId}
+              masterId={id}
+              file={chosen}
+            />
+          )}
+        </AudioFileCard>
+      )}
       {candidates.length > 1 && (
         <OptionSelect
           key={versions}

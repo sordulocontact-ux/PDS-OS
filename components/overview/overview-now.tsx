@@ -14,8 +14,9 @@ const caption =
 
 /**
  * « Maintenant » of the overview (retour d'Akili du 05/11/2026, proto
- * validated 10/11): one small title, then the viewer's first action in big
- * (where it is, its why) and the only primary button of the page; the next
+ * validated 10/11): one small title, then the viewer's first action in a
+ * heading of 18 px, its why at 14 (Sacha, 29/11/2026: 24 px read too big)
+ * and the only primary button of the page; the next
  * one named as « Aussi à vous ». Nothing for the viewer: who is awaited, on
  * what, with the way to it. Every action read from the journeys
  * (loadShellJourneys), the Cadrage's before the plan, everyone's after.
@@ -40,7 +41,7 @@ export function OverviewNow({
   if (lead)
     return (
       <ContentCard title={t.label} quietTitle className="gap-5 p-6">
-        <h3 className="text-[length:var(--type-display-md)] leading-[var(--type-display-md-lh)] font-semibold tracking-[var(--type-display-tracking)] text-balance">
+        <h3 className="text-[length:var(--type-display-sm)] leading-[var(--type-display-sm-lh)] font-semibold tracking-[var(--type-display-tracking)] text-balance">
           {lead.todo}
         </h3>
         {lead.gesture}
@@ -70,7 +71,7 @@ export function OverviewNow({
               .join(" · ")}
           </p>
         )}
-        <h3 className="text-[length:var(--type-display-md)] leading-[var(--type-display-md-lh)] font-semibold tracking-[var(--type-display-tracking)] text-balance">
+        <h3 className="text-[length:var(--type-display-sm)] leading-[var(--type-display-sm-lh)] font-semibold tracking-[var(--type-display-tracking)] text-balance">
           {first
             ? first.step.actor?.todo
             : awaited || !finished
@@ -78,12 +79,12 @@ export function OverviewNow({
               : t.allDone}
         </h3>
         {first?.step.why && (
-          <p className="max-w-prose text-[length:var(--type-body-md)] leading-[var(--type-body-md-lh)] text-pretty text-[color:var(--text-secondary)]">
+          <p className="max-w-prose text-[length:var(--type-body-sm)] leading-[var(--type-body-sm-lh)] text-pretty text-[color:var(--text-secondary)]">
             {first.step.why}
           </p>
         )}
         {awaited?.step.actor && (
-          <p className="text-[length:var(--type-body-md)] leading-[var(--type-body-md-lh)] text-[color:var(--text-secondary)]">
+          <p className="text-[length:var(--type-body-sm)] leading-[var(--type-body-sm-lh)] text-[color:var(--text-secondary)]">
             {fr.journey.now.waitingOfName(awaited.step.actor.name)}
             <b className="font-semibold text-[color:var(--text-primary)]">
               {awaited.step.actor.name}

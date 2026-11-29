@@ -25,19 +25,22 @@ const IMPORTED: Record<MasterStart, AudioState> = {
 };
 
 /**
- * A title without audio yet (subject 12): « D'où part ce titre ? », asked
+ * A title without audio yet (subject 12): « D'où part « titre » ? », asked
  * once and kept (the owner), then the import of that file, its state
  * offered first. Without the owner's right, the import alone.
  */
 export function SourceStart({
   projectId,
   masterId,
+  title,
   start,
   canChoose,
   organizationId,
 }: {
   projectId: string;
   masterId: string;
+  // As the project names it: « D'où part « Ciel bas » ? ».
+  title: string;
   start: MasterStart | null;
   canChoose: boolean;
   organizationId: string | null;
@@ -58,7 +61,7 @@ export function SourceStart({
         <div className="flex w-full flex-col gap-1.5">
           <ChoiceCards
             name={`start-${masterId}`}
-            legend={t.legend}
+            legend={t.legend(title)}
             variant="list"
             value={shown}
             onChange={choose}

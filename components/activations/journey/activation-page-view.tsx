@@ -12,17 +12,20 @@ import { requireApproved } from "@/lib/auth/dal";
 import { routes } from "@/lib/auth/redirects";
 import { activationJourney } from "@/lib/i18n/fr/activation-journey";
 import { activations } from "@/lib/i18n/fr/activations";
+import { moduleFrame } from "@/lib/i18n/fr/module-frame";
 import { activationsJourneys } from "@/lib/journey/activations";
 import { canEditProject } from "@/lib/projects/edit-access";
 import { requireLaunchedProject } from "@/lib/projects/queries";
 import { loadTitleScopes, scopeOf } from "@/lib/projects/title-scopes";
 import { personName } from "@/lib/projects/types";
+import { filterParamOf } from "@/lib/ui/filter-options";
 import type { CrumbOption } from "@/lib/ui/module-frame";
+import { viewHref } from "@/lib/ui/view-href";
 import { allInOrder } from "@/lib/utils/parallel";
 
 import { ActivationDetail, activationPill } from "./activation-detail";
 
-const fr = { activations, activationJourney };
+const fr = { activations, activationJourney, moduleFrame };
 
 const t = fr.activationJourney;
 
@@ -37,9 +40,13 @@ const t = fr.activationJourney;
 export async function ActivationPageView({
   projectId,
   activationId,
+  titleIds = [],
 }: {
   projectId: string;
   activationId: string;
+  // A collective (lot 10): the titles the list was filtered on (`?titre=`),
+  // kept by the way back and the switch to another activation.
+  titleIds?: string[];
 }) {
   const [access, project, board, people, journeys, scopes] = await allInOrder([
     requireApproved(),
@@ -63,10 +70,11 @@ export async function ActivationPageView({
   );
   const viewerName =
     personName(access.firstName ?? "", access.lastName ?? "") || null;
+  const titre = filterParamOf(titleIds);
   const options: CrumbOption[] = board.summaries.map((a) => ({
     key: a.id,
     label: a.title,
-    href: routes.projectActivation(projectId, a.id),
+    href: viewHref(routes.projectActivation(projectId, a.id), { titre }),
     detail: [fr.activations.kinds[a.kind], phaseLabel(a)].join(" · "),
     current: a.id === open.id,
     mine: a.actions.filter((x) => x.who.viewer).length,
@@ -76,6 +84,14 @@ export async function ActivationPageView({
       <ProjectHeader
         projectId={projectId}
         extraCrumbs={[{ label: open.title, options }]}
+        back={
+          titre
+            ? {
+                href: viewHref(routes.projectActivations(projectId), { titre }),
+                label: fr.moduleFrame.backTo(t.crumb),
+              }
+            : undefined
+        }
         // Its title is the page's (the header's), its state beside it.
         status={fiche ? activationPill(fiche.activation) : undefined}
       />

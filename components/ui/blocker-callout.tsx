@@ -2,7 +2,7 @@ import { buttonVariants, ButtonRoll } from "@/components/ui/button";
 import { ToneCallout } from "@/components/ui/tone-callout";
 import { ViewLink } from "@/components/ui/view-link";
 import { journey } from "@/lib/i18n/fr/journey";
-import type { Blocker } from "@/lib/ui/journey";
+import { HIDDEN_IN_LOCKED_STEP, type Blocker } from "@/lib/ui/journey";
 import { cn } from "@/lib/utils";
 
 const fr = { journey };
@@ -10,7 +10,10 @@ const fr = { journey };
 /**
  * What stops an action (retour « Néons » 05): each reason on its line, with
  * « Résoudre le blocage » to the place where it is lifted; `title` heads a
- * list, `then` says how the action resumes once lifted.
+ * list, `then` says how the action resumes once lifted. Never in a locked
+ * step (HIDDEN_IN_LOCKED_STEP): its « Se débloque quand … » says what is
+ * awaited and leads there, an inert « Résoudre le blocage » would do
+ * nothing (Sacha, 29/11/2026).
  */
 export function BlockerCallout({
   blockers,
@@ -23,7 +26,12 @@ export function BlockerCallout({
 }) {
   if (blockers.length === 0) return null;
   return (
-    <ToneCallout tone="warning" as="div" contentClassName="flex flex-col gap-2">
+    <ToneCallout
+      tone="warning"
+      as="div"
+      className={HIDDEN_IN_LOCKED_STEP}
+      contentClassName="flex flex-col gap-2"
+    >
       {title && <span className="font-semibold">{title}</span>}
       {blockers.map((b) => (
         <span

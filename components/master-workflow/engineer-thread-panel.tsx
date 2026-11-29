@@ -83,12 +83,7 @@ export function EngineerThreadPanel({
 
   if (messages.length === 0 && !replyTo) return null;
   return (
-    <PageSection
-      card
-      id="engineer-thread"
-      title={t.teamTitle}
-      description={t.teamDescription}
-    >
+    <PageSection card id="engineer-thread" title={t.teamTitle}>
       {error && <FormMessage kind="error">{error}</FormMessage>}
       {messages.length === 0 ? (
         <EmptyNote>{t.empty}</EmptyNote>

@@ -2,6 +2,10 @@
 // the controls, the verdict, the waivers, the label's policy and the
 // direction's final validation.
 
+// « de Marc », « d'Inès ».
+const de = (name: string) =>
+  /^[aeiouyàâéèêëîïôûüh]/i.test(name) ? `d'${name}` : `de ${name}`;
+
 export const legalReadiness = {
   domains: {
     master: "Master & audio",
@@ -17,7 +21,7 @@ export const legalReadiness = {
     project: "Distribution",
     legal: "Juridique",
   } as Record<string, string>,
-  contractOf: (name: string) => `Contrat de ${name}`,
+  contractOf: (name: string) => `Contrat ${de(name)}`,
   // An invoice received and not paid: followed, never blocking (20/10/2026).
   invoice: {
     label: (name: string) => `Facture de ${name}`,
@@ -34,6 +38,7 @@ export const legalReadiness = {
   validatedBy: (name: string) => `Validée par ${name}`,
   done: "Fait",
   notYet: "Pas encore",
+  toDecide: "À décider",
   verdictBody: {
     no: (n: number) =>
       n === 1
@@ -58,6 +63,7 @@ export const legalReadiness = {
     nextValidate: "valider la sortie avant The Orchard",
     nextDeliver: "livrer au distributeur",
     distribution: "La Distribution",
+    projectOwner: "Le responsable du projet",
     validateNote: (n: number) =>
       n > 0
         ? `Valider la sortie autorise la Distribution à livrer. Les ${n} point${n > 1 ? "s" : ""} à suivre restent suivis après.`
@@ -83,9 +89,8 @@ export const legalReadiness = {
   },
   responsible: (name: string) => `Responsable : ${name}`,
   next: (text: string) => `Prochaine action : ${text}`,
-  source: (source: string, proof: string) =>
-    `Source : ${source} · Preuve : ${proof}`,
-  noProof: "—",
+  source: (source: string, proof: string | null) =>
+    proof ? `Source : ${source} · Preuve : ${proof}` : `Source : ${source}`,
   waiver: {
     grant: "Accorder une dérogation",
     why: "Pourquoi vous accordez une dérogation",

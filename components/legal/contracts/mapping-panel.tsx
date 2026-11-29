@@ -9,7 +9,7 @@ import {
 } from "@/components/legal/contracts/contract-table";
 import { DecisionSheet } from "@/components/legal/contracts/decision-sheet";
 import type { RequestState } from "@/components/legal/contracts/mapping-row";
-import { Button } from "@/components/ui/button";
+import { Button, buttonVariants } from "@/components/ui/button";
 import { StatusBadge } from "@/components/ui/status-badge";
 import { toast } from "@/components/ui/toast";
 import { useSheetRow } from "@/components/ui/use-sheet-row";
@@ -101,7 +101,20 @@ export function MappingPanel({
                     {next.label}
                   </StatusBadge>
                 ) : (
-                  next
+                  (next ??
+                  // Still to decide: the line's gesture in view, never a
+                  // click to guess (audit du 29/11/2026).
+                  (isToDecide(row) ? (
+                    <span
+                      aria-hidden
+                      className={buttonVariants({
+                        variant: "outline",
+                        size: "sm",
+                      })}
+                    >
+                      {d.act}
+                    </span>
+                  ) : null))
                 )
               }
               label={d.openOf(row.name)}

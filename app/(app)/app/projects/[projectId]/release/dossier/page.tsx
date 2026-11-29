@@ -4,6 +4,7 @@ import { notFound } from "next/navigation";
 import { DistributionFrame } from "@/components/distribution/frame/distribution-frame";
 import { DistributionStep } from "@/components/distribution/frame/distribution-step";
 import { DossierReturn } from "@/components/distribution/dossier/dossier-return";
+import { anomalyMasterId } from "@/lib/distribution/anomalies";
 import {
   DossierStep,
   dossierReturn,
@@ -42,7 +43,7 @@ export default async function DistributionDossierPage({
               back && ctx.view.canEdit ? (
                 <DossierReturn
                   projectId={projectId}
-                  firstMasterId={ctx.project.masters[0]?.id ?? null}
+                  masterId={anomalyMasterId(ctx.project.masters)}
                   releaseId={ctx.releaseId}
                   {...back}
                 />

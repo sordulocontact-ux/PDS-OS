@@ -11,6 +11,7 @@ import { Fold } from "@/components/ui/fold";
 import { SunkCard } from "@/components/ui/sunk-card";
 import { briefDrift } from "@/lib/framing/brief-drift";
 import { framingJourneyContext } from "@/lib/framing/journey-context";
+import { workflowsToLaunch } from "@/lib/framing/plan-to-launch";
 import { fr } from "@/lib/i18n/fr";
 import {
   MARKETING_PARTS,
@@ -81,11 +82,7 @@ export default async function FramingPlanPage({
       masterCount: project.masters.length,
       collective: project.collective,
     });
-    const absent = (["strategy", "master", "legal"] as const).filter(
-      (w) =>
-        (w !== "master" || applies.includes("master")) &&
-        !plan.items.some((i) => i.workflow === w),
-    );
+    const { absent } = workflowsToLaunch(plan.items, applies);
     const group = (w: string | null) =>
       w && (MARKETING_PARTS as readonly string[]).includes(w) ? t.group : null;
     const cards = Object.fromEntries(

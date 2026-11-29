@@ -32,6 +32,9 @@ export const masterSource = {
   listen: (name: string) => `Écouter ${name}`,
   notListed: "Une version manque ?",
   importVersion: "Importer une version",
+  // A title whose final vocals are awaited: their file, dropped here, then
+  // proposed as the new source (« Nouvelle source proposée »).
+  importVocals: "Importer les voix définitives",
   stems: {
     value: (n: number, latest: string | null) =>
       n === 0
@@ -87,10 +90,6 @@ export const masterSource = {
     change: "Changer la source",
     cancel: "Annuler",
   },
-  waiting: (artist: string, pending: string | null) =>
-    `En attente de ${artist} : enregistrer les voix définitives${pending ? ` (${pending})` : ""}.`,
-  watching:
-    "PDS OS surveille le Catalogue : à l'arrivée des voix, il propose de remplacer la source.",
   newer: {
     title: "Nouvelle version reçue au Catalogue :",
     proposed: "Nouvelle source proposée",

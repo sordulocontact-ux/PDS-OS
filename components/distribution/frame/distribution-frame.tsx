@@ -121,13 +121,19 @@ export async function DistributionFrame({
         ]
       : undefined;
   const open = ctx.anomalies.filter(isOpen).length;
+  // A collective's release keeps its own blockers and notes (lot 15).
   const stepRef = {
     projectId,
     module: "distribution" as const,
     stepKey: shownKey ?? ctx.steps[0]?.key ?? "prep",
+    subjectId: scope,
   };
   const choices = ctx.steps.map((s) => ({
-    key: stepChoiceKey({ module: "distribution", stepKey: s.key }),
+    key: stepChoiceKey({
+      module: "distribution",
+      stepKey: s.key,
+      subjectId: scope,
+    }),
     label: s.title,
   }));
   const actions = (
@@ -147,6 +153,7 @@ export async function DistributionFrame({
       stepRef={stepRef}
       modules={["distribution"]}
       steps={choices}
+      ofSubject
     />
   );
   const shown = ctx.steps.find((s) => s.key === shownKey);

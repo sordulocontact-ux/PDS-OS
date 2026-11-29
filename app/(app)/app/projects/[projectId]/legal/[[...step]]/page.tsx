@@ -17,6 +17,7 @@ import { PlanStep } from "@/components/legal/steps/plan-step";
 import { ReadyStep } from "@/components/legal/steps/ready-step";
 import { TitleContractsStep } from "@/components/legal/steps/title-contracts-step";
 import { TitleCreditsStep } from "@/components/legal/steps/title-credits-step";
+import { TitlePlanStep } from "@/components/legal/steps/title-plan-step";
 import { demarcheTarget, entryHref } from "@/lib/legal/demarches/where";
 import { legalJourneyContext } from "@/lib/legal/journey-context";
 import { scopeEntry } from "@/lib/legal/title-groups";
@@ -127,6 +128,9 @@ export default async function ProjectLegalPage({
   // Its authors to credit in the Catalogue (audit du 28/11/2026).
   if (route.type === "titleCredits")
     return <TitleCreditsStep projectId={projectId} titleId={route.titleId} />;
+  // Its actions to add to a plan launched before it (audit du 29/11/2026).
+  if (route.type === "titlePlan")
+    return <TitlePlanStep projectId={projectId} titleId={route.titleId} />;
   if (route.type === "step") {
     const key = route.key;
     if (key === "inventory")

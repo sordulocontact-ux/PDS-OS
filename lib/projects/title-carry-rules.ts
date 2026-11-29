@@ -52,7 +52,8 @@ export function carriedTitleOf(
     from === "legal" &&
     (second === "attach" ||
       second === "title-contracts" ||
-      second === "title-credits") &&
+      second === "title-credits" ||
+      second === "title-plan") &&
     third &&
     UUID.test(third)
   )

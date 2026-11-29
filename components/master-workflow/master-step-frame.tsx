@@ -9,6 +9,8 @@ import {
 } from "@/components/shell/module/step-tools-block";
 import { ContactLinksSection } from "@/components/portal/contact-links-section";
 import { WhoDoesWhatButton } from "@/components/shell/module/who-does-what-button";
+import { todayInParis } from "@/lib/insights/dates";
+import { masterFinal } from "@/lib/i18n/fr/master-final";
 import { masterJourney } from "@/lib/i18n/fr/master-journey";
 import { moduleFrame } from "@/lib/i18n/fr/module-frame";
 import {
@@ -28,7 +30,7 @@ import { loadRelease, PROJECT_RELEASE } from "@/lib/release/queries";
 import { createClient } from "@/lib/supabase/server";
 import { formatDay } from "@/lib/utils/day";
 
-const fr = { masterJourney, moduleFrame };
+const fr = { masterFinal, masterJourney, moduleFrame };
 
 const t = fr.masterJourney;
 
@@ -44,12 +46,18 @@ export async function masterFacts(
   projectId: string,
   titleScope: MasterTitleScope | null = null,
 ): Promise<ModuleFact[]> {
-  const [data, { facts }, titleRelease] = await Promise.all([
+  const [data, { facts, steps }, titleRelease] = await Promise.all([
     projectHeaderData(projectId),
     masterJourneyContext(projectId),
     titleScope ? loadTitleRelease(projectId, titleScope) : null,
   ]);
   const due = facts.brief?.masterFinalDue;
+  // Past and the master final not there yet: said so, never a date that
+  // reads as still ahead (audit of 29/11/2026, 21).
+  const late = due
+    ? due.slice(0, 10) < todayInParis() &&
+      steps.find((s) => s.key === "final")?.status !== "done"
+    : false;
   const release = titleScope
     ? titleRelease
       ? [
@@ -67,7 +75,7 @@ export async function masterFacts(
           {
             key: "master-final",
             label: t.facts.masterFinal,
-            value: formatDay(due),
+            value: late ? fr.masterFinal.late(formatDay(due)) : formatDay(due),
           },
         ]
       : []),
@@ -148,7 +156,7 @@ export async function MasterStepFrame({
     key: stepChoiceKey({ module: "master", stepKey: s.key }),
     label: s.title,
   }));
-  const roles = masterRoles(rows, project.ownerName);
+  const roles = masterRoles(rows, project.ownerName, projectId);
   return (
     <JourneyLayout
       spine={<JourneySpine steps={titled} openKey={stepKey} />}
@@ -184,14 +192,30 @@ export async function MasterStepFrame({
         </>
       }
     >
-      <StepPanel step={step} steps={titled} blockedLabel={t.blocked} {...slots}>
-        <StepBlockers stepRef={stepRef} steps={choices} />
+      <StepPanel
+        step={step}
+        steps={titled}
+        blockedLabel={t.blocked}
+        {...slots}
+        // Outside the inert content of a locked step (StepPanel).
+        blockers={
+          <>
+            {slots?.blockers}
+            <StepBlockers stepRef={stepRef} steps={choices} />
+          </>
+        }
+        notes={
+          <>
+            {slots?.notes}
+            <StepToolsBlock
+              stepRef={stepRef}
+              steps={choices}
+              locked={step.status === "blocked"}
+            />
+          </>
+        }
+      >
         {children}
-        <StepToolsBlock
-          stepRef={stepRef}
-          steps={choices}
-          locked={step.status === "blocked"}
-        />
       </StepPanel>
     </JourneyLayout>
   );

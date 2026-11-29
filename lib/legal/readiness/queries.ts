@@ -32,6 +32,10 @@ export type ReadinessInputs = {
  * § 3 bis point 6). Each element keeps its release in its key, and names it
  * when there are several. Without any release yet, the release is missing.
  */
+// A page opened from a control brings back to « Prêt pour la sortie ».
+const legalBack = (projectId: string) =>
+  routes.projectLegalStep(projectId, "ready");
+
 async function collectiveDistribution(
   project: ProjectDetail,
   access: Access,
@@ -73,17 +77,19 @@ async function collectiveDistribution(
       const release = scoped?.distributionRelease;
       if (!scoped || !release) return [];
       const sources = await loadDistributionSources(scoped, access);
-      return distributionReadiness(sources.input, formatDay).items.map(
-        (item) => ({
-          ...item,
-          key: `${release.id}:${item.key}`,
-          subject: !many
-            ? item.subject
-            : item.subject
-              ? `${release.label} · ${item.subject}`
-              : release.label,
-        }),
-      );
+      return distributionReadiness(
+        sources.input,
+        formatDay,
+        legalBack(project.id),
+      ).items.map((item) => ({
+        ...item,
+        key: `${release.id}:${item.key}`,
+        subject: !many
+          ? item.subject
+          : item.subject
+            ? `${release.label} · ${item.subject}`
+            : release.label,
+      }));
     }),
   );
   return lists.flat();
@@ -121,7 +127,9 @@ export async function loadReadinessInputs(
       (project.collective
         ? collectiveDistribution(project, access)
         : loadDistributionSources(project, access).then(
-            (s) => distributionReadiness(s.input, formatDay).items,
+            (s) =>
+              distributionReadiness(s.input, formatDay, legalBack(project.id))
+                .items,
           )
       ).catch((error: unknown) => {
         console.error("loadReadinessInputs distribution:", error);

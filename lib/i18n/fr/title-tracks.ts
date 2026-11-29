@@ -11,6 +11,8 @@ export const titleTracks = {
       distribution: "Distribution",
       // The step column of a module's list of titles (Master, Juridique).
       step: "Étape",
+      progress: "Avancement",
+      state: "État",
     },
     groups: { abandoned: "Abandonnés" },
     // Under a workflow's step when its next action is the viewer's.

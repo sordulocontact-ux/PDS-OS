@@ -97,6 +97,8 @@ export type MasterJourneyFacts = {
     // its name in the Catalogue when different (never a provisional one).
     projectLabel?: string;
     catalogueName?: string | null;
+    // A collective: the artists the title invites (its participations).
+    guests?: string[];
     artists: string;
     audio: JourneyAudio[];
     // Newest first: the first is the current source.
@@ -217,14 +219,16 @@ function titleNamesOf(titles: ProjectTitle[], masterId: string) {
   const title = titles.find((x) => x.master?.id === masterId);
   if (!title) return {};
   const catalogue = masterNameOf(title.master);
+  const guests = titleGuestNames(title.participations);
   const projectLabel = projectTitleLabel({
     position: title.position,
     workingTitle: title.workingTitle,
     masterTitle: catalogue,
-    artists: titleGuestNames(title.participations),
+    artists: guests,
   });
   return {
     projectLabel,
+    guests,
     catalogueName: catalogue && catalogue !== projectLabel ? catalogue : null,
   };
 }

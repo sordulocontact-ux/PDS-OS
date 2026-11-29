@@ -58,9 +58,7 @@ export const legalJourney = {
   },
   // Several prerequisites arrive joined by « et ».
   blocked: (prereqs: string) =>
-    prereqs.includes(" et ")
-      ? `Se débloque quand ${prereqs} sont faits.`
-      : `Se débloque quand ${prereqs} est fait.`,
+    `Se débloque après : ${prereqs}${/[.?!]$/.test(prereqs) ? "" : "."}`,
   steps: {
     inventory: {
       title: "État des lieux",

@@ -17,6 +17,7 @@ import { loadProposalVersions } from "@/lib/production/proposal/queries";
 import { listProjectCreatives } from "@/lib/projects/creatives";
 import { createClient } from "@/lib/supabase/server";
 
+import { stepHref } from "./href";
 import { journeySteps } from "./steps";
 import type {
   JourneyInput,
@@ -225,6 +226,11 @@ export const loadJourney = trackedCache(
           ? {
               clip: lightFacts.source.title,
               done: lightFacts.source.cutApproved,
+              href: stepHref(
+                projectId,
+                lightFacts.source.deliverableId,
+                "post",
+              ),
             }
           : null,
       },
@@ -340,6 +346,9 @@ export const loadJourney = trackedCache(
               viewer: next.viewerIsWho,
               viaLink: next.who.role === "provider",
               todo: next.title,
+              // Where it is done (a contract to sign: the Juridique's
+              // participations, audit des parcours du 29/11/2026).
+              href: next.link?.href,
             }
           : null,
     };

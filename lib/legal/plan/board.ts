@@ -58,7 +58,8 @@ export type BoardPanel =
   | { kind: "contract"; row: AgreementRow }
   | { kind: "split"; split: TitleSplit }
   | { kind: "clearance"; clearance: Clearance }
-  | { kind: "sacem"; title: TitleFormality }
+  // `thirdParty`: who declares it, when a named third party does.
+  | { kind: "sacem"; title: TitleFormality; thirdParty?: string | null }
   | { kind: "link"; href: string }
   // A person's or a title's steps (BoardRow.steps), in order.
   | { kind: "steps" };
@@ -558,13 +559,21 @@ export function planBoard(input: {
                 : fr.legalFormalities.statuses.none,
               tone: status ? formalityTone[status] : "neutral",
             }),
-      verb: item.key.startsWith("sacem:")
-        ? t.verbs.decide
-        : title
-          ? formalityVerb(title)
-          : t.verbs.open,
+      verb:
+        item.key.startsWith("sacem:") && !status
+          ? t.verbs.decide
+          : title
+            ? formalityVerb(title)
+            : t.verbs.open,
       panel: title
-        ? { kind: "sacem", title }
+        ? {
+            kind: "sacem",
+            title,
+            thirdParty:
+              decided?.handledBy === "third_party"
+                ? (decided.thirdParty ?? null)
+                : null,
+          }
         : { kind: "link", href: item.sourceHref ?? "" },
       action:
         title && !title.formality && item.current !== "blocked"

@@ -49,7 +49,8 @@ export const marketingTopics: GuideTopic[] = [
       "Références : moodboards et références rattachés à des livrables ; ce sont des propositions jusqu'à la validation de la direction artistique.",
       "Direction artistique : concept, codes, ton et lignes rouges, soumis à la direction.",
       "Brief créatif : le cadre commun à tous les livrables, établi à partir de ce qui est validé.",
-      "Fiches Livrables : une fiche par livrable ou série, avec son responsable ; chacune se complète, se valide et part seule en Production.",
+      "Fiches Livrables : une fiche par livrable ou série, avec son responsable ; chacune se complète, se valide et part seule en Production. « Transférer en Production » ouvre la Production de ce livrable.",
+      "L'Accueil s'ouvre après la validation du Brief de sortie dans la Stratégie, avec un bouton qui y mène ; chaque étape verrouillée dit ce qu'elle attend et mène au geste qui la débloque.",
     ],
     faq: [
       {
@@ -85,6 +86,7 @@ export const marketingTopics: GuideTopic[] = [
       "Un devis déposé par la société est vérifié par la production et validé budgétairement : un dépôt ne vaut jamais validation.",
       "Une version de montage n'est pas livrable avant son contrôle technique.",
       "Un livrable ne peut être clos que quand son fichier final validé est livré.",
+      "Les teasers déclinés du clip attendent la validation de son montage, avec un bouton vers ce montage ; valider le montage ne quitte pas la page du clip. Un tournage bloqué par un contrat de participation non signé mène aux participations du Juridique. Chaque étape verrouillée dit ce qu'elle attend et mène au geste qui la débloque.",
     ],
     faq: [
       {
@@ -127,6 +129,8 @@ export const marketingTopics: GuideTopic[] = [
       "Une ligne du tableau ouvre la page de l'activation : sa frise, ce qu'il y a à faire maintenant, son module et ses informations.",
       "Le fil d'Ariane en haut de la page change de partie du Marketing ou d'activation par son double chevron.",
       "La page signale ce qui demande attention : responsable absent, échéance passée, preuve manquante.",
+      "Une activation qui attend un prérequis (un livrable pas encore livré, un blocage ouvert) dit « Elle attend » avec, pour chacun, un bouton vers l'endroit où il se lève. En attendant, seuls se font les gestes qui la préparent : désigner le responsable, fixer l'échéance, la reprendre ; ni son lancement, ni les gestes de son module (presse, agence).",
+      "Sans activation ni levier, la page mène à la validation de la Stratégie, d'où viennent les leviers. Dans un projet collectif, le filtre par titre reste en passant d'une activation à l'autre et en revenant au tableau.",
     ],
     faq: [
       {
@@ -161,9 +165,10 @@ export const marketingTopics: GuideTopic[] = [
     projectSection: "review",
     where: "Dans un projet lancé › Marketing › Suivi & bilan.",
     facts: [
-      "Trois étapes : Bilan provisoire, Réserves, Clôture du Marketing.",
+      "Trois étapes : Bilan provisoire, Réserves, Clôture du Marketing. Le bilan provisoire s'ouvre à la première activation créée.",
       "Le bilan provisoire est un rapport figé à une date et calculé par le code. La direction l'approuve, même avec des activations encore ouvertes.",
       "Les réserves sont arbitrées par le responsable : à lever avant la clôture, à suivre après, non applicable ou doublon.",
+      "La clôture se demande quand les réserves sont arbitrées et que chaque activation encore ouverte est clôturée, ou suivie après la clôture, ou acceptée comme limite par une réserve ; sinon l'étape dit lesquelles et mène aux Activations et aux Réserves. Chaque ligne « Pas prêt » ou « Attention » d'« Avant la clôture » ouvre l'endroit où elle se règle.",
       "La direction clôture le Marketing. Ensuite on lit seulement, et le Marketing peut être rouvert avec un motif.",
       "Clôturer le Marketing ne clôt pas le projet : la clôture du projet se fait depuis la Vue d'ensemble, page « Bilan & clôture du projet ».",
     ],

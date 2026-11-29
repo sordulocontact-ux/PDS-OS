@@ -8,6 +8,10 @@ import { requireApproved } from "@/lib/auth/dal";
 import { routes } from "@/lib/auth/redirects";
 import { catalogIdSchema } from "@/lib/catalog/schemas";
 import { fr } from "@/lib/i18n/fr";
+import {
+  joinNames,
+  undecidedAgreements,
+} from "@/lib/legal/contracts/decision-view";
 import { loadAgreements } from "@/lib/legal/contracts/queries";
 import { prepareLegalForm } from "@/lib/legal/forms/actions";
 import { remindContactLink } from "@/lib/portal/contact-link-actions";
@@ -57,14 +61,14 @@ export async function launchLegalPlan(
   // The contracts to provide for are confirmed first (proto « Projet
   // complet », lot 9 J3): a person with a contact and no decision blocks.
   const agreements = await loadAgreements(project, access);
-  if (
-    agreements.rows.some(
-      (r) => r.contactId && !r.contract && r.state === "unmapped",
-    )
-  )
+  const undecided = undecidedAgreements(agreements.rows);
+  if (undecided.length > 0)
     return {
       ok: false,
-      error: fr.legalContracts.agreements.plan.launchFirst,
+      error: fr.legalContracts.agreements.plan.launchFirst(
+        joinNames(undecided.map((r) => r.name)),
+        undecided.length > 1,
+      ),
     };
 
   const chosen = new Map(parsed.data.map((c) => [c.key, c]));

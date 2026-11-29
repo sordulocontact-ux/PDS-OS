@@ -18,6 +18,7 @@ import {
   type JourneyStep,
   leadHref,
 } from "@/lib/ui/journey";
+import { linkLockedSteps } from "@/lib/ui/journey-prereqs";
 import {
   LEGAL_READY_KEY,
   legalStepHref,
@@ -208,12 +209,15 @@ function readyStep(i: LegalJourneyInput): JourneyStep {
 }
 
 /** The Juridique's journey. A gesture of the viewer opens on its step's
- * lead (« À vous », JUR-08): Travail and « Maintenant » land on it. */
+ * lead (« À vous », JUR-08): Travail and « Maintenant » land on it. Every
+ * locked step names the first open step it waits for and links to it
+ * (linkLockedSteps, audit du 29/11/2026). */
 export function legalJourney(input: LegalJourneyInput): JourneyStep[] {
-  return [...dossierSteps(input), ...input.demarches, readyStep(input)].map(
-    (s) =>
+  return linkLockedSteps(
+    [...dossierSteps(input), ...input.demarches, readyStep(input)].map((s) =>
       s.actor?.viewer && !s.actor.href && s.key !== "inventory"
         ? { ...s, actor: { ...s.actor, href: leadHref(s.href) } }
         : s,
+    ),
   );
 }

@@ -341,6 +341,9 @@ export async function generateLegalContract(
       revalidatePath(routes.contracts, "layout");
       return { ok: true, contractId: data };
     },
+    // Generated from the page of a deal or of the démarche: the viewer stays
+    // there, the banner says what follows (audit du 29/11/2026).
+    { openNext: false },
   );
 }
 

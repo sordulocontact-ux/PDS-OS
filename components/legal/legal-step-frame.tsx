@@ -13,6 +13,7 @@ import {
   type StepSlots,
 } from "@/components/shell/journey/step-panel";
 import { routes } from "@/lib/auth/redirects";
+import { legalDemarches } from "@/lib/i18n/fr/legal-demarches";
 import { legalJourney } from "@/lib/i18n/fr/legal-journey";
 import { legalParticipations } from "@/lib/i18n/fr/legal-participations";
 import { foldDemarches, LEGAL_FOLDS } from "@/lib/legal/demarches/fold";
@@ -30,7 +31,7 @@ import { isLocked } from "@/lib/ui/journey";
 import { legalParticipationsHref } from "@/lib/ui/legal-steps";
 import { stepChoiceKey, type StepRef } from "@/lib/step-tools/model";
 
-const fr = { legalJourney, legalParticipations };
+const fr = { legalDemarches, legalJourney, legalParticipations };
 
 /**
  * The frame of a Juridique step (docs/VISION-UX.md § 4, JourneyLayout): the
@@ -114,6 +115,7 @@ export async function LegalStepFrame({
             actions={
               project.collective ? (
                 <ViewLink
+                  key="participations"
                   href={legalParticipationsHref(projectId)}
                   // A link to another page, as quiet as « Qui fait quoi »
                   // (Sacha, 27/11/2026).
@@ -135,21 +137,33 @@ export async function LegalStepFrame({
       }
     >
       <StepPanel
-        step={own ?? step}
+        // In a title's journey, its shortcuts keep the title (`?titre=`).
+        step={own ? { ...own, external: step.external } : step}
         steps={own ? steps : spine}
         blockedLabel={fr.legalJourney.blocked}
         {...slots}
         {...(asLead && { lead: children })}
+        // Outside the inert content of a locked step (StepPanel).
+        blockers={
+          <>
+            {slots.blockers}
+            {own && <StepBlockers stepRef={stepRef} steps={choices} />}
+          </>
+        }
+        notes={
+          <>
+            {slots.notes}
+            {own && (
+              <StepToolsBlock
+                stepRef={stepRef}
+                steps={choices}
+                locked={isLocked(step.status) || step.status === "obsolete"}
+              />
+            )}
+          </>
+        }
       >
-        {own && <StepBlockers stepRef={stepRef} steps={choices} />}
         {!asLead && children}
-        {own && (
-          <StepToolsBlock
-            stepRef={stepRef}
-            steps={choices}
-            locked={isLocked(step.status)}
-          />
-        )}
       </StepPanel>
     </JourneyLayout>
   );
@@ -180,10 +194,14 @@ function scopeCrumb(
       return [
         {
           key: s.key,
-          label: s.label,
+          // An abandoned title says it, never a green check (audit du
+          // 29/11/2026).
+          label: s.abandoned
+            ? fr.legalDemarches.groups.abandoned(s.label)
+            : s.label,
           href: entry.href,
           current: s.key === scope.key,
-          done: s.steps.every(stepFinished),
+          done: !s.abandoned && s.steps.every(stepFinished),
           ...(mine > 0 && { mine }),
         },
       ];

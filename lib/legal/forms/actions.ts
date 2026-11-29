@@ -317,13 +317,20 @@ export async function reviewLegalForm(
   const submission = await submissionOf(parsed.data.formId);
   if (!submission || ficheMissing(submission).length > 0)
     return { ok: false, error: t.incomplete };
-  return legalOutcome(parsed.data.projectId, t.validated, () =>
-    run({ projectId, formId }, (supabase, id) =>
-      supabase.rpc("review_legal_form", {
-        p_form_id: id,
-        p_accept: accept === true,
-      }),
-    ),
+  // A fiche validated unlocks the splits of every title the person is on:
+  // the viewer stays on the fiche they validated, the banner says what
+  // opened (audit du 29/11/2026: it opened another title's split).
+  return legalOutcome(
+    parsed.data.projectId,
+    t.validated,
+    () =>
+      run({ projectId, formId }, (supabase, id) =>
+        supabase.rpc("review_legal_form", {
+          p_form_id: id,
+          p_accept: accept === true,
+        }),
+      ),
+    { openNext: false },
   );
 }
 

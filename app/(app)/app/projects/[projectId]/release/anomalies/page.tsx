@@ -2,6 +2,8 @@ import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 
 import { AnomaliesSection } from "@/components/distribution/anomalies-section";
+import { prepareNextOf } from "@/components/distribution/dossier/prepare-next-link";
+import { anomalyMasterId } from "@/lib/distribution/anomalies";
 import { DistributionFrame } from "@/components/distribution/frame/distribution-frame";
 import { JourneyBack } from "@/components/distribution/frame/journey-back";
 import { platformLabel } from "@/lib/distribution/platforms";
@@ -35,12 +37,13 @@ export default async function DistributionAnomaliesPage({
               key: p.platform,
               name: platformLabel(p),
             }))}
-            firstMasterId={ctx.project.masters[0]?.id ?? null}
+            masterId={anomalyMasterId(ctx.project.masters)}
             releaseId={ctx.releaseId}
             uncheckedChecks={
               ctx.view.checks.filter((c) => c.result === "unchecked").length
             }
             canCheck={ctx.platforms.canCheck}
+            prepare={prepareNextOf(ctx)}
           />
         </div>
       )}

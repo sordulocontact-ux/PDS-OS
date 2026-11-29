@@ -59,7 +59,10 @@ export type StepSlots = {
  * `head`), so the panel holds its slots only. A step waiting for someone
  * else says it first (« En attente de … », StepWaiting) unless the page says
  * it itself, more precisely. A locked step says what unlocks it and shows
- * its content read-only (inert): nothing to do there yet.
+ * its content read-only (inert): nothing to do there yet. What a frame
+ * adds around every step goes in the slots, never in `children`: the
+ * blockers reported (`blockers`, « Lever le blocage ») and the noted
+ * informations (`notes`) stay usable on a locked step.
  */
 export function StepPanel({
   step,
@@ -76,11 +79,18 @@ export function StepPanel({
   // step. The state itself has no pill: the journey already says it (Ibé,
   // 03/11/2026).
   badge?: { tone: Tone; label: string };
-  // Replaces « Se débloque quand … » (Marketing: « S'ouvre quand … »).
+  // Replaces « Se débloque après : … » (Marketing: « S'ouvre après : … »);
+  // the prerequisites come joined by commas (« A, B »), never « A et B
+  // sont faits »: no agreement to break (audit du 29/11/2026).
   blockedLabel?: (prereqs: string) => string;
   children?: React.ReactNode;
 }) {
   const locked = isLocked(step.status);
+  // Struck out (a collective's abandoned title): read only, as a locked
+  // step, its reason said instead of « Se débloque quand … » (audit du
+  // Juridique du 29/11/2026: its form stayed active).
+  const struck = step.status === "obsolete";
+  const readOnly = locked || struck;
   const pending = prereqsOf(step, steps).filter((p) => !p.done);
   const missing = pending.map(withModule);
   // Where each missing prerequisite is lifted, as shortcuts.
@@ -88,7 +98,9 @@ export function StepPanel({
   // A gesture the viewer has stays usable on a locked step (an invoice to
   // pay never waits for the mastering).
   const lead =
-    slots.lead && (!locked || step.actor?.viewer) ? slots.lead : null;
+    slots.lead && !struck && (!locked || step.actor?.viewer)
+      ? slots.lead
+      : null;
   const banner = slots.flash ?? <ResultBanner />;
   const waits =
     !locked && ["current", "waiting", "rework"].includes(step.status);
@@ -126,7 +138,7 @@ export function StepPanel({
             as={links.length > 0 ? "div" : "p"}
             contentClassName="flex flex-col gap-3"
           >
-            <span>{blockedLabel(missing.join(" et "))}</span>
+            <span>{blockedLabel(missing.join(", "))}</span>
             {links.length > 0 && (
               <span className="flex flex-wrap gap-2">
                 {links.map((link) => (
@@ -145,6 +157,9 @@ export function StepPanel({
             )}
           </ToneCallout>
         )}
+        {struck && (
+          <ToneCallout tone="neutral">{step.summary ?? t.obsolete}</ToneCallout>
+        )}
         {slots.returned}
         {slots.blockers}
         {slots.review}
@@ -152,9 +167,15 @@ export function StepPanel({
         {/* The last gesture's result, just above where it was made. */}
         {!lead && banner}
         {children &&
-          (locked ? (
-            // Readable, never actionable (VISION-UX § 4).
-            <div inert className="flex flex-col gap-3.5 opacity-70">
+          (readOnly ? (
+            // Readable, never actionable (VISION-UX § 4); what only repeats
+            // the « Se débloque quand … » above hides there
+            // (HIDDEN_IN_LOCKED_STEP).
+            <div
+              inert
+              data-step-locked
+              className="flex flex-col gap-3.5 opacity-70"
+            >
               {children}
             </div>
           ) : (
@@ -162,10 +183,12 @@ export function StepPanel({
           ))}
         {slots.result}
         {/* The rarely used footer (notes, « Signaler un blocage » / « Noter
-            une information »): well apart from the content. */}
-        <div className="mt-6 flex flex-col gap-3.5 empty:hidden">
+            une information »): well apart from the content, outside the
+            inert part of a locked step (« Fait foi » stays usable), gone
+            when nothing in it shows. */}
+        <div className="mt-6 flex flex-col gap-3.5 [&:not(:has(:not(:empty)))]:hidden">
           {slots.notes}
-          {!locked && slots.tools}
+          {!readOnly && slots.tools}
         </div>
       </section>
     </StepResultProvider>

@@ -8,14 +8,9 @@ const de = (name: string) =>
 export const masterFileRequests = {
   button: "Demander des fichiers",
   title: "Demander des fichiers",
-  description:
-    "Choisissez les titres et la personne qui a leurs fichiers. Elle est prévenue et dépose la source de chaque titre depuis PDS OS ; chaque titre est marqué reçu dès qu'un fichier audio arrive sur lui.",
+  description: "La personne choisie dépose la source de chaque titre.",
   titles: "Titres",
   titleAsked: (label: string, name: string) => `${label} (demandé à ${name})`,
-  picked: (labels: string[]) =>
-    labels.length === 0
-      ? "Aucun titre choisi."
-      : `${labels.length} titre${labels.length > 1 ? "s" : ""} : ${labels.join(", ")}.`,
   person: "À qui",
   personPlaceholder: "Choisir une personne",
   reasons: {
@@ -23,7 +18,8 @@ export const masterFileRequests = {
     engineer: "Ingénieur du Master",
     direction: "Direction",
   } as Record<string, string>,
-  note: "Message (facultatif)",
+  // Optional: no « * », never the word « facultatif » (CLAUDE.md).
+  note: "Message",
   notePlaceholder: "Ex. les prises de la session de mardi",
   submit: "Envoyer la demande",
   done: (name: string, count: number) =>

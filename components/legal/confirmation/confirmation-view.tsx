@@ -9,6 +9,8 @@ import { StepWaiting } from "@/components/shell/journey/step-waiting";
 import { ToneCallout } from "@/components/ui/tone-callout";
 import { routes } from "@/lib/auth/redirects";
 import { legal } from "@/lib/i18n/fr/legal";
+import { legalContracts } from "@/lib/i18n/fr/legal-contracts";
+import { joinNames } from "@/lib/legal/contracts/decision-view";
 import type { Confirmation } from "@/lib/legal/confirmation/queries";
 import type { PreviewGroup } from "@/lib/legal/confirmation/synthesis";
 import type {
@@ -18,7 +20,7 @@ import type {
 import type { JourneyStep } from "@/lib/ui/journey";
 import { formatInstant } from "@/lib/utils/instant";
 
-const fr = { legal };
+const fr = { legal, legalContracts };
 
 /**
  * The Confirmation, consolidated by title (retours d'Ibé « PDS MIC 3 », 04
@@ -59,6 +61,16 @@ export function ConfirmationView({
   )
     return null;
   const confirmed = c.status === "confirmed" && c.confirmedAt;
+  // The people whose agreement is still to decide, once each.
+  const undecided = [
+    ...new Map(
+      c.titles.flatMap((title) =>
+        title.decisions.flatMap((d) =>
+          d.kind === "contract" ? [[d.personKey, d.name] as const] : [],
+        ),
+      ),
+    ).values(),
+  ];
   const board = (
     <TitleBoard
       titles={c.titles}
@@ -102,6 +114,17 @@ export function ConfirmationView({
         <>
           <PlanPreview groups={preview} />
           <div className="flex flex-col gap-2">
+            {/* The plan will not launch while an agreement is undecided:
+                said before the click (audit du 29/11/2026), each decision
+                being in « À décider » above. */}
+            {undecided.length > 0 && (
+              <ToneCallout tone="info">
+                {fr.legalContracts.agreements.plan.launchFirst(
+                  joinNames(undecided),
+                  undecided.length > 1,
+                )}
+              </ToneCallout>
+            )}
             <p className="text-caption text-muted-foreground">{t.notice}</p>
             <ConfirmButton
               projectId={projectId}

@@ -15,9 +15,12 @@ const fr = { legal };
 export function PlanView({
   projectId,
   plan,
+  undecided,
 }: {
   projectId: string;
   plan: LegalPlan;
+  // Whose agreement the launch waits for (PlanForm).
+  undecided?: Array<{ key: string; name: string }>;
 }) {
   const t = fr.legal.plan;
   if (plan.state === "needs_confirmation")
@@ -47,7 +50,12 @@ export function PlanView({
   if (plan.state !== "proposal") return null;
   return (
     <div className="grid gap-8">
-      <PlanForm projectId={projectId} items={plan.items} people={plan.people} />
+      <PlanForm
+        projectId={projectId}
+        items={plan.items}
+        people={plan.people}
+        undecided={undecided}
+      />
     </div>
   );
 }

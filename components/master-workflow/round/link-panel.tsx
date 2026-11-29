@@ -127,10 +127,15 @@ export function LinkPanel(props: LinkPanelProps) {
       )}
       <PersonLinkCard
         name={engineer}
+        // One date: the first of the package's and the link's ends, when
+        // the engineer can no longer open it (audit of 29/11/2026, 21).
         line={t.dates(
           stage,
-          formatDay(tr.expiresAt),
-          link ? formatDay(link.expiresAt) : null,
+          formatDay(
+            link && Date.parse(link.expiresAt) < Date.parse(tr.expiresAt)
+              ? link.expiresAt
+              : tr.expiresAt,
+          ),
         )}
         state={state}
         url={props.canEdit || props.canSeeLink ? url : null}

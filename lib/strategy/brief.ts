@@ -46,6 +46,9 @@ export type Arbitration = {
    * change (decide_strategy_document).
    */
   critical?: boolean;
+  // Where it is settled when it is not the dimension's panel (a legal
+  // action, in the Juridique).
+  href?: string;
 };
 
 export type ArbitrationInput = {
@@ -77,6 +80,7 @@ export type ArbitrationInput = {
     label: string;
     status: string;
     dueOn: string | null;
+    href?: string;
   }>;
 };
 
@@ -169,6 +173,7 @@ export function arbitrations(input: ArbitrationInput): Arbitration[] {
         key: `legal-${d.id}`,
         dimension: "levers",
         critical: d.status === "blocked",
+        href: d.href,
         text:
           d.status === "blocked"
             ? t.legalBlocked(d.label)

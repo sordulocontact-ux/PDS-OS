@@ -3591,3 +3591,31 @@ Ticket `.tickets/archive/2026-11-28-pds-mic-3/` (TICKET.md : décisions, lots, r
 - **Migrations locales à pousser en pré-prod puis en prod, avec l'accord de Sacha** : `20261128190101` à
   `20261128191101` (accords, départ par titre, règles juridiques, suivi SACEM, instrumental, titres du Brief,
   natures du Cadrage) et `20261129030101` (titres abandonnés).
+
+## Blocages et gestes dans tous les parcours (29/11/2026, branche `pre-prod`)
+
+Demande de Sacha : « chaque blocage dit quel titre / quel son et où le faire, tous les parcours fluides », puis « fait
+tous les retours » de l'audit des parcours (Master 28 + 18 points, Juridique 26 + 14, Distribution / Production /
+Conception 14, Marketing / Cadrage 15 ; proto « Blocages des parcours »).
+
+- **Commun** : « Se débloque après : A, B. » (« S'ouvre après » au Marketing), prérequis joints par des virgules,
+  plus d'accord cassé ; un bouton par endroit où lever le blocage (`JourneyPrereq.links`, `linkLockedSteps` sur
+  tous les parcours, la chaîne suivie jusqu'à un verrou d'un autre module). Un geste n'ouvre une autre page que
+  pour une étape vraiment nouvelle au lecteur (`outcome.ts` : identité d'une action sans son texte, même étape sur
+  un autre titre ≠ nouvelle) ; plus de « Étape ouverte pour vous » quand on reste sur la page ; pas d'avatar pour
+  « un tiers » ; pastilles de la Distribution par sortie (`ModuleAttention ofSubject`).
+- **Master** : `?titre=` sur toutes les actions (Travail, accueil), titre par défaut = celui où le lecteur a un
+  geste ; « Anticiper » ouvre le Mixage ; Mixage et Mastering d'un titre nomment les sources, voix et mix finals des
+  autres titres qui les retiennent, avec un lien (`TitlesCallout`) ; « Contrôler le master final reçu » dans
+  Travail ; master final reçu neutre sur la Source.
+- **Juridique** : fiches manquantes nommées avec leur titre et un lien chacune ; « Décider l'accord de X » en tête ;
+  « Ajouter au plan » par titre ; SACEM d'un tiers « Marquer comme déclarée » ; contrats manquants avec un lien
+  par titre ; valider une fiche ou générer un contrat ne fait plus changer de page.
+- **Distribution / Production / Conception** : le Dépôt attend le Juridique « Prêt pour la sortie » et un dossier à
+  jour ; « Préparer la V(n+1) » sur chaque anomalie ; liens Master avec leur titre ; teaser → montage du clip ;
+  Conception → validation du Brief de sortie ; tournage bloqué → contrats.
+- **Marketing / Cadrage** : activation en attente avec ses gestes de préparation ; Clôture verrouillée tant que des
+  activations ne sont pas couvertes (règle du SQL) ; Stratégie → « Ouvrir le Plan du projet » ; workflow resté à
+  lancer = action du responsable sur le Plan du projet ; dépendances juridiques liées à leur démarche.
+- **Reste** : « Demander des fichiers » aux personnes sans compte (migration + lien privé) ; le SQL accepte encore
+  un dépôt sans le Juridique prêt ; passage navigateur de l'équipe.

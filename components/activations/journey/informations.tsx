@@ -30,10 +30,14 @@ export async function Informations({
   fiche,
   access,
   briefVersion,
+  open = false,
 }: {
   fiche: ActivationFiche;
   access: Access;
   briefVersion: number | null;
+  // Unfolded: its own blocker holds the activation (« Elle attend » leads
+  // to #blockers).
+  open?: boolean;
 }) {
   const {
     activation: a,
@@ -60,7 +64,7 @@ export async function Informations({
     status: "in_progress",
   });
   return (
-    <Fold summary={t.title}>
+    <Fold summary={t.title} defaultOpen={open}>
       <FactRows>
         <FactRow
           label={t.type}

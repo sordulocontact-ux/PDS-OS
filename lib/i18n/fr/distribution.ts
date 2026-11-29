@@ -163,8 +163,7 @@ export const distribution = {
       clearanceStatus: (status: string) =>
         `Juridique › Autorisations · ${status}`,
       constraint: "Confirmée au Cadrage : à respecter dans les territoires",
-      coverNone:
-        "Aucune Fiche Livrable de pochette en Conception (titre contenant « pochette », « cover » ou « artwork »)",
+      coverNone: "Aucune pochette livrée en Conception",
       coverStatus: (title: string, status: string) => `${title} · ${status}`,
       coverDelivered: (title: string, version: number | null) =>
         `${title}${version ? ` · v${version}` : ""} · livrée par la Production`,

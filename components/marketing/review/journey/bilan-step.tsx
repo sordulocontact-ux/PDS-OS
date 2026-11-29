@@ -1,6 +1,9 @@
+import { buttonVariants, ButtonRoll } from "@/components/ui/button";
 import { ToneCallout } from "@/components/ui/tone-callout";
+import { ViewLink } from "@/components/ui/view-link";
 import { ReturnCallout } from "@/components/ui/return-callout";
 import { StepWaiting } from "@/components/shell/journey/step-waiting";
+import { routes } from "@/lib/auth/redirects";
 import { reviewJourney } from "@/lib/i18n/fr/review-journey";
 import type { ReviewContext } from "@/lib/marketing/review/context";
 import { bilanIssues } from "@/lib/marketing/review/issues";
@@ -143,10 +146,19 @@ export async function BilanStep({ ctx }: { ctx: ReviewContext }) {
       )}
       <ReportCards ctx={ctx} />
       {action ?? <StepWaiting step={step} />}
-      {!action && activations.length === 0 && step.status !== "done" && (
-        <p className="text-[length:var(--type-body-sm)] leading-[var(--type-body-sm-lh)] text-[color:var(--text-secondary)]">
-          {t.noActivation}
-        </p>
+      {/* Locked, « S'ouvre après » says it and leads there. */}
+      {!action && activations.length === 0 && step.status === "current" && (
+        <div className="flex flex-col items-start gap-2">
+          <p className="text-[length:var(--type-body-sm)] leading-[var(--type-body-sm-lh)] text-[color:var(--text-secondary)]">
+            {t.noActivation}
+          </p>
+          <ViewLink
+            href={routes.projectActivations(project.id)}
+            className={buttonVariants({ variant: "outline", size: "sm" })}
+          >
+            <ButtonRoll>{fr.reviewJourney.prereq.open}</ButtonRoll>
+          </ViewLink>
+        </div>
       )}
     </>
   );

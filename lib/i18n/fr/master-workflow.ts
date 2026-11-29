@@ -96,7 +96,7 @@ export const masterWorkflow = {
       action: "Confirmer les sources",
     },
     brief: {
-      title: "Brief Mix/Master",
+      title: "Brief du master",
       empty:
         "Pas encore enregistré : ce que le projet sait déjà y est pré-rempli, à relire.",
       notNeeded: "Facultatif : il n'y a rien à mixer ni à masteriser.",
@@ -116,7 +116,7 @@ export const masterWorkflow = {
     },
   },
   brief: {
-    title: "Brief Mix/Master",
+    title: "Brief du master",
     description:
       "Ce que l'ingénieur du mix et celui du mastering doivent savoir : la source, qui fait quoi, la direction, les livrables et le calendrier. Rempli par le chef de projet.",
     saved: (date: string, by: string | null) =>
@@ -349,17 +349,15 @@ export const masterWorkflow = {
     },
     blockers: {
       title: "Avant de transmettre",
-      engineer: "Choisissez l'ingénieur du mix dans le Brief Mix/Master.",
-      masteringEngineer:
-        "Choisissez l'ingénieur du mastering dans le Brief Mix/Master (ou « même ingénieur que le mix »).",
+      engineer: "Choisissez l'ingénieur du mix dans le Brief.",
+      masteringEngineer: "Choisissez l'ingénieur du mastering dans le Brief.",
       mixFinal: (title: string) =>
         `Le mix final de « ${title} » n'est pas encore validé.`,
       noTitle:
         "Tous les titres du projet ont déjà leur master final : il n'y a rien à mixer.",
       allMixed:
         "Chaque titre a déjà son mix final : rien à envoyer au mixeur, le mastering peut commencer.",
-      source: (title: string) =>
-        `Confirmez la source de « ${title} » sur l'État du master.`,
+      source: (title: string) => `Confirmez la source de « ${title} ».`,
     },
     transmitTo: {
       mix: "Transmettre au mixeur",
@@ -528,7 +526,7 @@ export const masterWorkflow = {
       engineer: "Ingénieur du mastering",
       validated: "Validé",
       catalogue: "État au Catalogue",
-      lineage: "Filiation",
+      lineage: "Origine",
     },
     // PROJ-BUG-06 and PROJ-BUG-10.
     attached: "Rattaché au titre du Catalogue (Master final), même fichier",
@@ -567,8 +565,8 @@ export const masterWorkflow = {
         .filter(Boolean)
         .join(" ; ") + ". Relisez avant d'enregistrer.",
     needsBrief:
-      "Les versions sont suivies dès que le Brief Mix/Master est enregistré : c'est lui qui désigne l'ingénieur et le validateur.",
-    openBrief: "Ouvrir le Brief Mix/Master",
+      "Les versions sont suivies dès que le Brief est enregistré : c'est lui qui désigne l'ingénieur et le validateur.",
+    openBrief: "Ouvrir le Brief",
     // What differs between the versions of the mix and of the mastering.
     stages: {
       mix: {
@@ -695,8 +693,6 @@ export const masterWorkflow = {
   engineerThread: {
     title: "Échanges avec le label",
     teamTitle: "Fil avec l'ingénieur",
-    teamDescription:
-      "Questions, retards et fichiers manquants signalés depuis le lien de l'ingénieur, et vos réponses. Un retard ne change aucune date sans votre accord.",
     empty: "Aucun échange pour l'instant.",
     kinds: {
       message: "Message",
@@ -995,8 +991,8 @@ export const masterWorkflow = {
       deliverables: "Autres livrables",
     },
     taskTitle: {
-      direction: "Brief Mix/Master : donner la direction artistique",
-      deliverables: "Brief Mix/Master : dire les livrables attendus",
+      direction: "Brief du master : donner la direction artistique",
+      deliverables: "Brief du master : dire les livrables attendus",
     },
     plan: "À demander, d'après ce que le Brief ne dit pas encore :",
     planRow: (dimension: string, people: string) => `${dimension} → ${people}`,

@@ -29,7 +29,9 @@ import type {
   ActivationSummary,
   DependencyRecord,
   NextAction,
+  WaitItem,
 } from "@/lib/activations/types";
+import { routes } from "@/lib/auth/redirects";
 import { fr } from "@/lib/i18n/fr";
 import { todayInParis } from "@/lib/insights/dates";
 import { createClient } from "@/lib/supabase/server";
@@ -149,34 +151,47 @@ export const loadActivationsBoard = trackedCache(async (projectId: string) => {
     const measure = measureState(facts);
     const gaps = launchGaps(facts);
     const owner = a.ownerPersonId ? people.person(a.ownerPersonId) : null;
+    // Waiting for a prerequisite: only the trunk's preparation (designate,
+    // due date, resume), nothing of its module (press, agency) before it is
+    // there (audit des parcours du 29/11/2026).
+    const gated = isGated({ ...a, launchGaps: gaps, proof, measure });
+    const waits = gated
+      ? waitsForItemsOf(
+          facts,
+          deps.filter((d) => d.activationId === a.id),
+          `${routes.projectActivation(projectId, a.id)}#blockers`,
+        )
+      : [];
     const trunk = trunkAction(
       { ...a, launchGaps: gaps, proof, measure, derivedProof: !!derived },
       { owner, projectOwner: people.projectOwner, direction: people.direction },
     );
-    const lines = moduleActions(a, {
-      m: modules,
-      evidences: data.evidences,
-      collabs:
-        a.kind === "influence" && a.mode === "internal"
-          ? collaborationsOf(a.id, modules, data.evidences)
-          : [],
-      people: {
-        owner: owner ?? people.projectOwner,
-        direction: people.direction,
-        creative: people.creative,
-      },
-      kit: {
-        approved: kit.approved !== null,
-        state: kit.latest?.state ?? null,
-      },
-    });
-    const gated = isGated({ ...a, launchGaps: gaps, proof, measure });
+    const lines = gated
+      ? []
+      : moduleActions(a, {
+          m: modules,
+          evidences: data.evidences,
+          collabs:
+            a.kind === "influence" && a.mode === "internal"
+              ? collaborationsOf(a.id, modules, data.evidences)
+              : [],
+          people: {
+            owner: owner ?? people.projectOwner,
+            direction: people.direction,
+            creative: people.creative,
+          },
+          kit: {
+            approved: kit.approved !== null,
+            state: kit.latest?.state ?? null,
+          },
+        });
     return {
       ...a,
       sourceLabel: sources.get(a.id) ?? null,
       derived,
       actions: viewerFirst([...(trunk ? [trunk] : []), ...lines]),
-      waitsFor: gated ? waitsForOf(facts) : null,
+      waitsFor: waits.map((x) => x.label).join(" · ") || null,
+      waitsForItems: waits,
       lastFigure: lastFigureOf(a, data),
       proof,
       measure,
@@ -246,19 +261,32 @@ function lastFigureOf(a: ActivationRecord, data: Data): string | null {
 }
 
 /** What a gated activation waits for, said like the proto (« Clip officiel
- * livré »): a deliverable by its title, else the blocker or dependency. */
-function waitsForOf(facts: ActivationFacts): string | null {
+ * livré »): a deliverable by its title, else the blocker or dependency;
+ * each with where it is lifted — the dependency's page, the activation's
+ * own blockers (Sacha, 29/11/2026: « chaque blocage dit quoi faire et où »). */
+function waitsForItemsOf(
+  facts: ActivationFacts,
+  deps: DependencyRecord[],
+  blockersHref: string | null,
+): WaitItem[] {
   const t = fr.activationJourney.detail;
-  const items = [
-    ...facts.dependencies
+  return [
+    // The same dependencies as the facts', with their page.
+    ...deps
       .filter((d) => d.blocking && d.resolved === false)
       .map((d) => {
         const title = /«\s*(.+?)\s*»/.exec(d.label)?.[1];
-        return d.kind === "deliverable" && title
-          ? t.deliveredShort(title)
-          : d.label;
+        return {
+          label:
+            d.kind === "deliverable" && title
+              ? t.deliveredShort(title)
+              : d.label,
+          href: d.href,
+        };
       }),
-    ...facts.openBlockers.map((b) => b.description),
+    ...facts.openBlockers.map((b) => ({
+      label: b.description,
+      href: blockersHref,
+    })),
   ];
-  return items.join(" · ") || null;
 }

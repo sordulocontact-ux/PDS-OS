@@ -14,6 +14,7 @@ export const masterRound = {
       n > 1 ? `${n} fichiers de pistes` : "1 fichier de pistes",
     stemsNone: (titles: string) => `Aucune piste pour ${titles}`,
     stemsAdd: (title: string) => `Ajouter les pistes séparées de ${title}`,
+    stemsAddShort: "Ajouter les pistes",
     stemsDialog: {
       title: (title: string) => `Ajouter les pistes séparées · ${title}`,
       description:
@@ -82,6 +83,9 @@ export const masterRound = {
     briefNotRecorded: "Enregistrez le Brief avant d'envoyer le dossier.",
     vocals:
       "Le mix attend les voix définitives : confirmez la nouvelle source à leur arrivée, puis le dossier part.",
+    // A Master of several titles: the title whose vocals hold the package.
+    vocalsOf: (title: string) =>
+      `« ${title} » attend ses voix définitives : confirmez sa nouvelle source à leur arrivée, puis le dossier part.`,
     openBrief: "Ouvrir le Brief",
   },
   package: {
@@ -152,6 +156,10 @@ export const masterRound = {
     // A collective's title added after the sending (audit du 28/11/2026).
     missing: (name: string, titles: string[]) =>
       `${titles.map((x) => `« ${x} »`).join(", ")} ${titles.length > 1 ? "ne sont pas" : "n'est pas"} dans le dossier de ${first(name)} : renvoyez-le pour ${titles.length > 1 ? "les" : "l'"}ajouter.`,
+    // On another title's page: said, sent again from that title's page.
+    missingElsewhere: (name: string, titles: string[]) =>
+      `${titles.map((x) => `« ${x} »`).join(", ")} ${titles.length > 1 ? "ne sont pas" : "n'est pas"} encore dans le dossier de ${first(name)}.`,
+    openTitle: (title: string) => `Ouvrir « ${title} »`,
   },
   mastering: {
     ready: "Le Mix final est validé. Le Mastering peut commencer.",
@@ -221,8 +229,8 @@ export const masterRound = {
   // Sacha 04/11): one link for all PDS expects from them.
   link: {
     title: (name: string) => `Lien de ${name}`,
-    dates: (stage: "mix" | "mastering", dossier: string, link: string | null) =>
-      `Dossier de ${dossierOf(stage)} accessible jusqu'au ${dossier}${link ? ` · lien valable jusqu'au ${link}` : ""}`,
+    dates: (stage: "mix" | "mastering", day: string) =>
+      `Dossier de ${dossierOf(stage)} accessible jusqu'au ${day}`,
     noLink: (name: string) =>
       `${first(name)} n'a plus de lien : le dossier reste sur sa page dès qu'un nouveau lien est créé.`,
     remindSubject: (title: string) =>
@@ -377,8 +385,7 @@ export const masterRound = {
       `Ce mix repose sur ${file}, une version de travail : les voix définitives ne sont pas encore là. Il ne peut pas devenir le mix final.`,
     // What lifts it (retour « Néons » 05), then how the validation resumes.
     unblock: {
-      vocals:
-        "Les voix définitives ne sont pas encore confirmées sur l'État du master.",
+      vocals: "Les voix définitives ne sont pas encore arrivées sur la Source.",
       newMix: (engineer: string) =>
         `Les voix définitives sont confirmées : il faut un mix fait sur ces voix. Demandez une modification à ${first(engineer)} ci-dessous.`,
       then: (engineer: string) =>

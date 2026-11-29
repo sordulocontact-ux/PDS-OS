@@ -1,6 +1,8 @@
 import { NewActivationButton } from "@/components/activations/new-activation-button";
 import { ProjectHeader } from "@/components/projects/project-header";
 import { EmptyNote } from "@/components/shell/empty-state";
+import { buttonVariants, ButtonRoll } from "@/components/ui/button";
+import { ViewLink } from "@/components/ui/view-link";
 import { ProjectNowCard } from "@/components/shell/journey/project-now-card";
 import { loadActivationsBoard } from "@/lib/activations/board";
 import type { ActivationFilter } from "@/lib/activations/journey";
@@ -12,6 +14,7 @@ import {
 } from "@/lib/projects/title-scope-rules";
 import { loadTitleScopes, scopeOf } from "@/lib/projects/title-scopes";
 import { requireApproved } from "@/lib/auth/dal";
+import { routes } from "@/lib/auth/redirects";
 import { activationJourney } from "@/lib/i18n/fr/activation-journey";
 import { activationsJourneys } from "@/lib/journey/activations";
 import { canEditProject } from "@/lib/projects/edit-access";
@@ -123,7 +126,20 @@ export async function ActivationsIndex({
           }
         />
       ) : (
-        levers.items.length === 0 && <EmptyNote>{t.banner.empty}</EmptyNote>
+        levers.items.length === 0 && (
+          <EmptyNote
+            action={
+              <ViewLink
+                href={routes.projectStrategyStep(projectId, "validation")}
+                className={buttonVariants({ variant: "outline", size: "sm" })}
+              >
+                <ButtonRoll>{t.banner.openStrategy}</ButtonRoll>
+              </ViewLink>
+            }
+          >
+            {t.banner.empty}
+          </EmptyNote>
+        )
       )}
     </div>
   );

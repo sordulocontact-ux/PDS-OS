@@ -11,6 +11,7 @@ import { legalActionHref } from "@/lib/legal/plan/where";
 import { loadTracking } from "@/lib/legal/tracking/queries";
 import type { TrackedItem } from "@/lib/legal/tracking/state";
 import { loadFinalView } from "@/lib/master-workflow/final";
+import { masterJourneyContext } from "@/lib/master-workflow/journey-context";
 import { loadMixVersions } from "@/lib/master-workflow/mix-versions";
 import type { MixVersionsView } from "@/lib/master-workflow/mix-types";
 import { loadStepView } from "@/lib/master-workflow/transmission";
@@ -29,6 +30,7 @@ import {
 } from "@/lib/distribution/shared-reads";
 import { createClient } from "@/lib/supabase/server";
 import type { LegalStepKey } from "@/lib/ui/legal-steps";
+import type { MasterTab } from "@/lib/ui/master-steps";
 import {
   applicableWorkflows,
   dependencies,
@@ -171,8 +173,19 @@ async function masterFacts(project: Project, personId: string | null) {
       (title) => title.status !== "abandoned" && !title.master,
     ).length,
   };
+  // The status follows the journey (audit du 29/11/2026: « Master ·
+  // Terminé » while its Brief waited for an answer): a title at its master
+  // final in the Catalogue but taken up by the workflow (a source confirmed,
+  // a step reopened) keeps the Master open until its journey is done.
+  const state = masterState(facts);
+  const steps = launched
+    ? (await masterJourneyContext(project.id)).steps
+    : null;
   return {
-    state: masterState(facts),
+    state:
+      steps && state.status === "done"
+        ? followJourney(state, steps, facts)
+        : state,
     allFinal: mastersFinal(facts),
     // The Mix V1 is met once a title has a mix version: no longer a
     // deadline to show.
@@ -188,6 +201,52 @@ async function masterFacts(project: Project, personId: string | null) {
       mix: mixView.engineer?.name ?? null,
       mastering: final.engineer,
     },
+  };
+}
+
+// The chevron of each step of the Master's journey.
+const MASTER_TAB: Record<string, MasterTab> = {
+  source: "source",
+  brief: "brief",
+  mix: "mixing",
+  mastering: "mastering",
+  final: "final",
+};
+
+/** A Master read « done » from its titles' audio while its journey still
+ * has a step to do: in progress at that step, its chevrons the journey's. */
+function followJourney(
+  state: WorkflowState,
+  steps: Array<{
+    key: string;
+    status: string;
+    actor: { todo: string } | null;
+  }>,
+  facts: MasterFacts,
+): WorkflowState {
+  const open = steps.find((s) => s.status !== "done");
+  if (!open) return state;
+  const t = fr.workflowStatus.master;
+  const reasons: Record<string, string> = {
+    source: t.sources(
+      Math.max(1, facts.prepare.sourcesTotal - facts.prepare.sources),
+    ),
+    brief: t.brief,
+    mix: t.send,
+    mastering: t.sendMastering,
+    final: t.deliverables(
+      Math.max(1, facts.deliverables.expected - facts.deliverables.received),
+    ),
+  };
+  return {
+    ...state,
+    status: "in_progress",
+    step: MASTER_TAB[open.key] ?? state.step,
+    // What is awaited there, as the journey says it (code's words).
+    reason: open.actor?.todo ?? reasons[open.key] ?? state.reason,
+    done: steps.flatMap((s) =>
+      s.status === "done" && MASTER_TAB[s.key] ? [MASTER_TAB[s.key]] : [],
+    ),
   };
 }
 

@@ -174,7 +174,7 @@ export const masterPage = {
     engineerHint:
       "Choisissez quelqu'un du Réseau, ou gardez seulement le nom tapé.",
     engineerSuggested: (name: string) =>
-      `${name} est proposé d'après les crédits du titre ou le Brief Mix/Master.`,
+      `${name} est proposé d'après les crédits du titre ou le Brief du master.`,
     addTitle: "Nouvelle session",
     editTitle: "Modifier la session",
     formDescription: "Seuls le type et la date servent au classement.",

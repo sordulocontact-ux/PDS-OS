@@ -137,6 +137,10 @@ export type DependencyRecord = DependencyFact & {
   href: string | null;
 };
 
+/** One thing a gated activation waits for, and the page where it is lifted
+ * (null: no page for it). */
+export type WaitItem = { label: string; href: string | null };
+
 export type NextAction = {
   // « manual » or the rule's key.
   origin: string;
@@ -157,8 +161,10 @@ export type ActivationSummary = ActivationRecord & {
   // Every gesture it waits for, the trunk's first, with its person
   // (lib/activations/journey.ts, actors.ts), for the person looking.
   actions: ActivationAction[];
-  // What a gated one waits for (« Clip officiel livré »).
+  // What a gated one waits for (« Clip officiel livré »), in one line…
   waitsFor: string | null;
+  // …and item by item, with where each is lifted.
+  waitsForItems: WaitItem[];
   // The latest statistic, for « Clôturée · 48 200 vues ».
   lastFigure: string | null;
   proof: ProofState;

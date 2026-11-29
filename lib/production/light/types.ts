@@ -46,7 +46,12 @@ export type LightFacts = {
   delivery: LightDelivery | null;
   // The last delivery's recipients.
   recipients: DeliveryRecipient[];
-  // The teasers drawn from the clip: the clip's title and whether its edit
-  // is validated.
-  source: { title: string; cutApproved: boolean } | null;
+  // The teasers drawn from the clip: the clip (its deliverable, where its
+  // edit is validated: audit des parcours du 29/11/2026), its title and
+  // whether its edit is validated.
+  source: {
+    deliverableId: string;
+    title: string;
+    cutApproved: boolean;
+  } | null;
 };

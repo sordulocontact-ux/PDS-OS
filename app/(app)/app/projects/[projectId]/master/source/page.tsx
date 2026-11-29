@@ -46,6 +46,7 @@ export default async function ProjectMasterSourcePage({
       scope?.choices.find((choice) => choice.masterId === x.id)?.label ??
       x.title,
     status: x.status,
+    awaited: x.awaited,
   }));
   const view = scope
     ? { ...all, titles: all.titles.filter((x) => x.id === titleId) }

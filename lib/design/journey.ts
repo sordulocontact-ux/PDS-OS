@@ -15,6 +15,7 @@ import type {
   JourneyStatus,
   JourneyStep,
 } from "@/lib/ui/journey";
+import { linkLockedSteps } from "@/lib/ui/journey-prereqs";
 import { formatShortDay } from "@/lib/utils/day";
 
 const fr = { designJourney: frDesignJourney };
@@ -150,6 +151,15 @@ export function designJourney(i: DesignJourneyInput): JourneyStep[] {
             i.strategy.validated && i.strategy.version && i.strategy.at
               ? t.strategyPrereq.source(i.strategy.version, i.strategy.at)
               : undefined,
+          // Where it is lifted (audit des parcours du 29/11/2026).
+          ...(!i.strategy.validated && {
+            links: [
+              {
+                label: t.strategyPrereq.open,
+                href: routes.projectStrategyBrief(i.projectId),
+              },
+            ],
+          }),
         },
       ],
       next: ["intentions"],
@@ -279,7 +289,16 @@ export function designJourney(i: DesignJourneyInput): JourneyStep[] {
     },
   );
 
-  return [home, intentions, references, direction, brief, sheets];
+  // Each lock names what it waits for and leads to it in one click (audit
+  // des parcours du 29/11/2026).
+  return linkLockedSteps([
+    home,
+    intentions,
+    references,
+    direction,
+    brief,
+    sheets,
+  ]);
 }
 
 /** The step a person lands on: their own open step, else the first open. */

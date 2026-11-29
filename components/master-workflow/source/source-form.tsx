@@ -103,6 +103,7 @@ export function SourceForm({
         <SourceVersionPick
           id={title.id}
           candidates={title.candidates}
+          currentId={title.current?.version?.id ?? null}
           value={fileId ?? ""}
           onChange={setFileId}
           imports={imports}

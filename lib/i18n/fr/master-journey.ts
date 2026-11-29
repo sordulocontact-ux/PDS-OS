@@ -19,6 +19,9 @@ export const masterJourney = {
     masteringWhat: "Dépose les versions du master et les livrables",
     validator: "Validation des versions",
     validatorWhat: "Écoute, valide ou demande une modification",
+    // The artist whose final vocals a title waits for (audit du 29/11).
+    vocals: "Voix définitives",
+    vocalsWhat: "Enregistre les voix définitives",
   },
   owner: "Cheffe ou chef de projet",
   validatorRole: {
@@ -26,11 +29,9 @@ export const masterJourney = {
     framing: "Valide les versions · désignée au Cadrage",
     owner: "Valide les versions · responsable du projet",
   },
-  // Several prerequisites arrive joined by « et ».
+  // Several prerequisites arrive joined by commas, read as names.
   blocked: (prereqs: string) =>
-    prereqs.includes(" et ")
-      ? `Se débloque quand ${prereqs} sont faits.`
-      : `Se débloque quand ${prereqs} est fait.`,
+    `Se débloque après : ${prereqs}${/[.?!]$/.test(prereqs) ? "" : "."}`,
   steps: {
     source: {
       title: "Source",
@@ -68,7 +69,27 @@ export const masterJourney = {
     planSource: (day: string | null) =>
       day ? `Plan du projet · fait ${day}` : "Plan du projet",
     sourceConfirmed: "Source confirmée",
+    // The shortcut to an open step a locked one waits for.
+    stepLink: {
+      source: "Aller à la Source",
+      brief: "Aller au Brief",
+      mix: "Aller au Mixage",
+      mastering: "Aller au Mastering",
+      final: "Aller au Master final",
+    },
+    // The shortcut to a title's Source while its final vocals are awaited.
+    vocalsLink: (title: string) => `Aller à la Source de « ${title} »`,
+    // Other titles of the package waiting for their final vocals (« Attendre
+    // les voix définitives » chosen at their Source).
+    othersVocals: (titles: string) => `Voix définitives de ${titles}`,
+    // Other titles of the mastering's package without their mix final.
+    othersMix: (titles: string, many: boolean) =>
+      many
+        ? `Mix finals de ${titles} validés`
+        : `Mix final de ${titles} validé`,
+    mixLink: (title: string) => `Aller au Mixage de « ${title} »`,
     team: "Équipe et temporalité",
+    teamLink: "Aller au Brief de cadrage",
     teamSource: (day: string | null) =>
       day ? `Brief de cadrage · validé ${day}` : "Brief de cadrage",
     vocals: "Arrivée des voix définitives",
@@ -168,6 +189,18 @@ export const masterJourney = {
     masterFinals: (n: number) => `Master final pour ${titles(n)}`,
     final: "Au Catalogue · livrables reçus",
   },
+  // A title named in an address but abandoned since (lot 9): said above
+  // the list of the titles, never another title opened in its place.
+  abandoned: (title: string) => `« ${title} » est abandonné.`,
+  // What the package still lacks for a title, its name first: the row
+  // opens that title's step (audit du 29/11/2026).
+  packageMissing: {
+    mix: (title: string) => `« ${title} » : source à confirmer`,
+    mastering: (title: string) => `« ${title} » : mix final à valider`,
+  },
+  // A title's Source in the Brief's list of titles, while its final vocals
+  // are awaited (its source is confirmed, the step is not done).
+  vocalsAwaited: "Voix attendues",
   // Status pill of a done Mixage whose mix existed (proto « Non nécessaire »).
   notNeeded: "Non nécessaire",
   versionLabel: { mix: "Mix", mastering: "Master" },

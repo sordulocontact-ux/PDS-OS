@@ -1,4 +1,8 @@
 // Juridique section of a project (lib/legal/).
+// « de » elides before a vowel: « Décider l'accord d'Inès Robin ».
+const deOf = (name: string) =>
+  /^[aeiouyàâéèêëîïôûüh]/i.test(name) ? `d'${name}` : `de ${name}`;
+
 export const legal = {
   inventory: {
     title: "État des lieux",
@@ -172,9 +176,12 @@ export const legal = {
     },
     // A question asked for each title: the same answer for the others
     // still open, unticked for an exception.
-    sameForAll: (n: number) =>
+    // The other title named when there is one (audit du 29/11/2026).
+    sameForAll: (n: number, other: string | null = null) =>
       n === 1
-        ? "Même réponse pour l'autre titre"
+        ? other
+          ? `Même réponse pour « ${other} »`
+          : "Même réponse pour l'autre titre"
         : `Même réponse pour les ${n} autres titres`,
     // The domain of a question, in the eyebrow of « Question de PO ».
     domains: {
@@ -204,6 +211,7 @@ export const legal = {
     } as Record<string, string>,
     // What the Cadrage already established, offered as the answer.
     fromCadrage: "Repris du Cadrage, à vérifier.",
+    cadrageSays: (text: string) => `Cadrage : « ${text} »`,
     // Who the title and the Cadrage already name (known-people.ts),
     // offered as the start of the answer, one line per person.
     fromKnown: "Déjà connu, avec sa source. Ajoutez les autres à la suite.",
@@ -362,6 +370,8 @@ export const legal = {
         count === 1
           ? "Faire remplir une fiche de renseignements"
           : `Faire remplir ${count} fiches de renseignements`,
+      // Its people named, where the plan is previewed.
+      onboardingOf: (label: string, names: string) => `${label} : ${names}`,
       onboardingWhy:
         "Chaque personne créditée remplit sa fiche par un lien, sans compte : identité, coordonnées, numéro SACEM, de quoi la payer. Ses contrats et déclarations en dépendent.",
       contract: (name: string) => `Faire signer un contrat à ${name}`,
@@ -656,8 +666,6 @@ export const legal = {
       sendYourself: (name: string) =>
         `Envoyez ce lien à ${name} par votre canal habituel, puis marquez la fiche comme envoyée.`,
       markSent: "Marquer la fiche comme envoyée",
-      // Who is awaited, in the Master's blue (Sacha, 06/11/2026).
-      waiting: (name: string) => `En attente de ${name} : remplir sa fiche.`,
       waitingComplement: (name: string, fields: string, at: string) =>
         `En attente de ${name} : compléter sa fiche (${fields}), demandé le ${at}.`,
       answers: (name: string) => `Ce que ${name} a rempli`,
@@ -887,7 +895,7 @@ export const legal = {
     },
     open: (title: string) => `Ouvrir « ${title} »`,
     contract: {
-      toChoose: "Contrat à choisir",
+      toChoose: "Accord à décider",
       pending: (n: number) =>
         n === 1 ? "1 contrat à sécuriser" : `${n} contrats à sécuriser`,
       signed: "Contrats signés",
@@ -895,7 +903,7 @@ export const legal = {
     },
     // A person's contract on the title, while it is not a contract yet.
     contractStatus: {
-      to_choose: "Contrat à choisir",
+      to_choose: "Accord à décider",
       to_confirm: "À confirmer",
       not_needed: "Pas d'accord nécessaire",
     },
@@ -909,7 +917,8 @@ export const legal = {
       exception: "Exception",
     },
     next: {
-      chooseContract: (name: string) => `Choisir le contrat de ${name}`,
+      // One name per gesture (audit du 29/11/2026): « Décider l'accord ».
+      chooseContract: (name: string) => `Décider l'accord ${deOf(name)}`,
       decideSacem: "Décider si une déclaration SACEM est à prévoir",
       sign: (name: string) => `Faire signer ${name}`,
       fiche: (name: string) => `Obtenir la fiche de ${name}`,
@@ -925,7 +934,7 @@ export const legal = {
     decisions: {
       title: "À décider",
       contract: (name: string, title: string) =>
-        `Choisir le contrat de ${name} sur « ${title} »`,
+        `Décider l'accord ${deOf(name)} sur « ${title} »`,
       sacem: (title: string) => `Confirmer qui gère la SACEM de « ${title} »`,
       act: "Décider",
     },
@@ -949,7 +958,7 @@ export const legal = {
       proofJoined: "Preuve jointe",
       proofMissing: "Aucune preuve jointe",
       proofLink: "Voir au Catalogue",
-      choose: "Choisir",
+      choose: "Décider",
       change: "Modifier",
       openContract: "Ouvrir le contrat",
       proposed: (nature: string) => `Proposé : ${nature}`,
@@ -959,7 +968,8 @@ export const legal = {
         attached: "Accord déclaré · document joint",
         missing: "Accord déclaré · document à joindre",
       },
-      close: "Fermer",
+      // Folds the line back, never « closes » the contract.
+      close: "Replier",
     },
     // « Une déclaration SACEM est-elle à prévoir pour ce titre ? »
     sacemForm: {
@@ -977,6 +987,8 @@ export const legal = {
       saved: (title: string) => `SACEM de « ${title} » enregistrée`,
       reset: (title: string) => `« ${title} » suit la règle du projet`,
       failed: "La décision n'a pas pu être enregistrée. Réessayez.",
+      // A third party's declaration, said done (audit du 29/11/2026).
+      thirdPartyDone: "Déclaration SACEM marquée comme faite",
     },
   },
   // The project's common legal choices, said once (PDS MIC 3, 04).

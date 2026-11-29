@@ -2,7 +2,10 @@ import "server-only";
 
 import { redirect } from "next/navigation";
 
+import { masterJourney } from "@/lib/i18n/fr/master-journey";
 import { masterReceived } from "@/lib/i18n/fr/master-received";
+import { titleTracks } from "@/lib/i18n/fr/title-tracks";
+import { workflowStatus } from "@/lib/i18n/fr/workflow-status";
 import { routes } from "@/lib/auth/redirects";
 import {
   masterJourneyContext,
@@ -12,12 +15,11 @@ import { journeyTitleStatus } from "@/lib/master-workflow/journey";
 import {
   sourceStateLabel,
   sourceTone,
+  type TitleAudioStatus,
 } from "@/lib/master-workflow/title-audio";
 import type { JourneyFileRequest } from "@/lib/master-workflow/journey-facts";
-import {
-  titleMasterLabel,
-  titleMasterState,
-} from "@/lib/projects/title-board-rules";
+import { journeyStand } from "@/lib/overview/cards";
+import { titleMasterState } from "@/lib/projects/title-board-rules";
 import {
   masterNameOf,
   projectTitleLabel,
@@ -25,25 +27,35 @@ import {
 } from "@/lib/projects/title-rules";
 import { loadProjectTitles } from "@/lib/projects/titles";
 import { createClient } from "@/lib/supabase/server";
+import { OPEN_STATUSES, type JourneyStep } from "@/lib/ui/journey";
 import type { MasterStepKey } from "@/lib/ui/master-steps";
 import type { CrumbOption } from "@/lib/ui/module-frame";
 import type { Tone } from "@/lib/ui/state-tones";
 import { masterStepHref } from "@/lib/ui/master-steps";
 import { trackedCache } from "@/lib/projects/live-deps";
 
-/** A title of a collective's Master, as its switcher lists it. */
+const fr = { masterJourney, masterReceived, titleTracks, workflowStatus };
+
+/** A title of a Master of several titles, as its switcher lists it. */
 export type MasterTitleChoice = {
   masterId: string;
-  // Its title in the project (project_titles.id), stable.
+  // Its title in the project (project_titles.id), stable; a project of its
+  // own has none: its master's id.
   titleId: string;
   // Its name in the project (« Titre de Jay (à nommer) », never a provisional
   // name of the Catalogue, lot 7).
   label: string;
-  // Where it stands in the Master (« Mix V2 à valider »); null: nothing yet.
+  // The step it stands at (its journey's: the viewer's action, else the
+  // first open step); null once its journey is done.
   state: string | null;
   done: boolean;
-  // Where its Source stands, the dot of the Source's title list.
+  // Its state, the words and tone of the list of the titles (« À vous »,
+  // « En cours », « Terminé »): one state per title, the same in the list,
+  // the switcher and the Brief (audit du 29/11/2026).
   dot: { tone: Tone; label: string };
+  // Where its Source stands, from its journey's Source step (the Brief's
+  // list of titles).
+  source: { tone: Tone; label: string };
   // A version of it waits for a decision.
   pending: boolean;
   // What it waits for, for the Master's overview (lot 9): its source, a
@@ -63,8 +75,11 @@ export const MASTER_TITLE_WAITINGS = [
 ] as const;
 export type MasterTitleWaiting = (typeof MASTER_TITLE_WAITINGS)[number];
 
-/** The titles of a collective's Master and the one the page shows. */
+/** The titles of a Master of several titles and the one the page shows. */
 export type MasterTitleScope = {
+  // A collective: its titles are the project's (« Titres »); any other
+  // project's are its masters.
+  collective: boolean;
   choices: MasterTitleChoice[];
   active: MasterTitleChoice;
   // Its live titles still without any audio (no master yet, « Titre de Jay
@@ -73,14 +88,15 @@ export type MasterTitleScope = {
 };
 
 /**
- * Projet collectif, lot 8: the Master of a collective is worked one title
- * at a time (principle 1). The titles that have a master, in the project's
- * order (an abandoned title is out of the Master, lot 9: its history is
- * kept, its reactivation brings it back), and the
- * active one: the URL's (`?titre=`), else the step's own default (the first
- * with a version waiting for a decision on a round, the first live one
- * otherwise; the Source keeps its own rule, pickSourceTitle). Null for any
- * other project: no switcher, nothing filtered.
+ * The Master is worked one title at a time (principle 1, lot 8): a
+ * collective's, and since 29/11/2026 any Master of several titles (audit:
+ * « on ne sait pas c'est quel son »). The titles that have a master, in the
+ * project's order (an abandoned title is out of the Master, lot 9: its
+ * history is kept, its reactivation brings it back), and the active one:
+ * the URL's (`?titre=`), else the first with something to do on the step
+ * (the viewer's gesture, a version to decide, the step open, a title not
+ * done; the Source keeps its own rule, pickSourceTitle). Null for a project
+ * of a single title: no switcher, nothing filtered.
  */
 export const loadMasterTitleScope = trackedCache(
   async (
@@ -89,10 +105,10 @@ export const loadMasterTitleScope = trackedCache(
     titre: string | null,
   ): Promise<MasterTitleScope | null> => {
     const { project, facts } = await masterJourneyContext(projectId);
-    if (!project.collective) return null;
+    if (!project.collective && facts.titles.length < 2) return null;
     const supabase = await createClient();
     const [titles, audio] = await Promise.all([
-      loadProjectTitles(projectId),
+      project.collective ? loadProjectTitles(projectId) : [],
       supabase
         .from("project_masters")
         .select(
@@ -107,72 +123,91 @@ export const loadMasterTitleScope = trackedCache(
         row.master?.audio_state === "final_master" ? [row.master.id] : [],
       ),
     );
-    const choices: MasterTitleChoice[] = titles.flatMap((title) => {
-      if (!title.master || title.status === "abandoned") return [];
-      const versions = facts.versions.flatMap((v) =>
-        v.masterId === title.master!.id && v.decision !== "reopened"
-          ? [{ stage: v.stage, number: v.number, decision: v.decision }]
-          : [],
-      );
-      const state = titleMasterState({
-        hasMaster: true,
-        finalInCatalogue: finalInCatalogue.has(title.master.id),
-        versions,
-      });
-      const sourced = facts.titles.some(
-        (t) => t.id === title.master!.id && t.sources.length > 0,
-      );
-      const waiting = waitingOf(state, sourced);
-      const factTitle = facts.titles.find((t) => t.id === title.master!.id);
-      const audio = factTitle ? journeyTitleStatus(facts, factTitle) : null;
-      return [
-        {
-          masterId: title.master.id,
+    // A collective's titles as the project names them; any other project's
+    // masters by their name.
+    const rows = project.collective
+      ? titles.flatMap((title) =>
+          title.master && title.status !== "abandoned"
+            ? [
+                {
+                  masterId: title.master.id,
+                  titleId: title.id,
+                  label: projectTitleLabel({
+                    position: title.position,
+                    workingTitle: title.workingTitle,
+                    masterTitle: masterNameOf(title.master),
+                    artists: titleGuestNames(title.participations),
+                  }),
+                },
+              ]
+            : [],
+        )
+      : facts.titles.map((title) => ({
+          masterId: title.id,
           titleId: title.id,
-          label: projectTitleLabel({
-            position: title.position,
-            workingTitle: title.workingTitle,
-            masterTitle: masterNameOf(title.master),
-            artists: titleGuestNames(title.participations),
-          }),
-          dot: audio
-            ? { tone: sourceTone(audio), label: sourceStateLabel(audio) }
-            : { tone: "neutral", label: masterReceived.state.missing },
-          state: titleMasterLabel(state),
-          done: state.kind === "final",
+          label: title.title,
+        }));
+    const journeys = new Map<string, JourneyStep[]>();
+    const choices: MasterTitleChoice[] = await Promise.all(
+      rows.map(async (row) => {
+        const versions = facts.versions.flatMap((v) =>
+          v.masterId === row.masterId && v.decision !== "reopened"
+            ? [{ stage: v.stage, number: v.number, decision: v.decision }]
+            : [],
+        );
+        const state = titleMasterState({
+          hasMaster: true,
+          finalInCatalogue: finalInCatalogue.has(row.masterId),
+          versions,
+        });
+        const factTitle = facts.titles.find((t) => t.id === row.masterId);
+        const sourced = (factTitle?.sources.length ?? 0) > 0;
+        const waiting = waitingOf(state, sourced);
+        const status = factTitle ? journeyTitleStatus(facts, factTitle) : null;
+        // Its own journey says where it stands (masterTitleJourney): the
+        // same step and state as its row in the list of the titles.
+        const steps = await masterTitleJourney(projectId, row.masterId);
+        journeys.set(row.masterId, steps);
+        const stand = journeyStand(steps);
+        return {
+          ...row,
+          state: stand.done ? null : (stand.step?.title ?? null),
+          done: stand.done,
+          dot: standDot(stand),
+          source: sourceDot(status, steps),
           pending: state.kind === "round" && state.decision === "pending",
           waiting,
           request:
             waiting?.kind === "source"
-              ? (facts.fileRequests.find(
-                  (r) => r.masterId === title.master!.id,
-                ) ?? null)
+              ? (facts.fileRequests.find((r) => r.masterId === row.masterId) ??
+                null)
               : null,
-        },
-      ];
-    });
-    // Checked when its own journey is done (deliverables included), not
-    // as soon as a mastering is validated (audit du 28/11/2026).
-    const finished = await Promise.all(
-      choices.map(async (choice) =>
-        (await masterTitleJourney(projectId, choice.masterId)).every(
-          (step) => step.status === "done",
-        ),
-      ),
+        };
+      }),
     );
-    choices.forEach((choice, i) => {
-      choice.done = finished[i];
-    });
     if (choices.length === 0) return null;
     // A title named that is not in the Master (abandoned since, or named by
     // its project title): its entry resolves it or lists the titles, never
     // another title shown in its place.
     if (titre && !choices.some((choice) => choice.masterId === titre))
       redirect(`${routes.projectMaster(projectId)}?titre=${titre}`);
+    // Without a title in the address, the one this step has something to
+    // do on: the viewer's gesture first, then a version to decide, then
+    // the step open, never a title locked or done there while another
+    // waits (audit du 29/11/2026: « Transmettre au mixeur » opened a
+    // locked title).
     const round = step === "mix" || step === "mastering";
+    const here = (choice: MasterTitleChoice) =>
+      journeys.get(choice.masterId)?.find((s) => s.key === step);
     const active =
       choices.find((choice) => choice.masterId === titre) ??
+      choices.find((choice) => here(choice)?.actor?.viewer) ??
       (round ? choices.find((choice) => choice.pending) : undefined) ??
+      choices.find((choice) => {
+        const status = here(choice)?.status;
+        return status !== undefined && OPEN_STATUSES.includes(status);
+      }) ??
+      choices.find((choice) => !choice.done) ??
       choices[0];
     const withoutAudio = titles.flatMap((title) =>
       title.master || title.status === "abandoned"
@@ -189,21 +224,54 @@ export const loadMasterTitleScope = trackedCache(
             },
           ],
     );
-    return { choices, active, withoutAudio };
+    return { collective: project.collective, choices, active, withoutAudio };
   },
 );
 
-/** The trail's segment of the active title (Master ▸ titre ▸ étape): its
- * name opens the title's page (« Titres », Maël 25/11/2026), its siblings
- * to switch to on the same step; none when there is one title. */
+/** A title's state as its row says it: « À vous » when the viewer acts on
+ * it, « Terminé », else « En cours » (WorkflowStateBadge's words). */
+function standDot(stand: ReturnType<typeof journeyStand>): {
+  tone: Tone;
+  label: string;
+} {
+  if (stand.done)
+    return { tone: "success", label: fr.workflowStatus.statuses.done };
+  if (stand.mine) return { tone: "action", label: fr.titleTracks.list.mine };
+  return { tone: "info", label: fr.workflowStatus.statuses.in_progress };
+}
+
+/** A title's Source as its journey's Source step says it: confirmed only
+ * once the step is done (its final vocals awaited: « Voix attendues »). */
+function sourceDot(
+  status: TitleAudioStatus | null,
+  steps: JourneyStep[],
+): { tone: Tone; label: string } {
+  if (!status)
+    return { tone: "neutral", label: fr.masterReceived.state.missing };
+  // A master final received: its Source was done outside; checking it is
+  // the Master final's, never an alert of the Source (audit du 29/11/2026).
+  if (status.source === "received")
+    return { tone: "neutral", label: fr.masterJourney.summary.external };
+  const done = steps.find((s) => s.key === "source")?.status === "done";
+  if (!done && status.source === "confirmed")
+    return { tone: "warning", label: fr.masterJourney.vocalsAwaited };
+  return { tone: sourceTone(status), label: sourceStateLabel(status) };
+}
+
+/** The trail's segment of the active title (Master ▸ titre ▸ étape): a
+ * collective's name opens the title's page (« Titres », Maël 25/11/2026),
+ * its siblings to switch to on the same step, each with its step and state
+ * (the list's); none when there is one title. */
 export function titleCrumb(
   projectId: string,
   step: MasterStepKey,
   scope: MasterTitleScope,
-): { label: string; href: string; options?: CrumbOption[] } {
+): { label: string; href?: string; options?: CrumbOption[] } {
   const crumb = {
     label: scope.active.label,
-    href: routes.projectTrack(projectId, scope.active.titleId),
+    ...(scope.collective && {
+      href: routes.projectTrack(projectId, scope.active.titleId),
+    }),
   };
   if (scope.choices.length < 2) return crumb;
   const href = masterStepHref(projectId, step);

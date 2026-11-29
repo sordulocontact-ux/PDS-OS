@@ -28,6 +28,18 @@ export const ficheBadgeOf = (fiche: AgreementFiche) => ({
   label: fr.legalContracts.agreements.fiche[fiche],
 });
 
+/** The people the launch of the plan waits for (launchLegalPlan refuses
+ * while one is left): a contact without a contract nor a decision. Said
+ * before the click, with their names (audit du 29/11/2026). */
+export const undecidedAgreements = (rows: readonly AgreementRow[]) =>
+  rows.filter((r) => r.contactId && !r.contract && r.state === "unmapped");
+
+/** « A », « A et B », « A, B et C ». */
+export function joinNames(names: readonly string[]): string {
+  if (names.length <= 1) return names[0] ?? "";
+  return `${names.slice(0, -1).join(", ")} et ${names[names.length - 1]}`;
+}
+
 /** Still to decide: nobody said, or « À confirmer ». A person credited only
  * on abandoned titles, or whose contract exists, has nothing to decide. */
 export const isToDecide = (row: AgreementRow) =>

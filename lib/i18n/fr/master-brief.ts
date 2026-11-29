@@ -29,7 +29,7 @@ export const masterBrief = {
     exchangeChosen: "Échange à préparer",
   },
   document: {
-    title: "Brief Mix/Master",
+    title: "Brief du master",
     saved: (day: string, by: string | null) =>
       by ? `Enregistré ${day} par ${by}` : `Enregistré ${day}`,
     notSaved:
@@ -80,7 +80,7 @@ export const masterBrief = {
     export: "Télécharger le PDF",
     exporting: "Préparation du PDF…",
     failed: "Le PDF n'a pas pu être préparé. Réessayez.",
-    title: (project: string) => `Brief Mix/Master · ${project}`,
+    title: (project: string) => `Brief du master · ${project}`,
     fileName: (project: string) =>
       `Brief_Mix_Master_${project.replace(/\s+/g, "_")}.pdf`,
     recorded: "Brief enregistré",
@@ -171,8 +171,19 @@ export const masterBrief = {
   nothingChanged: (day: string) =>
     `Rien à enregistrer : le Brief n'a pas changé depuis ${day}.`,
   changed: "Brief mis à jour",
-  // A text or a date of the Brief still empty (pill, not red).
+  // A text or a date of the Brief still empty (pill, not red): « À faire »
+  // when « Enregistrer le Brief » asks it, else « À fixer » / « À choisir ».
   toFill: "À faire",
+  toSet: "À fixer",
+  toChoose: "À choisir",
+  // Why « Enregistrer le Brief » refuses, under each field in red.
+  required: {
+    mix: "Choisissez l'ingénieur du mix : le dossier part chez lui.",
+    mastering:
+      "Choisissez l'ingénieur du mastering, ou « Oui » à « Même ingénieur ».",
+    direction:
+      "Donnez une direction, des références ou des contraintes à l'ingénieur.",
+  },
   toConfirm: "À vérifier",
   directionAsked: (person: string) => `Demandée à ${person}`,
   directionAnswered: (person: string) => `Réponse de ${person} à ajouter`,

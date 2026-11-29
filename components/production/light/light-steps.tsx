@@ -8,6 +8,7 @@ import { recipientOptions } from "@/lib/production/delivery/recipients";
 import type { LightFacts } from "@/lib/production/light/types";
 import type { ProductionSheetData } from "@/lib/production/sheet";
 import { coverChecks, trackOf } from "@/lib/production/track";
+import { HIDDEN_IN_LOCKED_STEP } from "@/lib/ui/journey";
 import { formatShortInstant } from "@/lib/utils/day";
 
 import { LightControlForm } from "./light-control-form";
@@ -72,8 +73,10 @@ export function LightVersionsStep({
             : []),
         ]}
       />
+      {/* Said by the lock with its shortcut to the clip's edit (journey
+          steps.ts): only outside a locked step. */}
       {facts.source && !facts.source.cutApproved && (
-        <ToneCallout tone="neutral">
+        <ToneCallout tone="neutral" className={HIDDEN_IN_LOCKED_STEP}>
           {t.gateWait(facts.source.title)}
         </ToneCallout>
       )}

@@ -511,7 +511,7 @@ Source : maquette Figma « Desktop - 11 » (accueil) et « Devis Sordulo » nœu
      pas répété (le fil le nomme) (Sacha, 27/11/2026, Master d'« Assurance 30 »). **Rien d'autre que
      l'étape entre son titre et son contenu** : une vue de plusieurs objets n'y va pas. Dans un
      collectif, la vue des titres d'un module est **son entrée** (Sacha, 28/11/2026, proto « Entrée du
-     Master ») : « Master », « Juridique » ouvrent la liste de leurs titres (`ModuleScopesList`), plus
+     Master ») : « Master », « Juridique » ouvrent la liste de leurs titres (`ModuleScopesList` ; au Juridique, « Projet » en carte au-dessus, `LegalProjectCard`, Sacha 29/11/2026), plus
      « Où en sont les titres » en bas de chaque étape.
   Le **Master et la Distribution n'ont plus de chevrons** (leurs étapes sont dans le parcours),
   ni le Juridique ni le Cadrage. Le layout du projet rend un en-tête par défaut, tiré de l'URL ;
@@ -887,8 +887,8 @@ demander si l'utilisateur en a besoin **pour agir** ; sinon, elle ne s'écrit pa
 ### Relecture avant validation (PDS MIC 3, 04, 28/11/2026)
 
 Une étape qu'on relit avant de la valider (Confirmation juridique, Brief du Master, Les 6 dimensions)
-met **ce qui reste à décider en tête** (`StepDecisions`, seulement s'il y en a, chaque ligne mène là où ça
-se décide), puis les **choix communs posés une fois** (« Règles du projet », direction artistique
+met **ce qui reste à décider en tête** (`StepDecisions`, seulement s'il y en a, chaque ligne ouvre la
+décision elle-même et lui donne le focus, jamais sa section seulement, 29/11/2026), puis les **choix communs posés une fois** (« Règles du projet », direction artistique
 commune), puis **une ligne par titre** avec ses exceptions visibles et son détail en `SideSheet` ; une
 exception ne change que son titre. Un projet d'un seul titre n'a que la tête « À décider ». Jamais de
 longue liste brute de réponses ni de badges répétés.
@@ -1039,6 +1039,12 @@ Une seule action pleine (`variant="default"`) par carte, le reste en contour.
   lève (« Résoudre le blocage », `BlockerCallout`, type `Blocker` de `lib/ui/journey.ts`)
   et, quand c'est utile, comment l'action reprend ensuite. Pas de lien quand il n'y a
   rien à lever (seulement à savoir) ou quand la résolution est juste en dessous.
+  **Sur une étape verrouillée** (29/11/2026, audit du Master) : « Se débloque quand … » dit
+  seul ce qui est attendu, avec un bouton par endroit où le lever ; le contenu inerte ne
+  redit rien (`HIDDEN_IN_LOCKED_STEP` : ni `BlockerCallout`, ni « arrive avec … ») et n'a
+  aucun bouton vivant : jamais deux encadrés qui disent la même chose, jamais un bouton mort.
+  Un geste caché dans une ligne cliquable se montre comme un bouton à sa droite
+  (« Ajouter les pistes »).
 
 ### Décisions, propositions et faits (composants communs, 18/10/2026)
 

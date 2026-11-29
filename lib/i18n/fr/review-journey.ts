@@ -7,11 +7,9 @@ const s = (n: number) => (n > 1 ? "s" : "");
 
 export const reviewJourney = {
   module: "Suivi & bilan",
-  // « S'ouvre quand Réserves est fait. » (Marketing wording).
+  // « S'ouvre après : Réserves. » (Marketing wording).
   blocked: (prereqs: string) =>
-    prereqs.includes(" et ")
-      ? `S'ouvre quand ${prereqs} sont faits.`
-      : `S'ouvre quand ${prereqs} est fait.`,
+    `S'ouvre après : ${prereqs}${/[.?!]$/.test(prereqs) ? "" : "."}`,
   roles: {
     owner: "Responsable du projet",
     ownerWhat:
@@ -20,8 +18,15 @@ export const reviewJourney = {
     validatorWhat:
       "Approuve le bilan provisoire, clôture ou rouvre le Marketing",
   },
-  // The Activations' first step, the bilan's prerequisite.
-  prereq: { module: "Activations", label: "Leviers à préparer" },
+  // The bilan opens at the first activation created; the closure once each
+  // open activation is followed or accepted (MKT-BIL-001).
+  prereq: {
+    module: "Activations",
+    label: "Première activation",
+    open: "Ouvrir les Activations",
+    openReserves: "Ouvrir les Réserves",
+    covered: (titles: string) => `Activations clôturées ou suivies (${titles})`,
+  },
   steps: {
     bilan: {
       title: "Bilan provisoire",

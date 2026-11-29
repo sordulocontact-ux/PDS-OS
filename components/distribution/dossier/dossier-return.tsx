@@ -16,7 +16,7 @@ const t = fr.distributionJourney.dossier;
  */
 export function DossierReturn({
   projectId,
-  firstMasterId,
+  masterId,
   releaseId = null,
   by,
   outcome,
@@ -24,7 +24,8 @@ export function DossierReturn({
   modules,
 }: {
   projectId: string;
-  firstMasterId: string | null;
+  // The release's master when it has only one (anomalyMasterId).
+  masterId: string | null;
   // A collective's release (lot 15).
   releaseId?: string | null;
   by: string;
@@ -60,7 +61,7 @@ export function DossierReturn({
           {fixable.map((m) => (
             <ViewLink
               key={m}
-              href={moduleHref(m, { projectId, firstMasterId, releaseId })}
+              href={moduleHref(m, { projectId, masterId, releaseId })}
               className={buttonVariants({ variant: "outline", size: "sm" })}
             >
               <ButtonRoll>

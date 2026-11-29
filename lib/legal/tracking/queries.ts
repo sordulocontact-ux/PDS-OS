@@ -39,6 +39,14 @@ export type LegalTracking =
       addedMasters: string[];
       // Their keys (« contract:<person> », « splits:<master> »…).
       addedKeys: string[];
+      // Those actions themselves, to name them before they are added (a
+      // title's « Ajouter au plan », audit du 29/11/2026).
+      addedItems: Array<{
+        key: string;
+        masterId: string | null;
+        subject: string | null;
+        label: string;
+      }>;
       // Who may answer for an action (delegation).
       people: Array<{ personId: string; name: string }>;
     };
@@ -145,6 +153,12 @@ async function readTracking(
     added,
     addedMasters,
     addedKeys: fresh.map((item) => item.key),
+    addedItems: fresh.map((item) => ({
+      key: item.key,
+      masterId: item.masterId,
+      subject: item.subject,
+      label: item.label,
+    })),
     people: [...names].map(([personId, name]) => ({ personId, name })),
     items: trackPlan({
       projectId: project.id,

@@ -176,6 +176,9 @@ export const isReady = (item: ReadinessItem) => READY.includes(item.state);
 export function distributionReadiness(
   input: ReadinessInput,
   formatDate: (iso: string) => string,
+  // Where a corrected page brings back to (default: the Distribution's
+  // Préparation; the Juridique's « Prêt pour la sortie » passes its own).
+  returnTo?: string,
 ): Readiness {
   const t = fr.distribution.readiness;
   const d = t.details;
@@ -183,10 +186,12 @@ export function distributionReadiness(
   const many = input.titles.length > 1;
   // A title's page, opened from here, brings back to this step once
   // corrected (PROJ-BUG-10).
-  const back = withRelease(
-    routes.projectReleaseStep(input.projectId, "preparation"),
-    input.releaseId,
-  );
+  const back =
+    returnTo ??
+    withRelease(
+      routes.projectReleaseStep(input.projectId, "preparation"),
+      input.releaseId,
+    );
   // Sources say their date short (« le 12/10 », C0 decision 8).
   const short = (at: string) => formatShortDay(at, { bare: true });
   const updated = (at: string | null, where: string) =>
@@ -287,7 +292,9 @@ export function distributionReadiness(
               detail: d.noFinal,
               source: d.finalWhere,
             }),
-      href: masterStepHref(input.projectId, "final"),
+      // On this title's Master final, never a title chosen by the code
+      // (audit du Juridique du 29/11/2026).
+      href: `${masterStepHref(input.projectId, "final")}?titre=${title.id}`,
       ...(title.finalFile?.listenUrl
         ? {
             media: {

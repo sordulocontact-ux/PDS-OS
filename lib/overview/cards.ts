@@ -5,7 +5,7 @@
 // Pure, client-safe.
 
 import { RELEASE_PART, type ProjectJourneys } from "@/lib/journey/types";
-import { actionHref, OPEN_STATUSES } from "@/lib/ui/journey";
+import { actionHref, type JourneyStep, OPEN_STATUSES } from "@/lib/ui/journey";
 import { workflowStepHref, workflowSteps } from "@/lib/ui/workflow-hrefs";
 import type {
   CommonStatus,
@@ -35,6 +35,31 @@ export type WorkflowCard =
 
 // « Confirmer la source » → « confirmer la source » after « À vous · ».
 const lower = (s: string) => s.charAt(0).toLowerCase() + s.slice(1);
+
+const finished = (s: JourneyStep) =>
+  s.status === "done" || s.status === "obsolete";
+
+/**
+ * Where a journey stands, one state wherever it is said (audit du
+ * 29/11/2026: a title read « Source » in the list, « Brief · À vous » in its
+ * journey): the step of the viewer's action, else the first open one, else
+ * the first not done, else the last; done when every step is.
+ */
+export function journeyStand<S extends JourneyStep>(
+  steps: S[],
+  mine: S | null = steps.find((s) => s.actor?.viewer) ?? null,
+): { step: S | null; mine: boolean; done: boolean } {
+  return {
+    step:
+      mine ??
+      steps.find((s) => OPEN_STATUSES.includes(s.status)) ??
+      steps.find((s) => !finished(s)) ??
+      steps.at(-1) ??
+      null,
+    mine: mine !== null,
+    done: steps.length > 0 && steps.every(finished),
+  };
+}
 
 export function workflowCards({
   projectId,
@@ -81,9 +106,12 @@ export function workflowCards({
     };
     if (steps.length > 0) {
       const done = steps.filter((s) => s.status === "done").length;
-      const current =
-        steps.find((s) => OPEN_STATUSES.includes(s.status)) ??
-        steps.find((s) => s.status !== "done" && s.status !== "obsolete");
+      // The step the row names is the one it opens: the viewer's action,
+      // else the first open step (journeyStand).
+      const { step: current } = journeyStand(
+        steps,
+        mine && steps.includes(mine.step) ? mine.step : null,
+      );
       const index = current ? steps.indexOf(current) : steps.length - 1;
       return {
         ...base,

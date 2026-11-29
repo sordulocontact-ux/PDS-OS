@@ -61,7 +61,7 @@ export function ControlRow({
           .join(" · ")}
       </span>
       <span className="text-[length:var(--type-micro)] leading-[var(--type-micro-lh)] text-[color:var(--text-tertiary)]">
-        {t.source(c.source, t.noProof)}
+        {t.source(c.source, null)}
       </span>
       {c.waiver && (
         <span className="text-[length:var(--type-body-sm)] text-[color:var(--tone-warning-fg)]">

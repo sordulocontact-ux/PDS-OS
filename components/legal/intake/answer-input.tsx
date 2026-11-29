@@ -25,6 +25,7 @@ export function AnswerInput({
   label,
   hint,
   noFromCadrage,
+  cadrageSaid = null,
   text,
   onText,
   disabled,
@@ -37,6 +38,8 @@ export function AnswerInput({
   hint: string;
   // « Non » offered because the Cadrage settled it: said under the choice.
   noFromCadrage: boolean;
+  // What the Cadrage says when it denies, shown as the source, nothing ticked.
+  cadrageSaid?: string | null;
   text: string;
   onText: (text: string) => void;
   disabled: boolean;
@@ -53,6 +56,11 @@ export function AnswerInput({
           onChange={onChoice}
           disabled={disabled}
         />
+      )}
+      {cadrageSaid && choice === null && (
+        <p className="text-[length:var(--type-body-sm)] text-[color:var(--text-secondary)]">
+          {t.cadrageSays(cadrageSaid)}
+        </p>
       )}
       {choice === "no" && noFromCadrage && (
         <p className="text-[length:var(--type-body-sm)] text-[color:var(--text-secondary)]">

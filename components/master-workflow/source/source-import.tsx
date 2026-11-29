@@ -10,13 +10,16 @@ const fr = { masterSource };
 
 /** « Importer une version »: another audio version of the title, next to
  * the one shown (manage_catalog). A title without audio has SourceStart
- * instead, its question then its import. */
+ * instead, its question then its import. `vocals`: the title waits for its
+ * final vocals, the step's gesture (« Importer les voix définitives »). */
 export function SourceImport({
   organizationId,
   masterId,
+  vocals = false,
 }: {
   organizationId: string | null;
   masterId: string;
+  vocals?: boolean;
 }) {
   if (!organizationId) return null;
   return (
@@ -26,7 +29,11 @@ export function SourceImport({
         owner={{ kind: "master", id: masterId }}
         audio={{ defaultState: "demo" }}
       >
-        <FileImportButton plain label={fr.masterSource.importVersion} />
+        {vocals ? (
+          <FileImportButton label={fr.masterSource.importVocals} />
+        ) : (
+          <FileImportButton plain label={fr.masterSource.importVersion} />
+        )}
       </FileImport>
     </div>
   );

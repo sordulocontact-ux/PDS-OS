@@ -72,9 +72,9 @@ export async function StepToolsBlock({
   const tools = await loadStepTools(stepRef.projectId);
   const notes = tools.notes.filter((n) => sameStep(n, stepRef));
   return (
-    // `mt-6`: the footer sits well apart from the step's content (like
-    // StepPanel's footer group); nothing to show, nothing taking room.
-    <div className="mt-6 flex flex-col gap-4 empty:hidden">
+    // In StepPanel's `notes` footer, which sets it apart from the step's
+    // content; nothing to show, nothing taking room.
+    <div className="flex flex-col gap-4 empty:hidden">
       <StepNotes
         projectId={stepRef.projectId}
         notes={notes}

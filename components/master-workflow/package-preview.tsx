@@ -1,13 +1,15 @@
 import { MissingStemsRow } from "@/components/master-workflow/round/stems-row";
 import { DocumentCard } from "@/components/ui/document-card";
 import { FactRow, FactRows } from "@/components/ui/fact-row";
+import { masterJourney } from "@/lib/i18n/fr/master-journey";
 import { masterRound } from "@/lib/i18n/fr/master-round";
 import { masterWorkflow } from "@/lib/i18n/fr/master-workflow";
 import type { BriefDirection } from "@/lib/master-workflow/brief-types";
 import type { StepView } from "@/lib/master-workflow/transmission";
+import { masterStepHref } from "@/lib/ui/master-steps";
 import { formatDay } from "@/lib/utils/day";
 
-const fr = { masterRound, masterWorkflow };
+const fr = { masterJourney, masterRound, masterWorkflow };
 
 const t = fr.masterRound;
 
@@ -15,8 +17,10 @@ const t = fr.masterRound;
  * The package exactly as the engineer will get it, before it leaves (proto
  * « Dossier pour le mixeur », a document card): each title with its source
  * and its stems, then what the Brief asks, one fact per line with where it
- * comes from. A title without stems: its row adds them (MissingStemsRow).
- * The rates never appear: they stay internal.
+ * comes from. A title without stems: its row adds them (MissingStemsRow);
+ * without its source (or mix final), its row names it and opens that
+ * title's step where it is given (audit du 29/11/2026). The rates never
+ * appear: they stay internal.
  */
 export function PackagePreview({ view }: { view: StepView }) {
   const d = t.dossier;
@@ -138,7 +142,12 @@ function TitleRows({
             : null
         }
         missing={!title.source}
-        missingLabel={d.sourceMissing[role]}
+        missingLabel={fr.masterJourney.packageMissing[role](title.title)}
+        href={
+          title.source
+            ? null
+            : `${masterStepHref(view.projectId, role === "mix" ? "source" : "mix")}?titre=${title.id}`
+        }
         source={
           title.source
             ? role === "mix"

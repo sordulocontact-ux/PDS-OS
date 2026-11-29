@@ -62,14 +62,23 @@ export function IntakeWorkspace({
   initialQuestion: string | null;
 }) {
   const t = fr.legal.intake;
-  const items = intakeItems(questions, rules);
+  const all = intakeItems(questions, rules);
+  // Only the questions are counted and shown in the frieze; the project's
+  // common choices come apart, after them, never in « 1 sur N ».
+  const items = all.filter(
+    (i): i is Extract<IntakeItem, { kind: "question" }> =>
+      i.kind === "question",
+  );
+  const ruleItems = all.filter(
+    (i): i is Extract<IntakeItem, { kind: "rule" }> => i.kind === "rule",
+  );
   const [opened, setOpened] = useState<string | null>(
-    initialQuestion && items.some((i) => i.key === initialQuestion)
+    initialQuestion && all.some((i) => i.key === initialQuestion)
       ? initialQuestion
       : null,
   );
   const active =
-    (opened ? items.find((i) => i.key === opened) : undefined) ??
+    (opened ? all.find((i) => i.key === opened) : undefined) ??
     items.find((i) => !i.answered);
   const box = useRef<HTMLDivElement>(null);
   const router = useRouter();
@@ -78,16 +87,20 @@ export function IntakeWorkspace({
   // the dossier to confirm; else the next open item.
   const saved = (item: IntakeItem) => {
     setOpened(null);
-    if (items.every((other) => other.answered || other.key === item.key))
+    if (
+      item.kind === "question" &&
+      items.every((other) => other.answered || other.key === item.key)
+    )
       router.push(confirmationHref);
   };
-  const index = active ? items.indexOf(active) : -1;
+  const index = active ? items.findIndex((i) => i.key === active.key) : -1;
+  const count = index >= 0;
   const go = (i: number) => {
     const item = items[i];
     return item ? () => setOpened(item.key) : null;
   };
   const nav =
-    items.length > 1
+    count && items.length > 1
       ? {
           position: index + 1,
           total: items.length,
@@ -151,9 +164,6 @@ export function IntakeWorkspace({
             projectId={projectId}
             rule={active.rule}
             rules={rules}
-            position={index + 1}
-            total={items.length}
-            nav={nav}
             onSaved={() => saved(active)}
           />
         ) : (
@@ -196,6 +206,24 @@ export function IntakeWorkspace({
           </div>
         </Fold>
       )}
+      {/* The project's common choices, apart from the counted questions. */}
+      <div className="flex flex-wrap gap-2">
+        {ruleItems.map((item) =>
+          item.kind === "rule" ? (
+            <Button
+              key={item.key}
+              type="button"
+              variant="outline"
+              onClick={() => {
+                setOpened(item.key);
+                box.current?.scrollIntoView({ block: "start" });
+              }}
+            >
+              {t.rules[item.rule]}
+            </Button>
+          ) : null,
+        )}
+      </div>
     </div>
   );
 }

@@ -14,7 +14,9 @@ import { SegmentedLinks } from "@/components/ui/segmented-control";
 import { todayInParis } from "@/lib/insights/dates";
 import { legalContracts } from "@/lib/i18n/fr/legal-contracts";
 import { legalDemarches } from "@/lib/i18n/fr/legal-demarches";
-import { latestRequestOf } from "@/lib/legal/contracts/template-requests";
+import { undecidedAgreements } from "@/lib/legal/contracts/decision-view";
+import { requestStatesOf } from "@/lib/legal/contracts/template-requests";
+import { demarcheOfItem } from "@/lib/legal/demarches/build";
 import { legalJourneyContext } from "@/lib/legal/journey-context";
 import { planWork } from "@/lib/legal/plan/work";
 import { legalTitleLayout } from "@/lib/legal/title-layout";
@@ -58,12 +60,7 @@ export async function PlanStep({
   const toDecide = clearances.canValidate
     ? templateRequests.filter((r) => r.status === "draft")
     : [];
-  const requests = Object.fromEntries(
-    [...latestRequestOf(templateRequests)].map(([key, r]) => [
-      key,
-      { name: r.name, pending: r.status === "draft", refusal: r.refusal },
-    ]),
-  );
+  const requests = requestStatesOf(templateRequests);
   const decisions = toDecide.length > 0 && (
     <div className="flex flex-col gap-4">
       {toDecide.map((request) => (
@@ -110,7 +107,14 @@ export async function PlanStep({
           {decisions}
           {titleContracts}
           {contracts}
-          <PlanView projectId={projectId} plan={plan} />
+          <PlanView
+            projectId={projectId}
+            plan={plan}
+            undecided={undecidedAgreements(agreements.rows).map((r) => ({
+              key: r.key,
+              name: r.name,
+            }))}
+          />
         </div>
       </LegalStepFrame>
     );
@@ -135,6 +139,10 @@ export async function PlanStep({
     agreements: agreements.rows,
     titles: ctx.confirmation.titles,
     added: tracking.added,
+    addedNames: tracking.addedItems.flatMap((item) => {
+      const demarche = demarcheOfItem(item);
+      return demarche ? [demarche.title] : [];
+    }),
     titleSteps,
     viewer: {
       personId: ctx.access.personId,

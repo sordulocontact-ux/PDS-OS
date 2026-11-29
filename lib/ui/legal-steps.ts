@@ -100,6 +100,18 @@ export const legalTitleCreditsKey = (titleId: string) =>
 export const legalTitleCreditsHref = (projectId: string, titleId: string) =>
   `${routes.projectLegal(projectId)}/${LEGAL_TITLE_CREDITS_SEGMENT}/${titleId}`;
 
+// A collective's title whose split and SACEM are not in the plan launched
+// before it (/legal/title-plan/<project title id>): « Ajouter au plan », a
+// step of its own on its title, never the Plan d'action of « Projet » (audit
+// du 29/11/2026: the title was lost there).
+export const LEGAL_TITLE_PLAN_SEGMENT = "title-plan";
+
+export const legalTitlePlanKey = (titleId: string) =>
+  `${LEGAL_TITLE_PLAN_SEGMENT}:${titleId}`;
+
+export const legalTitlePlanHref = (projectId: string, titleId: string) =>
+  `${routes.projectLegal(projectId)}/${LEGAL_TITLE_PLAN_SEGMENT}/${titleId}`;
+
 /** A démarche's ref as a URL segment: ids stay as they are, a person's key
  * (`contact:<id>`, `artist:<id>` or a normalized name) becomes a slug. */
 export function legalRefSlug(ref: string): string {
@@ -127,7 +139,8 @@ export type LegalRoute =
   | { type: "participations" }
   | { type: "attach"; titleId: string }
   | { type: "titleContracts"; titleId: string }
-  | { type: "titleCredits"; titleId: string };
+  | { type: "titleCredits"; titleId: string }
+  | { type: "titlePlan"; titleId: string };
 
 /** What a URL's segments below /legal open: a step of the Dossier, a
  * démarche, « Prêt pour la sortie » or a former branch page (redirected to
@@ -145,6 +158,8 @@ export function legalRouteOf(
       return { type: "titleContracts", titleId: second };
     if (first === LEGAL_TITLE_CREDITS_SEGMENT)
       return { type: "titleCredits", titleId: second };
+    if (first === LEGAL_TITLE_PLAN_SEGMENT)
+      return { type: "titlePlan", titleId: second };
     const kind = LEGAL_DEMARCHE_KINDS.find((k) => k === first);
     return kind ? { type: "demarche", kind, slug: second } : null;
   }

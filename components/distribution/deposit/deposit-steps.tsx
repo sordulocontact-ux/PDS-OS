@@ -40,17 +40,9 @@ export function DepositStep({ ctx }: { ctx: DistributionContext }) {
   if (!open || open.status !== "approved" || !ctx.tracking.organizationId)
     return null;
   return (
+    // A dossier that no longer matches its source locks this step (its
+    // « Se débloque après » leads to the next version, journey.ts).
     <div className="flex flex-col gap-4">
-      {ctx.view.drift.length > 0 && (
-        <ToneCallout tone="warning">
-          {t.drift(
-            ctx.view.drift
-              .map((d) => `${d.label} ${d.now ?? ""}`.trim())
-              .join(", "),
-            open.number + 1,
-          )}
-        </ToneCallout>
-      )}
       <ToneCallout tone="info">{t.manual}</ToneCallout>
       <VersionCard title={t.copyTitle} meta={t.copyMeta} defaultOpen>
         <DossierCard

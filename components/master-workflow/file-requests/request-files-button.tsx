@@ -149,7 +149,6 @@ function RequestFilesForm({
           setPicked(next);
           setMissing(null);
         }}
-        summary={t.picked}
         error={missing === "titles" ? t.errors.titlesRequired : undefined}
       />
       <OptionSelect

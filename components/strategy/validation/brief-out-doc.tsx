@@ -5,6 +5,7 @@ import {
 } from "@/components/ui/document-section";
 import { PdfExportButton } from "@/components/ui/pdf-export-button";
 import { ToneCallout } from "@/components/ui/tone-callout";
+import { ViewLink } from "@/components/ui/view-link";
 import { formatEuros } from "@/lib/budget/types";
 import { strategyBriefOut } from "@/lib/i18n/fr/strategy-brief-out";
 import type { BriefOut } from "@/lib/strategy/brief-out";
@@ -69,15 +70,30 @@ export function BriefOutDoc({
 }) {
   // What stays open, said before the document as the Master and the
   // Cadrage say what is missing: a warning callout, never inside the card.
-  const warning = (title: string, list: string[]) =>
+  // A point settled elsewhere (a legal action) opens where it is settled.
+  const warning = (
+    title: string,
+    list: Array<string | { text: string; href: string }>,
+  ) =>
     list.length > 0 && (
       <ToneCallout tone="warning" as="div">
         <span className="flex flex-col gap-1">
           <strong className="font-semibold">{title}</strong>
           <ul className="list-disc pl-5">
-            {list.map((point) => (
-              <li key={point}>{point}</li>
-            ))}
+            {list.map((point) =>
+              typeof point === "string" ? (
+                <li key={point}>{point}</li>
+              ) : (
+                <li key={point.text}>
+                  <ViewLink
+                    href={point.href}
+                    className="underline-offset-2 hover:underline"
+                  >
+                    {point.text}
+                  </ViewLink>
+                </li>
+              ),
+            )}
           </ul>
         </span>
       </ToneCallout>

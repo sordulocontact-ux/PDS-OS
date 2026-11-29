@@ -36,14 +36,18 @@ export function DistributionStep({
   if (!step) return null;
   const locked = isLocked(step.status);
   const acts = stepKey === "prep" ? [] : t.acts[stepKey];
-  // Blockers and noted information of the step (sub-lot C6).
+  // Blockers and noted information of the step (sub-lot C6), a
+  // collective's release's own (lot 15): never shared with its other
+  // releases (audit des parcours du 29/11/2026).
+  const subjectId = ctx.releaseId;
   const stepRef: StepRef = {
     projectId: ctx.project.id,
     module: "distribution",
     stepKey,
+    subjectId,
   };
   const choices = ctx.steps.map((s) => ({
-    key: stepChoiceKey({ module: "distribution", stepKey: s.key }),
+    key: stepChoiceKey({ module: "distribution", stepKey: s.key, subjectId }),
     label: s.title,
   }));
   return (
@@ -53,7 +57,9 @@ export function DistributionStep({
       badge={badge}
       returned={locked ? undefined : returned}
       blockers={<StepBlockers stepRef={stepRef} steps={choices} />}
-      tools={
+      // Its noted informations stay readable on a locked step; the tools
+      // themselves are never offered there (StepToolsBlock `locked`).
+      notes={
         <StepToolsBlock stepRef={stepRef} steps={choices} locked={locked} />
       }
     >

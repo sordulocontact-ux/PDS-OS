@@ -11,6 +11,7 @@ import {
   sheetContext,
 } from "@/lib/design/sheet-patch";
 import { fieldsFor, itemDates } from "@/lib/design/sheet-proposals";
+import { routes } from "@/lib/auth/redirects";
 import { fr } from "@/lib/i18n/fr";
 import { withOutcome } from "@/lib/journey/outcome";
 import { createClient } from "@/lib/supabase/server";
@@ -178,7 +179,12 @@ export async function submitSheetStep(input: {
   );
 }
 
-/** « Transférer en Production »: opens the Production of that deliverable. */
+/**
+ * « Transférer en Production »: opens the Production of that deliverable,
+ * always (audit des parcours du 29/11/2026: whether it opened depended on
+ * another sheet being validated), never another step the comparison would
+ * have found first.
+ */
 export async function transferSheet(input: {
   projectId: string;
   sheetId: string;
@@ -194,9 +200,44 @@ export async function transferSheet(input: {
       const { error } = await supabase.rpc("handoff_design_sheet", {
         p_sheet_id: input.sheetId,
       });
-      return designDone(input.projectId, error, "transferSheet");
+      const done = designDone(input.projectId, error, "transferSheet");
+      if (!done.ok) return done;
+      const href = await productionOf(input.projectId, input.sheetId);
+      return href
+        ? {
+            ...done,
+            open: {
+              href,
+              step: `${fr.shell.project.marketingSteps.production} › ${input.title}`,
+            },
+          }
+        : done;
     },
+    { openNext: false },
   );
+}
+
+/** The Production of the deliverable a sheet describes (its Stratégie
+ * deliverable), null when it has none. */
+async function productionOf(
+  projectId: string,
+  sheetId: string,
+): Promise<string | null> {
+  const supabase = await createClient();
+  const { data: sheet } = await supabase
+    .from("design_sheets")
+    .select("design_deliverable_id")
+    .eq("id", sheetId)
+    .maybeSingle();
+  if (!sheet) return null;
+  const { data } = await supabase
+    .from("design_deliverables")
+    .select("strategy_deliverable_id")
+    .eq("id", sheet.design_deliverable_id)
+    .maybeSingle();
+  return data?.strategy_deliverable_id
+    ? routes.projectProductionSheet(projectId, data.strategy_deliverable_id)
+    : null;
 }
 
 /** « Modifier (nouvelle version) »: the sheet is a Brouillon again. */

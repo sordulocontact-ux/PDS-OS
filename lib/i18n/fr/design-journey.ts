@@ -21,15 +21,14 @@ export const designJourney = {
     validator: "Valide la direction artistique et chaque Fiche Livrable",
   },
   blocked: (prereqs: string) =>
-    prereqs.includes(" et ")
-      ? `S'ouvre quand ${prereqs} sont faits.`
-      : `S'ouvre quand ${prereqs} est fait.`,
+    `S'ouvre après : ${prereqs}${/[.?!]$/.test(prereqs) ? "" : "."}`,
   // Prerequisite of the Accueil, in the Stratégie.
   strategyPrereq: {
     module: "Stratégie",
     label: "Validation du Brief de sortie",
     source: (version: number, at: string) =>
       `Brief de sortie V${version} validé le ${at}`,
+    open: "Ouvrir la validation du Brief de sortie",
   },
   productionNext: { module: "Production", label: "Qui produit ?" },
   steps: {

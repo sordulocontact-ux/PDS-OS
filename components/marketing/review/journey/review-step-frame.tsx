@@ -97,14 +97,30 @@ export async function ReviewStepFrame({
         </>
       }
     >
-      <StepPanel step={step} steps={steps} blockedLabel={t.blocked} {...slots}>
-        <StepBlockers stepRef={stepRef} steps={choices} />
+      <StepPanel
+        step={step}
+        steps={steps}
+        blockedLabel={t.blocked}
+        {...slots}
+        // Outside the inert content of a locked step (StepPanel).
+        blockers={
+          <>
+            {slots.blockers}
+            <StepBlockers stepRef={stepRef} steps={choices} />
+          </>
+        }
+        notes={
+          <>
+            {slots.notes}
+            <StepToolsBlock
+              stepRef={stepRef}
+              steps={choices}
+              locked={isLocked(step.status)}
+            />
+          </>
+        }
+      >
         {children}
-        <StepToolsBlock
-          stepRef={stepRef}
-          steps={choices}
-          locked={isLocked(step.status)}
-        />
       </StepPanel>
     </JourneyLayout>
   );

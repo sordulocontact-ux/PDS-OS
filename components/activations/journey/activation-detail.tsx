@@ -4,6 +4,7 @@ import {
   StepResultProvider,
 } from "@/components/shell/module/result-banner";
 import { PhaseStrip } from "@/components/ui/phase-strip";
+import { BlockerCallout } from "@/components/ui/blocker-callout";
 import { ToneCallout } from "@/components/ui/tone-callout";
 import type { ActivationFiche } from "@/lib/activations/fiche";
 import { isGated, phaseLabel, phaseOf } from "@/lib/activations/phase";
@@ -84,6 +85,28 @@ export async function ActivationDetail({
     !a.ownerPersonId ? t.detail.anOwner : null,
     !a.dueOn ? t.detail.aDue : null,
   ].filter(Boolean) as string[];
+  // « Maintenant »: under a prerequisite, only the trunk's preparation
+  // (designate, due date, resume: lib/activations/journey.ts), shown as
+  // Travail says it (audit des parcours du 29/11/2026).
+  const now = (
+    <NowBox
+      projectId={projectId}
+      activation={a}
+      gesture={
+        trunk?.who.viewer && (
+          <TrunkNow
+            projectId={projectId}
+            activation={a}
+            people={people}
+            evidences={board.data.evidences}
+            pressSent={pressSent}
+          />
+        )
+      }
+      taskRules={taskRules}
+      showTools={canWrite || Boolean(a.actions[0]?.who.viewer)}
+    />
+  );
 
   return (
     // Its title and state are the page's (ActivationPageView, Sacha
@@ -104,9 +127,17 @@ export async function ActivationDetail({
         />
         <ResultBanner />
         {gated ? (
-          <ToneCallout tone="neutral">
-            {t.detail.gateBlocker(a.waitsFor ?? "")}
-          </ToneCallout>
+          <>
+            {/* What it waits for, each with where it is lifted. */}
+            <BlockerCallout
+              title={t.detail.waitsTitle}
+              blockers={a.waitsForItems.map((x) => ({
+                text: x.label,
+                href: x.href,
+              }))}
+            />
+            {now}
+          </>
         ) : (
           <>
             {a.status === "cancelled" && (
@@ -132,23 +163,7 @@ export async function ActivationDetail({
                   : t.detail.toLaunchReady}
               </p>
             )}
-            <NowBox
-              projectId={projectId}
-              activation={a}
-              gesture={
-                trunk?.who.viewer && (
-                  <TrunkNow
-                    projectId={projectId}
-                    activation={a}
-                    people={people}
-                    evidences={board.data.evidences}
-                    pressSent={pressSent}
-                  />
-                )
-              }
-              taskRules={taskRules}
-              showTools={canWrite || Boolean(a.actions[0]?.who.viewer)}
-            />
+            {now}
             <ActivationModule
               fiche={fiche}
               access={access}
@@ -174,6 +189,8 @@ export async function ActivationDetail({
           fiche={fiche}
           access={access}
           briefVersion={briefVersion}
+          // Its own open blocker holds it: unfolded, « Lever » at hand.
+          open={gated && a.openBlockerCount > 0}
         />
         {open && canWrite && (
           <LifeButtons

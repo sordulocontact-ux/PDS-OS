@@ -1,5 +1,6 @@
 import { EngineerThreadSection } from "@/components/master-workflow/engineer-thread-section";
 import { PackagePreview } from "@/components/master-workflow/package-preview";
+import { TitlesCallout } from "@/components/master-workflow/shared/titles-callout";
 import { BlockerCallout } from "@/components/ui/blocker-callout";
 import { FactRow, FactRows } from "@/components/ui/fact-row";
 import { Fold } from "@/components/ui/fold";
@@ -9,7 +10,9 @@ import { invoices } from "@/lib/i18n/fr/invoices";
 import { masterWorkflow } from "@/lib/i18n/fr/master-workflow";
 import { masterInHouse } from "@/lib/i18n/fr/master-inhouse";
 import { masterRound } from "@/lib/i18n/fr/master-round";
+import { loadEngineerMessages } from "@/lib/master-workflow/engineer-thread";
 import type { RoundStepView } from "@/lib/master-workflow/round-step";
+import { masterStepHref } from "@/lib/ui/master-steps";
 import { formatDay, formatShortDay, formatShortInstant } from "@/lib/utils/day";
 
 import { LinkPanel } from "./link-panel";
@@ -32,18 +35,23 @@ const caption =
  * their feedback and decision, the rate, the private link and the thread
  * with the engineer. With a lead (the validator's decision at the head of
  * the step, RoundLead), the rest — older versions apart — folds under one
- * line (lot 4 of Ibé's feedback).
+ * line (lot 4 of Ibé's feedback). A question of the engineer the owner
+ * has to answer (the journey's « À vous : répondre à Karim ») heads the
+ * step, before the versions and the rate (audit of 29/11/2026, 21).
  */
-export function RoundStep({
+export async function RoundStep({
   round,
   viewerIsOwner,
   projectTitle,
   leadIds,
+  threadInLead = false,
 }: {
   round: RoundStepView;
   viewerIsOwner: boolean;
   projectTitle: string;
   leadIds?: ReadonlySet<string>;
+  // The thread heads the page already (RoundStepPage's lead): not again.
+  threadInLead?: boolean;
 }) {
   const { view, stage, link, inHouse } = round;
   const engineer =
@@ -70,6 +78,20 @@ export function RoundStep({
   const finished = round.finished;
   // PDS OS sends the e-mail itself: configured, and an address to write to.
   const mailed = round.emailEnabled && Boolean(view.engineer?.email);
+  const messages = await loadEngineerMessages(view.projectId);
+  // The journey's rule (« répondre à Karim »): an open message of this
+  // stage, for the owner.
+  const answerFirst =
+    viewerIsOwner &&
+    messages.some((m) => m.stage === stage && m.status === "open");
+  const thread = threadInLead ? null : (
+    <EngineerThreadSection
+      view={view}
+      messages={messages}
+      isDirection={round.isDirection}
+      direction={round.direction ?? fr.invoices.team.direction}
+    />
+  );
   const rest = (
     <>
       {sent && (
@@ -121,6 +143,22 @@ export function RoundStep({
             <PackagePreview view={view} />
           </VersionCard>
         )}
+
+      {/* Another title not in the package: said here without alert nor
+          gesture, sent again from its own page (audit du 29/11/2026). */}
+      {sent && round.missingElsewhere.length > 0 && (
+        <TitlesCallout
+          text={t.send.missingElsewhere(
+            engineer,
+            round.missingElsewhere.map((x) => x.title),
+          )}
+          links={round.missingElsewhere.map((x) => ({
+            key: x.id,
+            href: `${masterStepHref(view.projectId, stage)}?titre=${x.id}`,
+            label: t.send.openTitle(x.title),
+          }))}
+        />
+      )}
 
       {inHouse && !inHouse.assignedAt && (
         <>
@@ -239,15 +277,12 @@ export function RoundStep({
           canSeeLink={viewerIsOwner || round.isDirection}
         />
       )}
-      <EngineerThreadSection
-        view={view}
-        isDirection={round.isDirection}
-        direction={round.direction ?? fr.invoices.team.direction}
-      />
+      {!answerFirst && thread}
     </>
   );
   return (
     <div className="flex flex-col gap-5">
+      {answerFirst && thread}
       {stage === "mastering" && round.mixReady && engineer && (
         <ToneCallout tone="success">
           <b className="font-semibold">{t.mastering.ready}</b>{" "}

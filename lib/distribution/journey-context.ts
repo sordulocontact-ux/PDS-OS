@@ -3,6 +3,7 @@ import "server-only";
 import { trackedCache } from "@/lib/projects/live-deps";
 
 import { requireApproved } from "@/lib/auth/dal";
+import { routes } from "@/lib/auth/redirects";
 import { isOpen } from "@/lib/distribution/anomalies";
 import { loadAnomalies } from "@/lib/distribution/anomalies-queries";
 import { loadClosureView } from "@/lib/distribution/closure-queries";
@@ -25,6 +26,7 @@ import { countedTitlesProject } from "@/lib/projects/counted-titles";
 import { personName } from "@/lib/projects/types";
 import { byProjectVersion } from "@/lib/projects/version-cache";
 import type { JourneyPrereq } from "@/lib/ui/journey";
+import { LEGAL_READY_KEY } from "@/lib/ui/legal-steps";
 import { formatDay, formatShortDay } from "@/lib/utils/day";
 import { allInOrder } from "@/lib/utils/parallel";
 
@@ -168,6 +170,17 @@ async function readContext(projectId: string, releaseId: string | null) {
           formatShortDay(legalValidated.at),
         )
       : t.legalReady.notValidated,
+    // Where it is lifted, for whom may open the Juridique (audit des
+    // parcours du 29/11/2026).
+    ...(legalValidated === null &&
+      legal.allowed && {
+        links: [
+          {
+            label: t.legalReady.open,
+            href: routes.projectLegalStep(projectId, LEGAL_READY_KEY),
+          },
+        ],
+      }),
   };
   const versions = view.versions;
   const open = view.open;

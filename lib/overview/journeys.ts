@@ -124,5 +124,11 @@ export function countMine(all: ProjectJourneys): Record<string, number> {
   const counts: Record<string, number> = {};
   for (const action of all.mine)
     counts[action.module] = (counts[action.module] ?? 0) + 1;
+  // A journey that says how many « À vous » it stands for (a Master of
+  // several titles: one per title, ModuleJourney.count) is counted so,
+  // while it has any action of the viewer.
+  for (const journey of all.journeys)
+    if (journey.count && counts[journey.module])
+      counts[journey.module] = journey.count;
   return counts;
 }

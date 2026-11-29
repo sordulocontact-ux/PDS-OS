@@ -158,10 +158,9 @@ export const loadLightFacts = trackedCache(
   },
 );
 
-/** The clip a teaser is drawn from: its title, its edit validated or not. */
-async function loadSource(
-  sheetId: string,
-): Promise<{ title: string; cutApproved: boolean } | null> {
+/** The clip a teaser is drawn from: its deliverable, its title, its edit
+ * validated or not. */
+async function loadSource(sheetId: string): Promise<LightFacts["source"]> {
   const supabase = await createClient();
   const [sheet, approved] = await Promise.all([
     supabase
@@ -181,5 +180,9 @@ async function loadSource(
     .select("title")
     .eq("id", sheet.data.deliverable_id)
     .maybeSingle();
-  return { title: data?.title ?? "—", cutApproved: (approved.count ?? 0) > 0 };
+  return {
+    deliverableId: sheet.data.deliverable_id,
+    title: data?.title ?? "—",
+    cutApproved: (approved.count ?? 0) > 0,
+  };
 }

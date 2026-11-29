@@ -4,9 +4,13 @@ import {
   AnomalyStateButton,
   ReportAnomalyButton,
 } from "@/components/distribution/anomaly-forms";
+import {
+  PrepareNextLink,
+  type PrepareNext,
+} from "@/components/distribution/dossier/prepare-next-link";
 import { PageSection } from "@/components/shell/page-section";
 import { StatusBadge } from "@/components/ui/status-badge";
-import { moduleHref, type Anomaly } from "@/lib/distribution/anomalies";
+import { isOpen, moduleHref, type Anomaly } from "@/lib/distribution/anomalies";
 import { distribution } from "@/lib/i18n/fr/distribution";
 import { formatShortDate } from "@/lib/release/format";
 import { anomalySeverityTone, anomalyStateTone } from "@/lib/ui/state-tones";
@@ -23,20 +27,24 @@ export function AnomaliesSection({
   projectId,
   anomalies,
   platforms,
-  firstMasterId,
+  masterId,
   releaseId = null,
   uncheckedChecks,
   canCheck,
+  prepare = null,
 }: {
   projectId: string;
   anomalies: Anomaly[];
   platforms: Array<{ key: string; name: string }>;
-  firstMasterId: string | null;
+  // The release's master when it has only one (anomalyMasterId).
+  masterId: string | null;
   // A collective's release (lot 15).
   releaseId?: string | null;
   // Said when nothing was reported while checks remain to do (§ 13).
   uncheckedChecks: number;
   canCheck: boolean;
+  // « Préparer la V(n+1) » on each open anomaly (prepareNextOf).
+  prepare?: PrepareNext | null;
 }) {
   const nameOf = (key: string | null) =>
     key ? (platforms.find((p) => p.key === key)?.name ?? key) : null;
@@ -89,7 +97,7 @@ export function AnomaliesSection({
                   <Link
                     href={moduleHref(anomaly.module, {
                       projectId,
-                      firstMasterId,
+                      masterId,
                       releaseId,
                     })}
                     className="font-medium underline-offset-4 hover:underline focus-visible:underline"
@@ -115,13 +123,18 @@ export function AnomaliesSection({
                   </p>
                 )}
               </div>
-              {canCheck && (
-                <div className="shrink-0">
-                  <AnomalyStateButton
-                    projectId={projectId}
-                    anomalyId={anomaly.id}
-                    state={anomaly.state}
-                  />
+              {(canCheck || (prepare && isOpen(anomaly))) && (
+                <div className="flex shrink-0 flex-wrap gap-2">
+                  {prepare && isOpen(anomaly) && (
+                    <PrepareNextLink next={prepare} />
+                  )}
+                  {canCheck && (
+                    <AnomalyStateButton
+                      projectId={projectId}
+                      anomalyId={anomaly.id}
+                      state={anomaly.state}
+                    />
+                  )}
                 </div>
               )}
             </li>

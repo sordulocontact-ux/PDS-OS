@@ -107,7 +107,12 @@ export function moduleEntries(
       projectId,
       framingLanding(framing),
     );
-  const master = collective ? undefined : stepsOf("master");
+  // A Master of several titles (its journey counts them) keeps its own
+  // page too: it opens on the viewer's title (29/11/2026).
+  const several = journeys.some(
+    (j) => j.module === "master" && j.count !== undefined,
+  );
+  const master = collective || several ? undefined : stepsOf("master");
   if (master?.length) entries.master = masterEntry(projectId, master);
   const legal = collective ? undefined : stepsOf("legal");
   if (legal) entries.legal = legalEntryHref(projectId, legal, {});

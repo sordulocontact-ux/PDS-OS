@@ -35,14 +35,19 @@ const muted =
  * the label's policy folded.
  */
 export async function ReadyStep({ projectId }: { projectId: string }) {
-  const { readiness, clearances } = await legalJourneyContext(projectId);
+  const { readiness, clearances, project } =
+    await legalJourneyContext(projectId);
   const canDecide = clearances.canValidate;
   const r = readiness;
   return (
     <LegalStepFrame projectId={projectId} stepKey={LEGAL_READY_KEY}>
       {r && (
         <div className="flex flex-col gap-3.5 modern:gap-4">
-          <Verdict r={r} canDecide={canDecide} />
+          <Verdict
+            r={r}
+            canDecide={canDecide}
+            owner={project.ownerName ?? t.head.projectOwner}
+          />
           {!r.validated &&
             canDecide &&
             (r.verdict !== "no" ? (
@@ -86,7 +91,9 @@ export async function ReadyStep({ projectId }: { projectId: string }) {
             projectId={projectId}
             canDecide={canDecide && !r.validated}
           />
-          <Fold summary={`${t.all} · ${t.allCount(r.done, r.total)}`}>
+          <Fold
+            summary={`${t.all} · ${t.allCount(r.counted.ok, r.counted.total)}`}
+          >
             <div className="flex flex-col gap-3">
               {READINESS_DOMAINS.map((domain) => {
                 const rows = r.controls.filter((c) => c.domain === domain);
@@ -125,7 +132,15 @@ export async function ReadyStep({ projectId }: { projectId: string }) {
 
 /** The release's state at the top, with the decision and the next action
  * (not said when it is the reader's own: « À vous » already says it). */
-function Verdict({ r, canDecide }: { r: LegalReadiness; canDecide: boolean }) {
+function Verdict({
+  r,
+  canDecide,
+  owner,
+}: {
+  r: LegalReadiness;
+  canDecide: boolean;
+  owner: string;
+}) {
   const h = t.head;
   const first = r.blocking[0];
   const [tone, title, body] = r.deliveredOn
@@ -148,7 +163,7 @@ function Verdict({ r, canDecide }: { r: LegalReadiness; canDecide: boolean }) {
     : r.validated
       ? h.next(h.distribution, h.nextDeliver)
       : first
-        ? h.next(first.responsible ?? h.distribution, first.next ?? first.label)
+        ? h.next(first.responsible ?? owner, first.next ?? first.label)
         : canDecide
           ? null
           : h.next(fr.legalDemarches.direction, h.nextValidate);

@@ -20,6 +20,8 @@ import type {
 import type { UsualRevisions } from "@/lib/master-workflow/usual-revisions";
 
 import { EngineerPickList } from "./engineer-pick-list";
+import { BRIEF_FIELDS } from "./brief-fields";
+import { useBriefTried } from "./brief-tried";
 
 const fr = { masterBrief };
 
@@ -94,6 +96,8 @@ export function engineerOf(
 export function BriefPeople(props: BriefFactsProps) {
   const { brief, projectId, changedBy, peopleEditor, validatedRounds } = props;
   const direction = peopleEditor === "direction";
+  // « Enregistrer le Brief » refused: what is missing in red (BriefRecord).
+  const [tried] = useBriefTried();
   // « Oui, il masterise aussi » hides the mastering engineer at once, back
   // if the saving fails (Ibé, 02/11/2026).
   const [sameShown, setSameShown] = useState<{
@@ -104,6 +108,15 @@ export function BriefPeople(props: BriefFactsProps) {
     sameShown && sameShown.base === brief.masteringSameEngineer
       ? sameShown.value
       : brief.masteringSameEngineer;
+  // The same engineer chosen twice is « Oui » all the same, never « Non »
+  // beside two rows naming Karl Mixe (audit of 29/11/2026, 24).
+  const mixKey =
+    brief.mixContactId ??
+    (brief.mixPersonId ? `person:${brief.mixPersonId}` : null);
+  const masteringKey =
+    brief.masteringContactId ??
+    (brief.masteringPersonId ? `person:${brief.masteringPersonId}` : null);
+  const sameShownAs = same || (mixKey !== null && mixKey === masteringKey);
   const saveSame = async (value: boolean) => {
     setSameShown({ base: brief.masteringSameEngineer, value });
     const result = direction
@@ -160,11 +173,13 @@ export function BriefPeople(props: BriefFactsProps) {
     <FactRows>
       <FactRow
         openOnRow
+        id={BRIEF_FIELDS.mix}
         label={t.fields.mix}
         value={mix?.name ?? null}
         missingAs="badge"
         missingLabel={t.toFill}
         missing={!mix}
+        error={tried && !mix ? t.required.mix : null}
         source={mix ? sourceOf(props.designations.mix) : t.sources.nobody}
         changedBy={changedBy.mix_contact_id}
         change={pick(
@@ -176,7 +191,7 @@ export function BriefPeople(props: BriefFactsProps) {
       <FactRow
         openOnRow
         label={t.fields.same}
-        value={same ? t.fields.yes : t.fields.no}
+        value={sameShownAs ? t.fields.yes : t.fields.no}
         changedBy={changedBy.mastering_same_engineer}
         edit={
           peopleEditor && !validatedRounds.mastering
@@ -193,11 +208,13 @@ export function BriefPeople(props: BriefFactsProps) {
       {!same && (
         <FactRow
           openOnRow
+          id={BRIEF_FIELDS.mastering}
           label={t.fields.mastering}
           value={mastering?.name ?? null}
           missingAs="badge"
           missingLabel={t.toFill}
           missing={!mastering}
+          error={tried && !mastering ? t.required.mastering : null}
           source={
             mastering
               ? sourceOf(props.designations.mastering)
@@ -218,7 +235,8 @@ export function BriefPeople(props: BriefFactsProps) {
         label={t.fields.validator}
         value={validator?.name ?? null}
         missingAs="badge"
-        missingLabel={t.toFill}
+        // Not asked to record the Brief: « À choisir », never « À faire ».
+        missingLabel={t.toChoose}
         missing={!validator}
         source={sourceOf(props.designations.validator, true)}
         changedBy={changedBy.validator_person_id}

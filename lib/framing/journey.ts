@@ -13,6 +13,7 @@ import type {
   JourneyStatus,
   JourneyStep,
 } from "@/lib/ui/journey";
+import { linkLockedSteps } from "@/lib/ui/journey-prereqs";
 import { formatShortDay } from "@/lib/utils/day";
 
 const fr = { framingJourney: frFramingJourney };
@@ -42,7 +43,8 @@ export type FramingJourneyInput = {
   };
   // The latest version of the Brief.
   brief: { version: number; state: string } | null;
-  plan: { launchedAt: string } | null;
+  // `toLaunch`: what the launched plan still has to launch, by name.
+  plan: { launchedAt: string; toLaunch: string[] } | null;
 };
 
 const t = fr.framingJourney;
@@ -163,10 +165,13 @@ export function framingJourney(i: FramingJourneyInput): JourneyStep[] {
     summary: validated && v ? t.summary.validated(v.version) : null,
   };
 
-  // 4. Plan du projet: « Lancer le plan » starts every workflow.
+  // 4. Plan du projet: « Lancer le plan » starts every workflow. Launched,
+  // a workflow still to launch (left out, or waiting in it) keeps it open
+  // as the owner's gesture (audit des parcours du 29/11/2026).
+  const toLaunch = i.plan?.toLaunch ?? [];
   const planStatus: JourneyStatus = !validated
     ? "blocked"
-    : i.plan
+    : i.plan && toLaunch.length === 0
       ? "done"
       : "current";
   const plan: JourneyStep = {
@@ -187,13 +192,19 @@ export function framingJourney(i: FramingJourneyInput): JourneyStep[] {
         module: t.strategyNext.module,
       },
     ],
-    actor: planStatus === "current" ? owned(t.todo.launch) : null,
+    actor:
+      planStatus !== "current"
+        ? null
+        : i.plan
+          ? owned(t.todo.launchWorkflows(toLaunch.join(", ")))
+          : owned(t.todo.launch),
     summary: i.plan
       ? t.summary.launched(formatShortDay(i.plan.launchedAt, { bare: true }))
       : null,
   };
 
-  return [start, dimensions, brief, plan];
+  // A locked step leads to the open step that holds it.
+  return linkLockedSteps([start, dimensions, brief, plan]);
 }
 
 /** The step a person lands on: their own open step, else the first open. */

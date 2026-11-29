@@ -27,6 +27,18 @@ const isNone = (value: unknown) =>
   value !== null &&
   (value as { none?: unknown }).none === true;
 
+/** A free Cadrage text that says « nothing » (« Rien de signé… », « Aucun
+ * accord écrit »): it must not pre-tick « Oui ». Simple and deterministic. */
+export function saysNothing(text: string): boolean {
+  const said = normalizeSearch(text).trim();
+  return (
+    /^(rien|aucun|aucune|pas d|pas de|non|neant|nul|sans)\b/.test(said) ||
+    /\b(aucun(e)? (accord|contrat)|pas d(e |')\s*(accord|contrat)|rien (de |n')\s*(signe|existe))/.test(
+      said,
+    )
+  );
+}
+
 export function cadrageAnswers(
   titles: Array<{ id: string; title: string }>,
   cadrage: CadrageLegal,

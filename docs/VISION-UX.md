@@ -89,7 +89,7 @@ activation à droite du 18-19/10)*
 
 **Un module travaillé titre par titre s'ouvre sur ses titres, jamais sur un titre choisi par le code.**
 Dans un projet collectif, le Master, le Juridique et la Distribution se font titre par titre. Ouvrir l'un
-d'eux depuis le menu du projet montre **la liste** : une ligne par titre (« Projet » en tête du Juridique ;
+d'eux depuis le menu du projet montre **la liste** : une ligne par titre (au Juridique, « Projet » en carte au-dessus du tableau des titres, ses parties Dossier, Suivi, Sortie avec leur avancement : il vaut pour tout le projet, Sacha 29/11/2026 ;
 les sorties pour la Distribution, page « Sorties »), l'étape où il en est, « À vous » en bleu ; un clic
 ouvre son parcours, sur l'étape qui attend la personne. Un seul titre : on y va directement (sauf la
 Distribution, dont la liste « Sorties » porte aussi le mode, les dates et les UPC : son entrée du menu y mène

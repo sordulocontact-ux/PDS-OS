@@ -7,6 +7,10 @@ import {
   PlatformRow,
   type PlatformLine,
 } from "@/components/distribution/platforms/platform-row";
+import {
+  PrepareNextLink,
+  prepareNextOf,
+} from "@/components/distribution/dossier/prepare-next-link";
 import { buttonVariants, ButtonRoll } from "@/components/ui/button";
 import { FactRow, FactRows } from "@/components/ui/fact-row";
 import { ToneCallout } from "@/components/ui/tone-callout";
@@ -16,7 +20,10 @@ import type { DistributionContext } from "@/lib/distribution/journey-context";
 import { platformLabel } from "@/lib/distribution/platforms";
 import { distribution } from "@/lib/i18n/fr/distribution";
 import { distributionJourney } from "@/lib/i18n/fr/distribution-journey";
-import { distributionViewHref } from "@/lib/ui/distribution-steps";
+import {
+  distributionStepHref,
+  distributionViewHref,
+} from "@/lib/ui/distribution-steps";
 import { formatShortDay, formatShortInstant } from "@/lib/utils/day";
 
 const fr = { distribution, distributionJourney };
@@ -85,6 +92,7 @@ export function PlatformsStep({ ctx }: { ctx: DistributionContext }) {
         (b.verified?.at ?? "").localeCompare(a.verified?.at ?? ""),
       )[0]?.territory ?? "";
   const anomalies = ctx.anomalies.filter((a) => a.platform);
+  const prepare = closed ? null : prepareNextOf(ctx);
   const done = step?.status === "done";
   return (
     <div className="flex flex-col gap-4">
@@ -188,15 +196,39 @@ export function PlatformsStep({ ctx }: { ctx: DistributionContext }) {
                   tone: isOpen(a) ? "danger" : "neutral",
                   label: fr.distribution.anomalies.states[a.state],
                 }}
+                side={
+                  prepare && isOpen(a) ? (
+                    <PrepareNextLink next={prepare} />
+                  ) : null
+                }
               />
             ))}
           </FactRows>
         </>
       )}
       {closed ? (
-        <ToneCallout tone="warning">
-          <strong className="font-semibold">{t.closedReserves}</strong>{" "}
-          {t.closedReservesBody}
+        <ToneCallout
+          tone="warning"
+          as="div"
+          contentClassName="flex flex-col gap-2"
+        >
+          <span>
+            <strong className="font-semibold">{t.closedReserves}</strong>{" "}
+            {t.closedReservesBody}
+          </span>
+          {/* Where the closure is reopened (audit des parcours du 29/11). */}
+          <span>
+            <ViewLink
+              href={distributionStepHref(
+                ctx.project.id,
+                "closure",
+                ctx.releaseId,
+              )}
+              className={buttonVariants({ variant: "outline", size: "sm" })}
+            >
+              <ButtonRoll>{t.toClosure}</ButtonRoll>
+            </ViewLink>
+          </span>
         </ToneCallout>
       ) : (
         done && (

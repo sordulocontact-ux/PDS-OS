@@ -7,19 +7,25 @@ import type { Access } from "@/lib/auth/access";
 import { requireApproved } from "@/lib/auth/dal";
 import { requireLaunchedProject } from "@/lib/projects/queries";
 import { personName, type ProjectDetail } from "@/lib/projects/types";
-import type { JourneyPrereq } from "@/lib/ui/journey";
-import { masterStepHref } from "@/lib/ui/master-steps";
+import type { JourneyPrereq, JourneyStep } from "@/lib/ui/journey";
 import { byProjectVersion } from "@/lib/projects/version-cache";
 import { createClient } from "@/lib/supabase/server";
 import { allInOrder } from "@/lib/utils/parallel";
 
 import { masterJourney as masterJourneyText } from "@/lib/i18n/fr/master-journey";
 
+import { masterStepHref } from "@/lib/ui/master-steps";
+
 import {
   journeyTitleStatus,
-  liveTransmission,
-  masterJourney,
+  linkPrereqs,
+  masterJourneySteps,
+  masterTitleName,
+  mixesToValidate,
+  roundStarted,
   startsOf,
+  titleSourceHref,
+  vocalsWaitedFor,
 } from "./journey";
 import {
   loadMasterJourneyFacts,
@@ -42,12 +48,15 @@ export const masterJourneyContext = trackedCache(
     const facts = await loadMasterJourneyFacts(project);
     const viewerName =
       personName(access.firstName ?? "", access.lastName ?? "") || null;
-    const steps = await journeyOf(projectId, access, project, facts);
+    const steps = linkPrereqs(
+      await journeyOf(projectId, access, project, facts),
+    );
     return { access, project, facts, steps, viewerName };
   }),
 );
 
-/** The journey for the person looking, from the facts given. */
+/** The journey for the person looking, from the facts given, its locked
+ * steps not linked yet (linkPrereqs). */
 async function journeyOf(
   projectId: string,
   access: Access,
@@ -61,7 +70,7 @@ async function journeyOf(
       ? await loadDirectionPerson()
       : null;
   const framing = project.stages.find((s) => s.key === "framing");
-  return masterJourney({
+  return masterJourneySteps({
     projectId,
     facts,
     viewerId: access.personId,
@@ -100,9 +109,11 @@ export function titleFacts(
 }
 
 /**
- * A collective's Master, one title at a time (Maël 23/11/2026, « 1 par
- * son », lot 8): the journey of that title alone, its steps' states read
- * from its own facts (titleFacts), for the spine and the head of its pages.
+ * A Master of several titles, one title at a time (Maël 23/11/2026, « 1 par
+ * son », lot 8; any project of several titles since 29/11/2026): the
+ * journey of that title alone, its steps' states read from its own facts
+ * (titleFacts), for the spine and the head of its pages. Every lock names
+ * what it waits for and links to it (linkPrereqs, with the title kept).
  */
 export const masterTitleJourney = trackedCache(
   async (projectId: string, masterId: string) => {
@@ -114,66 +125,169 @@ export const masterTitleJourney = trackedCache(
       project,
       titleFacts(facts, masterId),
     );
-    const unsourced = titlesWithoutSource(facts);
-    const others = unsourced.filter((x) => x.id !== masterId);
-    // A shortcut to each title's Source still to confirm (Sacha 29/11/2026:
-    // « ça me dit que je suis bloqué, mais ne me donne pas de raccourci »).
-    const linksOf = (titles: Unsourced[]) =>
-      titles.map((x) => ({
-        label: masterJourneyText.prereq.sourceLink(x.title, x.missing),
-        href: `${masterStepHref(projectId, "source")}?titre=${x.id}`,
-      }));
-    const withLinks = (prereq: JourneyPrereq): JourneyPrereq =>
-      prereq.key === "source-confirmed" && !prereq.done
-        ? { ...prereq, links: linksOf(unsourced) }
-        : prereq;
-    const sourced = own.find((s) => s.key === "source")?.status === "done";
+    const title = facts.titles.find((x) => x.id === masterId);
+    const status = title ? journeyTitleStatus(facts, title) : null;
+    // Its source confirmed, a working version too: anticipating with it
+    // opens the Mixage, only the mix final's validation waits for the
+    // vocals (décision du 29/11/2026); a master final received is past it.
+    const sourced =
+      status?.source === "confirmed" || status?.source === "received";
     // A master final received from outside: its Brief was done elsewhere
     // too, never the project's.
-    const title = facts.titles.find((x) => x.id === masterId);
-    const received =
-      title !== undefined &&
-      journeyTitleStatus(facts, title).source === "received";
-    return own.map((step) => {
-      // A title added after the Brief: its Mixage waits for its own source
-      // (the Brief, shared, is done already).
-      if (step.key === "mix" && step.status !== "done" && !sourced)
-        return { ...step, status: "blocked" as const, actor: null };
-      // One Brief for the project (décision 4): the same step on every
-      // title, never open on one and locked on another (audit du 28/11).
-      if (step.key === "brief" && !received) {
-        const shared = steps.find((s) => s.key === "brief") ?? step;
-        return { ...shared, external: shared.external?.map(withLinks) };
-      }
-      // The package leaves for every title at once: while another title
-      // waits for its source, nothing can be sent for this one either.
-      if (
-        step.key === "mix" &&
-        others.length > 0 &&
-        step.status !== "done" &&
-        !liveTransmission(facts, "mix")
-      )
-        return {
-          ...step,
-          status: "blocked" as const,
-          actor: null,
-          external: [
-            ...(step.external ?? []),
+    const received = status?.source === "received";
+    const shared = steps.find((s) => s.key === "brief");
+    const others = titlesWithoutSource(facts).filter((x) => x.id !== masterId);
+    const t = masterJourneyText;
+    const names = (list: { title: string }[]) =>
+      list.map((x) => `« ${x.title} »`).join(", ");
+    // The package leaves for every title at once (lib/master-workflow/
+    // transmission.ts): until it has left, a title's round waits for what
+    // the others lack too, each named with its shortcut (Sacha 29/11/2026:
+    // « ça me dit que je suis bloqué, mais ne me donne pas de raccourci »).
+    const mixWaits = (): JourneyPrereq[] => {
+      const started = roundStarted(facts, "mix");
+      // This title's own source (a title added after the Brief), and the
+      // other titles' while the package has not left.
+      const sources = [
+        ...(!sourced && title
+          ? [
+              {
+                id: title.id,
+                title: masterTitleName(title),
+                missing: status?.source === "missing",
+              },
+            ]
+          : []),
+        ...(started ? [] : others),
+      ];
+      // The final vocals another title waits for: the sending is refused
+      // for the whole project until they arrive (its own: « Arrivée des
+      // voix définitives », its journey's).
+      const vocals = started
+        ? []
+        : vocalsWaitedFor(facts).filter((x) => x.id !== masterId);
+      return [
+        ...(sources.length > 0
+          ? [
+              {
+                key: "sources",
+                label: t.prereq.othersSource(
+                  names(sources),
+                  sources.length > 1,
+                ),
+                done: false,
+                links: sources.map((x) => ({
+                  label: t.prereq.sourceLink(x.title, x.missing),
+                  href: titleSourceHref(projectId, x.id),
+                })),
+              },
+            ]
+          : []),
+        ...(vocals.length > 0
+          ? [
+              {
+                key: "others-vocals",
+                label: t.prereq.othersVocals(
+                  names(vocals.map((x) => ({ title: masterTitleName(x) }))),
+                ),
+                done: false,
+                links: vocals.map((x) => ({
+                  label: t.prereq.vocalsLink(masterTitleName(x)),
+                  href: titleSourceHref(projectId, x.id),
+                })),
+              },
+            ]
+          : []),
+      ];
+    };
+    // The mastering's package holds every title's mix final: an open
+    // Mastering of this title waits for the others' (audit du 29/11/2026:
+    // « Transmettre au mastering » while another mix was not validated).
+    const masteringWaits = (): JourneyPrereq[] => {
+      if (roundStarted(facts, "mastering")) return [];
+      const mixes = mixesToValidate(facts).filter((x) => x.id !== masterId);
+      return mixes.length > 0
+        ? [
             {
-              key: "others-source",
-              label: masterJourneyText.prereq.othersSource(
-                others.map((x) => `« ${x.title} »`).join(", "),
-                others.length > 1,
+              key: "others-mix",
+              label: t.prereq.othersMix(
+                names(mixes.map((x) => ({ title: masterTitleName(x) }))),
+                mixes.length > 1,
               ),
               done: false,
-              links: linksOf(others),
+              links: mixes.map((x) => ({
+                label: t.prereq.mixLink(masterTitleName(x)),
+                href: `${masterStepHref(projectId, "mix")}?titre=${x.id}`,
+              })),
             },
-          ],
-        };
-      return step;
+          ]
+        : [];
+    };
+    const changed = own.map((step) => {
+      // One Brief for the project (décision 4): the same step on every
+      // title, never open on one and locked on another (audit du 28/11).
+      if (step.key === "brief" && !received && shared) return shared;
+      if (step.status === "done") return step;
+      const waits =
+        step.key === "mix" && shared?.status === "done"
+          ? mixWaits()
+          : step.key === "mastering" && step.status !== "blocked"
+            ? masteringWaits()
+            : [];
+      if (waits.length === 0) return step;
+      return {
+        ...step,
+        status: "blocked" as const,
+        actor: null,
+        external: [...(step.external ?? []), ...waits],
+      };
     });
+    return linkPrereqs(changed, masterId);
   },
 );
+
+/** Each title's journey, in the Master's order, for a Master of several
+ * titles; null for a single title. */
+export const masterTitleJourneys = trackedCache(async (projectId: string) => {
+  const { facts } = await masterJourneyContext(projectId);
+  if (facts.titles.length < 2) return null;
+  return Promise.all(
+    facts.titles.map(async (title) => ({
+      masterId: title.id,
+      label: masterTitleName(title),
+      steps: await masterTitleJourney(projectId, title.id),
+    })),
+  );
+});
+
+export type MasterTitleJourneys = NonNullable<
+  Awaited<ReturnType<typeof masterTitleJourneys>>
+>;
+
+/**
+ * The title an action of the project's Master is made on (Travail, the
+ * home, « Maintenant »: audit du 29/11/2026, « Transmettre au mixeur »
+ * opened a title still locked): among the titles whose own step has the
+ * same person act (the viewer, or someone else), the one the action names
+ * (« Valider le Mix V1 de « Dernier tram » »), else the first. The Brief
+ * is the project's, never a title's; null: no title has it.
+ */
+export function actionTitle(
+  step: JourneyStep,
+  titles: MasterTitleJourneys,
+): string | null {
+  if (step.key === "brief" || !step.actor) return null;
+  const { viewer, todo } = step.actor;
+  const acting = titles.filter((title) =>
+    title.steps.some(
+      (s) => s.key === step.key && s.actor && s.actor.viewer === viewer,
+    ),
+  );
+  return (
+    (acting.find((title) => todo.includes(`« ${title.label} »`)) ?? acting[0])
+      ?.masterId ?? null
+  );
+}
 
 type Unsourced = { id: string; title: string; missing: boolean };
 
@@ -184,7 +298,13 @@ function titlesWithoutSource(facts: MasterJourneyFacts): Unsourced[] {
   return facts.titles.flatMap((title) => {
     const { source } = journeyTitleStatus(facts, title);
     return source === "missing" || source === "to_confirm"
-      ? [{ id: title.id, title: title.title, missing: source === "missing" }]
+      ? [
+          {
+            id: title.id,
+            title: masterTitleName(title),
+            missing: source === "missing",
+          },
+        ]
       : [];
   });
 }

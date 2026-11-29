@@ -73,6 +73,7 @@ export async function sendBriefOut(
       dimension: p.dimension,
       text: p.text,
       critical: false,
+      ...(p.href ? { href: p.href } : {}),
     })),
     out: briefOutFrom(ctx.model, ctx.data.referenceDate),
   };

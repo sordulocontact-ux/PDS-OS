@@ -2,6 +2,7 @@ import Link from "next/link";
 import { StepSection } from "@/components/shell/journey/step-section";
 
 import { AudioFileCard } from "@/components/master-workflow/shared/audio-file-card";
+import { TitlesCallout } from "@/components/master-workflow/shared/titles-callout";
 import { buttonVariants, ButtonRoll } from "@/components/ui/button";
 import { FactRow, FactRows } from "@/components/ui/fact-row";
 import { ToneCallout } from "@/components/ui/tone-callout";
@@ -11,6 +12,8 @@ import { masterWorkflow } from "@/lib/i18n/fr/master-workflow";
 import { masterReceived } from "@/lib/i18n/fr/master-received";
 import type { FinalTitle, FinalView } from "@/lib/master-workflow/final";
 import type { ReceivedMaster } from "@/lib/master-workflow/received";
+import { HIDDEN_IN_LOCKED_STEP } from "@/lib/ui/journey";
+import { masterStepHref } from "@/lib/ui/master-steps";
 import { formatShortDay, formatShortInstant } from "@/lib/utils/day";
 
 import { DeliverableReceived } from "./deliverable-received";
@@ -31,18 +34,23 @@ export function FinalStep({
   view,
   whole = view,
   received,
+  labels,
 }: {
   view: FinalView;
-  // A collective shows one title at a time (lot 8): what is still missing
-  // is counted on all its titles all the same, never on the one shown.
+  // A Master of several titles shows one title at a time (lot 8): what the
+  // other titles still miss is named, each opening its own page (audit du
+  // 29/11/2026), never counted with the one shown.
   whole?: FinalView;
   // The masters finals received from outside, to check (subject 12).
   received?: Map<string, ReceivedMaster>;
+  // The titles as the project names them (the trail's).
+  labels?: ReadonlyMap<string, string>;
 }) {
-  const missing = whole.titles.reduce(
-    (n, x) => n + x.deliverables.filter((d) => !d.received).length,
-    0,
-  );
+  const lacking = (x: FinalTitle) =>
+    x.deliverables.filter((d) => !d.received).length;
+  const shown = new Set(view.titles.map((x) => x.id));
+  const missing = view.titles.reduce((n, x) => n + lacking(x), 0);
+  const others = whole.titles.filter((x) => !shown.has(x.id) && lacking(x) > 0);
   const allFinal =
     whole.titles.length > 0 &&
     whole.titles.every((x) => x.final ?? x.before) &&
@@ -61,10 +69,23 @@ export function FinalStep({
           received={received?.get(title.id) ?? null}
         />
       ))}
-      {allFinal && (
+      {allFinal && (missing > 0 || others.length === 0) && (
         <ToneCallout tone={missing ? "info" : "success"}>
           {missing ? t.missing(missing) : t.done}
         </ToneCallout>
+      )}
+      {allFinal && others.length > 0 && (
+        <TitlesCallout
+          tone="info"
+          text={t.othersMissing(
+            others.map((x) => labels?.get(x.id) ?? x.title),
+          )}
+          links={others.map((x) => ({
+            key: x.id,
+            href: `${masterStepHref(view.projectId, "final")}?titre=${x.id}`,
+            label: t.openTitle(labels?.get(x.id) ?? x.title),
+          }))}
+        />
       )}
     </div>
   );
@@ -93,7 +114,11 @@ function TitleFinal({
           canEdit={view.canEdit}
         />
       ) : !file ? (
-        <ToneCallout tone="info">{t.waiting}</ToneCallout>
+        // A locked step already says it (« Se débloque quand Mastering est
+        // fait »): never twice (Sacha, 29/11/2026).
+        <ToneCallout tone="info" className={HIDDEN_IN_LOCKED_STEP}>
+          {t.waiting}
+        </ToneCallout>
       ) : (
         <>
           <AudioFileCard
@@ -163,7 +188,6 @@ function TitleFinal({
                   <span>{t.unlocksLegal(title.durationSeconds)}</span>
                 </span>
               }
-              source={t.unlocksSource}
               side={
                 <Link
                   // The title's release (its own, or the compilation).

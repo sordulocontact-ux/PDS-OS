@@ -65,20 +65,27 @@ const act = (
   ...extra,
 });
 
-/** The trunk's one next gesture (proto actNext), or nothing. */
+/**
+ * The trunk's one next gesture (proto actNext), or nothing. An activation
+ * that waits for a prerequisite (isGated: a deliverable not delivered, an
+ * open blocker) keeps only what prepares it — resume, designate, set the
+ * due date —, never its launch (audit des parcours du 29/11/2026).
+ */
 export function trunkAction(
   a: TrunkInput,
   people: TrunkPeople,
 ): ActivationAction | null {
   if (a.status === "closed" || a.status === "cancelled") return null;
+  const gated = isGated(a);
   const owner = people.owner ?? people.projectOwner;
   if (a.status === "suspended") return act("resume", owner, t.todo.resume);
   if (!people.owner)
     return act("designate", people.projectOwner, t.todo.designate);
   if (!a.dueOn) return act("due", owner, t.todo.due);
+  if (gated) return null;
   const s = a.status;
   if (s === "to_prepare" || s === "blocked")
-    return isGated(a) ? null : act("launch", owner, t.todo.launch);
+    return act("launch", owner, t.todo.launch);
   if (s === "in_progress")
     return act("declare_done", owner, t.todo.declareDone);
   if (a.derivedProof && ["to_provide", "provided_unverified"].includes(a.proof))
@@ -128,9 +135,11 @@ export function activationSentence(
       text: [t.sentence.closed, a.closedFigure].filter(Boolean).join(" · "),
       mine: false,
     };
-  if (isGated(a) && a.waitsFor)
-    return { text: t.sentence.waits(a.waitsFor), mine: false };
   const mine = actions.find((x) => x.who.viewer);
+  // Waiting for a prerequisite: what it waits for, unless the viewer has a
+  // gesture that prepares it (designate, due date), as Travail says.
+  if (!mine && isGated(a) && a.waitsFor)
+    return { text: t.sentence.waits(a.waitsFor), mine: false };
   const first = mine ?? actions[0];
   if (!first) return { text: t.sentence.nothing, mine: false };
   return {

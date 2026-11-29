@@ -1,78 +1,92 @@
-import { StatusDot } from "@/components/ui/status-dot";
+import { Fragment } from "react";
+
 import { ViewLink } from "@/components/ui/view-link";
 import { masterReceived } from "@/lib/i18n/fr/master-received";
 import {
-  sourceCounts,
-  sourceStateLabel,
-  sourceTone,
+  sourceReady,
   type TitleAudioStatus,
 } from "@/lib/master-workflow/title-audio";
 import { masterStepHref } from "@/lib/ui/master-steps";
-import { cn } from "@/lib/utils";
 
 const fr = { masterReceived };
 
-const t = fr.masterReceived;
+const t = fr.masterReceived.groups;
 
 export type SourceListItem = {
   id: string;
   label: string;
   status: TitleAudioStatus;
+  // Its final vocals awaited (« Attendre » or « Anticiper »): confirmed,
+  // but not ready for its mix final.
+  awaited?: boolean;
 };
 
-/** « 6 titres prêts · 1 à confirmer »: the Source of every title at once. */
-export function SourceCounts({ items }: { items: SourceListItem[] }) {
-  const { ready, toConfirm, missing } = sourceCounts(
-    items.map((x) => x.status),
-  );
-  return (
-    <p className="text-body-sm font-medium text-[color:var(--text-secondary)]">
-      {t.counts(ready, toConfirm, missing)}
-    </p>
-  );
+type Group = keyof typeof t;
+
+// What the Source still asks first, what is settled last.
+const ORDER: Group[] = ["toConfirm", "missing", "awaited", "ready"];
+
+/** Where a title stands on the Source, as sourceCounts counts it (a step
+ * reopened on a received master: to confirm, never « sans fichier »), its
+ * awaited vocals apart from the titles really ready. */
+function groupOf(item: SourceListItem): Group {
+  const s = item.status;
+  if (s.source === "to_confirm" || (s.source === "missing" && s.reopened))
+    return "toConfirm";
+  if (s.source === "missing") return "missing";
+  if (sourceReady(s) && item.awaited) return "awaited";
+  return "ready";
 }
 
 /**
- * The project's titles on the Source (subject 03, maquette « Sources
- * audio »), each with its state as a dot — never tabs to decipher; the one
- * shown is marked. One link per title, kept on the Source.
+ * « À confirmer : Marée basse · Sans fichier : Velours · Prêt : Ciel bas »:
+ * the Source of every title at once, each title named and leading to its
+ * own Source, the one shown marked (Sacha, 29/11/2026: « on ne sait pas
+ * c'est quel son et où le faire »). Never a bare count.
  */
-export function SourceTitleList({
+export function SourceCounts({
   projectId,
   items,
   activeId,
 }: {
   projectId: string;
   items: SourceListItem[];
-  activeId: string;
+  activeId: string | null;
 }) {
   const base = masterStepHref(projectId, "source");
+  const groups = ORDER.map((group) => ({
+    group,
+    items: items.filter((item) => groupOf(item) === group),
+  })).filter((g) => g.items.length > 0);
   return (
-    <nav aria-label={t.titles}>
-      <ul className="flex flex-col gap-0.5">
-        {items.map((item) => {
-          const current = item.id === activeId;
-          return (
-            <li key={item.id}>
-              <ViewLink
-                href={`${base}?titre=${item.id}`}
-                aria-current={current ? "page" : undefined}
-                className={cn(
-                  "flex items-center justify-between gap-3 rounded-md px-3 py-2 text-body-sm transition-colors hover:bg-[var(--surface-soft)]",
-                  current &&
-                    "bg-[var(--surface-sunken)] font-semibold hover:bg-[var(--surface-sunken)]",
-                )}
-              >
-                <span className="min-w-0 truncate">{item.label}</span>
-                <StatusDot
-                  tone={sourceTone(item.status)}
-                  label={sourceStateLabel(item.status)}
-                />
-              </ViewLink>
-            </li>
-          );
-        })}
-      </ul>
-    </nav>
+    <p className="text-body-sm text-[color:var(--text-secondary)]">
+      {groups.map(({ group, items: titles }, index) => (
+        <Fragment key={group}>
+          {index > 0 && " · "}
+          {t[group]}
+          {" : "}
+          {titles.map((item, i) => (
+            <Fragment key={item.id}>
+              {i > 0 && ", "}
+              {item.id === activeId ? (
+                <b
+                  aria-current="page"
+                  className="font-semibold text-foreground"
+                >
+                  {item.label}
+                </b>
+              ) : (
+                <ViewLink
+                  href={`${base}?titre=${item.id}`}
+                  className="font-medium text-foreground underline decoration-[color:var(--border-default)] underline-offset-2 hover:decoration-current"
+                >
+                  {item.label}
+                </ViewLink>
+              )}
+            </Fragment>
+          ))}
+        </Fragment>
+      ))}
+    </p>
   );
 }

@@ -25,6 +25,10 @@ export type ModuleJourney = {
   // name in « Module › … › Étape ».
   part?: { key: string; label: string };
   steps: JourneyStep[];
+  // The viewer's « À vous » it stands for, when not one per step: a Master
+  // of several titles counts its titles, as its list says « À vous » on
+  // each (audit du 29/11/2026), plus what is the project's alone.
+  count?: number;
 };
 
 /** An open step of a journey with someone to act on it, and where it is. */

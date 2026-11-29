@@ -68,6 +68,8 @@ const snapshotSchema = z.object({
       text: z.string(),
       // MKT-S1-16: to accept by name before approving (older versions: none).
       critical: z.boolean().optional(),
+      // Where it is settled outside the Stratégie (a legal action).
+      href: z.string().optional(),
     }),
   ),
   sections: z.array(
