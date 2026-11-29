@@ -27,6 +27,7 @@ export function QuestionLines({
   editable,
   canDecide = false,
   nextHref,
+  party = null,
 }: {
   projectId: string;
   question: QuestionState;
@@ -35,6 +36,8 @@ export function QuestionLines({
   // May decide the Juridique's contracts (manage_legal): the legal parties.
   canDecide?: boolean;
   nextHref: string;
+  // The legal party to open (« À décider »).
+  party?: string | null;
 }) {
   const t = fr.framingIntel;
   const common = { projectId, editable, nextHref };
@@ -126,6 +129,7 @@ export function QuestionLines({
           members={k.framing.members}
           canDecide={canDecide}
           legacy={typeof legacy === "string" ? legacy : null}
+          focus={party}
           {...common}
         />
       );

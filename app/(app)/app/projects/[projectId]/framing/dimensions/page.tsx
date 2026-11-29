@@ -88,6 +88,8 @@ export default async function FramingDimensionsPage({
   const asked = first(sp.q);
   const after = first(sp.after);
   const keepOpen = first(sp.d) ?? null;
+  // The legal party « À décider » opened (its card, in the parties' grid).
+  const party = first(sp.party) ?? null;
   // The line opened in place: never in the box at the same time.
   const lineKey = first(sp.line);
   const lineQ =
@@ -243,6 +245,7 @@ export default async function FramingDimensionsPage({
               editable
               canDecide={canDecide}
               nextHref={place.nextHref}
+              party={place.variant === "inline" ? party : null}
             />
           )}
         </QuestionScreen>

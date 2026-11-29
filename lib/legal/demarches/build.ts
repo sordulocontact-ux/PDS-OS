@@ -181,7 +181,10 @@ function doneSummary(kind: LegalDemarcheKind, parts: BoardRow[]) {
 /** The fiches a title's démarches wait for (the plan's « onboarding »):
  * each credited person's, or one line beyond three. */
 function ficheprereqs(forms: FormRow[]): JourneyPrereq[] {
-  const credited = forms.filter((f) => f.creditRoles.length > 0);
+  // Who is only on abandoned titles is waited for by no title.
+  const credited = forms.filter(
+    (f) => f.creditRoles.length > 0 && !f.onlyAbandoned,
+  );
   if (credited.length > 3)
     return [
       {
@@ -322,37 +325,59 @@ export function launchedDemarches(input: {
       }),
     ];
 
-    const ficheStep =
+    // Only on a collective's abandoned titles (lot 9): their fiche and
+    // agreement are struck out, even with no contract in the plan (a guest
+    // of the abandoned title), never an action to do (test des cas limites
+    // du 29/11/2026).
+    const gone =
+      kind === "person" &&
+      parts.some(
+        (p) =>
+          (p.panel.kind === "fiche" || p.panel.kind === "contract") &&
+          p.panel.row.onlyAbandoned,
+      );
+    const struck = {
+      status: "obsolete" as const,
+      actor: null,
+      alert: undefined,
+    };
+    const goneSummary = t.obsolete(fr.legal.tracking.reasons.titleAbandoned);
+
+    const fiche =
       split && fichePart
         ? personFicheStep({ ref, subject, href, part: fichePart, own, ctx })
         : undefined;
+    const ficheStep =
+      fiche && gone ? { ...fiche, ...struck, summary: goneSummary } : fiche;
 
     // The step the démarche shows (a person's agreement, or their fiche
     // alone, a title's split or SACEM, a borrowing).
     const current = mainParts.length > 0 ? mostUrgent(mainParts) : null;
-    const state = current
-      ? mainState({ kind, ref, current, parts: mainParts, own, ctx })
-      : // An agreement not in the plan yet: decided first when it is still
-        // to decide, else added to the plan.
-        {
-          status: "current" as const,
-          actor: ctx.owner.name
-            ? {
-                name: ctx.owner.name,
-                viewer: ctx.owner.personId === ctx.viewer.personId,
-                viaLink: false,
-                ...(ctx.toDecide?.has(ref)
-                  ? {
-                      todo: t.todo.mapping(subject),
-                      href: decideHref(ctx.projectId, ref),
-                    }
-                  : {
-                      todo: t.todo.addContract,
-                      href: legalStepHref(ctx.projectId, "plan"),
-                    }),
-              }
-            : null,
-        };
+    const state = gone
+      ? struck
+      : current
+        ? mainState({ kind, ref, current, parts: mainParts, own, ctx })
+        : // An agreement not in the plan yet: decided first when it is still
+          // to decide, else added to the plan.
+          {
+            status: "current" as const,
+            actor: ctx.owner.name
+              ? {
+                  name: ctx.owner.name,
+                  viewer: ctx.owner.personId === ctx.viewer.personId,
+                  viaLink: false,
+                  ...(ctx.toDecide?.has(ref)
+                    ? {
+                        todo: t.todo.mapping(subject),
+                        href: decideHref(ctx.projectId, ref),
+                      }
+                    : {
+                        todo: t.todo.addContract,
+                        href: legalStepHref(ctx.projectId, "plan"),
+                      }),
+                }
+              : null,
+          };
     const ficheAlone = kind === "person" && !split && Boolean(fichePart);
     const title =
       kind === "person"
@@ -386,13 +411,15 @@ export function launchedDemarches(input: {
           ? ficheAlone
             ? t.summary.ficheOnly
             : doneSummary(kind, mainParts)
-          : state.status === "obsolete"
-            ? t.obsolete(own?.reason ?? "")
-            : // A guest's contract waits for their accord (§ 3.5): said in
-              // the journey, where nobody acts.
-              awaiting
-              ? fr.legalContracts.agreements.awaiting
-              : null,
+          : gone
+            ? goneSummary
+            : state.status === "obsolete"
+              ? t.obsolete(own?.reason ?? "")
+              : // A guest's contract waits for their accord (§ 3.5): said in
+                // the journey, where nobody acts.
+                awaiting
+                ? fr.legalContracts.agreements.awaiting
+                : null,
       group: t.groups.tracking,
       alert: state.alert,
       due: own?.dueOn ?? null,

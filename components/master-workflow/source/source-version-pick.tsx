@@ -1,6 +1,5 @@
 "use client";
 
-import { useState } from "react";
 import { StepSection } from "@/components/shell/journey/step-section";
 
 import { OptionSelect } from "@/components/projects/option-select";
@@ -43,8 +42,9 @@ export function SourceVersionPick({
   onChange: (fileId: string) => void;
   imports?: React.ReactNode;
 }) {
-  // Uncontrolled menu: its first value only, so it never remounts.
-  const [initial] = useState(value);
+  // Uncontrolled menu: it starts again from the form's value only when the
+  // versions change (a version dropped or deleted), never on a pick.
+  const versions = candidates.map((c) => c.id).join(" ");
   const index = Math.max(
     0,
     candidates.findIndex((c) => c.id === value),
@@ -70,6 +70,7 @@ export function SourceVersionPick({
       </AudioFileCard>
       {candidates.length > 1 && (
         <OptionSelect
+          key={versions}
           id={`source-version-${id}`}
           name={`source-${id}`}
           label={t.otherVersion}
@@ -83,7 +84,7 @@ export function SourceVersionPick({
               ),
             ]),
           )}
-          defaultValue={initial}
+          defaultValue={value}
           onValueChange={onChange}
         />
       )}

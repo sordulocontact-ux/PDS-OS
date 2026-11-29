@@ -45,3 +45,19 @@ export const legalIntakeRow = trackedCache(async (projectId: string) => {
     .eq("project_id", projectId)
     .maybeSingle();
 });
+
+/** A collective's abandoned titles, by master (lot 9): the Juridique keeps
+ * them (obsolete, struck out) but asks nothing more for them, nor for who
+ * is only on them. Computed at each read: a reactivation brings them back. */
+export const abandonedMasterIds = trackedCache(async (projectId: string) => {
+  const supabase = await createClient();
+  const { data, error } = await supabase
+    .from("project_titles")
+    .select("master_id")
+    .eq("project_id", projectId)
+    .eq("status", "abandoned");
+  if (error) console.error("abandonedMasterIds:", error.message);
+  return new Set(
+    (data ?? []).flatMap((row) => (row.master_id ? [row.master_id] : [])),
+  );
+});

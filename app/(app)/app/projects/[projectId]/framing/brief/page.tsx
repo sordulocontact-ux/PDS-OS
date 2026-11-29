@@ -131,8 +131,11 @@ export default async function FramingBriefPage({
         tone: briefVersionTone[shownSent.state] ?? "neutral",
         label: state ?? shownSent.state,
       },
+      // Keyed: an element sent in an object to a client component
+      // (BriefReview) is checked as a child of a list by React.
       actions: (
         <BriefActions
+          key="brief-actions"
           projectId={projectId}
           pdfHref={routes.projectFramingBriefPdf(projectId, shownSent.version)}
           fileName={briefFileName(project.title)}

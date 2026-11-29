@@ -44,30 +44,36 @@ export function TitleContractKinds({ needs }: { needs: TitleContractNeeds }) {
 /**
  * The contracts a collective's title needs (§ 3.4 of Ibé's 18/11/2026):
  * production (it carries the negotiated rate), image rights, publishing
- * (potential, to untick) and the beatmaker, all ticked while nothing is
- * confirmed; the Juridique confirms and it is recorded, then the pills and
+ * and the beatmaker, each ticked while nothing is confirmed when the title
+ * has its person (`proposed`, proposedKinds); the Juridique confirms and it
+ * is recorded, then the pills and
  * « Modifier ». Whoever cannot confirm (the database decides again) only
  * reads. Drafting stays one contract per person: nothing is generated here.
  * `others`: the other live titles not confirmed yet; with some, « Confirmer
- * pour les N titres » records them too, as proposed (M8, 26/11/2026).
+ * pour les N titres » records them too, each as proposed for it (M8,
+ * 26/11/2026).
  */
 export function TitleContractNeedsForm({
   projectId,
   titleId,
   needs,
+  proposed,
   canConfirm,
   others = 0,
 }: {
   projectId: string;
   titleId: string;
   needs: TitleContractNeeds;
+  // Ticked while nothing is confirmed: the contracts whose person the title
+  // has.
+  proposed: TitleContractKind[];
   canConfirm: boolean;
   others?: number;
 }) {
   const t = fr.legalDemarches.titleContracts;
   const [editing, setEditing] = useState(!needs.confirmed);
   const [ticked, setTicked] = useState<TitleContractKind[]>(() =>
-    tickedKinds(needs),
+    tickedKinds(needs, proposed),
   );
   const { pending, run } = useLegalAction();
   const router = useRouter();
@@ -165,7 +171,7 @@ export function TitleContractNeedsForm({
             variant="ghost"
             disabled={pending}
             onClick={() => {
-              setTicked(tickedKinds(needs));
+              setTicked(tickedKinds(needs, proposed));
               setEditing(false);
             }}
           >

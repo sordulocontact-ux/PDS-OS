@@ -3,8 +3,10 @@
 // client-safe, so the rules read and test alone; read by
 // lib/legal/title-contracts.ts.
 //
-// § 3.4: per title, four contracts are proposed, ticked, and the Juridique
-// confirms them once (title_contract_needs, confirm_title_contract_needs).
+// § 3.4: per title, four contracts are proposed, each ticked when the title
+// has the person it binds (test des cas limites du 29/11/2026: Beatmaker
+// ticked on a title without one), and the Juridique confirms them once
+// (title_contract_needs, confirm_title_contract_needs).
 // Drafting stays one contract per person (legal_agreement_needs): this list
 // is recorded, nothing is generated from it.
 //
@@ -59,11 +61,54 @@ export function needsOf(
   };
 }
 
-/** The boxes ticked when the form opens: all four while nothing is
- * confirmed (the human confirms what is proposed; édition stays unticked
- * at will), then what was confirmed. */
-export function tickedKinds(needs: TitleContractNeeds): TitleContractKind[] {
-  return needs.confirmed ? needs.kinds : [...TITLE_CONTRACT_KINDS];
+/** Who a title has, for the contracts it binds: a guest artist (their
+ * production and image rights), a creator credited (the publishing), a
+ * composer (the beatmaker, as the Cadrage reads one). */
+export type TitlePeople = {
+  guests: boolean;
+  creators: boolean;
+  composer: boolean;
+};
+
+/** The contracts proposed for a title not confirmed yet: each one whose
+ * person the title has (« Tout ce que PDS OS sait est pré-rempli »), the
+ * human ticking the others if they apply. */
+export function proposedKinds(people: TitlePeople): TitleContractKind[] {
+  return TITLE_CONTRACT_KINDS.filter((kind) =>
+    kind === "publishing"
+      ? people.creators
+      : kind === "beatmaker"
+        ? people.composer
+        : people.guests,
+  );
+}
+
+/** The boxes ticked when the form opens: what is proposed while nothing is
+ * confirmed (the human confirms it), then what was confirmed. */
+export function tickedKinds(
+  needs: TitleContractNeeds,
+  proposed: readonly TitleContractKind[],
+): TitleContractKind[] {
+  return needs.confirmed ? needs.kinds : [...proposed];
+}
+
+// Roles that make someone a creator of the work (as the SACEM bulletin).
+const CREATOR_ROLES = ["composer", "lyricist", "arranger"];
+
+/** Who the title has: its guests in play (a participation neither declined
+ * nor withdrawn, or a featured artist of its master) and the roles its
+ * master credits (master_contributors). */
+export function titlePeople(
+  title: Pick<ProjectTitle, "master" | "participations">,
+  creditRoles: readonly string[],
+): TitlePeople {
+  return {
+    guests:
+      titleGuestNames(title.participations).length > 0 ||
+      (title.master?.credits ?? []).some((c) => c.role === "featuring"),
+    creators: creditRoles.some((role) => CREATOR_ROLES.includes(role)),
+    composer: creditRoles.includes("composer"),
+  };
 }
 
 /** A title as the project names it (« Néons », « Titre de Jay (à nommer) »). */

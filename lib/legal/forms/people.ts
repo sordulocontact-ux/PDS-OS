@@ -54,6 +54,9 @@ export type FormPerson = {
   // The artist page the person performs as on the project's titles: its
   // name (« nom d'artiste », « nom à créditer ») and whether featured.
   performer: { name: string; featuring: boolean } | null;
+  // The titles (masters) they are on, credited or featured: none for a
+  // person of the Réseau added without a credit.
+  masterIds: string[];
 };
 
 export type FeaturedArtist = {
@@ -62,6 +65,7 @@ export type FeaturedArtist = {
   // The contact linked to the artist page, if any.
   contact: { id: string; name: string } | null;
   titles: string[];
+  masterIds: string[];
 };
 
 /** Featured artists of the project's titles, once each, in title order. */
@@ -75,8 +79,10 @@ export function featuredArtists(rows: InventoryRows): FeaturedArtist[] {
         name: performer.name,
         contact: rows.network.byArtist.get(performer.artistId) ?? null,
         titles: [],
+        masterIds: [],
       };
       if (!entry.titles.includes(master.title)) entry.titles.push(master.title);
+      addOnce(entry.masterIds, master.id);
       featured.set(performer.artistId, entry);
     }
   return [...featured.values()];
@@ -106,8 +112,10 @@ export function formPeople(rows: InventoryRows): FormPerson[] {
         networkRoles: [],
         artistId: null,
         performer: null,
+        masterIds: [],
       };
       person.contactId ??= credit.contactId;
+      addOnce(person.masterIds, master.id);
       if (!credit.contactId) person.unlinkedCreditIds.push(credit.id);
       addOnce(person.creditRoles, credit.role);
       addOnce(person.formRoles, FORM_ROLE_OF[credit.role]);
@@ -133,6 +141,7 @@ export function formPeople(rows: InventoryRows): FormPerson[] {
       networkRoles: [],
       artistId: null,
       performer: null,
+      masterIds: [],
     }));
   const all = [...people.values(), ...added];
   // Featured artists: a performer role on the person of their contact, or
@@ -154,12 +163,14 @@ export function formPeople(rows: InventoryRows): FormPerson[] {
       addOnce(named.networkRoles, "artist");
       named.performer = { name: artist.name, featuring: true };
       if (!named.contactId) named.artistId = artist.artistId;
+      for (const id of artist.masterIds) addOnce(named.masterIds, id);
       continue;
     }
     if (same) {
       addOnce(same.formRoles, "performer");
       addOnce(same.networkRoles, "artist");
       same.performer = { name: artist.name, featuring: true };
+      for (const id of artist.masterIds) addOnce(same.masterIds, id);
       continue;
     }
     all.push({
@@ -173,6 +184,7 @@ export function formPeople(rows: InventoryRows): FormPerson[] {
       networkRoles: ["artist"],
       artistId: artist.contact ? null : artist.artistId,
       performer: { name: artist.name, featuring: true },
+      masterIds: [...artist.masterIds],
     });
   }
   // Main artists stay off the list (their contracts and roles are not
@@ -185,9 +197,21 @@ export function formPeople(rows: InventoryRows): FormPerson[] {
       const same = contact && all.find((p) => p.contactId === contact.id);
       if (same && !same.performer)
         same.performer = { name: performer.name, featuring: false };
+      if (same) addOnce(same.masterIds, master.id);
     }
   return all;
 }
+
+/** On a collective's abandoned titles only (lot 9): their fiche, decision
+ * and contract are no longer asked for. Computed, so a reactivation brings
+ * them back. */
+export const onlyOnAbandoned = (
+  person: Pick<FormPerson, "masterIds">,
+  abandoned: ReadonlySet<string>,
+) =>
+  abandoned.size > 0 &&
+  person.masterIds.length > 0 &&
+  person.masterIds.every((id) => abandoned.has(id));
 
 /** The roles ticked on the person's fiche: their credits, and performer for
  * an artist of the titles. */

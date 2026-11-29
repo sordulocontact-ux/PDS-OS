@@ -22,9 +22,10 @@ import {
   type ArtistOption,
   type Credit,
 } from "@/lib/catalog/types";
+import { artistSelections } from "@/lib/i18n/fr/artist-selections";
 import { catalog } from "@/lib/i18n/fr/catalog";
 
-const fr = { catalog };
+const fr = { artistSelections, catalog };
 
 // Credits of a master: search, multiple artists, main or featuring, order.
 // Submitted as one JSON field `credits`. Creating an artist from here selects
@@ -175,10 +176,19 @@ export function ArtistPicker({
       )}
 
       <SearchPicker
+        // A new artist comes back from its dialog: the field empties (it kept
+        // the name and offered to create it again, UX test of 29/11/2026).
+        key={created.length}
         label={t.searchLabel}
         placeholder={t.placeholder}
         options={options.map((a) => ({ id: a.id, label: a.name }))}
         excludedIds={selectedIds}
+        // Artists are unique by name, as in ArtistChoiceField: the one already
+        // credited is said, never created twice.
+        uniqueLabels
+        excludedNote={(option) =>
+          fr.artistSelections.picker.alreadyChosen(option.label)
+        }
         onPick={(id) => {
           const artist = options.find((a) => a.id === id);
           if (artist) add(artist);

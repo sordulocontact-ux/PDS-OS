@@ -1,12 +1,17 @@
 import "server-only";
 
 import { can, type Access } from "@/lib/auth/access";
-import { formPeople, type FormPerson } from "@/lib/legal/forms/people";
+import {
+  formPeople,
+  onlyOnAbandoned,
+  type FormPerson,
+} from "@/lib/legal/forms/people";
 import { readInventoryRows } from "@/lib/legal/inventory-rows";
 import { unsealLinkToken } from "@/lib/legal/forms/link-seal";
 import { routes } from "@/lib/auth/redirects";
 import { siteUrl } from "@/lib/auth/site-url";
 import { emailEnabled } from "@/lib/email/send";
+import { abandonedMasterIds } from "@/lib/legal/shared-rows";
 import { createClient } from "@/lib/supabase/server";
 
 // The project's fiches de renseignements, read with the viewer's session
@@ -60,6 +65,9 @@ export type FormRow = FormPerson & {
   submission: FormSubmission | null;
   // What the team asked again, while the person has not answered (JUR-06).
   complement: { fields: string[]; note: string | null; at: string } | null;
+  // Only on a collective's abandoned titles: no fiche asked any more (their
+  // démarche is struck out, never an action to do).
+  onlyAbandoned: boolean;
 };
 
 const asText = (value: unknown): Record<string, string> =>
@@ -80,7 +88,7 @@ export async function loadForms(
   access: Access,
 ): Promise<FormRow[]> {
   const supabase = await createClient();
-  const [rows, forms, pageLinks] = await Promise.all([
+  const [rows, forms, pageLinks, abandoned] = await Promise.all([
     readInventoryRows(
       project.id,
       project.masters,
@@ -99,6 +107,7 @@ export async function loadForms(
       .eq("project_id", project.id)
       .is("revoked_at", null)
       .gt("expires_at", new Date().toISOString()),
+    abandonedMasterIds(project.id),
   ]);
   if (forms.error) console.error("loadForms:", forms.error.message);
   const linked = new Set((pageLinks.data ?? []).map((l) => l.contact_id));
@@ -184,9 +193,11 @@ export async function loadForms(
     const canEmail = email !== null;
     const pageLink = person.contactId ? linked.has(person.contactId) : false;
     const form = person.contactId ? latest.get(person.contactId) : undefined;
+    const onlyAbandoned = onlyOnAbandoned(person, abandoned);
     if (!form)
       return {
         ...person,
+        onlyAbandoned,
         formId: null,
         state: "none",
         since: null,
@@ -209,6 +220,7 @@ export async function loadForms(
       open && form.expires_at < now ? "expired" : (form.status as FormState);
     return {
       ...person,
+      onlyAbandoned,
       formId: form.id,
       state,
       since:

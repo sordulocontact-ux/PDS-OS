@@ -290,17 +290,20 @@ export const routes = {
   // A line of « Les 6 dimensions » opened in place, under itself (Sacha
   // 09/11/2026); `box`: the question PO's box keeps meanwhile. Without
   // `key`: the line closed, the box unchanged, its dimension (`dimension`)
-  // left open.
+  // left open. `party`: the legal party whose card the line opens (« À
+  // décider », « Contrat à choisir : Léo »).
   projectFramingLine: (
     id: string,
     key: string | null,
     box?: string | null,
     dimension?: string | null,
+    party?: string | null,
   ) => {
     const query = [
       key && `line=${key}`,
       box && `q=${box}`,
       dimension && `d=${dimension}`,
+      party && `party=${encodeURIComponent(party)}`,
     ]
       .filter(Boolean)
       .join("&");

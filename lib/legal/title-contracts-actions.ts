@@ -12,6 +12,7 @@ import { legalOutcome } from "@/lib/legal/outcome";
 import {
   legalProjectTitles,
   loadTitleContractNeeds,
+  loadTitleContractProposals,
 } from "@/lib/legal/title-contracts";
 import { TITLE_CONTRACT_KINDS } from "@/lib/legal/title-contracts-rules";
 import { createClient } from "@/lib/supabase/server";
@@ -86,9 +87,10 @@ export async function confirmAllTitleContractNeeds(
     projectId,
     fr.legalDemarches.titleContracts.doneAll,
     async (): Promise<WriteResult> => {
-      const [titles, needs] = await Promise.all([
+      const [titles, needs, proposals] = await Promise.all([
         legalProjectTitles(projectId),
         loadTitleContractNeeds(projectId),
+        loadTitleContractProposals(projectId),
       ]);
       const open = titles.filter(
         (title) =>
@@ -98,10 +100,11 @@ export async function confirmAllTitleContractNeeds(
       for (const title of open) {
         const { error } = await supabase.rpc("confirm_title_contract_needs", {
           p_title_id: title.id,
+          // The others as proposed for each (who it has).
           p_kinds:
             title.id === titleId
               ? [...new Set(kinds)]
-              : [...TITLE_CONTRACT_KINDS],
+              : (proposals.get(title.id) ?? []),
         });
         if (error) {
           console.error("confirmAllTitleContractNeeds:", error.message);

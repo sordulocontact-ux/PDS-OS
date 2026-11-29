@@ -5,7 +5,10 @@ import {
   masterLabels,
   needsOf,
   pendingGuests,
+  proposedKinds,
+  titlePeople,
   type PendingGuest,
+  type TitleContractKind,
   type TitleContractNeeds,
 } from "@/lib/legal/title-contracts-rules";
 import { trackedCache } from "@/lib/projects/live-deps";
@@ -21,6 +24,41 @@ import { createClient } from "@/lib/supabase/server";
  * Juridique's layout, its contracts and its titles' names share it). */
 export const legalProjectTitles = trackedCache((projectId: string) =>
   loadProjectTitles(projectId),
+);
+
+/** The contracts proposed for each title of the project (by project title
+ * id), from who it has (proposedKinds): its guests, and the roles its
+ * master credits. */
+export const loadTitleContractProposals = trackedCache(
+  async (projectId: string): Promise<Map<string, TitleContractKind[]>> => {
+    const titles = await legalProjectTitles(projectId);
+    const masterIds = titles.flatMap((t) => (t.master ? [t.master.id] : []));
+    const supabase = await createClient();
+    const { data, error } = masterIds.length
+      ? await supabase
+          .from("master_contributors")
+          .select("master_id, role")
+          .in("master_id", masterIds)
+      : { data: [], error: null };
+    if (error) console.error("loadTitleContractProposals:", error.message);
+    const rolesOf = new Map<string, string[]>();
+    for (const row of data ?? [])
+      rolesOf.set(row.master_id, [
+        ...(rolesOf.get(row.master_id) ?? []),
+        row.role,
+      ]);
+    return new Map(
+      titles.map((title) => [
+        title.id,
+        proposedKinds(
+          titlePeople(
+            title,
+            title.master ? (rolesOf.get(title.master.id) ?? []) : [],
+          ),
+        ),
+      ]),
+    );
+  },
 );
 
 /** What the Juridique confirmed for each title of the project (by project

@@ -17,7 +17,11 @@ import { trackPlan, type TrackedItem } from "@/lib/legal/tracking/state";
 import { personName } from "@/lib/projects/types";
 import { listLegalPeople } from "@/lib/legal/legal-people";
 import { loadTitleSacem } from "@/lib/legal/sacem-queries";
-import { legalClearanceRows, legalPlanRow } from "@/lib/legal/shared-rows";
+import {
+  abandonedMasterIds,
+  legalClearanceRows,
+  legalPlanRow,
+} from "@/lib/legal/shared-rows";
 import { createClient } from "@/lib/supabase/server";
 import { argsKey, memoPerRequest } from "@/lib/utils/request-memo";
 
@@ -84,14 +88,7 @@ async function readTracking(
   ]);
   if (items.error) console.error("loadTracking items:", items.error.message);
   // A collective's abandoned titles: their démarches are no longer needed.
-  const { data: abandoned } = await supabase
-    .from("project_titles")
-    .select("master_id")
-    .eq("project_id", project.id)
-    .eq("status", "abandoned");
-  const abandonedMasters = new Set(
-    (abandoned ?? []).flatMap((row) => (row.master_id ? [row.master_id] : [])),
-  );
+  const abandonedMasters = await abandonedMasterIds(project.id);
   // The borrowings whose conditions wait for the direction.
   const clearanceIds = (clearances.data ?? []).map((c) => c.id);
   const { data: pendingTerms } = clearanceIds.length
@@ -112,8 +109,14 @@ async function readTracking(
   // Each title's SACEM as decided (PDS MIC 3, 05): what the proposal holds
   // and where each SACEM item of the plan stands.
   const sacem = await loadTitleSacem(project.id, rows);
+  // Nothing is added for an abandoned title, nor for who is only on one
+  // (test des cas limites du 29/11/2026: « Ajouter au plan » the contract
+  // of a guest of the abandoned title).
   const fresh = proposePlan({
-    rows,
+    rows: {
+      ...rows,
+      titles: rows.titles.filter((m) => !abandonedMasters.has(m.id)),
+    },
     completeContacts,
     noAgreement,
     sacem,

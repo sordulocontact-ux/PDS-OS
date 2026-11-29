@@ -3545,3 +3545,26 @@ Sacha : « fais tout ce qui est le plus logique pour toi ». Migrations `2026112
 - **Même jour** : migrations `20261128090101` et `20261128090201` poussées sur la base de pré-prod (pas la prod) ;
   le contrat d'une personne créditée seulement sur des titres abandonnés n'est plus généré, ni automatiquement ni
   par le bouton (`AgreementRow.onlyAbandoned`).
+
+## Cas limites du test « PDS Mic 31 (cas) » (29/11/2026, branche `pre-prod`)
+
+Bugs relevés par le test des cas limites (`ux-tests/2026-11-29-parcours-complet/sessions/cas.md`), corrigés :
+
+- **Source du Master** : après « Remplacer » ou « Importer une version », le formulaire suit la nouvelle version la plus
+  récente (et repart d'elle si la version choisie est supprimée) ; « Confirmer ce fichier » ne confirme plus l'ancienne
+  (`source-form.tsx`, menu remonté quand les versions changent dans `source-version-pick.tsx`).
+- **Titre abandonné** : une personne seulement sur des titres abandonnés (crédit ou invité, `FormPerson.masterIds`,
+  `onlyOnAbandoned`) a sa fiche et son accord barrés au Plan d'action, ne figure plus dans les lots (« Envoyer la
+  fiche », « Relier au Réseau »), ni « Par artistes », ni dans ce qu'attendent les répartitions et la SACEM des autres
+  titres ; rien n'est plus proposé « à ajouter au plan » pour un titre abandonné. Migration
+  `20261129030101_legal_abandoned_titles_plan` : `legal_follow_sacem_items` laisse les titres abandonnés (plus de
+  tâche SACEM créée pour eux), suit de nouveau à la réactivation (trigger sur `project_titles`), et l'élément
+  « fiches » ne compte plus les crédits des titres abandonnés. Test `legal-abandoned-titles-plan.test.sql`.
+- **« À décider » du Cadrage** : « Contrat à choisir : Léo » ouvre la carte de Léo (`?party=`) et l'amène à l'écran.
+- **Contrats du titre** : chaque case n'est pré-cochée que si le titre a la personne (invité → production et droit à
+  l'image, créateur crédité → édition, compositeur → beatmaker, `proposedKinds`) ; « Confirmer pour les N titres »
+  enregistre pour chaque autre titre sa propre proposition.
+- Clé React du Brief de cadrage (`BriefActions`).
+- **Reste** (non corrigé, analyse dans le rapport) : changement d'artiste au Catalogue qui n'atteint pas les
+  participations, vues servies d'avant le geste, restes en base après retrait d'une personne, décision de nature
+  gardée par nom après un changement de rôle, tâches déjà ouvertes d'un titre abandonné (non closes à l'abandon).

@@ -13,6 +13,7 @@ import {
   legalProjectTitles,
   loadAwaitingAgreements,
   loadTitleContractNeeds,
+  loadTitleContractProposals,
 } from "@/lib/legal/title-contracts";
 import {
   awaitingNames,
@@ -26,7 +27,8 @@ const fr = { legalContracts };
  * « Contrats du titre » (§ 3.4 of Ibé's 18/11/2026): the first step of a
  * collective's live title, where the Juridique confirms which contracts it
  * needs (production, image rights, publishing, beatmaker), ticked, then
- * recorded. « En attente de l'accord » says which guests of the title are
+ * recorded (each ticked when the title has its person, proposedKinds).
+ * « En attente de l'accord » says which guests of the title are
  * not yet agreed (§ 3.5): their contract is not drafted before. An address
  * of no title of the project answers 404; a title that has no such step
  * (abandoned) opens its group, else the Juridique's entry.
@@ -49,10 +51,11 @@ export async function TitleContractsStep({
     const first = scope && scopeEntry(scope);
     redirect(first?.href ?? routes.projectLegal(projectId));
   }
-  const [needs, awaiting, titles] = await Promise.all([
+  const [needs, awaiting, titles, proposals] = await Promise.all([
     loadTitleContractNeeds(projectId),
     loadAwaitingAgreements(projectId),
     legalProjectTitles(projectId),
+    loadTitleContractProposals(projectId),
   ]);
   // The other live titles still to confirm (« Confirmer pour les N titres »).
   const others = titles.filter(
@@ -76,6 +79,7 @@ export async function TitleContractsStep({
         projectId={projectId}
         titleId={titleId}
         needs={needs.get(titleId) ?? { confirmed: false, kinds: [] }}
+        proposed={proposals.get(titleId) ?? []}
         canConfirm={can(ctx.access, "manage_legal")}
         others={others}
       />

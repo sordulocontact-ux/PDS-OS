@@ -1,7 +1,7 @@
 "use client";
 
 import Link from "next/link";
-import { useState } from "react";
+import { useEffect, useRef, useState } from "react";
 
 import { PartyCard } from "@/components/framing/intel/party-card";
 import { buttonVariants, ButtonRoll } from "@/components/ui/button";
@@ -46,6 +46,7 @@ export function PartyLines({
   editable,
   canDecide,
   nextHref,
+  focus = null,
 }: {
   projectId: string;
   board: LegalPartyBoard;
@@ -57,10 +58,34 @@ export function PartyLines({
   canDecide: boolean;
   // The question screen goes on to the next question; the card does not.
   nextHref?: string;
+  // The party asked for from « À décider » (« Contrat à choisir : Léo »):
+  // its card is opened and brought into view, not the first one open (test
+  // des cas limites du 29/11/2026).
+  focus?: string | null;
 }) {
   const t = fr.framingIntel.parties;
   const open = board.lines.find((l) => !l.settled && !l.automatic);
-  const [picked, setPicked] = useState<string | null>(null);
+  const [picked, setPicked] = useState<string | null>(focus);
+  // Another party asked for while the grid stays mounted.
+  const [asked, setAsked] = useState(focus);
+  if (focus !== asked) {
+    setAsked(focus);
+    setPicked(focus);
+  }
+  const card = useRef<HTMLDivElement>(null);
+  useEffect(() => {
+    if (!focus) return;
+    // After the navigation's own scroll.
+    const frame = requestAnimationFrame(() =>
+      card.current?.scrollIntoView({
+        block: "start",
+        behavior: window.matchMedia("(prefers-reduced-motion: reduce)").matches
+          ? "auto"
+          : "smooth",
+      }),
+    );
+    return () => cancelAnimationFrame(frame);
+  }, [focus]);
   const selected = editable
     ? (board.lines.find((l) => l.key === picked && !l.automatic) ?? open)
     : undefined;
@@ -130,14 +155,16 @@ export function PartyLines({
         </DataTable>
       )}
       {selected && (
-        <PartyCard
-          key={selected.key}
-          projectId={projectId}
-          line={selected}
-          members={members}
-          canDecide={canDecide}
-          onSaved={() => setPicked(null)}
-        />
+        <div ref={card} className="scroll-mt-6">
+          <PartyCard
+            key={selected.key}
+            projectId={projectId}
+            line={selected}
+            members={members}
+            canDecide={canDecide}
+            onSaved={() => setPicked(null)}
+          />
+        </div>
       )}
       {board.unassignedRoles.length > 0 && (
         <p className="text-caption text-muted-foreground">

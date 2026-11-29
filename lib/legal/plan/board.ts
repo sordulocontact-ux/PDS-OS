@@ -220,8 +220,10 @@ function metaOf(item: TrackedItem | null, extra: Array<string | null>) {
 
 function ficheRow(row: FormRow, item: TrackedItem | null): BoardRow {
   const t = fr.legal.board;
-  const group: BoardGroup =
-    row.namesakeId || row.artistId
+  // Only on abandoned titles: nothing more to do (lot 9).
+  const group: BoardGroup = row.onlyAbandoned
+    ? "done"
+    : row.namesakeId || row.artistId
       ? "now"
       : ({
           none: "now",

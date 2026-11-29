@@ -290,6 +290,10 @@ export function planWork(input: PlanWorkInput): PlanWork {
       if (part.id.startsWith("sacem:")) continue;
       const step =
         part.panel.kind === "fiche" && d.ficheStep ? d.ficheStep : d.step;
+      // Struck out in the journey (a person only on abandoned titles): the
+      // lots say the same, never « Envoyer la fiche » (test des cas limites
+      // du 29/11/2026).
+      if (step.status === "obsolete") continue;
       const form = part.panel.kind === "fiche" ? part.panel.row : null;
       const entry: Entry = {
         who: { label: d.subject, href: step.href },
@@ -325,7 +329,7 @@ export function planWork(input: PlanWorkInput): PlanWork {
 
   // A guest's contract waiting for their accord (§ 3.5): nobody of PDS acts.
   for (const a of input.agreements)
-    if (!a.contract && isAwaitingAgreement(a))
+    if (!a.contract && !a.onlyAbandoned && isAwaitingAgreement(a))
       push(waits, "agreements", {
         who: { label: a.name, href: null },
         href: "",
@@ -557,7 +561,7 @@ function peopleOf(input: PlanWorkInput): PersonLine[] {
   const keys = [
     ...new Set([
       ...input.agreements.filter((a) => !a.onlyAbandoned).map((a) => a.key),
-      ...input.forms.map((f) => f.key),
+      ...input.forms.filter((f) => !f.onlyAbandoned).map((f) => f.key),
     ]),
   ];
   return keys.map((key): PersonLine => {

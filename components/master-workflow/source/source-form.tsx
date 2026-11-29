@@ -51,6 +51,18 @@ export function SourceForm({
   const [fileId, setFileId] = useState<string | null>(
     kept?.id ?? detected?.id ?? null,
   );
+  // A version dropped by « Remplacer » or « Importer une version » arrives
+  // in the props after the revalidation: the form follows it, never the one
+  // it replaced (test of 29/11/2026: v3 confirmed right after v4 was
+  // dropped). Same when the picked version is deleted.
+  const [newest, setNewest] = useState(detected?.id);
+  if (
+    detected?.id !== newest ||
+    (fileId && !title.candidates.some((c) => c.id === fileId))
+  ) {
+    setNewest(detected?.id);
+    setFileId(detected?.id ?? null);
+  }
   const [vocals, setVocals] = useState<"yes" | "no" | null>(null);
   const [plan, setPlan] = useState<"wait" | "anticipate" | null>(null);
   const [pending, setPendingText] = useState("");

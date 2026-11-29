@@ -100,7 +100,7 @@ export function itemSource(
   depsDone: boolean,
   ctx: SourceContext,
 ): Source {
-  const { rows, projectId, titleIds, credits, contactOf } = ctx;
+  const { rows, projectId, titleIds, contactOf } = ctx;
   // "contract:ever" → kind "contract", ref "ever" (a ref may hold ":").
   const colon = item.key.indexOf(":");
   const kind = colon < 0 ? item.key : item.key.slice(0, colon);
@@ -113,8 +113,12 @@ export function itemSource(
   if (kind === "onboarding") {
     // Done when every credited person's fiche is complete.
     const href = routes.projectLegalStep(projectId, "forms");
+    // The credits of a collective's abandoned titles ask no fiche any more
+    // (as legal_plan_item_done, 20261129030101).
     const missing = new Set(
-      credits
+      [...rows.creditsOf]
+        .filter(([masterId]) => !ctx.abandonedMasters.has(masterId))
+        .flatMap(([, list]) => list)
         .filter((c) => !c.contactId || !ctx.completeContacts.has(c.contactId))
         .map((c) => normalizeSearch(c.name)),
     );

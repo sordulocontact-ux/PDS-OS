@@ -82,6 +82,8 @@ export function ArtistChoiceField({
         {required && <RequiredMark announce />}
       </legend>
       <SearchPicker
+        // Emptied once an artist comes back from its dialog (ArtistPicker).
+        key={created.length}
         label={t.label}
         placeholder={t.placeholder}
         options={options.map((a) => ({ id: a.id, label: a.name }))}
