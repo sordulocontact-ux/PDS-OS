@@ -1,0 +1,41 @@
+{
+  "chemins_optimaux": {},
+  "succes_reel": {
+    "romain": {
+      "T1": true,
+      "T2": false,
+      "T2bis": true,
+      "T3": false,
+      "T3-j2": true,
+      "T3-j3": false,
+      "T3-j4": true,
+      "T4": false,
+      "T4-j3": false,
+      "T4-j4": true,
+      "T5": false,
+      "T5-j3": false,
+      "T5-j4": false,
+      "T6": false,
+      "T6-j3": false,
+      "T6-j4": true,
+      "T7": false,
+      "T7-j3": false,
+      "T7-j4": true,
+      "T8": false,
+      "T8-j3": false,
+      "T8-j4": true
+    },
+    "camille": {
+      "T1": true,
+      "T2": true,
+      "T3": true,
+      "T4": false
+    },
+    "gerard": {
+      "T1": true,
+      "T2": true,
+      "T3": false,
+      "T4": true
+    }
+  }
+}

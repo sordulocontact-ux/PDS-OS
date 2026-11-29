@@ -1,0 +1,47 @@
+=== CE QUE TU RENDS ===
+Écris deux fichiers :
+
+1) /Users/smoricet/Documents/GitHub/SORDULO/PDS OS/ux-tests/2026-11-29-parcours-complet/sessions/{ID}.md — ton journal, à la première personne, dans ta voix : pour chaque tâche, ce que tu cherchais, ce que tu as fait étape par étape, ce que tu as pensé et ressenti, les moments où tu as hésité, ce que tu as dit à voix haute. Note l'adresse affichée dans la barre du navigateur quand elle change.
+
+2) /Users/smoricet/Documents/GitHub/SORDULO/PDS OS/ux-tests/2026-11-29-parcours-complet/sessions/{ID}.json — exactement ce format :
+{
+  "persona_id": "{ID}",
+  "fenetre": "1440x900",
+  "mode_perception": "visuel" | "lecteur_ecran",
+  "presentation": "<tes deux phrases>",
+  "premiere_impression": "<ce que tu as compris de l'app, ou null>",
+  "taches": [
+    {
+      "id": "T1",
+      "issue_declaree": "succes" | "succes_difficile" | "echec" | "abandon",
+      "pense_avoir_reussi": true | false,
+      "seq": 1-7,
+      "nb_actions": <nombre de clics, saisies et scrolls significatifs>,
+      "moment_le_plus_penible": "<une phrase>",
+      "incidents": [
+        {
+          "etape": "<description courte>",
+          "ecran": "<adresse ou nom de l'écran tel que tu le perçois>",
+          "voulait": "<ce que tu voulais faire>",
+          "a_fait": "<ce que tu as fait>",
+          "attendait": "<ce que tu attendais>",
+          "resultat": "<ce qui s'est passé>",
+          "emotion": "<un mot>",
+          "verbatim": "<ce que tu as dit à voix haute, mot pour mot>"
+        }
+      ],
+      "verbatims": ["<phrases marquantes dites pendant la tâche>"]
+    }
+  ],
+  "sus": [<10 notes de 1 à 5, dans l'ordre>],
+  "entretien": {
+    "raconter": "...",
+    "agace": "...",
+    "pas_sur_que_ca_marche": "...",
+    "pratique": "...",
+    "utiliserait": "...",
+    "un_mot": "..."
+  }
+}
+
+Avant de rendre : relis tes notes SEQ et vérifie qu'elles collent à ce qui s'est réellement passé (abandon ou échec → 1 à 3 ; réussite avec détours ou doutes → 3 à 5 ; réussite directe → 6 ou 7). Vérifie aussi que tu n'as utilisé aucun mot de designer ou de développeur que ta personne n'utiliserait pas.

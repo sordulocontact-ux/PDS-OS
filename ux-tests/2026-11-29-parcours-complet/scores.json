@@ -1,0 +1,254 @@
+{
+  "taches": {
+    "T1": {
+      "participants": 3,
+      "succes_declares": 3,
+      "succes_reels": 3,
+      "verifies": 3,
+      "faux_succes": 0,
+      "seq_moyen": 4.33,
+      "actions_moyennes": 5.3,
+      "ratio_chemin_optimal": null
+    },
+    "T2": {
+      "participants": 3,
+      "succes_declares": 2,
+      "succes_reels": 2,
+      "verifies": 3,
+      "faux_succes": 0,
+      "seq_moyen": 2.67,
+      "actions_moyennes": 39,
+      "ratio_chemin_optimal": null
+    },
+    "T3": {
+      "participants": 4,
+      "succes_declares": 1,
+      "succes_reels": 1,
+      "verifies": 4,
+      "faux_succes": 0,
+      "seq_moyen": 2.25,
+      "actions_moyennes": 18.5,
+      "ratio_chemin_optimal": null
+    },
+    "T4": {
+      "participants": 5,
+      "succes_declares": 2,
+      "succes_reels": 1,
+      "verifies": 5,
+      "faux_succes": 0,
+      "seq_moyen": 2.2,
+      "actions_moyennes": 1.8,
+      "ratio_chemin_optimal": null
+    },
+    "T5": {
+      "participants": 3,
+      "succes_declares": 0,
+      "succes_reels": 0,
+      "verifies": 3,
+      "faux_succes": 0,
+      "seq_moyen": 1,
+      "actions_moyennes": 0,
+      "ratio_chemin_optimal": null
+    },
+    "T6": {
+      "participants": 3,
+      "succes_declares": 0,
+      "succes_reels": 0,
+      "verifies": 3,
+      "faux_succes": 0,
+      "seq_moyen": 1,
+      "actions_moyennes": 0,
+      "ratio_chemin_optimal": null
+    },
+    "T7": {
+      "participants": 3,
+      "succes_declares": 0,
+      "succes_reels": 0,
+      "verifies": 3,
+      "faux_succes": 0,
+      "seq_moyen": 1,
+      "actions_moyennes": 0,
+      "ratio_chemin_optimal": null
+    },
+    "T8": {
+      "participants": 3,
+      "succes_declares": 0,
+      "succes_reels": 0,
+      "verifies": 3,
+      "faux_succes": 0,
+      "seq_moyen": 1,
+      "actions_moyennes": 0,
+      "ratio_chemin_optimal": null
+    },
+    "T2bis": {
+      "participants": 1,
+      "succes_declares": 1,
+      "succes_reels": 1,
+      "verifies": 1,
+      "faux_succes": 0,
+      "seq_moyen": 5,
+      "actions_moyennes": 14,
+      "ratio_chemin_optimal": null
+    },
+    "T3-j2": {
+      "participants": 1,
+      "succes_declares": 1,
+      "succes_reels": 1,
+      "verifies": 1,
+      "faux_succes": 0,
+      "seq_moyen": 4,
+      "actions_moyennes": 30,
+      "ratio_chemin_optimal": null
+    },
+    "T3-j3": {
+      "participants": 1,
+      "succes_declares": 0,
+      "succes_reels": 0,
+      "verifies": 1,
+      "faux_succes": 0,
+      "seq_moyen": 1,
+      "actions_moyennes": 6,
+      "ratio_chemin_optimal": null
+    },
+    "T4-j3": {
+      "participants": 1,
+      "succes_declares": 0,
+      "succes_reels": 0,
+      "verifies": 1,
+      "faux_succes": 0,
+      "seq_moyen": 1,
+      "actions_moyennes": 0,
+      "ratio_chemin_optimal": null
+    },
+    "T5-j3": {
+      "participants": 1,
+      "succes_declares": 0,
+      "succes_reels": 0,
+      "verifies": 1,
+      "faux_succes": 0,
+      "seq_moyen": 1,
+      "actions_moyennes": 0,
+      "ratio_chemin_optimal": null
+    },
+    "T6-j3": {
+      "participants": 1,
+      "succes_declares": 0,
+      "succes_reels": 0,
+      "verifies": 1,
+      "faux_succes": 0,
+      "seq_moyen": 1,
+      "actions_moyennes": 0,
+      "ratio_chemin_optimal": null
+    },
+    "T7-j3": {
+      "participants": 1,
+      "succes_declares": 0,
+      "succes_reels": 0,
+      "verifies": 1,
+      "faux_succes": 0,
+      "seq_moyen": 1,
+      "actions_moyennes": 0,
+      "ratio_chemin_optimal": null
+    },
+    "T8-j3": {
+      "participants": 1,
+      "succes_declares": 0,
+      "succes_reels": 0,
+      "verifies": 1,
+      "faux_succes": 0,
+      "seq_moyen": 1,
+      "actions_moyennes": 0,
+      "ratio_chemin_optimal": null
+    },
+    "T3-j4": {
+      "participants": 1,
+      "succes_declares": 1,
+      "succes_reels": 1,
+      "verifies": 1,
+      "faux_succes": 0,
+      "seq_moyen": 6,
+      "actions_moyennes": 5,
+      "ratio_chemin_optimal": null
+    },
+    "T4-j4": {
+      "participants": 1,
+      "succes_declares": 1,
+      "succes_reels": 1,
+      "verifies": 1,
+      "faux_succes": 0,
+      "seq_moyen": 5,
+      "actions_moyennes": 24,
+      "ratio_chemin_optimal": null
+    },
+    "T5-j4": {
+      "participants": 1,
+      "succes_declares": 0,
+      "succes_reels": 0,
+      "verifies": 1,
+      "faux_succes": 0,
+      "seq_moyen": 3,
+      "actions_moyennes": 14,
+      "ratio_chemin_optimal": null
+    },
+    "T6-j4": {
+      "participants": 1,
+      "succes_declares": 1,
+      "succes_reels": 1,
+      "verifies": 1,
+      "faux_succes": 0,
+      "seq_moyen": 5,
+      "actions_moyennes": 4,
+      "ratio_chemin_optimal": null
+    },
+    "T7-j4": {
+      "participants": 1,
+      "succes_declares": 1,
+      "succes_reels": 1,
+      "verifies": 1,
+      "faux_succes": 0,
+      "seq_moyen": 4,
+      "actions_moyennes": 18,
+      "ratio_chemin_optimal": null
+    },
+    "T8-j4": {
+      "participants": 1,
+      "succes_declares": 1,
+      "succes_reels": 1,
+      "verifies": 1,
+      "faux_succes": 0,
+      "seq_moyen": 6,
+      "actions_moyennes": 3,
+      "ratio_chemin_optimal": null
+    }
+  },
+  "personas": {
+    "camille": {
+      "taches": 4,
+      "succes_reels": 3,
+      "succes_declares": 4,
+      "seq_moyen": 3.5,
+      "sus": 27.5,
+      "un_mot": "interminable"
+    },
+    "gerard": {
+      "taches": 4,
+      "succes_reels": 3,
+      "succes_declares": 3,
+      "seq_moyen": 4,
+      "sus": 27.5,
+      "un_mot": "Lourd"
+    },
+    "romain": {
+      "taches": 33,
+      "succes_reels": 8,
+      "succes_declares": 8,
+      "seq_moyen": 2.03,
+      "sus": 37.5,
+      "un_mot": "Lourd"
+    }
+  },
+  "global": {
+    "sus_moyen": 30.8,
+    "participants": 3
+  }
+}

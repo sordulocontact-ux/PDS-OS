@@ -3568,3 +3568,26 @@ Bugs relevés par le test des cas limites (`ux-tests/2026-11-29-parcours-complet
 - **Reste** (non corrigé, analyse dans le rapport) : changement d'artiste au Catalogue qui n'atteint pas les
   participations, vues servies d'avant le geste, restes en base après retrait d'une personne, décision de nature
   gardée par nom après un changement de rôle, tâches déjà ouvertes d'un titre abandonné (non closes à l'abandon).
+
+## Ticket « PDS MIC 3 » d'Ibé (15/11/2026), 12 sujets en 11 lots (28-29/11/2026, branche `pre-prod`)
+
+Ticket `.tickets/archive/2026-11-28-pds-mic-3/` (TICKET.md : décisions, lots, rapport). Tout est commité sur
+`pre-prod`, rien n'est poussé.
+
+- L1 6f24c3cf (08-09) : décision enregistrée par personne, fiche « envoyée » seulement avec un lien, nature d'accord.
+- L2 a5813b4d (12+03) : master final reçu, départ par titre, carte audio.
+- L3 94bccea2 (04-05) : confirmation par titre, SACEM par titre, règles du projet, beatmaker = compositeur.
+- L4 d1fcc18e (06+10) : plan juridique par priorité et lots, trois vues, attentes repliées.
+- L5 d62535b5 (07) : fiche d'intervenant conditionnelle, « Votre rôle sur le titre ».
+- L6 33c2b58a (11) : répartition de l'édition en conversation guidée.
+- L7 411f8ebc (02) : nature du contrat au Cadrage = décision du Juridique, responsable du dossier.
+- L8 a9184556 (01) : bloc Titres de la Vue d'ensemble d'un collectif.
+- L9 92b545cd : AudioFileCard partout, « Remplacer » au Catalogue, case « Instrumental ».
+- L10 5d4a1d7d / L11 e3fa4a2a : Brief d'un collectif (commun + exceptions), StepDecisions, pas de compteur sur
+  « À décider », StepSection dans tout le Master.
+- Test du parcours complet (3 personas + cas limites, `ux-tests/2026-11-29-parcours-complet/rapport.md`) :
+  correctifs 7c6ffb1b (ligne de résultat, faits sous le titre d'un module, faux « Brief changé ») et 5ea1903d
+  (cas limites, section précédente).
+- **Migrations locales à pousser en pré-prod puis en prod, avec l'accord de Sacha** : `20261128190101` à
+  `20261128191101` (accords, départ par titre, règles juridiques, suivi SACEM, instrumental, titres du Brief,
+  natures du Cadrage) et `20261129030101` (titres abandonnés).

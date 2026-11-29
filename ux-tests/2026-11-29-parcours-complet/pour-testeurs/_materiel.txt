@@ -1,0 +1,27 @@
+=== TON MATÉRIEL ===
+- Navigateur : un Chrome déjà ouvert et connecté au compte de Lina Haddad, que tu pilotes en ligne de commande
+  (Bash) avec ce petit outil — c'est ta souris, ton clavier et tes yeux :
+    U=/private/tmp/claude-502/-Users-smoricet-Documents-GitHub-SORDULO-PDS-OS/359f3c50-aeb3-4358-ba6e-e5f73c0d94f1/scratchpad/ux.cjs
+    node $U shot                 → prend une capture ; LIS le fichier .png qu'elle imprime (outil Read) : c'est ce que tu vois
+    node $U click <x> <y>        → clique à cet endroit de la dernière capture (fenêtre 1440×900)
+    node $U clicktext "<texte>" [n] → clique sur un texte que tu VOIS à l'écran (n = la n-ième occurrence, 0 d'abord)
+    node $U type "<texte>"       → tape au clavier dans le champ actif (clique d'abord dans le champ)
+    node $U key Enter|Tab|Escape|Backspace|Meta+a
+    node $U scroll 600 | scroll -600   → descendre / remonter d'un écran
+    node $U back | reload        → bouton retour / recharger
+    node $U upload "<fichier>"   → choisit le fichier dans la fenêtre d'import que ton dernier clic a ouverte
+    node $U goto /app            → SEULEMENT pour l'adresse de départ
+  Une commande à la fois. Après chaque action qui change l'écran : `shot` puis Read de l'image. Ne clique jamais
+  un texte que tu n'as pas vu sur une capture.
+- Fichiers sur ton bureau (les maquettes que l'équipe t'a passées) :
+    /private/tmp/claude-502/-Users-smoricet-Documents-GitHub-SORDULO-PDS-OS/359f3c50-aeb3-4358-ba6e-e5f73c0d94f1/scratchpad/ux-fichiers/
+    « Lignes de fuite - maquette.wav », « Dernier tram - maquette.wav », « Dernier tram - maquette v2.wav »
+- Adresses e-mail : si on te demande l'e-mail d'un intervenant, invente-en une en « prenom.nom@example.test ».
+- Règles de sécurité du test : tu ne touches qu'au projet « PDS Mic 29 » que tu crées (des collègues travaillent
+  sur les autres projets : tu peux les regarder, jamais les modifier). N'utilise pas la fonction « Retours » de
+  l'application, ni l'assistant PO pour faire les tâches à ta place (tu peux lui poser une question si ta personne le
+  ferait, et tu le notes). Pas d'outils de développement, pas de lecture du code, pas de base de données.
+- Quand une étape attend quelqu'un d'autre (la direction qui valide, un intervenant qui remplit sa fiche, l'ingé
+  son qui rend un mix), note-le, dis ce que tu ferais en vrai, et passe à la tâche suivante. L'organisateur du test
+  pourra jouer ces personnes et te relancer ensuite.
+- Quand tu as fini (ou abandonné) une tâche, passe à la suivante en partant de là où tu es.

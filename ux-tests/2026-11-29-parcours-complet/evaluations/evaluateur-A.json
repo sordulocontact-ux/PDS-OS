@@ -1,0 +1,306 @@
+[
+  {
+    "probleme_id": "P1",
+    "frequence": "occasionnel",
+    "impact": "fort",
+    "persistance": "difficile",
+    "note": 3,
+    "justification": "Romain a cherché partout (Projets, +, ⌘K, Catalogue) et abandonné la création de projet sans que l'écran explique que seule la direction crée. Une tâche cœur échoue, mais la règle est voulue et ne concerne que les chefs de projet."
+  },
+  {
+    "probleme_id": "P2",
+    "frequence": "rare",
+    "impact": "moyen",
+    "persistance": "facile",
+    "note": 1,
+    "justification": "Un seul cas, perte de saisie à la création d'artiste, erreur d'hydratation en dev seulement et non reproduite."
+  },
+  {
+    "probleme_id": "P3",
+    "frequence": "frequent",
+    "impact": "moyen",
+    "persistance": "modere",
+    "note": 2,
+    "justification": "Vu par Romain, Camille et le cas : le champ garde le texte et reproposait « Créer l'artiste », risque de doublon à un clic. Se contourne une fois compris."
+  },
+  {
+    "probleme_id": "P4",
+    "frequence": "rare",
+    "impact": "faible",
+    "persistance": "facile",
+    "note": 2,
+    "justification": "Ligne de crédits vide marquée « * » mais le titre se crée quand même : incohérence, sans conséquence grave visible."
+  },
+  {
+    "probleme_id": "P5",
+    "frequence": "frequent",
+    "impact": "faible",
+    "persistance": "facile",
+    "note": 2,
+    "justification": "Le champ Titres garde le texte après création (3 testeurs), même mécanisme que P3, risque de doublon léger."
+  },
+  {
+    "probleme_id": "P6",
+    "frequence": "rare",
+    "impact": "faible",
+    "persistance": "facile",
+    "note": 1,
+    "justification": "Diagnostiqué comme un défilement automatique au focus, pas un vrai décalage ; gêne cosmétique."
+  },
+  {
+    "probleme_id": "P7",
+    "frequence": "occasionnel",
+    "impact": "moyen",
+    "persistance": "modere",
+    "note": 3,
+    "justification": "La ligne de résultat disparaissait après 8 s et le clic suivant de Romain est tombé sur « Je ne sais pas encore » : une réponse de cadrage erronée enregistrée sans qu'il le veuille. Piège récurrent à chaque geste."
+  },
+  {
+    "probleme_id": "P8",
+    "frequence": "rare",
+    "impact": "moyen",
+    "persistance": "facile",
+    "note": 2,
+    "justification": "Romain ne voit pas les artistes du projet avant d'accepter ; gêne à l'acceptation, la cause dans le code est incertaine."
+  },
+  {
+    "probleme_id": "P9",
+    "frequence": "occasionnel",
+    "impact": "moyen",
+    "persistance": "modere",
+    "note": 2,
+    "justification": "Le critère de réussite est lourd et « À définir plus tard » force une date et crée une tâche ; ralentit sans bloquer."
+  },
+  {
+    "probleme_id": "P10",
+    "frequence": "frequent",
+    "impact": "faible",
+    "persistance": "modere",
+    "note": 0,
+    "justification": "Écran figé 20 s à 1 min après « Confirmer » attribué à la machine saturée, pas au produit ; rien ne prouve un problème d'utilisabilité."
+  },
+  {
+    "probleme_id": "P11",
+    "frequence": "occasionnel",
+    "impact": "moyen",
+    "persistance": "modere",
+    "note": 2,
+    "justification": "Le Brief part avec des champs clés « À définir plus tard » sans avertissement ; reporter est voulu, mais la direction valide un Brief incomplet."
+  },
+  {
+    "probleme_id": "P12",
+    "frequence": "rare",
+    "impact": "faible",
+    "persistance": "facile",
+    "note": 2,
+    "justification": "Le passage automatique à la partie suivante a surpris Romain, qui a dû vérifier dans le Brief ; le toast l'indique."
+  },
+  {
+    "probleme_id": "P13",
+    "frequence": "rare",
+    "impact": "faible",
+    "persistance": "facile",
+    "note": 1,
+    "justification": "Le projet absent de « Maintenant » pendant l'attente de la direction est normal ; Romain repasse par Projets."
+  },
+  {
+    "probleme_id": "P14",
+    "frequence": "occasionnel",
+    "impact": "moyen",
+    "persistance": "modere",
+    "note": 2,
+    "justification": "Rien n'annonce que le Brief est validé, mais l'observation est brouillée par les requêtes en échec de l'environnement ; à revérifier."
+  },
+  {
+    "probleme_id": "P15",
+    "frequence": "occasionnel",
+    "impact": "moyen",
+    "persistance": "facile",
+    "note": 2,
+    "justification": "Bandeau erroné « le Brief ne correspond plus au Cadrage » sur un plan intact : fausse alerte qui inquiète, mais rien n'est bloqué."
+  },
+  {
+    "probleme_id": "P16",
+    "frequence": "rare",
+    "impact": "fort",
+    "persistance": "difficile",
+    "note": 3,
+    "justification": "Sans PO, plus aucune voie pour avancer dans le Cadrage juridique : une panne du modèle bloque tout le Juridique, étape cœur à fort enjeu. Cause locale (Mistral) mais la dépendance existe en production."
+  },
+  {
+    "probleme_id": "P17",
+    "frequence": "rare",
+    "impact": "moyen",
+    "persistance": "modere",
+    "note": 2,
+    "justification": "Le Cadrage juridique redemande des informations déjà données au Cadrage (simple suggestion), contraire au principe de ne pas faire retaper."
+  },
+  {
+    "probleme_id": "P18",
+    "frequence": "rare",
+    "impact": "moyen",
+    "persistance": "facile",
+    "note": 2,
+    "justification": "La fenêtre « Modifier la date » est restée ouverte au premier « Enregistrer », non reproduit."
+  },
+  {
+    "probleme_id": "P19",
+    "frequence": "rare",
+    "impact": "faible",
+    "persistance": "facile",
+    "note": 2,
+    "justification": "La Source demande deux fois la même chose (voix puis que faire) ; redondance mineure."
+  },
+  {
+    "probleme_id": "P20",
+    "frequence": "rare",
+    "impact": "faible",
+    "persistance": "facile",
+    "note": 1,
+    "justification": "Erreur de lecture juste après la création, résolue par « Réessayer » ; probablement une lenteur au premier rendu."
+  },
+  {
+    "probleme_id": "P21",
+    "frequence": "rare",
+    "impact": "moyen",
+    "persistance": "modere",
+    "note": 2,
+    "justification": "Gérard découvre seulement à l'envoi qu'il manque l'ingénieur du mastering ; le manque n'est pas signalé près du champ, mais l'erreur est expliquée."
+  },
+  {
+    "probleme_id": "P22",
+    "frequence": "rare",
+    "impact": "moyen",
+    "persistance": "modere",
+    "note": 2,
+    "justification": "Le mot « Réseau » est incompris par Gérard, qui a pourtant trouvé le chemin ; vocabulaire à clarifier pour les profils peu à l'aise."
+  },
+  {
+    "probleme_id": "P23",
+    "frequence": "rare",
+    "impact": "moyen",
+    "persistance": "modere",
+    "note": 3,
+    "justification": "La direction « chaud, voix devant » a été enregistrée pour les deux morceaux alors que Gérard n'en visait qu'un : il croit avoir réussi mais a un résultat erroné sur le Master."
+  },
+  {
+    "probleme_id": "P24",
+    "frequence": "rare",
+    "impact": "faible",
+    "persistance": "facile",
+    "note": 2,
+    "justification": "Gérard ne sait pas si c'est fini sur un titre déjà confirmé ; manque de retour d'état clair."
+  },
+  {
+    "probleme_id": "P25",
+    "frequence": "frequent",
+    "impact": "moyen",
+    "persistance": "difficile",
+    "note": 3,
+    "justification": "Les raccourcis d'une lettre hors champ ont déclenché des panneaux de création chez trois testeurs et voleront des frappes à chaque saisie hors champ, ce qui peut causer des saisies perdues ou des créations involontaires."
+  },
+  {
+    "probleme_id": "P26",
+    "frequence": "rare",
+    "impact": "moyen",
+    "persistance": "modere",
+    "note": 2,
+    "justification": "Camille ne trouve pas où mettre une invitée ou une beatmaker ; les intervenants vivent ailleurs, sans « Ajouter un intervenant » dans les contrats."
+  },
+  {
+    "probleme_id": "P27",
+    "frequence": "occasionnel",
+    "impact": "faible",
+    "persistance": "facile",
+    "note": 2,
+    "justification": "Deux compteurs de questions (2 contre 8) sans explication ; confusion mineure."
+  },
+  {
+    "probleme_id": "P28",
+    "frequence": "occasionnel",
+    "impact": "moyen",
+    "persistance": "difficile",
+    "note": 3,
+    "justification": "Camille ne trouve aucune explication de SACEM, SCPP, ISWC, splits dans l'outil ; risque de décisions de droits mal comprises pour un profil hors métier."
+  },
+  {
+    "probleme_id": "P29",
+    "frequence": "rare",
+    "impact": "moyen",
+    "persistance": "modere",
+    "note": 2,
+    "justification": "Une action « À vous » visible mais verrouillée avant le lancement du plan ; Camille a contourné par le Catalogue."
+  },
+  {
+    "probleme_id": "P30",
+    "frequence": "rare",
+    "impact": "fort",
+    "persistance": "difficile",
+    "note": 4,
+    "justification": "Après « Remplacer », « Confirmer ce fichier » enregistre l'ancienne version (v3 au lieu de v4) : le mauvais son part au mix sans que l'utilisateur le sache, exactement le risque central du produit. Trouvé par un seul testeur, mais il touche tout remplacement de fichier."
+  },
+  {
+    "probleme_id": "P31",
+    "frequence": "rare",
+    "impact": "fort",
+    "persistance": "difficile",
+    "note": 3,
+    "justification": "Changer l'artiste au Catalogue laisse Mia sur le projet et n'affiche jamais Zoé, avec la décision juridique de Mia conservée : deux vérités et un risque d'erreur de droits. Parcours naturel (via le Catalogue) mais trouvé par le seul testeur de cas limites."
+  },
+  {
+    "probleme_id": "P32",
+    "frequence": "rare",
+    "impact": "fort",
+    "persistance": "difficile",
+    "note": 3,
+    "justification": "Après l'abandon d'un titre, ses personnes restent à relancer et bloquent les répartitions et la SACEM d'un autre titre : actions juridiques fausses et blocage de la sortie."
+  },
+  {
+    "probleme_id": "P33",
+    "frequence": "frequent",
+    "impact": "moyen",
+    "persistance": "modere",
+    "note": 3,
+    "justification": "Pages servies dans l'état d'avant le geste (« Lancer le plan » toujours affiché, saisie absente au rechargement) : l'utilisateur croit son geste perdu et le refait, d'où risque de doublon. Vu plusieurs fois, mais se résorbe seul."
+  },
+  {
+    "probleme_id": "P34",
+    "frequence": "rare",
+    "impact": "moyen",
+    "persistance": "difficile",
+    "note": 2,
+    "justification": "Écrans corrects après le retrait d'une personne, mais décision, démarche et tâche restent en base ; effet visible seulement par les lecteurs de ces tables."
+  },
+  {
+    "probleme_id": "P35",
+    "frequence": "rare",
+    "impact": "fort",
+    "persistance": "difficile",
+    "note": 3,
+    "justification": "Mia garde « participation Validé » alors qu'elle n'est plus que parolière : un contrat de droits faux reste validé sans alerte."
+  },
+  {
+    "probleme_id": "P36",
+    "frequence": "rare",
+    "impact": "moyen",
+    "persistance": "modere",
+    "note": 3,
+    "justification": "« Contrat à choisir : Léo » ouvre le panneau de Mia : on risque de décider le contrat de la mauvaise personne, et le clic donne l'impression de réussir."
+  },
+  {
+    "probleme_id": "P37",
+    "frequence": "rare",
+    "impact": "moyen",
+    "persistance": "modere",
+    "note": 2,
+    "justification": "« Contrats du titre » pré-coche Beatmaker sans beatmaker ; l'erreur est visible et corrigeable, mais elle peut induire un contrat inutile."
+  },
+  {
+    "probleme_id": "P38",
+    "frequence": "rare",
+    "impact": "faible",
+    "persistance": "facile",
+    "note": 2,
+    "justification": "La grille du Cadrage muette en lecture seule après validation du Brief, sans indication de où modifier ; gêne seulement."
+  }
+]

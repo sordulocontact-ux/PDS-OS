@@ -1,0 +1,60 @@
+{
+  "run": "2026-11-29-parcours-complet",
+  "cree_le": "2026-11-28T23:25:38+00:00",
+  "elements": [
+    {
+      "type": "projet",
+      "id": "4662488c-67bf-4254-9a3b-f91fdbff4945",
+      "suppression": "DG : delete_records / delete_project_row sur le projet PDS Mic 29",
+      "note": "",
+      "cree_le": "2026-11-29T00:26:53+00:00",
+      "supprime": false,
+      "supprime_le": null
+    },
+    {
+      "type": "artistes",
+      "id": "Aya Nour, Malo Rive",
+      "suppression": "supprimer les fiches artiste créées le 29/11 (Catalogue › Artistes)",
+      "note": "",
+      "cree_le": "2026-11-29T00:26:53+00:00",
+      "supprime": false,
+      "supprime_le": null
+    },
+    {
+      "type": "projet",
+      "id": "2a884dc2-aad9-4865-8404-5b2302f7f593",
+      "suppression": "DG : supprimer le projet PDS Mic 30",
+      "note": "",
+      "cree_le": "2026-11-29T02:16:22+00:00",
+      "supprime": false,
+      "supprime_le": null
+    },
+    {
+      "type": "artistes",
+      "id": "Nora Vale",
+      "suppression": "supprimer la fiche artiste créée le 29/11",
+      "note": "",
+      "cree_le": "2026-11-29T02:16:22+00:00",
+      "supprime": false,
+      "supprime_le": null
+    },
+    {
+      "type": "projet",
+      "id": "e8dcebf8-6494-444b-b346-d8416dff0fdd",
+      "suppression": "DG : supprimer le projet PDS Mic 31 (cas)",
+      "note": "",
+      "cree_le": "2026-11-29T03:10:52+00:00",
+      "supprime": false,
+      "supprime_le": null
+    },
+    {
+      "type": "artistes",
+      "id": "Léo Cas, Mia Cas, Zoé Cas, Sam Beat, Inès Dorval (Réseau), Karl Mixe (Réseau)",
+      "suppression": "supprimer fiches artiste / contacts Réseau créés le 29/11",
+      "note": "",
+      "cree_le": "2026-11-29T03:10:52+00:00",
+      "supprime": false,
+      "supprime_le": null
+    }
+  ]
+}

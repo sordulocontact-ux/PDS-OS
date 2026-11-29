@@ -1,0 +1,306 @@
+[
+  {
+    "probleme_id": "P1",
+    "frequence": "rare",
+    "impact": "moyen",
+    "persistance": "difficile",
+    "note": 2,
+    "justification": "Romain seul a cherché en vain à créer un projet (8 tâches abandonnées) ; la règle est voulue, seule l'explication manque. Une fois la règle comprise, plus de gêne."
+  },
+  {
+    "probleme_id": "P2",
+    "frequence": "rare",
+    "impact": "moyen",
+    "persistance": "facile",
+    "note": 1,
+    "justification": "Non reproduit par la suite, et lié au mode dev ; une seule occurrence."
+  },
+  {
+    "probleme_id": "P3",
+    "frequence": "occasionnel",
+    "impact": "faible",
+    "persistance": "facile",
+    "note": 2,
+    "justification": "Vu par 3 testeurs ; le champ propose encore de créer l'artiste, risque de doublon à un clic."
+  },
+  {
+    "probleme_id": "P4",
+    "frequence": "rare",
+    "impact": "faible",
+    "persistance": "facile",
+    "note": 2,
+    "justification": "Champ marqué obligatoire mais le titre se crée quand même, incohérence reproduite ; peu d'impact concret."
+  },
+  {
+    "probleme_id": "P5",
+    "frequence": "occasionnel",
+    "impact": "faible",
+    "persistance": "facile",
+    "note": 1,
+    "justification": "Le champ garde le texte après création, gêne cosmétique, le titre est bien créé."
+  },
+  {
+    "probleme_id": "P6",
+    "frequence": "rare",
+    "impact": "faible",
+    "persistance": "facile",
+    "note": 0,
+    "justification": "L'agent d'appui conclut à un défilement automatique au focus, pas à un décalage de mise en page : pas un vrai problème."
+  },
+  {
+    "probleme_id": "P7",
+    "frequence": "occasionnel",
+    "impact": "fort",
+    "persistance": "modere",
+    "note": 3,
+    "justification": "Le message de confirmation disparaissait et la page bougeait ; le clic suivant a enregistré « Je ne sais pas encore » à la place de la réponse voulue, sans que Romain le voie. Effet observé sur les utilisateurs même si corrigé."
+  },
+  {
+    "probleme_id": "P8",
+    "frequence": "rare",
+    "impact": "moyen",
+    "persistance": "modere",
+    "note": 2,
+    "justification": "Romain ne voit pas les titres/artistes avant d'accepter le projet ; point encore à vérifier selon le journal."
+  },
+  {
+    "probleme_id": "P9",
+    "frequence": "rare",
+    "impact": "faible",
+    "persistance": "modere",
+    "note": 2,
+    "justification": "Critère de réussite lourd à remplir, report forcé avec date et tâche ; ralentit surtout la reprise d'un projet."
+  },
+  {
+    "probleme_id": "P10",
+    "frequence": "frequent",
+    "impact": "moyen",
+    "persistance": "modere",
+    "note": 0,
+    "justification": "Écran figé attribué à la machine saturée, non au produit (à re-juger sur machine calme)."
+  },
+  {
+    "probleme_id": "P11",
+    "frequence": "rare",
+    "impact": "moyen",
+    "persistance": "modere",
+    "note": 2,
+    "justification": "Le Brief part avec des champs clés à « À définir plus tard » sans rappel ; reporter est voulu mais l'envoi n'avertit pas."
+  },
+  {
+    "probleme_id": "P12",
+    "frequence": "rare",
+    "impact": "faible",
+    "persistance": "facile",
+    "note": 2,
+    "justification": "Le passage automatique à la partie suivante a surpris Romain, qui a dû vérifier dans le Brief ; seul un toast l'explique."
+  },
+  {
+    "probleme_id": "P13",
+    "frequence": "rare",
+    "impact": "faible",
+    "persistance": "facile",
+    "note": 1,
+    "justification": "Le projet attendant la direction n'est pas dans « Maintenant » ; normal, Romain passe simplement par Projets."
+  },
+  {
+    "probleme_id": "P14",
+    "frequence": "rare",
+    "impact": "moyen",
+    "persistance": "modere",
+    "note": 2,
+    "justification": "Aucune annonce de la validation du Brief ; observation peut-être faussée par les requêtes en échec."
+  },
+  {
+    "probleme_id": "P15",
+    "frequence": "occasionnel",
+    "impact": "moyen",
+    "persistance": "modere",
+    "note": 2,
+    "justification": "Faux bandeau « le Brief ne correspond plus » sur un plan intact, pouvant faire douter l'utilisateur ; la cause était l'ordre des lignes."
+  },
+  {
+    "probleme_id": "P16",
+    "frequence": "rare",
+    "impact": "fort",
+    "persistance": "difficile",
+    "note": 2,
+    "justification": "En local le Juridique est bloqué sans PO ; en prod c'est Claude, mais l'absence de voie de secours reste un risque."
+  },
+  {
+    "probleme_id": "P17",
+    "frequence": "rare",
+    "impact": "moyen",
+    "persistance": "modere",
+    "note": 2,
+    "justification": "Romain croit que le Cadrage juridique reprend ses réponses ; seule une suggestion est proposée, redemande partielle."
+  },
+  {
+    "probleme_id": "P18",
+    "frequence": "rare",
+    "impact": "faible",
+    "persistance": "facile",
+    "note": 2,
+    "justification": "Fenêtre de date restée ouverte au premier Enregistrer, à reproduire ; une seule occurrence."
+  },
+  {
+    "probleme_id": "P19",
+    "frequence": "rare",
+    "impact": "faible",
+    "persistance": "facile",
+    "note": 1,
+    "justification": "Deux demandes proches sur la Source (voix, puis suite) ; gêne légère."
+  },
+  {
+    "probleme_id": "P20",
+    "frequence": "rare",
+    "impact": "faible",
+    "persistance": "facile",
+    "note": 1,
+    "justification": "« Lecture impossible » juste après création, Réessayer fonctionne."
+  },
+  {
+    "probleme_id": "P21",
+    "frequence": "rare",
+    "impact": "moyen",
+    "persistance": "modere",
+    "note": 2,
+    "justification": "Gérard découvre à l'envoi qu'il manque l'ingénieur de mastering ; l'option « même ingénieur » existe mais n'est pas vue."
+  },
+  {
+    "probleme_id": "P22",
+    "frequence": "rare",
+    "impact": "moyen",
+    "persistance": "modere",
+    "note": 2,
+    "justification": "Gérard ne comprend pas le mot « Réseau », mais il a fini par trouver le chemin."
+  },
+  {
+    "probleme_id": "P23",
+    "frequence": "rare",
+    "impact": "fort",
+    "persistance": "difficile",
+    "note": 3,
+    "justification": "La direction est enregistrée en « Commune » aux deux morceaux alors que Gérard n'en visait qu'un : il croit avoir réussi alors que le résultat est faux."
+  },
+  {
+    "probleme_id": "P24",
+    "frequence": "rare",
+    "impact": "moyen",
+    "persistance": "modere",
+    "note": 2,
+    "justification": "Gérard ne sait pas si la v2 déjà confirmée signifie que c'est fini ; manque de signal d'achèvement."
+  },
+  {
+    "probleme_id": "P25",
+    "frequence": "frequent",
+    "impact": "fort",
+    "persistance": "difficile",
+    "note": 3,
+    "justification": "Une lettre tapée hors champ déclenche des actions (« Nouvelle dépense », menu « + ») chez 3 testeurs ; gêne à chaque fois qu'on clique à côté d'un champ."
+  },
+  {
+    "probleme_id": "P26",
+    "frequence": "rare",
+    "impact": "fort",
+    "persistance": "difficile",
+    "note": 2,
+    "justification": "Camille ne sait pas où saisir une invitée ou une beatmaker, alors que c'est la base des contrats ; chemin existe via crédits."
+  },
+  {
+    "probleme_id": "P27",
+    "frequence": "occasionnel",
+    "impact": "faible",
+    "persistance": "modere",
+    "note": 2,
+    "justification": "Deux comptes différents (2 questions vs 8 à répondre) sans explication ; confusion mineure."
+  },
+  {
+    "probleme_id": "P28",
+    "frequence": "occasionnel",
+    "impact": "moyen",
+    "persistance": "difficile",
+    "note": 2,
+    "justification": "Beaucoup de sigles juridiques sans explication pour Camille ; ralentit mais n'empêche pas."
+  },
+  {
+    "probleme_id": "P29",
+    "frequence": "rare",
+    "impact": "moyen",
+    "persistance": "facile",
+    "note": 2,
+    "justification": "Action visible mais verrouillée avant le lancement du plan ; Camille contourne par le Catalogue."
+  },
+  {
+    "probleme_id": "P30",
+    "frequence": "rare",
+    "impact": "fort",
+    "persistance": "difficile",
+    "note": 4,
+    "justification": "Après « Remplacer », on confirme l'ancienne version comme Source (v3 au lieu de v4) : le mauvais son part au mix sans que l'utilisateur le sache. Cas limite, mais erreur silencieuse sur un livrable coûteux."
+  },
+  {
+    "probleme_id": "P31",
+    "frequence": "rare",
+    "impact": "fort",
+    "persistance": "difficile",
+    "note": 3,
+    "justification": "Changer l'artiste au Catalogue laisse Mia au projet et n'affiche jamais Zoé ; deux vérités et décision juridique obsolète, risque de droits."
+  },
+  {
+    "probleme_id": "P32",
+    "frequence": "rare",
+    "impact": "fort",
+    "persistance": "difficile",
+    "note": 3,
+    "justification": "Un titre abandonné laisse des actions à faire, bloque un autre titre et crée une tâche SACEM ; contredit l'état affiché « Terminé »."
+  },
+  {
+    "probleme_id": "P33",
+    "frequence": "frequent",
+    "impact": "moyen",
+    "persistance": "modere",
+    "note": 3,
+    "justification": "Les pages affichent l'état d'avant le geste (« Lancer le plan » encore là, saisie absente) ; l'utilisateur croit son action perdue et risque de la refaire en doublon."
+  },
+  {
+    "probleme_id": "P34",
+    "frequence": "rare",
+    "impact": "moyen",
+    "persistance": "difficile",
+    "note": 2,
+    "justification": "Les écrans sont corrects mais la base garde contrat prévu et tâche ouverte pour une personne retirée ; effet visible seulement via PO ou exports."
+  },
+  {
+    "probleme_id": "P35",
+    "frequence": "rare",
+    "impact": "fort",
+    "persistance": "difficile",
+    "note": 3,
+    "justification": "La décision « participation · featuring · Validé » de Mia survit à son changement en simple parolière ; contrat juridique erroné affiché comme validé."
+  },
+  {
+    "probleme_id": "P36",
+    "frequence": "rare",
+    "impact": "fort",
+    "persistance": "difficile",
+    "note": 3,
+    "justification": "Cliquer sur Léo ouvre le contrat de Mia ; on risque de choisir la nature du mauvais artiste en le croyant correct."
+  },
+  {
+    "probleme_id": "P37",
+    "frequence": "rare",
+    "impact": "moyen",
+    "persistance": "modere",
+    "note": 3,
+    "justification": "Quatre contrats pré-cochés dont Beatmaker sans beatmaker, sans rapport avec les décisions ; risque de sécuriser de mauvais contrats."
+  },
+  {
+    "probleme_id": "P38",
+    "frequence": "rare",
+    "impact": "faible",
+    "persistance": "modere",
+    "note": 2,
+    "justification": "Grille du Cadrage muette après validation du Brief, sans indiquer où changer ; gêne signalée par le seul testeur de cas."
+  }
+]

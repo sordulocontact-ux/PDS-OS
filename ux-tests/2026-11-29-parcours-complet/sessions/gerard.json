@@ -1,0 +1,163 @@
+{
+  "persona_id": "gerard",
+  "fenetre": "1440x900",
+  "mode_perception": "visuel",
+  "presentation": "Gérard, 61 ans, ancien régisseur de studio, trente-cinq ans de métier côté son. Lina m'a demandé de m'occuper du son de PDS Mic 29, alors j'ouvre cet outil sur son compte, même si les ordinateurs ne sont pas mon truc.",
+  "premiere_impression": "Un outil pour suivre des projets de musique, pour l'équipe de Lina. « 65 actions vous attendent », un grand cadre pour poser une question, un menu à gauche avec beaucoup de mots. Je vois PDS Mic 30, pas le 29. Ça fait beaucoup de choses pour moi.",
+  "taches": [
+    {
+      "id": "T1",
+      "issue_declaree": "succes",
+      "pense_avoir_reussi": true,
+      "seq": 5,
+      "nb_actions": 3,
+      "moment_le_plus_penible": "Page blanche au début de la liste des projets, et trois projets qui s'appellent presque pareil (Mic, Mic 29, Mic 30).",
+      "incidents": [
+        {
+          "etape": "Ouverture de la liste des projets",
+          "ecran": "/app/projects",
+          "voulait": "Voir mes projets",
+          "a_fait": "Clic sur Projets à gauche",
+          "attendait": "Une liste tout de suite",
+          "resultat": "Page blanche plusieurs secondes puis la liste",
+          "emotion": "doute",
+          "verbatim": "Il est où mon projet ? J'ai encore dû faire une bêtise ?"
+        }
+      ],
+      "verbatims": [
+        "Le son, ce sont deux maquettes, pas de mix.",
+        "PDS Mic 30, c'est pas mon projet, moi c'est le 29."
+      ]
+    },
+    {
+      "id": "T2",
+      "issue_declaree": "succes_difficile",
+      "pense_avoir_reussi": true,
+      "seq": 4,
+      "nb_actions": 6,
+      "moment_le_plus_penible": "Trente secondes de barres grises après le clic sur le titre, puis ne pas savoir si la v2 était déjà prise par Lina ou par moi.",
+      "incidents": [
+        {
+          "etape": "Ouvrir le morceau Dernier tram",
+          "ecran": "/app/projects/…/tracks/…",
+          "voulait": "Ouvrir Dernier tram",
+          "a_fait": "Clic sur le titre, puis double attente",
+          "attendait": "Une fiche du morceau tout de suite",
+          "resultat": "Barre noire puis barres grises plus de 20 secondes",
+          "emotion": "agacement",
+          "verbatim": "Ça fait rien. J'ai appuyé deux fois, pardon."
+        },
+        {
+          "etape": "Voir la source déjà confirmée",
+          "ecran": "/app/projects/…/master/source",
+          "voulait": "Choisir la v2",
+          "a_fait": "Clic sur Source dans le parcours, lecture, aucun clic de modification",
+          "attendait": "Un choix de fichier à faire",
+          "resultat": "La v2 était déjà confirmée par Lina le 29/11",
+          "emotion": "méfiance",
+          "verbatim": "Elle est déjà là la v2... Je touche à rien, j'ai peur de casser."
+        }
+      ],
+      "verbatims": [
+        "Confirmée par Lina... c'est elle ou c'est moi ?",
+        "Je ne sais pas si c'est fini."
+      ]
+    },
+    {
+      "id": "T3",
+      "issue_declaree": "echec",
+      "pense_avoir_reussi": false,
+      "seq": 2,
+      "nb_actions": 17,
+      "moment_le_plus_penible": "Le gros bouton « Enregistrer le Brief » qui répond « Il manque l'ingénieur du mastering » alors qu'on ne m'avait parlé que du mix.",
+      "incidents": [
+        {
+          "etape": "Aller au Brief depuis le parcours",
+          "ecran": "/app/projects/…/master/source",
+          "voulait": "Ouvrir le Brief",
+          "a_fait": "Clics répétés puis rechargement de la page",
+          "attendait": "L'écran suivant",
+          "resultat": "Rien pendant plus d'une minute, a marché après rechargement",
+          "emotion": "agacement",
+          "verbatim": "Rien. Je recommence comme sur ma tablette, je recharge."
+        },
+        {
+          "etape": "Démarrer le Brief",
+          "ecran": "/app/projects/…/master/brief",
+          "voulait": "Commencer",
+          "a_fait": "Clic sur « Commencer directement »",
+          "attendait": "Un formulaire",
+          "resultat": "Toast « Brief démarré. » puis liste Master avec Source À vous et Brief À vous, sans lien clair avec ce que je venais de faire",
+          "emotion": "perdu",
+          "verbatim": "Brief démarré... et maintenant je suis où ?"
+        },
+        {
+          "etape": "Retour après l'appel de ma femme",
+          "ecran": "/app/projects/…/master",
+          "voulait": "Reprendre où j'en étais",
+          "a_fait": "Cherché ; clic sur le bouton « Brief 1 » en haut à droite",
+          "attendait": "Retrouver le brief de Lignes de fuite",
+          "resultat": "Rien perdu, mais aucun indice sur ce qui restait à faire",
+          "emotion": "hésitation",
+          "verbatim": "Où est-ce que j'en étais, moi ?"
+        },
+        {
+          "etape": "Choisir l'ingénieur du mix",
+          "ecran": "/app/projects/…/master/brief",
+          "voulait": "Mettre Karl Mixe",
+          "a_fait": "Clic sur « Choisir l'ingénieur du mix », la page défile seule, clic sur la ligne, tape Karl Mixe, « Ajouter au Réseau », fiche, + E-mail, enregistrer",
+          "attendait": "Un champ où écrire le nom et l'e-mail",
+          "resultat": "Aucun résultat, ajout au Réseau obligatoire ; ça marche, Karl Mixe apparaît",
+          "emotion": "méfiance",
+          "verbatim": "Le Réseau, je sais pas ce que c'est, mais c'est le seul bouton."
+        },
+        {
+          "etape": "Direction « chaud, voix devant »",
+          "ecran": "/app/projects/…/master/brief",
+          "voulait": "Noter le son voulu pour Lignes de fuite seulement",
+          "a_fait": "Clic sur Direction, tape le texte, Enregistrer",
+          "attendait": "Que ça ne concerne que Lignes de fuite",
+          "resultat": "Texte enregistré, tableau en bas : « Commune » pour les deux morceaux",
+          "emotion": "doute",
+          "verbatim": "Commune ? Je voulais que pour Lignes de fuite."
+        },
+        {
+          "etape": "Enregistrer le Brief",
+          "ecran": "/app/projects/…/master/brief (bas de page)",
+          "voulait": "Finir et lancer le mix",
+          "a_fait": "Descente de la page, clic sur « Enregistrer le Brief »",
+          "attendait": "Brief enregistré",
+          "resultat": "Bande rouge « Il manque l'ingénieur du mastering. », date du master final et dates vides",
+          "emotion": "découragement",
+          "verbatim": "Ça, c'est pas moi. Je vais appeler Lina."
+        }
+      ],
+      "verbatims": [
+        "Je comprends pas, on me demande le mastering, moi j'ai parlé que du mix.",
+        "Aucun résultat pour Karl Mixe... j'ai encore dû faire une bêtise.",
+        "Je vais appeler Lina."
+      ]
+    },
+    {
+      "id": "T4",
+      "issue_declaree": "succes_difficile",
+      "pense_avoir_reussi": true,
+      "seq": 5,
+      "nb_actions": 0,
+      "moment_le_plus_penible": "Ne pas être sûr de tout redire correctement, vu ce que j'avais pas pu faire.",
+      "incidents": [],
+      "verbatims": [
+        "Lina, c'est Gérard. J'ai mis Karl Mixe pour le mix et noté « chaud, voix devant ». J'ai pas pu finir le brief : il demande l'ingé du mastering et la date du master final, c'est toi. Pour Lignes de fuite, on attend les voix d'Aya. Dernier tram, la v2 était déjà prise."
+      ]
+    }
+  ],
+  "sus": [2, 4, 2, 5, 3, 3, 2, 4, 2, 4],
+  "entretien": {
+    "raconter": "Un outil pour suivre les morceaux et préparer les mix, mais avec plein de mots que je ne connais pas.",
+    "agace": "L'attente et les barres grises, ne pas savoir si mon clic avait pris, la page qui défile toute seule, le mot Réseau, et qu'on me demande le mastering.",
+    "pas_sur_que_ca_marche": "La v2 déjà confirmée par Lina, la direction « Commune » aux deux morceaux, et si Karl allait vraiment recevoir quelque chose.",
+    "pratique": "Le message vert « Brief mis à jour » et voir Karl Mixe écrit au bon endroit.",
+    "utiliserait": "Non, je préfère un coup de fil à Lina et un mail.",
+    "un_mot": "Lourd"
+  }
+}

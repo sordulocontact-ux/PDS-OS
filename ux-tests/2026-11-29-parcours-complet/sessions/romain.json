@@ -1,0 +1,587 @@
+{
+  "persona_id": "romain",
+  "fenetre": "1440x900",
+  "mode_perception": "visuel",
+  "presentation": "Romain, chef de projet de label, 12 ans de metier, je reprends les projets de Lina chez PDS Records depuis lundi. J'ouvre l'outil parce qu'Ibe veut que je lance la sortie collective PDS Mic 29.",
+  "premiere_impression": "Un outil de suivi de sorties avec un assistant PO et une to-do de 57 actions ; la zone de saisie de PO est enorme et pousse la vraie liste vers le bas.",
+  "taches": [
+    {
+      "id": "T1",
+      "issue_declaree": "succes_difficile",
+      "pense_avoir_reussi": true,
+      "seq": 4,
+      "nb_actions": 2,
+      "moment_le_plus_penible": "La page Projets restee blanche plus d'une minute avec un message technique Compiling/Rendering.",
+      "incidents": [
+        {
+          "etape": "Ouvrir Projets",
+          "ecran": "/app/projects",
+          "voulait": "voir mes projets",
+          "a_fait": "clic sur Projets dans le menu",
+          "attendait": "la liste tout de suite",
+          "resultat": "page vide environ une minute",
+          "emotion": "agace",
+          "verbatim": "Elle charge ou elle a plante, cette page ?"
+        }
+      ],
+      "verbatims": ["Je commencerais par Projets."]
+    },
+    {
+      "id": "T2",
+      "issue_declaree": "abandon",
+      "pense_avoir_reussi": false,
+      "seq": 1,
+      "nb_actions": 16,
+      "moment_le_plus_penible": "Chercher partout un bouton Nouveau projet qui n'existe ni sur Projets, ni dans le + , ni dans la recherche.",
+      "incidents": [
+        {
+          "etape": "Chercher la creation de projet",
+          "ecran": "/app/projects",
+          "voulait": "creer le projet PDS Mic 29",
+          "a_fait": "liste Projets, scroll, onglet Brouillons",
+          "attendait": "un bouton Nouveau projet",
+          "resultat": "aucun bouton, Brouillons vide",
+          "emotion": "agace",
+          "verbatim": "Un outil de gestion de projets sans bouton Nouveau projet, c'est quand meme fort."
+        },
+        {
+          "etape": "Menu +  et recherche CMD-K",
+          "ecran": "/app (menu Creer)",
+          "voulait": "Nouveau projet",
+          "a_fait": "clic sur + puis sur la recherche",
+          "attendait": "Nouveau projet dans Creer",
+          "resultat": "conversation, depense, reunion, note, contact, deal seulement",
+          "emotion": "perplexe",
+          "verbatim": "Projet n'y est pas. Donc ou ?"
+        },
+        {
+          "etape": "Taper nouveau projet dans le vide",
+          "ecran": "/app/projects",
+          "voulait": "chercher",
+          "a_fait": "frappe au clavier hors champ",
+          "attendait": "rien",
+          "resultat": "la touche n a ouvert un panneau qui a plante (erreur rouge), puis le site a ete injoignable un moment",
+          "emotion": "inquiet",
+          "verbatim": "J'ai rien fait, j'ai juste tape."
+        },
+        {
+          "etape": "Fiche artiste PDS, Travail, Catalogue",
+          "ecran": "/app/catalog/artists/...",
+          "voulait": "creer depuis l'artiste",
+          "a_fait": "onglet Projets de la fiche, puis Travail et Catalogue",
+          "attendait": "un bouton projet",
+          "resultat": "seulement Nouveau titre / Ajouter une tache",
+          "emotion": "agace",
+          "verbatim": "Je le note a cote."
+        },
+        {
+          "etape": "Demander a PO",
+          "ecran": "/app/assistant",
+          "voulait": "savoir comment creer un projet",
+          "a_fait": "question a PO puis Reessayer",
+          "attendait": "une reponse",
+          "resultat": "Reponse interrompue : PO n'a pas pu terminer, deux fois",
+          "emotion": "resigne",
+          "verbatim": "Et l'assistant ne repond meme pas."
+        }
+      ],
+      "verbatims": [
+        "Je suis chef de projet, la premiere chose que je veux faire c'est creer le projet, pas lire 56 actions pour Lina."
+      ]
+    },
+    {
+      "id": "T3",
+      "issue_declaree": "abandon",
+      "pense_avoir_reussi": false,
+      "seq": 1,
+      "nb_actions": 0,
+      "moment_le_plus_penible": "Non faite : pas de projet PDS Mic 29, impossible d'aller plus loin.",
+      "incidents": [],
+      "verbatims": []
+    },
+    {
+      "id": "T4",
+      "issue_declaree": "abandon",
+      "pense_avoir_reussi": false,
+      "seq": 1,
+      "nb_actions": 0,
+      "moment_le_plus_penible": "Non faite : pas de projet PDS Mic 29, impossible d'aller plus loin.",
+      "incidents": [],
+      "verbatims": []
+    },
+    {
+      "id": "T5",
+      "issue_declaree": "abandon",
+      "pense_avoir_reussi": false,
+      "seq": 1,
+      "nb_actions": 0,
+      "moment_le_plus_penible": "Non faite : pas de projet PDS Mic 29, impossible d'aller plus loin.",
+      "incidents": [],
+      "verbatims": []
+    },
+    {
+      "id": "T6",
+      "issue_declaree": "abandon",
+      "pense_avoir_reussi": false,
+      "seq": 1,
+      "nb_actions": 0,
+      "moment_le_plus_penible": "Non faite : pas de projet PDS Mic 29, impossible d'aller plus loin.",
+      "incidents": [],
+      "verbatims": []
+    },
+    {
+      "id": "T7",
+      "issue_declaree": "abandon",
+      "pense_avoir_reussi": false,
+      "seq": 1,
+      "nb_actions": 0,
+      "moment_le_plus_penible": "Non faite : pas de projet PDS Mic 29, impossible d'aller plus loin.",
+      "incidents": [],
+      "verbatims": []
+    },
+    {
+      "id": "T8",
+      "issue_declaree": "abandon",
+      "pense_avoir_reussi": false,
+      "seq": 1,
+      "nb_actions": 0,
+      "moment_le_plus_penible": "Non faite : pas de projet PDS Mic 29, impossible d'aller plus loin.",
+      "incidents": [],
+      "verbatims": []
+    },
+    {
+      "id": "T2bis",
+      "issue_declaree": "succes_difficile",
+      "pense_avoir_reussi": true,
+      "seq": 5,
+      "nb_actions": 14,
+      "moment_le_plus_penible": "Ne pas voir Aya, Malo et Sofiane sur l'ecran d'acceptation pour verifier que le projet est juste, puis la double fenetre pour creer Sofiane.",
+      "incidents": [
+        {
+          "etape": "Accepter le projet",
+          "ecran": "/app/projects/4662488c-...",
+          "voulait": "verifier que le projet est juste avant d'accepter",
+          "a_fait": "ouvert Qui fait quoi",
+          "attendait": "voir les artistes invites",
+          "resultat": "seulement direction et chef de projet, j'ai accepte sans les voir",
+          "emotion": "mefiant",
+          "verbatim": "Je veux voir les artistes avant d'accepter, pas apres."
+        },
+        {
+          "etape": "Ajouter Sofiane Kali",
+          "ecran": "/app/catalog/masters/e5f2.../credits",
+          "voulait": "ajouter le prod",
+          "a_fait": "Ajouter un contributeur, creer le contact dans une seconde fenetre",
+          "attendait": "un seul formulaire",
+          "resultat": "deux fenetres imbriquees ; role Compositeur propose tout seul, j'ai ajoute Realisateur",
+          "emotion": "neutre",
+          "verbatim": "Il m'a propose compositeur tout seul parce que j'ai dit beatmaker, ca c'est bien."
+        }
+      ],
+      "verbatims": [
+        "Je n'etais pas passe a cote d'un bouton : il n'existe pas pour moi."
+      ]
+    },
+    {
+      "id": "T3",
+      "issue_declaree": "abandon",
+      "pense_avoir_reussi": false,
+      "seq": 2,
+      "nb_actions": 45,
+      "moment_le_plus_penible": "L'ecran qui reste fige apres chaque Confirmer (20 s a plus d'une minute) et le recharger a la main pour voir la question suivante.",
+      "incidents": [
+        {
+          "etape": "Reponse a une question du cadrage",
+          "ecran": ".../framing/dimensions",
+          "voulait": "passer a la question suivante",
+          "a_fait": "Confirmer",
+          "attendait": "la suite tout de suite",
+          "resultat": "bouton qui tourne puis grise, ecran fige, rechargement necessaire",
+          "emotion": "agace",
+          "verbatim": "Je sais pas si c'est enregistre, je recharge."
+        },
+        {
+          "etape": "Choisir une reponse apres un bandeau vert",
+          "ecran": ".../framing/dimensions",
+          "voulait": "Non, aucune echeance imposee",
+          "a_fait": "clic sur la ligne",
+          "attendait": "la bonne ligne",
+          "resultat": "le bandeau a disparu et decale tout, j'ai coche Je ne sais pas encore",
+          "emotion": "surpris",
+          "verbatim": "Mais ca a bouge, j'ai clique a cote."
+        },
+        {
+          "etape": "Critere de reussite",
+          "ecran": ".../framing/dimensions",
+          "voulait": "repondre sans chiffres",
+          "a_fait": "A definir plus tard",
+          "attendait": "passer",
+          "resultat": "il faut une date et ca cree une tache",
+          "emotion": "agace",
+          "verbatim": "Je n'ai pas de chiffres d'ecoute, pourquoi on me demande une cible ?"
+        },
+        {
+          "etape": "Contrats a prevoir (question 15 sur 19)",
+          "ecran": ".../framing/dimensions?after=decisions_made",
+          "voulait": "finir le cadrage",
+          "a_fait": "arrete avant les 3 contrats",
+          "attendait": "pret pour validation",
+          "resultat": "encore 2 questions et 4 informations a verifier, ecran lent",
+          "emotion": "epuise",
+          "verbatim": "Je le note a cote."
+        }
+      ],
+      "verbatims": ["19 questions pour un projet que je reprends, c'est lourd."]
+    },
+    {
+      "id": "T4",
+      "issue_declaree": "abandon",
+      "pense_avoir_reussi": false,
+      "seq": 1,
+      "nb_actions": 0,
+      "moment_le_plus_penible": "Non faite : pas atteinte, le Cadrage n'est pas termine.",
+      "incidents": [],
+      "verbatims": []
+    },
+    {
+      "id": "T5",
+      "issue_declaree": "abandon",
+      "pense_avoir_reussi": false,
+      "seq": 1,
+      "nb_actions": 0,
+      "moment_le_plus_penible": "Non faite : pas atteinte, le Cadrage n'est pas termine.",
+      "incidents": [],
+      "verbatims": []
+    },
+    {
+      "id": "T6",
+      "issue_declaree": "abandon",
+      "pense_avoir_reussi": false,
+      "seq": 1,
+      "nb_actions": 0,
+      "moment_le_plus_penible": "Non faite : pas atteinte, le Cadrage n'est pas termine.",
+      "incidents": [],
+      "verbatims": []
+    },
+    {
+      "id": "T7",
+      "issue_declaree": "abandon",
+      "pense_avoir_reussi": false,
+      "seq": 1,
+      "nb_actions": 0,
+      "moment_le_plus_penible": "Non faite : pas atteinte, le Cadrage n'est pas termine.",
+      "incidents": [],
+      "verbatims": []
+    },
+    {
+      "id": "T8",
+      "issue_declaree": "abandon",
+      "pense_avoir_reussi": false,
+      "seq": 1,
+      "nb_actions": 0,
+      "moment_le_plus_penible": "Non faite : pas atteinte, le Cadrage n'est pas termine.",
+      "incidents": [],
+      "verbatims": []
+    },
+    {
+      "id": "T3-j2",
+      "issue_declaree": "succes_difficile",
+      "pense_avoir_reussi": true,
+      "seq": 4,
+      "nb_actions": 30,
+      "moment_le_plus_penible": "Recharger la page à la main après chaque réponse pour voir la question suivante, et le Brief qui part avec des trous (critère de réussite, intervenants à définir plus tard).",
+      "incidents": [
+        {
+          "etape": "Choisir le contrat de Malo",
+          "ecran": ".../framing/dimensions",
+          "voulait": "Participation / featuring pour Malo",
+          "a_fait": "clic sur la ligne",
+          "attendait": "rester sur Malo",
+          "resultat": "la page a basculé sur Sofiane, j'ai dû vérifier dans le Brief",
+          "emotion": "doute",
+          "verbatim": "J'ai cliqué pour Malo, pourquoi je me retrouve chez Sofiane ?"
+        },
+        {
+          "etape": "Confirmer les informations à vérifier",
+          "ecran": ".../framing/dimensions?d=team",
+          "voulait": "valider",
+          "a_fait": "Confirmer les 2",
+          "attendait": "un retour immédiat",
+          "resultat": "attente 20 à 30 s puis rechargement",
+          "emotion": "agacé",
+          "verbatim": "Ça a marché ou pas ? Je recharge."
+        },
+        {
+          "etape": "Envoyer le Brief",
+          "ecran": ".../framing/brief",
+          "voulait": "envoyer en validation",
+          "a_fait": "Envoyer en validation à Claire Morel",
+          "attendait": "savoir si les trous bloquent",
+          "resultat": "En attente de Claire Morel, sans avertissement sur les points à définir plus tard",
+          "emotion": "inquiet",
+          "verbatim": "Ça part avec des trous et personne ne me dit si c'est grave."
+        }
+      ],
+      "verbatims": [
+        "Ça m'a pris une heure de questions pour sortir un résumé d'une page.",
+        "Le brief, au moins, il est propre."
+      ]
+    },
+    {
+      "id": "T4",
+      "issue_declaree": "abandon",
+      "pense_avoir_reussi": false,
+      "seq": 1,
+      "nb_actions": 0,
+      "moment_le_plus_penible": "Attente de la validation du Brief par Claire Morel : /app/projects/4662488c-.../framing/brief, Brief de cadrage = En attente de Claire Morel.",
+      "incidents": [],
+      "verbatims": ["En vrai je relance Claire sur WhatsApp."]
+    },
+    {
+      "id": "T5",
+      "issue_declaree": "abandon",
+      "pense_avoir_reussi": false,
+      "seq": 1,
+      "nb_actions": 0,
+      "moment_le_plus_penible": "Non faite : attend la validation du Brief par la direction (workflows grisés).",
+      "incidents": [],
+      "verbatims": []
+    },
+    {
+      "id": "T6",
+      "issue_declaree": "abandon",
+      "pense_avoir_reussi": false,
+      "seq": 1,
+      "nb_actions": 0,
+      "moment_le_plus_penible": "Non faite : attend la validation du Brief par la direction (workflows grisés).",
+      "incidents": [],
+      "verbatims": []
+    },
+    {
+      "id": "T7",
+      "issue_declaree": "abandon",
+      "pense_avoir_reussi": false,
+      "seq": 1,
+      "nb_actions": 0,
+      "moment_le_plus_penible": "Non faite : attend la validation du Brief par la direction (workflows grisés).",
+      "incidents": [],
+      "verbatims": []
+    },
+    {
+      "id": "T8",
+      "issue_declaree": "abandon",
+      "pense_avoir_reussi": false,
+      "seq": 1,
+      "nb_actions": 0,
+      "moment_le_plus_penible": "Non faite : attend la validation du Brief par la direction (workflows grisés).",
+      "incidents": [],
+      "verbatims": []
+    },
+    {
+      "id": "T3-j3",
+      "issue_declaree": "abandon",
+      "pense_avoir_reussi": false,
+      "seq": 1,
+      "nb_actions": 6,
+      "moment_le_plus_penible": "Écran gris et erreur Impossible de charger les projets : impossible de démarrer le projet après la validation du Brief.",
+      "incidents": [
+        {
+          "etape": "Ouvrir PDS Mic 29 après validation du Brief",
+          "ecran": "/app/projects/4662488c-.../",
+          "voulait": "démarrer le projet (Plan du projet)",
+          "a_fait": "Projets puis clic sur PDS Mic 29, Cadrage",
+          "attendait": "la vue d'ensemble",
+          "resultat": "titre et quatre barres grises pendant plus d'une minute, pastille rouge 8 Issues, liste Projets en erreur au passage",
+          "emotion": "agacé",
+          "verbatim": "Ça rame trop, je reviens plus tard."
+        }
+      ],
+      "verbatims": ["Ça rame trop, je reviens plus tard."]
+    },
+    {
+      "id": "T4-j3",
+      "issue_declaree": "abandon",
+      "pense_avoir_reussi": false,
+      "seq": 1,
+      "nb_actions": 0,
+      "moment_le_plus_penible": "Non faite : l'outil ne répond plus.",
+      "incidents": [],
+      "verbatims": []
+    },
+    {
+      "id": "T5-j3",
+      "issue_declaree": "abandon",
+      "pense_avoir_reussi": false,
+      "seq": 1,
+      "nb_actions": 0,
+      "moment_le_plus_penible": "Non faite : l'outil ne répond plus.",
+      "incidents": [],
+      "verbatims": []
+    },
+    {
+      "id": "T6-j3",
+      "issue_declaree": "abandon",
+      "pense_avoir_reussi": false,
+      "seq": 1,
+      "nb_actions": 0,
+      "moment_le_plus_penible": "Non faite : l'outil ne répond plus.",
+      "incidents": [],
+      "verbatims": []
+    },
+    {
+      "id": "T7-j3",
+      "issue_declaree": "abandon",
+      "pense_avoir_reussi": false,
+      "seq": 1,
+      "nb_actions": 0,
+      "moment_le_plus_penible": "Non faite : l'outil ne répond plus.",
+      "incidents": [],
+      "verbatims": []
+    },
+    {
+      "id": "T8-j3",
+      "issue_declaree": "abandon",
+      "pense_avoir_reussi": false,
+      "seq": 1,
+      "nb_actions": 0,
+      "moment_le_plus_penible": "Non faite : l'outil ne répond plus.",
+      "incidents": [],
+      "verbatims": []
+    },
+    {
+      "id": "T3-j4",
+      "issue_declaree": "succes",
+      "pense_avoir_reussi": true,
+      "seq": 6,
+      "nb_actions": 5,
+      "moment_le_plus_penible": "Le bandeau jaune 'le plan s'appuie sur un Brief qui ne correspond plus au Cadrage' que je ne comprends pas.",
+      "incidents": [
+        {
+          "etape": "Lancer le plan",
+          "ecran": "/framing/plan",
+          "voulait": "démarrer",
+          "a_fait": "Lancer le plan",
+          "attendait": "que ça démarre",
+          "resultat": "Plan lancé, quatre cartes à moi",
+          "emotion": "soulagé",
+          "verbatim": "Là c'est clair, je sais où cliquer."
+        }
+      ],
+      "verbatims": ["Là c'est clair, je sais où cliquer."]
+    },
+    {
+      "id": "T4-j4",
+      "issue_declaree": "succes_difficile",
+      "pense_avoir_reussi": true,
+      "seq": 5,
+      "nb_actions": 24,
+      "moment_le_plus_penible": "Les questions en cascade sur les voix définitives pour un fichier de 3 secondes, et l'ingé son à désigner que je ne connais pas.",
+      "incidents": [
+        {
+          "etape": "Source de Lignes de fuite",
+          "ecran": "/master/source",
+          "voulait": "mettre la maquette",
+          "a_fait": "importer, voix non définitives, anticiper",
+          "attendait": "juste déposer",
+          "resultat": "titre en attente des voix d'Aya Nour",
+          "emotion": "perplexe",
+          "verbatim": "Pourquoi on me demande les voix pour une maquette ?"
+        },
+        {
+          "etape": "Brief du master",
+          "ecran": "/master/brief",
+          "voulait": "voir où en est le son",
+          "a_fait": "ouvert le Brief",
+          "attendait": "un état",
+          "resultat": "ingénieurs du mix et du mastering à désigner",
+          "emotion": "bloqué",
+          "verbatim": "Je ne sais pas qui est l'ingé, je m'arrête là."
+        }
+      ],
+      "verbatims": ["Là c'est carré : l'état audio Maquette était déjà coché."]
+    },
+    {
+      "id": "T5-j4",
+      "issue_declaree": "echec",
+      "pense_avoir_reussi": false,
+      "seq": 3,
+      "nb_actions": 14,
+      "moment_le_plus_penible": "Le Cadrage juridique qui repose les mêmes questions que le Cadrage et PO qui ne répond pas.",
+      "incidents": [
+        {
+          "etape": "Cadrage juridique du projet",
+          "ecran": "/legal/framing",
+          "voulait": "mettre Aya, Malo et Sofiane en règle",
+          "a_fait": "répondre puis Lire ma réponse",
+          "attendait": "un enregistrement",
+          "resultat": "PO n'a pas pu lire votre réponse pour l'instant",
+          "emotion": "agacé",
+          "verbatim": "Je leur ai déjà dit tout ça, pourquoi on me le redemande ?"
+        },
+        {
+          "etape": "Accord d'Aya Nour",
+          "ecran": "/legal/title-contracts/...",
+          "voulait": "envoyer la fiche",
+          "a_fait": "Confirmer les contrats nécessaires",
+          "attendait": "envoyer la fiche à Aya",
+          "resultat": "Se débloque quand Plan d'action est fait",
+          "emotion": "perplexe",
+          "verbatim": "Et je fais quoi en attendant ?"
+        }
+      ],
+      "verbatims": ["Si PO ne répond pas, je n'ai aucun autre chemin ?"]
+    },
+    {
+      "id": "T6-j4",
+      "issue_declaree": "succes",
+      "pense_avoir_reussi": true,
+      "seq": 5,
+      "nb_actions": 4,
+      "moment_le_plus_penible": "Choisir entre Préparer un échange et Commencer, puis les 17 questions qui suivent.",
+      "incidents": [],
+      "verbatims": ["Les 17 questions, je les note à côté."]
+    },
+    {
+      "id": "T7-j4",
+      "issue_declaree": "succes_difficile",
+      "pense_avoir_reussi": true,
+      "seq": 4,
+      "nb_actions": 18,
+      "moment_le_plus_penible": "La fenêtre de date qui reste ouverte après Enregistrer et les informations en rouge (précommande, catégorie tarifaire) que je ne connais pas.",
+      "incidents": [
+        {
+          "etape": "Date de sortie",
+          "ecran": "/releases",
+          "voulait": "12 mars 2027",
+          "a_fait": "Modifier la date",
+          "attendait": "fermeture à l'enregistrement",
+          "resultat": "fenêtre toujours ouverte, recliquer",
+          "emotion": "agacé",
+          "verbatim": "J'ai enregistré, non ?"
+        }
+      ],
+      "verbatims": ["Le distributeur habituel est bien The Orchard, bon."]
+    },
+    {
+      "id": "T8-j4",
+      "issue_declaree": "succes",
+      "pense_avoir_reussi": true,
+      "seq": 6,
+      "nb_actions": 3,
+      "moment_le_plus_penible": "Aucun.",
+      "incidents": [],
+      "verbatims": [
+        "C'est la meilleure page de l'outil : j'ai ma réponse en dix secondes."
+      ]
+    }
+  ],
+  "sus": [2, 4, 3, 3, 3, 3, 2, 4, 2, 3],
+  "entretien": {
+    "raconter": "Un outil où la direction crée le projet, où on remplit un cadrage, puis un plan qui ouvre Master, Juridique, Marketing et Distribution ; une page de bilan dit ce qui bloque.",
+    "agace": "Aucun bouton pour créer un projet ni explication, les questions du cadrage et du juridique en double, PO qui ne répond pas, la lenteur des premiers jours.",
+    "pas_sur_que_ca_marche": "Les écrans qui restent figés après Confirmer, la fenêtre de date qui ne se ferme pas, et après la validation du Brief je ne savais pas où aller.",
+    "pratique": "La page Bilan & clôture : tout l'état du projet d'un coup, et l'état audio Maquette déjà coché à l'import.",
+    "utiliserait": "Peut-être pour le suivi des droits et de la distribution, mais pas tant que PO bloque le juridique et que le cadrage me redemande tout ; je garde Notion en attendant.",
+    "un_mot": "Lourd"
+  }
+}

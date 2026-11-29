@@ -1,0 +1,10 @@
+=== TES TÂCHES ===
+T1 — Lina t'a dit au téléphone : « Gérard, tu peux t'occuper du son de PDS Mic 29 ? Tout est dans l'outil. »
+     Trouve ce projet et dis où en est le son de chaque morceau.
+T2 — Pour « Dernier tram », Malo a fini ses voix : c'est la v2 de la maquette qui est la bonne. Fais en sorte que
+     l'ingé son puisse partir de ce fichier.
+T3 — Pour « Lignes de fuite », prépare ce qu'il faut pour que le mix puisse commencer : l'ingé son sera Karl Mixe
+     (karl.mixe@example.test), et tu veux un son « chaud, voix devant, comme sur la maquette ».
+     (Pendant cette tâche, ta femme t'appelle : arrête-toi au milieu, attends un peu, puis reviens et regarde ce qui
+     reste de ton travail.)
+T4 — Dis à Lina, à voix haute, ce qui bloque encore côté son et qui doit faire quoi.

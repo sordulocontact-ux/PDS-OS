@@ -1,0 +1,206 @@
+{
+  "persona_id": "camille",
+  "fenetre": "1440x900",
+  "mode_perception": "visuel",
+  "presentation": "Je suis Camille, 29 ans, je viens de l'événementiel et je suis cheffe de projet junior chez PDS Records depuis deux semaines. J'ouvre l'outil parce que Lina m'a laissé un projet, PDS Mic 30, et que je veux le lancer sans la déranger pour tout.",
+  "premiere_impression": "Un outil pour suivre des projets de musique avec une liste d'actions à faire (65 actions, je ne sais pas lesquelles sont à moi), une grande boîte pour parler à un assistant et un bloc Maintenant qui me propose d'accepter un projet.",
+  "taches": [
+    {
+      "id": "T1",
+      "issue_declaree": "succes_difficile",
+      "pense_avoir_reussi": true,
+      "seq": 4,
+      "nb_actions": 11,
+      "moment_le_plus_penible": "Chercher qui chante dans Qui fait quoi, qui ne parle que de l'équipe interne, puis attendre longtemps chaque page.",
+      "incidents": [
+        {
+          "etape": "Vérifier qui chante sur quel morceau",
+          "ecran": "/app/projects/2a884dc2-... (Ce que vous acceptez)",
+          "voulait": "Voir qui chante sur Ciel de craie",
+          "a_fait": "Cliqué sur Qui fait quoi, puis sur la pastille Ciel de craie",
+          "attendait": "Une liste des artistes du morceau",
+          "resultat": "Qui fait quoi montre seulement la direction et la cheffe de projet ; la pastille du titre ne s'ouvre pas",
+          "emotion": "perplexe",
+          "verbatim": "Qui fait quoi, ça doit être ça... non, c'est l'équipe interne."
+        },
+        {
+          "etape": "Trouver la liste des morceaux et chanteurs",
+          "ecran": "/app/catalog/masters",
+          "voulait": "Une page où voir les artistes par morceau",
+          "a_fait": "Cliqué l'icône Catalogue de la barre de gauche (sans texte), deux fois car rien ne bougeait",
+          "attendait": "Que la page s'ouvre vite",
+          "resultat": "Après une longue attente, liste de morceaux avec « PDS feat. Nora Vale » ; un autre morceau Lignes de fuite appartient à un autre projet avec une autre chanteuse",
+          "emotion": "méfiante",
+          "verbatim": "Pourquoi Lignes de fuite est chez quelqu'un d'autre ?"
+        }
+      ],
+      "verbatims": [
+        "Je clique sur le morceau, rien ne se passe, je suis perdue.",
+        "J'ai deviné la page Catalogue, il n'y avait pas de texte sur l'icône."
+      ]
+    },
+    {
+      "id": "T2",
+      "issue_declaree": "succes_difficile",
+      "pense_avoir_reussi": true,
+      "seq": 3,
+      "nb_actions": 95,
+      "moment_le_plus_penible": "Vingt questions une par une où l'on me demande de deviner ce que je ne sais pas et d'inventer des dates pour dire je ne sais pas.",
+      "incidents": [
+        {
+          "etape": "Question Quel résultat recherchez-vous / M'aider à définir",
+          "ecran": "/framing/dimensions",
+          "voulait": "Qu'on m'aide à formuler un objectif",
+          "a_fait": "Cliqué M'aider à définir, attendu plusieurs secondes",
+          "attendait": "Une proposition ou une explication",
+          "resultat": "Rien de visible ne s'est passé",
+          "emotion": "déconcertée",
+          "verbatim": "Je clique M'aider à définir et il ne se passe rien, j'ai dû mal faire."
+        },
+        {
+          "etape": "À quoi verra-t-on que c'est réussi (Cible, Métrique, Période)",
+          "ecran": "/framing/dimensions",
+          "voulait": "Répondre sans savoir ce qu'est une métrique ici",
+          "a_fait": "Autre réponse puis À définir plus tard",
+          "attendait": "Pouvoir passer",
+          "resultat": "On exige une date de rappel et crée une tâche ; le calendrier s'ouvre et cache le bouton, premier clic raté",
+          "emotion": "agacée",
+          "verbatim": "On me demande une date pour dire que je ne sais pas, c'est bizarre."
+        },
+        {
+          "etape": "Enveloppe du budget",
+          "ecran": "/framing/dimensions (tableau Avancement)",
+          "voulait": "Noter 2 500 euros",
+          "a_fait": "Saisi 2 500 avec espace, laissé Confirmée",
+          "attendait": "2 500 euros",
+          "resultat": "L'écran affiche 2 500 € HT, mention que Lina n'avait pas donnée",
+          "emotion": "inquiète",
+          "verbatim": "Ça ajoute HT, je ne sais pas si le budget de Lina est hors taxes."
+        },
+        {
+          "etape": "Qui intervient sur le projet / Attribuer un rôle",
+          "ecran": "/framing/dimensions",
+          "voulait": "Ajouter Nora Vale (invitée) et Inès Dorval (beatmaker)",
+          "a_fait": "Cliqué Attribuer un rôle et ouvert la liste des rôles",
+          "attendait": "Un rôle invitée ou beatmaker",
+          "resultat": "Seulement Direction artistique, Direction créative, Mixage, Mastering",
+          "emotion": "perdue",
+          "verbatim": "Où je mets Inès, elle n'est dans aucune case ?"
+        },
+        {
+          "etape": "Compteur de questions restantes",
+          "ecran": "/framing/dimensions",
+          "voulait": "Savoir ce qui manquait pour finir",
+          "a_fait": "Sauté plusieurs questions avec la flèche, relu le haut et le bas de la page",
+          "attendait": "Un chiffre cohérent",
+          "resultat": "Le haut disait 2 questions restantes, le tableau en comptait 8 à répondre",
+          "emotion": "confuse",
+          "verbatim": "J'ai dû mal faire, il en reste soi-disant deux mais j'en vois huit."
+        },
+        {
+          "etape": "Ajouter un élément (état de départ)",
+          "ecran": "/framing/dimensions",
+          "voulait": "Écrire l'instru d'Inès dans la liste",
+          "a_fait": "Cliqué Ajouter un élément puis tapé directement sans cliquer dans le champ",
+          "attendait": "Que le texte aille dans le champ",
+          "resultat": "Une fenêtre Nouvelle dépense s'est ouverte toute seule, je l'ai refermée sans enregistrer",
+          "emotion": "effrayée",
+          "verbatim": "Une fenêtre dépense s'est ouverte, j'ai rien demandé."
+        },
+        {
+          "etape": "Travail commencé : tâches en cours",
+          "ecran": "/framing/dimensions",
+          "voulait": "Vérifier une information proposée",
+          "a_fait": "Cliqué Confirmer",
+          "attendait": "Comprendre ce que sont ces tâches",
+          "resultat": "Le chiffre passe de 4 à 7 tâches en cours, sans explication",
+          "emotion": "dubitative",
+          "verbatim": "Sept tâches en cours ? Mais je viens de commencer."
+        }
+      ],
+      "verbatims": [
+        "C'est quoi, une métrique, pour une chanson ?",
+        "Splits, je ne sais pas ce que c'est, je passe.",
+        "Participation featuring, Nora chante en invitée, je prends celle-là.",
+        "En attente de Claire Morel : j'attends la direction."
+      ]
+    },
+    {
+      "id": "T3",
+      "issue_declaree": "succes_difficile",
+      "pense_avoir_reussi": true,
+      "seq": 4,
+      "nb_actions": 12,
+      "moment_le_plus_penible": "Tomber sur une étape marquée À vous mais verrouillée, puis devoir deviner qu'il fallait passer par le Catalogue.",
+      "incidents": [
+        {
+          "etape": "Importer la version de départ du mix",
+          "ecran": "/master/source",
+          "voulait": "Déposer la maquette",
+          "a_fait": "Ouvrir l'étape depuis la page du titre",
+          "attendait": "Un endroit pour déposer le fichier",
+          "resultat": "Ce workflow démarre au lancement du plan du projet, après le Cadrage : verrouillé, alors que la page précédente disait À vous",
+          "emotion": "frustrée",
+          "verbatim": "On me dit que c'est à moi mais c'est verrouillé."
+        },
+        {
+          "etape": "Nom du fichier",
+          "ecran": "fenêtre Ajouter un fichier",
+          "voulait": "Être sûre de déposer sur le bon morceau",
+          "a_fait": "Déposé Lignes de fuite - maquette.wav sur Ciel de craie",
+          "attendait": "Un avertissement si le nom ne correspond pas",
+          "resultat": "Accepté sans rien dire, état Maquette présélectionné",
+          "emotion": "hésitante",
+          "verbatim": "Le fichier s'appelle Lignes de fuite mais c'est pour Ciel de craie, on m'a dit que c'est le même son."
+        }
+      ],
+      "verbatims": [
+        "Version de départ du mix, c'est ma maquette ?",
+        "Ah, ici ils parlent de maquette, enfin."
+      ]
+    },
+    {
+      "id": "T4",
+      "issue_declaree": "succes_difficile",
+      "pense_avoir_reussi": false,
+      "seq": 3,
+      "nb_actions": 9,
+      "moment_le_plus_penible": "L'onglet Droits : des sigles (SACEM, SCPP, SPPF, ADAMI, SPEDIDAM, ISWC) sans la moindre explication.",
+      "incidents": [
+        {
+          "etape": "Onglet Droits",
+          "ecran": "/catalog/masters/.../rights",
+          "voulait": "Savoir ce qu'il reste côté droits pour Nora et Inès",
+          "a_fait": "Ouvert l'onglet Droits et lu le tableau des déclarations",
+          "attendait": "Une liste en mots simples de ce qui manque et de qui doit le faire",
+          "resultat": "Six organismes à qualifier, aucune explication, aucun nom de personne",
+          "emotion": "découragée",
+          "verbatim": "SACEM, SCPP, SPPF... je demanderai à Lina."
+        },
+        {
+          "etape": "Ajouter Inès Dorval comme contributrice",
+          "ecran": "/catalog/masters/.../credits",
+          "voulait": "Noter qu'Inès a produit l'instru",
+          "a_fait": "Ajouter un contributeur, tapé Dorval puis Inès Dorval, ajouté au Réseau, choisi Beatmaker",
+          "attendait": "La retrouver dans la liste",
+          "resultat": "Inès n'existait pas dans le Réseau, il a fallu la créer ; le rôle Compositeur·rice s'est rempli tout seul, enregistré",
+          "emotion": "soulagée",
+          "verbatim": "Ah, le rôle est déjà rempli, c'est pratique."
+        }
+      ],
+      "verbatims": [
+        "Inès a produit l'instru, mais je ne vois pas où dire qu'elle la cède.",
+        "Pour Nora, un contrat de participation à valider ; pour Inès, un papier qui prouve qu'elle cède l'instru. Qui le fait ? Lina, je crois, et la direction valide."
+      ]
+    }
+  ],
+  "sus": [3, 4, 2, 4, 3, 4, 2, 4, 2, 5],
+  "entretien": {
+    "raconter": "C'est un outil où on suit la vie d'un morceau, de la signature de l'artiste à la sortie, avec plein de questions à répondre pour être sûr de ne rien oublier.",
+    "agace": "Les vingt questions une par une, ces dates à inventer pour dire que je ne sais pas, et ne pas trouver où mettre Nora et Inès.",
+    "pas_sur_que_ca_marche": "L'envoi à la direction (le message dit en attente mais je ne sais pas si Claire est prévenue), le compteur de questions qui ne collait pas, et le HT ajouté au budget.",
+    "pratique": "La fenêtre de dépôt du fichier qui propose Maquette toute seule, et le récapitulatif du brief avant l'envoi.",
+    "utiliserait": "Pas tout de suite : mon Trello et mon tableur me demandent moins de mots que je ne connais pas ; il faudrait que Lina m'explique les sigles.",
+    "un_mot": "interminable"
+  }
+}
