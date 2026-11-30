@@ -173,6 +173,7 @@ export async function readToPay(horizon: number): Promise<ReadResult> {
     today,
     until,
     engineMoves(data.engines, today, until, engineLabels),
+    data.recurring,
   ).filter((e) => e.direction === "out");
   const total = outs.reduce((sum, e) => sum + e.cents, 0);
   const late = outs.filter((e) => e.dueOn);

@@ -18,6 +18,7 @@ import {
   treasuryEvents,
   type TreasuryEvent,
 } from "@/lib/finance/treasury";
+import type { RecurringCharge } from "@/lib/finance/recurring";
 import type { FinanceSpend } from "@/lib/finance/spends";
 import type { FinanceLine } from "@/lib/finance/types";
 
@@ -98,6 +99,7 @@ export function cockpit({
   spends,
   alerts,
   engines,
+  recurring,
   today,
   horizon,
 }: {
@@ -107,6 +109,7 @@ export function cockpit({
   spends: FinanceSpend[];
   alerts: Alert[];
   engines?: EngineData;
+  recurring?: RecurringCharge[];
   today: string;
   horizon: number;
 }): Cockpit {
@@ -119,6 +122,7 @@ export function cockpit({
     today,
     until,
     engines ? engineMoves(engines, today, until, engineLabels) : [],
+    recurring,
   );
   const rows = liveBudgetRows(envelopes, spends);
 

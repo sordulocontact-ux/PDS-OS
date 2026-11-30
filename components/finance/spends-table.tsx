@@ -46,6 +46,7 @@ import {
 import type { FinanceTarget } from "@/lib/finance/treasury-queries";
 import { budget } from "@/lib/i18n/fr/budget";
 import { dialogs } from "@/lib/i18n/fr/dialogs";
+import { financeRecurring } from "@/lib/i18n/fr/finance-recurring";
 import { financeSpends } from "@/lib/i18n/fr/finance-spends";
 import { treasury } from "@/lib/i18n/fr/treasury";
 import { spendCashTone } from "@/lib/ui/state-tones";
@@ -54,6 +55,7 @@ import { formatAmount } from "@/lib/utils/money";
 import { cn } from "@/lib/utils";
 
 const fr = { budget, dialogs, financeSpends, treasury };
+const recurring = financeRecurring;
 
 const amount = (cents: number) => formatAmount(cents, { ht: false });
 
@@ -237,6 +239,7 @@ export function SpendsTable({
                         spend.subpost?.trim().toLowerCase() !==
                           partNames[spend.id]?.trim().toLowerCase() &&
                           spend.subpost,
+                        spend.recurringChargeId && recurring.spend.badge,
                         spend.rebillable && t.rebillable,
                       ]
                         .filter(Boolean)

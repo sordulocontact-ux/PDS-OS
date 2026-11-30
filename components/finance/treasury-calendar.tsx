@@ -73,7 +73,9 @@ export function TreasuryCalendar({
         })()
       : e.source.kind === "engine"
         ? fr.fundings.engines[e.source.engine]
-        : t.spend;
+        : e.source.kind === "recurring"
+          ? t.recurring
+          : t.spend;
 
   return (
     <PageSection id="finance-calendar" title={t.title}>
@@ -121,7 +123,8 @@ export function TreasuryCalendar({
                         ],
                         label: states.states[e.dueOn ? "late" : e.source.state],
                       }
-                    : e.source.kind === "engine"
+                    : e.source.kind === "engine" ||
+                        e.source.kind === "recurring"
                       ? {
                           tone: "neutral" as const,
                           label: states.states.expected,

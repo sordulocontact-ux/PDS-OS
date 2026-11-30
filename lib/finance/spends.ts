@@ -39,6 +39,8 @@ export type FinanceSpend = {
   paidByBank: boolean;
   proof: { path: string; name: string } | null;
   refused: boolean;
+  // Born of a recurring charge (« Récurrente »), which it leads to.
+  recurringChargeId: string | null;
 };
 
 /** The money out of a spend (HT + VAT when known). */

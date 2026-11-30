@@ -28,6 +28,10 @@ import {
   type Income,
   type IncomeState,
 } from "@/lib/finance/money-in";
+import {
+  recurringForecast,
+  type RecurringCharge,
+} from "@/lib/finance/recurring";
 import type { FinanceLine } from "@/lib/finance/types";
 
 // 1, 3 and 6 months and a year (Ibé, 17/11/2026: « des mois / année »; 30,
@@ -68,7 +72,9 @@ export type TreasuryEvent = {
     | { kind: "income"; id: string; state: IncomeState }
     | { kind: "spend"; id: string; status: FinanceLine["status"] }
     // Lot 5: an Orchard advance, a show's cost, a Pay Later installment.
-    | { kind: "engine"; engine: EngineMove["engine"] };
+    | { kind: "engine"; engine: EngineMove["engine"] }
+    // A due day of a recurring charge, not yet handed to a spend.
+    | { kind: "recurring"; id: string };
 };
 
 /** How an engine's move is named in the calendar. */
@@ -104,6 +110,7 @@ export function treasuryEvents(
   today: string,
   until: string,
   moves: EngineMove[] = [],
+  recurring: RecurringCharge[] = [],
 ): TreasuryEvent[] {
   const ins = incomes.flatMap((income): TreasuryEvent[] => {
     const cents = remainingCents(income);
@@ -157,7 +164,21 @@ export function treasuryEvents(
     artistId: null,
     source: { kind: "engine", engine: m.engine },
   }));
-  return [...ins, ...outs, ...engines].sort(
+  // Due days still to come: forecast as ordinary spends to pay.
+  const charges = recurringForecast(recurring, today, until).map(
+    (o): TreasuryEvent => ({
+      key: o.key,
+      day: o.day,
+      dueOn: null,
+      label: o.label,
+      direction: "out",
+      cents: o.cents,
+      projectId: null,
+      artistId: null,
+      source: { kind: "recurring", id: o.chargeId },
+    }),
+  );
+  return [...ins, ...outs, ...engines, ...charges].sort(
     (a, b) =>
       a.day.localeCompare(b.day) ||
       (a.direction === b.direction ? 0 : a.direction === "in" ? -1 : 1) ||
@@ -177,6 +198,7 @@ export function computeTreasury({
   incomes,
   upcoming,
   engines = EMPTY_ENGINES,
+  recurring = [],
   today,
   horizon,
   past = PAST_DAYS,
@@ -188,6 +210,7 @@ export function computeTreasury({
   incomes: Income[];
   upcoming: FinanceLine[];
   engines?: EngineData;
+  recurring?: RecurringCharge[];
   today: string;
   // TREASURY_HORIZONS on Trésorerie (up to a year); the Planning reads up to the end of
   // the month it shows (at most 180 days).
@@ -241,6 +264,7 @@ export function computeTreasury({
     today,
     until,
     engineMoves(engines, today, until, engineLabels),
+    recurring,
   );
   const byDay = new Map<string, number>();
   for (const e of events) byDay.set(e.day, (byDay.get(e.day) ?? 0) + signed(e));

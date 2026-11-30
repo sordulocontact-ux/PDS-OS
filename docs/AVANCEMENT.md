@@ -3633,3 +3633,11 @@ Conception 14, Marketing / Cadrage 15 ; proto « Blocages des parcours »).
   lancer = action du responsable sur le Plan du projet ; dépendances juridiques liées à leur démarche.
 - **Reste** : « Demander des fichiers » aux personnes sans compte (migration + lien privé) ; le SQL accepte encore
   un dépôt sans le Juridique prêt ; passage navigateur de l'équipe.
+
+## Charges récurrentes dans Finance (30/11/2026, branche `pre-prod`, message d'Ibé du 17/11)
+
+- Charge récurrente (mois, trimestre, année ; centre de coût ou hors budget ; prélevée ou non) : chaque échéance devient
+  une vraie dépense le jour venu (pg_cron + à l'enregistrement), les suivantes sont en prévision dans la Trésorerie et le
+  Planning. Page Finance › Dépenses › Charges récurrentes, total des charges fixes par mois, mention « Récurrente » sur
+  la dépense. `docs/ARCHITECTURE.md` § 8 ter ter, « Charges récurrentes ».
+- Migration `20261130100101` appliquée en local seulement ; pgTAP `finance_recurring.test.sql` 25/25.

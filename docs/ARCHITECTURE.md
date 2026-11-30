@@ -3947,6 +3947,25 @@ justificatif », P2 du ticket Cockpit Finance).
   tous). `check_budget_part` est `security definer` : une business manager sans `view_all_projects` découpe un budget de
   projet qu'elle ne voit pas.
 
+### Charges récurrentes (30/11/2026, Ibé 17/11 : « des charges répétitives… qui apparaissent dans le planning »)
+
+- **Modèle** : `finance_recurring_charges` (`20261130100101_finance_recurring_charges.sql`) : libellé, montant HT, TVA,
+  centre de coût ou « hors budget » seulement (les dépenses que la Finance écrit), fournisseur, fréquence (mois, trimestre,
+  année), première échéance, fin facultative, « prélevée automatiquement ». Lecture `read_finance`, écriture
+  `manage_finance`, jamais supprimée : « Arrêter » pose la fin à aujourd'hui.
+- **Chaque échéance devient une vraie dépense le jour venu** (`budget_lines.recurring_charge_id` + `recurring_on`, uniques
+  ensemble) : `finance_generate_recurring()` (`security definer`), par `pg_cron` chaque nuit à 03:10 (`finance-recurring`)
+  et tout de suite après l'enregistrement (un utilisateur doit nommer la charge et avoir `manage_finance`). Statut `paid` si
+  prélevée, sinon `committed`. Échéance k = première + k × 1/3/12 mois, jour coupé à la fin du mois, toujours compté depuis
+  la première (pas de dérive). Rien avant le jour de création (`starts_generating_on`, déjà dans les comptes) ;
+  `last_generated_on` : une dépense supprimée n'est jamais recréée. Modifier une charge ne change que les échéances à venir.
+- **Prévision** : les échéances pas encore créées (`recurringForecast`, `lib/finance/recurring.ts`, TTC) entrent dans
+  `treasuryEvents` (source `recurring`) : courbe, point bas, calendrier, Planning (origine « Charge récurrente »), cockpit,
+  « À payer » de PO ; une fois créée, la dépense compte à leur place (pas de double compte). Un mouvement ouvre
+  `/app/finance/depenses/recurrentes?ouvrir=<id>`.
+- **Écrans** : Finance › Dépenses › Charges récurrentes (`components/finance/recurring/`), total « charges fixes / mois »
+  (HT, trimestre /3, année /12), fiche, formulaire ; une dépense née d'une charge dit « Récurrente » et mène à sa charge.
+
 ## 8 quater. Retours sur l'application (`/app/feedback`)
 
 Circuit : l'équipe écrit au **DG**, chaque retour devient un sujet « À examiner », le DG

@@ -23,6 +23,7 @@ export const financePlanning = {
     orchard: "Avance The Orchard",
     show: "Émission",
     pay_later: "Pay Later",
+    recurring: "Charge récurrente",
   },
   // A move opened in the side sheet, without leaving the page.
   record: {
@@ -30,6 +31,7 @@ export const financePlanning = {
     spends: "Voir dans Dépenses",
     incomes: "Voir dans Factures",
     fundings: "Voir dans Financements",
+    recurring: "Voir la charge récurrente",
     missing: "Cette fiche n'est plus dans la liste.",
   },
   paidLabel: "Dépenses payées",

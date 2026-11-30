@@ -26,7 +26,7 @@ import {
 import { financePlanning as t } from "@/lib/i18n/fr/finance-planning";
 
 export type PlanningOrigin =
-  "income" | "spend" | "paid" | "orchard" | "show" | "pay_later";
+  "income" | "spend" | "paid" | "orchard" | "show" | "pay_later" | "recurring";
 
 export type PlanningMove = {
   key: string;
@@ -74,7 +74,9 @@ function forecastMove(e: Treasury["events"][number]): PlanningMove {
         ? "income"
         : source.kind === "spend"
           ? "spend"
-          : source.engine,
+          : source.kind === "recurring"
+            ? "recurring"
+            : source.engine,
     target: targetOfEvent(source),
   };
 }

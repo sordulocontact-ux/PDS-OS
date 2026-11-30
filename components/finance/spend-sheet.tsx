@@ -1,7 +1,4 @@
 import { SheetFacts, SheetHead } from "@/components/ui/side-sheet";
-import Link from "next/link";
-
-import { Button } from "@/components/ui/button";
 import type { RowAction } from "@/components/ui/row-actions";
 import { DueDate } from "@/components/ui/due-date";
 import { StatusBadge } from "@/components/ui/status-badge";
@@ -12,14 +9,19 @@ import {
   spendTtc,
   type FinanceSpend,
 } from "@/lib/finance/spends";
+import { ViewLink } from "@/components/ui/view-link";
+import { routes } from "@/lib/auth/redirects";
 import { budget } from "@/lib/i18n/fr/budget";
+import { financeRecurring } from "@/lib/i18n/fr/finance-recurring";
 import { financeSheet } from "@/lib/i18n/fr/finance-home";
 import { treasury } from "@/lib/i18n/fr/treasury";
 import { spendCashTone } from "@/lib/ui/state-tones";
 import { formatAmount } from "@/lib/utils/money";
 import { PostLabel } from "@/components/finance/post-label";
+import { SheetActions } from "@/components/finance/sheet-actions";
 import { SpendProof } from "@/components/finance/spend-proof";
 
+const fr = { financeRecurring };
 const t = financeSheet.spend;
 const amount = (cents: number) => formatAmount(cents, { ht: false });
 
@@ -79,6 +81,21 @@ export function SpendSheet({
             ),
           },
           ...(part ? [{ label: t.part, value: part }] : []),
+          ...(spend.recurringChargeId
+            ? [
+                {
+                  label: fr.financeRecurring.spend.fact,
+                  value: (
+                    <ViewLink
+                      href={`${routes.financeRecurring}?ouvrir=${spend.recurringChargeId}`}
+                      className="underline underline-offset-4"
+                    >
+                      {fr.financeRecurring.spend.open}
+                    </ViewLink>
+                  ),
+                },
+              ]
+            : []),
           { label: t.supplier, value: spend.supplier ?? financeSheet.none },
           { label: t.date, value: sheetDay(spend.spentOn) },
           ...(spend.dueOn
@@ -126,29 +143,7 @@ export function SpendSheet({
           ...(spend.note ? [{ label: t.note, value: spend.note }] : []),
         ]}
       />
-      {actions.length > 0 && (
-        <div
-          role="group"
-          aria-label={financeSheet.actions}
-          className="flex flex-wrap gap-2"
-        >
-          {actions.map((a) => {
-            const Icon = a.icon;
-            return (
-              <Button
-                key={a.key}
-                variant="outline"
-                size="sm"
-                onClick={a.onSelect}
-                render={a.href ? <Link href={a.href} /> : undefined}
-              >
-                {Icon && <Icon aria-hidden data-icon="inline-start" />}
-                {a.label}
-              </Button>
-            );
-          })}
-        </div>
-      )}
+      <SheetActions actions={actions} />
     </>
   );
 }

@@ -158,6 +158,7 @@ export const treasury = {
       in: "Entrée",
       out: "Sortie",
       spend: "Dépense",
+      recurring: "Charge récurrente",
     },
   },
 

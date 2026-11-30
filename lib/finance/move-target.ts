@@ -7,7 +7,7 @@ import type { TreasuryEvent } from "@/lib/finance/treasury";
 
 export type MoveTarget =
   | { kind: "spend" | "income"; id: string }
-  | { kind: "link"; where: "spends" | "fundings"; href: string };
+  | { kind: "link"; where: "spends" | "fundings" | "recurring"; href: string };
 
 export const fundingsTarget = (): MoveTarget => ({
   kind: "link",
@@ -19,5 +19,11 @@ export const fundingsTarget = (): MoveTarget => ({
 export function targetOfEvent(source: TreasuryEvent["source"]): MoveTarget {
   if (source.kind === "income") return { kind: "income", id: source.id };
   if (source.kind === "spend") return { kind: "spend", id: source.id };
+  if (source.kind === "recurring")
+    return {
+      kind: "link",
+      where: "recurring",
+      href: `${routes.financeRecurring}?ouvrir=${encodeURIComponent(source.id)}`,
+    };
   return fundingsTarget();
 }

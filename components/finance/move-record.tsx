@@ -126,7 +126,9 @@ export function MoveRecord({
     target.kind === "link"
       ? target.where === "spends"
         ? t.spends
-        : t.fundings
+        : target.where === "recurring"
+          ? t.recurring
+          : t.fundings
       : target.kind === "spend"
         ? t.spends
         : t.incomes;

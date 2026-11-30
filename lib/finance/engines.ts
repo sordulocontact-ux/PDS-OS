@@ -103,7 +103,9 @@ export type EngineMove = {
   engine: "orchard" | "show" | "pay_later";
 };
 
-const addMonths = (day: string, months: number) => {
+/** A day `months` later (or earlier), the day cut to the month's end
+ * (31 → 30, 28), as Postgres' `date + interval 'n months'`. */
+export const addMonths = (day: string, months: number) => {
   const [y, m, d] = day.split("-").map(Number);
   const date = new Date(Date.UTC(y, m - 1 + months, 1));
   const last = new Date(

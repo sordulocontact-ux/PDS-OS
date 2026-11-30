@@ -67,6 +67,7 @@ export async function loadSpends(): Promise<{
           ? { path: r.proof_path, name: r.proof_name }
           : null,
       refused: r.refused,
+      recurringChargeId: r.recurring_charge_id ?? null,
     })),
     error: Boolean(error),
   };

@@ -4226,6 +4226,8 @@ export type Database = {
           proof_name: string | null
           proof_path: string | null
           rebillable: boolean
+          recurring_charge_id: string | null
+          recurring_on: string | null
           refusal_reason: string | null
           refused_at: string | null
           refused_by: string | null
@@ -4267,6 +4269,8 @@ export type Database = {
           proof_name?: string | null
           proof_path?: string | null
           rebillable?: boolean
+          recurring_charge_id?: string | null
+          recurring_on?: string | null
           refusal_reason?: string | null
           refused_at?: string | null
           refused_by?: string | null
@@ -4308,6 +4312,8 @@ export type Database = {
           proof_name?: string | null
           proof_path?: string | null
           rebillable?: boolean
+          recurring_charge_id?: string | null
+          recurring_on?: string | null
           refusal_reason?: string | null
           refused_at?: string | null
           refused_by?: string | null
@@ -4397,6 +4403,13 @@ export type Database = {
             columns: ["project_id", "organization_id"]
             isOneToOne: false
             referencedRelation: "projects"
+            referencedColumns: ["id", "organization_id"]
+          },
+          {
+            foreignKeyName: "budget_lines_recurring_same_org"
+            columns: ["recurring_charge_id", "organization_id"]
+            isOneToOne: false
+            referencedRelation: "finance_recurring_charges"
             referencedColumns: ["id", "organization_id"]
           },
           {
@@ -21292,6 +21305,98 @@ export type Database = {
           },
         ]
       }
+      finance_recurring_charges: {
+        Row: {
+          amount_cents: number
+          autopaid: boolean
+          cost_center_id: string | null
+          created_at: string
+          created_by: string | null
+          ends_on: string | null
+          first_on: string
+          frequency: string
+          id: string
+          label: string
+          last_generated_on: string | null
+          off_budget: boolean
+          organization_id: string
+          starts_generating_on: string
+          supplier_contact_id: string | null
+          supplier_name: string | null
+          updated_at: string
+          vat_bp: number | null
+        }
+        Insert: {
+          amount_cents: number
+          autopaid?: boolean
+          cost_center_id?: string | null
+          created_at?: string
+          created_by?: string | null
+          ends_on?: string | null
+          first_on: string
+          frequency: string
+          id?: string
+          label: string
+          last_generated_on?: string | null
+          off_budget?: boolean
+          organization_id: string
+          starts_generating_on?: string
+          supplier_contact_id?: string | null
+          supplier_name?: string | null
+          updated_at?: string
+          vat_bp?: number | null
+        }
+        Update: {
+          amount_cents?: number
+          autopaid?: boolean
+          cost_center_id?: string | null
+          created_at?: string
+          created_by?: string | null
+          ends_on?: string | null
+          first_on?: string
+          frequency?: string
+          id?: string
+          label?: string
+          last_generated_on?: string | null
+          off_budget?: boolean
+          organization_id?: string
+          starts_generating_on?: string
+          supplier_contact_id?: string | null
+          supplier_name?: string | null
+          updated_at?: string
+          vat_bp?: number | null
+        }
+        Relationships: [
+          {
+            foreignKeyName: "finance_recurring_charges_cost_center_same_org"
+            columns: ["cost_center_id", "organization_id"]
+            isOneToOne: false
+            referencedRelation: "finance_cost_centers"
+            referencedColumns: ["id", "organization_id"]
+          },
+          {
+            foreignKeyName: "finance_recurring_charges_created_by_fkey"
+            columns: ["created_by"]
+            isOneToOne: false
+            referencedRelation: "people"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "finance_recurring_charges_organization_id_fkey"
+            columns: ["organization_id"]
+            isOneToOne: false
+            referencedRelation: "organizations"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "finance_recurring_charges_supplier_same_org"
+            columns: ["supplier_contact_id", "organization_id"]
+            isOneToOne: false
+            referencedRelation: "network_contacts"
+            referencedColumns: ["id", "organization_id"]
+          },
+        ]
+      }
       finance_reminders: {
         Row: {
           channel: string
@@ -27980,6 +28085,10 @@ export type Database = {
         Args: { p_name: string; p_permission: string }
         Returns: boolean
       }
+      finance_generate_recurring: {
+        Args: { p_charge_id?: string }
+        Returns: number
+      }
       finance_income_settled: { Args: { p_income: string }; Returns: number }
       finance_targets: {
         Args: never
@@ -29136,6 +29245,7 @@ export type Database = {
           supplier_name: string
           validator_person_id: string
           vat_bp: number
+          recurring_charge_id: string | null
         }[]
       }
       revise_cost_center: {

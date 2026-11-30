@@ -10,6 +10,8 @@ import {
   type FinanceFile,
   type Income,
 } from "@/lib/finance/money-in";
+import { loadRecurringCharges } from "@/lib/finance/recurring-queries";
+import type { RecurringCharge } from "@/lib/finance/recurring";
 import type { PaidDay, Statement } from "@/lib/finance/treasury";
 import type { FinanceLine } from "@/lib/finance/types";
 import { createClient } from "@/lib/supabase/server";
@@ -31,6 +33,7 @@ export type TreasuryData = {
   upcoming: FinanceLine[];
   targets: FinanceTarget[];
   engines: EngineData;
+  recurring: RecurringCharge[];
   error: boolean;
 };
 
@@ -50,29 +53,38 @@ const SIGNED_SECONDS = 3600;
  */
 export async function loadTreasury(until: string): Promise<TreasuryData> {
   const supabase = await createClient();
-  const [statement, settings, incomes, cashOut, upcoming, targets, engines] =
-    await Promise.all([
-      supabase
-        .from("treasury_balances")
-        .select("balance_cents, as_of")
-        .order("as_of", { ascending: false })
-        .order("created_at", { ascending: false })
-        .limit(1)
-        .maybeSingle(),
-      supabase.from("treasury_settings").select("reserve_cents").maybeSingle(),
-      supabase
-        .from("finance_incomes")
-        .select(INCOME_COLUMNS)
-        .order("expected_on", { ascending: true }),
-      supabase.rpc("finance_cash_out"),
-      supabase.rpc("finance_lines", {
-        p_kind: "upcoming",
-        p_to: until,
-        p_limit: 200,
-      }),
-      supabase.rpc("finance_targets"),
-      loadEngines(supabase),
-    ]);
+  const [
+    statement,
+    settings,
+    incomes,
+    cashOut,
+    upcoming,
+    targets,
+    engines,
+    recurring,
+  ] = await Promise.all([
+    supabase
+      .from("treasury_balances")
+      .select("balance_cents, as_of")
+      .order("as_of", { ascending: false })
+      .order("created_at", { ascending: false })
+      .limit(1)
+      .maybeSingle(),
+    supabase.from("treasury_settings").select("reserve_cents").maybeSingle(),
+    supabase
+      .from("finance_incomes")
+      .select(INCOME_COLUMNS)
+      .order("expected_on", { ascending: true }),
+    supabase.rpc("finance_cash_out"),
+    supabase.rpc("finance_lines", {
+      p_kind: "upcoming",
+      p_to: until,
+      p_limit: 200,
+    }),
+    supabase.rpc("finance_targets"),
+    loadEngines(supabase),
+    loadRecurringCharges(supabase),
+  ]);
   const results = { statement, settings, incomes, cashOut, upcoming, targets };
   for (const [name, result] of Object.entries(results))
     if (result.error)
@@ -193,7 +205,10 @@ export async function loadTreasury(until: string): Promise<TreasuryData> {
         : [],
     ),
     engines: engines.engines,
+    recurring: recurring.charges,
     error:
-      engines.error || Object.values(results).some((r) => Boolean(r.error)),
+      engines.error ||
+      recurring.error ||
+      Object.values(results).some((r) => Boolean(r.error)),
   };
 }

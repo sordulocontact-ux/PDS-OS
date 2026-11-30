@@ -94,6 +94,7 @@ export default async function FinanceOverviewPage({
           spends: budgets.spends,
           alerts: watch.alerts,
           engines: data.engines,
+          recurring: data.recurring,
           today,
           horizon,
         })}

@@ -3,6 +3,7 @@ import { IconMoneyBillCoin } from "nucleo-sharp-essential";
 import { FormMessage } from "@/components/auth/form-message";
 import { QuickExpenseButton } from "@/components/budget/quick-expense-button";
 import { FinanceFrame } from "@/components/finance/finance-frame";
+import { RecurringLink } from "@/components/finance/recurring/recurring-link";
 import { SpendsList } from "@/components/finance/spends-list";
 import { EmptyNote, EmptyState } from "@/components/shell/empty-state";
 import { SegmentedLinks } from "@/components/ui/segmented-control";
@@ -111,7 +112,13 @@ export default async function FinanceSpendsPage({
     justificatif: withoutProof ? "sans" : null,
   };
   const action = canManage ? <QuickExpenseButton /> : undefined;
-  const add = canManage ? <QuickExpenseButton iconOnly /> : undefined;
+  // « Charges récurrentes » beside the « + »: outline, a place to go.
+  const add = (
+    <>
+      <RecurringLink />
+      {canManage && <QuickExpenseButton iconOnly />}
+    </>
+  );
   const nothing = data.spends.length === 0 && !data.error;
 
   return (
