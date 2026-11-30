@@ -2,6 +2,7 @@
 
 import { Popover as PopoverPrimitive } from "@base-ui/react/popover";
 
+import { ListViewsProvider } from "@/components/ui/list-views";
 import { popupMotion } from "@/components/ui/popup-motion";
 import { cn } from "@/lib/utils";
 
@@ -45,7 +46,8 @@ function PopoverContent({
           )}
           {...props}
         >
-          {children}
+          {/* A search in a menu never takes the page's views (list-views). */}
+          <ListViewsProvider value={null}>{children}</ListViewsProvider>
         </PopoverPrimitive.Popup>
       </PopoverPrimitive.Positioner>
     </PopoverPrimitive.Portal>

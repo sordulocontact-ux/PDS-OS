@@ -10,6 +10,7 @@ import {
   useDialogGuard,
   useDialogGuardNote,
 } from "@/components/ui/dialog-guard";
+import { ListViewsProvider } from "@/components/ui/list-views";
 import { useDesignStyle } from "@/components/shell/use-design-style";
 import {
   panelWidth,
@@ -128,7 +129,7 @@ function DialogContent({
           {...guardProps}
           {...props}
         >
-          {children}
+          <ListViewsProvider value={null}>{children}</ListViewsProvider>
           {showClose && (
             <DialogPrimitive.Close
               render={
@@ -167,7 +168,8 @@ function DialogContent({
         {...guardProps}
         {...props}
       >
-        {children}
+        {/* A search in a form never takes the page's views (list-views). */}
+        <ListViewsProvider value={null}>{children}</ListViewsProvider>
         {showClose && (
           <DialogPrimitive.Close
             render={

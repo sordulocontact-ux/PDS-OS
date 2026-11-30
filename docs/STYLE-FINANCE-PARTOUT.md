@@ -265,11 +265,14 @@ liste.
 
 Ordre, sans rien d'autre au-dessus :
 
-1. **Une ligne d'outils** (`SearchableList` + `ListToolbar`) : la **recherche** à gauche (elle prend la place,
-   `flex-[2_1_18rem]`) ; à droite, dans cet ordre : les **filtres** (`UrlFilters`, état dans l'URL), le filtre
-   segmenté des vues avec leurs comptes (`DataTableViews segmented`), le menu **« Colonnes »** si le tableau a
-   des colonnes optionnelles, puis l'**action** : « + » en bouton-icône noir (`iconOnly`, infobulle 150 ms) ou
-   le bouton à libellé de la page.
+1. **Une ligne d'outils** (`SearchableList` + `ListToolbar`), dans cet ordre (Sacha 30/11/2026) : le filtre
+   **segmenté des vues** avec leurs comptes à gauche (`DataTableViews`), la **recherche** (elle prend la place,
+   `flex-[2_1_12rem]`), le bouton **« Filtres »** (`UrlFilters`, état dans l'URL ; sur cette ligne les axes sont
+   toujours dans son panneau, jamais en listes déroulantes), le menu **« Colonnes »** si le tableau a des
+   colonnes optionnelles, puis l'**action** calée à droite : « + » en bouton-icône noir (`iconOnly`, infobulle
+   150 ms) ou le bouton à libellé de la page. Câblé dans les briques communes (30/11/2026, Projets avait les vues sur une
+   ligne à part) : `DataTableViews` passe vues et action à son `ListToolbar` (`ui/list-views.tsx`), aucune page
+   n'a à les placer elle-même.
 2. **Le tableau** (§ 6.3).
 3. **Le total** de ce qui est listé, sous le tableau, aligné à droite, 14 px secondaire, le nombre puis les
    montants (`tabular-nums`), le total final à l'encre ; il **suit la recherche et les filtres** (modèle `Total`

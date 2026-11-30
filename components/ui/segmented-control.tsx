@@ -139,7 +139,9 @@ export function SegmentedControl<V extends string>({
   );
 }
 
-/** Views of a page in the URL (?vue=…), as the same bar of links. */
+/** Views of a page as the same bar: a link when the view is in the URL
+ * (?vue=…), a button when the page filters in place (`onSelect`, Projets);
+ * both can sit in one bar (Projets' « Archivés » is the server's). */
 export function SegmentedLinks({
   label,
   options,
@@ -147,7 +149,14 @@ export function SegmentedLinks({
   className,
 }: {
   label: string;
-  options: { key?: string; href: string; label: ReactNode; current: boolean }[];
+  options: ({
+    key?: string;
+    label: ReactNode;
+    current: boolean;
+  } & (
+    | { href: string; onSelect?: never }
+    | { href?: never; onSelect: () => void }
+  ))[];
   fill?: boolean;
   className?: string;
 }) {
@@ -164,17 +173,30 @@ export function SegmentedLinks({
       className={cn(frameClass(fill), className)}
     >
       <Ground groundRef={groundRef} />
-      {options.map((option) => (
-        <ViewLink
-          key={option.key ?? option.href}
-          data-segment
-          href={option.href}
-          aria-current={option.current ? "page" : undefined}
-          className={segmentClass(option.current, fill)}
-        >
-          <ButtonRoll>{option.label}</ButtonRoll>
-        </ViewLink>
-      ))}
+      {options.map((option, index) =>
+        option.href !== undefined ? (
+          <ViewLink
+            key={option.key ?? option.href}
+            data-segment
+            href={option.href}
+            aria-current={option.current ? "page" : undefined}
+            className={segmentClass(option.current, fill)}
+          >
+            <ButtonRoll>{option.label}</ButtonRoll>
+          </ViewLink>
+        ) : (
+          <button
+            key={option.key ?? index}
+            type="button"
+            data-segment
+            aria-pressed={option.current}
+            onClick={option.onSelect}
+            className={segmentClass(option.current, fill)}
+          >
+            <ButtonRoll>{option.label}</ButtonRoll>
+          </button>
+        ),
+      )}
     </nav>
   );
 }

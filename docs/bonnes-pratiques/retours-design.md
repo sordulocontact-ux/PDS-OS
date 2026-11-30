@@ -466,3 +466,17 @@ qui a été fait.
   « Récurrentes » de Finance › Dépenses, plus une page à part.
 - **À retenir** : une variante d'un même geste (une fois / qui revient) est un choix en tête de son formulaire et une vue
   de sa liste, jamais un bouton ni une page de plus. Partir du geste de l'utilisateur, pas de l'objet en base.
+
+## 30/11/2026 : vues, recherche et action sur une seule ligne
+
+- **Ce que Sacha a dit** : « est-ce que ça serait pas possible de tout mettre sur la même ligne » (Projets : vues
+  et « Nouveau projet » sur une ligne, recherche pleine largeur et « Filtres » sur la suivante). Puis, après une
+  première version qui suivait le § 6.1 (recherche, filtres, vues, action) : « c'est pas le beau design que je
+  voulais » : le segmenté à gauche, la recherche, « Filtres », les boutons d'action au bout.
+- **Règle** : une seule ligne d'outils au-dessus du tableau : **vues → recherche → Filtres → action à droite**.
+  Les filtres s'ouvrent depuis le bouton « Filtres », jamais en listes déroulantes sur cette ligne (elles la
+  coupaient en deux sur Réseau). Une recherche de 900 px pour un texte d'aide de 40 caractères gaspille une ligne.
+- **Fait** : dans les briques communes, pas sur Projets seul : `DataTableViews` passe vues et action à
+  `ListToolbar` (`ui/list-views.tsx`), `FilterBar` passe en bouton « Filtres » sur cette ligne ; toutes les listes
+  à recherche suivent. Trop étroit (Réseau à 1400 px : 4 vues, « Mes listes », « Nouveau contact »), l'action
+  passe dessous, calée à droite.

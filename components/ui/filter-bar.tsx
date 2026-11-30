@@ -14,6 +14,7 @@ import {
   DropdownMenuSeparator,
   DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu";
+import { useListViews } from "@/components/ui/list-views";
 import {
   optionsWithValues,
   type FilterControl,
@@ -67,10 +68,15 @@ export function FilterBar({
   const selects = offered.filter((filter) => !filter.menuOnly);
   const more = offered.filter((filter) => filter.menuOnly);
   const active = offered.some((filter) => filter.values.length > 0);
+  // On a line that also holds the list's views and the page's action
+  // (list-views.tsx), the axes always go behind « Filtres »: the line must
+  // hold on one line (Sacha 30/11/2026, Réseau's three selects pushed it
+  // onto two).
+  const oneLine = useListViews() !== null;
 
   return (
     <>
-      {selects.length > MAX_SELECTS ? (
+      {oneLine || selects.length > MAX_SELECTS ? (
         <FilterPanel filters={offered} />
       ) : (
         <>
@@ -183,7 +189,9 @@ function FilterSelect({ filter }: { filter: FilterControl }) {
   );
 }
 
-/** One line under the tabs: the search, then the filters (`FilterBar`). */
+/** One line above the table: the views handed down by `DataTableViews`
+ * (list-views.tsx), the search, the filters (`FilterBar`), then the page's
+ * action at the end (Sacha 30/11/2026). */
 export function ListToolbar({
   search,
   children,
@@ -191,14 +199,22 @@ export function ListToolbar({
   search: React.ReactNode;
   children?: React.ReactNode;
 }) {
+  const list = useListViews();
   return (
-    <div className="flex flex-wrap items-center gap-3">
-      {/* Twice a filter's share: the search is the first way in. */}
-      <div className="min-w-0 flex-[2_1_18rem]">{search}</div>
+    <div
+      data-list-toolbar={list ? "" : undefined}
+      className="flex flex-wrap items-center gap-3"
+    >
+      {list?.views}
+      {/* Twice a filter's share: the search is the first way in. 12rem
+          before it goes under: the views and the action keep one line
+          (Réseau, 30/11/2026). */}
+      <div className="min-w-0 flex-[2_1_12rem]">{search}</div>
       {/* Its own fragment: filters drawn by the page's server component
           came in beside the search as a list child without a key (React's
           warning on Contrats and Deals, 25/11/2026). */}
       <Fragment>{children}</Fragment>
+      {list?.action}
     </div>
   );
 }
