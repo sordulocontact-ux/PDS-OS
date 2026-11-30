@@ -803,6 +803,14 @@ d'abord à la Stratégie (`app/(app)/app/projects/[projectId]/strategy`,
 - Actions de la page (proposer, dicter) à droite du titre ; boutons d'une réponse en bas
   à droite, secondaires en `ghost` d'abord, le principal (noir) en dernier.
 
+### Variante d'un même geste : un choix, pas un bouton (Sacha, 30/11/2026)
+
+Une variante d'un même geste (une dépense ponctuelle ou qui revient chaque mois) est un **choix en tête de son
+formulaire** et une **vue de sa liste**, jamais un bouton, un formulaire ni une page de plus. On part du geste de
+l'utilisateur (« j'ajoute une dépense »), pas de l'objet en base (une charge récurrente est un modèle qui crée des
+dépenses). Exemple : « Ajouter une dépense » commence par « Ponctuelle / Récurrente » ; Finance › Dépenses a la vue
+« Récurrentes ». Retour complet : `docs/bonnes-pratiques/retours-design.md`.
+
 ### Personnes et pré-remplissage
 
 Règles de Sacha (07/10/2026), pour **toute** l'application :

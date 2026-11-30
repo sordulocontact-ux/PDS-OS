@@ -455,3 +455,14 @@ qui a été fait.
   déjà la transition, un fondu de plus retarderait chaque clic de la barre).
 - **À retenir** : une animation accompagne un changement d'état (ouvrir, replier, apparaître, partir), jamais un
   geste répété au clavier ; ce qui part part plus vite que ce qui arrive ; une seule courbe pour toute l'app.
+
+## 30/11/2026 : les charges récurrentes séparées des dépenses
+
+- **Ce que Sacha a dit** : « c'est un très mauvais design de séparer les dépenses normales et récurrentes. Elles doivent
+  être sur la même page, sur le même bouton, il faut juste choisir au début si c'est une dépense récurrente ou non ».
+- **Cause** : la charge récurrente avait été pensée comme un objet de la base (un modèle qui crée des dépenses), d'où une
+  page, un bouton et un formulaire à elle ; pour qui l'utilise, c'est une dépense qui revient.
+- **Fait** : « Ajouter une dépense » demande d'abord « Ponctuelle / Récurrente » ; les charges sont une vue
+  « Récurrentes » de Finance › Dépenses, plus une page à part.
+- **À retenir** : une variante d'un même geste (une fois / qui revient) est un choix en tête de son formulaire et une vue
+  de sa liste, jamais un bouton ni une page de plus. Partir du geste de l'utilisateur, pas de l'objet en base.

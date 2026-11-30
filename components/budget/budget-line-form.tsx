@@ -1,6 +1,6 @@
 "use client";
 
-import { useRef, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 
 import { Field } from "@/components/auth/field";
 import { FormMessage } from "@/components/auth/form-message";
@@ -34,6 +34,7 @@ import {
   type ExpenseTarget,
 } from "@/lib/budget/types";
 import { lineFormErrors, type BudgetLineInitial } from "@/lib/budget/line-form";
+import type { SpendDraft } from "@/lib/budget/spend-draft";
 import { uploadBudgetProof } from "@/lib/budget/upload-proof";
 import { uploadFinanceFile } from "@/lib/finance/upload-file";
 import { parseEurosToCents } from "@/lib/projects/schemas";
@@ -47,7 +48,9 @@ const fr = { budget };
  * first (a photo, never required), the amount, what it is, its poste
  * (suggested from the label, MKT-S1-15), its state and its day, then the
  * lever and deliverable of a project. `initial`: a new line already filled
- * (PO, quick entry). `onCancel`: when cancelling is not just closing (PO's
+ * (PO, quick entry). `draft` / `onDraft`: what a new spend shares with a
+ * recurring charge, taken over and handed back as it is typed (« Ajouter
+ * une dépense » keeps it when the reader switches). `onCancel`: when cancelling is not just closing (PO's
  * panel). Missing fields turn red at the first try only (CLAUDE.md,
  * « Formulaires »).
  */
@@ -56,6 +59,8 @@ export function BudgetLineForm({
   targets = [],
   line,
   initial,
+  draft,
+  onDraft,
   levers = [],
   deliverables = [],
   organizationId = null,
@@ -70,6 +75,8 @@ export function BudgetLineForm({
   targets?: ExpenseTarget[];
   line: BudgetLine | null;
   initial?: BudgetLineInitial;
+  draft?: SpendDraft;
+  onDraft?: (draft: SpendDraft) => void;
   levers?: BudgetLever[];
   deliverables?: BudgetDeliverable[];
   // Where a proof is uploaded; no proof field without it.
@@ -90,8 +97,10 @@ export function BudgetLineForm({
   const root = useRef<HTMLFormElement>(null);
   const submit = useWriteSubmit(onDone, t.saved);
   const [v, setV] = useState({
-    label: line?.label ?? initial?.label ?? "",
-    amount: line ? centsToInput(line.amountCents) : (initial?.amount ?? ""),
+    label: line?.label ?? draft?.label ?? initial?.label ?? "",
+    amount: line
+      ? centsToInput(line.amountCents)
+      : (draft?.amount ?? initial?.amount ?? ""),
     status: line?.status ?? initial?.status ?? "planned",
     spentOn: line?.spentOn ?? initial?.spentOn ?? todayInParis(),
     note: line?.note ?? initial?.note ?? "",
@@ -105,18 +114,35 @@ export function BudgetLineForm({
   });
   const [details, setDetails] = useState<SpendDetails>({
     // A new spend: 20 %, the common rate; an old one keeps « not given ».
-    vat: line ? (line.vatBp === null ? "" : String(line.vatBp)) : "2000",
-    supplierContactId: line?.supplierContactId ?? "",
-    supplierName: line?.supplierContactId ? "" : (line?.supplierName ?? ""),
+    vat: line
+      ? line.vatBp === null
+        ? ""
+        : String(line.vatBp)
+      : (draft?.vat ?? "2000"),
+    supplierContactId:
+      line?.supplierContactId ?? draft?.supplierContactId ?? "",
+    supplierName: line?.supplierContactId
+      ? ""
+      : (line?.supplierName ?? draft?.supplierName ?? ""),
     dueOn: line?.dueOn ?? "",
     rebillable: line?.rebillable ?? false,
     validatorId: line?.validatorId ?? "",
   });
   const [partId, setPartId] = useState<string | undefined>(undefined);
   const [proof, setProof] = useState<File | null>(null);
-  const [chosen, setChosen] = useState(preferredTargetKey);
+  const [chosen, setChosen] = useState(draft?.targetKey || preferredTargetKey);
   const target =
     fixedTarget ?? targets.find((o) => targetKey(o) === chosen) ?? null;
+  useEffect(() => {
+    onDraft?.({
+      label: v.label,
+      amount: v.amount,
+      vat: details.vat,
+      supplierContactId: details.supplierContactId,
+      supplierName: details.supplierName,
+      targetKey: chosen,
+    });
+  }, [onDraft, v.label, v.amount, details, chosen]);
   const [tried, setTried] = useState(false);
   const none = (value: string) => (value === NONE ? "" : value);
   // A line that follows an invoice: its amount and state are the invoice's.

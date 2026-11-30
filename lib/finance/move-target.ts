@@ -3,6 +3,7 @@
 // sheet, or, for a move no single record stands behind (an engine's, the
 // spends paid that day), a short sheet with the link to its page. Client-safe.
 import { routes } from "@/lib/auth/redirects";
+import { recurringHref } from "@/lib/finance/spend-links";
 import type { TreasuryEvent } from "@/lib/finance/treasury";
 
 export type MoveTarget =
@@ -23,7 +24,7 @@ export function targetOfEvent(source: TreasuryEvent["source"]): MoveTarget {
     return {
       kind: "link",
       where: "recurring",
-      href: `${routes.financeRecurring}?ouvrir=${encodeURIComponent(source.id)}`,
+      href: recurringHref(source.id),
     };
   return fundingsTarget();
 }

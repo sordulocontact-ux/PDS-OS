@@ -3962,9 +3962,15 @@ justificatif », P2 du ticket Cockpit Finance).
 - **Prévision** : les échéances pas encore créées (`recurringForecast`, `lib/finance/recurring.ts`, TTC) entrent dans
   `treasuryEvents` (source `recurring`) : courbe, point bas, calendrier, Planning (origine « Charge récurrente »), cockpit,
   « À payer » de PO ; une fois créée, la dépense compte à leur place (pas de double compte). Un mouvement ouvre
-  `/app/finance/depenses/recurrentes?ouvrir=<id>`.
-- **Écrans** : Finance › Dépenses › Charges récurrentes (`components/finance/recurring/`), total « charges fixes / mois »
-  (HT, trimestre /3, année /12), fiche, formulaire ; une dépense née d'une charge dit « Récurrente » et mène à sa charge.
+  `/app/finance/depenses?vue=recurrentes&charge=<id>` (`recurringHref`).
+- **Écrans** (une seule page, Sacha 30/11/2026 : « elles doivent être sur la même page, sur le même bouton ») : le « + »
+  « Ajouter une dépense » (`QuickExpenseDialog` → `QuickSpendForm`) ouvre sur un choix « Ponctuelle / Récurrente »
+  (`SegmentedControl`, offert si `loadExpenseTargets().canRecur` = `manage_finance`) ; libellé, montant, TVA, fournisseur et
+  budget compatible sont gardés d'un choix à l'autre (`SpendDraft`, `draft` / `onDraft` de `BudgetLineForm` et
+  `RecurringForm`). Les charges sont la vue « Récurrentes » de Finance › Dépenses (`?vue=recurrentes`, `arretees` pour les
+  arrêtées, fiche par `?charge=<id>`, `RecurringView` sous la même barre d'outils, total « charges fixes / mois » en tête ;
+  vue montrée à qui gère la Finance ou s'il existe une charge) ; dans cette vue le « + » s'ouvre sur « Récurrente ». Une
+  dépense née d'une charge dit « Récurrente » et mène à sa charge.
 
 ## 8 quater. Retours sur l'application (`/app/feedback`)
 

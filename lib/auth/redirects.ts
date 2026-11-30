@@ -150,7 +150,6 @@ export const routes = {
   financeBudgets: "/app/finance/budgets",
   financeIncomes: "/app/finance/encaissements",
   financeSpends: "/app/finance/depenses",
-  financeRecurring: "/app/finance/depenses/recurrentes",
   financeFundings: "/app/finance/financements",
   financeReconcile: "/app/finance/rapprochement",
   financeReceipts: "/app/finance/justificatifs",

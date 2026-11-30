@@ -3,7 +3,7 @@
 import { IconPlus } from "nucleo-sharp-essential";
 import { useState } from "react";
 
-import { BudgetLineForm } from "@/components/budget/budget-line-form";
+import { QuickSpendForm } from "@/components/budget/quick-spend-form";
 import { targetKey } from "@/components/budget/budget-target-field";
 import { FormMessage } from "@/components/auth/form-message";
 import { Button } from "@/components/ui/button";
@@ -14,6 +14,7 @@ import {
   TooltipContent,
   TooltipTrigger,
 } from "@/components/ui/tooltip";
+import type { SpendKind } from "@/lib/budget/spend-draft";
 import { loadExpenseTargets } from "@/lib/budget/target-actions";
 import { budget } from "@/lib/i18n/fr/budget";
 import { dialogs } from "@/lib/i18n/fr/dialogs";
@@ -29,12 +30,15 @@ const fr = { budget, dialogs };
 export function QuickExpenseButton({
   outline = false,
   iconOnly = false,
+  initialKind,
 }: {
   // Among other actions of the same weight (Finance's overview).
   outline?: boolean;
   // « + » alone at the end of a list's tools (Finance › Dépenses, as the
   // proto), its name said by the tooltip and to screen readers.
   iconOnly?: boolean;
+  // The form opens on « Récurrente » (Finance › Dépenses › Récurrentes).
+  initialKind?: SpendKind;
 }) {
   const t = fr.budget;
   const [open, setOpen] = useState(false);
@@ -66,7 +70,11 @@ export function QuickExpenseButton({
           {t.add}
         </Button>
       )}
-      <QuickExpenseDialog open={open} onOpenChange={setOpen} />
+      <QuickExpenseDialog
+        open={open}
+        onOpenChange={setOpen}
+        initialKind={initialKind}
+      />
     </>
   );
 }
@@ -77,12 +85,14 @@ export function QuickExpenseDialog({
   open,
   onOpenChange,
   preferredProjectId,
+  initialKind,
 }: {
   open: boolean;
   onOpenChange: (open: boolean) => void;
   // The project the reader is on: its target comes first if they may aim
   // at it (the shell's « + »), changeable.
   preferredProjectId?: string;
+  initialKind?: SpendKind;
 }) {
   const t = fr.budget;
   return (
@@ -101,11 +111,10 @@ export function QuickExpenseDialog({
           data.targets.length === 0 ? (
             <FormMessage kind="info">{t.form.noTargets}</FormMessage>
           ) : (
-            <BudgetLineForm
-              target={null}
+            <QuickSpendForm
               targets={data.targets}
-              line={null}
-              initial={{ status: "paid" }}
+              canRecur={data.canRecur}
+              initialKind={initialKind}
               organizationId={data.organizationId}
               preferredTargetKey={
                 preferredProjectId &&

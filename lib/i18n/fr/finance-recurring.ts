@@ -1,5 +1,6 @@
-/** Finance › Dépenses › Récurrentes: the charges that come back each month,
- * quarter or year (Ibé, 17/11/2026), their due days born as spends. */
+/** Finance › Dépenses › « Récurrentes »: the charges that come back each
+ * month, quarter or year (Ibé, 17/11/2026), their due days born as spends;
+ * added from the one « Ajouter une dépense » (Sacha, 30/11/2026). */
 
 export const financeRecurring = {
   errors: {
@@ -19,15 +20,21 @@ export const financeRecurring = {
     changed: "Charge récurrente modifiée",
     stopped: "Charge récurrente arrêtée",
   },
-  title: "Charges récurrentes",
-  back: "Dépenses",
-  // The link from Finance › Dépenses.
-  link: "Charges récurrentes",
   loadError: "Les charges récurrentes n'ont pas pu être chargées.",
-  emptyTitle: "Aucune charge récurrente",
+  // The first choice of « Ajouter une dépense ».
+  kind: {
+    label: "Type de dépense",
+    once: "Ponctuelle",
+    recurring: "Récurrente",
+  },
+  // The page's view next to « Toutes » and « Sans justificatif ».
+  tab: "Récurrentes",
+  search: "Rechercher",
+  searchLabel: "Rechercher dans les charges récurrentes",
+  noResult: (query: string) => `Aucune charge ne correspond à « ${query} ».`,
+  emptyTitle: "Aucune charge récurrente.",
   emptyView: "Aucune charge arrêtée.",
   emptyRunning: "Aucune charge en cours.",
-  new: "Nouvelle charge récurrente",
   edit: "Modifier",
   stop: "Arrêter",
   views: { label: "Charges", running: "En cours", stopped: "Arrêtées" },
@@ -77,7 +84,8 @@ export const financeRecurring = {
     amount: "Montant HT (€)",
     vat: "TVA",
     ttc: (amount: string) => `Soit ${amount} TTC`,
-    envelope: "Budget",
+    // The same word as the spend form's.
+    envelope: "Pour",
     envelopePlaceholder: "Choisir un budget",
     envelopeSearch: "Rechercher un budget",
     envelopeNone: "Aucun budget ne correspond.",

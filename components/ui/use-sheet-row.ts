@@ -7,11 +7,12 @@ import { useState } from "react";
  * The row of a list open in its side sheet (Finance, lot 3), opened at once
  * when the address names it (`?ouvrir=<id>`, from the ⌘K search, lot 5),
  * also when it changes while the list is shown. The sheet follows its row
- * by id, not by place: a row that moves in the list once saved (a note
+ * by id (`param` names it when a page has two kinds of rows: Dépenses' recurring
+ * charges are `?charge=`), not by place: a row that moves in the list once saved (a note
  * written in its sheet goes first) stays the one open; a row gone closes it.
  */
-export function useSheetRow(ids: string[]) {
-  const wanted = useSearchParams().get("ouvrir");
+export function useSheetRow(ids: string[], param = "ouvrir") {
+  const wanted = useSearchParams().get(param);
   const known = (id: string | null) => (id && ids.includes(id) ? id : null);
   const [openId, setOpenId] = useState<string | null>(() => known(wanted));
   const [seen, setSeen] = useState(wanted);

@@ -2,6 +2,8 @@
 
 import { useState } from "react";
 
+import { targetKey } from "@/components/budget/budget-target-field";
+import type { SpendDraft } from "@/lib/budget/spend-draft";
 import { centsToInput } from "@/lib/budget/types";
 import type {
   RecurringCharge,
@@ -28,6 +30,55 @@ export type RecurringInitial = Partial<{
   endsOn: string;
   autopaid: boolean;
 }>;
+
+const COST_CENTER = "cost_center:";
+
+/** What a recurring charge starts with when the reader switches to it from
+ * a one-off spend: the shared fields, and the budget if a charge can go
+ * there (a cost center or « Hors budget », not a project or an artist). */
+export function initialOfDraft(
+  draft: SpendDraft,
+  base?: RecurringInitial,
+): RecurringInitial {
+  const envelope = draft.targetKey.startsWith(COST_CENTER)
+    ? draft.targetKey.slice(COST_CENTER.length)
+    : draft.targetKey === targetKey({ kind: "off_budget", id: "" })
+      ? OFF
+      : "";
+  return {
+    ...base,
+    label: draft.label,
+    amount: draft.amount,
+    vatBp: draft.vat === "" ? null : Number(draft.vat),
+    envelope,
+    supplierContactId: draft.supplierContactId,
+    supplierName: draft.supplierName,
+  };
+}
+
+/** The other way: what a one-off spend takes over. */
+export function draftOfValues(v: {
+  label: string;
+  amount: string;
+  vat: string;
+  envelope: string;
+  supplierContactId: string;
+  supplierName: string;
+}): SpendDraft {
+  return {
+    label: v.label,
+    amount: v.amount,
+    vat: v.vat,
+    supplierContactId: v.supplierContactId,
+    supplierName: v.supplierName,
+    targetKey:
+      v.envelope === OFF
+        ? targetKey({ kind: "off_budget", id: "" })
+        : v.envelope
+          ? `${COST_CENTER}${v.envelope}`
+          : "",
+  };
+}
 
 const vatText = (bp: number | null | undefined) =>
   bp === null ? "" : String(bp ?? 2000);

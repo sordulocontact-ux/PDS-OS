@@ -1,6 +1,6 @@
 "use client";
 
-import { useRef } from "react";
+import { useEffect, useRef } from "react";
 
 import { Field } from "@/components/auth/field";
 import { FieldError, FormMessage } from "@/components/auth/form-message";
@@ -8,6 +8,8 @@ import { SupplierField } from "@/components/budget/supplier-field";
 import { VatField } from "@/components/budget/vat-field";
 import {
   OFF,
+  draftOfValues,
+  initialOfDraft,
   useRecurringForm,
   type RecurringInitial,
 } from "@/components/finance/recurring/use-recurring-form";
@@ -17,6 +19,7 @@ import { DialogFormActions } from "@/components/ui/dialog-form-actions";
 import { Label } from "@/components/ui/label";
 import { SearchSelect } from "@/components/ui/search-select";
 import { useWriteSubmit } from "@/components/ui/use-write-submit";
+import type { SpendDraft } from "@/lib/budget/spend-draft";
 import {
   RECURRING_FREQUENCIES,
   type RecurringCharge,
@@ -25,10 +28,12 @@ import {
   createRecurringCharge,
   updateRecurringCharge,
 } from "@/lib/finance/recurring-actions";
-import type { FinanceTarget } from "@/lib/finance/treasury-queries";
 import { financeRecurring } from "@/lib/i18n/fr/finance-recurring";
 
 export type { RecurringInitial };
+
+/** A budget a charge can go on: a cost center. */
+export type RecurringBudget = { id: string; name: string };
 
 const fr = { financeRecurring };
 
@@ -37,19 +42,26 @@ const fr = { financeRecurring };
  * 17/11/2026): label, amount HT and VAT, budget (a cost center or « Hors
  * budget »), supplier, frequency, first due day, last day, and whether it
  * is debited on its own. Missing fields turn red at the first try only.
- * `initial`: a new charge already filled; `charge`: the one changed.
+ * `initial`: a new charge already filled; `charge`: the one changed;
+ * `draft` / `onDraft`: the fields shared with a one-off spend, taken over
+ * and handed back as they are typed (« Ajouter une dépense » keeps them
+ * when the reader switches).
  */
 export function RecurringForm({
   charge,
   initial,
-  targets,
+  draft,
+  onDraft,
+  budgets,
   onDone,
   onCancel = onDone,
 }: {
   charge: RecurringCharge | null;
   initial?: RecurringInitial;
-  // The Finance's cost centers (names only).
-  targets: FinanceTarget[];
+  draft?: SpendDraft;
+  onDraft?: (draft: SpendDraft) => void;
+  // The Finance's cost centers, not archived.
+  budgets: RecurringBudget[];
   onDone: () => void;
   onCancel?: () => void;
 }) {
@@ -58,14 +70,34 @@ export function RecurringForm({
   const root = useRef<HTMLFormElement>(null);
   const submit = useWriteSubmit(onDone, done.created);
   const { v, set, cents, shown, missing, tried, setTried, toInput } =
-    useRecurringForm(charge, initial);
+    useRecurringForm(charge, draft ? initialOfDraft(draft, initial) : initial);
+
+  useEffect(() => {
+    onDraft?.(
+      draftOfValues({
+        label: v.label,
+        amount: v.amount,
+        vat: v.vat,
+        envelope: v.envelope,
+        supplierContactId: v.supplierContactId,
+        supplierName: v.supplierName,
+      }),
+    );
+  }, [
+    onDraft,
+    v.label,
+    v.amount,
+    v.vat,
+    v.envelope,
+    v.supplierContactId,
+    v.supplierName,
+  ]);
 
   const envelopes = {
     "": t.envelopePlaceholder,
     [OFF]: t.offBudget,
     ...Object.fromEntries(
-      targets
-        .filter((x) => x.kind === "cost_center" && !x.archived)
+      [...budgets]
         .sort((a, b) => a.name.localeCompare(b.name, "fr"))
         .map((x) => [x.id, x.name]),
     ),
@@ -94,16 +126,6 @@ export function RecurringForm({
 
   return (
     <form ref={root} noValidate onSubmit={send} className="flex flex-col gap-5">
-      <Field
-        name="label"
-        label={t.label}
-        aria-required
-        maxLength={200}
-        autoComplete="off"
-        value={v.label}
-        error={shown.label}
-        onChange={(e) => set({ label: e.target.value })}
-      />
       <div className="grid gap-5 sm:grid-cols-2">
         <Field
           name="amount"
@@ -122,6 +144,16 @@ export function RecurringForm({
           onChange={(vat) => set({ vat })}
         />
       </div>
+      <Field
+        name="label"
+        label={t.label}
+        aria-required
+        maxLength={200}
+        autoComplete="off"
+        value={v.label}
+        error={shown.label}
+        onChange={(e) => set({ label: e.target.value })}
+      />
       <div className="grid gap-1.5">
         <Label htmlFor="recurring-envelope" required>
           {t.envelope}

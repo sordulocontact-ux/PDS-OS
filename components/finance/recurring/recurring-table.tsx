@@ -40,7 +40,7 @@ const day = (value: string) => formatDay(value, { weekday: false });
 /**
  * The recurring charges of Finance, one row each: what, how much, how often,
  * when it comes next, on which budget. A row opens its side sheet (also from
- * `?ouvrir=<id>`, the Planning's link); the Finance changes or stops it.
+ * `?charge=<id>`, the Planning's link); the Finance changes or stops it.
  */
 export function RecurringTable({
   charges,
@@ -53,7 +53,10 @@ export function RecurringTable({
   canManage: boolean;
   today: string;
 }) {
-  const [sheet, setSheet] = useSheetRow(charges.map((c) => c.id));
+  const [sheet, setSheet] = useSheetRow(
+    charges.map((c) => c.id),
+    "charge",
+  );
   const [open, setOpen] = useState<{
     kind: "edit" | "stop";
     charge: RecurringCharge;
@@ -195,7 +198,9 @@ export function RecurringTable({
           open
           onOpenChange={(next) => !next && setOpen(null)}
           charge={open.charge}
-          targets={targets}
+          budgets={targets
+            .filter((x) => x.kind === "cost_center" && !x.archived)
+            .map((x) => ({ id: x.id, name: x.name }))}
         />
       )}
       {open?.kind === "stop" && (

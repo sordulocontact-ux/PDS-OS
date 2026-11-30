@@ -19,15 +19,18 @@ const RECENT = 5;
  * first, then « Hors budget » (a structure spend must be found, UX test of
  * 15/11/2026), then by name; each with the sub-budgets the reader may see
  * (24/11/2026: the Finance all, a project's owner their project's). Read
- * with the user's session; the database still decides on saving.
+ * with the user's session; the database still decides on saving. `canRecur`:
+ * the form may offer « Récurrente ».
  */
 export async function loadExpenseTargets(): Promise<{
   organizationId: string | null;
   targets: ExpenseTarget[];
+  // The reader may also write a recurring charge (the Finance, 30/11/2026).
+  canRecur: boolean;
 }> {
   const access = await requireApproved();
   if (!access.organizationId || !access.personId)
-    return { organizationId: null, targets: [] };
+    return { organizationId: null, targets: [], canRecur: false };
   const supabase = await createClient();
   const artists = can(access, "read_artist_budgets");
   const finance = can(access, "manage_finance");
@@ -128,6 +131,7 @@ export async function loadExpenseTargets(): Promise<{
     .sort((a, b) => rank(a) - rank(b));
   return {
     organizationId: access.organizationId,
+    canRecur: finance,
     targets: [
       ...sorted.filter((t) => t.recent),
       ...offBudget,

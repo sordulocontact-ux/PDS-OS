@@ -10,7 +10,7 @@ import {
   type FinanceSpend,
 } from "@/lib/finance/spends";
 import { ViewLink } from "@/components/ui/view-link";
-import { routes } from "@/lib/auth/redirects";
+import { recurringHref } from "@/lib/finance/spend-links";
 import { budget } from "@/lib/i18n/fr/budget";
 import { financeRecurring } from "@/lib/i18n/fr/finance-recurring";
 import { financeSheet } from "@/lib/i18n/fr/finance-home";
@@ -87,7 +87,7 @@ export function SpendSheet({
                   label: fr.financeRecurring.spend.fact,
                   value: (
                     <ViewLink
-                      href={`${routes.financeRecurring}?ouvrir=${spend.recurringChargeId}`}
+                      href={recurringHref(spend.recurringChargeId)}
                       className="underline underline-offset-4"
                     >
                       {fr.financeRecurring.spend.open}

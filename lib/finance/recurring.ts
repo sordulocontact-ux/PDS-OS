@@ -138,3 +138,25 @@ export function recurringForecast(
     })
     .sort((a, b) => a.day.localeCompare(b.day) || a.key.localeCompare(b.key));
 }
+
+/** The charges of the « Récurrentes » view: the running ones (next due day
+ * first), the stopped ones (last ended first), and the monthly total of the
+ * running ones. */
+export function splitCharges(charges: RecurringCharge[], today: string) {
+  const running = charges
+    .filter((c) => isActive(c, today))
+    .sort(
+      (a, b) =>
+        (nextOccurrence(a, today) ?? "").localeCompare(
+          nextOccurrence(b, today) ?? "",
+        ) || a.label.localeCompare(b.label, "fr"),
+    );
+  const stopped = charges
+    .filter((c) => !isActive(c, today))
+    .sort((a, b) => (b.endsOn ?? "").localeCompare(a.endsOn ?? ""));
+  return {
+    running,
+    stopped,
+    monthly: running.reduce((sum, c) => sum + monthlyCents(c), 0),
+  };
+}

@@ -25,3 +25,13 @@ export function spendsHref(filter: {
   ).toString();
   return query ? `${routes.financeSpends}?${query}` : routes.financeSpends;
 }
+
+/** Finance › Dépenses on its « Récurrentes » view (one page with the spends,
+ * 30/11/2026), a charge's sheet open when `charge` names it. */
+export function recurringHref(charge?: string): string {
+  const query = new URLSearchParams({
+    vue: "recurrentes",
+    ...(charge ? { charge } : {}),
+  }).toString();
+  return `${routes.financeSpends}?${query}`;
+}
