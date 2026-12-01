@@ -180,7 +180,7 @@ Demande de Sacha : « je voudrais pouvoir ajouter une image dans une conversatio
   saisie de PO (`AssistantComposer`, compacte, « Je veux… », trombone et micro compris). Choisir ou envoyer = **le geste de
   « Parler à PO »** (`AskPoButton`) : `startSharedChat()` (nouvelle conversation, jamais un `Chat` vidé), origine
   « Finance › Vue d'ensemble » pour le lien de retour, question envoyée, page `/app/assistant`. Pas de second assistant.
-- **Suggestions selon le poste** : la direction commence par le point bas, la Finance (business manager, Business) par les
+- **Suggestions selon le poste** : la direction commence par le point bas, la Finance (poste Business ; plus le business manager depuis le 01/12/2026) par les
   factures en retard. Sans relevé de compte, pas de suggestion de point bas ; sans enveloppe, « voir les dépenses sans
   justificatif ». La cheffe de projet du proto n'a pas cette page : sans `read_finance`, Finance lui est fermée (son budget
   se lit par `budget`).

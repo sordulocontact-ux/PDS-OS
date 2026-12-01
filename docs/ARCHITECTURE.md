@@ -1155,7 +1155,12 @@ s'afficher sans chargement.
   `project_stage_id`, `call_id`, `master_id` via `project_masters`, le projet et ses titres), une
   incrémentation par projet et par transaction ; exclus : `project_live`, `notifications`, les parties
   de l'enregistreur. **Toute nouvelle table liée à un projet** : `select public.attach_project_live();`
-  dans sa migration. Ce qui ne mène à aucun projet (un nom dans le Réseau) est relu après 5 min ;
+  dans sa migration. **Un contact du Réseau mène à ses projets** depuis le 01/12/2026 (mode `contact` de
+  `project_live_tick`, `20261201100301`) : son artiste (titre, invité, artiste du projet), lui-même
+  (crédit, invité, personne du Juridique, fiche) ou l'homonyme d'un crédit non relié ; avant, « Ajouter au
+  Réseau » depuis le Juridique laissait « Pas dans le Réseau » 5 min et faisait créer l'artiste deux fois
+  (BOBYTO, réunion du 30/11). Un seul contact actif par fiche artiste (`network_artist_taken`). Ce qui ne
+  mène à aucun projet est relu après 5 min ;
   les liens signés durent 15 min au moins. **Après 5 min** (retour sur un projet après une pause), une
   vue dont les tables n'ont pas changé est encore servie, au plus 8 h, et **recalculée en arrière-plan
   une fois la réponse envoyée** (`after`) : on n'attend plus les ~260 requêtes du projet (1,3 s au lieu
@@ -3541,7 +3546,10 @@ Demande de Sacha : « une vue finance complète, une sorte de dashboard financie
 (rapports), Copilot Money (budget face au réel), Origin, Wise et Mercury (recherche Mobbin du 12/11).
 
 - **Qui** : permission `read_finance`, à la direction, aux business managers et au poste business (Sacha :
-  « ça sera que ces trois rôles »). Entrée « Finance » de la barre latérale, juste après Dépenses, qui
+  « ça sera que ces trois rôles »). **Plus le business manager depuis le 01/12/2026** (Ibé, réunion du 30/11 :
+  « il gère que les deals », migration `20261201100201`, qui retire aussi `manage_finance`). Sa barre
+  latérale ne montre plus le groupe Label (`LABEL_WORK`, `lib/ui/nav-items.ts`), ni pour le poste business :
+  Mon espace et Business seulement. Entrée « Finance » de la barre latérale, juste après Dépenses, qui
   **reste** la liste des lignes (Sacha : l'onglet Dépenses ne devient pas Finance).
 - **Lecture** : quatre fonctions `security definer` de `20261112150101_finance.sql`, qui ne renvoient rien sans
   `read_finance` : `finance_month_totals()` (lignes sommées par mois, projet ou artiste, poste et état, avec le
@@ -3580,7 +3588,7 @@ part financée), puis Rapprochement Qonto, alertes et moteurs (Orchard, Pay Late
   page, `?periode=`), `encaissements` (`?vue=a-encaisser|retard|encaissees|annulees`). Cadre commun
   `FinanceFrame` (titre « Finance », action de la page, onglets `SectionTabs` au lieu du menu latéral des
   maquettes) ; `/app/expenses` prend ce cadre pour qui a `read_finance` (onglet « Dépenses »).
-- **Droits** : `manage_finance` (nouvelle, direction + business managers + business) écrit ; `read_finance`
+- **Droits** : `manage_finance` (nouvelle, direction + business ; business managers jusqu'au 01/12/2026) écrit ; `read_finance`
   lit. Cachées en production du 13 au 17/11/2026, ouvertes en prod le 17/11 (Sacha).
 - **Tables** (`20261113100101_treasury.sql`) : `treasury_balances` (relevé du compte : solde, date ; jamais
   modifié, le plus récent fait foi), `treasury_settings` (réserve minimale), `finance_incomes` (entrée

@@ -122,14 +122,14 @@ export function CallWorkspace({
       />
       {canEdit && stage === "planned" && todos.length === 0 && (
         // Another day: nothing to do now, but a module's « Enregistrer
-        // l'échange » lands here (#call-recording), folded.
+        // l'échange » and « Rejoindre »'s reminder land here
+        // (#call-recording). Open (Ibé 30/11/2026 never found it folded).
         <PageSection
           id="call-recording"
           title={fr.calls.details.recordTitle}
           description={fr.calls.details.recordLater}
           card
           collapsible
-          defaultOpen={false}
         >
           <CallRecording call={call} />
         </PageSection>

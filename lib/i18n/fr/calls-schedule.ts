@@ -141,8 +141,8 @@ export const details = {
     googleFailed:
       "Participants enregistrés, mais Google Agenda n'a pas été mis à jour : prévenez les nouveaux invités.",
   },
-  // The recording of a call to come another day, folded.
+  // The recording of a call to come another day.
   recordTitle: "Enregistrer le call",
   recordLater:
-    "À ouvrir au moment du call : PDS OS enregistre l'onglet de la visio et votre micro.",
+    "Au moment du call : PDS OS enregistre l'onglet de la visio et votre micro.",
 } as const;

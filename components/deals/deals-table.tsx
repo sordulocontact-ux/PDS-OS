@@ -71,7 +71,11 @@ export function DealsTable({
   today: string;
 }) {
   const t = fr.deals.table;
-  const columns = contracts ? 7 : 5;
+  // Only the reader's own deals (a negotiator): who negotiates says nothing
+  // (Ibé 30/11/2026).
+  const all = groups ? groups.flatMap((g) => g.rows) : rows;
+  const showAssignee = !all.every((d) => d.mine);
+  const columns = (contracts ? 7 : 5) - (showAssignee ? 0 : 1);
   // The text columns share the width (Sacha, 12/11/2026: everything sat on
   // the left, the space left unused after « Négocié par »); the stage keeps
   // its 192 px.
@@ -123,9 +127,11 @@ export function DealsTable({
           </DataTableCell>
         </>
       )}
-      <DataTableCell hideBelow="lg" fill>
-        {deal.assignee?.name ?? t.unassigned}
-      </DataTableCell>
+      {showAssignee && (
+        <DataTableCell hideBelow="lg" fill>
+          {deal.assignee?.name ?? t.unassigned}
+        </DataTableCell>
+      )}
     </DataTableRow>
   );
   return (
@@ -153,9 +159,11 @@ export function DealsTable({
             </DataTableHead>
           </>
         )}
-        <DataTableHead icon="person" hideBelow="lg" fill>
-          {t.assignee}
-        </DataTableHead>
+        {showAssignee && (
+          <DataTableHead icon="person" hideBelow="lg" fill>
+            {t.assignee}
+          </DataTableHead>
+        )}
       </DataTableHeader>
       <DataTableBody>
         {groups

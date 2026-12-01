@@ -1,5 +1,6 @@
 -- Finance (supabase/migrations/20261112150101_finance.sql): read_finance is
--- the direction's, the business managers' and « business »'s only; they read
+-- the direction's and « business »'s only (the business manager's until
+-- 20261201100201); they read
 -- every total of the organization through the finance_* functions, while the
 -- rows keep their own rules (a project's lines read as the Finance since 20261124190101).
 -- Run with `supabase test db`.
@@ -58,12 +59,12 @@ values (pg_temp.id_of('org'), pg_temp.id_of('p_morris'), null, 'Studio', 120000,
 
 -- The permission ----------------------------------------------------------------------------
 select ok('read_finance' = any (public.role_permissions('general_director'))
-          and 'read_finance' = any (public.role_permissions('business_manager'))
           and 'read_finance' = any (public.role_permissions('business')),
-  'the direction, the business managers and business read the finance');
+  'the direction and business read the finance');
 select ok(not ('read_finance' = any (public.role_permissions('project_manager')))
-          and not ('read_finance' = any (public.role_permissions('creative_director'))),
-  'project managers and the creative director do not');
+          and not ('read_finance' = any (public.role_permissions('creative_director')))
+          and not ('read_finance' = any (public.role_permissions('business_manager'))),
+  'project managers, the creative director and the business manager (Ibé 30/11/2026) do not');
 
 -- Business reads every total, not the rows ----------------------------------------------------
 select pg_temp.act_as(pg_temp.id_of('thibault'));

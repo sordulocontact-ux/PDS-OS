@@ -106,6 +106,7 @@ async function withContext(access: Access, rows: Row[]): Promise<Deal[]> {
                 name: personName(r.assignee.first_name, r.assignee.last_name),
               }
             : null,
+        mine: me !== null && r.assignee_person_id === me,
         nextAction: r.next_action,
         nextActionOn: r.next_action_on,
         followUpOn: r.follow_up_on,

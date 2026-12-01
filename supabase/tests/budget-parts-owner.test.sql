@@ -26,7 +26,7 @@ insert into ids select r.name, pg_temp.new_user('bpo-' || r.name || '-' || (sele
 insert into ids select 'org', id from public.organizations where slug = 'pds';
 update public.memberships m set status = 'approved', role = r.role
   from (values ('director', 'general_director'), ('owner', 'project_manager'),
-               ('other', 'project_manager'), ('finance', 'business_manager')) as r (name, role)
+               ('other', 'project_manager'), ('finance', 'business')) as r (name, role)
  where m.person_id = (select person_id from public.accounts
                        where id = (select id from ids where name = r.name));
 insert into ids select name || '_person', a.person_id

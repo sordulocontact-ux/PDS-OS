@@ -78,6 +78,9 @@ export type Deal = {
   // The participation's contract status, never copied on the deal.
   contractStatus: string | null;
   assignee: { id: string; name: string } | null;
+  // The reader negotiates it: « Négocié par » is not shown to him (Ibé
+  // 30/11/2026: « c'est lui qui négocie »).
+  mine: boolean;
   nextAction: string | null;
   nextActionOn: string | null;
   followUpOn: string | null;

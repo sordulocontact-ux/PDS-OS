@@ -250,6 +250,9 @@ export const network = {
     members:
       "Des personnes sont rattachées à cette organisation : détachez-les avant d'en faire une personne.",
     failed: "Le contact n'a pas pu être enregistré. Réessayez.",
+    // Another contact already stands for this artist page (20261201100301).
+    artistTaken:
+      "Cet artiste est déjà dans le Réseau : retrouvez-le dans la liste plutôt que d'en créer un second.",
     picture:
       "L'image n'a pas pu être enregistrée. Réessayez avec un JPEG, un PNG ou un WebP.",
   },

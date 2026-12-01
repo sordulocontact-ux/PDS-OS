@@ -265,7 +265,8 @@ par les tickets ou laissé « à confirmer », donc décidé provisoirement ou r
   Depuis le 12/11/2026, la page **Finance** (`read_finance` : direction, business managers, business,
   décision de Sacha) montre les totaux de toute l'équipe, sans ouvrir l'accès aux lignes elles-mêmes.
   Depuis le 13/11/2026 (ticket « Cockpit Finance » d'Ibé), « la Finance » = business managers et poste
-  business (Sacha) : avec la direction, ils saisissent le solde du compte, la réserve minimale et l'argent
+  business (Sacha). **Depuis le 01/12/2026, plus le business manager** (Ibé, réunion du 30/11 : « il gère
+  que les deals », migration `20261201100201`) : « la Finance » = poste business. Avec la direction, elle saisit le solde du compte, la réserve minimale et l'argent
   entrant (`manage_finance`). Point à trancher : montants des entrées et relevés en TTC, dépenses en HT
   jusqu'au lot Dépenses.
   Lots 2 à 7 du même ticket (13/11/2026, décisions de Claude, à confirmer avec Ibé) : une entrée porte au
