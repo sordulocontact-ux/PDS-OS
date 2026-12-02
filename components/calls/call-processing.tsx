@@ -61,6 +61,7 @@ export function CallProcessing({
   hasTranscript,
   fromMeet = false,
   ownerName = null,
+  fallback,
 }: {
   projectId: string | null;
   callId: string;
@@ -71,6 +72,10 @@ export function CallProcessing({
   fromMeet?: boolean;
   // The project's owner, the only one who relaunches a failed processing.
   ownerName?: string | null;
+  // The module's way on when processing keeps failing, beside « Réessayer »
+  // (the Cadrage's « Continuer sans le compte rendu », 02/12/2026): a failed
+  // report never holds the module back, the transcript stays in Notes.
+  fallback?: React.ReactNode;
 }) {
   const t = fr.calls.process;
   const router = useRouter();
@@ -197,9 +202,10 @@ export function CallProcessing({
             {errorText(error ?? errorCode)}
           </p>
           {canEdit ? (
-            <Button onClick={() => void run()} className="justify-self-start">
-              {t.retry}
-            </Button>
+            <div className="flex flex-wrap gap-2">
+              <Button onClick={() => void run()}>{t.retry}</Button>
+              {fallback}
+            </div>
           ) : ownerName ? (
             <p className="text-sm text-muted-foreground">
               {t.retryBy(ownerName)}

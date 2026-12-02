@@ -4,6 +4,7 @@ import { MeetingSummaryBlock } from "@/components/calls/meeting/meeting-summary-
 import { MeetingSummaryFor } from "@/components/calls/meeting/meeting-summary-for";
 import { PlannedCallInPlace } from "@/components/calls/prep/planned-call-in-place";
 import { CancelExchangeButton } from "@/components/framing/start/cancel-exchange-button";
+import { ContinueWithoutReportButton } from "@/components/framing/start/continue-without-report-button";
 import { summaryDraft } from "@/lib/calls/meeting/draft";
 import { loadCallSummaries, loadMeeting } from "@/lib/calls/meeting/queries";
 import type { MeetingLine } from "@/lib/calls/meeting/types";
@@ -111,6 +112,7 @@ export async function FramingExchange({
             when={callWhen(call.occurredAt)}
           />
         }
+        fallback={<ContinueWithoutReportButton projectId={projectId} />}
       />
     );
     // The planned call already says when: no « Départ » before it.

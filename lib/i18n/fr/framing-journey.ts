@@ -111,6 +111,10 @@ export const framingJourney = {
       name
         ? `Commencé directement par ${name} le ${when}`
         : `Commencé directement le ${when}`,
+    // Beside « Réessayer » when the exchange's report keeps failing
+    // (Ibé 02/12/2026, « on est bloqué »): the Cadrage goes on with PO, the
+    // transcript stays in Notes and « Réessayer » stays offered.
+    continueWithoutReport: "Continuer sans le compte rendu",
     // « Annuler l'échange » (Sacha 28/10): back to the two ways in.
     cancel: {
       label: "Annuler l'échange",
