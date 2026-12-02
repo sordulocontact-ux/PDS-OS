@@ -18,6 +18,34 @@ function at(root: unknown, path: readonly PropertyKey[]): unknown {
 }
 
 /**
+ * Fills the fields the model left out of its answer when the schema accepts
+ * an empty value for them: a missing list becomes [], a missing nullable
+ * field null. Claude in json-tool mode (no strict grammar, the call report's
+ * schema being too large) left `brief.team` out on 02/12/2026 and the whole
+ * report failed. Nothing is invented: an absent list is an empty one. A
+ * field that accepts neither (a missing summary) stays an error, caught by
+ * the next validation. Returns how many fields were filled.
+ */
+function fillMissingFields(
+  current: unknown,
+  issues: readonly z.core.$ZodIssue[],
+): number {
+  let filled = 0;
+  for (const issue of issues) {
+    if (issue.code !== "invalid_type" || issue.path.length === 0) continue;
+    const parent = at(current, issue.path.slice(0, -1));
+    const key = issue.path[issue.path.length - 1];
+    if (parent === null || typeof parent !== "object" || Array.isArray(parent))
+      continue;
+    const record = parent as Record<PropertyKey, unknown>;
+    if (record[key] !== undefined) continue;
+    record[key] = issue.expected === "array" ? [] : null;
+    filled++;
+  }
+  return filled;
+}
+
+/**
  * The answer with every list item that does not match the schema left out
  * (ministral-14b, 07/11/2026: five Stratégie levers without their quote made
  * a whole call report fail). Only items of a list are dropped — an item
@@ -31,10 +59,20 @@ function withoutInvalidItems<T>(
 ): { data: T; dropped: number } | undefined {
   const current: unknown = structuredClone(value);
   let dropped = 0;
+  const filledPaths = new Set<string>();
   for (let round = 0; round <= MAX_ROUNDS; round++) {
     const result = schema.safeParse(current);
     if (result.success) return { data: result.data, dropped };
     if (round === MAX_ROUNDS) return;
+    // Missing fields first, once each: a null the schema refuses comes back
+    // as an issue on the same path and is not filled again.
+    const missing = result.error.issues.filter(
+      (issue) => !filledPaths.has(issue.path.join(".")),
+    );
+    if (fillMissingFields(current, missing) > 0) {
+      missing.forEach((issue) => filledPaths.add(issue.path.join(".")));
+      continue;
+    }
     const cuts = new Map<string, { list: unknown[]; index: number }>();
     for (const issue of result.error.issues) {
       const last = issue.path.findLastIndex((key) => typeof key === "number");
