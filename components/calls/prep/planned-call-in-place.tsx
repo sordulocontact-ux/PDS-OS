@@ -24,6 +24,7 @@ export async function PlannedCallInPlace({
   goal,
   waiting,
   beside,
+  fallback,
 }: {
   callId: string;
   noun: "exchange" | "call";
@@ -32,6 +33,9 @@ export async function PlannedCallInPlace({
   // What someone else than the owner reads instead of the buttons.
   waiting?: { name: string; what: string } | null;
   beside?: React.ReactNode;
+  // Recorded but its processing failed: the module's way on, beside
+  // « Réessayer » (CallProcessing).
+  fallback?: React.ReactNode;
 }) {
   const [planned, state] = await Promise.all([
     loadPlannedCall(callId),
@@ -47,6 +51,7 @@ export async function PlannedCallInPlace({
         errorCode={state.errorCode}
         hasTranscript={state.hasTranscript}
         ownerName={waiting?.name ?? null}
+        fallback={fallback}
       />
     );
   return (
