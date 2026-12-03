@@ -9197,8 +9197,14 @@ clés VAPID et `PUSH_CLAIM_SECRET` (≥ 32 car., même valeur que le secret Vaul
   Anthropic compile le schéma en grammaire et répond `400 The compiled grammar is too large` (le compte
   rendu de call, Brief + Stratégie). `lib/ai/llm.ts` rejoue alors la même demande par un outil `json`
   non strict (`structuredOutputMode: "jsonTool"`) : le SDK valide la réponse par zod, `repairedOutput`
-  garde ce qu'il peut. Ne pas retirer ce repli ; un schéma qui grossit n'a pas à être découpé pour Claude.
-  Mistral, en local, ne passe jamais par là : tester un gros schéma avec `LLM_PROVIDER=anthropic`.
+  garde ce qu'il peut. Ce repli reste un filet, il n'est pas fiable : le 03/12/2026, sur le compte rendu
+  d'un échange stratégique, Claude a rendu 7 fois sur 9 une liste sous forme de texte, la suite de la
+  réponse dedans (`"nextActions":"[…]</nextActions><brief>…"`), irréparable, d'où « Le service d'IA n'a
+  pas répondu ». **Un schéma trop gros se demande donc en deux parties strictes** : `extractInParts`
+  (`lib/ai/llm.ts`, deux appels en même temps, une seule requête du quota) avec `callReportParts`
+  (`lib/ai/schemas/call-report.ts`). Mistral, en local, ne passe jamais par là : tester un gros schéma
+  avec `LLM_PROVIDER=anthropic`. Les logs Vercel (offre Hobby) ne sont gardés que 30 minutes : pour
+  retrouver une erreur plus ancienne, rejouer la demande avec la transcription.
 - **Une policy par ligne qui appelle une fonction de visibilité coûte une requête par ligne lue.**
   Une fonction `SECURITY DEFINER` avec son `search_path` n'est jamais intégrée au plan :
   `can_see_project(project_id)` relançait 5 à 7 sous-requêtes pour chaque ligne, environ 1,5 ms la

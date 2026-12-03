@@ -27,7 +27,8 @@ import { getServerEnv, type ServerEnv } from "@/lib/env";
  * Single entry point for every LLM call. The provider comes from LLM_PROVIDER
  * (default: "mistral"); the Vercel AI SDK is the only layer between the app and it.
  * Every call takes one request from the member's daily quota first
- * (lib/ai/quota.ts): extractions here, PO messages in its route.
+ * (lib/ai/quota.ts): extractions here, PO messages in its route. Only a
+ * cron, which has no member, reads without it (`extractForCron`).
  */
 
 function resolveModel(env: ServerEnv): {
@@ -191,6 +192,54 @@ export async function extract<T>(
 }
 
 /**
+ * Same as `extract`, the answer asked in two parts at the same time and
+ * merged: one request of the member's quota, two calls to the model. For a
+ * schema too large for Anthropic's strict output as a whole (the call
+ * report): each part fits the grammar, so the answer always matches it. The
+ * json tool it fell back to before returned a list as text seven times out
+ * of nine on 03/12/2026 (the rest of the answer inside it) and the report
+ * failed.
+ */
+export async function extractInParts<A extends object, B extends object>(
+  parts: readonly [z.ZodType<A>, z.ZodType<B>],
+  input: string,
+  instructions: string,
+): Promise<Extraction<A & B>> {
+  await takeAiRequest();
+  const startedAt = performance.now();
+  const content = `<data>\n${input}\n</data>`;
+  const [first, second] = await Promise.all([
+    generate(parts[0], content, instructions, { metered: false }),
+    generate(parts[1], content, instructions, { metered: false }),
+  ]);
+  const sum = (a: number | undefined, b: number | undefined) =>
+    a === undefined || b === undefined ? undefined : a + b;
+  return {
+    ...first,
+    output: { ...first.output, ...second.output },
+    durationMs: Math.round(performance.now() - startedAt),
+    inputTokens: sum(first.inputTokens, second.inputTokens),
+    outputTokens: sum(first.outputTokens, second.outputTokens),
+  };
+}
+
+/**
+ * Same as `extract`, for a cron reading what arrived in po@'s box (a
+ * counterpart's answer to a deal memo, lib/deals/memo-reply-read.ts): no
+ * member is signed in, so no member's daily quota is taken. Never from a
+ * user's gesture: those go through `extract` and its quota.
+ */
+export async function extractForCron<T>(
+  schema: z.ZodType<T>,
+  input: string,
+  instructions: string,
+): Promise<Extraction<T>> {
+  return generate(schema, `<data>\n${input}\n</data>`, instructions, {
+    metered: false,
+  });
+}
+
+/**
  * Same as `extract`, for one image (a screenshot): the image travels alone in
  * the user message, as untrusted data. The default models read images
  * (ministral-14b, Claude Haiku 5.5: PNG, JPEG, WebP, GIF).
@@ -228,10 +277,11 @@ async function generate<T>(
   schema: z.ZodType<T>,
   content: UserContent,
   instructions: string,
+  { metered = true }: { metered?: boolean } = {},
 ): Promise<Extraction<T>> {
   const env = getServerEnv();
   const { model, modelId } = resolveModel(env);
-  await takeAiRequest();
+  if (metered) await takeAiRequest();
   const startedAt = performance.now();
 
   let output: T;

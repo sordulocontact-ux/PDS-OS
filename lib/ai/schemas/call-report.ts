@@ -141,4 +141,19 @@ export const callReportSchema = z.object({
   }),
 });
 
+/**
+ * The report asked from the model in two parts (extractInParts): the whole
+ * schema is too large for Anthropic's strict output (10/11/2026), each part
+ * fits. Together they cover every key of the report.
+ */
+export const callReportParts = [
+  callReportSchema.pick({
+    summary: true,
+    decided: true,
+    open: true,
+    nextActions: true,
+  }),
+  callReportSchema.pick({ brief: true, strategy: true }),
+] as const;
+
 export type CallReport = z.infer<typeof callReportSchema>;
