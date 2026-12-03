@@ -3641,3 +3641,30 @@ Conception 14, Marketing / Cadrage 15 ; proto « Blocages des parcours »).
   Planning. Page Finance › Dépenses › Charges récurrentes, total des charges fixes par mois, mention « Récurrente » sur
   la dépense. `docs/ARCHITECTURE.md` § 8 ter ter, « Charges récurrentes ».
 - Migration `20261130100101` appliquée en local seulement ; pgTAP `finance_recurring.test.sql` 25/25.
+
+## Quickwins de la réunion du 30/11 avec Ibé (01/12/2026, branche `pre-prod`, `docs/reunions/2026-11-30-ibe.md`)
+
+- **Business manager centré sur ses deals** : plus de `read_finance` ni `manage_finance` (migration `20261201100201`,
+  « il gère que les deals ») ; la barre latérale cache le groupe Label à qui n'y travaille pas (`LABEL_WORK`,
+  `lib/ui/nav-items.ts` : business manager et poste business), aussi dans le ⌘K et les raccourcis. Pages
+  d'arrivée inchangées : l'accueil lui montre déjà ses gestes, Deals ne liste que les siens.
+- **Deals** : « Négocié par » caché sur ses propres deals (fiche, colonne, filtre ; `Deal.mine`) ; « Prochaine
+  action » devient « Rappel » (Ibé croyait que PO la remplissait), guide de PO aligné.
+- **Calls** : « Rejoindre » laisse, à qui enregistre, un toast « Pensez à enregistrer le call » qui mène à
+  l'enregistrement ; la section « Enregistrer le call » d'un call à venir n'est plus repliée.
+- **Suppression d'un projet** : échouait dès qu'un modèle de contrat avait été demandé depuis son Juridique
+  (`contract_templates_requested_check`, vu en prod sur « PDSMIC 4 » dans une transaction annulée) ; la demande est
+  effacée avant (migration `20261201100101`), le modèle reste. pgTAP `delete-records` 15/15.
+- Sans code : le formulaire de dépense de la Stratégie est déjà le commun (`BudgetLineForm`, nouvelle mise en page
+  dans le lot non commité du 30/11) ; une charge récurrente se crée déjà sans date de fin ; les notes marchaient en prod
+  (une note d'Ibé du 30/11 à 20 h 07).
+- Migrations appliquées en local seulement. Tests SQL touchés au vert (finance, treasury hors n° 19 qui dépend des
+  données du jour, client_invoices, finance_fundings, budget-*, business-positions…).
+- **Fiches BOBYTO (Juridique ↔ Réseau)** : « Ajouter au Réseau » depuis le Juridique ne faisait pas avancer la version
+  du projet (un contact n'était la table d'aucun projet) : la vue gardée en cache montrait « Pas dans le Réseau »
+  jusqu'à 5 min, Sacha a recréé l'artiste, et le Juridique lisait ensuite l'un ou l'autre contact (la fiche faite
+  sur l'autre « manquait »). Migration `20261201100301` : un contact fait avancer les projets qui le lisent
+  (mode `contact` de `project_live_tick`), un seul contact actif par fiche artiste (`network_artist_taken`, message
+  dans le formulaire). pgTAP `network-contact-live` 7/7. **Reste** : archiver le contact BOBYTO en trop en prod
+  (`29c3f1b6…`, sans fiche de projet) et révoquer son lien de fiche ; « Mona Lys » en double dans la base locale.
+

@@ -54,6 +54,19 @@ export type NavItem = {
   disabled?: boolean;
 };
 
+// The Label's pages (the music, from the project to the catalogue) are for
+// whoever works on it: the direction, the project managers, the creative
+// director. The business manager and « business » negotiate: their bar keeps
+// Mon espace and Business (Ibé 30/11/2026: « le plus important, c'est son
+// espace Mes deals »). Comfort only: a project or an artist opened from a
+// deal still shows, its page decides.
+const LABEL_WORK: readonly Permission[] = [
+  "manage_catalog",
+  "pilot_projects",
+  "view_all_projects",
+  "creative_work",
+];
+
 export const NAV_ITEMS: readonly NavItem[] = [
   {
     href: routes.app,
@@ -105,6 +118,7 @@ export const NAV_ITEMS: readonly NavItem[] = [
     href: routes.projects,
     label: fr.shell.nav.projects,
     icon: IconFolderOpen,
+    permission: LABEL_WORK,
     group: "label",
   },
   // Studio sessions, planned and reported (retour d'Ibé du 01/11/2026).
@@ -112,24 +126,28 @@ export const NAV_ITEMS: readonly NavItem[] = [
     href: routes.sessions,
     label: fr.shell.nav.sessions,
     icon: IconSliders,
+    permission: LABEL_WORK,
     group: "label",
   },
   {
     href: routes.artists,
     label: fr.shell.nav.artists,
     icon: IconMicrophone,
+    permission: LABEL_WORK,
     group: "label",
   },
   {
     href: routes.masters,
     label: fr.shell.nav.masters,
     icon: IconDisc,
+    permission: LABEL_WORK,
     group: "label",
   },
   {
     href: routes.files,
     label: fr.shell.nav.files,
     icon: IconFile,
+    permission: LABEL_WORK,
     group: "label",
   },
   // Repérage (Sacha 03/11): artists spotted on TikTok, read from a screenshot.
@@ -137,6 +155,7 @@ export const NAV_ITEMS: readonly NavItem[] = [
     href: routes.labo,
     label: fr.shell.nav.labo,
     icon: IconUserSearch,
+    permission: LABEL_WORK,
     group: "label",
   },
   // Business: the people, the agreements and the money.
@@ -170,8 +189,8 @@ export const NAV_ITEMS: readonly NavItem[] = [
     group: "business",
   },
   // Finance (Ibé's ticket « Cockpit Finance », 13/11/2026): the treasury,
-  // the money in, the budgets; the direction and the Finance (business
-  // managers, business).
+  // the money in, the budgets; the direction and the Finance (« business »;
+  // no longer the business manager, Ibé 30/11/2026).
   {
     href: routes.finance,
     label: fr.shell.nav.finance,

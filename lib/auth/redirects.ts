@@ -78,7 +78,8 @@ export const PERMISSIONS = [
   // Opens a deal on an artist, his own (business manager, Ibé 12/11/2026).
   "open_deals",
   // Reads the Finance page: every total of the team's spending (the
-  // direction, business managers and business, Sacha 12/11/2026).
+  // direction and business, Sacha 12/11/2026; no longer the business
+  // managers, Ibé 30/11/2026).
   "read_finance",
   // Writes the treasury and the money in: the balance, the reserve, the
   // incomes and their receipts (the direction and the Finance, Ibé's ticket

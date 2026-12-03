@@ -8,7 +8,7 @@ export const deals = {
   // The Deals page (BIZ 4): one list, tabs and filters.
   title: "Deals",
   description:
-    "Les négociations avec les artistes, les labels et les marques : qui négocie, où en est chaque deal, la prochaine action.",
+    "Les négociations avec les artistes, les labels et les marques : qui négocie, où en est chaque deal, son rappel.",
   loadError: "Impossible de charger les deals. Rechargez la page.",
   emptyTitle: "Aucun deal pour l'instant",
   emptyBody:
@@ -40,7 +40,9 @@ export const deals = {
     // Its own column (Sacha, 24/11/2026): Musique, Label, Partenariat.
     kind: "Type",
     stage: "Étape",
-    next: "Prochaine action",
+    // « Rappel » (Ibé 30/11/2026 thought « Prochaine action » was PO's
+    // advice): what the negotiator noted to do, and when.
+    next: "Rappel",
     assignee: "Négocié par",
     unassigned: "À affecter",
     contract: "Contrat",
@@ -86,7 +88,7 @@ export const deals = {
     } as Record<string, string>,
     place: (stage: string) => `Deal › ${stage}`,
     why: {
-      deal: "Un deal qui vous est confié : sa prochaine action, sa relance ou son étape à faire avancer.",
+      deal: "Un deal qui vous est confié : son rappel, sa relance ou son étape à faire avancer.",
       decide:
         "Le business manager propose un accord de principe : validez-le, ou renvoyez-le en négociation avec un motif.",
     },
@@ -205,7 +207,7 @@ export const deals = {
     assignee: "Négocié par",
     assigneeHint:
       "Un membre qui négocie ; laissez vide pour l'affecter plus tard.",
-    nextAction: "Prochaine action",
+    nextAction: "Rappel",
     nextActionOn: "Me le rappeler le",
     submit: "Créer le deal",
     required: {
@@ -290,11 +292,12 @@ export const deals = {
     // « Informations » beside the title (DealInfoButton).
     infoDescription: "Le deal et ses personnes.",
     sections: {
-      next: "Prochaine action",
+      next: "Rappel",
       info: "Informations",
     },
     next: {
-      action: "Prochaine action",
+      // A note to oneself, not PO's advice (Ibé 30/11/2026).
+      action: "Rappel",
       // One date (UX test of 24/11/2026): « Pour le » and « Relancer le »
       // read as the same, half the reminders never rang.
       remindOn: "Me le rappeler le",
@@ -303,11 +306,12 @@ export const deals = {
       call: "Prochain call",
       none: "Aucune",
       // The next action in one sentence (Sacha 20/11/2026: too many tables).
-      noneAction: "Aucune prochaine action.",
-      add: "Ajouter une prochaine action",
+      noneAction: "Aucun rappel.",
+      add: "Ajouter un rappel",
       edit: "Modifier",
-      editTitle: "Prochaine action",
-      editDescription: "Ce que vous ferez ensuite, et quand vous le rappeler.",
+      editTitle: "Rappel",
+      editDescription:
+        "Ce que vous voulez faire ensuite, et quand PDS OS vous le rappelle.",
       submit: "Enregistrer",
     },
     info: {
@@ -348,9 +352,7 @@ export const deals = {
       `${name} : ${stage}, négocié par ${who}.`,
     unassigned: "personne pour l'instant",
     next: (action: string, day: string | null) =>
-      day
-        ? `Prochaine action : ${action} (${day}).`
-        : `Prochaine action : ${action}.`,
+      day ? `Rappel : ${action} (${day}).` : `Rappel : ${action}.`,
     followUp: (day: string) => `Relance prévue le ${day}.`,
     abandoned: (reason: string) => `Abandonné : « ${reason} ».`,
     memo: (n: number, validated: boolean) =>
@@ -371,7 +373,7 @@ export const deals = {
     agreementValidated: "Accord de principe validé",
     agreementRefused: "Accord de principe renvoyé en négociation",
     abandoned: "Deal abandonné",
-    nextAction: "Prochaine action enregistrée",
+    nextAction: "Rappel enregistré",
     term: "Terme enregistré",
   },
   errors: {

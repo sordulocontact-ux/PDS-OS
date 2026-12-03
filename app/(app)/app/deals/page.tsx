@@ -116,10 +116,12 @@ export default async function DealsPage({
                 params={{ vue: view === "open" ? null : view }}
                 groups={dealFilterGroups(ofView, filters).filter(
                   // A closed tab holds one stage: no stage filter there.
+                  // Only one's own deals: no « Négocié par » (Ibé 30/11).
                   (g) =>
-                    g.key !== "etape" ||
-                    view === "open" ||
-                    view === "follow-up",
+                    (g.key !== "etape" ||
+                      view === "open" ||
+                      view === "follow-up") &&
+                    (g.key !== "negociateur" || !deals.every((d) => d.mine)),
                 )}
               />
             }

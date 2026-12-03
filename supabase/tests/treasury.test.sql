@@ -1,5 +1,5 @@
 -- Finance, treasury and money in (supabase/migrations/20261113100101_treasury.sql):
--- the direction and the Finance (business managers, business) read and write
+-- the direction and the Finance (business; no longer the business managers, 20261201100201) read and write
 -- the balance, the reserve, the incomes and their receipts; a receipt never
 -- exceeds its income, an income with receipts is not cancelled, a cancelled
 -- one is frozen; every change is journaled; the others read and write
@@ -30,7 +30,7 @@ insert into ids select r.name, pg_temp.new_user('tr-' || r.name || '-' || (selec
 insert into ids select 'org', id from public.organizations where slug = 'pds';
 update public.memberships m set status = 'approved', role = r.role
   from (values ('director', 'general_director'), ('manager', 'project_manager'),
-               ('creative', 'creative_director'), ('glen', 'business_manager'),
+               ('creative', 'creative_director'), ('glen', 'business'),
                ('thibault', 'business')) as r (name, role)
  where m.person_id = (select person_id from public.accounts
                        where id = (select id from ids where name = r.name));
@@ -47,12 +47,12 @@ values (pg_temp.id_of('org'), pg_temp.id_of('dioo'), 'Train', 3000, 'transport',
 
 -- The permission ----------------------------------------------------------------------------
 select ok('manage_finance' = any (public.role_permissions('general_director'))
-          and 'manage_finance' = any (public.role_permissions('business_manager'))
           and 'manage_finance' = any (public.role_permissions('business')),
   'the direction and the Finance write the finance');
 select ok(not ('manage_finance' = any (public.role_permissions('project_manager')))
-          and not ('manage_finance' = any (public.role_permissions('creative_director'))),
-  'project managers and the creative director do not');
+          and not ('manage_finance' = any (public.role_permissions('creative_director')))
+          and not ('manage_finance' = any (public.role_permissions('business_manager'))),
+  'project managers, the creative director and the business manager (Ibé 30/11/2026) do not');
 
 -- Balance and reserve -----------------------------------------------------------------------
 select pg_temp.act_as(pg_temp.id_of('thibault'));
@@ -79,7 +79,7 @@ values (pg_temp.id_of('org'), 'OneBlade', 'partnership', 1200000, pg_temp.id_of(
         'FA-2026-118', '2026-11-01', '2026-11-07');
 insert into ids select 'philips', id from public.finance_incomes
  where organization_id = pg_temp.id_of('org') and invoice_number = 'FA-2026-118';
-select isnt(pg_temp.id_of('philips'), null, 'a business manager enters an income with its invoice');
+select isnt(pg_temp.id_of('philips'), null, 'the Finance enters an income with its invoice');
 select lives_ok($$ insert into public.finance_receipts (organization_id, income_id, amount_cents, received_on)
                    values (pg_temp.id_of('org'), pg_temp.id_of('philips'), 500000, '2026-11-10') $$,
   'a first receipt, partial');

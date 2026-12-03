@@ -56,7 +56,11 @@ export function CallHeader({
   const actions = (
     <div className="flex shrink-0 items-center gap-2">
       {call.meetingUrl && upcoming && (
-        <JoinCallLink url={call.meetingUrl} title={call.title} />
+        <JoinCallLink
+          url={call.meetingUrl}
+          title={call.title}
+          recordHint={editable}
+        />
       )}
       {editable && <EditCallButton callId={call.id} />}
       <CallSheetMenu

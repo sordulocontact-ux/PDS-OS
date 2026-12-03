@@ -30,7 +30,7 @@ insert into ids select r.name, pg_temp.new_user('ci-' || r.name || '-' || (selec
   from (values ('manager'), ('glen'), ('thibault')) as r (name);
 insert into ids select 'org', id from public.organizations where slug = 'pds';
 update public.memberships m set status = 'approved', role = r.role
-  from (values ('manager', 'project_manager'), ('glen', 'business_manager'),
+  from (values ('manager', 'project_manager'), ('glen', 'business'),
                ('thibault', 'business')) as r (name, role)
  where m.person_id = (select person_id from public.accounts
                        where id = (select id from ids where name = r.name));

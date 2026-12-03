@@ -1,12 +1,9 @@
 import "server-only";
 
 import { CALL_REPORT_INSTRUCTIONS } from "@/lib/ai/instructions/call-report";
-import { extract, type Extraction } from "@/lib/ai/llm";
+import { extractInParts, type Extraction } from "@/lib/ai/llm";
 import { locateQuote, type QuoteLocation } from "@/lib/ai/provenance";
-import {
-  callReportSchema,
-  type CallReport,
-} from "@/lib/ai/schemas/call-report";
+import { callReportParts, type CallReport } from "@/lib/ai/schemas/call-report";
 import type { Transcript } from "@/lib/ai/schemas/transcript";
 
 type Located<T> = T & { at: QuoteLocation };
@@ -52,8 +49,8 @@ export async function extractCallReport(
   const input = agenda.length
     ? `Ordre du jour :\n${agenda.map((topic, i) => `${agendaKey(i)} : ${topic}`).join("\n")}\n\nTranscription :\n${transcript.text}`
     : transcript.text;
-  const extraction = await extract(
-    callReportSchema,
+  const extraction = await extractInParts(
+    callReportParts,
     input,
     CALL_REPORT_INSTRUCTIONS,
   );

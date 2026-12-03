@@ -23,7 +23,7 @@ function Linked({ href, children }: { href: string; children: ReactNode }) {
  * 20/11/2026, proto « Fiche d'un deal » v2): its kind, the label or brand it
  * is negotiated with (a link to the Réseau), project (a link only for
  * whoever sees the project), title, artist, the participation, the
- * negotiator (« Changer » for who assigns). The contract has its own
+ * negotiator (« Changer » for who assigns; not shown on one's own deal). The contract has its own
  * section (BIZ 7, DealContract).
  */
 export function DealInfo({
@@ -90,20 +90,24 @@ export function DealInfo({
           text
         />
       )}
-      <FactCard
-        label={t.assignee}
-        value={deal.assignee?.name ?? t.unassigned}
-        text
-        action={
-          deal.canAssign && negotiators ? (
-            <AssignDealButton
-              dealId={deal.id}
-              current={deal.assignee?.id ?? null}
-              negotiators={negotiators}
-            />
-          ) : null
-        }
-      />
+      {/* His own deal, which he may not give: no « Négocié par » (Ibé
+          30/11/2026: « c'est lui qui négocie »). */}
+      {!(deal.mine && !(deal.canAssign && negotiators)) && (
+        <FactCard
+          label={t.assignee}
+          value={deal.assignee?.name ?? t.unassigned}
+          text
+          action={
+            deal.canAssign && negotiators ? (
+              <AssignDealButton
+                dealId={deal.id}
+                current={deal.assignee?.id ?? null}
+                negotiators={negotiators}
+              />
+            ) : null
+          }
+        />
+      )}
     </FactCards>
   );
 }

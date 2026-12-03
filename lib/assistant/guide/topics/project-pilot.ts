@@ -26,14 +26,14 @@ export const projectPilotTopics: GuideTopic[] = [
       "Chaque dépense a un poste (production de contenus, photo et vidéo, publicité, studio, prestations, transport, hébergement, per diem, restauration, livraison de repas, frais divers, autre…), proposé d'après son libellé, et une date.",
       "Une dépense peut être liée à un livrable et porter son justificatif (une photo du ticket ou un PDF, facultatif, demandé en premier dans le formulaire). Une dépense facturée ou payée sans justificatif est marquée « Sans justificatif » et se filtre dans le tableau.",
       "Une dépense appartient à un projet ou à un artiste, jamais aux deux. Les dépenses directes d'un artiste se saisissent par la direction, les chefs de projet et les business managers, qui seuls les lisent.",
-      "Le Budget n'est visible que par le responsable du projet et la direction. La Finance (direction, business managers, business) ajoute aussi des dépenses à tout projet, depuis Dépenses (liste « Pour ») ou Finance › Budgets, et les modifie depuis Dépenses ou Finance › Dépenses.",
+      "Le Budget n'est visible que par le responsable du projet et la direction. La Finance (direction, business) ajoute aussi des dépenses à tout projet, depuis Dépenses (liste « Pour ») ou Finance › Budgets, et les modifie depuis Dépenses ou Finance › Dépenses.",
       "Quand la Finance a découpé le budget du projet en sous-budgets (Marketing, Enregistrement…), le responsable range chaque dépense dans l'un d'eux : champ « Sous-budget » sous le montant du formulaire, ou directement dans la liste « Pour » d'une dépense ajoutée depuis Dépenses (« Ciel ouvert › Marketing »). Découper le budget reste à la Finance.",
       "Un bouton « Ajouter une dépense » existe aussi dans les pages du Marketing.",
     ],
     faq: [
       {
         q: "Qui peut modifier le budget ?",
-        a: "Le responsable du projet. La Finance (direction, business managers, business) y ajoute et modifie aussi des dépenses, depuis Dépenses ou Finance ; la direction lit le Budget.",
+        a: "Le responsable du projet. La Finance (direction, business) y ajoute et modifie aussi des dépenses, depuis Dépenses ou Finance ; la direction lit le Budget.",
       },
     ],
   },
@@ -171,7 +171,7 @@ export const projectPilotTopics: GuideTopic[] = [
     faq: [
       {
         q: "Qui voit la page Finance ?",
-        a: "La direction et la Finance (les business managers et le poste Business). Ils saisissent aussi le solde, la réserve et les entrées d'argent. Ouvrir le Budget d'un projet ou d'un artiste reste réservé à ceux qui le lisent.",
+        a: "La direction et la Finance (le poste Business ; le business manager ne s'occupe que des deals). Ils saisissent aussi le solde, la réserve et les entrées d'argent. Ouvrir le Budget d'un projet ou d'un artiste reste réservé à ceux qui le lisent.",
       },
       {
         q: "Comment enregistrer un paiement reçu ?",

@@ -195,6 +195,9 @@ export async function saveNetworkContact(
       return { ok: false, error: t.parent };
     if (error?.message.includes("network_organization_has_members"))
       return { ok: false, error: t.members };
+    // One contact per catalog artist (20261201100301).
+    if (error?.message.includes("network_artist_taken"))
+      return { ok: false, error: t.artistTaken };
     if (error) console.error("saveNetworkContact:", error.message);
     return { ok: false, error: t.failed };
   }

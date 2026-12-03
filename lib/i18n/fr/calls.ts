@@ -128,6 +128,13 @@ export const calls = {
   join: {
     action: "Rejoindre",
     label: (title: string) => `Rejoindre « ${title} » dans un nouvel onglet`,
+    // Left on the call's page by « Rejoindre » (Ibé 30/11/2026).
+    recordHint: {
+      title: "Pensez à enregistrer le call",
+      description:
+        "Revenez ici et cliquez sur « Commencer l'enregistrement » : PDS OS enregistre l'onglet de la visio et votre micro.",
+      action: "Y aller",
+    },
   },
   link: {
     add: "Ajouter un lien de visio",
