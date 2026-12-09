@@ -153,12 +153,19 @@ function fromDemarches(
         SACEM_FILED.includes(sacem.title.formality?.status ?? "");
       const ok = done || filed;
       // A person's agreement still to decide says so (« À décider »), not
-      // the state of their fiche.
+      // the state of their fiche — even with no contract in the plan yet
+      // (audit du 04/12/2026, B1: « Contrat d'Inès Robin · Validée »).
       const toDecide =
         d.kind === "person" &&
-        d.parts.some(
-          (p) => p.panel.kind === "contract" && isToDecide(p.panel.row),
-        );
+        (Boolean(d.agreementToDecide) ||
+          d.parts.some(
+            (p) => p.panel.kind === "contract" && isToDecide(p.panel.row),
+          ));
+      // No contract in the plan yet: the agreement's gesture (« Ajouter son
+      // contrat au plan »), never the fiche's pill.
+      const noContract =
+        d.kind === "person" &&
+        !d.parts.some((p) => p.panel.kind === "contract");
       return {
         key: keyOf(`${d.kind}:${legalRefSlug(d.ref)}`),
         domain: "rights",
@@ -169,7 +176,9 @@ function fromDemarches(
           ? (d.step.summary ?? t.done)
           : toDecide
             ? t.toDecide
-            : (d.current?.badge.label ?? t.notYet),
+            : noContract
+              ? (d.step.actor?.todo ?? t.notYet)
+              : (d.current?.badge.label ?? t.notYet),
         next: ok ? null : (d.step.actor?.todo ?? null),
         responsible: d.step.owner?.name ?? null,
         source: t.sources.legal,

@@ -138,11 +138,6 @@ export function FeedbackProvider({
           open={opening !== null}
           onOpenChange={(next) => !next && setOpening(null)}
           title={opening?.editing ? fr.feedback.mineEdit.title : dialog.title}
-          description={
-            opening?.editing
-              ? fr.feedback.mineEdit.description
-              : dialog.description
-          }
           closeLabel={dialog.close}
           // One column: a short form, no need for the wide window (13/11/2026).
           size="medium"

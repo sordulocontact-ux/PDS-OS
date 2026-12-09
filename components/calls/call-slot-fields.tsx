@@ -1,6 +1,6 @@
 "use client";
 
-import { FieldError } from "@/components/auth/form-message";
+import { FieldFrame } from "@/components/ui/form-layout";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { moveStart, slotMinutes, type SlotInput } from "@/lib/calls/slot";
@@ -32,69 +32,59 @@ export function CallSlotFields({
     id: `${idPrefix}-${key}`,
     required: true,
     "aria-invalid": errors[key] ? true : undefined,
-    "aria-describedby": errors[key] ? `${idPrefix}-${key}-error` : undefined,
+    "aria-describedby": errors[key] ? `${idPrefix}-slot-error` : undefined,
   });
   const messages = (["date", "start", "end"] as const).flatMap((key) =>
     errors[key] ? [{ key, text: errors[key] }] : [],
   );
 
   return (
-    <div className="flex flex-col gap-1.5">
-      <div className="flex flex-wrap items-end gap-x-3 gap-y-3">
-        <div className="flex flex-col gap-1.5">
-          <Label htmlFor={`${idPrefix}-date`} required>
-            {t.fieldDate}
-          </Label>
-          <Input
-            {...field("date")}
-            type="date"
-            value={slot.date}
-            onChange={(e) => onChange({ ...slot, date: e.target.value })}
-            className="h-10 w-fit text-base md:text-sm"
-          />
-        </div>
-        <div className="flex items-end gap-2">
-          <div className="flex flex-col gap-1.5">
-            <Label htmlFor={`${idPrefix}-start`} required>
-              {t.fieldStart}
-            </Label>
-            <Input
-              {...field("start")}
-              type="time"
-              step={300}
-              value={slot.start}
-              onChange={(e) => onChange(moveStart(slot, e.target.value))}
-              className="h-10 w-fit text-base tabular-nums md:text-sm"
-            />
-          </div>
-          <span aria-hidden className="pb-2.5 text-sm text-muted-foreground">
-            {t.to}
-          </span>
-          <div className="flex flex-col gap-1.5">
-            <Label htmlFor={`${idPrefix}-end`} required>
-              {t.fieldEnd}
-            </Label>
-            <Input
-              {...field("end")}
-              type="time"
-              step={300}
-              value={slot.end}
-              onChange={(e) => onChange({ ...slot, end: e.target.value })}
-              className="h-10 w-fit text-base tabular-nums md:text-sm"
-            />
-          </div>
-        </div>
+    <FieldFrame
+      label={t.fieldDate}
+      htmlFor={`${idPrefix}-date`}
+      required
+      error={messages.length > 0 ? messages.map((m) => m.text).join(" ") : null}
+      errorId={`${idPrefix}-slot-error`}
+    >
+      <div className="flex flex-wrap items-center gap-x-2 gap-y-2">
+        <Input
+          {...field("date")}
+          type="date"
+          value={slot.date}
+          onChange={(e) => onChange({ ...slot, date: e.target.value })}
+          className="h-10 w-fit text-base md:text-sm"
+        />
+        <Label htmlFor={`${idPrefix}-start`} className="sr-only">
+          {t.fieldStart}
+        </Label>
+        <Input
+          {...field("start")}
+          type="time"
+          step={300}
+          value={slot.start}
+          onChange={(e) => onChange(moveStart(slot, e.target.value))}
+          className="h-10 w-fit text-base tabular-nums md:text-sm"
+        />
+        <span aria-hidden className="text-sm text-muted-foreground">
+          {t.to}
+        </span>
+        <Label htmlFor={`${idPrefix}-end`} className="sr-only">
+          {t.fieldEnd}
+        </Label>
+        <Input
+          {...field("end")}
+          type="time"
+          step={300}
+          value={slot.end}
+          onChange={(e) => onChange({ ...slot, end: e.target.value })}
+          className="h-10 w-fit text-base tabular-nums md:text-sm"
+        />
         {minutes !== null && (
-          <span className="pb-2.5 text-sm text-muted-foreground tabular-nums">
+          <span className="text-sm text-muted-foreground tabular-nums">
             {t.duration(minutes)}
           </span>
         )}
       </div>
-      {messages.map((message) => (
-        <FieldError key={message.key} id={`${idPrefix}-${message.key}-error`}>
-          {message.text}
-        </FieldError>
-      ))}
-    </div>
+    </FieldFrame>
   );
 }

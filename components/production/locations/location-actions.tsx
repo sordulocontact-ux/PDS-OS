@@ -7,6 +7,8 @@ import { FormMessage } from "@/components/auth/form-message";
 import { TextareaField } from "@/components/auth/textarea-field";
 import { Button } from "@/components/ui/button";
 import { DialogButton } from "@/components/ui/dialog-button";
+import { RowActions } from "@/components/ui/row-actions";
+import { IconPenWriting2, IconXmark } from "nucleo-sharp-essential";
 import { DialogFormActions } from "@/components/ui/dialog-form-actions";
 import { ToneCallout } from "@/components/ui/tone-callout";
 import { useWriteSubmit } from "@/components/ui/use-write-submit";
@@ -50,7 +52,7 @@ export function LocationActions({
       else toast.error(result.error);
     });
   return (
-    <div className="flex flex-wrap gap-2">
+    <div className="flex flex-wrap items-center gap-2">
       {option.status === "candidate" && (
         <DialogButton
           label={t.decide.choose}
@@ -83,39 +85,51 @@ export function LocationActions({
           />
         )}
       </DialogButton>
-      <DialogButton
-        label={fr.productionPreprod.edit}
-        variant="ghost"
-        title={t.editTitle(option.name)}
-        description={t.formDescription}
-      >
-        {(close) => (
-          <LocationOptionForm
-            projectId={scope.projectId}
-            sheetId={scope.sheetId}
-            option={option}
-            onDone={close}
-          />
-        )}
-      </DialogButton>
-      {option.status === "candidate" && (
-        <DialogButton
-          label={t.decide.discard}
-          variant="ghost"
-          title={t.decide.discardTitle(option.name)}
-          description={t.decide.discardDescription}
-        >
-          {(close) => (
-            <DecideForm
-              projectId={scope.projectId}
-              option={option}
-              decision="discard"
-              impact={false}
-              onDone={close}
-            />
-          )}
-        </DialogButton>
-      )}
+      {/* Never more than two text buttons (docs/DESIGN.md « Rangée de
+          boutons », 06/12/2026): « Modifier » and « Écarter » in « ⋯ ». */}
+      <RowActions
+        label={t.more(option.name)}
+        actions={[
+          {
+            key: "edit",
+            label: fr.productionPreprod.edit,
+            icon: IconPenWriting2,
+            dialog: {
+              title: t.editTitle(option.name),
+              body: (close) => (
+                <LocationOptionForm
+                  projectId={scope.projectId}
+                  sheetId={scope.sheetId}
+                  option={option}
+                  onDone={close}
+                />
+              ),
+            },
+          },
+          ...(option.status === "candidate"
+            ? [
+                {
+                  key: "discard",
+                  label: t.decide.discard,
+                  icon: IconXmark,
+                  dialog: {
+                    title: t.decide.discardTitle(option.name),
+                    description: t.decide.discardDescription,
+                    body: (close: () => void) => (
+                      <DecideForm
+                        projectId={scope.projectId}
+                        option={option}
+                        decision="discard"
+                        impact={false}
+                        onDone={close}
+                      />
+                    ),
+                  },
+                },
+              ]
+            : []),
+        ]}
+      />
       {option.status === "discarded" && (
         <Button size="sm" variant="ghost" disabled={pending} onClick={restore}>
           {t.decide.restore}

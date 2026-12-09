@@ -3,7 +3,6 @@ import { PackagePreview } from "@/components/master-workflow/package-preview";
 import { TitlesCallout } from "@/components/master-workflow/shared/titles-callout";
 import { BlockerCallout } from "@/components/ui/blocker-callout";
 import { FactRow, FactRows } from "@/components/ui/fact-row";
-import { Fold } from "@/components/ui/fold";
 import { ToneCallout } from "@/components/ui/tone-callout";
 import { VersionCard } from "@/components/ui/version-card";
 import { invoices } from "@/lib/i18n/fr/invoices";
@@ -16,6 +15,7 @@ import { masterStepHref } from "@/lib/ui/master-steps";
 import { formatDay, formatShortDay, formatShortInstant } from "@/lib/utils/day";
 
 import { LinkPanel } from "./link-panel";
+import { RoundAside } from "./round-aside";
 import { AssignRound } from "./assign-round";
 import { InHouseDeposit } from "./inhouse-deposit";
 import { RateBlock } from "./rate-block";
@@ -45,6 +45,8 @@ export async function RoundStep({
   projectTitle,
   leadIds,
   threadInLead = false,
+  closedInLead = false,
+  ratesInLead = false,
 }: {
   round: RoundStepView;
   viewerIsOwner: boolean;
@@ -52,6 +54,10 @@ export async function RoundStep({
   leadIds?: ReadonlySet<string>;
   // The thread heads the page already (RoundStepPage's lead): not again.
   threadInLead?: boolean;
+  // The closed package and the rates to accept head the page already
+  // (RoundStepPage's todos, M-B1): not again below.
+  closedInLead?: boolean;
+  ratesInLead?: boolean;
 }) {
   const { view, stage, link, inHouse } = round;
   const engineer =
@@ -71,11 +77,9 @@ export async function RoundStep({
   const sameEngineer =
     stage === "mastering" && view.brief?.masteringSameEngineer === true;
   const { blockers } = round;
-  const lead = (leadIds?.size ?? 0) > 0;
-  // Every title has its final version: the step shows it, the rest
-  // (rate, link, thread, engineer) folds (Ibé, 04/11/2026: « que
+  // Every title has its final version: the step shows it, the rate, link
+  // and thread wait in the anchored frame (Ibé, 04/11/2026: « que
   // l'essentiel sur la page du mix validé »).
-  const finished = round.finished;
   // PDS OS sends the e-mail itself: configured, and an address to write to.
   const mailed = round.emailEnabled && Boolean(view.engineer?.email);
   const messages = await loadEngineerMessages(view.projectId);
@@ -92,13 +96,15 @@ export async function RoundStep({
       direction={round.direction ?? fr.invoices.team.direction}
     />
   );
-  const rest = (
+  // The follow-up (rate, link, exchanges) in the anchored frame (M-G9);
+  // the in-house engineer's deposit is a gesture: it stays in the step.
+  const deposit = sent && inHouse?.isViewer && inHouse.assignedAt && (
+    <InHouseDeposit round={round} />
+  );
+  const followUp = (
     <>
       {sent && (
         <>
-          {inHouse?.isViewer && inHouse.assignedAt && (
-            <InHouseDeposit round={round} />
-          )}
           {round.canSeeBudget && inHouse && (
             <FactRows>
               <FactRow
@@ -114,11 +120,46 @@ export async function RoundStep({
               engineer={engineer}
               rates={round.rates}
               canEdit={viewerIsOwner}
+              only={ratesInLead ? "settled" : undefined}
             />
           )}
         </>
       )}
 
+      {link && !closedInLead && (
+        <LinkPanel
+          projectId={view.projectId}
+          stage={stage}
+          engineer={link.contactName}
+          contactId={view.engineer?.id ?? null}
+          email={view.engineer?.email ?? null}
+          title={projectTitle}
+          transmission={{
+            id: link.id,
+            continued: link.continued,
+            linkSentAt: link.linkSentAt,
+            openedAt: link.openedAt,
+            revokedAt: link.revokedAt,
+            revokeReason: link.revokeReason,
+            expiresAt: link.expiresAt,
+            daysLeft: link.daysLeft,
+          }}
+          page={round.page}
+          mailed={mailed}
+          canEdit={viewerIsOwner}
+          canSeeLink={viewerIsOwner || round.isDirection}
+        />
+      )}
+      {/* No exchange yet: no empty card (audit, « Aucun échange »). */}
+      {!answerFirst && messages.length > 0 && thread}
+    </>
+  );
+  const hasFollowUp =
+    (sent && round.canSeeBudget) ||
+    (link !== null && !closedInLead) ||
+    (!answerFirst && thread !== null && messages.length > 0);
+  const rest = (
+    <>
       {!sent && (
         <>
           <BlockerCallout
@@ -252,32 +293,6 @@ export async function RoundStep({
             )}
           </>
         )}
-
-      {link && (
-        <LinkPanel
-          projectId={view.projectId}
-          stage={stage}
-          engineer={link.contactName}
-          contactId={view.engineer?.id ?? null}
-          email={view.engineer?.email ?? null}
-          title={projectTitle}
-          transmission={{
-            id: link.id,
-            continued: link.continued,
-            linkSentAt: link.linkSentAt,
-            openedAt: link.openedAt,
-            revokedAt: link.revokedAt,
-            revokeReason: link.revokeReason,
-            expiresAt: link.expiresAt,
-            daysLeft: link.daysLeft,
-          }}
-          page={round.page}
-          mailed={mailed}
-          canEdit={viewerIsOwner}
-          canSeeLink={viewerIsOwner || round.isDirection}
-        />
-      )}
-      {!answerFirst && thread}
     </>
   );
   return (
@@ -299,12 +314,15 @@ export async function RoundStep({
           leadIds={leadIds}
         />
       )}
-      {lead ? (
-        <Fold summary={t.lead.more(engineer)}>{rest}</Fold>
-      ) : finished ? (
-        <Fold summary={t.finished.more(stage)}>{rest}</Fold>
-      ) : (
-        rest
+      {deposit}
+      {rest}
+      {hasFollowUp && (
+        <RoundAside
+          label={t.aside.button(engineer)}
+          title={t.aside.title(engineer)}
+        >
+          {followUp}
+        </RoundAside>
       )}
     </div>
   );

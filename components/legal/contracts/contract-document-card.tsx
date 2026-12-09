@@ -1,11 +1,14 @@
-import { ContractValueRows } from "@/components/legal/contracts/contract-value-rows";
+import { ContractDocument } from "@/components/legal/contracts/contract-document";
 import { DocumentCard } from "@/components/ui/document-card";
 import { Button } from "@/components/ui/button";
+import { StatusBadge } from "@/components/ui/status-badge";
 import { ViewLink } from "@/components/ui/view-link";
 import { routes } from "@/lib/auth/redirects";
 import { legalDocuments } from "@/lib/i18n/fr/legal-documents";
-import { isBlocking } from "@/lib/legal/contracts/completeness";
+import type { ContractProof } from "@/lib/contracts/proof";
 import type { ContractCardData } from "@/lib/legal/contracts/document-card";
+import { contractHead, contractHeadName } from "@/lib/legal/contracts/head";
+import { contractHeadTone } from "@/lib/ui/state-tones";
 import { fileNamePart } from "@/lib/utils/file-name-part";
 import type { ValueFix } from "@/lib/legal/contracts/fix";
 import type { WriteResult } from "@/lib/utils/write-result";
@@ -39,10 +42,12 @@ export function contractFileName(
 
 /**
  * A person's contract as the document in head of its card (proto « Projet
- * complet », rule 18): « Contrat_Kader_Neons_v1.pdf », generated from the
- * values below (how many still block), « Voir le PDF », what changed since
- * the v1 (clause, who, version, the words), then every value with its
- * source, fixed where it lives. The same card at every step that follows —
+ * complet », rule 18; audit du 04/12/2026: a document, not a table):
+ * « Contrat d'artiste · v1 » (never the person's name nor the file's: the
+ * card says who; proto validé le 07/12/2026), its state in clear words
+ * (« À valider », « Signé par Mona le 06/12 »), « Voir le PDF », what changed
+ * since the v1 (clause, who, version, the words), then its text, each value
+ * highlighted with its source behind an ⓘ (ContractDocument). The same card at every step that follows —
  * and before it is generated (`data` null: the file to come, how many
  * values still block, no PDF; Sacha, 06/11/2026: « pourquoi le contrat
  * ressemble pas à ça »), where the fee is changed on its line (`fee`).
@@ -50,28 +55,50 @@ export function contractFileName(
 export function ContractDocumentCard({
   row,
   data,
-  projectTitle,
   fix,
   fee,
+  write,
+  footer,
+  folded = false,
+  proof = null,
 }: {
   row: AgreementRow;
   // Null before generation.
   data: ContractCardData | null;
-  projectTitle: string;
   fix?: (field: AgreementField) => ValueFix;
   fee?: { value: string; onSave: (value: string) => Promise<WriteResult> };
+  // Before generation: writes a deal's term at its place in the text.
+  write?: (fieldId: string, value: string) => Promise<WriteResult>;
+  // Under the text: the decision of whoever validates or signs (PRINCIPES 4).
+  footer?: React.ReactNode;
+  // Done (signed): folded, its head in sight.
+  folded?: boolean;
+  // Its sending and signatures, for the dates of its state.
+  proof?: ContractProof | null;
 }) {
   const contractId = row.contract?.id ?? null;
-  const blocking = row.fields.filter((f) => isBlocking(f.status)).length;
-  const name = contractFileName(row.name, projectTitle, data?.version ?? 1);
+  const name = contractHeadName(row, data?.version ?? 1);
+  const head = contractHead(row, data, proof);
+  const state = (
+    <StatusBadge
+      tone={contractHeadTone[head.key]}
+      size="sm"
+      className="self-start"
+    >
+      {head.label}
+    </StatusBadge>
+  );
   return (
     <DocumentCard
       name={name}
-      line={
-        data
-          ? t.generated(blocking, row.fields.length)
-          : t.toGenerate(blocking, row.fields.length)
-      }
+      collapsible={folded}
+      defaultOpen={!folded}
+      // Its state in clear words under its name (« À valider », « Signé
+      // le 05/12 »): on a phone, beside « Voir le PDF » it pushed the
+      // buttons onto lines of their own. Never « Généré depuis les valeurs
+      // ci-dessous · 0 bloquante sur 7 » (audit du 04/12/2026: written for
+      // the machine) nor the file's name.
+      line={state}
       // « Voir le PDF » in a new tab: the démarche stays (Sacha, 06/11/2026);
       // the contract's page in the Contrats module, second (JUR-17).
       action={
@@ -122,12 +149,15 @@ export function ContractDocumentCard({
         )
       }
     >
-      <ContractValueRows
+      <ContractDocument
+        body={data?.body ?? null}
+        template={data ? null : (row.template?.body ?? null)}
         fields={row.fields}
         personName={row.name}
         fix={fix}
         fee={fee}
-        className="rounded-none border-0"
+        write={write}
+        footer={footer}
       />
     </DocumentCard>
   );

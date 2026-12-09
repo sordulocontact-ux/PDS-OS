@@ -3,10 +3,10 @@
 import { useState } from "react";
 
 import { OptionSelect } from "@/components/framing/option-select";
-import { labelClass } from "@/components/ui/option-class";
 import { Button } from "@/components/ui/button";
-import { Input } from "@/components/ui/input";
-import { Label } from "@/components/ui/label";
+import { FormHeadTitle } from "@/components/ui/form-head";
+import { FormMore } from "@/components/ui/form-more";
+import { FormRow, FormRowInput, FormRows } from "@/components/ui/form-row";
 import { Textarea } from "@/components/ui/textarea";
 import { strategy } from "@/lib/i18n/fr/strategy";
 import { strategyCalendar } from "@/lib/i18n/fr/strategy-calendar";
@@ -74,7 +74,7 @@ export function MilestoneForm({
 
   return (
     <form
-      className="grid gap-4 sm:grid-cols-2"
+      className="flex flex-col gap-4"
       onSubmit={(event) => {
         event.preventDefault();
         onSubmit({
@@ -87,29 +87,22 @@ export function MilestoneForm({
         });
       }}
     >
-      <div className="flex flex-col gap-2 sm:col-span-2">
-        <Label htmlFor="milestone-title" required className={labelClass}>
-          {t.title}
-        </Label>
-        <Input
-          id="milestone-title"
-          aria-required
-          maxLength={200}
-          value={title}
-          onChange={(e) => setTitle(e.target.value)}
-        />
-      </div>
-      {referenceDate && (
-        <div className="flex flex-col gap-2">
-          <Label htmlFor="milestone-relative" className={labelClass}>
-            {t.relative}
-          </Label>
-          <Input
+      <FormHeadTitle
+        name="title"
+        label={t.title}
+        maxLength={200}
+        value={title}
+        onChange={(e) => setTitle(e.target.value)}
+      />
+      <FormRows>
+        {referenceDate && (
+          <FormRowInput
             id="milestone-relative"
+            label={t.relative}
             value={relative}
             placeholder={t.relativePlaceholder}
-            aria-describedby="milestone-relative-hint"
-            aria-invalid={relativeInvalid || undefined}
+            hint={relativeInvalid ? undefined : t.relativeHint}
+            error={relativeInvalid ? t.relativeInvalid : undefined}
             className="tabular-nums"
             onChange={(e) => {
               setRelative(e.target.value);
@@ -117,21 +110,11 @@ export function MilestoneForm({
               if (days !== null) setDate(addDays(referenceDate, days));
             }}
           />
-          <p
-            id="milestone-relative-hint"
-            className="text-caption text-muted-foreground"
-          >
-            {relativeInvalid ? t.relativeInvalid : t.relativeHint}
-          </p>
-        </div>
-      )}
-      <div className="flex flex-col gap-2">
-        <Label htmlFor="milestone-date" required className={labelClass}>
-          {t.date}
-        </Label>
-        <Input
+        )}
+        <FormRowInput
           id="milestone-date"
-          aria-required
+          label={t.date}
+          required
           type="date"
           value={date}
           onChange={(e) => {
@@ -142,73 +125,69 @@ export function MilestoneForm({
               );
           }}
         />
-      </div>
-      <div className="flex flex-col gap-2">
-        <Label htmlFor="milestone-kind" required className={labelClass}>
-          {t.kind}
-        </Label>
-        <OptionSelect
-          id="milestone-kind"
-          required
-          label={t.kind}
-          options={kinds}
-          value={kind}
-          onChange={(v) => {
-            setKind(v as Kind);
-            if (!channelTouched) setChannel(channelOfKind(v));
-          }}
-        />
-      </div>
-      <div className="flex flex-col gap-2">
-        <Label htmlFor="milestone-channel" required className={labelClass}>
-          {t.channel}
-        </Label>
-        <OptionSelect
-          id="milestone-channel"
-          required
-          label={t.channel}
-          options={fr.strategyCalendar.channels}
-          value={channel}
-          onChange={(v) => {
-            setChannel(v as MilestoneChannel);
-            setChannelTouched(true);
-          }}
-        />
-      </div>
-      {deliverables.length > 0 && (
-        <div className="flex flex-col gap-2 sm:col-span-2">
-          <Label htmlFor="milestone-deliverable" className={labelClass}>
-            {t.deliverable}
-          </Label>
+        <FormRow label={t.kind} htmlFor="milestone-kind" required>
           <OptionSelect
-            id="milestone-deliverable"
-            label={t.deliverable}
-            options={{
-              [NONE]: t.noDeliverable,
-              ...Object.fromEntries(deliverables.map((d) => [d.id, d.title])),
+            id="milestone-kind"
+            required
+            label={t.kind}
+            options={kinds}
+            value={kind}
+            onChange={(v) => {
+              setKind(v as Kind);
+              if (!channelTouched) setChannel(channelOfKind(v));
             }}
-            value={deliverable}
-            onChange={setDeliverable}
           />
-          <p className="text-caption text-muted-foreground">
-            {t.deliverableHint}
-          </p>
-        </div>
-      )}
-      <div className="flex flex-col gap-2 sm:col-span-2">
-        <Label htmlFor="milestone-notes" className={labelClass}>
-          {t.notes}
-        </Label>
-        <Textarea
-          id="milestone-notes"
-          rows={3}
-          maxLength={1000}
-          value={notes}
-          placeholder={t.notesPlaceholder}
-          onChange={(e) => setNotes(e.target.value)}
+        </FormRow>
+        <FormRow label={t.channel} htmlFor="milestone-channel" required>
+          <OptionSelect
+            id="milestone-channel"
+            required
+            label={t.channel}
+            options={fr.strategyCalendar.channels}
+            value={channel}
+            onChange={(v) => {
+              setChannel(v as MilestoneChannel);
+              setChannelTouched(true);
+            }}
+          />
+        </FormRow>
+        {deliverables.length > 0 && (
+          <FormRow label={t.deliverable} htmlFor="milestone-deliverable">
+            <OptionSelect
+              id="milestone-deliverable"
+              label={t.deliverable}
+              options={{
+                [NONE]: t.noDeliverable,
+                ...Object.fromEntries(deliverables.map((d) => [d.id, d.title])),
+              }}
+              value={deliverable}
+              onChange={setDeliverable}
+            />
+          </FormRow>
+        )}
+        <FormMore
+          items={[
+            {
+              key: "notes",
+              label: t.notes,
+              filled: Boolean(milestone?.notes),
+              content: (
+                <FormRow label={t.notes} htmlFor="milestone-notes">
+                  <Textarea
+                    id="milestone-notes"
+                    rows={3}
+                    maxLength={1000}
+                    value={notes}
+                    placeholder={t.notesPlaceholder}
+                    onChange={(e) => setNotes(e.target.value)}
+                  />
+                </FormRow>
+              ),
+            },
+          ]}
         />
-      </div>
-      <div className="flex flex-wrap items-center justify-between gap-2 sm:col-span-2">
+      </FormRows>
+      <div className="flex flex-wrap items-center justify-between gap-2">
         {onRemove ? (
           <Button
             type="button"

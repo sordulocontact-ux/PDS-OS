@@ -4,8 +4,9 @@ import { useState } from "react";
 
 import { FormMessage } from "@/components/auth/form-message";
 import { OptionSelect } from "@/components/projects/option-select";
-import { Button } from "@/components/ui/button";
-import { CheckboxField } from "@/components/ui/checkbox-field";
+import { DialogFormActions } from "@/components/ui/dialog-form-actions";
+import { ChipMultiChoice } from "@/components/ui/chip-choice";
+import { FormRows } from "@/components/ui/form-row";
 import { useWriteSubmit } from "@/components/ui/use-write-submit";
 import {
   AGENCY_FIELDS,
@@ -75,7 +76,7 @@ export function MappingForm({
         );
       }}
     >
-      <div className="grid gap-3 sm:grid-cols-2">
+      <FormRows>
         {fields.map((f) => (
           <OptionSelect
             key={f}
@@ -87,35 +88,21 @@ export function MappingForm({
             }
           />
         ))}
-      </div>
-      <fieldset className="flex flex-col gap-2">
-        <legend className="mb-1 text-body-sm font-medium">
-          {t.sources.keyFields}
-        </legend>
-        <div className="flex flex-wrap gap-x-6 gap-y-2">
-          {fields.map((f) => (
-            <CheckboxField
-              key={f}
-              label={t.fieldLabels[f]}
-              checked={keys.includes(f)}
-              onChange={(on) =>
-                setKeys((k) =>
-                  on ? [...k, f].slice(0, 4) : k.filter((x) => x !== f),
-                )
-              }
-            />
-          ))}
-        </div>
-      </fieldset>
+        <ChipMultiChoice<AgencyField>
+          name="keyFields"
+          legend={t.sources.keyFields}
+          options={fields.map((f) => ({ value: f, label: t.fieldLabels[f] }))}
+          value={keys as AgencyField[]}
+          onChange={(next) => setKeys(next.slice(0, 4))}
+        />
+      </FormRows>
       {error && <FormMessage kind="error">{error}</FormMessage>}
-      <div className="flex flex-wrap justify-end gap-2">
-        <Button type="button" variant="outline" size="lg" onClick={onCancel}>
-          {fr.activations.cancel}
-        </Button>
-        <Button type="submit" size="lg" disabled={pending}>
-          {pending ? fr.activations.saving : fr.activationWork.sheet.save}
-        </Button>
-      </div>
+      <DialogFormActions
+        pending={pending}
+        submitLabel={fr.activationWork.sheet.save}
+        pendingLabel={fr.activations.saving}
+        onCancel={onCancel}
+      />
     </form>
   );
 }

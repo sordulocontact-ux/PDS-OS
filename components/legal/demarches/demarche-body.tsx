@@ -1,12 +1,12 @@
-import { contractLead } from "@/lib/legal/contracts/lead";
 import { ficheLead } from "@/lib/legal/forms/state";
+import { isLocked } from "@/lib/ui/journey";
 import { DemarchePart } from "@/components/legal/demarches/demarche-part";
 import { DemarcheOwner } from "@/components/legal/demarches/demarche-owner";
-import { ClearanceExchanges } from "@/components/legal/clearance/clearance-exchanges";
 import { ClearanceExit } from "@/components/legal/clearance/clearance-exit";
 import { PlanSheetProvider } from "@/components/legal/tracking/plan-sheet-context";
 import { StepSection } from "@/components/shell/journey/step-section";
 import { StatusBadge } from "@/components/ui/status-badge";
+import { ToneCallout } from "@/components/ui/tone-callout";
 import { ViewLink } from "@/components/ui/view-link";
 import type { ContractProof } from "@/lib/contracts/proof";
 import { legal } from "@/lib/i18n/fr/legal";
@@ -52,6 +52,9 @@ export function DemarcheBody({
   owner: string;
   // Who may answer for it (delegation).
   people: Array<{ personId: string; name: string }>;
+  // A collective (its frieze): « Responsable et échéance » as one discreet
+  // line (Sacha, 03/12/2026).
+  quiet?: boolean;
 }) {
   const { parts, current, own } = demarche;
   const part = (row: BoardRow) => (
@@ -64,7 +67,7 @@ export function DemarcheBody({
       cards={cards}
       invoices={invoices}
       direction={direction}
-      owner={owner}
+      readOnly={isLocked(demarche.step.status)}
     />
   );
   // One title at a time (proto Juridique v3): the fiche while it is the
@@ -101,13 +104,11 @@ export function DemarcheBody({
         {fr.legalDemarches.backToContract}
       </ViewLink>
     ) : null;
-  // The sentence under the part's title, when its state asks for one.
+  // The sentence under the part's title, when its state asks for one (a
+  // fiche's link to send by hand). A contract still missing values says
+  // nothing more: its card and the lock say it (Sacha, 03/12/2026).
   const leadOf = (row: BoardRow) =>
-    row.panel.kind === "fiche"
-      ? ficheLead(row.panel.row)
-      : row.panel.kind === "contract"
-        ? contractLead(row.panel.row)
-        : null;
+    row.panel.kind === "fiche" ? ficheLead(row.panel.row) : null;
   const titleOf = (row: BoardRow) =>
     row.panel.kind === "contract" && row.panel.row.template
       ? `${fr.legal.board.steps.contract} · ${row.panel.row.template.name}`
@@ -120,9 +121,7 @@ export function DemarcheBody({
         (parts.length === 1 || demarche.ficheStep ? (
           <div className="flex flex-col gap-4">
             {leadOf(shown) && (
-              <p className="text-[length:var(--type-body-sm)] leading-[var(--type-body-sm-lh)] text-[color:var(--text-secondary)]">
-                {leadOf(shown)}
-              </p>
+              <ToneCallout tone="info">{leadOf(shown)}</ToneCallout>
             )}
             {back}
             {part(shown)}
@@ -153,16 +152,19 @@ export function DemarcheBody({
                 itemId: ownerItem.id,
                 label: ownerStep.title,
                 responsibleId: ownerItem.responsibleId,
-                responsibleName: ownerItem.responsibleName,
+                // The project's responsible by default (the Confirmation
+                // sets them), never « À désigner » (audit G7).
+                responsibleName: ownerItem.responsibleName ?? owner,
                 dueOn: ownerItem.dueOn,
                 people,
               }}
               overdue={ownerStep.alert === "overdue"}
+              // One discreet line everywhere (audit G7), never a grid row.
+              quiet
             />
           )}
-        {shown?.panel.kind === "clearance" && (
-          <ClearanceExchanges clearance={shown.panel.clearance} />
-        )}
+        {/* « Échanges » off the screen (proto validé le 07/12/2026, Ibé
+            23/11: no history on screen); the exchanges stay in the base. */}
       </div>
       {shown?.panel.kind === "clearance" && (
         <ClearanceExit

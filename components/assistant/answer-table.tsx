@@ -10,12 +10,15 @@ import {
 import { MarkedText } from "@/components/ui/marked-text";
 import type { Source } from "@/lib/assistant/sources";
 
+// No bold in a table (Sacha, 07/12/2026: « un peu trop de gras »): the
+// column already sets a name apart, the header row is the table's own.
+const plain = (value: string) => value.replace(/\*\*/g, "");
+
 // Accents, case and spaces aside: « Néons » and « neons » are one name.
 const fold = (value: string) =>
-  value
+  plain(value)
     .normalize("NFD")
     .replace(/\p{Diacritic}/gu, "")
-    .replace(/\*\*/g, "")
     .trim()
     .toLowerCase();
 
@@ -43,7 +46,7 @@ export function AnswerTable({
         <DataTableHeader>
           {head.map((cell, i) => (
             <DataTableHead key={i} fill={i === last}>
-              <MarkedText text={cell} />
+              <MarkedText text={plain(cell)} />
             </DataTableHead>
           ))}
         </DataTableHeader>
@@ -56,10 +59,10 @@ export function AnswerTable({
                   <DataTableCell key={i} fill={i === last}>
                     {i === 0 && href ? (
                       <DataTableLink href={href}>
-                        <MarkedText text={row[0]} />
+                        <MarkedText text={plain(row[0])} />
                       </DataTableLink>
                     ) : (
-                      <MarkedText text={row[i] ?? ""} />
+                      <MarkedText text={plain(row[i] ?? "")} />
                     )}
                   </DataTableCell>
                 ))}

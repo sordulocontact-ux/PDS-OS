@@ -4,6 +4,12 @@
 
 export const masterSource = {
   titles: "Titres du projet",
+  // The owner's gesture at the head of the step (SourceLead, M-B3).
+  lead: {
+    start: (title: string) => `Déposer la source de « ${title} »`,
+    confirm: (title: string) => `Confirmer la source de « ${title} »`,
+    mix: (title: string) => `Confirmer le mix de « ${title} »`,
+  },
   noTitle: "Aucun titre dans le projet : le Master commence avec un titre.",
   detected: "Dernière version détectée",
   // Another version picked instead of the newest (Sacha, 09/11/2026).
@@ -34,7 +40,7 @@ export const masterSource = {
   importVersion: "Importer une version",
   // A title whose final vocals are awaited: their file, dropped here, then
   // proposed as the new source (« Nouvelle source proposée »).
-  importVocals: "Importer les voix définitives",
+  importVocals: "Déposer les voix définitives",
   stems: {
     value: (n: number, latest: string | null) =>
       n === 0
@@ -52,6 +58,12 @@ export const masterSource = {
   },
   plan: {
     legend: "Les voix ne sont pas définitives : que fait-on ?",
+    legendShort: "En attendant les voix",
+    // Under the confirmed source's card (CurrentSource).
+    waitDone: "Version de travail : le mix attend les voix définitives.",
+    anticipateDone:
+      "Version de travail : le mix peut commencer, il ne sera validé qu'avec les voix définitives.",
+    why: "Ce que ça change",
     note: "Deux façons de faire, chacune avec sa conséquence. Vous décidez.",
     wait: "Attendre les voix définitives",
     waitHint: (artist: string, due: string | null) =>
@@ -75,7 +87,7 @@ export const masterSource = {
     linkFailed:
       "La source est remplacée, mais le lien de l'ingénieur n'a pas pu être mis à jour : renvoyez le dossier depuis le Mixage.",
   },
-  submit: "Confirmer ce fichier",
+  submit: "Confirmer la source",
   submitting: "Enregistrement…",
   done: "Source confirmée",
   current: {

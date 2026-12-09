@@ -10,7 +10,6 @@ import {
 } from "@/components/finance/move-record";
 import { SignedAmount } from "@/components/ui/signed-amount";
 import { EmptyNote } from "@/components/shell/empty-state";
-import { PageSection } from "@/components/shell/page-section";
 import {
   DataTable,
   DataTableBody,
@@ -40,7 +39,8 @@ type CalendarEvent = TreasuryEvent & { balanceCents: number };
 const short = (day: string) => formatShortDay(day, { bare: true });
 
 /**
- * « Calendrier financier » (maquette 6 of Ibé's ticket): every move the
+ * « Calendrier financier » (maquette 6 of Ibé's ticket), Planning's « Liste »
+ * since 30/11/2026: every move the
  * forecast counts, by day, with the balance after it. A row opens its
  * record in Finance's side sheet, without leaving the page (a spend's, an
  * income's; a funding move's with the link to its page); ↑ ↓ go to the row
@@ -63,7 +63,7 @@ export function TreasuryCalendar({
   const [sheet, setSheet] = useState<number | null>(null);
   const open = sheet !== null ? events[sheet] : null;
 
-  // The kind of a move, said under its name: « Entrée · Prestation ».
+  // The kind of a move, said in its sheet: « Entrée · Prestation ».
   const typeOf = (e: CalendarEvent) =>
     e.source.kind === "income"
       ? (() => {
@@ -78,144 +78,133 @@ export function TreasuryCalendar({
           : t.spend;
 
   return (
-    <PageSection id="finance-calendar" title={t.title}>
-      {/* One sort for the table and its sheet: ↑ ↓ follow the rows. */}
-      <TableSortProvider>
-        {events.length === 0 ? (
-          <EmptyNote>{t.empty}</EmptyNote>
-        ) : (
-          <DataTable framed>
-            <DataTableHeader>
-              <DataTableHead icon="date" className="w-24">
-                {t.date}
-              </DataTableHead>
-              <DataTableHead icon="item" fill>
-                {t.operation}
-              </DataTableHead>
-              <DataTableHead icon="source" hideBelow="lg">
-                {t.source}
-              </DataTableHead>
-              <DataTableHead icon="kind" hideBelow="md">
-                {t.nature}
-              </DataTableHead>
-              <DataTableHead
-                icon="amount"
-                align="end"
-                className="w-auto sm:w-48"
-              >
-                {t.amount}
-              </DataTableHead>
-              <DataTableHead icon="amount" hideBelow="sm" align="end">
-                {t.balance}
-              </DataTableHead>
-            </DataTableHeader>
-            <DataTableBody>
-              {events.map((e, index) => {
-                const source =
-                  (e.projectId && names.get(e.projectId)) ||
-                  (e.artistId && names.get(e.artistId)) ||
-                  EMPTY_CELL;
-                const badge =
-                  e.source.kind === "income"
+    // One sort for the table and its sheet: ↑ ↓ follow the rows.
+    <TableSortProvider>
+      {events.length === 0 ? (
+        <EmptyNote>{t.empty}</EmptyNote>
+      ) : (
+        <DataTable framed>
+          <DataTableHeader>
+            <DataTableHead icon="date" className="w-24">
+              {t.date}
+            </DataTableHead>
+            <DataTableHead icon="item" fill>
+              {t.operation}
+            </DataTableHead>
+            <DataTableHead icon="source" hideBelow="lg">
+              {t.source}
+            </DataTableHead>
+            <DataTableHead icon="kind" hideBelow="md">
+              {t.nature}
+            </DataTableHead>
+            <DataTableHead icon="amount" align="end" className="w-auto sm:w-48">
+              {t.amount}
+            </DataTableHead>
+            <DataTableHead icon="amount" hideBelow="sm" align="end">
+              {t.balance}
+            </DataTableHead>
+          </DataTableHeader>
+          <DataTableBody>
+            {events.map((e, index) => {
+              const source =
+                (e.projectId && names.get(e.projectId)) ||
+                (e.artistId && names.get(e.artistId)) ||
+                EMPTY_CELL;
+              // A late move says it once, in its status (Sacha 30/11/2026:
+              // one fact per column, no grey line under the name).
+              const badge = e.dueOn
+                ? {
+                    tone: incomeStateTone.late,
+                    label: states.states.late,
+                  }
+                : e.source.kind === "income"
+                  ? {
+                      tone: incomeStateTone[e.source.state],
+                      label: states.states[e.source.state],
+                    }
+                  : e.source.kind === "engine" || e.source.kind === "recurring"
                     ? {
-                        tone: incomeStateTone[
-                          e.dueOn ? "late" : e.source.state
-                        ],
-                        label: states.states[e.dueOn ? "late" : e.source.state],
+                        tone: "neutral" as const,
+                        label: states.states.expected,
                       }
-                    : e.source.kind === "engine" ||
-                        e.source.kind === "recurring"
-                      ? {
-                          tone: "neutral" as const,
-                          label: states.states.expected,
-                        }
-                      : {
-                          tone: spendCashTone[e.source.status],
-                          label: states.spendStates[e.source.status],
-                        };
-                return (
-                  <DataTableRow key={e.key}>
-                    <DataTableCell className="w-24 tabular-nums">
-                      {short(e.day)}
-                    </DataTableCell>
-                    <DataTableCell fill>
-                      <DataTableMedia
-                        title={
-                          <DataTableLink
-                            href={null}
-                            onOpen={() => setSheet(index)}
-                          >
-                            {e.label}
-                          </DataTableLink>
-                        }
-                        subtitle={
-                          <>
-                            {[e.direction === "in" ? t.in : t.out, typeOf(e)]
-                              .filter(Boolean)
-                              .join(" · ")}
-                            {e.dueOn && (
-                              <span className="text-[color:var(--error)]">
-                                {" · "}
-                                {t.late(short(e.dueOn))}
-                              </span>
-                            )}
-                          </>
-                        }
-                      />
-                    </DataTableCell>
-                    <DataTableCell
-                      hideBelow="lg"
-                      className="text-[color:var(--text-secondary)]"
-                    >
-                      <span className="truncate">{source}</span>
-                    </DataTableCell>
-                    <DataTableCell hideBelow="md">
-                      <StatusBadge tone={badge.tone}>{badge.label}</StatusBadge>
-                    </DataTableCell>
-                    <DataTableCell align="end" className="w-auto sm:w-48">
-                      <SignedAmount event={e} />
-                    </DataTableCell>
-                    <DataTableCell
-                      hideBelow="sm"
-                      align="end"
-                      className={cn(
-                        "tabular-nums",
-                        e.balanceCents < reserveCents &&
-                          "text-[color:var(--tone-warning-fg)]",
-                      )}
-                    >
-                      {formatAmount(e.balanceCents, { ht: false })}
-                    </DataTableCell>
-                  </DataTableRow>
-                );
-              })}
-            </DataTableBody>
-          </DataTable>
-        )}
-        {open && sheet !== null && (
-          <SideSheet
-            open
-            onClose={() => setSheet(null)}
-            title={open.label}
-            index={sheet}
-            total={events.length}
-            onMove={setSheet}
-          >
-            <MoveRecord
-              move={{
-                target: targetOfEvent(open.source),
-                label: open.label,
-                direction: open.direction,
-                cents: open.cents,
-                eyebrow: [open.direction === "in" ? t.in : t.out, typeOf(open)]
-                  .filter(Boolean)
-                  .join(" · "),
-              }}
-              data={data}
-            />
-          </SideSheet>
-        )}
-      </TableSortProvider>
-    </PageSection>
+                    : {
+                        tone: spendCashTone[e.source.status],
+                        label: states.spendStates[e.source.status],
+                      };
+              return (
+                <DataTableRow key={e.key}>
+                  {/* The day it is due, a late one's too (it is counted
+                        today, its status says it is late). */}
+                  <DataTableCell
+                    className="w-24 tabular-nums"
+                    sort={e.dueOn ?? e.day}
+                  >
+                    {short(e.dueOn ?? e.day)}
+                  </DataTableCell>
+                  <DataTableCell fill>
+                    <DataTableMedia
+                      title={
+                        <DataTableLink
+                          href={null}
+                          onOpen={() => setSheet(index)}
+                        >
+                          {e.label}
+                        </DataTableLink>
+                      }
+                    />
+                  </DataTableCell>
+                  <DataTableCell
+                    hideBelow="lg"
+                    className="text-[color:var(--text-secondary)]"
+                  >
+                    <span className="truncate">{source}</span>
+                  </DataTableCell>
+                  <DataTableCell hideBelow="md">
+                    <StatusBadge tone={badge.tone}>{badge.label}</StatusBadge>
+                  </DataTableCell>
+                  <DataTableCell align="end" className="w-auto sm:w-48">
+                    <SignedAmount event={e} />
+                  </DataTableCell>
+                  <DataTableCell
+                    hideBelow="sm"
+                    align="end"
+                    className={cn(
+                      "tabular-nums",
+                      e.balanceCents < reserveCents &&
+                        "text-[color:var(--tone-warning-fg)]",
+                    )}
+                  >
+                    {formatAmount(e.balanceCents, { ht: false })}
+                  </DataTableCell>
+                </DataTableRow>
+              );
+            })}
+          </DataTableBody>
+        </DataTable>
+      )}
+      {open && sheet !== null && (
+        <SideSheet
+          open
+          onClose={() => setSheet(null)}
+          title={open.label}
+          index={sheet}
+          total={events.length}
+          onMove={setSheet}
+        >
+          <MoveRecord
+            move={{
+              target: targetOfEvent(open.source),
+              label: open.label,
+              direction: open.direction,
+              cents: open.cents,
+              eyebrow: [open.direction === "in" ? t.in : t.out, typeOf(open)]
+                .filter(Boolean)
+                .join(" · "),
+            }}
+            data={data}
+          />
+        </SideSheet>
+      )}
+    </TableSortProvider>
   );
 }

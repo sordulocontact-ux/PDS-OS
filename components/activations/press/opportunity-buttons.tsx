@@ -4,7 +4,7 @@ import { IconPlus } from "nucleo-sharp-essential";
 
 import { FormMessage } from "@/components/auth/form-message";
 import { TextareaField } from "@/components/auth/textarea-field";
-import { Button } from "@/components/ui/button";
+import { DialogFormActions } from "@/components/ui/dialog-form-actions";
 import { DialogButton } from "@/components/ui/dialog-button";
 import { useWriteSubmit } from "@/components/ui/use-write-submit";
 import { saveInterviewBrief } from "@/lib/activations/press/opportunity-actions";
@@ -32,7 +32,6 @@ export function OpportunityButton(props: {
       icon={props.opportunity ? undefined : IconPlus}
       size={props.opportunity ? "xs" : "sm"}
       title={props.opportunity ? t.editTitle : t.addTitle}
-      description={t.addDescription}
       wide
     >
       {(close) => <OpportunityForm {...props} onDone={close} />}
@@ -73,14 +72,12 @@ function BriefForm({
         defaultValue={defaultBrief}
       />
       {error && <FormMessage kind="error">{error}</FormMessage>}
-      <div className="flex flex-wrap justify-end gap-2">
-        <Button type="button" variant="outline" size="lg" onClick={onDone}>
-          {fr.activations.cancel}
-        </Button>
-        <Button type="submit" size="lg" disabled={pending}>
-          {pending ? fr.activations.saving : t.briefSave}
-        </Button>
-      </div>
+      <DialogFormActions
+        pending={pending}
+        submitLabel={t.briefSave}
+        pendingLabel={fr.activations.saving}
+        onCancel={onDone}
+      />
     </form>
   );
 }
@@ -99,7 +96,6 @@ export function BriefButton(props: {
       size="xs"
       variant="outline"
       title={t.brief}
-      description={t.briefHint}
       wide
     >
       {(close) => <BriefForm {...props} onDone={close} />}

@@ -33,9 +33,10 @@ export function WaiverButton({
   return (
     <DialogButton
       label={t.waiver.grant}
-      variant="ghost"
+      // A secondary beside « Corriger dans … »: in outline (audit, G8).
+      variant="outline"
       title={t.waiver.grant}
-      description={`${label} · ${t.waiver.body}`}
+      description={label}
     >
       {(close) => (
         <ReasonForm

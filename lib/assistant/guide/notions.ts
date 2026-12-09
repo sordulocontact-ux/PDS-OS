@@ -91,7 +91,7 @@ export const NOTIONS: readonly Notion[] = [
     name: "SACEM",
     keywords: ["sacem", "bulletin", "depot d'oeuvre"],
     place:
-      "Déclarations dans la fiche du titre, onglet Droits ; le bulletin de déclaration dans le Juridique d'un projet, Suivi, démarche SACEM.",
+      "Déclarations dans la fiche du titre, onglet Droits ; le bulletin de déclaration dans le Juridique d'un projet, point SACEM.",
     topic: "legal",
   },
   {

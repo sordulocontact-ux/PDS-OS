@@ -45,44 +45,58 @@ export function InvoicePanel({
           <FactRow
             label={t.of(i.contactName)}
             value={t.expected}
-            source={t.expectedSource(
-              agreedLine(i),
-              formatShortInstant(i.requestedAt),
-            )}
-            state={{ tone: "warning", label: t.expected }}
+            // That PDS OS e-mails the person itself goes behind the ⓘ; only
+            // what the reader has to do stays in sight (audit du Juridique
+            // du 04/12/2026: no sentence of explanation).
+            source={[
+              t.expectedSource(
+                agreedLine(i),
+                formatShortInstant(i.requestedAt),
+              ),
+              i.canEmail ? t.emailed(i.contactName) : null,
+            ]
+              .filter(Boolean)
+              .join(" · ")}
+            // « Attendue » said once, by the value (it was the value, its
+            // pill and the block's badge: three times).
           />
         </FactRows>
-        <p className="text-[length:var(--type-caption)] text-[color:var(--text-secondary)]">
-          {i.canEmail ? t.emailed(i.contactName) : t.noEmail(i.contactName)}
-        </p>
+        {!i.canEmail && (
+          <p className="text-[length:var(--type-caption)] text-[color:var(--text-secondary)]">
+            {t.noEmail(i.contactName)}
+          </p>
+        )}
         {view.canAdd && (
-          // A gesture that asks for something opens a dialog (proto v3).
-          <DialogButton
-            label={t.other}
-            variant="outline"
-            size="sm"
-            title={t.other}
-            description={t.otherHint}
-          >
-            {() => (
-              <InvoiceForm
-                target={{ kind: "team", invoiceId: i.id, projectId }}
-                expectedCents={i.expected?.total ?? null}
-                holder={i.contactName}
-                rib={
-                  i.bankState === "none"
-                    ? null
-                    : {
-                        value:
-                          i.bankState === "pending"
-                            ? t.ribTeamPending
-                            : t.ribTeamVerified,
-                        source: t.ribTeamSource,
-                      }
-                }
-              />
-            )}
-          </DialogButton>
+          // A gesture that asks for something opens a dialog (proto v3);
+          // its own width, never the whole row.
+          <div className="flex">
+            <DialogButton
+              label={t.other}
+              variant="outline"
+              size="sm"
+              title={t.other}
+            >
+              {(close) => (
+                <InvoiceForm
+                  onCancel={close}
+                  target={{ kind: "team", invoiceId: i.id, projectId }}
+                  expectedCents={i.expected?.total ?? null}
+                  holder={i.contactName}
+                  rib={
+                    i.bankState === "none"
+                      ? null
+                      : {
+                          value:
+                            i.bankState === "pending"
+                              ? t.ribTeamPending
+                              : t.ribTeamVerified,
+                          source: t.ribTeamSource,
+                        }
+                  }
+                />
+              )}
+            </DialogButton>
+          </div>
         )}
       </div>
     );
@@ -103,14 +117,10 @@ export function InvoicePanel({
             </ToneCallout>
           )
         ) : view.isDirection ? (
-          <DialogButton
-            label={t.pay}
-            size="sm"
-            title={t.payTitle}
-            description={t.payNote}
-          >
-            {() => (
+          <DialogButton label={t.pay} size="sm" title={t.payTitle}>
+            {(close) => (
               <PayForm
+                onCancel={close}
                 projectId={projectId}
                 invoiceId={i.id}
                 receivedOn={i.receivedOn!}

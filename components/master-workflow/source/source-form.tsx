@@ -4,8 +4,10 @@ import { useRef, useState } from "react";
 
 import { Field } from "@/components/auth/field";
 import { FieldError, FormMessage } from "@/components/auth/form-message";
+import { YesNoLine, YesNoLines } from "@/components/legal/sons/yes-no-line";
 import { Button } from "@/components/ui/button";
 import { ChoiceCards } from "@/components/ui/choice-cards";
+import { InfoButton } from "@/components/ui/info-button";
 import { useWriteSubmit } from "@/components/ui/use-write-submit";
 import { masterSource } from "@/lib/i18n/fr/master-source";
 import { confirmSource } from "@/lib/master-workflow/source-actions";
@@ -114,23 +116,18 @@ export function SourceForm({
         )}
       </div>
 
-      <div className="flex flex-col gap-1.5">
-        <ChoiceCards
-          name={`vocals-${title.id}`}
-          legend={t.vocals.question}
-          required
-          columns={2}
+      {/* A yes-or-no answer is a line (PRINCIPES 4, audit Master du
+          04/12/2026: two cards of a sentence each for « Oui / Non »). */}
+      <YesNoLines>
+        <YesNoLine
+          id={`vocals-${title.id}`}
+          label={`${t.vocals.question} *`}
           value={vocals}
           onChange={setVocals}
-          choices={[
-            { value: "yes", label: t.vocals.yesChoice, hint: t.vocals.yesHint },
-            { value: "no", label: t.vocals.noChoice, hint: t.vocals.noHint },
-          ]}
+          editable
+          error={tried ? errors.vocals : undefined}
         />
-        {tried && (
-          <FieldError id="source-vocals-error">{errors.vocals}</FieldError>
-        )}
-      </div>
+      </YesNoLines>
 
       {vocals === "no" && (
         <>
@@ -145,24 +142,40 @@ export function SourceForm({
           <div className="flex flex-col gap-1.5">
             <ChoiceCards
               name={`plan-${title.id}`}
-              legend={t.plan.legend}
-              hint={t.plan.note}
+              legend={t.plan.legendShort}
               required
+              columns={2}
               value={plan}
               onChange={setPlan}
+              // The consequence of each way in its ⓘ (audit du 04/12/2026:
+              // three lines each, written for the code).
               choices={[
                 {
                   value: "wait",
                   label: t.plan.wait,
-                  hint: t.plan.waitHint(
-                    title.artists,
-                    mixV1Due ? formatDay(mixV1Due) : null,
+                  aside: (
+                    <InfoButton iconOnly label={t.plan.why} title={t.plan.wait}>
+                      <p>
+                        {t.plan.waitHint(
+                          title.artists,
+                          mixV1Due ? formatDay(mixV1Due) : null,
+                        )}
+                      </p>
+                    </InfoButton>
                   ),
                 },
                 {
                   value: "anticipate",
                   label: t.plan.anticipate,
-                  hint: t.plan.anticipateHint(chosen?.fileName ?? ""),
+                  aside: (
+                    <InfoButton
+                      iconOnly
+                      label={t.plan.why}
+                      title={t.plan.anticipate}
+                    >
+                      <p>{t.plan.anticipateHint(chosen?.fileName ?? "")}</p>
+                    </InfoButton>
+                  ),
                 },
               ]}
             />

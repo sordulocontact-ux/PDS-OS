@@ -215,45 +215,50 @@ export function EngineerThreadPanel({
           })}
         </ol>
       )}
-      {/* A reply answers something: only once the engineer wrote. */}
-      {canEdit && replyTo && messages.some((m) => m.author === "engineer") && (
-        <form
-          noValidate
-          className="flex flex-col gap-3"
-          onSubmit={(event) => {
-            event.preventDefault();
-            setTried(true);
-            if (!body.trim()) return;
-            run(
-              () => replyToEngineer(projectId, replyTo, body),
-              t.replied,
-              () => {
-                setBody("");
-                setTried(false);
-              },
-            );
-          }}
-        >
-          <TextareaField
-            name="reply"
-            label={t.replyLabel}
-            aria-required
-            rows={2}
-            maxLength={2000}
-            value={body}
-            error={tried && !body.trim() ? t.invalid : undefined}
-            onChange={(e) => setBody(e.target.value)}
-          />
-          <Button
-            type="submit"
-            size="sm"
-            className="self-start"
-            disabled={pending}
+      {/* A reply answers something: only once the engineer wrote. A delay
+          to decide carries its own reply (DelayDecision): never two fields
+          to answer the same message (audit Master, 06/12/2026). */}
+      {canEdit &&
+        replyTo &&
+        messages.some((m) => m.author === "engineer") &&
+        !messages.some((m) => m.kind === "delay" && m.status === "open") && (
+          <form
+            noValidate
+            className="flex flex-col gap-3"
+            onSubmit={(event) => {
+              event.preventDefault();
+              setTried(true);
+              if (!body.trim()) return;
+              run(
+                () => replyToEngineer(projectId, replyTo, body),
+                t.replied,
+                () => {
+                  setBody("");
+                  setTried(false);
+                },
+              );
+            }}
           >
-            {t.reply}
-          </Button>
-        </form>
-      )}
+            <TextareaField
+              name="reply"
+              label={t.replyLabel}
+              aria-required
+              rows={2}
+              maxLength={2000}
+              value={body}
+              error={tried && !body.trim() ? t.invalid : undefined}
+              onChange={(e) => setBody(e.target.value)}
+            />
+            <Button
+              type="submit"
+              size="sm"
+              className="self-start"
+              disabled={pending}
+            >
+              {t.reply}
+            </Button>
+          </form>
+        )}
     </PageSection>
   );
 }

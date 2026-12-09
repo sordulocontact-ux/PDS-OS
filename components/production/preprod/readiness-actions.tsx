@@ -67,7 +67,6 @@ export function ReadinessActions({
       icon: IconUserPlus,
       dialog: {
         title: t.assignTitle(label),
-        description: t.assignDescription,
         body: (close) => (
           <AssignForm
             projectId={projectId}
@@ -121,11 +120,7 @@ export function ReadinessActions({
           {t.withdraw}
         </Button>
       ) : (
-        <DialogButton
-          label={t.confirm}
-          title={t.confirmTitle(label)}
-          description={t.confirmDescription}
-        >
+        <DialogButton label={t.confirm} title={t.confirmTitle(label)}>
           {(close) => (
             <ConfirmCheckForm
               projectId={projectId}

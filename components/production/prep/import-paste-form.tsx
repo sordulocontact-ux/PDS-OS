@@ -1,12 +1,11 @@
 "use client";
 
 import { FormMessage } from "@/components/auth/form-message";
-import { Button } from "@/components/ui/button";
-import { Label } from "@/components/ui/label";
-import { Textarea } from "@/components/ui/textarea";
+import { TextareaField } from "@/components/auth/textarea-field";
+import { DialogFormActions } from "@/components/ui/dialog-form-actions";
+import { FormRows } from "@/components/ui/form-row";
 import { productionImport } from "@/lib/i18n/fr/production-import";
 import { MAX_IMPORT_TEXT } from "@/lib/production/import-proposal";
-import { cn } from "@/lib/utils";
 
 const fr = { productionImport };
 
@@ -30,55 +29,35 @@ export function ImportPasteForm({
   const tooLong = text.length > MAX_IMPORT_TEXT;
   return (
     <form
-      className="flex flex-col gap-6"
+      className="flex flex-col gap-5"
       onSubmit={(e) => {
         e.preventDefault();
         if (!tooLong && text.trim()) onSubmit();
       }}
     >
-      <div className="flex flex-col gap-1.5">
-        <Label htmlFor="production-import-text" required>
-          {t.bodyLabel}
-        </Label>
-        <Textarea
+      <FormRows>
+        <TextareaField
           id="production-import-text"
+          name="text"
+          label={t.bodyLabel}
           required
           rows={10}
           value={text}
           disabled={pending}
           onChange={(e) => onTextChange(e.target.value)}
           placeholder={t.bodyPlaceholder}
-          aria-invalid={tooLong || undefined}
-          aria-describedby="production-import-count"
-          className="max-h-[50dvh] min-h-48 text-base md:text-sm"
+          hint={t.count(text.length, MAX_IMPORT_TEXT)}
+          error={tooLong ? t.tooLong(MAX_IMPORT_TEXT) : undefined}
+          className="max-h-[50dvh] min-h-48"
         />
-        <p
-          id="production-import-count"
-          className={cn(
-            "text-caption text-muted-foreground tabular-nums",
-            tooLong && "text-error",
-          )}
-        >
-          {tooLong
-            ? t.tooLong(MAX_IMPORT_TEXT)
-            : t.count(text.length, MAX_IMPORT_TEXT)}
-        </p>
-      </div>
+      </FormRows>
       <FormMessage kind="error">{error}</FormMessage>
-      <div className="flex flex-col-reverse gap-2 sm:flex-row sm:justify-end">
-        <Button
-          type="button"
-          variant="ghost"
-          size="lg"
-          disabled={pending}
-          onClick={onCancel}
-        >
-          {t.cancel}
-        </Button>
-        <Button type="submit" size="lg" disabled={pending}>
-          {pending ? t.proposing : t.propose}
-        </Button>
-      </div>
+      <DialogFormActions
+        pending={pending}
+        submitLabel={t.propose}
+        pendingLabel={t.proposing}
+        onCancel={onCancel}
+      />
     </form>
   );
 }

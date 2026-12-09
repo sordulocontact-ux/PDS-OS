@@ -1,7 +1,6 @@
 "use client";
 
-import { FieldError } from "@/components/auth/form-message";
-import { Label } from "@/components/ui/label";
+import { FieldFrame } from "@/components/ui/form-layout";
 import {
   Select,
   SelectContent,
@@ -67,10 +66,15 @@ export function HolderSelect({
   if (kept) items[holderValue(kept)] = kept.name;
 
   return (
-    <div className="flex flex-col gap-1.5">
-      <Label htmlFor={id} required={required}>
-        {label}
-      </Label>
+    <FieldFrame
+      label={label}
+      htmlFor={id}
+      required={required}
+      hint={hint}
+      hintId={`${id}-hint`}
+      error={error}
+      errorId={`${id}-error`}
+    >
       <Select
         items={items}
         value={value === "" ? NONE : value}
@@ -115,12 +119,6 @@ export function HolderSelect({
           )}
         </SelectContent>
       </Select>
-      {hint && !error && (
-        <p id={`${id}-hint`} className="text-xs text-muted-foreground">
-          {hint}
-        </p>
-      )}
-      <FieldError id={`${id}-error`}>{error}</FieldError>
-    </div>
+    </FieldFrame>
   );
 }

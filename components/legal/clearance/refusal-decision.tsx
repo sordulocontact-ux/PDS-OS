@@ -5,6 +5,7 @@ import { useState } from "react";
 import { FormMessage } from "@/components/auth/form-message";
 import { TextareaField } from "@/components/auth/textarea-field";
 import { Button } from "@/components/ui/button";
+import { ToneCallout } from "@/components/ui/tone-callout";
 import { useWriteSubmit } from "@/components/ui/use-write-submit";
 import { legalClearance } from "@/lib/i18n/fr/legal-clearance";
 import {
@@ -96,9 +97,7 @@ export function RefusalDecision({
       <h3 className="text-[length:var(--type-body-sm)] font-semibold">
         {t.title}
       </h3>
-      <p className="text-[length:var(--type-body-sm)] text-[color:var(--text-secondary)]">
-        {t.blocked}
-      </p>
+      <ToneCallout tone="info">{t.blocked}</ToneCallout>
       <div className="grid gap-3 md:grid-cols-2">
         <Choice
           id={`withdraw-${clearanceId}`}

@@ -13,9 +13,9 @@ const t = fr.signedReturns.team;
 
 /**
  * PDS signs after the person (Ibé, 07/11/2026): once their signed copy is
- * back, the direction signs that PDF in turn for PDS with its usual tool,
- * drops it here (« pds_signed », the copy signed by both parties), then
- * « Signer le contrat pour PDS ». Anyone else waits, said in the Master's
+ * back, the direction signs that PDF in turn for PDS with its usual tool
+ * and drops it here (« pds_signed », the copy signed by both parties): the
+ * drop signs for PDS. Anyone else waits, said in the Master's
  * blue. The database refuses the countersignature without it
  * (20261107200101).
  */
@@ -28,7 +28,6 @@ export function PdsSignStep({
   pending,
   error,
   onSign,
-  person,
   extra,
 }: {
   contractId: string;
@@ -41,8 +40,8 @@ export function PdsSignStep({
   pending: boolean;
   error?: string | null;
   onSign: () => void;
-  // Whose signed copy PDS signs in turn.
-  person: string;
+  // Whose signed copy PDS signs in turn (said by the card around it).
+  person?: string;
   // Another way out beside the gesture (« Je l'ai remis autrement »…).
   extra?: React.ReactNode;
 }) {
@@ -55,11 +54,13 @@ export function PdsSignStep({
         {extra && <div className="flex flex-wrap gap-2">{extra}</div>}
       </div>
     );
+  // One gesture (audit du Juridique du 04/12/2026, G9): dropping the PDF
+  // signed by both parties is PDS's signature — the drop (« pds_signed »)
+  // then the countersignature, which the database still refuses without
+  // it (20261107200101). A copy dropped before, not countersigned yet,
+  // keeps its button.
   return (
     <div className="flex flex-col gap-3">
-      <p className="text-[length:var(--type-body-sm)] leading-[var(--type-body-sm-lh)] text-[color:var(--text-secondary)]">
-        {t.countersignBody(person)}
-      </p>
       {organizationId && (
         <ContractProofSlot
           organizationId={organizationId}
@@ -68,19 +69,24 @@ export function PdsSignStep({
           label={t.pdsFile}
           hint={t.pdsFileHint}
           present={Boolean(proof?.pdsSigned)}
+          onUploaded={onSign}
         />
       )}
       <FormMessage kind="error">{error ?? null}</FormMessage>
-      <div className="flex flex-wrap gap-2">
-        <Button
-          disabled={pending}
-          aria-busy={pending || undefined}
-          onClick={onSign}
-        >
-          {pending ? t.countersigning : t.countersign}
-        </Button>
-        {extra}
-      </div>
+      {(proof?.pdsSigned || extra) && (
+        <div className="flex flex-wrap gap-2">
+          {proof?.pdsSigned && (
+            <Button
+              disabled={pending}
+              aria-busy={pending || undefined}
+              onClick={onSign}
+            >
+              {pending ? t.countersigning : t.countersign}
+            </Button>
+          )}
+          {extra}
+        </div>
+      )}
     </div>
   );
 }

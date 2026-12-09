@@ -42,7 +42,6 @@ export function AddEquipmentButton({
       variant={quote ? "ghost" : "outline"}
       size={quote ? "xs" : "sm"}
       title={quote ? t.fromQuoteTitle(quote.fileName) : t.addTitle}
-      description={t.formDescription}
       wide
     >
       {(close) => (
@@ -90,7 +89,6 @@ export function EquipmentRowMenu({
       }
       edit={{
         title: t.editTitle(item.label),
-        description: t.formDescription,
         wide: true,
         form: (close) => (
           <EquipmentForm

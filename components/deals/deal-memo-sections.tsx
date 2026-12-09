@@ -12,10 +12,8 @@ import { listCatalogFiles } from "@/lib/catalog/files";
 import { getContractDocument } from "@/lib/legal/contracts/document";
 import { loadDealContacts } from "@/lib/deals/contact-queries";
 import {
-  dealMailSetup,
   loadDealLoop,
   loadLoopMemberOptions,
-  memoReplyTo,
 } from "@/lib/deals/memo-mail-queries";
 import {
   loadDealContract,
@@ -47,12 +45,15 @@ export async function DealMemoSections({
   terms,
   readOnly = false,
   part = "all",
+  skipEmpty = false,
 }: {
   access: Access;
   deal: Deal;
   terms: DealTerm[];
   readOnly?: boolean;
   part?: "all" | "memo" | "loop" | "contract";
+  // An abandoned deal read whole: no memo or contract, no empty section.
+  skipEmpty?: boolean;
 }) {
   const canWrite = deal.canWrite && !readOnly;
   const [memos, contract, options, loop, members, contacts] = await Promise.all(
@@ -67,9 +68,11 @@ export async function DealMemoSections({
       canWrite ? loadDealContacts(deal.id) : Promise.resolve([]),
     ],
   );
-  const memoPart = part === "all" || part === "memo";
+  const memoPart =
+    (part === "all" || part === "memo") && !(skipEmpty && memos.length === 0);
   const loopPart = part === "all" || part === "loop";
-  const contractPart = part === "all" || part === "contract";
+  const contractPart =
+    (part === "all" || part === "contract") && !(skipEmpty && !contract);
   // The contract's PDF: its latest signed copy, else its latest draft.
   const contractFiles =
     contractPart && contract?.visible
@@ -93,12 +96,6 @@ export async function DealMemoSections({
           openUrl: null,
           pdfHref: routes.contractDocumentPdf(contract.id),
         }
-      : null;
-  const mail = dealMailSetup(deal.id);
-  const latestFrom = memos.find((m) => m.email)?.email?.from ?? null;
-  const replyTo =
-    canWrite && memos[0]?.status === "validated" && !memos[0].sent
-      ? await memoReplyTo(latestFrom, deal)
       : null;
   const validated = memos.find((m) => m.status === "validated") ?? null;
   const checks =
@@ -129,17 +126,6 @@ export async function DealMemoSections({
             memos={memos}
             changed={memos[0] ? changedSince(memos[0], terms) : false}
             canWrite={canWrite}
-            canValidate={
-              !readOnly && can(access, "validate") && !isClosedStage(deal.stage)
-            }
-            send={{
-              replyTo,
-              copies: loop
-                .filter((e) => e.kind === "contact" && e.email)
-                .flatMap((e) => (e.email ? [e.email] : [])),
-              canEmail: mail.canEmail,
-              atAccord: deal.stage === "agreement",
-            }}
             organizationId={access.organizationId}
           />
         </PageSection>

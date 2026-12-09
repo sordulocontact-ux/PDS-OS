@@ -1,28 +1,34 @@
+import { DealStageBadge } from "@/components/deals/deal-stage-badge";
 import { OpenDealButton } from "@/components/legal/participations/open-deal-button";
 import { buttonVariants } from "@/components/ui/button";
 import { ViewLink } from "@/components/ui/view-link";
 import { routes } from "@/lib/auth/redirects";
+import type { AgreementStatus, DealStage } from "@/lib/deals/types";
+import { legalCollective } from "@/lib/i18n/fr/legal-collective";
 import { legalContracts } from "@/lib/i18n/fr/legal-contracts";
 
-const fr = { legalContracts };
+const fr = { legalCollective, legalContracts };
 
-/** A guest of the title whose negotiation is not concluded, and where it
- * stands: its deal (the viewer sees it), else whether the viewer may open
- * one. */
+/** A guest of the son whose accord is not concluded, and where it stands:
+ * its deal (the viewer sees it), else whether the viewer may open one. */
 export type AwaitingDeal = {
   participationId: string;
   artist: string;
-  deal: { id: string; assignee: string | null } | null;
+  deal: {
+    id: string;
+    stage: DealStage;
+    agreementStatus: AgreementStatus | null;
+  } | null;
   // « Ouvrir un dossier » (openDealOffer): `again` after an abandoned one.
   offer: { again: boolean } | null;
 };
 
 /**
- * « Négociation avec X à conclure » in « Contrats du titre » (audit du
- * 29/11/2026: « En attente de l'accord de Malo Rive » said neither what
- * this accord was, nor who carried it, nor where): one line per guest, who
- * carries the Business negotiation and a link to it, « Ouvrir un dossier »
- * when there is none and the viewer may open it, else who opens it.
+ * « Accord de X » in a collective's son (proto « juridique-par-son »,
+ * 03/12/2026): whom it waits for is the step's own line (« En attente de
+ * Malik Durand : conclure l'accord »); here, one card per guest: « Deal
+ * d'Aya Nour », its stage, « Ouvrir le deal ». Without a deal: who opens
+ * it, or « Ouvrir la négociation » when the viewer may.
  */
 export function AwaitingDeals({
   deals,
@@ -37,34 +43,32 @@ export function AwaitingDeals({
   // Lina Haddad »).
   opener: string;
 }) {
-  const t = fr.legalContracts.agreements;
+  const t = fr.legalContracts.agreements.deal;
   return (
-    <ul className="flex flex-col divide-y divide-[color:var(--border-hairline)] rounded-xl border border-[color:var(--border-hairline)] bg-card">
+    <ul className="flex flex-col gap-2.5">
       {deals.map((item) => (
         <li
           key={item.participationId}
-          className="flex flex-wrap items-center justify-between gap-x-4 gap-y-2 px-3.5 py-2.75"
+          className="flex flex-wrap items-center justify-between gap-x-4 gap-y-2 rounded-xl border border-[color:var(--border-hairline)] bg-card px-4 py-3"
         >
-          <span className="flex min-w-0 flex-col gap-0.5">
+          <span className="flex min-w-0 flex-wrap items-center gap-x-2.5 gap-y-1">
             <span className="font-medium">
-              {t.awaitingGuest(item.artist, null)}
+              {fr.legalCollective.son.deal(item.artist)}
             </span>
-            <span className="text-[length:var(--type-body-sm)] text-[color:var(--text-secondary)]">
-              {item.deal
-                ? item.deal.assignee
-                  ? t.deal.carried(item.deal.assignee)
-                  : t.deal.unassigned
-                : item.offer
-                  ? t.deal.none
-                  : t.deal.opens(opener)}
-            </span>
+            {item.deal ? (
+              <DealStageBadge deal={item.deal} />
+            ) : (
+              <span className="text-[color:var(--text-secondary)]">
+                {item.offer ? t.none : t.opens(opener)}
+              </span>
+            )}
           </span>
           {item.deal ? (
             <ViewLink
               href={routes.deal(item.deal.id)}
               className={buttonVariants({ variant: "outline", size: "sm" })}
             >
-              {t.deal.open}
+              {fr.legalCollective.son.openDeal}
             </ViewLink>
           ) : (
             item.offer && (

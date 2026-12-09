@@ -141,12 +141,7 @@ export function AudioVersionListening({
       )}
 
       <div className="flex flex-wrap gap-2">
-        <DialogButton
-          label={c.add}
-          variant="ghost"
-          title={c.addTitle(label)}
-          description={c.addHint}
-        >
+        <DialogButton label={c.add} variant="ghost" title={c.addTitle(label)}>
           {(close) => (
             <AudioCommentForm
               masterId={masterId}

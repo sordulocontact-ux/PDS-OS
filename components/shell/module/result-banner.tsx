@@ -90,13 +90,30 @@ export function usePublishResult() {
 }
 
 /** The banner of the step's last gesture, if any (StepPanel's `flash`);
- * never one said where it was made (`at`, ResultLine). */
-export function ResultBanner() {
+ * never one said where it was made (`at`, ResultLine). `at`: the banner of
+ * one place's gestures only, on a page holding others (the negotiation
+ * objective of a deal, beside its memo and its calls). */
+export function ResultBanner({ at }: { at?: string } = {}) {
   const ctx = use(StepResult);
-  if (!ctx?.result?.done || ctx.result.at) return null;
+  if (!ctx?.result?.done || ctx.result.at !== at) return null;
   return (
     <ResultBannerView result={ctx.result} onClose={() => ctx.show(null)} />
   );
+}
+
+/** What says the same as the banner of `at` (a waiting line under it):
+ * shown only once that banner is gone — closed, or the page reloaded —
+ * never both at once (Sacha 01/12/2026). */
+export function UnlessResultBanner({
+  at,
+  children,
+}: {
+  at?: string;
+  children: React.ReactNode;
+}) {
+  const ctx = use(StepResult);
+  if (ctx?.result?.done && ctx.result.at === at) return null;
+  return children;
 }
 
 /**
@@ -140,7 +157,7 @@ export function ResultBannerView({
             ),
           )}
         {result.unlocked?.map((u) => (
-          <span key={`u-${u.step}`}>
+          <span key={u.key ?? `u-${u.step}`}>
             {t.unlocked} <b className="font-semibold">{u.step}</b>
             {[u.who, u.todo ? lowerFirst(u.todo) : null]
               .filter(Boolean)

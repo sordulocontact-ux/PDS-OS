@@ -4,6 +4,8 @@ import { useState } from "react";
 
 import { Field } from "@/components/auth/field";
 import { FormMessage } from "@/components/auth/form-message";
+import { FormHeadTitle } from "@/components/ui/form-head";
+import { FormRows } from "@/components/ui/form-row";
 import { DialogFormActions } from "@/components/ui/dialog-form-actions";
 import { useWriteSubmit } from "@/components/ui/use-write-submit";
 import {
@@ -24,13 +26,14 @@ const whole = (value: string, min: number, max: number) => {
   return value.trim() !== "" && Number.isInteger(n) && n >= min && n <= max;
 };
 
-/** The shell of every small form of Financements: fields, error, actions. */
+/** The shell of every small form of Financements: its head, its rows, error, actions. */
 function SmallForm({
   submit,
   onSubmit,
   saveLabel,
   savingLabel,
   onCancel,
+  head,
   children,
 }: {
   submit: ReturnType<typeof useWriteSubmit>;
@@ -38,18 +41,21 @@ function SmallForm({
   saveLabel: string;
   savingLabel: string;
   onCancel: () => void;
+  // What the record is, large (FormHeadTitle), above its rows.
+  head?: React.ReactNode;
   children: React.ReactNode;
 }) {
   return (
     <form
       noValidate
-      className="flex flex-col gap-5"
+      className="flex flex-col gap-6"
       onSubmit={(event) => {
         event.preventDefault();
         onSubmit();
       }}
     >
-      {children}
+      {head}
+      <FormRows>{children}</FormRows>
       {submit.error && <FormMessage kind="error">{submit.error}</FormMessage>}
       <DialogFormActions
         pending={submit.pending}
@@ -81,6 +87,17 @@ export function ShowFormatForm({ onDone }: { onDone: () => void }) {
       saveLabel={t.save}
       savingLabel={t.saving}
       onCancel={onDone}
+      head={
+        <FormHeadTitle
+          name="format-name"
+          label={t.name}
+          aria-required
+          maxLength={80}
+          value={name}
+          error={shown("name")}
+          onChange={(e) => setName(e.target.value)}
+        />
+      }
       onSubmit={() => {
         setTried(true);
         if (!Object.values(errors).some(Boolean))
@@ -90,36 +107,24 @@ export function ShowFormatForm({ onDone }: { onDone: () => void }) {
       }}
     >
       <Field
-        name="format-name"
-        label={t.name}
+        name="format-cost"
+        label={t.cost}
+        suffix="€"
         required
-        maxLength={80}
-        autoComplete="off"
-        value={name}
-        error={shown("name")}
-        onChange={(e) => setName(e.target.value)}
+        inputMode="decimal"
+        value={cost}
+        error={shown("cost")}
+        onChange={(e) => setCost(e.target.value)}
       />
-      <div className="grid gap-5 sm:grid-cols-2">
-        <Field
-          name="format-cost"
-          label={t.cost}
-          suffix="€"
-          required
-          inputMode="decimal"
-          value={cost}
-          error={shown("cost")}
-          onChange={(e) => setCost(e.target.value)}
-        />
-        <Field
-          name="format-titles"
-          label={t.titles}
-          required
-          inputMode="numeric"
-          value={titles}
-          error={shown("titles")}
-          onChange={(e) => setTitles(e.target.value)}
-        />
-      </div>
+      <Field
+        name="format-titles"
+        label={t.titles}
+        required
+        inputMode="numeric"
+        value={titles}
+        error={shown("titles")}
+        onChange={(e) => setTitles(e.target.value)}
+      />
     </SmallForm>
   );
 }
@@ -141,22 +146,23 @@ export function CreditLineForm({ onDone }: { onDone: () => void }) {
       saveLabel={t.save}
       savingLabel={t.saving}
       onCancel={onDone}
+      head={
+        <FormHeadTitle
+          name="credit-name"
+          label={t.name}
+          aria-required
+          maxLength={80}
+          value={name}
+          error={tried ? errors.name : undefined}
+          onChange={(e) => setName(e.target.value)}
+        />
+      }
       onSubmit={() => {
         setTried(true);
         if (!errors.name && !errors.limit)
           submit.run(() => createCreditLine({ name, limit }));
       }}
     >
-      <Field
-        name="credit-name"
-        label={t.name}
-        required
-        maxLength={80}
-        autoComplete="off"
-        value={name}
-        error={tried ? errors.name : undefined}
-        onChange={(e) => setName(e.target.value)}
-      />
       <Field
         name="credit-limit"
         label={t.limit}

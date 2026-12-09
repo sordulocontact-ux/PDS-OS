@@ -8,6 +8,7 @@ import { ContractProofSlot } from "@/components/legal/clearance/contract-proof-s
 import { OptionSelect } from "@/components/projects/option-select";
 import { Button } from "@/components/ui/button";
 import { StatusBadge } from "@/components/ui/status-badge";
+import { ToneCallout } from "@/components/ui/tone-callout";
 import { routes } from "@/lib/auth/redirects";
 import { contracts } from "@/lib/i18n/fr/contracts";
 import { legalClearance } from "@/lib/i18n/fr/legal-clearance";
@@ -44,7 +45,7 @@ export function DocumentsTab({
   const { pending, run } = useLegalAction();
   if (clearance.scope === null)
     return (
-      <p className="text-sm text-muted-foreground">{t.documents.noScope}</p>
+      <ToneCallout tone="info">{t.documents.noScope}</ToneCallout>
     );
   if (clearance.scope === "none")
     return (

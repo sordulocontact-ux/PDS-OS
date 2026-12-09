@@ -4,6 +4,7 @@
 import type { UrlFilterGroup } from "@/components/ui/url-filters";
 import { isClosedStage, type Deal } from "@/lib/deals/types";
 import { deals } from "@/lib/i18n/fr/deals";
+import { pdsMic } from "@/lib/i18n/fr/pds-mic";
 import {
   filterValues,
   matchesAny,
@@ -13,12 +14,21 @@ import {
 /** One list, four views (never three lists Opportunités / Négociations /
  * Accords): the open deals, the ones to follow up, signed, abandoned. */
 export const DEAL_VIEWS = ["open", "follow-up", "signed", "abandoned"] as const;
-export type DealView = (typeof DEAL_VIEWS)[number];
+/** « À traiter »: the deals whose next move is the reader's (Ibé 30/11/2026,
+ * « Mes deals »). Only for whoever negotiates without working on the label
+ * (`dealViewsFor(true)`), where it opens first. */
+export type DealView = (typeof DEAL_VIEWS)[number] | "todo";
 
-export const dealViewOf = (value: unknown): DealView =>
-  (DEAL_VIEWS as readonly unknown[]).includes(value)
-    ? (value as DealView)
-    : "open";
+/** The tabs of the list, in order: `focus` for the negotiator's « Mes deals ». */
+export const dealViewsFor = (focus: boolean): readonly DealView[] =>
+  focus ? ["todo", ...DEAL_VIEWS] : DEAL_VIEWS;
+
+/** The tab the URL asks, else the first one (« À traiter » for a negotiator,
+ * « En cours » for the others). */
+export function dealViewOf(value: unknown, focus = false): DealView {
+  const views = dealViewsFor(focus);
+  return views.includes(value as DealView) ? (value as DealView) : views[0];
+}
 
 /** A follow-up whose date has come, on an open deal. */
 export const followUpDue = (deal: Deal, today: string) =>
@@ -26,7 +36,14 @@ export const followUpDue = (deal: Deal, today: string) =>
   deal.followUpOn !== null &&
   deal.followUpOn <= today;
 
-export function inDealView(deal: Deal, view: DealView, today: string) {
+/** `todo`: the ids of the deals whose move is the reader's (lib/deals/work.ts). */
+export function inDealView(
+  deal: Deal,
+  view: DealView,
+  today: string,
+  todo: ReadonlySet<string> = new Set(),
+) {
+  if (view === "todo") return todo.has(deal.id);
   if (view === "signed") return deal.stage === "signed";
   if (view === "abandoned") return deal.stage === "abandoned";
   if (view === "follow-up") return followUpDue(deal, today);
@@ -50,10 +67,14 @@ export function dealFiltersOf(
   };
 }
 
+/** The « Projet » filter's value for the deals without a project: the
+ * list's last group, « Sans projet » (never a project's name). */
+export const NO_PROJECT_FILTER = "~";
+
 export const matchesDeal = (d: Deal, f: DealFilters) =>
   matchesAny(f.etape, d.stage) &&
   matchesAny(f.negociateur, d.assignee?.name) &&
-  matchesAny(f.projet, d.projectTitle);
+  matchesAny(f.projet, d.projectId ? d.projectTitle : NO_PROJECT_FILTER);
 
 /** Only what some deal of the tab holds. */
 export function dealFilterGroups(
@@ -81,7 +102,13 @@ export function dealFilterGroups(
       key: "projet",
       label: t.project,
       allLabel: t.projectAll,
-      options: optionsOfNames(rows.map((d) => d.projectTitle)),
+      // The groups of the list, « Sans projet » last like its group.
+      options: [
+        ...optionsOfNames(rows.map((d) => d.projectTitle)),
+        ...(rows.some((d) => !d.projectId)
+          ? [{ value: NO_PROJECT_FILTER, label: pdsMic.noProject }]
+          : []),
+      ],
       current: current.projet,
     },
   ];

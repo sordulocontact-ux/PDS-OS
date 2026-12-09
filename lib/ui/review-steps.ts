@@ -14,7 +14,19 @@ export type ReviewStepKey = (typeof REVIEW_STEP_KEYS)[number];
 export const isReviewStepKey = (value: string): value is ReviewStepKey =>
   (REVIEW_STEP_KEYS as readonly string[]).includes(value);
 
+/** Where each step opens: a point of the Bilan of the Marketing page
+ * (03/12/2026, the old /review/<step> redirects there). */
+export const REVIEW_SLUGS: Record<ReviewStepKey, string> = {
+  bilan: "bilan",
+  reserves: "reserves",
+  closure: "cloture",
+};
+
 export const reviewStepHref = (
   projectId: string,
   key: ReviewStepKey | "history",
-) => `${routes.projectReview(projectId)}/${key}`;
+) =>
+  routes.projectMarketingBilan(
+    projectId,
+    key === "history" ? undefined : REVIEW_SLUGS[key],
+  );

@@ -28,6 +28,9 @@ export type DealCall = {
   closed: boolean;
   // Who planned it: the project's owner may move a call she planned.
   createdBy: string | null;
+  // Its video link (Meet, Zoom…): « Rejoindre » on its card while it is to
+  // come (Sacha 01/12/2026, as in the proto).
+  meetingUrl: string | null;
   // Its latest report's summary, folded in its card on the deal (Sacha
   // 24/11/2026: « je n'ai pas de résumé de la réunion »); RLS decides.
   summary: string | null;
@@ -38,7 +41,7 @@ export async function loadDealCalls(dealId: string): Promise<DealCall[]> {
   const { data, error } = await supabase
     .from("calls")
     .select(
-      "id, title, occurred_at, ends_at, duration_minutes, status, audio_path, created_by, closures:call_closures!call_closures_call_same_org(id), reports:call_reports!call_reports_call_same_org(summary, created_at)",
+      "id, title, occurred_at, ends_at, duration_minutes, status, audio_path, created_by, meeting_url, closures:call_closures!call_closures_call_same_org(id), reports:call_reports!call_reports_call_same_org(summary, created_at)",
     )
     .eq("deal_id", dealId)
     .order("occurred_at", { ascending: false })
@@ -54,6 +57,7 @@ export async function loadDealCalls(dealId: string): Promise<DealCall[]> {
     audioPath: c.audio_path,
     closed: c.closures.length > 0,
     createdBy: c.created_by,
+    meetingUrl: c.meeting_url,
     summary:
       [...c.reports].sort((a, b) => b.created_at.localeCompare(a.created_at))[0]
         ?.summary ?? null,
@@ -167,6 +171,39 @@ export function nextDealCall(calls: DealCall[]): DealCall | null {
       .sort((a, b) => a.occurredAt.localeCompare(b.occurredAt))[0] ?? null
   );
 }
+
+// Sent and not done yet: its processing runs on the deal's page.
+const PROCESSING: ReadonlySet<string> = new Set([
+  "uploaded",
+  "transcribing",
+  "transcribed",
+  "extracting",
+  "failed",
+]);
+
+/** The deal's call to record, or whose recording is being processed,
+ * recorded in place on the deal's page, never by a detour through the
+ * call's page (Sacha 01/12/2026, rule of 07/11 for every module): one being
+ * processed, else the first one not recorded yet, past or to come. */
+export function dealCallToHold(calls: DealCall[]): DealCall | null {
+  const open = calls.filter((c) => !c.closed);
+  return (
+    open.find((c) => PROCESSING.has(c.status)) ??
+    open
+      .filter((c) => c.status === "draft" && !c.audioPath)
+      .sort((a, b) => a.occurredAt.localeCompare(b.occurredAt))[0] ??
+    null
+  );
+}
+
+/** Whether the reader records a deal's call (SQL is_call_owner): whoever
+ * writes the deal, its project's owner, or whoever planned the call. */
+export const recordsDealCall = (
+  deal: { canWrite: boolean; ownsProject: boolean },
+  call: DealCall,
+  me: string | null,
+) =>
+  deal.canWrite || deal.ownsProject || (me !== null && call.createdBy === me);
 
 /** A call of the deal took place (its start passed): « Négociation » may
  * follow (negotiation_needs_call, Sacha 21/11/2026). */

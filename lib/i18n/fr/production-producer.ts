@@ -16,7 +16,6 @@ export const productionProducer = {
   },
   producerRole: "chargé de production",
   ownerRole: "responsable du projet",
-  proposed: "Proposé d'après la fiche et le Réseau ; vous confirmez.",
   company: {
     legend: "Quelle société ?",
     suggested: "proposée par PO",
@@ -50,7 +49,6 @@ export const productionProducer = {
         hint: "Un planning ou un document déjà fait : PO en tire les points, vous les confirmez.",
       },
     },
-    nothingOutside: "Ce choix ne déclenche rien à l'extérieur.",
     short: {
       direct: "préparer directement avec PO",
       call: "préparer un call de production",

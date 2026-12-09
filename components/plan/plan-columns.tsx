@@ -2,7 +2,8 @@ import type { ReactNode } from "react";
 
 import { StateMark, type MarkState } from "@/components/ui/state-mark";
 import { framingIntel } from "@/lib/i18n/fr/framing-intel";
-import { PLAN_COLUMNS, type PlanColumn } from "@/lib/plan/propose";
+import { planCards } from "@/lib/i18n/fr/plan-steps";
+import type { PlanColumn } from "@/lib/plan/propose";
 import { cn } from "@/lib/utils";
 import { formatDay } from "@/lib/utils/day";
 
@@ -10,6 +11,15 @@ const fr = { framingIntel };
 
 // The mark of each group on the plan's line: what starts now, what follows,
 // what runs beside, what to plan for (dashed: nothing runs yet).
+// In the order of time (proto « cadrage-simple.html », 04/12/2026): what
+// starts, what runs beside it, what follows, what to plan for.
+const ORDER: readonly PlanColumn[] = [
+  "focus",
+  "meanwhile",
+  "next",
+  "anticipate",
+];
+
 const MARK: Record<PlanColumn, MarkState> = {
   focus: "current",
   next: "idle",
@@ -18,11 +28,11 @@ const MARK: Record<PlanColumn, MarkState> = {
 };
 
 /**
- * The plan as one line from now to the target date (Akili, 05/11/2026: « un
- * vrai plan visuel avec hiérarchisation »): each group a stop on the line —
- * « Focus · Ce qui commence maintenant », Ensuite, Pendant ce temps, À
- * anticiper —, its steps as cards beside it, two per row when there is
- * room; the target date closes the line. An empty group is not shown. The
+ * The plan as one line from now to the release (Akili, 05/11/2026: « un
+ * vrai plan visuel avec hiérarchisation »; proto « cadrage-simple.html »):
+ * each group a stop on the line — « Focus · Ce qui commence maintenant »,
+ * Pendant ce temps, Ensuite, À anticiper —, its cards beside it, two per
+ * row when there is room; « Sortie » and its day close the line. An empty group is not shown. The
  * cards come from the caller: the proposal being edited (PlanBoard) or the
  * launched plan.
  */
@@ -35,7 +45,7 @@ export function PlanColumns({
   targetDate?: string | null;
 }) {
   const t = fr.framingIntel.plan;
-  const groups = PLAN_COLUMNS.filter((column) => cards[column].length > 0);
+  const groups = ORDER.filter((column) => cards[column].length > 0);
   const stop = (
     mark: ReactNode,
     last: boolean,
@@ -101,7 +111,7 @@ export function PlanColumns({
           />,
           true,
           <p className="flex min-h-6 flex-wrap items-baseline gap-x-2">
-            <span className="font-semibold">{t.target}</span>
+            <span className="font-semibold">{planCards.release}</span>
             <span className="text-caption text-[color:var(--text-secondary)]">
               {formatDay(targetDate)}
             </span>

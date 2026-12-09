@@ -47,7 +47,6 @@ export function ContractRowActions({
         open={editing}
         onOpenChange={setEditing}
         title={t.editTitle}
-        description={t.editDescription}
         closeLabel={t.close}
       >
         <EditPanel load={() => loadContractEdit(contract.id)}>

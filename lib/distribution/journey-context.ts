@@ -340,7 +340,8 @@ async function readContext(projectId: string, releaseId: string | null) {
 }
 
 const readDistributionContext = byProjectVersion(
-  "distribution-context",
+  // « -2 »: the platforms' actor changed (05/12/2026).
+  "distribution-context-3",
   (projectId: string) => readContext(projectId, null),
 );
 

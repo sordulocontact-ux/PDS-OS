@@ -25,6 +25,9 @@ export type ResultNext = {
 
 /** « Débloqué : **Mixage** · Karim Haddou · déposer le Mix V1 ». */
 export type ResultUnlocked = {
+  // The step's identity (its journey, part and key): several actions of the
+  // Marketing open a « Fiche » at once (React key of the banner's line).
+  key?: string;
   step: string;
   who: string | null;
   todo: string | null;

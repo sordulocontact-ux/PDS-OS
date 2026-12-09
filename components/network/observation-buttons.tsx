@@ -7,8 +7,10 @@ import { Field } from "@/components/auth/field";
 import { FormMessage } from "@/components/auth/form-message";
 import { ReasonForm } from "@/components/ui/reason-form";
 import { OptionSelect } from "@/components/projects/option-select";
-import { Button } from "@/components/ui/button";
 import { DialogButton } from "@/components/ui/dialog-button";
+import { DialogFormActions } from "@/components/ui/dialog-form-actions";
+import { FormMore } from "@/components/ui/form-more";
+import { FormRows } from "@/components/ui/form-row";
 import { useWriteSubmit } from "@/components/ui/use-write-submit";
 import { activations } from "@/lib/i18n/fr/activations";
 import { network } from "@/lib/i18n/fr/network";
@@ -37,7 +39,7 @@ function ObservationForm({
   return (
     <form
       noValidate
-      className="flex flex-col gap-4"
+      className="flex flex-col gap-5"
       onSubmit={(event) => {
         event.preventDefault();
         const data = new FormData(event.currentTarget);
@@ -59,31 +61,30 @@ function ObservationForm({
         );
       }}
     >
-      <OptionSelect
-        name="kind"
-        label={t.observationKind}
-        required
-        items={t.observationKinds}
-        defaultValue={kind}
-        onValueChange={(v) => setKind(v as Kind)}
-      />
-      {kind === "category" ? (
-        <Field
-          name="textValue"
-          label={t.observationText}
+      <FormRows>
+        <OptionSelect
+          name="kind"
+          label={t.observationKind}
           required
-          maxLength={80}
+          items={t.observationKinds}
+          defaultValue={kind}
+          onValueChange={(v) => setKind(v as Kind)}
         />
-      ) : (
-        <Field
-          name="value"
-          label={t.observationValue}
-          required
-          inputMode="decimal"
-        />
-      )}
-      <div className="grid gap-4 sm:grid-cols-2">
-        <Field name="platform" label={t.observationPlatform} maxLength={60} />
+        {kind === "category" ? (
+          <Field
+            name="textValue"
+            label={t.observationText}
+            required
+            maxLength={80}
+          />
+        ) : (
+          <Field
+            name="value"
+            label={t.observationValue}
+            required
+            inputMode="decimal"
+          />
+        )}
         <Field
           name="observedOn"
           type="date"
@@ -92,24 +93,42 @@ function ObservationForm({
           defaultValue={today}
           max={today}
         />
-      </div>
-      <OptionSelect
-        name="source"
-        label={t.observationSource}
-        required
-        items={t.observationSources}
-        defaultValue="internal"
-      />
-      <Field name="note" label={t.observationNote} maxLength={500} />
+        <OptionSelect
+          name="source"
+          label={t.observationSource}
+          required
+          items={t.observationSources}
+          defaultValue="internal"
+        />
+        <FormMore
+          items={[
+            {
+              key: "platform",
+              label: t.observationPlatform,
+              content: (
+                <Field
+                  name="platform"
+                  label={t.observationPlatform}
+                  maxLength={60}
+                />
+              ),
+            },
+            {
+              key: "note",
+              label: t.observationNote,
+              content: (
+                <Field name="note" label={t.observationNote} maxLength={500} />
+              ),
+            },
+          ]}
+        />
+      </FormRows>
       {error && <FormMessage kind="error">{error}</FormMessage>}
-      <div className="flex flex-wrap justify-end gap-2">
-        <Button type="button" variant="outline" size="lg" onClick={onDone}>
-          {fr.activations.cancel}
-        </Button>
-        <Button type="submit" size="lg" disabled={pending}>
-          {pending ? fr.activations.saving : t.addObservation}
-        </Button>
-      </div>
+      <DialogFormActions
+        pending={pending}
+        submitLabel={t.addObservation}
+        onCancel={onDone}
+      />
     </form>
   );
 }
@@ -123,7 +142,6 @@ export function AddObservationButton(props: {
       label={t.addObservation}
       icon={IconPlus}
       title={t.observationTitle}
-      description={t.observationsHint}
     >
       {(close) => <ObservationForm {...props} onDone={close} />}
     </DialogButton>

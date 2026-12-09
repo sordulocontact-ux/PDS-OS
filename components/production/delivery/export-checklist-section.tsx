@@ -64,7 +64,7 @@ export function ExportChecklistSection({
     >
       <div className="flex flex-col gap-4">
         <FactList
-          emptyLabel={t.expected.none}
+          hideEmpty
           facts={[
             { label: t.expected.duration, value: facts.duration },
             { label: t.expected.formats, value: facts.formats },

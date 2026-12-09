@@ -7,7 +7,9 @@ import { FormMessage } from "@/components/auth/form-message";
 import { OptionSelect } from "@/components/framing/option-select";
 import { ChipChoice } from "@/components/ui/chip-choice";
 import { DialogFormActions } from "@/components/ui/dialog-form-actions";
-import { Label } from "@/components/ui/label";
+import { FieldFrame } from "@/components/ui/form-layout";
+import { FormHeadTitle } from "@/components/ui/form-head";
+import { FormRow, FormRows } from "@/components/ui/form-row";
 import { SearchSelect } from "@/components/ui/search-select";
 import { toast } from "@/components/ui/toast";
 import { work } from "@/lib/i18n/fr/work";
@@ -151,74 +153,70 @@ export function TaskForm({
       }}
     >
       {failed && <FormMessage kind="error">{fr.work.tasks.failed}</FormMessage>}
-      <Field
+      <FormHeadTitle
         id="task-title"
         name="title"
         label={t.name}
         placeholder={t.namePlaceholder}
         aria-required
         maxLength={300}
-        autoComplete="off"
         autoFocus={!task}
         value={title}
         onChange={(event) => setTitle(event.target.value)}
         error={tried && missing ? t.nameMissing : undefined}
       />
-      <Field
-        name="due"
-        type="date"
-        label={t.due}
-        hint={t.dueHint}
-        value={due}
-        onChange={(event) => setDue(event.target.value)}
-      />
-      <ChipChoice
-        name="importance"
-        legend={t.importance}
-        options={[
-          { value: "important", label: t.important },
-          { value: "secondary", label: t.secondary },
-        ]}
-        value={importance}
-        onChange={(value) => value && setImportance(value)}
-        fill
-      />
-      <div className="flex flex-col gap-1.5">
-        <Label htmlFor="task-project">{t.project}</Label>
-        <SearchSelect
-          id="task-project"
-          label={t.project}
-          options={projectOptions}
-          value={projectId}
-          onChange={setProjectId}
-          searchPlaceholder={t.projectSearch}
-          emptyLabel={t.projectNone}
-          disabled={projects === null && !task?.projectId}
+      <FormRows>
+        <Field
+          name="due"
+          type="date"
+          label={t.due}
+          value={due}
+          onChange={(event) => setDue(event.target.value)}
+        />
+        <ChipChoice
+          name="importance"
+          legend={t.importance}
+          options={[
+            { value: "important", label: t.important },
+            { value: "secondary", label: t.secondary },
+          ]}
+          value={importance}
+          onChange={(value) => value && setImportance(value)}
           fill
         />
-      </div>
-      {project && page && (
-        <div className="flex flex-col gap-1.5">
-          <Label htmlFor="task-page">{t.page}</Label>
-          <OptionSelect
-            id="task-page"
-            label={t.page}
-            options={Object.fromEntries(
-              TASK_PAGES.map((key) => [key, fr.work.tasks.pages[key]]),
-            )}
-            value={page}
-            onChange={(value) => isTaskPage(value) && setPickedPage(value)}
+        <FieldFrame label={t.project} htmlFor="task-project">
+          <SearchSelect
+            id="task-project"
+            label={t.project}
+            options={projectOptions}
+            value={projectId}
+            onChange={setProjectId}
+            searchPlaceholder={t.projectSearch}
+            emptyLabel={t.projectNone}
+            disabled={projects === null && !task?.projectId}
             fill
           />
-          <p className="text-caption text-[color:var(--text-secondary)]">
-            {pickedPage ? t.pageHint : t.pageSuggested}
-          </p>
-        </div>
-      )}
-      <p className="flex flex-wrap items-center gap-2 text-[length:var(--type-caption)] leading-[var(--type-caption-lh)] text-[color:var(--text-secondary)]">
-        {t.goesTo}
-        <QuadrantBadge quadrant={box} />
-      </p>
+        </FieldFrame>
+        {project && page && (
+          <FieldFrame label={t.page} htmlFor="task-page">
+            <OptionSelect
+              id="task-page"
+              label={t.page}
+              options={Object.fromEntries(
+                TASK_PAGES.map((key) => [key, fr.work.tasks.pages[key]]),
+              )}
+              value={page}
+              onChange={(value) => isTaskPage(value) && setPickedPage(value)}
+              fill
+            />
+          </FieldFrame>
+        )}
+        <FormRow label={t.goesTo}>
+          <div className="pt-1.5">
+            <QuadrantBadge quadrant={box} />
+          </div>
+        </FormRow>
+      </FormRows>
       <DialogFormActions
         onCancel={onDone}
         submitLabel={task ? t.save : t.submit}

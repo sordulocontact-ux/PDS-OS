@@ -5,9 +5,11 @@ import { useState } from "react";
 import { Field } from "@/components/auth/field";
 import { FormMessage } from "@/components/auth/form-message";
 import { TextareaField } from "@/components/auth/textarea-field";
-import { Button } from "@/components/ui/button";
+import { DialogFormActions } from "@/components/ui/dialog-form-actions";
 import { CheckboxField } from "@/components/ui/checkbox-field";
 import { ChipChoice } from "@/components/ui/chip-choice";
+import { FormMore } from "@/components/ui/form-more";
+import { FormRows } from "@/components/ui/form-row";
 import { useWriteSubmit } from "@/components/ui/use-write-submit";
 import type { InfluenceData } from "@/lib/activations/influence/queries";
 import { saveRights } from "@/lib/activations/influence/rights-actions";
@@ -78,14 +80,13 @@ export function RightsForm({
         );
       }}
     >
-      <p className="text-body-sm text-muted-foreground">{t.kindHints[kind]}</p>
-      <Field
-        name="platforms"
-        label={t.platforms}
-        hint={t.platformsHint}
-        defaultValue={current?.platforms.join(", ") ?? ""}
-      />
-      <div className="grid gap-4 sm:grid-cols-2">
+      <FormRows>
+        <Field
+          name="platforms"
+          label={t.platforms}
+          hint={t.platformsHint}
+          defaultValue={current?.platforms.join(", ") ?? ""}
+        />
         <Field
           name="supports"
           label={t.supports}
@@ -98,8 +99,6 @@ export function RightsForm({
           maxLength={200}
           defaultValue={current?.territory ?? ""}
         />
-      </div>
-      <div className="grid gap-4 sm:grid-cols-2">
         <Field
           name="startsOn"
           type="date"
@@ -112,45 +111,61 @@ export function RightsForm({
           label={t.endsOn}
           defaultValue={current?.ends_on ?? ""}
         />
-      </div>
-      <ChipChoice
-        name="remuneration"
-        legend={t.remuneration}
-        value={remuneration}
-        onChange={(v) => setRemuneration(v ?? "included")}
-        options={(["included", "additional"] as const).map((r) => ({
-          value: r,
-          label: t.remunerations[r],
-        }))}
-      />
-      <Field
-        name="remunerationNote"
-        label={t.remunerationNote}
-        maxLength={500}
-        defaultValue={current?.remuneration_note ?? ""}
-      />
-      <CheckboxField
-        label={t.modification}
-        checked={modification}
-        onChange={setModification}
-      />
-      <CheckboxField label={t.credit} checked={credit} onChange={setCredit} />
-      <TextareaField
-        name="restrictions"
-        label={t.restrictions}
-        rows={2}
-        maxLength={2000}
-        defaultValue={current?.restrictions ?? ""}
-      />
+        <ChipChoice
+          name="remuneration"
+          legend={t.remuneration}
+          value={remuneration}
+          onChange={(v) => setRemuneration(v ?? "included")}
+          options={(["included", "additional"] as const).map((r) => ({
+            value: r,
+            label: t.remunerations[r],
+          }))}
+        />
+        <CheckboxField
+          label={t.modification}
+          checked={modification}
+          onChange={setModification}
+        />
+        <CheckboxField label={t.credit} checked={credit} onChange={setCredit} />
+        <FormMore
+          items={[
+            {
+              key: "remunerationNote",
+              label: t.remunerationNote,
+              filled: Boolean(current?.remuneration_note),
+              content: (
+                <Field
+                  name="remunerationNote"
+                  label={t.remunerationNote}
+                  maxLength={500}
+                  defaultValue={current?.remuneration_note ?? ""}
+                />
+              ),
+            },
+            {
+              key: "restrictions",
+              label: t.restrictions,
+              filled: Boolean(current?.restrictions),
+              content: (
+                <TextareaField
+                  name="restrictions"
+                  label={t.restrictions}
+                  rows={2}
+                  maxLength={2000}
+                  defaultValue={current?.restrictions ?? ""}
+                />
+              ),
+            },
+          ]}
+        />
+      </FormRows>
       {error && <FormMessage kind="error">{error}</FormMessage>}
-      <div className="flex flex-wrap justify-end gap-2">
-        <Button type="button" variant="outline" size="lg" onClick={onDone}>
-          {fr.activations.cancel}
-        </Button>
-        <Button type="submit" size="lg" disabled={pending}>
-          {pending ? fr.activations.saving : fr.activationWork.sheet.save}
-        </Button>
-      </div>
+      <DialogFormActions
+        pending={pending}
+        submitLabel={fr.activationWork.sheet.save}
+        pendingLabel={fr.activations.saving}
+        onCancel={onDone}
+      />
     </form>
   );
 }

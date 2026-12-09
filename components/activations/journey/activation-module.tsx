@@ -23,11 +23,15 @@ export async function ActivationModule({
   access,
   people,
   briefVersion,
+  part,
 }: {
   fiche: ActivationFiche;
   access: Access;
   people: ActivationPeople;
   briefVersion: number | null;
+  // In a point of its action: what this point shows of the module (the
+  // press in house splits Préparer / Lancer / Mesurer; lot 6).
+  part?: "prepare" | "launch" | "measure";
 }) {
   const a = fiche.activation;
   if (a.kind !== "influence" && a.kind !== "press") return null;
@@ -40,7 +44,7 @@ export async function ActivationModule({
         briefVersion={briefVersion}
       />
     ) : (
-      <PressBlock fiche={fiche} access={access} />
+      <PressBlock fiche={fiche} access={access} part={part} />
     );
   return (
     <section
@@ -51,8 +55,10 @@ export async function ActivationModule({
         {a.kind === "press" ? t.agency : t.agencyInfluence}
       </h3>
       {a.kind === "press" && <PressFraming fiche={fiche} />}
-      <AgencyFile fiche={fiche} access={access} />
-      <AgencyReports fiche={fiche} access={access} />
+      {part !== "measure" && <AgencyFile fiche={fiche} access={access} />}
+      {(part === "measure" || !part) && (
+        <AgencyReports fiche={fiche} access={access} />
+      )}
     </section>
   );
 }

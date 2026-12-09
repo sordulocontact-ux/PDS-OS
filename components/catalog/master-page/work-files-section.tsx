@@ -229,7 +229,6 @@ export function WorkFilesSection({
                 ? t.addLinkTitle
                 : t.addTitle
           }
-          description={t.formDescription}
           closeLabel={fr.masterPage.form.close}
         >
           {editing && (

@@ -26,8 +26,9 @@ export type ParticipationDealState = {
   // The next call still to hold, the latest one held.
   nextCallAt: string | null;
   lastCallAt: string | null;
-  // The reader may « Caler le call » (NegotiationCallButton): on the deal,
-  // or on the participation when it has none (the gesture opens it).
+  // The reader may « Caler le call » (NegotiationCallButton): on the deal
+  // (its negotiator, the direction), or on the participation when it has
+  // none (the direction only: the gesture opens it, 20261204100101).
   canPlanCall: boolean;
 };
 

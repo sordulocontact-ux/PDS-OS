@@ -6,7 +6,6 @@ import {
 } from "@/components/ui/document-section";
 import { Fold } from "@/components/ui/fold";
 import { StatusBadge } from "@/components/ui/status-badge";
-import { formatBriefDate } from "@/lib/framing/assess";
 import { strategyBrief } from "@/lib/i18n/fr/strategy-brief";
 import { strategyPilot } from "@/lib/i18n/fr/strategy-pilot";
 import type {
@@ -69,28 +68,19 @@ export function BriefSnapshotView({
   projectId,
   title,
   status,
-  meta,
   actions,
 }: {
   snapshot: BriefSnapshot;
   projectId: string | null;
   title: string;
   status: { tone: Tone; label: string };
-  meta?: string | null;
   actions?: React.ReactNode;
 }) {
   const s = t.summary;
   return (
     <div className="flex flex-col gap-4">
       <BriefToDecide projectId={projectId} items={snapshot.toDecide} />
-      <BriefDocument
-        title={title}
-        status={status}
-        actions={actions}
-        meta={[s.established(formatBriefDate(snapshot.generatedOn)), meta]
-          .filter(Boolean)
-          .join(" · ")}
-      >
+      <BriefDocument title={title} status={status} actions={actions}>
         <DocumentSection
           id="brief-summary"
           title={s.title}

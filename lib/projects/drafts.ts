@@ -3,6 +3,7 @@ import "server-only";
 import type { ProjectFormDefaults } from "@/components/projects/create-project-form";
 import type { FormValues } from "@/lib/auth/form-state";
 import { listContentFormats } from "@/lib/projects/content-formats";
+import { parsePlacements } from "@/lib/projects/guest-placements";
 import type { ProjectKind } from "@/lib/projects/labels";
 import {
   isContentMode,
@@ -26,6 +27,8 @@ export const DRAFT_FIELDS = {
   mainArtistId: 40,
   selectionId: 40,
   guestArtistIds: 8000,
+  // Each guest on their son (03/12/2026).
+  guestPlacements: 16000,
   masterIds: 8000,
   assigneePersonId: 40,
   creativePersonIds: 8000,
@@ -132,6 +135,7 @@ export function draftDefaults(values: FormValues): ProjectFormDefaults {
     mainArtistId: values.mainArtistId ?? null,
     selectionId: values.selectionId ?? null,
     guestArtistIds: idsOf(values.guestArtistIds),
+    guestPlacements: parsePlacements(values.guestPlacements),
     masterIds: idsOf(values.masterIds),
     assigneePersonId: values.assigneePersonId ?? null,
     creativePersonIds: idsOf(values.creativePersonIds),

@@ -2,27 +2,21 @@
 
 import { z } from "zod";
 
-import { RECEIPT_READING_INSTRUCTIONS } from "@/lib/ai/instructions/receipt-reading";
-import { extract, extractFromImage } from "@/lib/ai/llm";
 import { aiQuotaMessage, isAiQuotaExceeded } from "@/lib/ai/quota";
-import { receiptReadingSchema } from "@/lib/ai/schemas/receipt-reading";
 import { can } from "@/lib/auth/access";
 import { requireApproved } from "@/lib/auth/dal";
+import { readReceipt } from "@/lib/finance/document-read";
 import {
   FINANCE_FILE_TYPES,
   FINANCE_FILES_BUCKET,
 } from "@/lib/finance/file-rules";
-import { verifyReading } from "@/lib/finance/proof-verify";
 import { refresh } from "@/lib/finance/write-helpers";
 import { financeReceipts } from "@/lib/i18n/fr/finance-receipts";
-import { sourceText } from "@/lib/legal/contracts/source-text";
 import { createClient } from "@/lib/supabase/server";
 import type { TablesUpdate } from "@/lib/supabase/database.types";
 import type { WriteResult } from "@/lib/utils/write-result";
 
 const e = financeReceipts.errors;
-// What the model reads of a long PDF (a ticket is a few lines).
-const MAX_TEXT = 20_000;
 
 /**
  * Finance › Justificatifs (lot 6): a file the browser just put in
@@ -106,26 +100,13 @@ export async function readProof(id: string): Promise<WriteResult> {
     .download(row.file_path);
   if (!blob) return failed();
   const bytes = new Uint8Array(await blob.arrayBuffer());
-  const isImage = row.mime.startsWith("image/");
   try {
-    const text = isImage
-      ? null
-      : ((await sourceText(Buffer.from(bytes), "pdf"))?.slice(0, MAX_TEXT) ??
-        null);
-    // A scanned PDF has no text to check anything against: a person enters it.
-    if (!isImage && !text) return failed();
-    const { output } = isImage
-      ? await extractFromImage(
-          receiptReadingSchema,
-          { data: bytes, mediaType: row.mime },
-          RECEIPT_READING_INSTRUCTIONS,
-        )
-      : await extract(
-          receiptReadingSchema,
-          text!,
-          RECEIPT_READING_INSTRUCTIONS,
-        );
-    const r = verifyReading(output, text);
+    // Read and verified by the core shared with the Finance forms
+    // (lib/finance/document-read.ts). A scanned PDF has no text to check
+    // anything against: a person enters it.
+    const read = await readReceipt(bytes, row.mime);
+    if (!read) return failed();
+    const r = read.reading;
     await save({
       read_state: "read",
       read_values: r.values,

@@ -178,7 +178,7 @@ export default async function FinanceFundingsPage() {
             },
             {
               key: "reserve",
-              href: routes.financeTreasury,
+              href: routes.finance,
               main: t.reserve.title,
               sub:
                 data.reserveCents === 0

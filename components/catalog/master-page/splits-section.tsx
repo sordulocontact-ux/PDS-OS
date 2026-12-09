@@ -139,7 +139,6 @@ export function SplitsSection({
         open={dialogs.editing !== null}
         onOpenChange={(open) => !open && dialogs.closeForm()}
         title={editing ? t.editTitle : t.addTitle}
-        description={t.formDescription}
         closeLabel={fr.masterPage.form.close}
       >
         <SplitForm

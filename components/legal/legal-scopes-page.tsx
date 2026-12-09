@@ -1,109 +1,131 @@
-import { LegalProjectCard } from "@/components/legal/legal-project-card";
+import { ReleaseCover } from "@/components/catalog/artist-profile/release-cover";
+import { ScopeLineText } from "@/components/legal/scope-line-text";
 import { ProjectHeader } from "@/components/projects/project-header";
+import { ContentCard } from "@/components/shell/content-card";
 import {
-  ModuleScopesList,
-  type ModuleScopeRow,
-} from "@/components/projects/tracks/module-scopes-list";
+  DataTable,
+  DataTableBody,
+  DataTableCell,
+  DataTableHead,
+  DataTableHeader,
+  DataTableLink,
+  DataTableMedia,
+  DataTableRow,
+} from "@/components/ui/data-table";
+import { ToneCallout } from "@/components/ui/tone-callout";
+import { ViewLink } from "@/components/ui/view-link";
+import { listMasterCovers } from "@/lib/catalog/covers";
+import { legalCollective } from "@/lib/i18n/fr/legal-collective";
 import { legalDemarches } from "@/lib/i18n/fr/legal-demarches";
 import { shell } from "@/lib/i18n/fr/shell";
-import {
-  PROJECT_SCOPE,
-  scopeEntry,
-  stepFinished,
-  type LegalScope,
-  type TitleLayout,
-} from "@/lib/legal/title-groups";
-import type { WorkflowCard } from "@/lib/overview/cards";
-import { isLocked } from "@/lib/ui/journey";
+import { scopeEntryHref } from "@/lib/legal/points";
+import { scopeLine } from "@/lib/legal/son-lines";
+import { PROJECT_SCOPE, type TitleLayout } from "@/lib/legal/title-groups";
 
-const fr = { legalDemarches, shell };
+const fr = { legalCollective, legalDemarches, shell };
 
 /**
- * The entry of a collective's Juridique (Sacha, 28/11/2026: never a scope
- * chosen by the code): « Projet » (the Dossier, the démarches of the whole
- * project, « Prêt pour la sortie ») as a card of its own at the head
- * (Sacha, 29/11/2026: not one more row of the titles' table), then the
- * table of each title that has steps of its own (« 1 par son », Maël
- * 23/11/2026), each with its guests, the step it opens on, its steps done
- * and its state (« À vous » when one of its steps waits for the viewer). A name opens its scope where
- * LegalStepFrame's switcher does (scopeEntry).
+ * The entry of a collective's Juridique (proto « juridique-par-son »,
+ * 03/12/2026; Sacha, 28/11/2026: never a son chosen by the code): « Projet »
+ * as a card at the head, its one line of state (no gauge); then a list,
+ * since a project may have many sons: each son's cover (the Catalogue's,
+ * else the default visual), its name, « feat. … » and « Où il en est »,
+ * the whole row opening it on the point of its frieze that waits for the
+ * viewer. Before the Confirmation a son is closed (« Après : Confirmation »)
+ * and opens the Dossier. `confirmed`: back from
+ * the Confirmation, « Dossier confirmé. Les N sons sont ouverts. »
  */
-export function LegalScopesPage({
+export async function LegalScopesPage({
   projectId,
   layout,
+  confirmed = false,
 }: {
   projectId: string;
   layout: TitleLayout;
+  confirmed?: boolean;
 }) {
+  const t = fr.legalCollective.list;
   const project = layout.scopes.find((scope) => scope.key === PROJECT_SCOPE);
-  const projectEntry = project ? scopeEntry(project) : null;
-  const rows = layout.scopes.flatMap((scope): ModuleScopeRow[] => {
-    const entry = scope === project ? null : scopeEntry(scope);
-    if (!entry) return [];
-    return [
-      {
-        key: scope.key,
-        // « (abandonné) » after an abandoned title; its guests under it.
-        label: scope.abandoned
-          ? fr.legalDemarches.groups.abandoned(scope.label)
-          : scope.label,
-        subtitle: scope.guests,
-        href: entry.href,
-        card: cardOf(scope, entry.href, entry.title),
-        // Never « Terminé » in green (audit du 29/11/2026).
-        state: scope.abandoned
-          ? { tone: "neutral", label: fr.legalDemarches.groups.abandonedState }
-          : null,
-      },
-    ];
-  });
+  const projectEntry = project ? scopeEntryHref(layout, project) : null;
+  const sons = layout.scopes.filter((scope) => scope.titleId !== null);
+  const masterIds = sons.flatMap((s) => (s.masterId ? [s.masterId] : []));
+  const covers =
+    masterIds.length > 0 ? await listMasterCovers(masterIds) : new Map();
+  const open = sons.filter((s) => !s.closed && !s.abandoned).length;
   return (
     <div className="flex flex-col gap-6">
       <ProjectHeader
         projectId={projectId}
         title={fr.shell.project.sidebar.legal}
       />
-      {project && projectEntry && (
-        <LegalProjectCard
-          scope={project}
-          href={projectEntry.href}
-          card={cardOf(project, projectEntry.href, projectEntry.title)}
-        />
+      {confirmed && open > 0 && (
+        <ToneCallout tone="success" role="status">
+          {t.opened(open)}
+        </ToneCallout>
       )}
-      {rows.length > 0 && <ModuleScopesList rows={rows} />}
+      <div className="flex flex-col gap-3">
+        {project && projectEntry && (
+          <ContentCard
+            label={project.label}
+            className="relative gap-1.5 has-[a:hover]:bg-[var(--control-bg-hover)]"
+          >
+            <ViewLink
+              href={projectEntry}
+              className="w-fit font-semibold outline-none after:absolute after:inset-0 after:rounded-2xl focus-visible:underline"
+            >
+              {project.label}
+            </ViewLink>
+            <ScopeLineText line={scopeLine(layout, project)} />
+          </ContentCard>
+        )}
+        {sons.length > 0 && (
+          <DataTable>
+            <DataTableHeader>
+              <DataTableHead fill>{t.son}</DataTableHead>
+              <DataTableHead hideBelow="sm" className="w-2/5">
+                {t.where}
+              </DataTableHead>
+            </DataTableHeader>
+            <DataTableBody>
+              {sons.map((son) => {
+                // On its point that waits for the viewer; closed, the
+                // Dossier.
+                const entry = scopeEntryHref(layout, son);
+                const cover = son.masterId ? covers.get(son.masterId) : null;
+                return (
+                  <DataTableRow key={son.key}>
+                    <DataTableCell fill>
+                      <DataTableMedia
+                        visual={
+                          <ReleaseCover
+                            coverUrl={cover?.thumbUrl ?? null}
+                            className="size-10 shrink-0 rounded-md"
+                          />
+                        }
+                        title={
+                          <DataTableLink href={entry}>
+                            {son.abandoned
+                              ? fr.legalDemarches.groups.abandoned(son.label)
+                              : son.label}
+                          </DataTableLink>
+                        }
+                        subtitle={son.guests ? t.feat(son.guests) : undefined}
+                      />
+                      {/* On a phone, where it stands under its name. */}
+                      <span className="mt-1.5 block pl-13 sm:hidden">
+                        <ScopeLineText line={scopeLine(layout, son)} />
+                      </span>
+                    </DataTableCell>
+                    <DataTableCell hideBelow="sm" className="w-2/5">
+                      <ScopeLineText line={scopeLine(layout, son)} />
+                    </DataTableCell>
+                  </DataTableRow>
+                );
+              })}
+            </DataTableBody>
+          </DataTable>
+        )}
+      </div>
     </div>
   );
-}
-
-/** A scope as the cells of « Titres » read a workflow: its steps done of
- * all, the step it opens on, the viewer's next action (the figures are the
- * code's, never stored). */
-function cardOf(
-  scope: LegalScope,
-  href: string,
-  stepTitle: string,
-): WorkflowCard {
-  const done = scope.steps.filter(stepFinished).length;
-  const mine = scope.steps.find((s) => s.actor?.viewer && !stepFinished(s));
-  // Everything left is locked (a title waiting for the project's Plan
-  // d'action): « En attente », never « En cours » (audit du 29/11/2026).
-  const left = scope.steps.filter((s) => !stepFinished(s));
-  return {
-    workflow: "legal",
-    restricted: false,
-    status:
-      left.length === 0
-        ? "done"
-        : left.every((s) => isLocked(s.status))
-          ? "waiting"
-          : "in_progress",
-    href,
-    index: scope.steps.findIndex((s) => s.href === href) + 1,
-    total: scope.steps.length,
-    stepTitle,
-    done,
-    next: mine?.actor
-      ? { mine: true, who: mine.actor.name, todo: mine.actor.todo }
-      : null,
-  };
 }

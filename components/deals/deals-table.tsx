@@ -1,7 +1,10 @@
+"use client";
+
 import {
   DataTable,
   DataTableBody,
   DataTableCell,
+  DataTableGroupFold,
   DataTableGroupRow,
   DataTableHead,
   DataTableHeader,
@@ -12,134 +15,169 @@ import {
   EMPTY_CELL,
 } from "@/components/ui/data-table";
 import { StatusBadge } from "@/components/ui/status-badge";
+import { DealPhoto } from "@/components/deals/deal-photo";
+import { useFoldedGroups } from "@/components/ui/use-folded-groups";
+import { ViewLink } from "@/components/ui/view-link";
+import { DealDueCell, dealDueSort } from "@/components/deals/deal-due-cell";
+import { DealProjectGroupRow } from "@/components/deals/deal-project-group-row";
 import { DealStageBadge } from "@/components/deals/deal-stage-badge";
 import { routes } from "@/lib/auth/redirects";
-import { followUpDue } from "@/lib/deals/filters";
+import {
+  groupDealRows,
+  OTHER_DEALS,
+  projectKeyOf,
+  splitDealRowGroups,
+  type DealProjectHead,
+} from "@/lib/deals/list-groups";
 import { dealName } from "@/lib/deals/names";
 import type { Deal } from "@/lib/deals/types";
 import { deals } from "@/lib/i18n/fr/deals";
-import { formatShortDate } from "@/lib/release/format";
+import { pdsMic } from "@/lib/i18n/fr/pds-mic";
 import { contracts as contractsFr } from "@/lib/i18n/fr/contracts";
-import { contractStateTone, overdueTone } from "@/lib/ui/state-tones";
+import { contractStateTone } from "@/lib/ui/state-tones";
 
-const fr = { deals, contracts: contractsFr };
+const fr = { deals, pdsMic, contracts: contractsFr };
 
 type Group = { key: string; label: string; rows: Deal[] };
 
-/** What comes next on a deal: a follow-up whose date has come (in red),
- * else the next action and its date, else the follow-up to come. */
-function NextCell({ deal, today }: { deal: Deal; today: string }) {
-  const t = fr.deals.table;
-  if (deal.followUpOn && followUpDue(deal, today))
-    return (
-      <StatusBadge tone={overdueTone} size="sm">
-        {deal.nextAction
-          ? t.on(deal.nextAction, formatShortDate(deal.followUpOn))
-          : t.followUpDue(formatShortDate(deal.followUpOn))}
-      </StatusBadge>
-    );
-  if (deal.nextAction)
-    return (
-      <span className="line-clamp-2 whitespace-normal">
-        {deal.nextActionOn
-          ? t.on(deal.nextAction, formatShortDate(deal.nextActionOn))
-          : deal.nextAction}
-      </span>
-    );
-  if (deal.followUpOn)
-    return <>{t.followUpOn(formatShortDate(deal.followUpOn))}</>;
-  return <>{EMPTY_CELL}</>;
-}
-
 /**
- * The deals (BIZ 4), the latest moved first: the row opens the deal; its
+ * The deals (BIZ 4), the latest moved first: the row opens the deal, led by
+ * its photo (the artist's, or the logo of its label or brand); its
  * project of a title's deal under the name; its type (its own column,
  * Sacha 24/11/2026), its stage, what comes next (a follow-up
  * due flagged) and who negotiates it. On an artist's page (BIZ 10):
  * `groups` titles them (to follow up, open, signed…) and `contracts` adds
- * each deal's contract and its state.
+ * each deal's contract and its state. In the Deals list, `projectHeads`
+ * groups `rows` by project (PDS MIC, Ibé 02/12/2026): a project holding two
+ * deals or more has its heading, laid on the columns and folding; the deals
+ * alone in their project follow under « Autres deals », their project in
+ * its own column (Sacha 09/12/2026: one fact a column, no heading for one
+ * row). One group alone, or no project followed as one, has no heading.
  */
 export function DealsTable({
   rows = [],
   groups,
+  projectHeads,
   contracts,
   today,
 }: {
   rows?: Deal[];
   groups?: Group[];
+  projectHeads?: Record<string, DealProjectHead>;
   contracts?: Record<string, { title: string; status: string }>;
   today: string;
 }) {
   const t = fr.deals.table;
+  const { isOpen, toggle } = useFoldedGroups<string>();
+  const byProject = projectHeads ? groupDealRows(rows, projectHeads) : [];
+  const split = byProject.length > 1 ? splitDealRowGroups(byProject) : null;
+  const sections = split && split.projects.length > 0 ? split : null;
   // Only the reader's own deals (a negotiator): who negotiates says nothing
   // (Ibé 30/11/2026).
   const all = groups ? groups.flatMap((g) => g.rows) : rows;
   const showAssignee = !all.every((d) => d.mine);
-  const columns = (contracts ? 7 : 5) - (showAssignee ? 0 : 1);
+  // « Projet » (the Deals list): a column while a row stands outside its
+  // project's heading, which says it for the rows under it.
+  const outside = sections ? sections.others.map((o) => o.deal) : rows;
+  const showProject =
+    projectHeads !== undefined && outside.some((d) => d.projectTitle);
+  const columns =
+    (contracts ? 7 : 5) - (showAssignee ? 0 : 1) + (showProject ? 1 : 0);
   // The text columns share the width (Sacha, 12/11/2026: everything sat on
   // the left, the space left unused after « Négocié par »); the stage keeps
   // its 192 px.
-  const row = (deal: Deal) => (
-    <DataTableRow key={deal.id}>
-      <DataTableCell fill>
-        <DataTableMedia
-          title={
-            <DataTableLink href={routes.deal(deal.id)}>
-              {dealName(deal)}
-            </DataTableLink>
-          }
-          subtitle={
-            <>
-              {/* On a phone, the hidden stage and type. */}
-              <span className="sm:hidden">
-                {[fr.deals.stages[deal.stage], fr.deals.kinds[deal.kind]].join(
-                  " · ",
+  const row = (deal: Deal, underHeading = false) => {
+    const head = projectHeads?.[projectKeyOf(deal)];
+    // Alone in its project: no heading says when its accords are due.
+    const projectDueOn =
+      !underHeading && head && head.counts.total < 2 ? head.dueOn : null;
+    // Its name does not say its project: the deal of a title.
+    const titleDeal = deal.titleLabel !== null || deal.titlePosition !== null;
+    return (
+      <DataTableRow key={deal.id}>
+        <DataTableCell fill>
+          <DataTableMedia
+            visual={<DealPhoto deal={deal} />}
+            title={
+              // A very long name is cut rather than pushing the last columns
+              // out of the frame (whole on hover).
+              <span className="flex max-w-80 min-w-0">
+                <DataTableLink href={routes.deal(deal.id)}>
+                  {dealName(deal)}
+                </DataTableLink>
+              </span>
+            }
+            subtitle={
+              <>
+                {/* On a phone, the hidden stage and type. */}
+                <span className="sm:hidden">
+                  {[stageLabel(deal), fr.deals.kinds[deal.kind]].join(" · ")}
+                </span>
+                {/* What it is about when its name does not say it: the
+                  project of a title's deal, where « Projet » has no column
+                  (an artist's page, a narrow screen). Not under a project's
+                  heading, which already says it. */}
+                {!underHeading && titleDeal && !showProject && (
+                  <span className="hidden sm:inline">{deal.projectTitle}</span>
                 )}
-              </span>
-              {/* What it is about when its name does not say it: the
-                  project of a title's deal. Its type has its column. */}
-              <span className="hidden sm:inline">
-                {(deal.titleLabel || deal.titlePosition !== null) &&
-                  deal.projectTitle}
-              </span>
-            </>
-          }
-        />
-      </DataTableCell>
-      <DataTableCell hideBelow="xl" className="w-40">
-        <DataTableText>{fr.deals.kinds[deal.kind]}</DataTableText>
-      </DataTableCell>
-      <DataTableCell hideBelow="sm">
-        <DealStageBadge deal={deal} />
-      </DataTableCell>
-      <DataTableCell hideBelow="md" fill>
-        <NextCell deal={deal} today={today} />
-      </DataTableCell>
-      {contracts && (
-        <>
-          <DataTableCell hideBelow="md" fill>
-            <DataTableText>
-              {contracts[deal.id]?.title ?? EMPTY_CELL}
-            </DataTableText>
-          </DataTableCell>
-          <DataTableCell hideBelow="lg">
-            <ContractStateCell contract={contracts[deal.id]} />
-          </DataTableCell>
-        </>
-      )}
-      {showAssignee && (
-        <DataTableCell hideBelow="lg" fill>
-          {deal.assignee?.name ?? t.unassigned}
+                {!underHeading && titleDeal && showProject && (
+                  <span className="hidden sm:inline lg:hidden">
+                    {deal.projectTitle}
+                  </span>
+                )}
+              </>
+            }
+          />
         </DataTableCell>
-      )}
-    </DataTableRow>
-  );
+        {showProject && (
+          <DataTableCell hideBelow="lg">
+            {underHeading ? null : <DealProjectCell deal={deal} />}
+          </DataTableCell>
+        )}
+        <DataTableCell hideBelow="xl" className="w-40">
+          <DataTableText>{fr.deals.kinds[deal.kind]}</DataTableText>
+        </DataTableCell>
+        <DataTableCell hideBelow="sm">
+          <DealStageBadge deal={deal} />
+        </DataTableCell>
+        <DataTableCell
+          hideBelow="md"
+          fill
+          sort={dealDueSort(deal, today, projectDueOn)}
+        >
+          <DealDueCell deal={deal} today={today} projectDueOn={projectDueOn} />
+        </DataTableCell>
+        {contracts && (
+          <>
+            <DataTableCell hideBelow="md" fill>
+              <DataTableText>
+                {contracts[deal.id]?.title ?? EMPTY_CELL}
+              </DataTableText>
+            </DataTableCell>
+            <DataTableCell hideBelow="lg">
+              <ContractStateCell contract={contracts[deal.id]} />
+            </DataTableCell>
+          </>
+        )}
+        {showAssignee && (
+          <DataTableCell hideBelow="lg" fill>
+            {deal.assignee?.name ?? t.unassigned}
+          </DataTableCell>
+        )}
+      </DataTableRow>
+    );
+  };
   return (
     <DataTable>
       <DataTableHeader>
         <DataTableHead icon="deal" fill>
           {t.deal}
         </DataTableHead>
+        {showProject && (
+          <DataTableHead icon="project" hideBelow="lg">
+            {t.project}
+          </DataTableHead>
+        )}
         <DataTableHead icon="kind" hideBelow="xl" className="w-40">
           {t.kind}
         </DataTableHead>
@@ -171,12 +209,68 @@ export function DealsTable({
               <DataTableGroupRow key={group.key} columns={columns}>
                 {group.label}
               </DataTableGroupRow>,
-              ...group.rows.map(row),
+              ...group.rows.map((deal) => row(deal)),
             ])
-          : rows.map(row)}
+          : sections
+            ? // One child a row (the table sorts them under their heading).
+              [
+                ...sections.projects.flatMap((group) => [
+                  <DealProjectGroupRow
+                    key={group.key}
+                    head={group.head}
+                    open={isOpen(group.key)}
+                    onToggle={() => toggle(group.key)}
+                    project={showProject}
+                    assignee={showAssignee}
+                  />,
+                  ...(isOpen(group.key)
+                    ? group.rows.map((deal) => row(deal, true))
+                    : []),
+                ]),
+                ...(sections.others.length > 0
+                  ? [
+                      <DataTableGroupRow key={OTHER_DEALS} columns={columns}>
+                        <DataTableGroupFold
+                          label={fr.pdsMic.otherDeals}
+                          count={sections.others.length}
+                          open={isOpen(OTHER_DEALS)}
+                          onToggle={() => toggle(OTHER_DEALS)}
+                        />
+                      </DataTableGroupRow>,
+                      ...(isOpen(OTHER_DEALS)
+                        ? sections.others.map(({ deal }) => row(deal))
+                        : []),
+                    ]
+                  : []),
+              ]
+            : rows.map((deal) => row(deal))}
       </DataTableBody>
     </DataTable>
   );
+}
+
+/** A deal's project in its own column: its page when the reader sees it
+ * (above the row's link), « — » without a project. */
+function DealProjectCell({ deal }: { deal: Deal }) {
+  if (!deal.projectTitle) return <>{EMPTY_CELL}</>;
+  if (!deal.projectId || !deal.projectVisible)
+    return <DataTableText>{deal.projectTitle}</DataTableText>;
+  return (
+    <ViewLink
+      href={routes.project(deal.projectId)}
+      className="relative z-10 block max-w-48 truncate rounded-sm hover:underline focus-visible:ring-3 focus-visible:ring-ring/50 focus-visible:outline-none"
+    >
+      {deal.projectTitle}
+    </ViewLink>
+  );
+}
+
+/** The stage in words; a stopped deal says how it ended (PDS MIC), « Autre »
+ * keeps « Abandonné ». */
+function stageLabel(deal: Deal) {
+  return deal.stage === "abandoned" && deal.outcome && deal.outcome !== "other"
+    ? fr.pdsMic.outcomes[deal.outcome]
+    : fr.deals.stages[deal.stage];
 }
 
 /** The state of a deal's contract (an artist's page, BIZ 10); its title

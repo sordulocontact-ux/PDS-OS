@@ -1,6 +1,7 @@
 "use client";
 
 import { Field } from "@/components/auth/field";
+import { FormMore } from "@/components/ui/form-more";
 import { ChipChoice } from "@/components/ui/chip-choice";
 import {
   FILES_TAB_CATEGORIES,
@@ -54,16 +55,26 @@ export function FileDetailsFields({
           error={categoryError}
         />
       </fieldset>
-      <Field
-        name="description"
-        label={t.fields.description}
-        hint={t.fields.descriptionHint}
-        autoComplete="off"
-        maxLength={MAX_DESCRIPTION_LENGTH}
-        placeholder={t.fields.placeholders[kind][category ?? "other"]}
-        value={description}
-        disabled={disabled}
-        onChange={(event) => onDescription(event.target.value)}
+      <FormMore
+        items={[
+          {
+            key: "description",
+            label: t.fields.description,
+            filled: description !== "",
+            content: (
+              <Field
+                name="description"
+                label={t.fields.description}
+                autoComplete="off"
+                maxLength={MAX_DESCRIPTION_LENGTH}
+                placeholder={t.fields.placeholders[kind][category ?? "other"]}
+                value={description}
+                disabled={disabled}
+                onChange={(event) => onDescription(event.target.value)}
+              />
+            ),
+          },
+        ]}
       />
     </>
   );

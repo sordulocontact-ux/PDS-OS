@@ -2,6 +2,7 @@ import type { ReactNode } from "react";
 
 import { CountBadge } from "@/components/ui/count-badge";
 import { ViewLink } from "@/components/ui/view-link";
+import { ButtonRoll, buttonVariants } from "@/components/ui/button";
 import { cn } from "@/lib/utils";
 
 /**
@@ -26,6 +27,7 @@ export function MetricCard({
   current = false,
   size = "md",
   danger = false,
+  list = false,
   className,
   children,
 }: {
@@ -44,6 +46,9 @@ export function MetricCard({
   size?: "md" | "lg";
   // The figure is a problem (late money): said in red, with its caption.
   danger?: boolean;
+  // A card of rows (the overview's lists, Sacha 30/11/2026): its title in
+  // ink, less room above it.
+  list?: boolean;
   // Grid placement only (a wider card), never a restyle.
   className?: string;
   children?: ReactNode;
@@ -53,6 +58,7 @@ export function MetricCard({
     <section
       className={cn(
         "relative flex min-w-0 flex-col gap-5 rounded-2xl border border-border bg-card p-5",
+        list && "pt-3",
         linked &&
           "transition-colors focus-within:ring-3 focus-within:ring-ring/50 hover:bg-muted",
         current && "border-foreground bg-muted",
@@ -62,7 +68,12 @@ export function MetricCard({
       <div className="flex min-h-8 flex-wrap items-center justify-between gap-x-3 gap-y-2">
         <div className="flex items-center gap-2">
         <h2
-          className="text-caption text-[color:var(--text-secondary)]"
+          className={cn(
+            "text-caption",
+            list
+              ? "text-[color:var(--text-primary)]"
+              : "text-[color:var(--text-secondary)]",
+          )}
           aria-label={count ? `${title}, ${count}` : undefined}
         >
           {linked ? (
@@ -107,7 +118,10 @@ export function MetricCard({
   );
 }
 
-/** The link of a card's header, to the whole list (« Tout voir »). */
+/** The link of a card's header, to the page that holds the whole list,
+ * with its arrow (« Alertes → », Sacha's Figma, 30/11/2026): the button's
+ * `underline` variant, text alone, its label rolling and an underline
+ * drawn on hover (Sacha 30/11/2026). */
 export function MetricCardLink({
   href,
   children,
@@ -118,9 +132,15 @@ export function MetricCardLink({
   return (
     <ViewLink
       href={href}
-      className="text-caption text-[color:var(--text-secondary)] underline-offset-4 hover:text-foreground hover:underline"
+      className={cn(
+        buttonVariants({ variant: "underline", size: "xs" }),
+        "h-auto px-0",
+      )}
     >
-      {children}
+      <ButtonRoll>
+        {children}
+        <span aria-hidden>→</span>
+      </ButtonRoll>
     </ViewLink>
   );
 }

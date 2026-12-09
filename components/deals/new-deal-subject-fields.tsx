@@ -60,15 +60,13 @@ export function NewDealSubjectFields({
           onSelect={(id) => onChange("participation", id ?? "")}
           searchLabel={t.participationSearch}
           placeholder={t.participationPlaceholder}
+          hint={t.participationHint}
           error={
             missing.includes("participation")
               ? t.required.participation
               : undefined
           }
         />
-        {!missing.includes("participation") && (
-          <p className="text-xs text-muted-foreground">{t.participationHint}</p>
-        )}
       </div>
     );
 

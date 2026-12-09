@@ -1,15 +1,13 @@
 import { redirect } from "next/navigation";
 
-import { journeyContext } from "@/lib/production/journey/context";
-import { stepHref } from "@/lib/production/journey/href";
-import { landingStep } from "@/lib/production/journey/steps";
+import { routes } from "@/lib/auth/redirects";
 
-/** The former Préproduction tab, now split into the journey's steps: old
- * links land on the viewer's step. */
-export default async function ProductionPreproductionPage({
+/** An old address of the Marketing (03/12/2026): it leads to the Marketing by action. */
+export default async function Page({
   params,
+  searchParams,
 }: PageProps<"/app/projects/[projectId]/production/[deliverableId]/preproduction">) {
-  const { projectId, deliverableId } = await params;
-  const { steps } = await journeyContext(projectId, deliverableId);
-  redirect(stepHref(projectId, deliverableId, landingStep(steps)));
+  const [{ projectId, deliverableId }, query] = await Promise.all([params, searchParams]);
+  void query;
+  redirect(routes.projectMarketingAction(projectId, deliverableId, "preparation"));
 }

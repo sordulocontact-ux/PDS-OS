@@ -33,7 +33,7 @@ export const designJourney = {
   productionNext: { module: "Production", label: "Qui produit ?" },
   steps: {
     home: {
-      title: "Accueil",
+      title: "Démarrer",
       why: "Les livrables reçus de la Stratégie, le responsable créatif, et la façon de commencer : préparer un échange créatif ou commencer directement.",
     },
     intentions: {
@@ -50,7 +50,7 @@ export const designJourney = {
     },
     brief: {
       title: "Brief créatif",
-      why: "Le cadre commun à tous les livrables, établi par le code depuis ce qui est validé. Il ne remplace pas les fiches.",
+      why: "L'intention, le ton et les références de la sortie, en un document validé par la direction. Il ne remplace pas les fiches.",
     },
     sheets: {
       title: "Fiches Livrables",
@@ -72,13 +72,17 @@ export const designJourney = {
     validateDirection: "Valider la direction artistique",
     resubmit: "Répondre et soumettre à nouveau la direction artistique",
     brief: (n: number) => `Établir le Brief créatif V${n}`,
+    // The Direction créative in two points (audit du parcours Marketing,
+    // lot 5): Démarrer, then one document.
+    writeBrief: "Écrire le brief créatif",
+    fixBrief: "Reprendre le brief créatif",
+    validateBrief: "Valider le brief créatif",
     sheetResponsible: (title: string) =>
-      `Désigner le responsable de la fiche ${title}`,
+      `Désigner qui écrit la fiche ${title}`,
     sheetValidate: (title: string) => `Valider la fiche ${title}`,
     sheetTransfer: (title: string) => `Transférer ${title} en Production`,
     sheetFix: (title: string) => `Corriger la fiche ${title}`,
-    sheetComplete: (title: string) =>
-      `Compléter et soumettre la fiche ${title}`,
+    sheetComplete: (title: string) => `Écrire la fiche ${title}`,
   },
   summary: {
     direct: "Commencé directement",
@@ -89,6 +93,7 @@ export const designJourney = {
       plural(n, "référence rattachée", "références rattachées"),
     direction: "Direction validée",
     brief: (n: number) => `Brief créatif V${n}`,
+    briefValidated: "Brief créatif validé",
     sheets: (n: number) =>
       `${plural(n, "fiche transférée", "fiches transférées")} en Production`,
   },

@@ -5,6 +5,10 @@ import type { InboxEntry } from "@/lib/email/inbox-entries";
 import { getServerEnv } from "@/lib/env";
 import { ownersOf } from "@/lib/mailbox/owners";
 import { loadMembers, loadOwnersContext } from "@/lib/mailbox/owners-context";
+import {
+  markNetworkListReplies,
+  type ReceivedFrom,
+} from "@/lib/network/list-replies";
 import { createAdminClient } from "@/lib/supabase/admin";
 
 type Admin = NonNullable<ReturnType<typeof createAdminClient>>;
@@ -100,6 +104,8 @@ async function copy(
     (a, b) => (a.date?.getTime() ?? 0) - (b.date?.getTime() ?? 0),
   );
   let copied = 0;
+  // New answers in the Inbox: the follow-up of the lists of the Réseau.
+  const received: ReceivedFrom[] = [];
   for (const entry of ordered) {
     if (entry.messageId.length > 300) continue;
     const owners = ownersOf(entry, folder, context);
@@ -118,8 +124,12 @@ async function copy(
       continue;
     }
     copied += data.length;
+    if (folder === "inbox" && data.length > 0)
+      received.push({ address: entry.from.address, at: entry.date });
     context.threads.set(entry.messageId, owners);
   }
+  if (received.length > 0)
+    await markNetworkListReplies(supabase, organizationId, received, members);
   return copied;
 }
 

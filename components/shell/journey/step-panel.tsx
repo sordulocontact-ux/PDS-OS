@@ -17,6 +17,7 @@ import {
   withModule,
 } from "@/lib/ui/journey";
 import type { Tone } from "@/lib/ui/state-tones";
+import { cn } from "@/lib/utils";
 
 import { StepWaiting } from "./step-waiting";
 
@@ -145,10 +146,12 @@ export function StepPanel({
                   <ViewLink
                     key={link.href}
                     href={link.href}
-                    className={buttonVariants({
-                      variant: "outline",
-                      size: "sm",
-                    })}
+                    // A long label wraps at 390 px, never wider than the
+                    // page (audit du Juridique du 04/12/2026, B4).
+                    className={cn(
+                      buttonVariants({ variant: "outline", size: "sm" }),
+                      "h-auto min-h-8 max-w-full shrink whitespace-normal py-1.5 text-left",
+                    )}
                   >
                     {link.label}
                   </ViewLink>

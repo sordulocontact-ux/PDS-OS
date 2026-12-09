@@ -26,14 +26,7 @@ const fr = { calls };
  * with who takes part now. Shown to whoever works on the call; the RLS
  * checks every write (lib/calls/participants-actions.ts).
  */
-export function CallParticipantsButton({
-  callId,
-  isProject,
-}: {
-  callId: string;
-  // A project's call offers its team, a meeting the label's members.
-  isProject: boolean;
-}) {
+export function CallParticipantsButton({ callId }: { callId: string }) {
   const t = fr.calls.details.participants;
   return (
     <LoadedFormButton
@@ -49,12 +42,7 @@ export function CallParticipantsButton({
       load={() => loadCallParticipants(callId)}
     >
       {(data, close) => (
-        <ParticipantsEditor
-          callId={callId}
-          data={data}
-          isProject={isProject}
-          onDone={close}
-        />
+        <ParticipantsEditor callId={callId} data={data} onDone={close} />
       )}
     </LoadedFormButton>
   );
@@ -63,12 +51,10 @@ export function CallParticipantsButton({
 function ParticipantsEditor({
   callId,
   data,
-  isProject,
   onDone,
 }: {
   callId: string;
   data: ParticipantsForm;
-  isProject: boolean;
   onDone: () => void;
 }) {
   const t = fr.calls.details.participants;
@@ -96,11 +82,6 @@ function ParticipantsEditor({
         pool={data.pool}
         value={people}
         onChange={setPeople}
-        hint={
-          isProject
-            ? fr.calls.schedule.participantsProjectHint
-            : fr.calls.schedule.participantsHint
-        }
         filesEmails={false}
       />
       {error && <FormMessage kind="error">{error}</FormMessage>}

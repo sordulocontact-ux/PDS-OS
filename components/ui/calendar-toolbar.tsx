@@ -38,19 +38,28 @@ export function periodLabel(period: CalendarPeriod): string {
  * A calendar's bar, as in Teams: « Aujourd'hui », previous and next
  * period, what is shown, and the period (Semaine, Mois). Every choice is a
  * link: the URL holds the view. The Calls and the Calendrier; Finance's
- * Planning without the period's choice (`modes={false}`: months only).
+ * Planning shows months only and its own views in place of the period's
+ * (`views`: Calendrier / Liste). Where the bar is, on the left; what it
+ * shows (`summary`), then how it is shown, on the right, the views always
+ * last before the main button (Sacha 30/11/2026: never against the title).
  * Its buttons are 40 px, as every toolbar's (16/11/2026).
  */
 export function CalendarToolbar({
   period,
   hrefOf,
   modes = true,
+  views,
+  summary,
   action,
 }: {
   period: CalendarPeriod;
   // The calendar's URL for a mode and a date (null: today).
   hrefOf: (mode: CalendarMode, date: string | null) => string;
   modes?: boolean;
+  // The page's own views, in place of the period's (Semaine / Mois).
+  views?: React.ComponentProps<typeof ViewToggle>;
+  // What the period adds up to, on the right before the views.
+  summary?: React.ReactNode;
   // The page's main button, last on the same line (the Calendrier's
   // « Nouveau call », Sacha 27/11/2026): no line of its own above.
   action?: React.ReactNode;
@@ -81,9 +90,13 @@ export function CalendarToolbar({
       <h2 className="text-lg font-semibold first-letter:uppercase">
         {periodLabel(period)}
       </h2>
-      {(modes || action) && (
+      {(modes || views || summary || action) && (
         <div className="ml-auto flex flex-wrap items-center gap-2">
-          {modes && (
+          {summary && <div className="mr-2">{summary}</div>}
+          {views ? (
+            <ViewToggle {...views} />
+          ) : (
+            modes && (
             <ViewToggle
               label={t.modes.label}
               options={CALENDAR_MODES.map((mode) => ({
@@ -92,6 +105,7 @@ export function CalendarToolbar({
                 current: mode === period.mode,
               }))}
             />
+            )
           )}
           {action}
         </div>

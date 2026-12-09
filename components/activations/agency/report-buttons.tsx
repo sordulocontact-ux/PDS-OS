@@ -6,9 +6,10 @@ import { useState } from "react";
 import { Field } from "@/components/auth/field";
 import { FormMessage } from "@/components/auth/form-message";
 import { TextareaField } from "@/components/auth/textarea-field";
-import { Button } from "@/components/ui/button";
+import { DialogFormActions } from "@/components/ui/dialog-form-actions";
 import { DialogButton } from "@/components/ui/dialog-button";
 import { FilePickField } from "@/components/ui/file-pick-field";
+import { FormRows } from "@/components/ui/form-row";
 import { useWriteSubmit } from "@/components/ui/use-write-submit";
 import {
   decideAgencyReport,
@@ -64,39 +65,39 @@ function ReportForm({
         });
       }}
     >
-      <FilePickField
-        id="report-file"
-        label={t.file}
-        hint={fr.activations.fileHint}
-        chosenLabel={fr.activations.fileChosen}
-        file={file}
-        onFile={setFile}
-      />
-      <Field
-        name="url"
-        type="url"
-        label={t.url}
-        placeholder="https://"
-        maxLength={2000}
-      />
-      <TextareaField name="body" label={t.body} rows={6} maxLength={50000} />
-      <Field
-        name="receivedOn"
-        type="date"
-        label={t.receivedOn}
-        required
-        defaultValue={today}
-        max={today}
-      />
+      <FormRows>
+        <FilePickField
+          id="report-file"
+          label={t.file}
+          hint={fr.activations.fileHint}
+          chosenLabel={fr.activations.fileChosen}
+          file={file}
+          onFile={setFile}
+        />
+        <Field
+          name="url"
+          type="url"
+          label={t.url}
+          placeholder="https://"
+          maxLength={2000}
+        />
+        <TextareaField name="body" label={t.body} rows={6} maxLength={50000} />
+        <Field
+          name="receivedOn"
+          type="date"
+          label={t.receivedOn}
+          required
+          defaultValue={today}
+          max={today}
+        />
+      </FormRows>
       {error && <FormMessage kind="error">{error}</FormMessage>}
-      <div className="flex flex-wrap justify-end gap-2">
-        <Button type="button" variant="outline" size="lg" onClick={onDone}>
-          {fr.activations.cancel}
-        </Button>
-        <Button type="submit" size="lg" disabled={pending}>
-          {pending ? fr.activations.saving : t.add}
-        </Button>
-      </div>
+      <DialogFormActions
+        pending={pending}
+        submitLabel={t.add}
+        pendingLabel={fr.activations.saving}
+        onCancel={onDone}
+      />
     </form>
   );
 }
@@ -111,7 +112,6 @@ export function AddReportButton(props: {
       icon={IconPlus}
       variant="default"
       title={t.addTitle}
-      description={t.addDescription}
     >
       {(close) => <ReportForm {...props} onDone={close} />}
     </DialogButton>
@@ -174,14 +174,12 @@ function DecisionForm({
         maxLength={2000}
       />
       {error && <FormMessage kind="error">{error}</FormMessage>}
-      <div className="flex flex-wrap justify-end gap-2">
-        <Button type="button" variant="outline" size="lg" onClick={onDone}>
-          {fr.activations.cancel}
-        </Button>
-        <Button type="submit" size="lg" disabled={pending}>
-          {pending ? fr.activations.saving : t.decide[decision]}
-        </Button>
-      </div>
+      <DialogFormActions
+        pending={pending}
+        submitLabel={t.decide[decision]}
+        pendingLabel={fr.activations.saving}
+        onCancel={onDone}
+      />
     </form>
   );
 }

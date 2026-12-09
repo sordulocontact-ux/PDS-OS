@@ -86,7 +86,6 @@ export function NeedActions({
         open={dialog === "assign"}
         onOpenChange={(open) => !open && close()}
         title={t.assign.title(label)}
-        description={t.assign.description}
         closeLabel={t.close}
       >
         <AssignmentForm
@@ -101,7 +100,6 @@ export function NeedActions({
         open={dialog === "edit"}
         onOpenChange={(open) => !open && close()}
         title={t.edit.title(label)}
-        description={t.edit.description}
         closeLabel={t.close}
       >
         <NeedForm

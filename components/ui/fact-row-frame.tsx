@@ -193,21 +193,24 @@ export function FactRowFrame({
       ? source
       : null;
   const frame =
-    "grid grid-cols-1 items-start gap-x-3 gap-y-1 border-b border-[color:var(--border-hairline)] px-3.5 py-2.75 text-body-sm last:border-b-0 md:grid-cols-[minmax(0,1fr)_auto]";
+    "@container grid grid-cols-1 items-start gap-x-3 gap-y-1 border-b border-[color:var(--border-hairline)] px-3.5 py-2.75 text-body-sm last:border-b-0 md:grid-cols-[minmax(0,1fr)_auto]";
   const sourceLine = hint
     ? null
     : (sourceNode ?? <FactSourceText source={source} changedBy={changedBy} />);
   const content = inline ? (
     <>
-      <div className="flex min-w-0 flex-col gap-0.5 md:flex-row md:items-baseline md:gap-4">
+      {/* Side by side when the row itself is wide enough, never by the
+          window's width: in a narrow column (a Fiche beside « Modifier »)
+          the value fell to one letter per line (audit du 03/12/2026, B3). */}
+      <div className="flex min-w-0 flex-col gap-0.5 @lg:flex-row @lg:items-baseline @lg:gap-4">
         {action && hrefLabel && <span className="sr-only">{hrefLabel}</span>}
         {/* Text, not a flex box: the label keeps the value's baseline. */}
-        <span className="text-caption text-muted-foreground md:w-44 md:shrink-0">
+        <span className="text-caption text-muted-foreground @lg:w-44 @lg:shrink-0">
           {icon && <FactIcon icon={icon} />}
           {label}
           {required && <RequiredMark />}
         </span>
-        <span className="flex min-w-0 flex-1 flex-col gap-0.5">
+        <span className="flex min-w-[10ch] flex-1 flex-col gap-0.5">
           <span
             className={cn(
               "break-words [overflow-wrap:anywhere]",

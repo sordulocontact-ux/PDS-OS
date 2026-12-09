@@ -6,8 +6,14 @@ import { Field } from "@/components/auth/field";
 import { SinglePicker } from "@/components/catalog/single-picker";
 import { CreateContactDialog } from "@/components/network/create-contact-dialog";
 import { Button } from "@/components/ui/button";
+import {
+  FieldFrame,
+  rowControlIndentClass,
+  useFormLayout,
+} from "@/components/ui/form-layout";
 import { network } from "@/lib/i18n/fr/network";
 import type { NetworkKind, NetworkRole } from "@/lib/network/types";
+import { cn } from "@/lib/utils";
 import { normalizeSearch } from "@/lib/utils/search";
 
 const fr = { network };
@@ -69,6 +75,7 @@ export function PersonPickerField<T extends PersonOption = PersonOption>({
   error?: string;
 }) {
   const t = fr.network.picker;
+  const rows = useFormLayout() === "rows";
   const [options, setOptions] = useState<T[] | null>(null);
   const [selected, setSelected] = useState<string | null>(defaultRef);
   const [freeName, setFreeName] = useState(defaultName ?? "");
@@ -118,7 +125,11 @@ export function PersonPickerField<T extends PersonOption = PersonOption>({
     <div className="flex flex-col gap-2">
       {mode === "pick" ? (
         options === null ? (
-          <p className="text-sm text-muted-foreground">{t.loading}</p>
+          <FieldFrame label={legend} hideLabel={hideLegend} required={required}>
+            <p className="flex min-h-10 items-center text-sm text-muted-foreground">
+              {t.loading}
+            </p>
+          </FieldFrame>
         ) : (
           <SinglePicker
             name={refName}
@@ -179,7 +190,9 @@ export function PersonPickerField<T extends PersonOption = PersonOption>({
         <input type="hidden" name={nameName} value={picked.label} />
       )}
       {mode === "name" && (
-        <div className="flex flex-wrap gap-2">
+        <div
+          className={cn("flex flex-wrap gap-2", rows && rowControlIndentClass)}
+        >
           <Button
             type="button"
             variant="outline"

@@ -1,4 +1,4 @@
-import { InvoicePanel } from "@/components/invoices/invoice-panel";
+import { MasterInvoice } from "@/components/master-workflow/final/master-invoice";
 import { FactRow, FactRows } from "@/components/ui/fact-row";
 import { budget } from "@/lib/i18n/fr/budget";
 import { invoices } from "@/lib/i18n/fr/invoices";
@@ -59,10 +59,10 @@ export function InvoiceBlock({
           <h3 className={h3}>
             {view.isDirection && listed.some((i) => i.receivedAt && !i.paidOn)
               ? t.titleDirection
-              : t.title}
+              : fr.masterInvoice.doc.title}
           </h3>
           {listed.map((i) => (
-            <InvoicePanel
+            <MasterInvoice
               key={i.id}
               projectId={projectId}
               invoice={i}
@@ -145,7 +145,7 @@ export function InvoiceLead({
   return (
     <div className="flex flex-col gap-4">
       {leadInvoicesOf(view).map((i) => (
-        <InvoicePanel
+        <MasterInvoice
           key={i.id}
           projectId={projectId}
           invoice={i}

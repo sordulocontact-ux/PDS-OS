@@ -38,7 +38,6 @@ export function IncidentAddButton({
         open={open}
         onOpenChange={setOpen}
         title={t.addTitle}
-        description={t.addDescription}
         closeLabel={fr.productionShoot.close}
       >
         <IncidentForm

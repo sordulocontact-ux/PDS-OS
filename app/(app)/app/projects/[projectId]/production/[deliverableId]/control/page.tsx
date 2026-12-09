@@ -1,35 +1,13 @@
-import { LightControlStep } from "@/components/production/light/light-steps";
-import { ProductionStepPanel } from "@/components/production/journey/production-step-panel";
-import { stepContext } from "@/lib/production/journey/context";
-import { loadLightFacts } from "@/lib/production/light/queries";
+import { redirect } from "next/navigation";
 
-/** « Contrôle technique » of a cover or of teasers drawn from the clip
- * (proto lightBody control, PR-13): the validated version is not yet
- * deliverable; the code checks what it can, a person the rest. */
-export default async function ProductionControlStepPage({
+import { routes } from "@/lib/auth/redirects";
+
+/** An old address of the Marketing (03/12/2026): it leads to the Marketing by action. */
+export default async function Page({
   params,
+  searchParams,
 }: PageProps<"/app/projects/[projectId]/production/[deliverableId]/control">) {
-  const { projectId, deliverableId } = await params;
-  const { step, steps, data } = await stepContext(
-    projectId,
-    deliverableId,
-    "control",
-  );
-  const sheet = data.sheet;
-  if (!sheet) return null;
-  const facts = await loadLightFacts(
-    sheet.id,
-    deliverableId,
-    sheet.derivedFromSheetId,
-  );
-  return (
-    <ProductionStepPanel
-      projectId={projectId}
-      deliverableId={deliverableId}
-      step={step}
-      steps={steps}
-    >
-      <LightControlStep projectId={projectId} data={data} facts={facts} />
-    </ProductionStepPanel>
-  );
+  const [{ projectId, deliverableId }, query] = await Promise.all([params, searchParams]);
+  void query;
+  redirect(routes.projectProductionStep(projectId, deliverableId, "control"));
 }

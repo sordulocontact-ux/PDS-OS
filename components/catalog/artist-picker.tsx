@@ -4,11 +4,10 @@ import { IconXmark } from "nucleo-sharp-essential";
 import { IconArrowDown, IconArrowUp } from "@/components/icons";
 import { useMemo, useState } from "react";
 
-import { FieldError } from "@/components/auth/form-message";
 import { CreateArtistDialog } from "@/components/catalog/create-artist-dialog";
 import { SearchPicker } from "@/components/catalog/search-picker";
 import { Button } from "@/components/ui/button";
-import { RequiredMark } from "@/components/ui/required-mark";
+import { FieldFrame } from "@/components/ui/form-layout";
 import {
   Select,
   SelectContent,
@@ -78,11 +77,13 @@ export function ArtistPicker({
   const errorId = "credits-error";
 
   return (
-    <fieldset className="flex flex-col gap-2">
-      <legend className="mb-1.5 text-sm font-medium">
-        {fr.catalog.masterForm.fields.artists}
-        <RequiredMark announce />
-      </legend>
+    <FieldFrame
+      label={fr.catalog.masterForm.fields.artists}
+      required
+      error={error}
+      errorId={errorId}
+      className="gap-2"
+    >
       <input
         type="hidden"
         name="credits"
@@ -200,7 +201,6 @@ export function ArtistPicker({
         invalid={Boolean(error)}
         describedBy={error ? errorId : undefined}
       />
-      <FieldError id={errorId}>{error}</FieldError>
 
       <CreateArtistDialog
         open={dialogName !== null}
@@ -212,6 +212,6 @@ export function ArtistPicker({
           add(artist);
         }}
       />
-    </fieldset>
+    </FieldFrame>
   );
 }

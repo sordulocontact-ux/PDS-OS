@@ -5,6 +5,7 @@ import { can } from "@/lib/auth/access";
 import { requireApproved } from "@/lib/auth/dal";
 import { routes } from "@/lib/auth/redirects";
 import { fr } from "@/lib/i18n/fr";
+import { sessionGroupOf } from "@/lib/sessions/group";
 import { listStudioSessions } from "@/lib/sessions/queries";
 import { sessionViewOf } from "@/lib/sessions/state";
 import { allInOrder } from "@/lib/utils/parallel";
@@ -14,7 +15,8 @@ export const metadata = {
 };
 
 // Sessions studio (retour d'Ibé du 01/11/2026): every session, its tabs (À
-// venir, Passées, Toutes), a search. Only the list (docs/VISION-UX.md § 3).
+// venir, À compléter, Terminées, Toutes: Toutes opens first, 08/12/2026), a
+// search and « Grouper ». Only the list (docs/VISION-UX.md § 3).
 export default async function SessionsPage({
   searchParams,
 }: PageProps<"/app/sessions">) {
@@ -38,6 +40,7 @@ export default async function SessionsPage({
         rows={sessions}
         error={error}
         view={sessionViewOf(params.vue)}
+        groupBy={sessionGroupOf(params.grouper)}
         path={routes.sessions}
         canCreate={canCreate}
       />

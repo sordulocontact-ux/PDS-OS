@@ -3,6 +3,7 @@ import type { MeetingLine } from "@/lib/calls/meeting/types";
 import { meeting } from "@/lib/i18n/fr/meeting";
 import { meetingLineTone } from "@/lib/ui/state-tones";
 import { cn } from "@/lib/utils";
+import { withoutMarkdownMarks } from "@/lib/utils/markdown-marks";
 
 const fr = { meeting };
 
@@ -16,10 +17,18 @@ const stateLabel = (state: MeetingLine["state"]) => {
  * line as PO filed it (struck out if discarded), the sentence quoted, what
  * it became when corrected, and its state in the step.
  */
-export function MeetingLineRow({ line }: { line: MeetingLine }) {
+export function MeetingLineRow({
+  line,
+  kind = true,
+}: {
+  line: MeetingLine;
+  // Its nature in the caption; off under a heading that already says it
+  // (« Décisions », « Points à trancher » of the call's page).
+  kind?: boolean;
+}) {
   const t = fr.meeting;
   const cap = [
-    line.kind ? t.kinds[line.kind] : null,
+    kind && line.kind ? t.kinds[line.kind] : null,
     line.who,
     line.due ? t.forDate(line.due) : null,
   ].filter(Boolean);
@@ -37,16 +46,17 @@ export function MeetingLineRow({ line }: { line: MeetingLine }) {
             line.state.kind === "discarded" && "line-through",
           )}
         >
-          {line.text}
+          {/* The model's « **gras** » never shows as stars (C-05). */}
+          {withoutMarkdownMarks(line.text)}
         </b>
         {line.quote && (
           <span className="text-caption text-[color:var(--text-secondary)]">
-            {t.quote(line.quote)}
+            {t.quote(withoutMarkdownMarks(line.quote))}
           </span>
         )}
         {line.became && (
           <span className="text-caption text-[color:var(--text-secondary)]">
-            {t.became(line.became)}
+            {t.became(withoutMarkdownMarks(line.became))}
           </span>
         )}
       </span>

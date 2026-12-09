@@ -121,3 +121,7 @@ ux-tests/2026-11-22-deals/sessions/claire-1.md
 ux-tests/2026-11-22-deals/sessions/claire-1.json
 ux-tests/2026-11-22-deals/scores.json
 ux-tests/2026-11-22-deals/rapport.md
+
+# App Mac (desktop/, Tauri)
+desktop/src-tauri/target/
+desktop/src-tauri/gen/

@@ -1,6 +1,8 @@
 /** Production › Préproduction › the search for a location (PROD-011 to
  * PROD-013). */
 export const productionLocations = {
+  // The « ⋯ » of a candidate place (« Modifier », « Écarter »).
+  more: (name: string) => `Actions pour le lieu ${name}`,
   title: "Lieux candidats",
   description:
     "Plusieurs lieux comparés avant d'en retenir un : médias, tarif, disponibilité, contraintes, puis l'avis de chaque personne consultée. Le chef de projet décide.",
@@ -19,7 +21,7 @@ export const productionLocations = {
     priceNote: "Précision sur le tarif",
     availability: "Disponibilités",
     constraints: "Contraintes",
-    verified: "Vérifié sur place ou avec le lieu",
+    verified: "Vérifié",
   },
   saved: "Lieu enregistré.",
   media: {

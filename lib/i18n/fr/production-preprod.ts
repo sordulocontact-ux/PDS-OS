@@ -356,7 +356,7 @@ export const productionPreprod = {
     taskTitle: "Créer la tâche dans Travail ?",
     taskDescription:
       "La tâche est créée une seule fois, pour un membre de PDS et à une date. Rien d'autre n'est envoyé.",
-    taskAssignee: "Assignée à",
+    taskAssignee: "Qui",
     taskDue: "Échéance",
     taskConfirm: "Créer la tâche",
     taskCreated: "Tâche créée dans Travail.",
@@ -388,7 +388,7 @@ export const productionPreprod = {
       `Le contrôle « Lieu » avant tournage a été confirmé par dérogation (${who}, le ${date} : ${reason}). Le lieu, lui, n'est pas confirmé.`,
     fields: {
       status: "État du lieu",
-      name: "Lieu",
+      name: "Nom du lieu",
       address: "Adresse",
       access: "Accès et horaires",
       notes: "Notes",
@@ -506,6 +506,7 @@ export const productionPreprod = {
       incident: "Incident",
       note: "Note",
     },
+    more: { return: "Retour" },
     supplierNone: "Aucun (saisir le nom)",
     sourceQuote: (file: string) => `Lu sur ${file}`,
     verifiedBy: (who: string, date: string) => `Vérifié par ${who} le ${date}`,

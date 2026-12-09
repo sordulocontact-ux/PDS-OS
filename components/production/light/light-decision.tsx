@@ -23,6 +23,7 @@ export function LightDecision({
   return (
     <StepSection title={t.title(number)}>
       <DecisionPanel
+        reasonInDialog
         id={`light-${versionId}`}
         title={null}
         commentLabel={t.comment}

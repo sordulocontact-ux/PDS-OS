@@ -82,10 +82,10 @@ async function readInitialContext(
 }
 
 /**
- * « Commencer le cadrage » (ticket § 1 and § 4): the direct path with PO.
- * Opens the Cadrage without a call, starts its stage, lets PO read the
- * initial context once (its proposals land « à confirmer »), then opens the
- * first question. Owner only; the database checks it again. A failed
+ * « Commencer directement » (ticket § 1; proto « cadrage-simple.html »):
+ * opens the Cadrage without a call, starts its stage, lets PO read the
+ * initial context once (its proposals pre-fill the Brief, « à confirmer »),
+ * then opens the Brief. Owner only; the database checks it again. A failed
  * reading does not hold the Cadrage back: the dimensions offer to try again.
  */
 export async function startFramingWithPo(projectId: string) {
@@ -102,7 +102,7 @@ export async function startFramingWithPo(projectId: string) {
   // The redirect lands on the same URL: without this, the router serves its
   // cached entry screen (staleTimes) until a reload.
   revalidatePath(routes.project(projectId), "layout");
-  redirect(routes.projectFramingStep(projectId, "dimensions"));
+  redirect(routes.projectFramingStep(projectId, "brief"));
 }
 
 /** « Relire le contexte »: the reading that failed at the start, again. */

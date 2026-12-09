@@ -102,7 +102,6 @@ export function PlanGestures(props: Props) {
             ? t.record.revisedTitle
             : t.record.internalTitle
         }
-        description={t.record.description}
         closeLabel={fr.dialogs.close}
       >
         {(dialog === "record_internal" || dialog === "record_revised") && (
@@ -117,7 +116,6 @@ export function PlanGestures(props: Props) {
         open={dialog === "archive"}
         onOpenChange={(open) => !open && setDialog(null)}
         title={t.archive.title}
-        description={t.archive.description}
         closeLabel={fr.dialogs.close}
       >
         {dialog === "archive" && (

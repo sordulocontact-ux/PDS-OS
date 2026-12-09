@@ -1,3 +1,5 @@
+import { IconChevronDown } from "nucleo-sharp-essential";
+
 import {
   Table,
   TableCell,
@@ -135,12 +137,19 @@ export function DataTableHead({
   children,
   className,
   icon,
+  lead,
   ...columnProps
 }: ColumnProps & {
   children: React.ReactNode;
   className?: string;
   icon?: ColumnIcon;
+  // Before the label, outside its sort button: the « tick every row » box
+  // of a list whose first column stays on the left (SelectAllBox).
+  lead?: React.ReactNode;
 }) {
+  const label = (
+    <SortableHeadLabel icon={icon}>{children}</SortableHeadLabel>
+  );
   return (
     <TableHead
       className={cn(
@@ -149,9 +158,14 @@ export function DataTableHead({
         className,
       )}
     >
-      <SortableHeadLabel icon={icon}>
-        {children}
-      </SortableHeadLabel>
+      {lead ? (
+        <span className="flex min-w-0 items-center">
+          {lead}
+          {label}
+        </span>
+      ) : (
+        label
+      )}
     </TableHead>
   );
 }
@@ -346,12 +360,14 @@ export function DataTableIcon({
 
 // A group's title across every column (« En retard 2 », « À venir 3 »), on
 // the soft band: Travail folds its rows from it, the calls list only names
-// them. `columns`: every column, hidden ones included.
+// them. `columns`: every column, hidden ones included. Without `columns`
+// the band is laid on the table's columns: its children are its cells
+// (DataTableGroupCell), one a column (the deals of a project).
 export function DataTableGroupRow({
   columns,
   children,
 }: {
-  columns: number;
+  columns?: number;
   children: React.ReactNode;
 }) {
   return (
@@ -363,10 +379,138 @@ export function DataTableGroupRow({
         ROW_INSET,
       )}
     >
-      <TableCell colSpan={columns} className="px-0 py-2">
-        {children}
-      </TableCell>
+      {columns === undefined ? (
+        children
+      ) : (
+        <TableCell colSpan={columns} className="px-0 py-2">
+          {children}
+        </TableCell>
+      )}
     </TableRow>
+  );
+}
+
+/**
+ * A cell of a band laid on the table's columns (DataTableGroupRow without
+ * `columns`): what the group holds under the column that says it for each
+ * row (a project's accords under « Étape », their date under « Échéance »).
+ * The same `hideBelow` and `fill` as its column, so both leave together; no
+ * rule between the cells, the band stays one strip.
+ */
+export function DataTableGroupCell({
+  children,
+  className,
+  ...columnProps
+}: ColumnProps & {
+  children?: React.ReactNode;
+  className?: string;
+}) {
+  return (
+    <TableCell
+      className={cn(
+        "py-2 text-[length:var(--type-body-md)] font-medium not-last:border-r-0",
+        column(columnProps),
+        className,
+      )}
+    >
+      {children}
+    </TableCell>
+  );
+}
+
+const FOLD_FOCUS =
+  "rounded-sm focus-visible:ring-3 focus-visible:ring-ring/50 focus-visible:outline-none";
+const FOLD_TITLE =
+  "text-[length:var(--type-body-md)] font-semibold text-[color:var(--text-primary)]";
+
+/**
+ * A group's title that folds its rows (Asana's sections: Travail's « En
+ * retard  2 », the deals by project), inside DataTableGroupRow; its state
+ * from `useFoldedGroups`. The chevron and the title are one button; with
+ * `href` the title opens its page and the chevron alone folds. `aside`:
+ * what the group holds, right after the title (always in sight, even when
+ * the table scrolls sideways; on a phone, under the title).
+ */
+export function DataTableGroupFold({
+  label,
+  open,
+  onToggle,
+  count,
+  danger = false,
+  href,
+  aside,
+}: {
+  label: string;
+  open: boolean;
+  onToggle: () => void;
+  count?: number;
+  // The title in the alert colour (« En retard »).
+  danger?: boolean;
+  href?: string | null;
+  aside?: React.ReactNode;
+}) {
+  const chevron = (
+    <IconChevronDown
+      aria-hidden
+      className={cn(
+        "size-3.5 shrink-0 text-[color:var(--text-tertiary)] transition-transform duration-[var(--duration-fast)] ease-[var(--ease-standard)] motion-reduce:transition-none",
+        !open && "-rotate-90",
+      )}
+    />
+  );
+  const title = (
+    <span className={cn("truncate", danger && "text-error")}>{label}</span>
+  );
+  const tally = count !== undefined && (
+    <span className="font-medium text-[color:var(--text-tertiary)]">
+      {count}
+    </span>
+  );
+  return (
+    <div className="flex flex-wrap items-center gap-x-6 gap-y-1">
+      {href ? (
+        <span className={cn("flex min-w-0 items-center gap-2", FOLD_TITLE)}>
+          <button
+            type="button"
+            aria-expanded={open}
+            aria-label={label}
+            onClick={onToggle}
+            className={cn(
+              "-ml-1 flex size-5 shrink-0 items-center justify-center",
+              FOLD_FOCUS,
+            )}
+          >
+            {chevron}
+          </button>
+          <ViewLink
+            href={href}
+            className={cn(
+              "min-w-0 truncate hover:underline focus-visible:underline",
+              FOLD_FOCUS,
+            )}
+          >
+            {label}
+          </ViewLink>
+          {tally}
+        </span>
+      ) : (
+        <button
+          type="button"
+          aria-expanded={open}
+          onClick={onToggle}
+          className={cn(
+            "-ml-1 flex min-w-0 items-center gap-2 px-1 [@media(hover:hover)]:hover:text-[color:var(--text-secondary)]",
+            FOLD_TITLE,
+            FOLD_FOCUS,
+          )}
+        >
+          {chevron}
+          {title}
+          {tally}
+        </button>
+      )}
+      {aside}
+    </div>
   );
 }
 

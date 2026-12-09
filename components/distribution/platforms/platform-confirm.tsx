@@ -148,7 +148,7 @@ export function PlatformConfirm({
         >
           {t.allGood}
         </Button>
-        <Button size="sm" variant="ghost" onClick={onCancel}>
+        <Button size="sm" variant="outline" onClick={onCancel}>
           {t.cancel}
         </Button>
       </div>

@@ -1,6 +1,7 @@
 "use client";
 
 import { CreditNoteForm } from "@/components/finance/credit-note-form";
+import { IncomeDocumentDialog } from "@/components/finance/income-document-dialog";
 import { IncomeForm } from "@/components/finance/income-form";
 import {
   CancelIncomeForm,
@@ -37,6 +38,18 @@ export function IncomeDialog({
 }) {
   const t = fr.treasury;
   const c = fr.clientInvoices;
+  // « Saisir la facture »: the invoice to drop first, read beside its form.
+  if (kind === "invoice")
+    return (
+      <IncomeDocumentDialog
+        open
+        onOpenChange={(next) => !next && onClose()}
+        income={income}
+        targets={targets}
+        organizationId={organizationId}
+        ownerId={ownerId}
+      />
+    );
   const head = {
     receive: {
       title: t.receiptForm.title,
@@ -44,17 +57,13 @@ export function IncomeDialog({
     },
     edit: {
       title: t.incomeForm.editTitle,
-      description: t.incomeForm.description,
-    },
-    invoice: {
-      title: c.actions.addInvoice,
-      description: c.actions.addInvoiceDescription(income.label),
+      description: undefined,
     },
     cancel: {
       title: income.invoiceNumber
         ? t.cancelForm.title
         : t.cancelForm.entryTitle,
-      description: t.cancelForm.description,
+      description: undefined,
     },
     remind: {
       title: c.reminderForm.title,
@@ -75,13 +84,12 @@ export function IncomeDialog({
       title={head.title}
       description={head.description}
       closeLabel={fr.dialogs.close}
-      size={kind === "edit" || kind === "invoice" ? "medium" : "default"}
+      size={kind === "edit" ? "medium" : "default"}
     >
       {kind === "receive" && <ReceiptForm income={income} onDone={onClose} />}
-      {(kind === "edit" || kind === "invoice") && (
+      {kind === "edit" && (
         <IncomeForm
           income={income}
-          atInvoice={kind === "invoice"}
           targets={targets}
           organizationId={organizationId}
           ownerId={ownerId}

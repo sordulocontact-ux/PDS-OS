@@ -8,7 +8,10 @@ const de = (name: string) =>
 export const journey = {
   label: "Parcours",
   title: "Parcours",
-  after: (titles: string) => `Après : ${titles}`,
+  // The frieze of a module's steps, at the top of its pages (Sacha,
+  // 03-04/12/2026): its name for screen readers, read after a reached step.
+  frieze: { label: "Étapes", done: "fait" },
+  after:(titles: string) => `Après : ${titles}`,
   me: "À vous",
   // « À vous : choisir comment démarrer » (Figma PDS OS 304:20801).
   joinTodo: (who: string, todo: string) => `${who} : ${todo}`,

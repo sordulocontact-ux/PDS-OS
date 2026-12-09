@@ -1,10 +1,9 @@
 "use client";
 
-import { ArtistChoiceField } from "@/components/catalog/selections/artist-choice-field";
 import { SinglePicker } from "@/components/catalog/single-picker";
-import { Checkbox } from "@/components/ui/checkbox";
+import { CheckboxField } from "@/components/ui/checkbox-field";
+import { FieldFrame } from "@/components/ui/form-layout";
 import { NameChip, NameChips } from "@/components/ui/name-chip";
-import type { ArtistOption } from "@/lib/catalog/types";
 import { artistSelections } from "@/lib/i18n/fr/artist-selections";
 import { shell } from "@/lib/i18n/fr/shell";
 import {
@@ -33,50 +32,40 @@ export function CollectiveOption({
 }) {
   const t = fr.shell.newProject.collective;
   return (
-    <label
-      htmlFor="project-collective"
-      className={
-        locked
-          ? "flex items-start gap-3"
-          : "flex cursor-pointer items-start gap-3"
-      }
-    >
-      <Checkbox
-        id="project-collective"
-        size="md"
+    <>
+      <CheckboxField
         name={locked ? undefined : "collective"}
-        checked={checked}
-        disabled={Boolean(locked)}
-        onChange={(event) => onChange(event.target.checked)}
-        className="mt-0.5"
-      />
-      {/* A disabled box is not submitted: the value travels here. */}
-      {locked && <input type="hidden" name="collective" value="on" />}
-      <span className="flex flex-col gap-0.5">
-        <span className="text-sm font-medium">{t.label}</span>
-        <span className="text-xs text-muted-foreground">
-          {locked === "selection"
+        label={t.label}
+        hint={
+          locked === "selection"
             ? t.fromSelection
             : locked === "edit"
               ? t.kept
-              : t.hint}
-        </span>
-      </span>
-    </label>
+              : undefined
+        }
+        checked={checked}
+        disabled={Boolean(locked)}
+        onChange={onChange}
+      />
+      {/* A disabled box is not submitted: the value travels here. */}
+      {locked && <input type="hidden" name="collective" value="on" />}
+    </>
   );
 }
 
 /**
  * The selection of artists a collective copies (no live link): picked among
  * the selections (only the viewer's own when they convert as its holder),
- * then what it brings, said before creating: its artists but the main one,
- * each with a title without a name and a proposed participation.
+ * then what it brings, said before creating: its artists but the main one
+ * and those already placed on a son in the form (`placedIds`), each with a
+ * title without a name and a proposed participation.
  */
 export function CollectiveSelectionField({
   selections,
   selectedId,
   onSelect,
   mainArtistId,
+  placedIds,
   required,
   error,
 }: {
@@ -84,23 +73,27 @@ export function CollectiveSelectionField({
   selectedId: string | null;
   onSelect: (selection: SelectionOption | null) => void;
   mainArtistId: string | null;
+  placedIds?: ReadonlySet<string>;
   required: boolean;
   error?: string;
 }) {
   const t = fr.shell.newProject.collective;
   const selected = selections.find((s) => s.id === selectedId) ?? null;
-  const preview = selected ? selectionGuests(selected, mainArtistId) : null;
+  const found = selected ? selectionGuests(selected, mainArtistId) : null;
+  const preview = found && {
+    ...found,
+    guests: found.guests.filter((a) => !placedIds?.has(a.id)),
+  };
 
   if (selections.length === 0)
     return (
-      <div className="flex flex-col gap-1.5">
-        <span className="text-sm leading-none font-medium">{t.selection}</span>
+      <FieldFrame label={t.selection}>
         <p className="text-xs text-muted-foreground">{t.noSelection}</p>
-      </div>
+      </FieldFrame>
     );
 
   return (
-    <div className="flex flex-col gap-3">
+    <div className="flex flex-col gap-1">
       <SinglePicker
         name="selectionId"
         legend={t.selection}
@@ -127,10 +120,7 @@ export function CollectiveSelectionField({
               : t.emptySelection}
           </p>
         ) : (
-          <div className="flex flex-col gap-2">
-            <span className="text-sm leading-none font-medium">
-              {t.guests(preview.guests.length)}
-            </span>
+          <FieldFrame label={t.guests(preview.guests.length)} className="gap-2">
             <NameChips>
               {preview.guests.map((artist) => (
                 <NameChip key={artist.id} name={artist.name} />
@@ -141,55 +131,8 @@ export function CollectiveSelectionField({
                 {t.mainInSelection(preview.mainArtist.name)}
               </p>
             )}
-          </div>
+          </FieldFrame>
         ))}
     </div>
-  );
-}
-
-/**
- * The guests of a collective named in the form (test UX du 12/11/2026: a
- * collective was created without them unless they came from a selection),
- * beside or instead of a selection: each gets a proposed participation on
- * the titles chosen that credit them (in featuring there, the main artist at
- * the head), else on a title without a name (create_collective_project,
- * Maël 26/11/2026). Never the main artist. Submitted as one JSON field
- * `guestArtistIds`.
- */
-export function CollectiveGuestsField({
-  artists,
-  value,
-  onChange,
-  mainArtistId,
-  error,
-}: {
-  artists: ArtistOption[];
-  value: ArtistOption[];
-  onChange: (next: ArtistOption[]) => void;
-  mainArtistId: string | null;
-  error?: string;
-}) {
-  const t = fr.shell.newProject.collective;
-  const excluded = new Set(mainArtistId ? [mainArtistId] : []);
-  return (
-    <>
-      <ArtistChoiceField
-        artists={artists}
-        excludedIds={excluded}
-        value={value.filter((a) => a.id !== mainArtistId)}
-        onChange={onChange}
-        legend={t.guestsField}
-        chosenNote={t.guestAlready}
-        excludedNote={t.guestIsMain}
-        error={error}
-      />
-      <input
-        type="hidden"
-        name="guestArtistIds"
-        value={JSON.stringify(
-          value.filter((a) => a.id !== mainArtistId).map((a) => a.id),
-        )}
-      />
-    </>
   );
 }

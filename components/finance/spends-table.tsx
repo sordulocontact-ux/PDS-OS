@@ -4,12 +4,14 @@ import { useState } from "react";
 
 import {
   IconArrowDottedRotateAnticlockwise,
+  IconFolderOpen,
   IconPaperclip,
   IconPenWriting2,
 } from "nucleo-sharp-essential";
 import { BudgetLineForm } from "@/components/budget/budget-line-form";
 import { SideSheet } from "@/components/ui/side-sheet";
 import { TableSortProvider } from "@/components/ui/table-sort";
+import { FileOffBudgetForm } from "@/components/finance/file-off-budget-form";
 import { PostLabel } from "@/components/finance/post-label";
 import { IncomeForm } from "@/components/finance/income-form";
 import { SpendSheet } from "@/components/finance/spend-sheet";
@@ -132,7 +134,7 @@ export function SpendsTable({
   const c = t.columns;
   const name = new Map(targets.map((x) => [x.id, x.name]));
   const [open, setOpen] = useState<{
-    kind: "edit" | "rebill";
+    kind: "edit" | "rebill" | "file";
     spend: FinanceSpend;
   } | null>(null);
   // The row open in the side sheet (lot 3, docs/FINANCE-V2.md).
@@ -164,6 +166,16 @@ export function SpendsTable({
                 ? routes.artistBudget(spend.target.id)
                 : routes.projectBudget(spend.target.id),
           },
+      ...(canManage && spend.target.kind === "off_budget"
+        ? [
+            {
+              key: "file",
+              label: t.fileOffBudget,
+              icon: IconFolderOpen,
+              onSelect: () => setOpen({ kind: "file", spend }),
+            },
+          ]
+        : []),
       ...(rebillMissing(spend)
         ? [
             {
@@ -228,9 +240,23 @@ export function SpendsTable({
                 <DataTableCell fill>
                   <DataTableMedia
                     title={
-                      <DataTableLink href={null} onOpen={() => setSheet(index)}>
-                        {spend.label}
-                      </DataTableLink>
+                      <span className="inline-flex min-w-0 items-center gap-1.5">
+                        <DataTableLink
+                          href={null}
+                          onOpen={() => setSheet(index)}
+                        >
+                          {spend.label}
+                        </DataTableLink>
+                        {/* A recurring charge's spend: its mark, not a grey
+                            word under the name (Sacha 30/11/2026). */}
+                        {spend.recurringChargeId && (
+                          <IconArrowDottedRotateAnticlockwise
+                            role="img"
+                            aria-label={recurring.spend.badge}
+                            className="size-3.5 shrink-0 text-[color:var(--text-tertiary)]"
+                          />
+                        )}
+                      </span>
                     }
                     subtitle={
                       [
@@ -239,7 +265,6 @@ export function SpendsTable({
                         spend.subpost?.trim().toLowerCase() !==
                           partNames[spend.id]?.trim().toLowerCase() &&
                           spend.subpost,
-                        spend.recurringChargeId && recurring.spend.badge,
                         spend.rebillable && t.rebillable,
                       ]
                         .filter(Boolean)
@@ -316,14 +341,9 @@ export function SpendsTable({
                   </DataTableCell>
                 )}
                 <DataTableCell align="end" className="tabular-nums">
-                  <span className="grid justify-items-end">
-                    <span>{amount(spendTtc(spend))}</span>
-                    {spend.vatBp !== null && (
-                      <span className="text-caption text-[color:var(--text-secondary)]">
-                        {t.ht(amount(spend.cents))}
-                      </span>
-                    )}
-                  </span>
+                  {/* TTC only: the HT is in the spend's sheet (Sacha
+                      30/11/2026, one fact per cell). */}
+                  {amount(spendTtc(spend))}
                 </DataTableCell>
                 {canManage && (
                   <DataTableActionsCell>
@@ -364,14 +384,22 @@ export function SpendsTable({
         <FormDialog
           open
           onOpenChange={(next) => !next && setOpen(null)}
-          title={open.kind === "edit" ? t.editTitle : t.rebillTitle}
+          title={
+            open.kind === "edit"
+              ? t.editTitle
+              : open.kind === "file"
+                ? t.fileForm.title
+                : t.rebillTitle
+          }
           description={
             open.kind === "rebill"
               ? t.rebillDescription(open.spend.label)
-              : undefined
+              : open.kind === "file"
+                ? t.fileForm.description(open.spend.label)
+                : undefined
           }
           closeLabel={fr.dialogs.close}
-          size={open.kind === "rebill" ? "medium" : "default"}
+          size={open.kind === "edit" ? "default" : "medium"}
         >
           {open.kind === "edit" ? (
             <BudgetLineForm
@@ -379,6 +407,12 @@ export function SpendsTable({
               line={asLine(open.spend, envelopeOf(open.spend))}
               organizationId={organizationId}
               asFinance={open.spend.target.kind === "project"}
+              onDone={() => setOpen(null)}
+            />
+          ) : open.kind === "file" ? (
+            <FileOffBudgetForm
+              lineId={open.spend.id}
+              targets={targets}
               onDone={() => setOpen(null)}
             />
           ) : (

@@ -28,6 +28,8 @@ export type Choice<V extends string> = {
  * `variant="tile"`: a centred icon and label, the radio hidden (type of a
  * project). `variant="list"`: joined rows in one frame (proto `.opts`: « Qui
  * produit ? », how to organise the preproduction), the chosen row tinted.
+ * `size="sm"` on tiles: a small tile (the eight types of an action of the
+ * Planche, `columns={4}` in its panel).
  */
 export function ChoiceCards<V extends string>({
   name,
@@ -42,6 +44,7 @@ export function ChoiceCards<V extends string>({
   onChange,
   columns = 1,
   variant = "card",
+  size = "md",
 }: {
   name: string;
   choices: Choice<V>[];
@@ -55,8 +58,9 @@ export function ChoiceCards<V extends string>({
   // Controlled when given; null: nothing chosen yet.
   value?: V | null;
   onChange?: (value: V) => void;
-  columns?: 1 | 2 | 3;
+  columns?: 1 | 2 | 3 | 4;
   variant?: "card" | "tile" | "list";
+  size?: "md" | "sm";
 }) {
   const tile = variant === "tile";
   const list = variant === "list";
@@ -69,7 +73,9 @@ export function ChoiceCards<V extends string>({
           ? "border-b border-[color:var(--border-hairline)] px-4 py-3 last:border-b-0 hover:bg-[var(--surface-soft)] has-checked:hover:bg-[var(--selection-bg)] has-focus-visible:-outline-offset-2"
           : "rounded-lg border border-border has-checked:border-[var(--selection-border)] has-focus-visible:outline-offset-2 bg-card",
         tile
-          ? "flex-col items-center justify-center gap-2 p-6 text-center"
+          ? size === "sm"
+            ? "min-h-17 flex-col items-center justify-center gap-1.5 px-1 py-2 text-center"
+            : "flex-col items-center justify-center gap-2 p-6 text-center"
           : list
             ? "flex-wrap items-center gap-3 sm:flex-nowrap"
             : "flex-wrap gap-3 p-3 sm:flex-nowrap",
@@ -116,7 +122,9 @@ export function ChoiceCards<V extends string>({
       ) : tile ? (
         <>
           {choice.icon}
-          <span className="text-sm font-medium">{choice.label}</span>
+          <span className={size === "sm" ? "text-xs leading-4" : "text-sm font-medium"}>
+            {choice.label}
+          </span>
           {choice.hint && (
             <span className="text-xs text-muted-foreground">
               {choice.hint}
@@ -150,9 +158,10 @@ export function ChoiceCards<V extends string>({
     <fieldset
       className={cn(
         "grid gap-2",
-        tile && "gap-3",
-        columns === 2 && "sm:grid-cols-2",
+        tile && (size === "sm" ? "gap-2" : "gap-3"),
+        columns === 2 && (size === "sm" ? "grid-cols-2" : "sm:grid-cols-2"),
         columns === 3 && "sm:grid-cols-3",
+        columns === 4 && "grid-cols-4",
       )}
       disabled={disabled}
     >

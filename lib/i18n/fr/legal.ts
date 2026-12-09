@@ -106,30 +106,24 @@ export const legal = {
         ask: (title: string) =>
           `Qui a participé à « ${title} », et à quel titre ?`,
         hint: "Composition, texte, arrangement, production, mix, musiciens… comme vous le diriez.",
-        why: "Les crédits de ce titre sont vides : ils servent aux contrats et à la déclaration SACEM.",
         short: "Participants",
         // Some people are already known (known-people.ts): ask for the rest.
         askKnown: (title: string) => `Qui d'autre a participé à « ${title} » ?`,
-        whyKnown:
-          "Il manque qui a composé, écrit, arrangé, produit ou joué : les contrats et la déclaration SACEM en ont besoin.",
       },
       third_party: {
         ask: (title: string) =>
           `« ${title} » reprend-il un élément d'une œuvre existante ?`,
         hint: "L'œuvre et, si vous le savez, son auteur.",
-        why: "Utiliser une œuvre existante exige l'autorisation préalable de ses ayants droit (bulletin SACEM).",
         short: "Élément repris",
       },
       agreements: {
         ask: () => "Des accords existent-ils déjà pour ce projet ?",
         hint: "Le type d'accord et avec qui.",
-        why: "Aucun contrat n'est encore rattaché au projet.",
         short: "Accords existants",
       },
       publisher: {
         ask: (title: string) => `L'œuvre « ${title} » a-t-elle un éditeur ?`,
         hint: "Le nom de l'éditeur.",
-        why: "Le bulletin SACEM demande les éditeurs de l'œuvre, s'il y en a.",
         short: "Éditeur",
       },
     },
@@ -165,9 +159,13 @@ export const legal = {
       publishing: "Édition / SACEM",
       control: "Contrôle final",
     },
-    themesLabel: "Avancement du cadrage juridique",
-    themeDone: "fait",
-    themeCount: (answered: number, total: number) => `${answered} / ${total}`,
+    // The project's common choices as rows of « Réponses » (Sacha,
+    // 03/12/2026: no longer two loose buttons under the page).
+    ruleRows: {
+      natures: "Accord par défaut",
+      guest: "Artiste invité",
+      sacem: "Dépôt SACEM",
+    },
     // The project's common choices, asked once in their theme.
     rules: {
       natures:
@@ -195,6 +193,7 @@ export const legal = {
         credits: "Crédits du titre",
         contracts: "Contrats du projet",
         splits: "Splits du titre",
+        cadrage: "Cadrage",
       },
     },
     answersOf: (answered: number, total: number) =>
@@ -211,7 +210,6 @@ export const legal = {
     } as Record<string, string>,
     // What the Cadrage already established, offered as the answer.
     fromCadrage: "Repris du Cadrage, à vérifier.",
-    cadrageSays: (text: string) => `Cadrage : « ${text} »`,
     // Who the title and the Cadrage already name (known-people.ts),
     // offered as the start of the answer, one line per person.
     fromKnown: "Déjà connu, avec sa source. Ajoutez les autres à la suite.",
@@ -619,10 +617,9 @@ export const legal = {
     delegate: "Changer",
     delegated: "Responsable et échéance changés",
     delegateWhy: "Pourquoi",
-    delegateWhyMissing: "Dites pourquoi : c'est gardé dans l'historique.",
+    delegateWhyMissing: "Dites pourquoi.",
     delegateTitle: "Responsable et échéance",
-    delegateDescription:
-      "Gardé dans l'historique. La personne qui reprend est prévenue.",
+    delegateDescription: "La personne qui reprend est prévenue.",
     save: "Enregistrer",
     saving: "Enregistrement…",
     errors: {
@@ -669,6 +666,10 @@ export const legal = {
       waitingComplement: (name: string, fields: string, at: string) =>
         `En attente de ${name} : compléter sa fiche (${fields}), demandé le ${at}.`,
       answers: (name: string) => `Ce que ${name} a rempli`,
+      // Received (audit du Juridique, lot 3): only what is new or changed.
+      check: (name: string) => `Vérifier la fiche de ${name}`,
+      known: (count: number) => `Déjà connu · ${count}`,
+      before: (value: string) => `Avant : ${value}`,
       corrections: "Corrections à vérifier",
       fromFiche: (name: string) => `Fournie par ${name}, dans sa fiche`,
       corrected: "Une valeur déjà connue a été corrigée",
@@ -683,14 +684,12 @@ export const legal = {
       // Who is awaited, in the Master's blue (Sacha, 06/11/2026).
       waitingDirection: (direction: string) =>
         `En attente de ${direction} : valider le contrat.`,
-      needsInfoBody:
-        "Chaque valeur se complète à sa source (la fiche de renseignements, le Réseau, le projet) : le contrat se génère tout seul dès que tout est là.",
       generate: "Générer le contrat",
       submit: "Relire, puis soumettre à la direction",
       submitAction: "Soumettre à la direction",
       review: "Valider le document rempli",
-      approve: "Valider le document",
-      requestChanges: "Demander des modifications",
+      approve: "Valider le contrat",
+      requestChanges: "Demander une modification",
       changesLabel: "Ce qu'il faut changer",
       changesMissing: "Dites ce qu'il faut changer.",
       sendChanges: "Envoyer la demande",
@@ -725,12 +724,26 @@ export const legal = {
       send: "Envoyer pour confirmation",
       // JUR-01: every creator and every publisher outside the house answers.
       sendBody: (names: string[], house: boolean) =>
-        `Un lien par personne, valable 30 jours : ${names.length > 1 ? `${names.slice(0, -1).join(", ")} et ${names[names.length - 1]}` : (names[0] ?? "")} confirment ou contestent.${house ? " PDS Éditions, c'est vous." : ""}`,
+        `Un lien par personne, valable 30 jours : ${names.length > 1 ? `${names.slice(0, -1).join(", ")} et ${names[names.length - 1]}` : (names[0] ?? "")} ${names.length > 1 ? "confirment ou contestent" : "confirme ou conteste"}.${house ? " PDS Éditions, c'est vous." : ""}`,
       house: "PDS Éditions, c'est vous : aucun lien à envoyer.",
       waitingBody:
         "Seule la confirmation de chacun clôt la démarche. Une contestation ouvre une décision, sans rien effacer.",
       disputed: "Répartition contestée",
       confirmed: "Confirmée par tous",
+      // In cards (audit du Juridique, lot 4).
+      publishedBy: (name: string) => `Édité par ${name}`,
+      noPublisher: "Sans éditeur",
+      houseLine: "PDS Éditions · c'est vous",
+      confirmedOn: (day: string) => `Confirmé le ${day}`,
+      disputedBy: (comment: string) => `Conteste : « ${comment} »`,
+      toAnswer: "confirmer sa part",
+      notSent: "Pas encore envoyée",
+      linkGone: "Lien à refaire",
+      total: (value: string) => `Total ${value}`,
+      totalLabel: "Total",
+      changeSplit: "Modifier la répartition",
+      sendInfo: (names: string[]) =>
+        `Un lien par personne, valable 30 jours, sur sa page : ${names.join(", ")}. PDS Éditions, c'est vous. Confirmer n'est pas signer un contrat. Le total doit faire exactement 100 %.`,
     },
     sacem: {
       waits: "Le bulletin attend d'autres démarches",
@@ -800,7 +813,7 @@ export const legal = {
     due: (date: string) => `pour le ${date}`,
     since: (date: string) => `depuis le ${date}`,
     waitsFor: (labels: string) => `Attend : ${labels}`,
-    waitsFiche: (name: string) => `Attend la fiche de ${name}`,
+    waitsFiche: (name: string) => `Attend la fiche ${deOf(name)}`,
     namesake: "Homonyme à relier",
     notInNetwork: "Pas dans le Réseau",
     mapping: "Contrats à prévoir",
@@ -981,6 +994,8 @@ export const legal = {
       state: "Où en est-elle ?",
       states: { to_do: "À faire", done: "Déjà effectuée" },
       backToRule: "Revenir à la règle du projet",
+      // Opens the form in the title's SACEM step (B3, 04/12/2026).
+      change: "Changer pour ce titre",
       save: "Enregistrer",
       saving: "Enregistrement…",
       cancel: "Annuler",

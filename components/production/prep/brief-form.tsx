@@ -4,7 +4,8 @@ import { useState, useTransition } from "react";
 
 import { FormMessage } from "@/components/auth/form-message";
 import { TextareaField } from "@/components/auth/textarea-field";
-import { Button } from "@/components/ui/button";
+import { DialogFormActions } from "@/components/ui/dialog-form-actions";
+import { FormRows } from "@/components/ui/form-row";
 import { ChipChoice } from "@/components/ui/chip-choice";
 import { productionBrief } from "@/lib/i18n/fr/production-brief";
 import {
@@ -136,29 +137,29 @@ export function BriefForm({
         submit(event.currentTarget);
       }}
     >
-      {textArea("stagingIntent")}
-      <div className="flex flex-col gap-3">
-        {choiceField("coverage", COVERAGES)}
-        {textArea("coverageNote")}
-      </div>
-      <div className="flex flex-col gap-3">
-        {choiceField("cameraSetup", CAMERA_SETUPS)}
-        {textArea("cameraNote")}
-      </div>
-      <div className="flex flex-col gap-3">
-        {choiceField("soundCapture", SOUND_CAPTURES)}
-        {textArea("soundNote")}
-      </div>
-      {TRAILING_TEXTS.map(textArea)}
+      <FormRows>
+        {textArea("stagingIntent")}
+        <div className="flex flex-col gap-3">
+          {choiceField("coverage", COVERAGES)}
+          {textArea("coverageNote")}
+        </div>
+        <div className="flex flex-col gap-3">
+          {choiceField("cameraSetup", CAMERA_SETUPS)}
+          {textArea("cameraNote")}
+        </div>
+        <div className="flex flex-col gap-3">
+          {choiceField("soundCapture", SOUND_CAPTURES)}
+          {textArea("soundNote")}
+        </div>
+        {TRAILING_TEXTS.map(textArea)}
+      </FormRows>
       <FormMessage kind="error">{error}</FormMessage>
-      <div className="flex flex-col-reverse gap-2 sm:flex-row sm:justify-end">
-        <Button type="button" variant="ghost" size="lg" onClick={onCancel}>
-          {t.cancel}
-        </Button>
-        <Button type="submit" size="lg" disabled={pending}>
-          {pending ? t.saving : t.save}
-        </Button>
-      </div>
+      <DialogFormActions
+        pending={pending}
+        submitLabel={t.save}
+        pendingLabel={t.saving}
+        onCancel={onCancel}
+      />
     </form>
   );
 }

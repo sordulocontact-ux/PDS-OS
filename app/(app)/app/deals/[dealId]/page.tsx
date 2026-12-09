@@ -1,13 +1,17 @@
-import { notFound } from "next/navigation";
+import { notFound, redirect } from "next/navigation";
 import { z } from "zod";
 
-import type { DealCallFormData } from "@/components/deals/deal-call-button";
 import { DealInfoButton } from "@/components/deals/deal-info-button";
+import { DealPhoto } from "@/components/deals/deal-photo";
 import type { ContractStep } from "@/components/deals/deal-contract-now";
 import type { MemoStep } from "@/components/deals/deal-memo-now";
 import { DealStageMenu } from "@/components/deals/deal-stage-menu";
 import { DealStageBadge } from "@/components/deals/deal-stage-badge";
-import { DealTodoView } from "@/components/deals/deal-todo-view";
+import {
+  DealTodoView,
+  type DealNowData,
+} from "@/components/deals/deal-todo-view";
+import type { DealViewData } from "@/components/deals/deal-view-sections";
 import { NewDealButton } from "@/components/deals/new-deal-button";
 import { SectionFrame } from "@/components/shell/section-frame";
 import { can } from "@/lib/auth/access";
@@ -24,85 +28,40 @@ import { findContract } from "@/lib/contracts/queries";
 import { dealContractDefaults } from "@/lib/deals/contract-defaults";
 import { requireApproved } from "@/lib/auth/dal";
 import { routes } from "@/lib/auth/redirects";
-import { formatSlot, nextRoundHourInput } from "@/lib/calls/format";
-import { loadCallContacts } from "@/lib/calls/invite";
-import { loadCallGuests } from "@/lib/deals/call-guests";
-import { dealCallTitle, dealCallTopics } from "@/lib/deals/call-prep";
+import { formatSlot } from "@/lib/calls/format";
 import {
   loadDealCallProposals,
   loadDealCalls,
   nextDealCall,
 } from "@/lib/deals/call-queries";
 import { loadDealContacts } from "@/lib/deals/contact-queries";
-import {
-  loadDealNegotiationCall,
-  withSlots,
-} from "@/lib/deals/negotiation-call";
+import { loadDealNegotiationCall } from "@/lib/deals/negotiation-call";
 import { loadNewDealOptions } from "@/lib/deals/new-deal-options";
 import { dealName } from "@/lib/deals/names";
+import { dealHeadOf } from "@/lib/deals/page-head";
+import {
+  callFormFor,
+  countDealMemos,
+  negotiatorsFor,
+} from "@/lib/deals/page-data";
+import { loadMemoPage } from "@/lib/deals/page-memo";
 import { loadDeal, loadDealEvents } from "@/lib/deals/queries";
+import { loadObjectiveStep } from "@/lib/deals/objective-queries";
+import {
+  currentStageOf,
+  STAGE_PARAM,
+  stageOfParam,
+  stageTimeOf,
+  viewedStageOf,
+  worksOfView,
+} from "@/lib/deals/stage-views";
 import { loadDealTerms } from "@/lib/deals/term-queries";
-import type { DealTerm } from "@/lib/deals/terms";
-import type { Deal } from "@/lib/deals/types";
+import type { Access } from "@/lib/auth/access";
+import type { Deal, DealEvent, MovableDealStage } from "@/lib/deals/types";
 import { deals as t } from "@/lib/i18n/fr/deals";
-import { googleMeetConfigured } from "@/lib/integrations/google-calendar";
-import { createClient } from "@/lib/supabase/server";
-import { personName } from "@/lib/projects/types";
 import { shell as shellText } from "@/lib/i18n/fr/shell";
 
 const shellNav = shellText.nav;
-
-/** The members who negotiate, for whoever may assign the deal. */
-async function negotiatorsFor(canAssign: boolean) {
-  if (!canAssign) return null;
-  const supabase = await createClient();
-  const { data } = await supabase.rpc("list_deal_negotiators");
-  return Object.fromEntries(
-    (data ?? []).map((n) => [
-      n.person_id,
-      personName(n.first_name, n.last_name),
-    ]),
-  );
-}
-
-/** What « Préparer un call » needs, for whoever writes the deal (BIZ 6). */
-async function callFormFor(
-  deal: Deal,
-  terms: DealTerm[],
-  me: string | null,
-): Promise<DealCallFormData | null> {
-  if (!deal.canWrite) return null;
-  return {
-    dealId: deal.id,
-    title: dealCallTitle(dealName(deal)),
-    contacts: await loadCallContacts(),
-    guests: await loadCallGuests({
-      dealId: deal.id,
-      participationId: deal.participationId,
-      artistId: deal.artistId,
-      counterpartId: deal.counterpartId,
-    }),
-    googleMeet: googleMeetConfigured(),
-    defaultOccurredAt: nextRoundHourInput(new Date()),
-    topics: dealCallTopics(deal, terms),
-    negotiator: deal.assignee,
-    // His free slots when someone else plans the call (the direction).
-    slots:
-      deal.assignee && deal.assignee.id !== me
-        ? await withSlots([deal.assignee])
-        : [],
-  };
-}
-
-/** How many memos a deal has (RLS: whoever reads the deal). */
-async function countDealMemos(dealId: string): Promise<number> {
-  const supabase = await createClient();
-  const { count } = await supabase
-    .from("deal_memos")
-    .select("id", { count: "exact", head: true })
-    .eq("deal_id", dealId);
-  return count ?? 0;
-}
 
 /** The tab's title: the deal's name (UX test of 12/11/2026: « PDS OS »
  * alone, the tab said nothing). */
@@ -117,38 +76,65 @@ export async function generateMetadata({
 
 /**
  * A deal's page (BIZ 4), its stage beside its name (Ibé 18/11/2026: « il
- * faut faire comme si la personne en face ne réfléchissait pas »):
- * « Maintenant » when the reader has a gesture, PO's proposals, the next
- * action, then what the stage works on (DealTodoView); signed or abandoned,
- * the whole deal to read. « Informations » beside the title (DealInfoButton):
- * its facts, people and calls the stage does not show (Sacha
- * 23/11/2026, in place of the « Dossier » tab). Not found for whoever may
+ * faut faire comme si la personne en face ne réfléchissait pas »), one stage
+ * at a time (Sacha 01/12/2026): the frieze's stages are links, `?etape=…`
+ * opens a stage's view, none the stage in progress (DealTodoView). The
+ * stage in progress named in the address is the page itself: redirected,
+ * so that the page follows the deal once a gesture moves it on.
+ * « Informations » beside the title (DealInfoButton): its facts, people and
+ * calls the view does not show (Sacha 23/11/2026). Not found for whoever may
  * not read it.
  */
 export default async function DealPage({
   params,
+  searchParams,
 }: PageProps<"/app/deals/[dealId]">) {
-  const { dealId } = await params;
+  const [{ dealId }, query] = await Promise.all([params, searchParams]);
   if (!z.uuid().safeParse(dealId).success) notFound();
   const access = await requireApproved();
   const deal = await loadDeal(access, dealId);
   if (!deal) notFound();
-  const [events, terms, negotiators, calls, proposals, sources, contacts] =
-    await Promise.all([
-      loadDealEvents(deal.id),
-      loadDealTerms(deal.id, deal.kind),
-      negotiatorsFor(deal.canAssign),
-      loadDealCalls(deal.id),
-      loadDealCallProposals(deal.id, deal.kind),
-      loadDealCallProposals(deal.id, deal.kind, "applied"),
-      loadDealContacts(deal.id),
-    ]);
+  const asked = stageOfParam(query[STAGE_PARAM]);
+  if (asked && asked === currentStageOf(deal)) redirect(routes.deal(deal.id));
+  const view = viewedStageOf(deal, query[STAGE_PARAM]);
+  // « Maintenant »: the stage in progress (an abandoned deal says it is
+  // final there).
+  const inProgress = view === null || stageTimeOf(deal, view) === "current";
+  // The terms with their passages: the negotiation's view, an abandoned
+  // deal read whole; PO's proposals of a term there, of the next action in
+  // « Informations » (DealRappel).
+  const termsShown = view === null || view === "negotiation";
+  const none = Promise.resolve([]);
+  const [
+    events,
+    terms,
+    negotiators,
+    calls,
+    proposals,
+    sources,
+    contacts,
+    memoPage,
+  ] = await Promise.all([
+    loadDealEvents(deal.id),
+    loadDealTerms(deal.id, deal.kind),
+    negotiatorsFor(deal.canAssign),
+    loadDealCalls(deal.id),
+    // Every view: « Informations » carries the « Rappel » and its proposal.
+    loadDealCallProposals(deal.id, deal.kind),
+    termsShown ? loadDealCallProposals(deal.id, deal.kind, "applied") : none,
+    loadDealContacts(deal.id),
+    // The memo PDS writes, its step (« Maintenant ») and its document.
+    loadMemoPage(access, deal),
+  ]);
+  const head = dealHeadOf(deal);
   return (
     <SectionFrame
       list={false}
       parent={{ label: shellNav.deals, href: routes.deals }}
       switcher={{ kind: "deal", id: deal.id }}
-      title={dealName(deal)}
+      title={head.title}
+      description={head.line ?? undefined}
+      leading={<DealPhoto deal={deal} size="lg" />}
       badge={<DealStageBadge deal={deal} size="md" />}
       action={
         <div className="flex items-center gap-2">
@@ -157,6 +143,8 @@ export default async function DealPage({
             negotiators={negotiators}
             contacts={contacts}
             calls={calls}
+            proposals={proposals}
+            shown={worksOfView(view)}
           />
           {deal.canWrite && deal.stage !== "abandoned" && (
             <DealStageMenu deal={deal} name={dealName(deal)} />
@@ -167,63 +155,115 @@ export default async function DealPage({
       <DealTodo
         access={access}
         deal={deal}
-        terms={terms}
+        view={view}
+        inProgress={inProgress}
         events={events}
-        calls={calls}
-        proposals={proposals}
-        sources={sources}
-        contacts={contacts}
+        base={{
+          terms,
+          negotiators,
+          calls,
+          proposals,
+          sources,
+          contacts,
+          memoPage,
+        }}
       />
     </SectionFrame>
   );
 }
 
-/** « À faire », with what only it needs: the call form (« Caler le call »
- * for the project's owner), the next call, a new deal after an abandoned
- * one. */
+/** The stage's view, with what only it needs: « Maintenant » on the stage in
+ * progress (the call form, the deal memo's and the contract's steps, a new
+ * deal after an abandoned one), the call form where the calls are, the
+ * objective where it is read. */
 async function DealTodo({
   access,
   deal,
-  terms,
+  view,
+  inProgress,
   events,
-  calls,
-  proposals,
-  sources,
-  contacts,
-}: Omit<
-  Parameters<typeof DealTodoView>[0],
-  | "proposer"
-  | "reopen"
-  | "callForm"
-  | "negotiationCall"
-  | "nextCall"
-  | "memoStep"
-  | "contractStep"
-  | "contractCircuit"
->) {
-  // Negotiating, or the accord validated, whoever writes the deal sees the
-  // deal memo's step (DealMemoNow).
+  base,
+}: {
+  access: Access;
+  deal: Deal;
+  view: MovableDealStage | null;
+  inProgress: boolean;
+  events: DealEvent[];
+  base: Pick<
+    DealViewData,
+    | "terms"
+    | "negotiators"
+    | "calls"
+    | "proposals"
+    | "sources"
+    | "contacts"
+    | "memoPage"
+  >;
+}) {
+  const { terms, calls } = base;
+  // A memo received from a label or a brand (the memo PDS writes has its
+  // own « Maintenant », DealMemoCircuitNow): negotiating, or the accord
+  // validated, whoever writes the deal sees its step (DealMemoNow).
   const memoTime =
-    (deal.canWrite &&
+    !base.memoPage &&
+    inProgress &&
+    ((deal.canWrite &&
       (deal.stage === "negotiation" ||
         (deal.stage === "agreement" &&
           deal.agreementStatus === "validated"))) ||
-    // The direction decides an accord on its memo, read first.
-    deal.canDecide;
+      // The direction decides an accord on its memo, read first.
+      deal.canDecide);
   // Contracting, whoever reads the deal and its contract sees the contract's
   // step: who it waits for, when not their own (Sacha 23/11/2026).
-  const contractTime = deal.stage === "contracting";
-  const [callForm, negotiationCall, memos, loop, contract, memoCount] =
-    await Promise.all([
-      callFormFor(deal, terms, access.personId),
-      loadDealNegotiationCall(deal, terms),
-      memoTime ? loadDealMemos(deal.id, deal.kind, true) : Promise.resolve([]),
-      memoTime ? loadDealLoop(deal.id) : Promise.resolve([]),
-      contractTime ? loadDealContract(deal.id) : Promise.resolve(null),
-      // Whether a memo came (it comes before the terms), when not read above.
-      memoTime ? Promise.resolve(null) : countDealMemos(deal.id),
-    ]);
-  const hasMemo = memoTime ? memos.length > 0 : (memoCount ?? 0) > 0;
+  const contractTime = inProgress && deal.stage === "contracting";
+  // « Caler le call » / « Préparer un call »: in « Maintenant », or on the
+  // calls' section.
+  const callFormShown = inProgress || view === "call_planned";
+  // A stage to come reads a memo received early.
+  const memoAhead =
+    !base.memoPage &&
+    view === "agreement" &&
+    stageTimeOf(deal, view) === "future";
+  const [
+    callForm,
+    negotiationCall,
+    memos,
+    loop,
+    contract,
+    memoCount,
+    objective,
+  ] = await Promise.all([
+    callFormShown
+      ? callFormFor(deal, terms, access.personId)
+      : Promise.resolve(null),
+    inProgress ? loadDealNegotiationCall(deal, terms) : Promise.resolve(null),
+    memoTime ? loadDealMemos(deal.id, deal.kind, true) : Promise.resolve([]),
+    memoTime ? loadDealLoop(deal.id) : Promise.resolve([]),
+    contractTime ? loadDealContract(deal.id) : Promise.resolve(null),
+    memoAhead ? countDealMemos(deal.id) : Promise.resolve(0),
+    // The negotiation objective (music deals): in « Maintenant » before the
+    // call, read in its views, an abandoned deal read whole.
+    inProgress || worksOfView(view).includes("objective")
+      ? loadObjectiveStep(access, deal)
+      : Promise.resolve(null),
+  ]);
+  const data: DealViewData = {
+    access,
+    deal,
+    ...base,
+    callForm,
+    objective,
+  };
+  if (!inProgress)
+    return (
+      <DealTodoView
+        data={data}
+        events={events}
+        view={view}
+        now={null}
+        hasMemo={memoCount > 0}
+      />
+    );
   // Its circuit, the same as on its page in Contrats, once its document is
   // there (generated, or a PDF deposited).
   const detail =
@@ -277,12 +317,17 @@ async function DealTodo({
                     fileName: dealMemos.pdf.file(dealName(deal), latest.number),
                   }
                 : null,
+            terms: latest.source === "pds" ? latest.terms : [],
             attachment:
               latest.files.length > 0
                 ? latest.files.map((f) => f.name).join(", ")
                 : dealMemos.pdf.file(dealName(deal), latest.number),
           },
           organizationId: access.organizationId,
+          objective:
+            objective?.current?.status === "validated"
+              ? objective.current
+              : null,
           counterpart: deal.counterpartName,
           director: can(access, "validate"),
           negotiator:
@@ -307,41 +352,23 @@ async function DealTodo({
       : null;
   // The next call still to hold, its day and hour beside the next action.
   const nextCall = nextDealCall(calls);
-  return (
-    <DealTodoView
-      access={access}
-      deal={deal}
-      terms={terms}
-      events={events}
-      // The events come newest first: the last proposal of the accord.
-      proposer={
-        events.find((e) => e.kind === "stage" && e.toStage === "agreement")
-          ?.actor ?? null
-      }
-      reopen={
-        reopenOptions && (
-          <NewDealButton
-            options={reopenOptions}
-            artistId={deal.artistId}
-            label={t.page.reopen}
-          />
-        )
-      }
-      callForm={callForm}
-      negotiationCall={negotiationCall}
-      proposals={proposals}
-      sources={sources}
-      contacts={contacts}
-      calls={calls}
-      memoStep={memoStep}
-      contractStep={contractStep}
-      contractCircuit={circuit}
-      hasMemo={hasMemo}
-      nextCall={
-        nextCall
-          ? { label: formatSlot(nextCall), href: routes.call(nextCall.id) }
-          : null
-      }
-    />
-  );
+  const now: DealNowData = {
+    // The events come newest first: the last proposal of the accord.
+    proposer:
+      events.find((e) => e.kind === "stage" && e.toStage === "agreement")
+        ?.actor ?? null,
+    reopen: reopenOptions && (
+      <NewDealButton
+        options={reopenOptions}
+        artistId={deal.artistId}
+        label={t.page.reopen}
+      />
+    ),
+    negotiationCall,
+    memoStep,
+    contractStep,
+    contractCircuit: circuit,
+    nextCall: nextCall ? formatSlot(nextCall) : null,
+  };
+  return <DealTodoView data={data} events={events} view={view} now={now} />;
 }

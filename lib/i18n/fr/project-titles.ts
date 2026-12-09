@@ -317,6 +317,29 @@ export const projectTitles = {
         return `${artist} est déjà invité sur ${list}. L'inviter aussi sur ce titre ?`;
       },
       alreadyInvitedSubmit: "L'inviter aussi",
+      // The other title is still to be named (a guest the creation put
+      // beside their son, before 03/12/2026): the participation moves here.
+      moveHere: "Déplacer sur ce titre",
+    },
+    // « Déplacer sur un son » (03/12/2026): a guest on a title « à nommer »
+    // moves onto a son of the project, the same participation.
+    move: {
+      action: "Déplacer sur un son",
+      title: (artist: string) => `Déplacer ${artist} sur un son`,
+      // What happens to the title left behind, said before.
+      description: (label: string) =>
+        `Sa participation passe sur le son choisi. « ${label} », sans invité, est abandonné.`,
+      target: "Son",
+      targetPlaceholder: "Choisir un son",
+      targetRequired: "Choisissez le son sur lequel l'artiste participe.",
+      submit: "Déplacer",
+      // The toast (the period added by the toast).
+      done: (artist: string, label: string) =>
+        `${artist} est maintenant sur « ${label} »`,
+      doneAbandoned: (artist: string, label: string) =>
+        `${artist} est maintenant sur « ${label} » · titre à nommer abandonné`,
+      // The abandoned title's reason, kept with it.
+      reason: (label: string) => `Invité déplacé sur « ${label} »`,
     },
     status: {
       action: "Changer le statut",
@@ -395,6 +418,10 @@ export const projectTitles = {
       contactNotFound: "Cet interlocuteur n'est pas un contact du Réseau.",
       unchanged: "La participation a déjà ce statut : choisissez-en un autre.",
       noteTooLong: "La note fait 2 000 caractères au plus.",
+      // « Déplacer sur un son ».
+      sourceNamed:
+        "Seul un invité d'un titre à nommer se déplace : ce titre a déjà un nom.",
+      sameTitle: "L'artiste est déjà sur ce titre.",
     },
   },
 
@@ -527,7 +554,7 @@ export const projectTitles = {
       // 23/11/2026); the deal's own badge keeps its words elsewhere.
       stages: {
         to_contact: "À contacter",
-        call_planned: "Call prévu",
+        call_planned: "Contacté",
         negotiation: "Négociation",
         agreement: "Accord de principe",
         contracting: "Contractualisation",

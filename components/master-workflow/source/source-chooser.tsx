@@ -59,15 +59,17 @@ export function SourceChooser({
               tone: "warning",
               label: fr.masterReceived.state.toConfirm,
             }}
-          >
-            {organizationId && (
-              <AudioFileActions
-                organizationId={organizationId}
-                masterId={title.id}
-                file={existing}
-              />
-            )}
-          </AudioFileCard>
+
+            menu={
+              organizationId && (
+                <AudioFileActions
+                  organizationId={organizationId}
+                  masterId={title.id}
+                  file={existing}
+                />
+              )
+            }
+          />
           <ExistingMixForm
             projectId={projectId}
             masterId={title.id}

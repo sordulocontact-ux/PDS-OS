@@ -5,7 +5,15 @@ import { z } from "zod";
 import { can } from "@/lib/auth/access";
 import { requireApproved } from "@/lib/auth/dal";
 import { loadBudget } from "@/lib/budget/queries";
-import type { BudgetLever } from "@/lib/budget/types";
+import type { BudgetLever, ExpenseTarget } from "@/lib/budget/types";
+import { resolveTarget } from "@/lib/assistant/spend-target";
+import type { SpendTargetDraft } from "@/lib/assistant/draft-records";
+import {
+  templateLines,
+  type BudgetTemplate,
+} from "@/lib/finance/budget-queries";
+import type { EnvelopeKind } from "@/lib/finance/envelopes";
+import { createClient } from "@/lib/supabase/server";
 import type { MeetingFormData } from "@/components/calls/new-meeting-button";
 import { nextRoundHourInput } from "@/lib/calls/format";
 import { loadCallContacts } from "@/lib/calls/invite";
@@ -95,12 +103,60 @@ export async function loadMeetingForm(): Promise<MeetingFormData> {
 }
 
 /** The project's selected levers, the ones a spend can serve. */
-export async function loadBudgetLevers(
-  projectId: string,
-): Promise<BudgetLever[]> {
-  await requireApproved();
+async function loadBudgetLevers(projectId: string): Promise<BudgetLever[]> {
   if (!z.uuid().safeParse(projectId).success) return [];
   return (await loadBudget(projectId)).levers;
+}
+
+export type SpendFormData = {
+  // Where a proof is uploaded.
+  organizationId: string | null;
+  // Null: the budget of the draft is not found (not saved yet).
+  target: ExpenseTarget | null;
+  // The selected levers of a project, the ones a spend can serve.
+  levers: BudgetLever[];
+};
+
+/** What the form of a spend draft needs: its budget, found by id or name,
+ * the proof's organization and, for a project, its levers. */
+export async function loadSpendForm(
+  input: SpendTargetDraft,
+): Promise<SpendFormData> {
+  await requireApproved();
+  const { organizationId, target } = await resolveTarget(input);
+  return {
+    organizationId,
+    target,
+    levers: target?.kind === "project" ? await loadBudgetLevers(target.id) : [],
+  };
+}
+
+/** The envelope an import draft goes to, found by id or name; null when
+ * not found (or off budget, which an import never is). */
+export async function loadImportTarget(
+  input: SpendTargetDraft,
+): Promise<{ kind: EnvelopeKind; id: string; label: string } | null> {
+  await requireApproved();
+  const { target } = await resolveTarget(input);
+  if (!target || target.kind === "off_budget") return null;
+  return { kind: target.kind, id: target.id, label: target.label };
+}
+
+/** The templates a new budget may start from (the Finance's). */
+export async function loadCostCenterTemplates(): Promise<BudgetTemplate[]> {
+  const access = await requireApproved();
+  if (!can(access, "manage_finance")) return [];
+  const supabase = await createClient();
+  const { data } = await supabase
+    .from("finance_budget_templates")
+    .select("id, name, lines")
+    .is("archived_at", null)
+    .order("name");
+  return (data ?? []).map((t) => ({
+    id: t.id,
+    name: t.name,
+    lines: templateLines(t.lines),
+  }));
 }
 
 export type TitleItemForm = {

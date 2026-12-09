@@ -3,7 +3,6 @@
 import { can } from "@/lib/auth/access";
 import { requireApproved } from "@/lib/auth/dal";
 import type { ExpenseTarget } from "@/lib/budget/types";
-import { budget } from "@/lib/i18n/fr/budget";
 import { createClient } from "@/lib/supabase/server";
 
 // How many of the reader's last targets lead the list.
@@ -15,9 +14,10 @@ const RECENT = 5;
  * (24/11/2026: « un DG ou business peut faire tout ce qu'il veut sur la
  * finance »), and, for the artists' budgets' readers, every artist
  * not archived; for the Finance (manage_finance, lot 3 of Ibé's ticket),
- * its cost centers and « Hors budget »; the ones they last spent on
- * first, then « Hors budget » (a structure spend must be found, UX test of
- * 15/11/2026), then by name; each with the sub-budgets the reader may see
+ * its cost centers. Never « Hors budget »: everything goes in a budget
+ * (Ibé, 30/11/2026), only the spends already off budget stay as they are.
+ * The ones they last spent on first, then by name; each with the
+ * sub-budgets the reader may see
  * (24/11/2026: the Finance all, a project's owner their project's). Read
  * with the user's session; the database still decides on saving. `canRecur`:
  * the form may offer « Récurrente ».
@@ -108,10 +108,6 @@ export async function loadExpenseTargets(): Promise<{
       label: c.name,
     })),
   ].sort((a, b) => a.label.localeCompare(b.label, "fr"));
-  // « Hors budget »: named by what goes there, so a search finds it.
-  const offBudget: ExpenseTarget[] = finance
-    ? [{ kind: "off_budget", id: "", label: budget.form.offBudgetOption }]
-    : [];
   const recent: string[] = [];
   for (const row of recentRes.data ?? []) {
     const id = row.project_id ?? row.artist_id ?? row.cost_center_id;
@@ -134,7 +130,6 @@ export async function loadExpenseTargets(): Promise<{
     canRecur: finance,
     targets: [
       ...sorted.filter((t) => t.recent),
-      ...offBudget,
       ...sorted.filter((t) => !t.recent),
     ],
   };

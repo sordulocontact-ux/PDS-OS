@@ -10,6 +10,8 @@ import { TextareaField } from "@/components/auth/textarea-field";
 import { DialogButton } from "@/components/ui/dialog-button";
 import { DialogFormActions } from "@/components/ui/dialog-form-actions";
 import { FileDropZone } from "@/components/ui/file-drop-zone";
+import { FormMore } from "@/components/ui/form-more";
+import { FormRows } from "@/components/ui/form-row";
 import { useWriteSubmit } from "@/components/ui/use-write-submit";
 import type { DeclarationKind } from "@/lib/distribution/tracking";
 import { withdrawDistributionDeclaration } from "@/lib/distribution/tracking-actions";
@@ -42,7 +44,6 @@ export function DeclarationButton({
       label={t.kinds[kind]}
       variant={primary ? "default" : "outline"}
       title={t.kindTitles[kind]}
-      description={t.kindBodies[kind]}
     >
       {(close) => (
         <DeclarationForm
@@ -97,29 +98,48 @@ function DeclarationForm({
   }
 
   return (
-    <form noValidate className="flex flex-col gap-5" onSubmit={submit}>
-      <Field
-        name="declaredOn"
-        label={t.form.declaredOn}
-        type="date"
-        max={today()}
-      />
-      {kind === "deposit" && (
+    <form noValidate className="flex flex-col gap-4" onSubmit={submit}>
+      <FormRows>
         <Field
-          name="orchardId"
-          label={t.form.orchardId}
-          maxLength={100}
-          autoComplete="off"
+          name="declaredOn"
+          label={t.form.declaredOn}
+          type="date"
+          max={today()}
         />
-      )}
-      <TextareaField
-        name="note"
-        label={corrections ? t.form.noteCorrections : t.form.note}
-        rows={corrections ? 3 : 2}
-        maxLength={1000}
-        required={corrections}
-        error={noteError}
-      />
+        {kind === "deposit" && (
+          <Field
+            name="orchardId"
+            label={t.form.orchardId}
+            maxLength={100}
+            autoComplete="off"
+          />
+        )}
+        <TextareaField
+          name="note"
+          label={corrections ? t.form.noteCorrections : t.form.note}
+          rows={corrections ? 3 : 2}
+          maxLength={1000}
+          required={corrections}
+          error={noteError}
+        />
+        <FormMore
+          items={[
+            {
+              key: "proofUrl",
+              label: t.form.proofUrl,
+              content: (
+                <Field
+                  name="proofUrl"
+                  label={t.form.proofUrl}
+                  hint={t.form.proofUrlHint}
+                  type="url"
+                  maxLength={2048}
+                />
+              ),
+            },
+          ]}
+        />
+      </FormRows>
       <div className="flex flex-col gap-1.5">
         <FileDropZone
           label={t.form.proofFile}
@@ -133,13 +153,6 @@ function DeclarationForm({
           </p>
         )}
       </div>
-      <Field
-        name="proofUrl"
-        label={t.form.proofUrl}
-        hint={t.form.proofUrlHint}
-        type="url"
-        maxLength={2048}
-      />
       {error && <FormMessage kind="error">{error}</FormMessage>}
       <DialogFormActions
         pending={pending}
@@ -162,10 +175,11 @@ export function WithdrawButton({
   return (
     <DialogButton
       label={t.withdraw}
-      variant="ghost"
+      // Beside « Ajouter une preuve » on a line: a quiet outline, never a
+      // text button alone.
+      variant="outline"
       size="xs"
       title={t.withdrawTitle}
-      description={t.withdrawBody}
     >
       {(close) => (
         <NoteForm

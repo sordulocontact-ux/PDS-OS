@@ -3,7 +3,6 @@
 // sidebar comme le projet »). Client-safe.
 import {
   IconCalendarDays,
-  IconChartBarTrendUp,
   IconCreditCard,
   IconFile,
   IconMoneyBillCoin,
@@ -36,13 +35,6 @@ export const FINANCE_SECTIONS = [
     exact: true,
   },
   {
-    key: "treasury",
-    label: t.treasury,
-    href: routes.financeTreasury,
-    group: "steer",
-    icon: IconChartBarTrendUp,
-  },
-  {
     // Every move of a month as a calendar (Sacha 15/11/2026, after Midday).
     key: "planning",
     label: t.planning,
@@ -73,18 +65,21 @@ export const FINANCE_SECTIONS = [
     icon: IconMoneyBillCoin,
   },
   {
-    key: "budgets",
-    label: t.budgets,
-    href: routes.financeBudgets,
-    group: "spend",
-    icon: IconPiggyBank,
-  },
-  {
+    // Right after Dépenses (Ibé, 30/11/2026: the money coming in beside the
+    // money going out; « Factures » became « Entrées », an invoice being one
+    // kind of entry). Its URL stays /encaissements.
     key: "incomes",
     label: t.incomes,
     href: routes.financeIncomes,
     group: "earn",
     icon: IconFile,
+  },
+  {
+    key: "budgets",
+    label: t.budgets,
+    href: routes.financeBudgets,
+    group: "spend",
+    icon: IconPiggyBank,
   },
   {
     key: "fundings",

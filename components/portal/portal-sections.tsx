@@ -57,6 +57,7 @@ export function PortalSections({
   grouped?: boolean;
 }) {
   const todo = cards.filter((c) => c.state === "todo" && !c.invite).sort(byDue);
+  if (grouped) return <ByState cards={cards} />;
   const workflows = [...new Set(cards.map((c) => c.workflow))].sort(
     (a, b) => rank(a) - rank(b),
   );
@@ -96,6 +97,28 @@ export function PortalSections({
         </div>
       ))}
     </>
+  );
+}
+
+/**
+ * The person's page by project (`/c/`, proto du Juridique validé le
+ * 07/12/2026, audit G13): « Ce que PDS attend de vous » first — every
+ * workflow's gesture, by deadline, an invitation with them —, then « En
+ * attente de PDS », then « Fait · n » folded. No workflow intertitle: the
+ * card's own title says what it is.
+ */
+function ByState({ cards }: { cards: PortalCardItem[] }) {
+  const asked = cards.filter((c) => c.state === "todo").sort(byDue);
+  return (
+    <div className="flex flex-col gap-4">
+      <h2 className="mt-2 text-body-md font-semibold">{t.expected}</h2>
+      {asked.length === 0 && (
+        <p className="text-body-sm text-[color:var(--text-secondary)]">
+          {t.nothingYet}
+        </p>
+      )}
+      <Groups cards={cards} quiet={asked.length === 1} />
+    </div>
   );
 }
 

@@ -3,15 +3,14 @@ import { ToneCallout } from "@/components/ui/tone-callout";
 import { formatEuros } from "@/lib/budget/types";
 import { shortStamp } from "@/lib/calls/prep/dates";
 import { productionQuotes } from "@/lib/i18n/fr/production-quotes";
-import { quoteComputed } from "@/lib/production/quotes/check";
 import type { ProductionQuote } from "@/lib/production/quotes/queries";
 import { formatShortDay } from "@/lib/utils/day";
 
 import { AddQuoteButton } from "./add-quote-button";
 import { QuoteCheckForm } from "./quote-check-form";
 import { QuoteDecisionForm } from "./quote-decision-form";
+import { QuoteDocument } from "./quote-document";
 import { QuoteRevisionForm } from "./quote-revision-form";
-import { StepSection } from "@/components/shell/journey/step-section";
 import { QuoteVersionList, type QuoteVersionView } from "./quote-version-row";
 
 const fr = { productionQuotes };
@@ -19,11 +18,12 @@ const fr = { productionQuotes };
 const t = fr.productionQuotes;
 
 /**
- * The quote in versions (proto BODY.quote): the active reference and the
- * revision asked, « Versions du devis », then the action of the person
- * looking — the line producer checks (« Soumettre à … » or « Demander une
- * modification »), the budget validation decides, whoever organises may ask
- * for a revision once validated. What others wait for is said by the step.
+ * The quote (Sacha, 07/12/2026, proto quoteDoc): the active reference and
+ * the revision asked, the current version as a document read by everyone,
+ * then the gesture of the person looking — the line producer sends it to
+ * the validator or asks a revision (nothing to tick), the budget validation
+ * decides, whoever organises may ask a revision once validated. Earlier
+ * versions folded below. What others wait for is said by the step.
  */
 export function QuotesSection({
   projectId,
@@ -36,6 +36,7 @@ export function QuotesSection({
   canOrganize,
   isValidator,
   revision,
+  waiting = false,
 }: {
   projectId: string;
   sheetId: string;
@@ -52,9 +53,12 @@ export function QuotesSection({
   canOrganize: boolean;
   isValidator: boolean;
   revision: { reason: string; by: string | null; at: string } | null;
+  // The company's card says the wait (QuoteCompanyCard): no empty list.
+  waiting?: boolean;
 }) {
   const last = quotes[0] ?? null;
   const active = quotes.find((q) => q.status === "approved") ?? null;
+  const company = external ? companyName : t.byLink;
   const view = (q: ProductionQuote): QuoteVersionView => ({
     number: q.number,
     label: q.label,
@@ -73,6 +77,8 @@ export function QuotesSection({
       q.reason && { who: q.decidedBy ?? "—", text: q.reason },
     ].filter((c): c is { who: string; text: string } => Boolean(c)),
   });
+  // A quote in hand: nobody adds another meanwhile from here.
+  const inHand = last?.status === "deposited" || last?.status === "submitted";
   return (
     <div className="flex flex-col gap-4">
       {active && (
@@ -84,7 +90,6 @@ export function QuotesSection({
             active.decidedBy ?? "—",
             shortStamp(active.decidedAt ?? active.depositedAt),
           )}
-          {quotes.length > 1 && t.previous}
         </ToneCallout>
       )}
       {revision && (
@@ -95,38 +100,26 @@ export function QuotesSection({
           « {revision.reason} »
         </ToneCallout>
       )}
-      <StepSection
-        title={t.versions}
-        aside={
-          canOrganize && (
-            <AddQuoteButton projectId={projectId} sheetId={sheetId} />
-          )
-        }
-      >
-        {quotes.length === 0 ? (
+      {last ? (
+        <QuoteDocument
+          quote={last}
+          companyName={companyName}
+          envelopeCents={frame.envelopeCents}
+        />
+      ) : (
+        !waiting && (
           <EmptyNote>
             {external ? t.empty.external(companyName) : t.empty.internal}
           </EmptyNote>
-        ) : (
-          <QuoteVersionList quotes={quotes.map(view)} />
-        )}
-      </StepSection>
+        )
+      )}
       {last?.status === "deposited" && canOrganize && validatorName && (
         <QuoteCheckForm
           projectId={projectId}
           quoteId={last.id}
           number={last.number}
-          computed={quoteComputed(last, frame)}
-          delayText={t.check.delay(
-            frame.shootDate
-              ? formatShortDay(frame.shootDate, { bare: true })
-              : null,
-            frame.deliveryDate
-              ? formatShortDay(frame.deliveryDate, { bare: true })
-              : null,
-          )}
           validatorName={validatorName}
-          companyName={external ? companyName : t.byLink}
+          companyName={company}
         />
       )}
       {last?.status === "submitted" && isValidator && (
@@ -134,7 +127,6 @@ export function QuotesSection({
           projectId={projectId}
           quoteId={last.id}
           number={last.number}
-          checkedBy={last.submittedBy}
         />
       )}
       {active && last === active && !revision && canOrganize && (
@@ -142,8 +134,16 @@ export function QuotesSection({
           projectId={projectId}
           sheetId={sheetId}
           activeNumber={active.number}
-          companyName={external ? companyName : t.byLink}
+          companyName={company}
         />
+      )}
+      {quotes.length > 1 && (
+        <QuoteVersionList quotes={quotes.slice(1).map(view)} folded />
+      )}
+      {canOrganize && !waiting && !inHand && (
+        <div>
+          <AddQuoteButton projectId={projectId} sheetId={sheetId} />
+        </div>
       )}
     </div>
   );

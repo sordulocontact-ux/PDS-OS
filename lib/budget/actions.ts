@@ -37,7 +37,8 @@ const targetSchema = z.union([
     kind: z.enum(["project", "artist", "cost_center"]),
     id: z.uuid(),
   }),
-  // « Hors budget » (Finance, lot 3): no envelope.
+  // « Hors budget » (Finance, lot 3): no envelope. Only to read and change a
+  // spend already there; a new one goes in a budget (saveBudgetLine).
   z.object({ kind: z.literal("off_budget"), id: z.literal("") }),
 ]);
 
@@ -164,6 +165,11 @@ export async function saveBudgetLine(
   if (p.data.family === "other" && !p.data.familyDetail)
     return { ok: false, error: t.invalid };
   if (!access.organizationId) return { ok: false, error: t.forbidden };
+  // Everything goes in a budget (Ibé, 30/11/2026): a spend already off budget
+  // is changed in place (the update is matched on its current owner), a new
+  // one is never written there.
+  if (where.data.kind === "off_budget" && !p.data.id)
+    return { ok: false, error: t.offBudgetNew };
   const onProject = where.data.kind === "project";
   const finance =
     where.data.kind === "cost_center" || where.data.kind === "off_budget";

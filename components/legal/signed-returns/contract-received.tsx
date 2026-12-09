@@ -4,11 +4,10 @@ import { SignatureGate } from "@/components/legal/signed-returns/signature-gate"
 import { StepSection } from "@/components/shell/journey/step-section";
 import { Button } from "@/components/ui/button";
 import { FactRow, FactRows } from "@/components/ui/fact-row";
-import { StatusBadge } from "@/components/ui/status-badge";
 import type { ContractProof } from "@/lib/contracts/proof";
 import { todayInParis } from "@/lib/contracts/types";
 import { signedReturns } from "@/lib/i18n/fr/signed-returns";
-import { formatShortDay, formatShortInstant } from "@/lib/utils/day";
+import { formatShortDay } from "@/lib/utils/day";
 
 const fr = { signedReturns };
 
@@ -29,7 +28,6 @@ export function ContractReceived({
   proof,
   person,
   deposit,
-  version,
   countersign,
   canCountersign,
   direction,
@@ -44,7 +42,7 @@ export function ContractReceived({
   person: string;
   deposit: NonNullable<ContractProof["deposit"]>;
   // The version validated by the direction and sent.
-  version: number | null;
+  version?: number | null;
   countersign: ContractProof["countersign"];
   // The viewer may sign for PDS (the direction).
   canCountersign: boolean;
@@ -87,34 +85,6 @@ export function ContractReceived({
               )
             }
           />
-        </FactRows>
-      </StepSection>
-      <StepSection title={t.checkTitle}>
-        <FactRows>
-          {version !== null && (
-            <FactRow
-              label={t.checkVersion}
-              value={t.checkVersionValue(version)}
-            />
-          )}
-          <FactRow label={t.checkSigner} value={t.checkSignerValue(person)} />
-          <FactRow
-            label={t.checkPds}
-            value={
-              countersign
-                ? t.checkPdsDone(
-                    countersign.by ?? direction,
-                    formatShortInstant(countersign.at),
-                  )
-                : t.checkPdsMissing(direction)
-            }
-            side={
-              <StatusBadge tone={countersign ? "success" : "danger"} size="sm">
-                {countersign ? t.countersigned : t.countersign}
-              </StatusBadge>
-            }
-          />
-          <FactRow label={t.checkDevices} value={t.checkDevicesValue(person)} />
         </FactRows>
       </StepSection>
       <SignatureGate

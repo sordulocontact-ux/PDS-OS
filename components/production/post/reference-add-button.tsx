@@ -27,7 +27,6 @@ export function ReferenceAddButton({ scope }: { scope: PostScope }) {
         open={open}
         onOpenChange={setOpen}
         title={t.references.addTitle}
-        description={t.references.addDescription}
         closeLabel={t.close}
       >
         <ReferenceForm scope={scope} onDone={() => setOpen(false)} />

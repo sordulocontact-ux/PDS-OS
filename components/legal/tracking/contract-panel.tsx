@@ -14,7 +14,6 @@ import {
 import { usePublishResult } from "@/components/shell/module/result-banner";
 import { Button } from "@/components/ui/button";
 import { DecisionPanel } from "@/components/ui/decision-panel";
-import { FactRow, FactRows } from "@/components/ui/fact-row";
 import { ReturnCallout } from "@/components/ui/return-callout";
 import { ToneCallout } from "@/components/ui/tone-callout";
 import { routes } from "@/lib/auth/redirects";
@@ -28,11 +27,11 @@ import { legalDocuments } from "@/lib/i18n/fr/legal-documents";
 import {
   generateLegalContract,
   saveAgreementFee,
+  saveAgreementValue,
 } from "@/lib/legal/contracts/actions";
-import { contractFix, ficheOfDemarche } from "@/lib/legal/contracts/fix";
+import { contractFix } from "@/lib/legal/contracts/fix";
 import { amountInput } from "@/lib/utils/money";
 import type { ContractCardData } from "@/lib/legal/contracts/document-card";
-import { formatFee } from "@/lib/legal/contracts/fields";
 import type { WriteResult } from "@/lib/utils/write-result";
 import type { AgreementRow } from "@/lib/legal/contracts/mapping";
 
@@ -54,27 +53,22 @@ const fr = {
  */
 export function ContractPanel({
   projectId,
-  projectTitle,
   row,
   canValidate,
   organizationId,
   proof,
   card,
-  owner,
   invoice,
   draft = null,
   personLink,
   direction = fr.legalDemarches.direction,
 }: {
   projectId: string;
-  projectTitle: string;
   row: AgreementRow;
   canValidate: boolean;
   organizationId: string | null;
   proof: ContractProof | null;
   card: ContractCardData | null;
-  // The démarche's responsible (« Revient signé en tête de l'étape de … »).
-  owner: string;
   // The invoice block, once the contract is signed (J10).
   invoice?: ReactNode;
   // The e-mail « Envoyer à … » will send (null: PDS OS cannot e-mail them).
@@ -105,43 +99,19 @@ export function ContractPanel({
   // The contract's page is reached from its document card (« Fiche du
   // contrat », JUR-17), its PDF seen there in a new tab: no « Ouvrir le
   // contrat » under it any more (Sacha, 06/11/2026).
-  // The fee as a fact with its source (JUR-15), as the Master's rates —
-  // only when the template does not show it among its values.
-  const fee = !row.fields.some((f) => f.id === "remuneration") && (
-    <FactRows>
-      <FactRow
-        label={t.financial.title}
-        value={
-          row.proposal.feeCents
-            ? formatFee(row.proposal.feeCents)
-            : t.financial.none
-        }
-        source={
-          row.proposal.feeCents
-            ? row.proposal.feeFromFiche
-              ? t.financial.fromFiche
-              : t.financial.fromMapping
-            : null
-        }
-      />
-    </FactRows>
-  );
   const fix = contractFix(row, projectId);
   // The document in head, from its generation on (rule 18).
-  const documentCard = card && (
-    <ContractDocumentCard
-      row={row}
-      data={card}
-      projectTitle={projectTitle}
-      fix={fix}
-    />
-  );
-  // Before generation, the same card: the file to come, its values, the
-  // fee changed on its line; what the person's fiche will bring said once
-  // (JUR-10: « Il manque les renseignements de X pour préparer … »).
-  const fromFiche = row.fields.filter(
-    (f) => f.status === "missing" && f.home === "fiche",
-  );
+  const documentCard = (footer?: ReactNode, folded = false) =>
+    card && (
+      <ContractDocumentCard
+        row={row}
+        data={card}
+        fix={fix}
+        proof={proof}
+        footer={footer}
+        folded={folded}
+      />
+    );
   // A guest artist whose accord is awaited (§ 3.5 of Ibé's 18/11/2026): the
   // contract is not drafted before, so no gesture of drafting, only the wait.
   const awaiting = row.awaitingAgreement && (
@@ -161,24 +131,9 @@ export function ContractPanel({
   const toGenerate = (
     <>
       {awaiting}
-      {fromFiche.length > 0 && (
-        <ToneCallout tone="warning">
-          {t.missingFromFiche(
-            row.name,
-            fromFiche.map((f) => f.label).join(", "),
-          )}{" "}
-          <Link
-            href={ficheOfDemarche(projectId, row.key)}
-            className="underline underline-offset-4"
-          >
-            {fr.legalContracts.checklist.fixAt.fiche}
-          </Link>
-        </ToneCallout>
-      )}
       <ContractDocumentCard
         row={row}
         data={null}
-        projectTitle={projectTitle}
         fix={fix}
         fee={
           row.contract
@@ -189,6 +144,12 @@ export function ContractPanel({
                   : "",
                 onSave: (value) => saveAgreementFee(projectId, row.key, value),
               }
+        }
+        write={
+          row.contract || !row.needId
+            ? undefined
+            : (field, value) =>
+                saveAgreementValue({ projectId, key: row.key, field, value })
         }
       />
     </>
@@ -211,8 +172,7 @@ export function ContractPanel({
           </Link>
         </ToneCallout>
       );
-    // What is missing, each value at its source (the sentence under the
-    // step's title, `contractLead`).
+    // What is missing, each value at its source (its card's rows).
     case "needs_info":
       return toGenerate;
     case "ready_to_generate":
@@ -244,8 +204,15 @@ export function ContractPanel({
               note={card.review.note}
             />
           )}
-          {documentCard}
-          {fee}
+          {documentCard(
+            <div className="flex flex-wrap gap-2">
+              <Button disabled={pending} onClick={() => advance("submit")}>
+                {card?.review
+                  ? d.resubmit
+                  : fr.legalDemarches.cards.submitTo(direction)}
+              </Button>
+            </div>,
+          )}
           {card && contractId && (
             <ClauseForm
               projectId={projectId}
@@ -253,65 +220,54 @@ export function ContractPanel({
               body={card.body}
             />
           )}
-          <div className="flex flex-wrap gap-2">
-            <Button disabled={pending} onClick={() => advance("submit")}>
-              {card?.review ? d.resubmit : t.submitAction}
-            </Button>
-          </div>
         </>
       );
     case "review_required":
-      if (!canValidate)
-        return (
-          <>
-            {documentCard}
-            {/* Who is awaited, in the Master's blue. */}
-            <ToneCallout tone="info">
-              {t.waitingDirection(direction)}
-            </ToneCallout>
-          </>
-        );
+      // Whom it waits for is said by the person's card (proto validé le
+      // 07/12/2026: the detail repeats nothing of it).
+      if (!canValidate) return documentCard();
       return (
         <>
-          {documentCard}
-          {fee}
-          <p className="text-[length:var(--type-body-sm)] text-[color:var(--text-secondary)]">
-            {d.decide}
-          </p>
-          <DecisionPanel
-            id={`contract-${row.key}`}
-            title={null}
-            commentLabel={d.changesLabel}
-            commentHint={d.returnHint(owner)}
-            commentRequired={t.changesMissing}
-            outcomes={[
-              { kind: "approve", label: t.approve, done: d.approved },
-              {
-                kind: "request_changes",
-                label: t.requestChanges,
-                done: d.changesSent,
-              },
-            ]}
-            onDecide={async (kind, comment) => {
-              if (!contractId) return { ok: false, error: t.failed };
-              const result = await advanceContract({
-                contractId,
-                action: kind === "approve" ? "approve" : "request_changes",
-                comment: comment || undefined,
-              });
-              // Kept whole: what follows is said by the panel.
-              return result.ok
-                ? result
-                : { ok: false, error: result.error ?? t.failed };
-            }}
-          />
+          {/* The decision under the document (PRINCIPES 4); what to change
+              is asked only after « Demander une modification » (proto
+              validé le 07/12/2026), never a field at rest. */}
+          {documentCard(
+            <DecisionPanel
+              id={`contract-${row.key}`}
+              title={null}
+              reasonInDialog
+              commentLabel={d.changesLabel}
+              commentRequired={t.changesMissing}
+              outcomes={[
+                { kind: "approve", label: t.approve, done: d.approved },
+                {
+                  kind: "request_changes",
+                  label: t.requestChanges,
+                  done: d.changesSent,
+                },
+              ]}
+              onDecide={async (kind, comment) => {
+                if (!contractId) return { ok: false, error: t.failed };
+                const result = await advanceContract({
+                  contractId,
+                  action: kind === "approve" ? "approve" : "request_changes",
+                  comment: comment || undefined,
+                });
+                // Kept whole: what follows is said by the panel.
+                return result.ok
+                  ? result
+                  : { ok: false, error: result.error ?? t.failed };
+              }}
+            />,
+          )}
         </>
       );
     // Sent as validated: the person signs first, then PDS (Ibé, 07/11/2026).
+    // Validated: folded, read on demand (proto validé le 07/12/2026).
     case "ready_for_signature":
       return (
         <>
-          {documentCard}
+          {documentCard(undefined, true)}
           {contractId && (
             <ContractSend
               projectId={projectId}
@@ -325,7 +281,7 @@ export function ContractPanel({
     case "signature_pending":
       return (
         <>
-          {documentCard}
+          {documentCard(undefined, true)}
           {contractId && (
             <ContractAwaiting
               person={row.name}
@@ -348,10 +304,8 @@ export function ContractPanel({
     default:
       return (
         <>
-          {documentCard}
-          <ToneCallout tone="success">
-            <span className="font-medium">{t.signed}</span>
-          </ToneCallout>
+          {/* Done: folded, its state in its head (audit, G14). */}
+          {documentCard(undefined, true)}
           {invoice}
         </>
       );

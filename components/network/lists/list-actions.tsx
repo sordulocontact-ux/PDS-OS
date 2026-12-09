@@ -12,6 +12,7 @@ import { useState } from "react";
 
 import type { PickerOption } from "@/components/catalog/search-picker";
 import { AddPeopleButton } from "@/components/network/lists/add-people-button";
+import { ContactListButton } from "@/components/network/lists/contact-list-button";
 import { RenameListForm } from "@/components/network/lists/rename-list-form";
 import { Button, buttonVariants, ButtonRoll } from "@/components/ui/button";
 import { ConfirmDialog } from "@/components/ui/confirm-dialog";
@@ -25,6 +26,7 @@ import {
   setNetworkListShared,
   setNetworkListValidated,
 } from "@/lib/network/lists-actions";
+import type { ContactRecipient } from "@/lib/network/list-contact";
 import type { NetworkListState } from "@/lib/network/lists-types";
 
 const fr = { networkLists, dialogs };
@@ -34,7 +36,9 @@ const fr = { networkLists, dialogs };
  * liste » for the direction on a shared list waiting for it (then the main
  * gesture); « Créer un projet » (`createProjectHref`: who creates projects,
  * once some people are artists of the Catalogue); « Ajouter des personnes »
- * for who keeps it up (in the empty state instead while it is empty); in
+ * for who keeps it up (in the empty state instead while it is empty), and
+ * « Contacter (n) » beside it while someone is « À contacter » (`contact`,
+ * then the main gesture, unless the list waits for validation); in
  * « ⋯ »: « Renommer », « Partager avec l'équipe » / « Garder pour moi »,
  * « Supprimer la liste » for its author, « Retirer la validation » for the
  * direction.
@@ -44,12 +48,15 @@ export function ListActions({
   rights,
   people,
   createProjectHref,
+  contact,
 }: {
   list: { id: string; name: string; shared: boolean; state: NetworkListState };
   rights: { people: boolean; author: boolean; validate: boolean };
   // The Réseau to add from and who is already in it; null: empty list.
   people: { options: PickerOption[]; inList: string[] } | null;
   createProjectHref: string | null;
+  // Who is still « À contacter », for who keeps it up; null otherwise.
+  contact: { recipients: ContactRecipient[]; signature: string } | null;
 }) {
   const t = fr.networkLists;
   const [open, setOpen] = useState<"rename" | "delete" | null>(null);
@@ -58,6 +65,8 @@ export function ListActions({
   // Success redirects to « Mes listes » (deleteNetworkList).
   const deleting = useWriteSubmit(undefined, t.remove.done);
   const canValidate = rights.validate && list.state === "toValidate";
+  const canContact =
+    rights.people && contact !== null && contact.recipients.length > 0;
 
   const menu: RowAction[] = [
     ...(rights.author
@@ -133,6 +142,14 @@ export function ListActions({
           listName={list.name}
           options={people.options}
           inList={people.inList}
+          variant={canValidate || canContact ? "outline" : "default"}
+        />
+      )}
+      {canContact && contact && (
+        <ContactListButton
+          listId={list.id}
+          recipients={contact.recipients}
+          signature={contact.signature}
           variant={canValidate ? "outline" : "default"}
         />
       )}

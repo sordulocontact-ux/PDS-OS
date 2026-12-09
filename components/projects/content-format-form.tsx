@@ -2,11 +2,13 @@
 
 import { useActionState, useEffect, useRef } from "react";
 
-import { Field } from "@/components/auth/field";
 import { FormMessage } from "@/components/auth/form-message";
-import { SubmitButton } from "@/components/auth/submit-button";
 import { TextareaField } from "@/components/auth/textarea-field";
-import { Button } from "@/components/ui/button";
+import { DialogFormActions } from "@/components/ui/dialog-form-actions";
+import { FormHeadTitle } from "@/components/ui/form-head";
+import { FormLayoutProvider } from "@/components/ui/form-layout";
+import { FormMore } from "@/components/ui/form-more";
+import { FormRows } from "@/components/ui/form-row";
 import { shell } from "@/lib/i18n/fr/shell";
 import {
   createContentFormat,
@@ -30,7 +32,7 @@ export function ContentFormatForm({
   onCancel: () => void;
 }) {
   const t = fr.shell.newProject.contentFormatForm;
-  const [state, action] = useActionState(createContentFormat, idle);
+  const [state, action, pending] = useActionState(createContentFormat, idle);
   const values = state.status === "error" ? (state.values ?? {}) : {};
   const errors = state.status === "error" ? (state.fieldErrors ?? {}) : {};
   const handled = useRef<unknown>(null);
@@ -44,42 +46,56 @@ export function ContentFormatForm({
   }, [state]);
 
   return (
-    <form
-      action={action}
-      noValidate
-      // The modal is portalled, but React bubbles the submit to the project
-      // form behind, which would pause its draft.
-      onSubmit={(event) => event.stopPropagation()}
-      className="flex flex-col gap-5"
-    >
-      <Field
-        id="format-name"
-        name="name"
-        label={t.name}
-        required
-        autoFocus
-        autoComplete="off"
-        maxLength={120}
-        defaultValue={values.name ?? initialName}
-        error={errors.name}
-      />
-      <TextareaField
-        id="format-description"
-        name="description"
-        label={t.details}
-        maxLength={2000}
-        defaultValue={values.description ?? ""}
-        error={errors.description}
-      />
-      {state.status === "error" && state.formError && (
-        <FormMessage kind="error">{state.formError}</FormMessage>
-      )}
-      <div className="flex flex-col-reverse gap-2 sm:flex-row sm:justify-end">
-        <Button type="button" variant="ghost" size="lg" onClick={onCancel}>
-          {t.cancel}
-        </Button>
-        <SubmitButton pendingLabel={t.submitting}>{t.submit}</SubmitButton>
-      </div>
-    </form>
+    <FormLayoutProvider layout="rows">
+      <form
+        action={action}
+        noValidate
+        // The modal is portalled, but React bubbles the submit to the project
+        // form behind, which would pause its draft.
+        onSubmit={(event) => event.stopPropagation()}
+        className="flex flex-col gap-5"
+      >
+        <FormHeadTitle
+          id="format-name"
+          name="name"
+          label={t.name}
+          aria-required
+          autoFocus
+          maxLength={120}
+          defaultValue={values.name ?? initialName}
+          error={errors.name}
+        />
+        <FormRows>
+          <FormMore
+            items={[
+              {
+                key: "description",
+                label: t.details,
+                filled: Boolean(values.description || errors.description),
+                content: (
+                  <TextareaField
+                    id="format-description"
+                    name="description"
+                    label={t.details}
+                    maxLength={2000}
+                    defaultValue={values.description ?? ""}
+                    error={errors.description}
+                  />
+                ),
+              },
+            ]}
+          />
+        </FormRows>
+        {state.status === "error" && state.formError && (
+          <FormMessage kind="error">{state.formError}</FormMessage>
+        )}
+        <DialogFormActions
+          pending={pending}
+          submitLabel={t.submit}
+          pendingLabel={t.submitting}
+          onCancel={onCancel}
+        />
+      </form>
+    </FormLayoutProvider>
   );
 }

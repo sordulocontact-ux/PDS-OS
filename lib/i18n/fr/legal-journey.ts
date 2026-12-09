@@ -3,6 +3,8 @@
 // in the components.
 
 export const legalJourney = {
+  // The arrow before a son's name, up to the list of sons.
+  backToList: "Retour au Juridique",
   owner: "Cheffe ou chef de projet",
   validator: {
     name: "La direction",

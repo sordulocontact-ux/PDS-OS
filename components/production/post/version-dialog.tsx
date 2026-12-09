@@ -45,7 +45,6 @@ export function VersionDialog({
           ? t.versions.editTitle(versionName(version))
           : t.versions.addTitle
       }
-      description={t.versions.formDescription}
       closeLabel={t.close}
       size="wide"
     >

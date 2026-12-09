@@ -124,20 +124,19 @@ export function DimensionItem({
 /**
  * « Confirmer les n » at the foot of a dimension (proto « Suite du
  * Cadrage »): what PO understood, confirmed in one gesture once read, each
- * line keeping its source; the hint says what the gesture does. Rendered
- * by a client component (`onConfirm`).
+ * line keeping its source. The button alone: no sentence beside it saying
+ * what it does (Sacha, 03/12/2026), the lines « À vérifier » above say it.
+ * Rendered by a client component (`onConfirm`).
  */
 export function DimensionConfirm({
   label,
   pendingLabel,
-  hint,
   pending,
   onConfirm,
   children,
 }: {
   label: string;
   pendingLabel: string;
-  hint: string;
   pending: boolean;
   onConfirm: () => void;
   // Under the button (the error).
@@ -153,9 +152,6 @@ export function DimensionConfirm({
       >
         {pending ? pendingLabel : label}
       </Button>
-      <p className="min-w-48 flex-1 text-caption text-[color:var(--text-secondary)]">
-        {hint}
-      </p>
       {children && <div className="basis-full">{children}</div>}
     </div>
   );

@@ -15,7 +15,12 @@ export function SectionTopbar({
   children?: React.ReactNode;
 }) {
   return (
-    <div className="sticky top-0 z-20 flex h-14 items-center gap-3 border-b border-[color:var(--border-hairline)] bg-[var(--background)] px-4 md:px-[var(--page-gutter)]">
+    // `data-section-topbar`: in the Mac app, beside the collapsed rail, its
+    // content starts after the window's « déplier » (globals.css).
+    <div
+      data-section-topbar
+      className="sticky top-0 z-20 flex h-14 items-center gap-3 border-b border-[color:var(--border-hairline)] bg-[var(--background)] px-4 md:px-[var(--page-gutter)]"
+    >
       <div className="flex min-w-0 flex-1 items-center">{children}</div>
       {end}
     </div>

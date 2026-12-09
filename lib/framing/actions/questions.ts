@@ -249,10 +249,19 @@ const deadlineInput = z.object({
     .trim()
     .max(200)
     .transform((v) => v || null),
-  dueDate: z.iso.date(),
-  // Ferme or estimée (PROJ-UX-05); an older client sends nothing: ferme.
+  // A date, or (said relative to the releases, « J-21 de chaque sortie »)
+  // a number of days from each release, negative before: one or the other.
+  dueDate: z.iso.date().nullish(),
+  offsetDays: z.number().int().min(-365).max(365).nullish(),
+  // Ferme or souple (PROJ-UX-05); an older client sends nothing: ferme.
   confidence: z.enum(["firm", "estimated"]).default("firm"),
 });
+const dated = (d: z.output<typeof deadlineInput>) =>
+  Boolean(d.dueDate) !== (d.offsetDays !== null && d.offsetDays !== undefined);
+const when = (d: z.output<typeof deadlineInput>) =>
+  d.dueDate
+    ? { due_date: d.dueDate, release_offset_days: null }
+    : { due_date: null, release_offset_days: d.offsetDays ?? null };
 
 export async function addDeadline(
   projectId: string,
@@ -264,6 +273,7 @@ export async function addDeadline(
     !p.success ||
     !access.organizationId ||
     !projectId_.safeParse(projectId).success ||
+    !dated(p.data) ||
     (p.data.kind === "other" && !p.data.label)
   )
     return fail("invalid_input");
@@ -273,13 +283,14 @@ export async function addDeadline(
     project_id: projectId,
     kind: p.data.kind,
     label: p.data.label,
-    due_date: p.data.dueDate,
+    ...when(p.data),
     confidence: p.data.confidence,
   });
   return finish(projectId, error);
 }
 
-/** Corrects a deadline (a person picks its date: it is then confirmed). */
+/** Corrects a deadline (a person picks its date, or keeps its delay from
+ * each release: it is then confirmed). */
 export async function updateDeadline(
   projectId: string,
   deadlineId: string,
@@ -289,6 +300,7 @@ export async function updateDeadline(
   if (
     !p.success ||
     !z.uuid().safeParse(deadlineId).success ||
+    !dated(p.data) ||
     (p.data.kind === "other" && !p.data.label)
   )
     return fail("invalid_input");
@@ -299,7 +311,7 @@ export async function updateDeadline(
     .update({
       kind: p.data.kind,
       label: p.data.label,
-      due_date: p.data.dueDate,
+      ...when(p.data),
       confidence: p.data.confidence,
       review_status: "confirmed",
     })

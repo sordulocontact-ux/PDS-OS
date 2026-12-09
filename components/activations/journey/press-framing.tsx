@@ -64,7 +64,9 @@ export async function PressFraming({ fiche }: { fiche: ActivationFiche }) {
           label: current ? w.sheet.statuses[current.status] : t.framingNone,
         }}
         meta={t.common}
-        defaultOpen={!validated}
+        // Folded at rest (audit du parcours Marketing, lot 6: nine fields
+        // open were the screen's noise); open for whoever must decide it.
+        defaultOpen={current?.status === "to_validate" && canValidate}
         className="scroll-mt-5"
       >
         <SheetPanel

@@ -7,7 +7,8 @@ import { useDesignAction } from "@/components/design/work/use-design-action";
 import { OptionSelect } from "@/components/framing/option-select";
 import { Button } from "@/components/ui/button";
 import { FormDialog } from "@/components/ui/form-dialog";
-import { Label } from "@/components/ui/label";
+import { FieldFrame } from "@/components/ui/form-layout";
+import { FormRows } from "@/components/ui/form-row";
 import { Textarea } from "@/components/ui/textarea";
 import { splitDesignIntention } from "@/lib/design/actions/consolidation";
 import { conception } from "@/lib/i18n/fr/conception";
@@ -42,7 +43,6 @@ export function SplitDialog({
       open={open}
       onOpenChange={onOpenChange}
       title={t.title}
-      description={t.body}
       closeLabel={fr.conceptionIntents.consolidation.close}
       size="wide"
     >
@@ -117,33 +117,48 @@ function SplitForm({
               </Button>
             )}
           </div>
-          <Label htmlFor={`split-value-${part.key}`} className="sr-only">
-            {t.valueLabel}
-          </Label>
-          <Textarea
-            id={`split-value-${part.key}`}
-            rows={2}
-            maxLength={2000}
-            value={part.value}
-            onChange={(e) => update(part.key, { value: e.target.value })}
-          />
-          <div className="grid gap-3 sm:grid-cols-2">
-            <OptionSelect
-              id={`split-target-${part.key}`}
+          <FormRows>
+            <FieldFrame
+              label={t.valueLabel}
+              htmlFor={`split-value-${part.key}`}
+            >
+              <Textarea
+                id={`split-value-${part.key}`}
+                rows={2}
+                maxLength={2000}
+                value={part.value}
+                onChange={(e) => update(part.key, { value: e.target.value })}
+              />
+            </FieldFrame>
+            <FieldFrame
               label={t.targetLabel}
-              options={targets}
-              value={part.target}
-              onChange={(target) => update(part.key, { target })}
+              htmlFor={`split-target-${part.key}`}
               required
-            />
-            <OptionSelect
-              id={`split-topic-${part.key}`}
+            >
+              <OptionSelect
+                id={`split-target-${part.key}`}
+                label={t.targetLabel}
+                options={targets}
+                value={part.target}
+                onChange={(target) => update(part.key, { target })}
+                required
+                fill
+              />
+            </FieldFrame>
+            <FieldFrame
               label={t.topicLabel}
-              options={fr.conception.topics}
-              value={part.topic}
-              onChange={(topic) => update(part.key, { topic })}
-            />
-          </div>
+              htmlFor={`split-topic-${part.key}`}
+            >
+              <OptionSelect
+                id={`split-topic-${part.key}`}
+                label={t.topicLabel}
+                options={fr.conception.topics}
+                value={part.topic}
+                onChange={(topic) => update(part.key, { topic })}
+                fill
+              />
+            </FieldFrame>
+          </FormRows>
         </fieldset>
       ))}
       {parts.length < MAX_PARTS && (
@@ -166,12 +181,14 @@ function SplitForm({
           {t.add}
         </Button>
       )}
-      <div className="flex flex-col-reverse gap-2 sm:flex-row sm:justify-end">
-        <Button type="button" variant="ghost" size="lg" onClick={onDone}>
-          {fr.conceptionIntents.consolidation.cancel}
-        </Button>
+      {/* The main button first, on the left (DialogFormActions); disabled
+          while a part is incomplete, which it cannot say. */}
+      <div className="flex flex-col gap-2 sm:flex-row sm:flex-wrap sm:items-center">
         <Button type="submit" size="lg" disabled={pending || !complete}>
           {pending ? t.submitting : t.submit}
+        </Button>
+        <Button type="button" variant="ghost" size="lg" onClick={onDone}>
+          {fr.conceptionIntents.consolidation.cancel}
         </Button>
       </div>
     </form>

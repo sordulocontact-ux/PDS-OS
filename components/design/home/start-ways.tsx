@@ -30,7 +30,6 @@ const t = fr.designSteps.home.start;
 export function DesignStartWays({
   projectId,
   chosen,
-  reason,
   callData,
   started = false,
   startedOn = null,
@@ -38,7 +37,6 @@ export function DesignStartWays({
   projectId: string;
   // The call way chosen (« Départ »), by whom and when; null: to choose.
   chosen: { by: string; at: string } | null;
-  reason: string | null;
   callData: DesignCallSheetData | null;
   started?: boolean;
   // « 28/10 »: when it was started, said on « Reprendre la Conception ».
@@ -95,7 +93,6 @@ export function DesignStartWays({
       <div aria-busy={pending || undefined}>
         <StartChoices
           recommended="call"
-          reason={reason}
           pending={pending ? chosenWay : null}
           choices={[
             {

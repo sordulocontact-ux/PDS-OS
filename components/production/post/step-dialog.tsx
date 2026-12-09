@@ -37,7 +37,6 @@ export function StepDialog({
       open={open}
       onOpenChange={(next) => !next && onClose()}
       title={step ? t.steps.editTitle(stepLabel(step)) : t.steps.addTitle}
-      description={t.steps.formDescription}
       closeLabel={t.close}
     >
       <StepForm

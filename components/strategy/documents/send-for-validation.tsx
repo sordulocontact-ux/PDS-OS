@@ -3,12 +3,13 @@
 import { useState } from "react";
 import { toast } from "@/components/ui/toast";
 
+import { TextareaField } from "@/components/auth/textarea-field";
 import { useFramingAction } from "@/components/framing/use-framing-action";
 import { Button } from "@/components/ui/button";
 import { Checkbox } from "@/components/ui/checkbox";
 import { FormDialog } from "@/components/ui/form-dialog";
-import { Label } from "@/components/ui/label";
-import { Textarea } from "@/components/ui/textarea";
+import { DialogFormActions } from "@/components/ui/dialog-form-actions";
+import { FormRow, FormRows } from "@/components/ui/form-row";
 import { ToneCallout } from "@/components/ui/tone-callout";
 import type { ActionResult } from "@/lib/framing/result";
 import { strategyDocuments } from "@/lib/i18n/fr/strategy-documents";
@@ -73,6 +74,7 @@ export function SendForValidation({
             setOpen(false);
             toast.success(t.request.sent);
           }}
+          onCancel={() => setOpen(false)}
         />
       </FormDialog>
     </>
@@ -85,12 +87,14 @@ function SendForm({
   creatives,
   recap,
   onDone,
+  onCancel,
 }: {
   send: (reviewerIds: string[], note: string) => Promise<ActionResult>;
   directorName: string | null;
   creatives: Person[];
   recap?: string;
   onDone: () => void;
+  onCancel: () => void;
 }) {
   const t = fr.strategyDocuments.request;
   const { pending, run } = useFramingAction();
@@ -113,53 +117,59 @@ function SendForm({
       }}
     >
       {recap && <ToneCallout tone="info">{recap}</ToneCallout>}
-      <p className="text-body-md">
-        <span className="font-semibold">{directorName ?? t.director}</span>
-        <span className="text-muted-foreground">
-          {" · "}
-          {t.director} · {t.directorAlways}
-        </span>
-      </p>
-      <fieldset className="flex flex-col gap-2">
-        <legend className="mb-2 text-sm font-medium">{t.addReviewers}</legend>
-        {creatives.length === 0 ? (
-          <p className="text-body-md text-muted-foreground">{t.noCreatives}</p>
-        ) : (
-          creatives.map((c) => (
-            <label
-              key={c.personId}
-              className="flex items-center gap-3 text-body-md"
-            >
-              <Checkbox
-                checked={chosen.has(c.personId)}
-                onChange={() => toggle(c.personId)}
-              />
-              <span>
-                {c.name}
-                <span className="text-muted-foreground">
-                  {" · "}
-                  {t.creativeRole}
-                </span>
-              </span>
-            </label>
-          ))
-        )}
-      </fieldset>
-      <div className="grid gap-2">
-        <Label htmlFor="send-note">{t.note}</Label>
-        <Textarea
+      <FormRows>
+        <FormRow label={t.director}>
+          <p className="pt-2.5 text-body-md max-sm:pt-0">
+            <span className="font-semibold">{directorName ?? t.director}</span>
+            <span className="text-muted-foreground">
+              {" · "}
+              {t.directorAlways}
+            </span>
+          </p>
+        </FormRow>
+        <FormRow label={t.addReviewers}>
+          {creatives.length === 0 ? (
+            <p className="pt-2.5 text-body-md text-muted-foreground max-sm:pt-0">
+              {t.noCreatives}
+            </p>
+          ) : (
+            <ul className="flex flex-col gap-2 pt-2">
+              {creatives.map((c) => (
+                <li key={c.personId}>
+                  <label className="flex items-center gap-3 text-body-md">
+                    <Checkbox
+                      checked={chosen.has(c.personId)}
+                      onChange={() => toggle(c.personId)}
+                    />
+                    <span>
+                      {c.name}
+                      <span className="text-muted-foreground">
+                        {" · "}
+                        {t.creativeRole}
+                      </span>
+                    </span>
+                  </label>
+                </li>
+              ))}
+            </ul>
+          )}
+        </FormRow>
+        <TextareaField
           id="send-note"
+          name="note"
+          label={t.note}
           rows={3}
           maxLength={1000}
           value={note}
           onChange={(e) => setNote(e.target.value)}
         />
-      </div>
-      <div className="flex justify-end">
-        <Button type="submit" size="lg" disabled={pending}>
-          {pending ? t.sending : t.send}
-        </Button>
-      </div>
+      </FormRows>
+      <DialogFormActions
+        pending={pending}
+        submitLabel={t.send}
+        pendingLabel={t.sending}
+        onCancel={onCancel}
+      />
     </form>
   );
 }

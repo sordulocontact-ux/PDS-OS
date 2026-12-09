@@ -3,6 +3,7 @@ import "server-only";
 import { requireApproved } from "@/lib/auth/dal";
 import { loadConception } from "@/lib/design/conception";
 import {
+  isPlatform,
   isRatio,
   parseDuration,
   toProvenance,
@@ -83,6 +84,10 @@ export function patchOf(
         ...(s.subtitles ? { subtitle_ratios: list } : {}),
       };
     }
+    case "platforms":
+      return {
+        platforms: Array.isArray(value) ? value.filter(isPlatform) : [],
+      };
     case "subs": {
       if (!text)
         return { subtitles: null, subtitle_mode: null, subtitle_ratios: [] };

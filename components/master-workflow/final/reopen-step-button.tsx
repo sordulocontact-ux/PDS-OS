@@ -2,12 +2,13 @@
 
 import { useState } from "react";
 
-import { FieldError, FormMessage } from "@/components/auth/form-message";
+import { FormMessage } from "@/components/auth/form-message";
 import { TextareaField } from "@/components/auth/textarea-field";
 import { Button } from "@/components/ui/button";
-import { ChoiceCards } from "@/components/ui/choice-cards";
+import { ChipChoice } from "@/components/ui/chip-choice";
 import { DialogFormActions } from "@/components/ui/dialog-form-actions";
 import { FormDialog } from "@/components/ui/form-dialog";
+import { FormRows } from "@/components/ui/form-row";
 import { useWriteSubmit } from "@/components/ui/use-write-submit";
 import { dialogs } from "@/lib/i18n/fr/dialogs";
 import { masterReceived } from "@/lib/i18n/fr/master-received";
@@ -81,7 +82,7 @@ function ReopenForm({
   return (
     <form
       noValidate
-      className="flex flex-col gap-5"
+      className="flex flex-col gap-4"
       onSubmit={(event) => {
         event.preventDefault();
         setTried(true);
@@ -92,36 +93,30 @@ function ReopenForm({
         );
       }}
     >
-      <div className="flex flex-col gap-1.5">
-        <ChoiceCards
+      <FormRows>
+        <ChipChoice
           name={`reopen-${masterId}`}
           legend={t.reopen.legend}
           required
+          options={[
+            { value: "mix", label: t.reopen.mix },
+            { value: "mastering", label: t.reopen.mastering },
+          ]}
           value={stage}
           onChange={setStage}
-          choices={[
-            { value: "mix", label: t.reopen.mix, hint: t.reopen.mixHint },
-            {
-              value: "mastering",
-              label: t.reopen.mastering,
-              hint: t.reopen.masteringHint,
-            },
-          ]}
+          error={tried ? errors.stage : undefined}
         />
-        {tried && errors.stage && (
-          <FieldError id="reopen-stage-error">{errors.stage}</FieldError>
-        )}
-      </div>
-      <TextareaField
-        name={`reopen-reason-${masterId}`}
-        label={t.reopen.reason}
-        required
-        rows={3}
-        maxLength={2000}
-        value={reason}
-        error={tried ? errors.reason : undefined}
-        onChange={(e) => setReason(e.target.value)}
-      />
+        <TextareaField
+          name={`reopen-reason-${masterId}`}
+          label={t.reopen.reason}
+          required
+          rows={3}
+          maxLength={2000}
+          value={reason}
+          error={tried ? errors.reason : undefined}
+          onChange={(e) => setReason(e.target.value)}
+        />
+      </FormRows>
       <FormMessage kind="error">{submit.error}</FormMessage>
       <DialogFormActions
         pending={submit.pending}

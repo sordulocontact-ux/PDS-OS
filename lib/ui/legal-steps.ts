@@ -112,6 +112,33 @@ export const legalTitlePlanKey = (titleId: string) =>
 export const legalTitlePlanHref = (projectId: string, titleId: string) =>
   `${routes.projectLegal(projectId)}/${LEGAL_TITLE_PLAN_SEGMENT}/${titleId}`;
 
+// A collective's son as a frieze (proto « juridique-par-son », 03/12/2026):
+// the points that gather several démarches (each guest's accord, each
+// person's fiche) have their own address, `/legal/<point>?titre=<project
+// title id>` (`projet` for « Projet »), which shows their lines at rest; a
+// line opens at its démarche's address.
+// A project of its own has them too since its Juridique is a frieze
+// (Sacha, 04/12/2026), without `titre`, and « Dossier », its Questions and
+// Confirmation once confirmed. Its former « Suivi » (/legal/suivi, the
+// démarches proposed before the launch) opens the démarche that waits.
+// « Accords » gathers each person's agreement, fiche and contract, one card
+// per person, and the borrowings (audit du Juridique du 04/12/2026, decided
+// 05/12/2026): a person's card opens at /legal/accords/<ref>. The former
+// points « Accord » and « Fiches » (/legal/accord, /legal/fiches) and a
+// person's former address (/legal/person/<ref>) redirect there.
+export const LEGAL_POINT_ROUTES = ["accords", "dossier"] as const;
+const LEGAL_FORMER_POINTS = ["accord", "fiches"] as const;
+export const LEGAL_ACCORDS_SEGMENT = "accords";
+const LEGAL_FORMER_SUIVI = "suivi";
+export type LegalPointRoute = (typeof LEGAL_POINT_ROUTES)[number];
+
+export const legalPointHref = (
+  projectId: string,
+  point: LegalPointRoute,
+  titre: string | null = null,
+) =>
+  `${routes.projectLegal(projectId)}/${point}${titre ? `?titre=${titre}` : ""}`;
+
 /** A démarche's ref as a URL segment: ids stay as they are, a person's key
  * (`contact:<id>`, `artist:<id>` or a normalized name) becomes a slug. */
 export function legalRefSlug(ref: string): string {
@@ -129,13 +156,19 @@ export const legalDemarcheHref = (
   projectId: string,
   kind: LegalDemarcheKind,
   ref: string,
-) => `${routes.projectLegal(projectId)}/${kind}/${legalRefSlug(ref)}`;
+) =>
+  `${routes.projectLegal(projectId)}/${kind === "person" ? LEGAL_ACCORDS_SEGMENT : kind}/${legalRefSlug(ref)}`;
 
 export type LegalRoute =
   | { type: "step"; key: LegalStepKey }
   | { type: "branch"; key: LegalBranchPage }
   | { type: "demarche"; kind: LegalDemarcheKind; slug: string }
   | { type: "ready" }
+  | { type: "point"; point: LegalPointRoute }
+  // /legal/accord, /legal/fiches: « Accords » since 05/12/2026.
+  | { type: "formerPoint" }
+  // /legal/person/<ref>: the person's card in « Accords ».
+  | { type: "formerPerson"; slug: string }
   | { type: "participations" }
   | { type: "attach"; titleId: string }
   | { type: "titleContracts"; titleId: string }
@@ -160,10 +193,18 @@ export function legalRouteOf(
       return { type: "titleCredits", titleId: second };
     if (first === LEGAL_TITLE_PLAN_SEGMENT)
       return { type: "titlePlan", titleId: second };
+    if (first === LEGAL_ACCORDS_SEGMENT)
+      return { type: "demarche", kind: "person", slug: second };
+    if (first === "person") return { type: "formerPerson", slug: second };
     const kind = LEGAL_DEMARCHE_KINDS.find((k) => k === first);
     return kind ? { type: "demarche", kind, slug: second } : null;
   }
   if (first === LEGAL_READY_KEY) return { type: "ready" };
+  if (first === LEGAL_FORMER_SUIVI) return { type: "step", key: "tracking" };
+  const point = LEGAL_POINT_ROUTES.find((key) => key === first);
+  if (point) return { type: "point", point };
+  if ((LEGAL_FORMER_POINTS as readonly string[]).includes(first))
+    return { type: "formerPoint" };
   if (first === LEGAL_PARTICIPATIONS_KEY) return { type: "participations" };
   const step = LEGAL_BUILT_STEPS.find((key) => key === first);
   if (step) return { type: "step", key: step };

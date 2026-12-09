@@ -14,7 +14,9 @@ import { saveConversation } from "@/lib/assistant/conversations";
 import { recordUnanswered } from "@/lib/assistant/gaps";
 import { guideMap } from "@/lib/assistant/guide";
 import { checkImages, withImageData } from "@/lib/assistant/images";
+import { withLinkedRecords } from "@/lib/assistant/linked-records";
 import { pageContext } from "@/lib/assistant/page-context";
+import { readSheets, sheetUserTexts } from "@/lib/assistant/sheets";
 import { isTestDataEnabled } from "@/lib/assistant/test-data/tool";
 import { createAssistantTools } from "@/lib/assistant/tools";
 import { getAccess } from "@/lib/auth/dal";
@@ -44,7 +46,8 @@ const bodySchema = z.object({
   // The page PO was opened from (Espace Espace): a path, resolved by code.
   page: z.string().max(300).optional(),
 });
-const MAX_USER_TEXT = 2000;
+// A table pasted from Excel fits (ticket of 02/12/2026).
+const MAX_USER_TEXT = 8000;
 
 // The provider said « too many requests » or « overloaded », after the SDK's
 // own retries: worth asking again in a minute.
@@ -66,7 +69,7 @@ export async function POST(request: Request) {
     return Response.json({ error: "invalid_input" }, { status: 400 });
 
   // The client cannot inject a system message: only user and assistant turns
-  // are kept, and an image only as the sender's own (§ 2 quinquies).
+  // are kept, and an image or a table only as the sender's own (§ 2 quinquies).
   const images = checkImages(
     (parsed.data.messages as UIMessage[]).filter((m) => m.role !== "system"),
     access.personId ?? "",
@@ -80,12 +83,6 @@ export async function POST(request: Request) {
       m.parts.some((p) => p.type === "text" && p.text.length > MAX_USER_TEXT),
   );
   if (tooLong) return Response.json({ error: "too_long" }, { status: 413 });
-
-  const userTexts = messages.flatMap((m) =>
-    m.role === "user"
-      ? m.parts.flatMap((p) => (p.type === "text" ? [p.text] : []))
-      : [],
-  );
 
   // One message to PO = one request of the daily quota, whatever the number
   // of steps (tool calls) it takes.
@@ -108,14 +105,33 @@ export async function POST(request: Request) {
       appMap: guideMap(),
     }),
   );
-  // Made now, while the request's cookies are readable: the images are read
-  // with the member's session, and the turns saved with it (§ 2 ter).
+  // Made now, while the request's cookies are readable: the images and
+  // tables are read with the member's session, and the turns saved with it
+  // (§ 2 ter).
   const supabase = await createClient();
+  // Each joined table read once: the model reads it as data, and its cells
+  // count as written by the user for the drafts' checks (verbatim.quote).
+  const sheets = await readSheets(supabase, messages);
+  const userTexts = [
+    ...messages.flatMap((m) =>
+      m.role === "user"
+        ? m.parts.flatMap((p) => (p.type === "text" ? [p.text] : []))
+        : [],
+    ),
+    ...sheetUserTexts(sheets),
+  ];
   const result = streamText({
     model,
     ...settings,
+    // Each question's linked records (« + » and « @ »), named by code.
     messages: await convertToModelMessages(
-      await withImageData(supabase, messages),
+      await withLinkedRecords(
+        supabase,
+        await withImageData(supabase, messages, sheets),
+      ),
+      // A question of PO (ask_user) left without its answer is dropped, never
+      // a failed turn.
+      { ignoreIncompleteToolCalls: true },
     ),
     tools: createAssistantTools(access, userTexts, parsed.data.page ?? null),
     // A question across workflows (Master, Juridique, Distribution) takes

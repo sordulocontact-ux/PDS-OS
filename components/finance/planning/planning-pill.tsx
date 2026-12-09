@@ -1,9 +1,12 @@
+import type { HTMLAttributes } from "react";
+
 import { SignedAmount } from "@/components/ui/signed-amount";
 import { StatusBadge } from "@/components/ui/status-badge";
 import { StatusDot } from "@/components/ui/status-dot";
 import type { PlanningDay, PlanningMove } from "@/lib/finance/planning";
 import { financePlanning } from "@/lib/i18n/fr/finance-planning";
 import { planningMarkTone, incomeStateTone } from "@/lib/ui/state-tones";
+import { cn } from "@/lib/utils";
 
 const t = financePlanning;
 
@@ -13,14 +16,28 @@ const t = financePlanning;
  * narrow for it (`@container/cell`, the grid's cell) only the amount stays,
  * the name in the tooltip (the cell's label says it to screen readers). A late one, counted
  * today, has a dot of the « late » tone. `data-move` lets a click open the
- * day on it.
+ * day on it. `drag`: what makes it draggable to another day (who writes
+ * Finance, a move that may move), `dragging` while it is held.
  */
-export function PlanningPill({ move }: { move: PlanningMove }) {
+export function PlanningPill({
+  move,
+  drag,
+  dragging = false,
+}: {
+  move: PlanningMove;
+  drag?: HTMLAttributes<HTMLElement> & { draggable?: boolean };
+  dragging?: boolean;
+}) {
   return (
     <span
       data-move={move.key}
       title={move.label}
-      className="flex min-w-0 flex-col gap-0.5 rounded-sm bg-[var(--surface-soft)] px-1.5 py-1 text-micro [@media(hover:hover)]:hover:bg-[var(--control-bg-hover)]"
+      {...drag}
+      className={cn(
+        "flex min-w-0 flex-col gap-0.5 rounded-sm bg-[var(--surface-soft)] px-1.5 py-1 text-micro [@media(hover:hover)]:hover:bg-[var(--control-bg-hover)]",
+        drag?.draggable && "cursor-grab active:cursor-grabbing",
+        dragging && "opacity-50",
+      )}
     >
       <span className="hidden @[7.5rem]/cell:line-clamp-2 @[7.5rem]/cell:break-words @[7.5rem]/cell:text-[color:var(--text-secondary)]">
         {move.label}

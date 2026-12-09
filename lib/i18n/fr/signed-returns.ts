@@ -111,7 +111,7 @@ export const signedReturns = {
       "Le contrat ne vaut qu'avec la signature de PDS : la direction doit d'abord le signer.",
     awaitingCountersign: (direction: string) =>
       `En attente de ${direction} : signer le contrat pour PDS.`,
-    pdsFile: "Le contrat signé des deux parties (PDF)",
+    pdsFile: "Déposer le contrat signé pour PDS (PDF signé des deux parties)",
     pdsFileHint: "Glissez un fichier ou cliquez",
     pdsFileMissing:
       "Déposez d'abord le PDF signé pour PDS : l'exemplaire signé des deux parties.",
@@ -126,7 +126,7 @@ export const signedReturns = {
     viewPdf: "Voir le PDF",
     proof: "Preuve de signature",
     proofValue: "Dépôt par son lien privé, horodaté",
-    proofSource: "Gardé dans l'historique",
+    proofSource: "Gardé avec le contrat",
     verify:
       "Vérifiez que c'est bien le document envoyé, signé, avant de le marquer comme signé.",
     errors: {

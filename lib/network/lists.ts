@@ -4,6 +4,7 @@ import { trackedCache } from "@/lib/projects/live-deps";
 
 import {
   asNetworkListReply,
+  countNetworkListReplies,
   networkListStateOf,
   type NetworkListDetail,
   type NetworkListItem,
@@ -22,7 +23,7 @@ import { createClient } from "@/lib/supabase/server";
 type Owner = { first_name: string | null; last_name: string | null } | null;
 
 const LIST_SELECT =
-  "id, name, shared, validated_at, owner_person_id, updated_at, owner:people!network_lists_owner_person_id_fkey(first_name, last_name), network_list_contacts(contact_id, reply)";
+  "id, name, shared, validated_at, owner_person_id, updated_at, owner:people!network_lists_owner_person_id_fkey(first_name, last_name), network_list_contacts(contact_id, reply, contacted_by, contacted_at, contacted:people!network_list_contacts_contacted_by_fkey(first_name, last_name))";
 
 const ownerOf = (id: string, owner: Owner) => ({
   personId: id,
@@ -64,6 +65,15 @@ export async function listNetworkLists(): Promise<{
       const live = l.network_list_contacts.filter((c) =>
         names.has(c.contact_id),
       );
+      const byName = [...live].sort((a, b) =>
+        (names.get(a.contact_id) ?? "").localeCompare(
+          names.get(b.contact_id) ?? "",
+          "fr",
+        ),
+      );
+      const counts = countNetworkListReplies(
+        live.map((c) => asNetworkListReply(c.reply)),
+      );
       return {
         id: l.id,
         name: l.name,
@@ -72,10 +82,10 @@ export async function listNetworkLists(): Promise<{
           validatedAt: l.validated_at,
         }),
         owner: ownerOf(l.owner_person_id, l.owner),
-        contactNames: live
-          .map((c) => names.get(c.contact_id) ?? "")
-          .sort((a, b) => a.localeCompare(b, "fr")),
-        replied: live.filter((c) => c.reply === "replied").length,
+        contactNames: byName.map((c) => names.get(c.contact_id) ?? ""),
+        contactIds: byName.map((c) => c.contact_id),
+        replied: counts.replied,
+        counts,
         updatedAt: l.updated_at,
       };
     }),
@@ -129,6 +139,11 @@ export const getNetworkList = trackedCache(async function getNetworkList(
     members: data.network_list_contacts.map((c) => ({
       contactId: c.contact_id,
       reply: asNetworkListReply(c.reply),
+      contactedBy:
+        c.contacted_by && c.contacted
+          ? ownerOf(c.contacted_by, c.contacted)
+          : null,
+      contactedAt: c.contacted_at,
     })),
   };
 });

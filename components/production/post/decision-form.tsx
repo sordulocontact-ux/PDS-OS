@@ -143,6 +143,7 @@ export function DecisionForm({
             {pending.map((c) => (
               <CheckboxField
                 key={c.id}
+                pick
                 label={`${timecodeLabel(c.timecodeMs)} — ${c.body}`}
                 hint={fr.productionPost.comments.categories[c.category]}
                 checked={kept.has(c.id)}

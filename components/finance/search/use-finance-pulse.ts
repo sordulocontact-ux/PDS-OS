@@ -18,7 +18,6 @@ function pulse(): Promise<FinancePulse> {
       alerts: { count: 0, danger: 0 },
       counts: { reconcile: 0, receipts: 0, incomes: 0 },
       items: [],
-      add: null,
       error: true,
     }));
     kept = { at: Date.now(), promise };
@@ -28,12 +27,23 @@ function pulse(): Promise<FinancePulse> {
 
 /**
  * The alerts count and the search index of Finance (lot 5), read after the
- * page shows, never in its way: null while it loads.
+ * page shows, never in its way: null while it loads. `when`: « idle » on a
+ * Finance page, « now » when the app's ⌘K opens (it searches Finance too),
+ * « off » until then.
  */
-export function useFinancePulse(): FinancePulse | null {
+export function useFinancePulse(
+  when: "idle" | "now" | "off" = "idle",
+): FinancePulse | null {
   const [value, setValue] = useState<FinancePulse | null>(null);
   useEffect(() => {
+    if (when === "off") return;
     let live = true;
+    if (when === "now") {
+      void read();
+      return () => {
+        live = false;
+      };
+    }
     const idle =
       typeof window.requestIdleCallback === "function"
         ? window.requestIdleCallback(() => void read(), { timeout: 1500 })
@@ -48,6 +58,6 @@ export function useFinancePulse(): FinancePulse | null {
         window.cancelIdleCallback(idle);
       else window.clearTimeout(idle);
     };
-  }, []);
+  }, [when]);
   return value;
 }

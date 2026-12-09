@@ -114,10 +114,13 @@ insert into ids select 'quote', id from public.production_quotes where sheet_id 
 select is((select count(*)::int from public.notifications where kind = 'production_quote_deposited'
             and recipient_person_id = pg_temp.id_of('producer_person')), 1, 'the line producer is told');
 select pg_temp.act_as(pg_temp.id_of('producer'));
-select throws_ok($$ select public.submit_production_quote(pg_temp.id_of('quote'), '{"amount": true, "delay": true}'::jsonb, null) $$,
-                 'P0001', 'checks_incomplete', 'every point is checked before submitting');
-select lives_ok($$ select public.submit_production_quote(pg_temp.id_of('quote'), '{"amount": true, "delay": true, "scope": true}'::jsonb, 'Marge de 1 600 €') $$,
-                'checked and submitted');
+-- Nothing to tick any more (Sacha, 07/12/2026, 20261207100101): the quote is sent as is,
+-- who checked it and when are kept.
+select lives_ok($$ select public.submit_production_quote(pg_temp.id_of('quote'), null, 'Marge de 1 600 €') $$,
+                'checked and submitted, nothing ticked');
+select ok((select submitted_by = pg_temp.id_of('producer_person') and submitted_at is not null
+             and checks = '{}'::jsonb from public.production_quotes where id = pg_temp.id_of('quote')),
+          'who checked the quote and when are kept');
 select throws_ok($$ select public.decide_production_quote(pg_temp.id_of('quote'), true, null) $$,
                  '42501', null, 'the line producer does not validate his own check');
 reset role;

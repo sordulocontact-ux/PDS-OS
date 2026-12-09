@@ -36,7 +36,7 @@ export function VoiceInputButton({
   phase: VoiceInputPhase;
   onToggle: () => void;
   disabled?: boolean;
-  // A bare icon at rest, no box (Finance's « Je veux… », after Midday).
+  // A bare icon at rest, no box (PO's box since 01/12/2026, after Accordee).
   quiet?: boolean;
   // What the microphone does at rest, for a screen reader.
   startLabel?: string;
@@ -69,6 +69,8 @@ export function VoiceInputButton({
       className={cn(
         "shrink-0",
         !listening && !quiet && "border-[color:var(--border-hairline)]",
+        // Grey at rest, as the other icons of PO's box.
+        !listening && quiet && "text-[color:var(--text-secondary)]",
       )}
     >
       <IconMicrophone aria-hidden className="size-5" />

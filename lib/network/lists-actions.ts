@@ -6,7 +6,9 @@ import { z } from "zod";
 
 import { requireApproved } from "@/lib/auth/dal";
 import { fr } from "@/lib/i18n/fr";
+import { listError } from "@/lib/network/list-errors";
 import {
+  NETWORK_LIST_REPLIES,
   networkListRoutes,
   type NetworkListReply,
 } from "@/lib/network/lists-types";
@@ -21,22 +23,6 @@ import type { WriteResult } from "@/lib/utils/write-result";
 const idSchema = z.uuid();
 const idsSchema = z.array(z.uuid()).max(500);
 const nameSchema = z.string().trim().min(1).max(120);
-
-type RpcError = { code?: string; message: string };
-
-function listError(where: string, error: RpcError): string {
-  const t = fr.network.lists.errors;
-  const message = error.message;
-  if (error.code === "42501") return t.forbidden;
-  if (message.includes("list_not_found")) return t.notFound;
-  if (message.includes("name_required")) return t.nameRequired;
-  if (message.includes("name_too_long")) return t.nameTooLong;
-  if (message.includes("contact_not_found")) return t.contactNotFound;
-  if (message.includes("contact_not_in_list")) return t.notInList;
-  if (message.includes("list_not_shared")) return t.notShared;
-  console.error(`${where}:`, message);
-  return t.failed;
-}
 
 function nameError(name: string): string {
   const t = fr.network.lists.errors;
@@ -132,7 +118,7 @@ export async function removeContactFromNetworkList(input: {
   return { ok: true, done: t.people.removed };
 }
 
-/** The hourglass or the green tick, in one gesture. */
+/** A person's follow-up (to contact, contacted, replied), in one gesture. */
 export async function setNetworkListReply(input: {
   listId: string;
   contactId: string;
@@ -142,7 +128,7 @@ export async function setNetworkListReply(input: {
   await requireApproved();
   const listId = idSchema.safeParse(input.listId);
   const contactId = idSchema.safeParse(input.contactId);
-  const reply = z.enum(["waiting", "replied"]).safeParse(input.reply);
+  const reply = z.enum(NETWORK_LIST_REPLIES).safeParse(input.reply);
   if (!listId.success || !contactId.success || !reply.success)
     return { ok: false, error: t.errors.failed };
 

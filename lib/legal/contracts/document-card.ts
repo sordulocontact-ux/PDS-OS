@@ -23,6 +23,10 @@ export type ContractCardData = {
   changes: ContractChange[];
   // « Claire Morel (demander des modifications) : « … » ».
   review: { by: string; note: string } | null;
+  // Who validated it (« Validé par Claire Morel »), once past the review.
+  validatedBy: string | null;
+  // The day it was signed by both parties (« Signé le 06/12 »).
+  signedOn: string | null;
 };
 
 const MAX = 180;
@@ -53,7 +57,7 @@ export async function loadContractCards(
       .order("version"),
     supabase
       .from("contracts")
-      .select("id, status, review_comment, reviewed_by")
+      .select("id, status, review_comment, reviewed_by, reviewed_at, signed_on")
       .in("id", contractIds),
   ]);
   if (documents.error)
@@ -106,6 +110,11 @@ export async function loadContractCards(
               note: contract.review_comment,
             }
           : null,
+      validatedBy:
+        contract && contract.status !== "draft" && contract.reviewed_at
+          ? (contract.reviewed_by && nameOf.get(contract.reviewed_by)) || null
+          : null,
+      signedOn: contract?.signed_on ?? null,
     };
   }
   return out;

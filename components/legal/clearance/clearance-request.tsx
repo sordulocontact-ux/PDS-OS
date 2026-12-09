@@ -1,6 +1,7 @@
 import { StepSection } from "@/components/shell/journey/step-section";
 import { ContactCard } from "@/components/network/contact-card";
 import { HolderToNetworkButton } from "@/components/legal/clearance/holder-to-network-button";
+import { FactCard, FactCards, FactSlot } from "@/components/ui/fact-card";
 import { FactRow, FactRows } from "@/components/ui/fact-row";
 import { StatusBadge } from "@/components/ui/status-badge";
 import { legalClearance } from "@/lib/i18n/fr/legal-clearance";
@@ -37,14 +38,22 @@ export function ClearanceRequest({
       .join(", ");
   return (
     <>
+      {/* In cards, never a grid « libellé | valeur » (audit du Juridique
+          du 04/12/2026, lot 4); a right nobody holds yet is a slot. */}
       <StepSection title={t.title}>
-        <FactRows>
-          <FactRow
+        <FactCards>
+          <FactCard
             label={t.element}
             value={clearance.element}
-            source={clearance.usage ?? undefined}
+            note={
+              clearance.usage ? (
+                <span className="text-caption text-[color:var(--text-secondary)]">
+                  {clearance.usage}
+                </span>
+              ) : undefined
+            }
           />
-          <FactRow
+          <FactCard
             label={t.work}
             value={
               clearance.author
@@ -52,17 +61,23 @@ export function ClearanceRequest({
                 : `« ${clearance.work} »`
             }
           />
-          {rights.map((right) => (
-            <FactRow
-              key={right}
-              label={t.holder(t.rightOf[right])}
-              value={holdersOf(right) || null}
-              // Red only while nobody holds it (« À identifier »).
-              missing={!holdersOf(right)}
-              missingLabel={t.noHolder}
-            />
-          ))}
-        </FactRows>
+          {rights.map((right) =>
+            holdersOf(right) ? (
+              <FactCard
+                key={right}
+                label={t.holder(t.rightOf[right])}
+                value={holdersOf(right)}
+              />
+            ) : (
+              <FactSlot
+                key={right}
+                label={t.holder(t.rightOf[right])}
+                actionText={t.noHolder}
+                emptyLabel={t.noHolder}
+              />
+            ),
+          )}
+        </FactCards>
       </StepSection>
       {rights.length > 0 && (
         <StepSection title={t.rightsTitle(rights.length)}>

@@ -1,3 +1,4 @@
+import { ToneCallout } from "@/components/ui/tone-callout";
 import { legalForms } from "@/lib/i18n/fr/legal-forms";
 import type { FormRequester } from "@/lib/legal/forms/public";
 import { formatInstant } from "@/lib/utils/instant";
@@ -30,7 +31,7 @@ export function FormDone({
           {t.done.title}
         </p>
         {status === "action_required" && (
-          <p className="text-sm text-muted-foreground">{t.done.differs}</p>
+          <ToneCallout tone="info">{t.done.differs}</ToneCallout>
         )}
         {sentAt && (
           <p className="text-sm text-muted-foreground">

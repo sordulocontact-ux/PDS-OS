@@ -110,7 +110,6 @@ export function TemplateRowActions({
         open={open === "version"}
         onOpenChange={(next) => !next && setOpen(null)}
         title={t.form.versionTitle(template.name)}
-        description={t.description}
         closeLabel={t.close}
         size="document"
       >

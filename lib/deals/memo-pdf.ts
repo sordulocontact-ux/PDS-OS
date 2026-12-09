@@ -3,7 +3,7 @@ import "server-only";
 import type { DealMemo } from "@/lib/deals/memos";
 import { dealName } from "@/lib/deals/names";
 import type { Deal } from "@/lib/deals/types";
-import { displayTermValue } from "@/lib/deals/term-format";
+import { termLabel, termLines } from "@/lib/deals/term-format";
 import { EMAIL_LOGO_URL, escapeHtml } from "@/lib/email/layout";
 import { dealMemos } from "@/lib/i18n/fr/deal-memos";
 import { deals } from "@/lib/i18n/fr/deals";
@@ -72,12 +72,10 @@ export function memoHtml(memo: DealMemo, letter: MemoLetter): string {
   ].filter((row): row is [string, string] => Boolean(row[1]));
   const points = memo.terms
     .map((term) => {
-      const value = displayTermValue(term.format, term.value) ?? "";
-      const lines = value
-        .split(/\r?\n/)
-        .map((line) => line.trim())
-        .filter(Boolean);
-      return `<section><h2>${escape(fr.deals.terms.labels[term.key] ?? term.key)} :</h2><ul>${lines
+      // One bullet a line, a split one a party (« PDS Records 50 % »); a
+      // term a person added under its own label (lib/deals/term-format.ts).
+      const lines = termLines(term.format, term.value);
+      return `<section><h2>${escape(termLabel(term))} :</h2><ul>${lines
         .map((line) => `<li>${escape(line)}</li>`)
         .join("")}</ul></section>`;
     })

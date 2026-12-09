@@ -3,8 +3,7 @@
 import { useState } from "react";
 
 import { FormMessage } from "@/components/auth/form-message";
-import { Label } from "@/components/ui/label";
-import { SearchSelect } from "@/components/ui/search-select";
+import { SearchSelectRow } from "@/components/finance/search-select-row";
 import { Button } from "@/components/ui/button";
 import { useWriteSubmit } from "@/components/ui/use-write-submit";
 import { attachProof } from "@/lib/finance/proof-gestures";
@@ -39,24 +38,18 @@ export function ReceiptChooseForm({
   const byId = new Map(choices.map((s) => [s.id, s]));
   return (
     <div className="flex flex-col gap-3">
-      <div className="flex flex-col gap-1.5">
-        <Label htmlFor="proof-spend">{t.spendLabel}</Label>
-        <SearchSelect
-          id="proof-spend"
-          label={t.spendLabel}
-          fill
-          options={Object.fromEntries(
-            choices.map((s) => [s.id, spendOption(s)]),
-          )}
-          value={chosen}
-          onChange={setChosen}
-          placeholder={t.spendPlaceholder}
-          searchPlaceholder={t.spendSearch}
-          emptyLabel={t.spendEmpty}
-          badge={(id) => byId.get(id)?.envelope}
-          keywords={(id) => byId.get(id)?.envelope ?? ""}
-        />
-      </div>
+      <SearchSelectRow
+        id="proof-spend"
+        label={t.spendLabel}
+        placeholder={t.spendPlaceholder}
+        options={Object.fromEntries(choices.map((s) => [s.id, spendOption(s)]))}
+        value={chosen}
+        onChange={setChosen}
+        searchPlaceholder={t.spendSearch}
+        emptyLabel={t.spendEmpty}
+        badge={(id) => byId.get(id)?.envelope}
+        keywords={(id) => byId.get(id)?.envelope ?? ""}
+      />
       {submit.error && <FormMessage kind="error">{submit.error}</FormMessage>}
       <div>
         <Button

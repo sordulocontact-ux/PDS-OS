@@ -34,6 +34,7 @@ export function MessagesSection({
   email = null,
   members,
   canWrite,
+  canValidate = false,
   today,
   title = t.title,
   addAction,
@@ -48,6 +49,9 @@ export function MessagesSection({
   email?: string | null;
   members: Member[];
   canWrite: boolean;
+  // A PDS validator (the direction): validates or sends back a submitted
+  // message, nothing else (audit du parcours Marketing, B4).
+  canValidate?: boolean;
   today: string;
   title?: string;
   // Replaces « Préparer un message » (a draft written by code, the recap).
@@ -135,8 +139,10 @@ export function MessagesSection({
                   </>
                 )}
               </p>
-              {canWrite && (
+              {(canWrite ||
+                (canValidate && m.status === "to_validate")) && (
                 <MessageActions
+                  decideOnly={!canWrite}
                   projectId={projectId}
                   activationId={activationId}
                   message={m}

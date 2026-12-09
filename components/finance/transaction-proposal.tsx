@@ -1,6 +1,7 @@
 "use client";
 
 import { Button } from "@/components/ui/button";
+import { FactSourceHint } from "@/components/ui/fact-source-hint";
 import {
   suggestionsFor,
   txState,
@@ -34,7 +35,7 @@ export function TransactionProposal({
   candidates: Candidate[];
   canManage: boolean;
   full?: boolean;
-  // False where « Valider » stands in its own column (the table's Statut).
+  // False where « Rattacher » is offered elsewhere.
   withAccept?: boolean;
   onAccept: (candidate: Candidate) => void;
 }) {
@@ -58,7 +59,33 @@ export function TransactionProposal({
   if (!best)
     return (
       <span className="text-[color:var(--text-secondary)]">
-        {state === "ignored" ? "" : t.noSuggestion}
+        {state === "ignored" ? (tx.ignoreReason ?? "") : t.noSuggestion}
+      </span>
+    );
+  // In its column: the name only, what it is, its amount and why PDS OS
+  // proposes it in the ⓘ (Sacha 30/11/2026: one fact per cell).
+  if (!full)
+    return (
+      <span className="flex min-w-0 items-center gap-1">
+        <span className="truncate text-body-md">{best.candidate.label}</span>
+        <FactSourceHint
+          label={[
+            t.kinds[best.candidate.kind],
+            amount(best.candidate.leftCents),
+            ...best.reasons.map((r) => t.reasons[r]),
+          ].join(" · ")}
+        />
+        {canManage && withAccept && (
+          <Button
+            type="button"
+            size="xs"
+            variant="outline"
+            className="relative z-10 ml-2 shrink-0"
+            onClick={() => onAccept(best.candidate)}
+          >
+            {t.accept}
+          </Button>
+        )}
       </span>
     );
   return (

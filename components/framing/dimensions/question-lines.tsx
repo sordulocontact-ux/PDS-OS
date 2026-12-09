@@ -5,20 +5,18 @@ import { LineSources } from "@/components/framing/intel/line-sources";
 import { NeedsLines } from "@/components/framing/intel/needs-lines";
 import { PartyLines } from "@/components/framing/intel/party-lines";
 import { TeamLines } from "@/components/framing/intel/team-lines";
-import { formatBriefDate, rolesContext } from "@/lib/framing/assess";
+import { rolesContext } from "@/lib/framing/assess";
 import type { QuestionState } from "@/lib/framing/assess";
 import type { Provenance } from "@/lib/framing/brief";
 import { QUESTIONS } from "@/lib/framing/dimensions";
 import type { FramingKnowledge } from "@/lib/framing/knowledge";
 import { legalPartyBoard } from "@/lib/framing/legal-parties";
-import { framingIntel } from "@/lib/i18n/fr/framing-intel";
-
-const fr = { framingIntel };
 
 /**
  * The lines of a list question, under PO's question (needs, constraints,
  * deadlines, team, legal parties, expenses), and the sources of what was
- * proposed (PROJ-BUG-02). Null for a single-value question.
+ * proposed when its lines do not say them in their ⓘ (needs, team,
+ * PROJ-BUG-02). Null for a single-value question.
  */
 export function QuestionLines({
   projectId,
@@ -39,7 +37,6 @@ export function QuestionLines({
   // The legal party to open (« À décider »).
   party?: string | null;
 }) {
-  const t = fr.framingIntel;
   const common = { projectId, editable, nextHref };
   // Several expenses, recorded in the Budget (PROJ-UX-05).
   if (question.key === "commitments")
@@ -90,19 +87,11 @@ export function QuestionLines({
           {...common}
         />
       );
-      sources = proposed(
-        k.framing.constraints.filter((c) => (c.type === "rights") === legal),
-        (c) => c.text,
-      );
+      // Each line says where it was heard in its ⓘ (Sacha, 03/12/2026).
       break;
     }
     case "deadlines":
       body = <DeadlineLines deadlines={k.deadlines} {...common} />;
-      sources = proposed(
-        k.deadlines,
-        (d) =>
-          `${d.kind === "other" && d.label ? d.label : t.deadlineKinds[d.kind as keyof typeof t.deadlineKinds]} · ${d.due_date ? formatBriefDate(d.due_date) : t.guide.deadlines.noDate}`,
-      );
       break;
     case "team":
       body = (

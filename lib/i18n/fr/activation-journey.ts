@@ -230,6 +230,8 @@ export const activationJourney = {
     unavailableWhy: (why: string) => `Indisponible · « ${why} »`,
   },
   life: {
+    // The « ⋯ » that holds « Suspendre » and « Annuler l'activation ».
+    more: (title: string) => `Actions pour ${title}`,
     suspend: "Suspendre",
     cancel: "Annuler l'activation",
     suspendTitle: (title: string) => `Suspendre ${title}`,

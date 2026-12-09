@@ -89,6 +89,14 @@ export async function createProject(
           p_selection_id: input.selectionId ?? undefined,
           p_guest_artist_ids:
             input.guestArtistIds.length > 0 ? input.guestArtistIds : undefined,
+          // Each guest on their son, or on none (03/12/2026).
+          p_guest_placements:
+            input.guestPlacements.length > 0
+              ? input.guestPlacements.map((p) => ({
+                  artist_id: p.artistId,
+                  master_id: p.masterId,
+                }))
+              : undefined,
         })
       : await supabase.rpc("create_project", {
           ...common,

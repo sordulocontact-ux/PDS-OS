@@ -4,15 +4,16 @@ import { IconFile } from "nucleo-sharp-essential";
 import { useState, useTransition } from "react";
 import { toast } from "@/components/ui/toast";
 
+import { Field } from "@/components/auth/field";
+import { TextareaField } from "@/components/auth/textarea-field";
 import { Button } from "@/components/ui/button";
 import { FormDialog } from "@/components/ui/form-dialog";
-import { Input } from "@/components/ui/input";
-import { Label } from "@/components/ui/label";
-import { Textarea } from "@/components/ui/textarea";
+import { DialogFormActions } from "@/components/ui/dialog-form-actions";
+import { FilePickField } from "@/components/ui/file-pick-field";
+import { FormRows } from "@/components/ui/form-row";
 import { importDesignBrief } from "@/lib/design/actions/import";
 import { MAX_IMPORT_CHARS } from "@/lib/design/intentions";
 import { conceptionWork } from "@/lib/i18n/fr/conception-work";
-import { cn } from "@/lib/utils";
 
 const fr = { conceptionWork };
 
@@ -25,6 +26,7 @@ export function ImportBriefDialog({ projectId }: { projectId: string }) {
   const t = fr.conceptionWork.import;
   const [open, setOpen] = useState(false);
   const [body, setBody] = useState("");
+  const [file, setFile] = useState<File | null>(null);
   const [pending, startTransition] = useTransition();
   const tooLong = body.length > MAX_IMPORT_CHARS;
 
@@ -47,15 +49,17 @@ export function ImportBriefDialog({ projectId }: { projectId: string }) {
         open={open}
         onOpenChange={(next) => {
           setOpen(next);
-          if (!next) setBody("");
+          if (!next) {
+            setBody("");
+            setFile(null);
+          }
         }}
         title={t.dialogTitle}
-        description={t.dialogDescription}
         closeLabel={t.cancel}
         size="wide"
       >
         <form
-          className="flex flex-col gap-6"
+          className="flex flex-col gap-5"
           onSubmit={(e) => {
             e.preventDefault();
             if (tooLong) return;
@@ -68,70 +72,50 @@ export function ImportBriefDialog({ projectId }: { projectId: string }) {
               else toast.success(t.done(result.count));
               setOpen(false);
               setBody("");
+              setFile(null);
             });
           }}
         >
-          <div className="flex flex-col gap-1.5">
-            <Label htmlFor="design-import-title" required>
-              {t.titleLabel}
-            </Label>
-            <Input
+          <FormRows>
+            <Field
               id="design-import-title"
               name="title"
+              label={t.titleLabel}
               required
               maxLength={200}
               placeholder={t.titlePlaceholder}
             />
-          </div>
-          <div className="flex flex-col gap-1.5">
-            <Label htmlFor="design-import-body" required>
-              {t.bodyLabel}
-            </Label>
-            <Textarea
+            <TextareaField
               id="design-import-body"
+              name="body"
+              label={t.bodyLabel}
               required
               rows={10}
               value={body}
               onChange={(e) => setBody(e.target.value)}
               placeholder={t.bodyPlaceholder}
-              aria-invalid={tooLong || undefined}
-              aria-describedby="design-import-count"
-              className="max-h-[50dvh] min-h-48 text-base md:text-sm"
+              hint={t.count(body.length, MAX_IMPORT_CHARS)}
+              error={tooLong ? t.tooLong(MAX_IMPORT_CHARS) : undefined}
+              className="max-h-[50dvh] min-h-48"
             />
-            <p
-              id="design-import-count"
-              className={cn(
-                "text-caption text-muted-foreground tabular-nums",
-                tooLong && "text-[color:var(--tone-danger-fg)]",
-              )}
-            >
-              {tooLong
-                ? t.tooLong(MAX_IMPORT_CHARS)
-                : t.count(body.length, MAX_IMPORT_CHARS)}
-            </p>
-          </div>
-          <div className="flex flex-col gap-1.5">
-            <Label htmlFor="design-import-file">{t.fileLabel}</Label>
-            <Input
+            <FilePickField
               id="design-import-file"
-              type="file"
+              label={t.fileLabel}
               accept=".txt,.md,text/plain,text/markdown"
-              onChange={(e) => void readFile(e.target.files?.[0])}
+              file={file}
+              chosenLabel={(name) => name}
+              onFile={(next) => {
+                setFile(next);
+                void readFile(next);
+              }}
             />
-          </div>
-          <div className="flex flex-col-reverse gap-2 sm:flex-row sm:justify-end">
-            <Button
-              type="button"
-              variant="ghost"
-              size="lg"
-              onClick={() => setOpen(false)}
-            >
-              {t.cancel}
-            </Button>
-            <Button type="submit" size="lg" disabled={pending || tooLong}>
-              {pending ? t.submitting : t.submit}
-            </Button>
-          </div>
+          </FormRows>
+          <DialogFormActions
+            pending={pending}
+            submitLabel={t.submit}
+            pendingLabel={t.submitting}
+            onCancel={() => setOpen(false)}
+          />
         </form>
       </FormDialog>
     </>

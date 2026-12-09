@@ -2,6 +2,7 @@ import type { PortalCardItem } from "@/components/portal/portal-sections";
 import { ComplementForm } from "@/components/legal/forms/complement-form";
 import { PublicForm } from "@/components/legal/forms/public-form";
 import { RequesterNote } from "@/components/legal/forms/requester-note";
+import { ToneCallout } from "@/components/ui/tone-callout";
 import { legalForms } from "@/lib/i18n/fr/legal-forms";
 import { portal } from "@/lib/i18n/fr/portal";
 import type { PublicForm as PublicFormData } from "@/lib/legal/forms/public";
@@ -59,7 +60,7 @@ export function formPortalCard({
         />
       ) : form.state === "complement" ? (
         <>
-          <p className="text-muted-foreground">{t.complement.intro}</p>
+          <ToneCallout tone="info">{t.complement.intro}</ToneCallout>
           {form.note && <p className="whitespace-pre-line">{form.note}</p>}
           <ComplementForm linkKey={linkKey} missing={form.missing} />
           <RequesterNote requester={form.requester} />

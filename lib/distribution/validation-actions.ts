@@ -13,6 +13,7 @@ import {
 import type { DistributionResult } from "@/lib/distribution/result";
 import { loadDistributionView, snapshotOf } from "@/lib/distribution/view";
 import { fr } from "@/lib/i18n/fr";
+import { liftDerogationRequests } from "@/lib/distribution/derogation-requests";
 import { distributionProject } from "@/lib/distribution/release-scope";
 import { releaseArg } from "@/lib/distribution/scope";
 import { createClient } from "@/lib/supabase/server";
@@ -219,7 +220,10 @@ export async function grantDistributionDerogation(
     p_due_on: v.dueOn,
     ...releaseArg(v.releaseId),
   });
-  return error ? failure(error) : done(v.projectId);
+  if (error) return failure(error);
+  // The owner's request, if any, is answered (D-B2).
+  await liftDerogationRequests(v.projectId, v.releaseId ?? null);
+  return done(v.projectId);
 }
 
 /** « Retirer la dérogation » not used yet. */

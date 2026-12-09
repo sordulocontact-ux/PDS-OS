@@ -21,7 +21,6 @@ export function EditContactButton({ contactId }: { contactId: string }) {
       icon={IconPenWriting2}
       variant="outline"
       title={t.title.contact}
-      description={t.description.contact}
       closeLabel={t.close}
       load={() => loadContactEdit(contactId)}
     >

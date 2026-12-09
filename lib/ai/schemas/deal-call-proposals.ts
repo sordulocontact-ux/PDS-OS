@@ -25,6 +25,19 @@ export const dealCallProposalsSchema = z.object({
           .describe(
             "Clé d'un terme de <terms>, recopiée telle quelle (advance, royalties…).",
           ),
+        // The passage first, then what it says: the value and its parts are
+        // read from it (02/12/2026: written after them, Claude Haiku 5.5
+        // left the parts empty and wrote them into the quote).
+        stance: z
+          .string()
+          .describe(
+            "Une seule valeur : pds (proposé par PDS), counter (proposé par l'autre partie), agreed (accepté par les deux).",
+          ),
+        quote: z
+          .string()
+          .describe(
+            "Passage recopié mot pour mot de la transcription, où la valeur est dite : rien d'autre.",
+          ),
         value: z
           .string()
           .describe(
@@ -43,28 +56,30 @@ export const dealCallProposalsSchema = z.object({
           .string()
           .default("")
           .describe("Pour un oui/non seulement : yes ou no ; sinon vide."),
+        // A split: one line a party, as said (« 50-50 » on the master: PDS
+        // and the artist, half each). The code names each party (PDS, the
+        // deal's artist, a contact of the Réseau by its exact name) and
+        // checks every figure against the quote; no rest is ever computed.
         parts: z
           .array(
             z.object({
-              role: z
+              party: z
                 .string()
                 .describe(
-                  "author, composer, author_composer, arranger, publisher ou other.",
+                  "pds (PDS), artist (l'artiste du deal), sinon le nom de la personne ou de la structure tel qu'il est dit.",
                 ),
-              percent: z.string().describe("Le pourcentage dit (« 25 »)."),
+              role: z
+                .string()
+                .default("")
+                .describe(
+                  "Pour songwriting_split seulement : author, composer, author_composer, arranger, publisher ou other ; sinon vide.",
+                ),
+              percent: z.string().describe("La part dite (« 50 »)."),
             }),
           )
           .default([])
-          .describe("Pour une répartition seulement ; sinon vide."),
-        stance: z
-          .string()
           .describe(
-            "Une seule valeur : pds (proposé par PDS), counter (proposé par l'autre partie), agreed (accepté par les deux).",
-          ),
-        quote: z
-          .string()
-          .describe(
-            "Passage recopié mot pour mot de la transcription, où la valeur est dite.",
+            "Pour une répartition seulement, une ligne par partie ; sinon vide.",
           ),
       }),
     )

@@ -14,12 +14,25 @@ import { can } from "@/lib/auth/access";
 import { requireApproved } from "@/lib/auth/dal";
 import { routes } from "@/lib/auth/redirects";
 import { fr } from "@/lib/i18n/fr";
-import { getNetworkList } from "@/lib/network/lists";
-import { networkListRoutes } from "@/lib/network/lists-types";
+import { memberSenderOf, memberSignature } from "@/lib/mailbox/send-as-member";
+import { recipientOf } from "@/lib/network/list-contact";
+import { loadArtistManagers, loadListDeals } from "@/lib/network/list-follow";
+import type { FollowAuthor } from "@/lib/network/list-follow-types";
+import { getNetworkList, listNetworkListOptions } from "@/lib/network/lists";
+import {
+  asFollowFilter,
+  countNetworkListReplies,
+  networkListRoutes,
+} from "@/lib/network/lists-types";
 import { listNetworkContacts } from "@/lib/network/queries";
 import { rolesText } from "@/lib/network/types";
+import { personName } from "@/lib/projects/types";
 import { networkListStateTone } from "@/lib/ui/state-tones";
 import { allInOrder } from "@/lib/utils/parallel";
+
+// « Contacter » sends one e-mail per person (50 at most) from a server
+// action of this page: it may take a while.
+export const maxDuration = 120;
 
 export async function generateMetadata({
   params,
@@ -41,8 +54,12 @@ export async function generateMetadata({
  */
 export default async function NetworkListPage({
   params,
+  searchParams,
 }: PageProps<"/app/network/lists/[listId]">) {
-  const { listId } = await params;
+  const [{ listId }, query] = await Promise.all([params, searchParams]);
+  const follow = asFollowFilter(
+    Array.isArray(query.suivi) ? query.suivi[0] : query.suivi,
+  );
   const [access, list, network] = await allInOrder([
     requireApproved(),
     getNetworkList(listId),
@@ -59,12 +76,72 @@ export default async function NetworkListPage({
     validate: can(access, "validate") && list.shared,
   };
   const byId = new Map((network ?? []).map((c) => [c.id, c]));
-  const contacts: ListContact[] = list.members
-    .flatMap((m) => {
-      const contact = byId.get(m.contactId);
-      return contact ? [{ ...contact, reply: m.reply }] : [];
+  const live = list.members.flatMap((m) => {
+    const contact = byId.get(m.contactId);
+    return contact ? [{ contact, member: m }] : [];
+  });
+  const counts = countNetworkListReplies(live.map((r) => r.member.reply));
+  // What the page reads beside the list, with the viewer's session: the
+  // managers of its artists (empty unless the viewer reads the artists'
+  // contacts) and the deals (a column only when she reads some).
+  const artists = live.filter((r) => r.contact.roles.includes("artist"));
+  const [managers, dealData, lists] = await Promise.all([
+    loadArtistManagers(
+      artists.flatMap((r) => (r.contact.artistId ? [r.contact.artistId] : [])),
+    ),
+    artists.length > 0
+      ? loadListDeals(
+          access,
+          artists.map((r) => r.contact),
+        )
+      : null,
+    // « Déplacer » the ticked people: the lists the viewer keeps up.
+    rights.people ? listNetworkListOptions() : null,
+  ]);
+  const showDeals =
+    dealData !== null && (dealData.byContact.size > 0 || dealData.canCreate);
+  const viewer: FollowAuthor = {
+    you: true,
+    name: personName(access.firstName, access.lastName),
+    first: access.firstName ?? "",
+  };
+  const followAuthor = (m: {
+    contactedBy: { personId: string; name: string } | null;
+  }) =>
+    m.contactedBy
+      ? {
+          you: m.contactedBy.personId === access.personId,
+          name: m.contactedBy.name,
+          first: m.contactedBy.name.split(" ")[0] ?? m.contactedBy.name,
+        }
+      : null;
+  const everyone: ListContact[] = live
+    .map(({ contact, member }) => {
+      const managerId = contact.artistId
+        ? managers.get(contact.artistId)
+        : undefined;
+      const manager = managerId ? byId.get(managerId) : undefined;
+      return {
+        ...contact,
+        reply: member.reply,
+        by: followAuthor(member),
+        at: member.contactedAt,
+        manager: manager
+          ? {
+              id: manager.id,
+              name: manager.name,
+              kind: manager.kind,
+              pictureUrl: manager.pictureUrl,
+              email: manager.email,
+            }
+          : null,
+        deal: dealData?.byContact.get(contact.id) ?? null,
+      };
     })
     .sort((a, b) => a.name.localeCompare(b.name, "fr"));
+  const contacts = follow
+    ? everyone.filter((c) => c.reply === follow)
+    : everyone;
   const people = rights.people
     ? {
         options: (network ?? []).map((c) => ({
@@ -75,8 +152,19 @@ export default async function NetworkListPage({
         inList: list.members.map((m) => m.contactId),
       }
     : null;
+  // « Contacter »: for who keeps the list up, signed with her name.
+  const sender = rights.people ? memberSenderOf(access) : null;
+  const compose = sender ? { signature: memberSignature(sender) } : null;
+  const contact = compose
+    ? {
+        ...compose,
+        recipients: everyone
+          .filter((c) => c.reply === "to_contact")
+          .map(recipientOf),
+      }
+    : null;
   const createProjectHref =
-    can(access, "create_projects") && contacts.some((c) => c.artistId)
+    can(access, "create_projects") && everyone.some((c) => c.artistId)
       ? networkListRoutes.project(list.id)
       : null;
 
@@ -99,14 +187,15 @@ export default async function NetworkListPage({
         <ListActions
           list={list}
           rights={rights}
-          people={contacts.length > 0 ? people : null}
+          people={everyone.length > 0 ? people : null}
           createProjectHref={createProjectHref}
+          contact={contact}
         />
       }
     >
       {!network ? (
         <FormMessage kind="error">{t.loadError}</FormMessage>
-      ) : contacts.length === 0 ? (
+      ) : everyone.length === 0 ? (
         <EmptyState
           icon={IconUnorderedList}
           title={t.empty.people.title}
@@ -126,7 +215,13 @@ export default async function NetworkListPage({
         <ListContacts
           listId={list.id}
           contacts={contacts}
+          counts={counts}
+          follow={follow}
+          viewer={viewer}
           canWrite={rights.people}
+          lists={lists}
+          deals={showDeals ? { canCreate: dealData.canCreate } : null}
+          compose={contact && contact.recipients.length > 0 ? compose : null}
         />
       )}
     </SectionFrame>

@@ -29,11 +29,14 @@ export function SourceImport({
         owner={{ kind: "master", id: masterId }}
         audio={{ defaultState: "demo" }}
       >
-        {vocals ? (
-          <FileImportButton label={fr.masterSource.importVocals} />
-        ) : (
-          <FileImportButton plain label={fr.masterSource.importVersion} />
-        )}
+        {/* The vocals are the artist's to record: dropping them here is a
+            secondary gesture, in outline (audit du 04/12/2026). */}
+        <FileImportButton
+          plain
+          label={
+            vocals ? fr.masterSource.importVocals : fr.masterSource.importVersion
+          }
+        />
       </FileImport>
     </div>
   );

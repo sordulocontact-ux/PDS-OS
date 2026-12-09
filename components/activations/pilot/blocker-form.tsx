@@ -6,8 +6,10 @@ import { Field } from "@/components/auth/field";
 import { FormMessage } from "@/components/auth/form-message";
 import { TextareaField } from "@/components/auth/textarea-field";
 import { OptionSelect } from "@/components/projects/option-select";
-import { Button } from "@/components/ui/button";
+import { DialogFormActions } from "@/components/ui/dialog-form-actions";
 import { ChipChoice } from "@/components/ui/chip-choice";
+import { FormMore } from "@/components/ui/form-more";
+import { FormRows } from "@/components/ui/form-row";
 import { useWriteSubmit } from "@/components/ui/use-write-submit";
 import {
   BLOCKER_CATEGORIES,
@@ -65,60 +67,88 @@ export function BlockerForm({
   return (
     <form
       noValidate
-      className="flex flex-col gap-5"
+      className="flex flex-col gap-4"
       onSubmit={(event) => {
         event.preventDefault();
         submit(event.currentTarget);
       }}
     >
-      <OptionSelect
-        name="category"
-        label={t.category}
-        required
-        items={Object.fromEntries(
-          BLOCKER_CATEGORIES.map((c) => [c, t.categories[c]]),
-        )}
-        defaultValue="internal"
-      />
-      <TextareaField
-        name="description"
-        label={t.descriptionField}
-        required
-        rows={2}
-        maxLength={1000}
-        error={missing ? fr.activations.errors.reasonRequired : undefined}
-      />
-      <Field
-        name="object"
-        label={t.object}
-        placeholder={t.objectPlaceholder}
-        maxLength={200}
-      />
-      <MemberSelect
-        name="owner"
-        label={t.owner}
-        members={members}
-        noneLabel={fr.activations.noOwner}
-        defaultValue={null}
-      />
-      <ChipChoice
-        name="severity"
-        legend={t.severity}
-        value={severity}
-        onChange={(v) => setSeverity(v ?? "medium")}
-        options={SEVERITIES.map((s) => ({ value: s, label: t.severities[s] }))}
-      />
-      <TextareaField name="impact" label={t.impact} rows={2} maxLength={1000} />
-      <Field name="expected" type="date" label={t.expected} />
+      <FormRows>
+        <OptionSelect
+          name="category"
+          label={t.category}
+          required
+          items={Object.fromEntries(
+            BLOCKER_CATEGORIES.map((c) => [c, t.categories[c]]),
+          )}
+          defaultValue="internal"
+        />
+        <TextareaField
+          name="description"
+          label={t.descriptionField}
+          required
+          rows={2}
+          maxLength={1000}
+          error={missing ? fr.activations.errors.reasonRequired : undefined}
+        />
+        <ChipChoice
+          name="severity"
+          legend={t.severity}
+          value={severity}
+          onChange={(v) => setSeverity(v ?? "medium")}
+          options={SEVERITIES.map((s) => ({
+            value: s,
+            label: t.severities[s],
+          }))}
+        />
+        <MemberSelect
+          name="owner"
+          label={t.owner}
+          members={members}
+          noneLabel={fr.activations.noOwner}
+          defaultValue={null}
+        />
+        <FormMore
+          items={[
+            {
+              key: "object",
+              label: t.object,
+              content: (
+                <Field
+                  name="object"
+                  label={t.object}
+                  placeholder={t.objectPlaceholder}
+                  maxLength={200}
+                />
+              ),
+            },
+            {
+              key: "impact",
+              label: t.impact,
+              content: (
+                <TextareaField
+                  name="impact"
+                  label={t.impact}
+                  rows={2}
+                  maxLength={1000}
+                />
+              ),
+            },
+            {
+              key: "expected",
+              label: t.expected,
+              content: <Field name="expected" type="date" label={t.expected} />,
+            },
+          ]}
+        />
+      </FormRows>
       {error && <FormMessage kind="error">{error}</FormMessage>}
-      <div className="flex flex-wrap justify-end gap-2">
-        <Button type="button" variant="outline" size="lg" onClick={onDone}>
-          {fr.activations.cancel}
-        </Button>
-        <Button type="submit" size="lg" disabled={pending}>
-          {pending ? fr.activations.saving : t.add}
-        </Button>
-      </div>
+      <DialogFormActions
+        pending={pending}
+        submitLabel={t.add}
+        pendingLabel={fr.activations.saving}
+        onCancel={onDone}
+      />
     </form>
   );
 }

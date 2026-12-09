@@ -103,7 +103,6 @@ export function ContributorsSection({
         open={dialogs.editing !== null}
         onOpenChange={(open) => !open && dialogs.closeForm()}
         title={dialogs.editing?.item ? t.editTitle : t.addTitle}
-        description={t.formDescription}
         closeLabel={fr.masterPage.form.close}
       >
         <ContributorForm

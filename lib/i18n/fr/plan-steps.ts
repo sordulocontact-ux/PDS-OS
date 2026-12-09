@@ -58,3 +58,17 @@ export const planSteps = {
     empty: "Aucune étape dans cette vue.",
   },
 } as const;
+
+// The plan as cards on its fil conducteur (proto « cadrage-simple.html »,
+// Sacha 04/12/2026): one Marketing card, the pilot changed on the card.
+export const planCards = {
+  marketing: "Marketing",
+  marketingSub: "Commence par la Stratégie",
+  masterFinal: (day: string) => `Master final le ${day}`,
+  release: "Sortie",
+  pilot: "Pilote",
+  changePilot: (card: string, pilot: string) =>
+    `${card}, piloté par ${pilot} : changer le pilote`,
+  save: "Enregistrer",
+  running: "En cours",
+};

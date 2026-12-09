@@ -18,8 +18,14 @@ import {
   type QuestionKey,
 } from "@/lib/framing/dimensions";
 import type { FramingKnowledge } from "@/lib/framing/knowledge";
+import { findSaidWhen } from "@/lib/assistant/said-date";
+import {
+  checkedDeadlineLabel,
+  notADeadline,
+} from "@/lib/framing/deadline-when";
 import { findSaidDate, findSaidEuros } from "@/lib/framing/said";
 import { fr } from "@/lib/i18n/fr";
+import { todayInParis } from "@/lib/insights/dates";
 import type { Database } from "@/lib/supabase/database.types";
 
 type Client = SupabaseClient<Database>;
@@ -35,7 +41,14 @@ export type AnalysisSource =
   // `label`: where the words come from, said as the provenance (default:
   // « Contexte initial »; with the transmission's clarifications, PROJ-UX-02).
   | { kind: "context"; text: string; label?: string }
-  | { kind: "call"; reportId: string; transcript: Transcript };
+  // `saidOn`: the day of the call ("2026-12-03"), against which a deadline
+  // said without its year is read.
+  | {
+      kind: "call";
+      reportId: string;
+      transcript: Transcript;
+      saidOn: string;
+    };
 
 const TEXT_KEYS = [
   "objective",
@@ -155,10 +168,27 @@ export async function analyseForFraming(
     const cents = q ? findSaidEuros(q.quote) : null;
     if (q && cents !== null) add("budget_envelope", String(cents), q);
   }
+  // A deadline's date is read by code in its quote (rule 6), against the
+  // day it was said. A sentence with neither a date, a delay nor a period
+  // (« les sorties se font son par son »), a condition (« si un contrat
+  // n'est pas signé le 4 janvier… ») or a meeting is not a deadline.
+  const saidOn = source.kind === "call" ? source.saidOn : todayInParis();
   const deadlines = open("timing")
     ? facts.deadlines.flatMap((d) => {
         const q = found(d.quote);
-        return q ? [{ kind: d.kind, date: findSaidDate(q.quote), ...q }] : [];
+        const when =
+          q && !notADeadline(q.quote) ? findSaidWhen(q.quote, saidOn) : null;
+        if (!q || !when) return [];
+        return [
+          {
+            kind: d.kind,
+            label: checkedDeadlineLabel(d.label, q.quote, d.kind),
+            date: when.kind === "date" ? when.date : null,
+            offset: when.kind === "release_offset" ? when.days : null,
+            estimated: when.kind === "date" && when.estimated,
+            ...q,
+          },
+        ];
       })
     : [];
 
@@ -235,8 +265,14 @@ export async function analyseForFraming(
       organization_id: org,
       project_id: projectId,
       kind: d.kind,
-      label: d.kind === "other" ? d.quote.slice(0, 200) : null,
+      // A short name said in the quote, never the sentence (Sacha,
+      // 03/12/2026); an « other » one without it is just « Échéance ».
+      label:
+        d.label ??
+        (d.kind === "other" ? fr.framingIntel.guide.deadlines.unnamed : null),
       due_date: d.date,
+      release_offset_days: d.offset,
+      confidence: d.estimated ? "estimated" : "firm",
       review_status: "proposed",
       ...sourceOf(i, d),
     }));

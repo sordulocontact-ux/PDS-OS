@@ -12,7 +12,10 @@ import {
 } from "@/components/master-workflow/file-requests/file-request-lines";
 import type { MasterTitleChoice } from "@/lib/master-workflow/title-scope";
 import { masterStepHref } from "@/lib/ui/master-steps";
-import { masterJourneyContext } from "@/lib/master-workflow/journey-context";
+import {
+  masterJourneyContext,
+  masterTitleJourney,
+} from "@/lib/master-workflow/journey-context";
 import { loadSourceStep } from "@/lib/master-workflow/source-step";
 import { loadMasterTitleScope } from "@/lib/master-workflow/title-scope";
 
@@ -24,7 +27,7 @@ export default async function ProjectMasterSourcePage({
   searchParams,
 }: PageProps<"/app/projects/[projectId]/master/source">) {
   const [{ projectId }, { titre }] = await Promise.all([params, searchParams]);
-  const [{ project, access }, all] = await Promise.all([
+  const [{ project, access, steps }, all] = await Promise.all([
     masterJourneyContext(projectId),
     loadSourceStep(projectId),
   ]);
@@ -103,7 +106,16 @@ export default async function ProjectMasterSourcePage({
       slots={lead ? { lead } : undefined}
     >
       {!gesture && notice}
-      <SourceStep view={view} titleId={titleId} list={list} />
+      <SourceStep
+        view={view}
+        titleId={titleId}
+        list={list}
+        steps={
+          scope
+            ? await masterTitleJourney(projectId, scope.active.masterId)
+            : steps
+        }
+      />
     </MasterStepFrame>
   );
 }

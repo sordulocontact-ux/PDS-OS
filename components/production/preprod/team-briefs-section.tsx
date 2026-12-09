@@ -44,7 +44,7 @@ export function TeamBriefsSection({
 }) {
   const members = teamMembers(needs);
   return (
-    <StepSection id="briefs" title={t.title} description={t.description}>
+    <StepSection id="briefs" title={t.title}>
       <div className="flex flex-col gap-10">
         {briefs.map(({ team, content, state }) => {
           const row = rows.find((r) => r.team === team);
@@ -106,7 +106,7 @@ export function TeamBriefsSection({
                 <ToneCallout tone="warning">{t.outdatedHint}</ToneCallout>
               )}
               <FactList
-                emptyLabel={fr.productionPreprod.notFilled}
+                hideEmpty
                 facts={[
                   ...content.extract,
                   ...TEAM_FIELDS[team].map((key) => ({

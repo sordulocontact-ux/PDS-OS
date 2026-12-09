@@ -34,7 +34,6 @@ export function UpstreamProposals({
       label={t.button}
       size="xs"
       title={t.title(proposals[0].deliverableTitle)}
-      description={t.description}
     >
       {(close) => (
         <ProposalsForm
@@ -81,10 +80,9 @@ function ProposalsForm({
           </li>
         ))}
       </ul>
-      <div className="flex flex-wrap justify-end gap-2">
-        <Button type="button" variant="ghost" size="lg" onClick={onDone}>
-          {fr.dialogs.cancel}
-        </Button>
+      {/* The main button first, on the left (DialogFormActions); disabled
+          while nothing is ticked, which it cannot say. */}
+      <div className="flex flex-col gap-2 sm:flex-row sm:flex-wrap sm:items-center">
         <Button
           size="lg"
           disabled={pending || chosen.length === 0}
@@ -108,6 +106,9 @@ function ProposalsForm({
           }
         >
           {pending ? fr.dialogs.saving : t.create(chosen.length)}
+        </Button>
+        <Button type="button" variant="ghost" size="lg" onClick={onDone}>
+          {fr.dialogs.cancel}
         </Button>
       </div>
     </div>

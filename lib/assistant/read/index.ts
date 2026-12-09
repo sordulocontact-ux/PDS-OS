@@ -12,6 +12,7 @@ import { mailboxTool } from "@/lib/assistant/read/mailbox";
 import { marketingStatusTool } from "@/lib/assistant/read/marketing";
 import { masterStatusTool } from "@/lib/assistant/read/master";
 import { networkTool } from "@/lib/assistant/read/network";
+import { networkListsTool } from "@/lib/assistant/read/network-lists";
 import { notificationsTool } from "@/lib/assistant/read/notifications";
 import { searchEverythingTool } from "@/lib/assistant/read/search";
 import { titleSheetTool } from "@/lib/assistant/read/title-sheet";
@@ -29,6 +30,7 @@ export function readTools(access: Access, pagePath: string | null) {
     legal_status: legalStatusTool(access, pagePath),
     title_sheet: titleSheetTool(access, pagePath),
     network: networkTool(),
+    network_lists: networkListsTool(),
     master_status: masterStatusTool(access, pagePath),
     distribution_status: distributionStatusTool(access, pagePath),
     marketing_status: marketingStatusTool(access, pagePath),

@@ -163,7 +163,6 @@ export function FileActions({
           open={editing}
           onOpenChange={setEditing}
           title={t.edit.title}
-          description={t.edit.description}
           closeLabel={t.close}
         >
           <FileEditForm

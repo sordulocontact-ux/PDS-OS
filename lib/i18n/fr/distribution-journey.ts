@@ -213,13 +213,20 @@ export const distributionJourney = {
     approve: (n: number) => `Valider la V${n}`,
     approved: (n: number) => `V${n} validée`,
     refuse: "Refuser",
-    refused: (n: number, who: string) => `V${n} refusée : renvoyée à ${who}`,
+    refused: (n: number, who: string) =>
+      `Modification demandée : V${n} renvoyée à ${who}`,
+    // The decision at the foot of the document (DecideDossier, D-B3).
+    askChanges: "Demander une modification",
+    askChangesTitle: (n: number) => `Demander une modification de la V${n}`,
+    reasonRequired: "Dites pourquoi.",
     reason: "Motif",
     reasonHint: (who: string) =>
       `Dites pourquoi : c'est ce que ${who} lira en tête de l'étape.`,
-    returnedOutcome: "refuser",
+    returnedOutcome: "demande une modification",
+    // The common « Claire Morel (refuser) » of a closure refused.
+    refusedOutcome: "refuser",
     distributorReturn: (by: string) =>
-      `corrections demandées, déclarées par ${by}`,
+      `demande des corrections (déclarées par ${by})`,
     correctIn: "À corriger dans :",
     prepareTitle: (n: number) => `Préparer la V${n}`,
     prepareBody: (n: number) =>
@@ -252,6 +259,48 @@ export const distributionJourney = {
       approved: "validée",
     },
   },
+  // The delivery file as cards (audit du 04/12/2026, lot 7): the
+  // Préparation and the parameters laid in the document, each check at
+  // the foot of the section it checks (intention « Dans le document »).
+  doc: {
+    sections: {
+      release: "Sortie",
+      tracks: "Pistes",
+      track: "Piste",
+      artwork: "Visuel",
+      territories: "Territoires et droits",
+      pricing: "Prix et dates",
+      notes: "Notes",
+    },
+    trackOf: (n: number) => `Piste ${n}`,
+    check: (label: string) => `Contrôle · ${label}`,
+    goTo: {
+      catalog: "Aller au Catalogue",
+      master: "Aller au Master",
+      legal: "Aller au Juridique",
+      design: "Aller à la Conception",
+      project: "Aller au projet",
+    },
+    legalReady: "Prêt pour la sortie",
+    validatorRole: "Valide le dossier",
+    choose: {
+      priceTier: "Choisir la catégorie",
+      cover: "Choisir la pochette",
+      validator: "Choisir le validateur",
+      territories: "Choisir les territoires",
+    },
+    add: "Ajouter",
+    upc: "UPC",
+    upcPlaceholder: "12 ou 13 chiffres",
+    changeOf: (label: string) => `Changer : ${label}`,
+    checkMissing: "Enregistrez ce contrôle.",
+    checkKo: "Non conforme : corrigez à la source, puis refaites ce contrôle.",
+    blockerMissing: (detail: string) => `${detail} : à régler à la source.`,
+    derogable:
+      "Ce qui reste ne se règle qu'à la source, ou par une dérogation de la direction.",
+    send: (n: number, who: string) => `Envoyer la V${n} à ${who}`,
+    sent: (n: number, who: string) => `V${n} envoyée à ${who}`,
+  },
   // A derogation of the direction (recette DIST-001).
   derogation: {
     title: "Dérogation de la direction",
@@ -281,6 +330,24 @@ export const distributionJourney = {
       `La V${n} est passée avec une dérogation de la direction.`,
     askDirection:
       "Seule la direction peut accorder une dérogation : demandez-la, ou corrigez à la source.",
+    // « Demander une dérogation » (audit du 04/12/2026, D-B2): a blocker of
+    // the Dossier reported to the direction.
+    request: {
+      button: (name: string) => `Demander une dérogation à ${name}`,
+      done: (name: string) => `Dérogation demandée à ${name}`,
+      failed: "La demande n'est pas partie. Réessayez.",
+      noDirection: "Aucune personne de la direction n'est désignée.",
+      description: (scopes: string[]) =>
+        `Dérogation demandée pour le dossier de livraison : ${scopes.join(", ")}.`,
+      nextAction: "Accorder ou non la dérogation sur le Dossier de livraison",
+      lifted: "Dérogation accordée",
+      asked: (name: string) => `Dérogation demandée à ${name}`,
+      scopes: {
+        checks: "contrôles non enregistrés",
+        refusal: "refus pas encore corrigé à la source",
+        anomalies: "anomalies non résolues",
+      },
+    },
   },
   checks: {
     title: "Contrôles de cohérence",
@@ -293,6 +360,11 @@ export const distributionJourney = {
     by: (who: string, at: string, version: number | null) =>
       `Contrôlé par ${who} le ${at}${version ? ` · pour la V${version}` : ""}`,
     nobody: "Personne n'a encore enregistré ce contrôle.",
+    toCheck: "À vérifier",
+    check: "Vérifier",
+    markCoherent: (n: number, labels: string[]) =>
+      `Marquer conformes les ${n} contrôles cohérents (${labels.join(", ")})`,
+    markedCoherent: (n: number) => `${n} contrôles marqués conformes`,
     note: "Ce qui ne correspond pas",
     notePlaceholder: "Ex. la pochette publiée n'est pas la version validée.",
     noteRequired: "Dites ce qui ne correspond pas.",
@@ -328,6 +400,21 @@ export const distributionJourney = {
     ) =>
       `Déclaré le ${at}${by ? ` par ${by}` : ""} · ${on ? `date indiquée : ${on}` : "date non renseignée"} · ${id ? `identifiant The Orchard : ${id}` : "identifiant The Orchard non renseigné"}`,
     seeProof: "Voir la preuve",
+    // Lot 8 (audit du 04/12/2026): the deposit as a document to copy, a
+    // card « Dépôt fait », then The Orchard's answers as lines.
+    doneCard: "Dépôt fait",
+    declared: "Dépôt déclaré",
+    declaredLine: (on: string | null, id: string | null, proven: boolean) =>
+      [on ?? "date non renseignée", id ? `identifiant ${id}` : null, proven ? "preuve jointe" : "sans preuve"]
+        .filter(Boolean)
+        .join(" · "),
+    answers: {
+      received: "Reçu par The Orchard",
+      accepted: "Sortie acceptée",
+      platforms_delivered: "Livrée aux plateformes",
+    },
+    note: "Noter sa réponse",
+    notYet: "Pas encore",
   },
   orchard: {
     nodes: {
@@ -404,6 +491,13 @@ export const distributionJourney = {
     waitingDetection: (day: string | null) =>
       `En attente de la détection automatique : trouver les liens, ${day ? `à partir du ${day}` : "à partir de la sortie"}. Vous pouvez aussi renseigner un lien vous-même.`,
     checkNow: "Lancer la détection maintenant",
+    // Lot 8 (audit du 04/12/2026): a person pastes the links, the
+    // detection only helps (D-B4); one card per platform.
+    detectionLine: (day: string | null) =>
+      `La détection cherche les liens ${day ? `à partir du ${day}` : "à partir de la sortie"} ; vous pouvez les coller vous-même.`,
+    pasteLink: "Coller le lien",
+    toFind: "Lien à trouver",
+    problemSaid: "Problème signalé",
     detected: (n: number) =>
       `Détection faite : ${n} lien${n > 1 ? "s" : ""} trouvé${n > 1 ? "s" : ""}`,
     detectionFailed: "La détection n'a pas abouti. Réessayez plus tard.",
@@ -524,6 +618,9 @@ export const distributionJourney = {
     approved: "Clôture validée",
     refuse: "Refuser",
     refused: (who: string) => `Clôture refusée : renvoyée à ${who}`,
+    // « Refuser » opens its reason in a window (lot 8, as the dossier).
+    refuseTitle: "Refuser la clôture",
+    reasonRequired: "Dites pourquoi.",
     reason: "Motif",
     reasonHint: (who: string) =>
       `Dites pourquoi : c'est ce que ${who} lira en tête de l'étape.`,
@@ -658,6 +755,9 @@ export const distributionJourney = {
     detection: "la détection automatique",
     detectionTodo: (day: string) => `trouver les liens, à partir du ${day}`,
     detectionTodoUndated: "trouver les liens, à partir de la sortie",
+    pasteLinks: (day: string) =>
+      `coller les liens des plateformes, dès la sortie du ${day}`,
+    pasteLinksUndated: "coller les liens des plateformes, dès la sortie",
     proposeClosure: "Proposer la clôture de la distribution",
     validateClosure: "Valider la clôture de la distribution",
     liftReserves: (n: number) =>
@@ -702,7 +802,10 @@ export const distributionJourney = {
     anomaliesOpen: (n: number) =>
       `Anomalies (${plural(n, "ouverte", "ouvertes")})`,
   },
-  back: "← Parcours",
+  // The arrow before the title: the view of the anomalies back to the
+  // step that waits; a collective's release back to « Sorties ».
+  backToSteps: "Retour à la Distribution",
+  backToList: "Retour aux sorties",
   // The workflow's status next to the title (wfStatus of the proto).
   status: {
     not_started: "Non démarré",

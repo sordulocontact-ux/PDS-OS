@@ -1,6 +1,5 @@
 "use client";
 
-import { BudgetLineForm } from "@/components/budget/budget-line-form";
 import { MeetingForm } from "@/components/calls/new-meeting-button";
 import { ContractForm } from "@/components/contracts/contract-form";
 import { TemplateForm } from "@/components/contracts/templates/template-form";
@@ -8,14 +7,12 @@ import { Loading, type SavedLink } from "@/components/assistant/draft-forms";
 import { ContactForm } from "@/components/network/contact-form";
 import { TaskForm } from "@/components/project-work/add-task-form";
 import {
-  loadBudgetLevers,
   loadMeetingForm,
   loadTaskMembers,
   loadTemplateForm,
   type TemplateFormData,
 } from "@/lib/assistant/draft-record-actions";
 import type {
-  BudgetLineDraft,
   ContractDraft,
   ContractTemplateDraft,
   MeetingDraft,
@@ -34,7 +31,7 @@ const fr = { assistant, assistantRecords };
 // pre-filled; the person saves with their own session. Each form stays on
 // the page once saved (`stay`) so the card can show the link.
 
-type FormProps<D> = {
+export type FormProps<D> = {
   draft: D;
   onSaved: (saved: SavedLink) => void;
   onCancel: () => void;
@@ -193,32 +190,6 @@ export function MeetingDraftForm({
             onSaved({
               label: fr.assistant.drafts.savedLabels.meeting,
               href: routes.call(id),
-            })
-          }
-        />
-      )}
-    </Loading>
-  );
-}
-
-export function BudgetLineDraftForm({
-  draft,
-  onSaved,
-  onCancel,
-}: FormProps<BudgetLineDraft>) {
-  return (
-    <Loading load={() => loadBudgetLevers(draft.projectId)}>
-      {(levers) => (
-        <BudgetLineForm
-          target={{ kind: "project", id: draft.projectId }}
-          line={null}
-          initial={draft.values}
-          levers={levers}
-          onCancel={onCancel}
-          onDone={() =>
-            onSaved({
-              label: draft.projectTitle,
-              href: routes.projectBudget(draft.projectId),
             })
           }
         />

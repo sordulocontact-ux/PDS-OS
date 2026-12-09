@@ -62,7 +62,17 @@ export function partyDocument(line: LegalPartyLine): string {
 export const partyStateLabel = (state: PartyState) =>
   fr.framingIntel.parties.states[state];
 
-/** One party in words, for the Brief and its PDF. */
+// The states the document already says (« Aucun contrat artiste »,
+// « Décision requise »): not repeated after it.
+const SAID_BY_DOCUMENT: readonly PartyState[] = ["automatic", "to_choose"];
+
+const lower = (text: string) => text.charAt(0).toLowerCase() + text.slice(1);
+
+/** One party in words, for the Brief and its PDF, as a person would say it
+ * (Sacha, 03/12/2026: « PDS · Artiste principal · Aucun contrat artiste ·
+ * Automatique » read like a machine): « PDS (Néons) : artiste principal,
+ * aucun contrat artiste », « Aya Nour : artiste invitée, contrat de
+ * participation / featuring (proposé), suivi par Lina Haddad ». */
 export function partyLineText(
   line: LegalPartyLine,
   ownerName: (personId: string) => string | null,
@@ -71,14 +81,20 @@ export function partyLineText(
   const head = line.titles.length
     ? `${line.name} (${line.titles.join(", ")})`
     : line.name;
-  const owner = line.ownerId ? ownerName(line.ownerId) : null;
-  return [
-    head,
-    partySituation(line),
-    partyDocument(line),
-    partyStateLabel(line.state),
-    line.automatic ? null : owner ? t.owner(owner) : null,
+  const owner =
+    line.ownerId && !line.automatic ? ownerName(line.ownerId) : null;
+  const document =
+    line.state === "to_choose"
+      ? lower(partyStateLabel(line.state))
+      : lower(partyDocument(line));
+  const state = SAID_BY_DOCUMENT.includes(line.state)
+    ? null
+    : lower(partyStateLabel(line.state));
+  return `${head} : ${[
+    lower(partySituation(line)),
+    state ? `${document} (${state})` : document,
+    owner ? t.ownedBy(owner) : null,
   ]
     .filter(Boolean)
-    .join(" · ");
+    .join(", ")}`;
 }

@@ -92,10 +92,6 @@ export const strategyDimensions = {
   },
   confirmAll: (n: number) => (n > 1 ? `Confirmer les ${n}` : "Confirmer"),
   confirming: "Confirmation…",
-  confirmAllHint: (n: number) =>
-    n > 1
-      ? "Tout est juste ? Confirmez-les ensemble, ou modifiez ou écartez une ligne d'abord."
-      : "C'est juste ? Confirmez-la, ou modifiez-la ou écartez-la d'abord.",
   counter: (complete: number, toDecide: number, toComplete: number) =>
     `${complete} ${complete > 1 ? "complétées" : "complétée"} · ${toDecide} à arbitrer · ${toComplete} à compléter`,
   frozenCallout: "La Stratégie est figée pendant sa validation.",

@@ -67,7 +67,7 @@ export function LocationSection({
           </ToneCallout>
         )}
         <FactList
-          emptyLabel={fr.productionPreprod.notFilled}
+          hideEmpty
           facts={[
             { label: t.fields.name, value: logistics.locationName },
             { label: t.fields.address, value: logistics.locationAddress },

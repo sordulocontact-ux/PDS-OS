@@ -6,6 +6,7 @@ import { transcriptSchema } from "@/lib/ai/schemas/transcript";
 import type { Access } from "@/lib/auth/access";
 import { analyseForFraming } from "@/lib/framing/analyse";
 import { loadFramingKnowledge } from "@/lib/framing/knowledge";
+import { todayInParis } from "@/lib/insights/dates";
 import type { Database } from "@/lib/supabase/database.types";
 
 /**
@@ -22,7 +23,7 @@ export async function analyseFramingCall(
 ): Promise<boolean> {
   const { data: call } = await supabase
     .from("calls")
-    .select("project_id")
+    .select("project_id, occurred_at")
     .eq("id", callId)
     .maybeSingle();
   if (!call?.project_id) return false;
@@ -68,6 +69,7 @@ export async function analyseFramingCall(
     kind: "call",
     reportId: report.data.id,
     transcript: parsed.data,
+    saidOn: todayInParis(new Date(call.occurred_at)),
   });
   return result.ok && result.proposed > 0;
 }

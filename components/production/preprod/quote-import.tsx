@@ -8,6 +8,7 @@ import { OptionSelect } from "@/components/framing/option-select";
 import { Button } from "@/components/ui/button";
 import { Checkbox } from "@/components/ui/checkbox";
 import { DialogFormActions } from "@/components/ui/dialog-form-actions";
+import { FormRows } from "@/components/ui/form-row";
 import { FormDialog } from "@/components/ui/form-dialog";
 import { Input } from "@/components/ui/input";
 import { ToneCallout } from "@/components/ui/tone-callout";
@@ -99,7 +100,6 @@ export function QuoteImportButton({
         open={open}
         onOpenChange={setOpen}
         title={t.title(file.fileName)}
-        description={t.description}
         closeLabel={fr.productionPost.close}
         size="wide"
       >
@@ -149,7 +149,7 @@ export function QuoteImportButton({
               {proposals.fromImage && (
                 <ToneCallout tone="warning">{t.fromImage}</ToneCallout>
               )}
-              <div className="grid gap-4 sm:grid-cols-2">
+              <FormRows>
                 <Field
                   name="supplier"
                   label={t.supplier}
@@ -167,13 +167,13 @@ export function QuoteImportButton({
                       : centsToInput(proposals.depositCents)
                   }
                 />
-              </div>
-              <Field
-                name="conditions"
-                label={t.conditions}
-                maxLength={1000}
-                defaultValue={proposals.conditions ?? ""}
-              />
+                <Field
+                  name="conditions"
+                  label={t.conditions}
+                  maxLength={1000}
+                  defaultValue={proposals.conditions ?? ""}
+                />
+              </FormRows>
               {proposals.taxes && (
                 <p className="text-sm text-muted-foreground">
                   {t.taxes(proposals.taxes)}

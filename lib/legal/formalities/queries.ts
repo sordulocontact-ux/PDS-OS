@@ -49,6 +49,7 @@ export async function loadFormalities(
     publisherSplits,
     release,
     distribution,
+    splits,
   ] = await Promise.all([
     supabase
       .from("masters")
@@ -106,16 +107,31 @@ export async function loadFormalities(
       .select("territory_mode, territories")
       .eq("project_id", project.id)
       .maybeSingle(),
+    confirmedSplits(supabase, masterIds),
   ]);
+  // The publishers of a title: those of its confirmed split when it names
+  // any (PDS Éditions among them, JUR-03), else those of the title's own
+  // publishing split (Catalogue). Never typed twice (Verre clair, 07/12).
+  const publishersOf = (masterId: string) => {
+    const confirmed = (splits.get(masterId) ?? []).filter(
+      (s) => s.role === "publisher",
+    );
+    return confirmed.length > 0
+      ? confirmed.map((s) => ({ party: s.name, contact_id: s.contactId }))
+      : (publisherSplits.data ?? [])
+          .filter((s) => s.master_id === masterId)
+          .map((s) => ({ party: s.party, contact_id: s.contact_id }));
+  };
   // A main artist's Réseau contact (the one linked to the artist).
   const artistContact = (p: {
     artist: { contacts: Array<{ id: string }> } | null;
   }) => p.artist?.contacts[0]?.id ?? null;
   const contactIds = [
     ...new Set([
-      ...[...(credits.data ?? []), ...(publisherSplits.data ?? [])].flatMap(
-        (c) => (c.contact_id ? [c.contact_id] : []),
-      ),
+      ...[
+        ...(credits.data ?? []),
+        ...masterIds.flatMap((id) => publishersOf(id)),
+      ].flatMap((c) => (c.contact_id ? [c.contact_id] : [])),
       ...(performers.data ?? []).flatMap((p) => {
         const id = artistContact(p);
         return id ? [id] : [];
@@ -123,46 +139,44 @@ export async function loadFormalities(
     ]),
   ];
   const fIds = (formalities.data ?? []).map((f) => f.id);
-  const [details, values, documents, signatures, splits, links] =
-    await Promise.all([
-      contactIds.length > 0
-        ? supabase
-            .from("contact_legal_details")
-            .select("contact_id, details")
-            .in("contact_id", contactIds)
-        : Promise.resolve(none),
-      fIds.length > 0
-        ? supabase
-            .from("legal_formality_values")
-            .select("formality_id, field_key, value, source, status")
-            .in("formality_id", fIds)
-        : Promise.resolve(none),
-      fIds.length > 0
-        ? supabase
-            .from("legal_formality_documents")
-            .select("formality_id, version, created_at")
-            .in("formality_id", fIds)
-            .order("version", { ascending: false })
-        : Promise.resolve(none),
-      fIds.length > 0
-        ? supabase
-            .from("legal_formality_signatures")
-            .select(
-              "id, formality_id, document_version, signer, role, status, proof, signed_at, contact_id, via, signed_on, file_path, house, superseded_at",
-            )
-            .in("formality_id", fIds)
-        : Promise.resolve(none),
-      confirmedSplits(supabase, masterIds),
-      // Who has a private page on this project (/c/): they sign there.
-      fIds.length > 0
-        ? supabase
-            .from("project_contact_links")
-            .select("contact_id")
-            .eq("project_id", project.id)
-            .is("revoked_at", null)
-            .gt("expires_at", new Date().toISOString())
-        : Promise.resolve(none),
-    ]);
+  const [details, values, documents, signatures, links] = await Promise.all([
+    contactIds.length > 0
+      ? supabase
+          .from("contact_legal_details")
+          .select("contact_id, details")
+          .in("contact_id", contactIds)
+      : Promise.resolve(none),
+    fIds.length > 0
+      ? supabase
+          .from("legal_formality_values")
+          .select("formality_id, field_key, value, source, status")
+          .in("formality_id", fIds)
+      : Promise.resolve(none),
+    fIds.length > 0
+      ? supabase
+          .from("legal_formality_documents")
+          .select("formality_id, version, created_at")
+          .in("formality_id", fIds)
+          .order("version", { ascending: false })
+      : Promise.resolve(none),
+    fIds.length > 0
+      ? supabase
+          .from("legal_formality_signatures")
+          .select(
+            "id, formality_id, document_version, signer, role, status, proof, signed_at, contact_id, via, signed_on, file_path, house, superseded_at",
+          )
+          .in("formality_id", fIds)
+      : Promise.resolve(none),
+    // Who has a private page on this project (/c/): they sign there.
+    fIds.length > 0
+      ? supabase
+          .from("project_contact_links")
+          .select("contact_id")
+          .eq("project_id", project.id)
+          .is("revoked_at", null)
+          .gt("expires_at", new Date().toISOString())
+      : Promise.resolve(none),
+  ]);
   const linked = new Set((links.data ?? []).map((l) => l.contact_id));
   // The signed bulletins deposited by a link: « Voir le PDF », one hour.
   // With the proofs of deposit and registration (JUR-03), by their path.
@@ -227,13 +241,11 @@ export async function loadFormalities(
             contactId: c.contact_id,
             details: c.contact_id ? (detailsOf.get(c.contact_id) ?? {}) : {},
           })),
-        publishers: (publisherSplits.data ?? [])
-          .filter((s) => s.master_id === m.id)
-          .map((s) => ({
-            name: s.party,
-            contactId: s.contact_id,
-            details: s.contact_id ? (detailsOf.get(s.contact_id) ?? {}) : {},
-          })),
+        publishers: publishersOf(m.id).map((s) => ({
+          name: s.party,
+          contactId: s.contact_id,
+          details: s.contact_id ? (detailsOf.get(s.contact_id) ?? {}) : {},
+        })),
         signedPublishingContract: publishing.data?.title ?? null,
         splitShares: splits.get(m.id) ?? null,
         releaseDate: release.data?.planned_release_date ?? null,
@@ -373,7 +385,9 @@ async function confirmedSplits(
   );
   const { data: entries } = await supabase
     .from("legal_split_entries")
-    .select("version_id, role, share, contact_id, house")
+    .select(
+      "version_id, role, share, contact_id, house, name, position, represents",
+    )
     .in("version_id", [...latest.values()]);
   const byMaster = new Map<string, SplitShare[]>();
   for (const e of entries ?? []) {
@@ -384,6 +398,9 @@ async function confirmedSplits(
       ...(byMaster.get(master) ?? []),
       {
         contactId: e.contact_id,
+        name: e.name,
+        position: e.position,
+        represents: e.represents ?? [],
         role: e.role,
         share: exactShare(units).replace(",", "."),
         house: e.house,

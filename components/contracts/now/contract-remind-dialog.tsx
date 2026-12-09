@@ -55,7 +55,6 @@ export function ContractRemindDialog({
       variant="outline"
       size="lg"
       title={t.title(name)}
-      description={t.description}
       wide
     >
       {() => (

@@ -9,6 +9,7 @@ import { FormMessage } from "@/components/auth/form-message";
 import { useFramingAction } from "@/components/framing/use-framing-action";
 import { OptionSelect } from "@/components/projects/option-select";
 import { DialogButton } from "@/components/ui/dialog-button";
+import { FormRows } from "@/components/ui/form-row";
 import { MarkedText } from "@/components/ui/marked-text";
 import { DialogFormActions } from "@/components/ui/dialog-form-actions";
 import type { CallAction } from "@/lib/calls/outcomes";
@@ -40,7 +41,7 @@ export function ActionTaskButton({
 }: Target & { action: CallAction }) {
   const t = fr.callPage.task;
   return (
-    <DialogButton label={t.action} title={t.title} description={t.description}>
+    <DialogButton label={t.action} title={t.title}>
       {(close) => <TaskForm action={action} target={target} onDone={close} />}
     </DialogButton>
   );
@@ -115,41 +116,43 @@ function TaskForm({
         )}
       </div>
       {error && <FormMessage kind="error">{error}</FormMessage>}
-      {!target.projectId && (
-        <OptionSelect
-          name="project"
-          label={t.project}
-          required
-          items={Object.fromEntries(
-            target.projects.map((p) => [p.id, p.title]),
-          )}
-          defaultValue={project || null}
-          onValueChange={setProject}
-          error={shown.project}
-        />
-      )}
-      <OptionSelect
-        name="assignee"
-        label={t.assignee}
-        required
-        placeholder={t.assigneePlaceholder}
-        items={Object.fromEntries(
-          target.members.map((m) => [m.personId, m.name]),
+      <FormRows>
+        {!target.projectId && (
+          <OptionSelect
+            name="project"
+            label={t.project}
+            required
+            items={Object.fromEntries(
+              target.projects.map((p) => [p.id, p.title]),
+            )}
+            defaultValue={project || null}
+            onValueChange={setProject}
+            error={shown.project}
+          />
         )}
-        defaultValue={assignee || null}
-        onValueChange={setAssignee}
-        error={shown.assignee}
-      />
-      <Field
-        name="due"
-        type="date"
-        label={t.due}
-        aria-required
-        min={today}
-        value={due}
-        onChange={(event) => setDue(event.target.value)}
-        error={shown.due}
-      />
+        <OptionSelect
+          name="assignee"
+          label={t.assignee}
+          required
+          placeholder={t.assigneePlaceholder}
+          items={Object.fromEntries(
+            target.members.map((m) => [m.personId, m.name]),
+          )}
+          defaultValue={assignee || null}
+          onValueChange={setAssignee}
+          error={shown.assignee}
+        />
+        <Field
+          name="due"
+          type="date"
+          label={t.due}
+          aria-required
+          min={today}
+          value={due}
+          onChange={(event) => setDue(event.target.value)}
+          error={shown.due}
+        />
+      </FormRows>
       <DialogFormActions
         onCancel={onDone}
         submitLabel={t.action}

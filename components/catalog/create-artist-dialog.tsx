@@ -8,7 +8,6 @@ import { DeezerArtistSearch } from "@/components/catalog/deezer-artist-search";
 import {
   Dialog,
   DialogContent,
-  DialogDescription,
   DialogHeader,
   DialogTitle,
 } from "@/components/ui/dialog";
@@ -47,7 +46,6 @@ export function CreateArtistDialog({
       <DialogContent closeLabel={t.close}>
         <DialogHeader>
           <DialogTitle>{t.title}</DialogTitle>
-          <DialogDescription>{t.description}</DialogDescription>
         </DialogHeader>
         {/* Mounted per opening: every opening starts from a blank state. */}
         {open && (

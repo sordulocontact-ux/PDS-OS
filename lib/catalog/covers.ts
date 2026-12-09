@@ -25,11 +25,12 @@ type Row = {
 /**
  * The cover of each title (lib/catalog/cover-rules.ts), by title id: the
  * latest version of the most recently updated « Pochette » file that is an
- * image. `masterId` narrows to one title; without it, every title the
+ * image. `masterId` narrows to one title (or a few: a collective's sons in
+ * its Juridique); without it, every title the
  * viewer reads (RLS), in one read run beside the list's own.
  */
 export async function listMasterCovers(
-  masterId?: string,
+  masterId?: string | string[],
 ): Promise<Map<string, MasterCover>> {
   const covers = new Map<string, MasterCover>();
   const supabase = await createClient();
@@ -39,9 +40,11 @@ export async function listMasterCovers(
       "id, master_id, series_id, version, path, mime, file_name, created_at",
     )
     .eq("category", "artwork");
-  const { data, error } = await (masterId
-    ? select.eq("master_id", masterId)
-    : select);
+  const { data, error } = await (Array.isArray(masterId)
+    ? select.in("master_id", masterId)
+    : masterId
+      ? select.eq("master_id", masterId)
+      : select);
   if (error) {
     console.error("listMasterCovers:", error.message);
     return covers;

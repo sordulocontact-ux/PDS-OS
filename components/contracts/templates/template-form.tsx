@@ -15,8 +15,8 @@ import {
 } from "@/components/contracts/templates/template-source-field";
 import { useValueFinder } from "@/components/contracts/templates/use-value-finder";
 import { OptionSelect } from "@/components/projects/option-select";
-import { Button } from "@/components/ui/button";
 import { ChipChoice } from "@/components/ui/chip-choice";
+import { DialogFormActions } from "@/components/ui/dialog-form-actions";
 import { ToneCallout } from "@/components/ui/tone-callout";
 import { CONTRACT_TYPES, type ContractType } from "@/lib/contracts/types";
 import { contracts } from "@/lib/i18n/fr/contracts";
@@ -265,19 +265,12 @@ export function TemplateForm({
         </div>
         <div className="flex flex-col gap-3 @5xl:col-start-2 @5xl:row-start-2 @5xl:self-start">
           {error && <FormMessage kind="error">{error}</FormMessage>}
-          <div className="flex flex-col-reverse gap-2 sm:flex-row sm:justify-end">
-            <Button type="button" variant="ghost" size="lg" onClick={onCancel}>
-              {t.cancel}
-            </Button>
-            <Button
-              type="submit"
-              size="lg"
-              disabled={pending}
-              aria-busy={pending || undefined}
-            >
-              {pending ? t.form.submitting : (submitLabel ?? t.form.submit)}
-            </Button>
-          </div>
+          <DialogFormActions
+            pending={pending}
+            submitLabel={submitLabel ?? t.form.submit}
+            pendingLabel={t.form.submitting}
+            onCancel={onCancel}
+          />
         </div>
       </div>
     </form>

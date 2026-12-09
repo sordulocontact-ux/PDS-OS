@@ -9,6 +9,8 @@ import { Button } from "@/components/ui/button";
 import { ChipMultiChoice } from "@/components/ui/chip-choice";
 import { DialogFormActions } from "@/components/ui/dialog-form-actions";
 import { FormDialog } from "@/components/ui/form-dialog";
+import { FormMore } from "@/components/ui/form-more";
+import { FormRows } from "@/components/ui/form-row";
 import { useWriteSubmit } from "@/components/ui/use-write-submit";
 import { dialogs } from "@/lib/i18n/fr/dialogs";
 import { masterFileRequests } from "@/lib/i18n/fr/master-file-requests";
@@ -61,7 +63,6 @@ export function RequestFilesButton({
         open={open}
         onOpenChange={setOpen}
         title={t.title}
-        description={t.description}
         closeLabel={fr.dialogs.close}
       >
         {open && (
@@ -136,46 +137,58 @@ function RequestFilesForm({
         );
       }}
     >
-      <ChipMultiChoice
-        name="titleIds"
-        legend={t.titles}
-        required
-        options={titles.map((x) => ({
-          value: x.titleId,
-          label: x.askedOf ? t.titleAsked(x.label, x.askedOf) : x.label,
-        }))}
-        value={picked}
-        onChange={(next) => {
-          setPicked(next);
-          setMissing(null);
-        }}
-        error={missing === "titles" ? t.errors.titlesRequired : undefined}
-      />
-      <OptionSelect
-        id="file-request-person"
-        name="personId"
-        label={t.person}
-        placeholder={t.personPlaceholder}
-        required
-        items={Object.fromEntries(
-          recipients.map((r) => [
-            r.personId,
-            `${r.name} · ${t.reasons[r.reason] ?? r.reason}`,
-          ]),
-        )}
-        onValueChange={(next) => {
-          setPerson(next);
-          setMissing(null);
-        }}
-        error={missing === "person" ? t.errors.personRequired : undefined}
-      />
-      <TextareaField
-        name="note"
-        label={t.note}
-        placeholder={t.notePlaceholder}
-        maxLength={1000}
-        rows={3}
-      />
+      <FormRows>
+        <ChipMultiChoice
+          name="titleIds"
+          legend={t.titles}
+          required
+          options={titles.map((x) => ({
+            value: x.titleId,
+            label: x.askedOf ? t.titleAsked(x.label, x.askedOf) : x.label,
+          }))}
+          value={picked}
+          onChange={(next) => {
+            setPicked(next);
+            setMissing(null);
+          }}
+          error={missing === "titles" ? t.errors.titlesRequired : undefined}
+        />
+        <OptionSelect
+          id="file-request-person"
+          name="personId"
+          label={t.person}
+          placeholder={t.personPlaceholder}
+          required
+          items={Object.fromEntries(
+            recipients.map((r) => [
+              r.personId,
+              `${r.name} · ${t.reasons[r.reason] ?? r.reason}`,
+            ]),
+          )}
+          onValueChange={(next) => {
+            setPerson(next);
+            setMissing(null);
+          }}
+          error={missing === "person" ? t.errors.personRequired : undefined}
+        />
+        <FormMore
+          items={[
+            {
+              key: "note",
+              label: t.note,
+              content: (
+                <TextareaField
+                  name="note"
+                  label={t.note}
+                  placeholder={t.notePlaceholder}
+                  maxLength={1000}
+                  rows={3}
+                />
+              ),
+            },
+          ]}
+        />
+      </FormRows>
       {error && <FormMessage kind="error">{error}</FormMessage>}
       <DialogFormActions
         pending={pending}

@@ -6,7 +6,10 @@ import {
   RenameTitleForm,
   type ArtistChoices,
 } from "@/components/projects/titles/title-forms";
-import type { Credit } from "@/components/projects/titles/board-rows";
+import type {
+  Credit,
+  InvitedOn,
+} from "@/components/projects/titles/board-rows";
 import { FormDialog } from "@/components/ui/form-dialog";
 import { ReasonForm } from "@/components/ui/reason-form";
 import { dialogs } from "@/lib/i18n/fr/dialogs";
@@ -38,7 +41,7 @@ export function TitleDialogs({
   title: RecapTitle;
   label: string;
   artists: ArtistChoices;
-  invitedOn: Record<string, string[]>;
+  invitedOn: InvitedOn;
   masterOptions: Record<string, string>;
   canManage: boolean;
   credit: Credit;
@@ -69,6 +72,7 @@ export function TitleDialogs({
           title={title}
           artists={artists}
           invitedOn={invitedOn}
+          label={label}
           onDone={close}
         />
       </FormDialog>

@@ -16,8 +16,8 @@ const fr = { framingIntel, framingJourney };
  * The two ways in (proto frEntry / prepGate « frame »): « Commencer le
  * cadrage » (PO reads the initial context, then asks one question at a
  * time) and « Préparer un échange » (the common call form, in the step).
- * « Recommandé » on the one the code chose, on the left, its reason under
- * the cards (Figma PDS OS 304:20801). The form's « Revenir au choix »
+ * « Recommandé » on the one the code chose, on the left (Figma PDS OS
+ * 304:20801), no reason under the cards (Sacha, 03/12/2026). The form's « Revenir au choix »
  * goes back to the cards until the call is created. Once started with PO
  * (`started`), the cards stay: « Reprendre avec PO » or an exchange after
  * all — the way in can always change (Sacha 01/11/2026).
@@ -25,14 +25,12 @@ const fr = { framingIntel, framingJourney };
 export function StartWays({
   projectId,
   recommended,
-  reason,
   callDefaults,
   started = false,
   startedOn = null,
 }: {
   projectId: string;
   recommended: "call" | "po";
-  reason: string | null;
   callDefaults: CallPrepDefaults;
   started?: boolean;
   // « 28/10 »: when the Cadrage was started with PO, said on its card
@@ -62,7 +60,6 @@ export function StartWays({
       <StartChoices
         legend={started ? t.changeLegend : undefined}
         recommended={recommended}
-        reason={reason}
         pending={starting ? "po" : null}
         choices={[
           {

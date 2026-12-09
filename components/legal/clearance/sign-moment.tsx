@@ -9,6 +9,7 @@ import { Button } from "@/components/ui/button";
 import { DocumentCard } from "@/components/ui/document-card";
 import { FactRow, FactRows } from "@/components/ui/fact-row";
 import { StatusBadge } from "@/components/ui/status-badge";
+import { ToneCallout } from "@/components/ui/tone-callout";
 import { routes } from "@/lib/auth/redirects";
 import { contracts } from "@/lib/i18n/fr/contracts";
 import { legalClearance } from "@/lib/i18n/fr/legal-clearance";
@@ -182,7 +183,7 @@ export function SignMoment({
       ) : (
         <>
           {contracts.every((c) => c.proof.length === 0) && (
-            <p className="text-sm text-muted-foreground">{t.sentHint}</p>
+            <ToneCallout tone="info">{t.sentHint}</ToneCallout>
           )}
           {context.organizationId &&
             contracts

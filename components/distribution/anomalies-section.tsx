@@ -1,5 +1,4 @@
-import Link from "next/link";
-
+import { buttonVariants, ButtonRoll } from "@/components/ui/button";
 import {
   AnomalyStateButton,
   ReportAnomalyButton,
@@ -8,20 +7,26 @@ import {
   PrepareNextLink,
   type PrepareNext,
 } from "@/components/distribution/dossier/prepare-next-link";
-import { PageSection } from "@/components/shell/page-section";
-import { StatusBadge } from "@/components/ui/status-badge";
+import { FactSourceHint } from "@/components/ui/fact-source-hint";
+import { StatusDot } from "@/components/ui/status-dot";
+import { ViewLink } from "@/components/ui/view-link";
 import { isOpen, moduleHref, type Anomaly } from "@/lib/distribution/anomalies";
 import { distribution } from "@/lib/i18n/fr/distribution";
+import { distributionJourney } from "@/lib/i18n/fr/distribution-journey";
 import { formatShortDate } from "@/lib/release/format";
 import { anomalySeverityTone, anomalyStateTone } from "@/lib/ui/state-tones";
+import { formatShortDay } from "@/lib/utils/day";
 
-const fr = { distribution };
+const fr = { distribution, distributionJourney };
 
 const t = fr.distribution.anomalies;
 
 /**
- * The anomalies (§ 9, CA12): what is wrong, how serious, and the module
- * where it is corrected, opened from here; Distribution never corrects.
+ * The anomalies as cards (§ 9, CA12; audit du 04/12/2026, lot 8: in the
+ * frame anchored at the right of every step, no page apart): what is
+ * wrong, how serious, its state, and the module where it is corrected,
+ * opened from here — Distribution never corrects. Who reported it and when
+ * behind ⓘ. « Signaler une anomalie » first, for who may.
  */
 export function AnomaliesSection({
   projectId,
@@ -49,98 +54,71 @@ export function AnomaliesSection({
   const nameOf = (key: string | null) =>
     key ? (platforms.find((p) => p.key === key)?.name ?? key) : null;
   return (
-    <PageSection
-      id="anomalies"
-      title={t.title}
-      description={t.description}
-      card
-      action={
-        canCheck ? (
+    <div className="flex flex-col gap-3">
+      {canCheck && (
+        <span>
           <ReportAnomalyButton projectId={projectId} platforms={platforms} />
-        ) : undefined
-      }
-    >
+        </span>
+      )}
       {anomalies.length === 0 ? (
-        <p className="text-sm text-muted-foreground">
+        <p className="text-body-sm text-[color:var(--text-secondary)]">
           {uncheckedChecks > 0 ? t.emptyChecks : t.empty}
         </p>
       ) : (
-        <ul className="flex flex-col gap-5">
-          {anomalies.map((anomaly) => (
-            <li
-              key={anomaly.id}
-              className="flex flex-col gap-2 sm:flex-row sm:items-start sm:justify-between sm:gap-4"
-            >
-              <div className="grid min-w-0 gap-1">
-                <p className="flex flex-wrap items-center gap-2 font-medium">
-                  {t.kinds[anomaly.kind]}
-                  <StatusBadge
-                    tone={anomalySeverityTone[anomaly.severity]}
-                    size="sm"
-                  >
-                    {t.severities[anomaly.severity]}
-                  </StatusBadge>
-                  <StatusBadge tone={anomalyStateTone[anomaly.state]} size="sm">
-                    {t.states[anomaly.state]}
-                  </StatusBadge>
-                </p>
-                <p className="text-sm break-words">{anomaly.description}</p>
-                {anomaly.platform && (
-                  <p className="text-sm text-muted-foreground">
-                    {t.platform(nameOf(anomaly.platform) ?? anomaly.platform)}
-                  </p>
+        anomalies.map((anomaly) => (
+          <article
+            key={anomaly.id}
+            className="flex flex-col gap-2 rounded-xl border border-[color:var(--border-hairline)] bg-card p-4"
+          >
+            <span className="flex flex-wrap items-center justify-between gap-2">
+              <span className="flex items-center gap-1">
+                <b className="font-semibold">{t.kinds[anomaly.kind]}</b>
+                <FactSourceHint
+                  label={[
+                    t.reported(anomaly.reportedBy, formatShortDate(anomaly.reportedAt), anomaly.version),
+                    anomaly.stateAt
+                      ? `${t.stateLine(t.states[anomaly.state], anomaly.stateBy, formatShortDate(anomaly.stateAt))}${anomaly.stateNote ? ` · « ${anomaly.stateNote} »` : ""}`
+                      : null,
+                  ]
+                    .filter(Boolean)
+                    .join(" — ")}
+                />
+              </span>
+              <span className="flex flex-wrap items-center gap-3">
+                <StatusDot tone={anomalySeverityTone[anomaly.severity]} label={t.severities[anomaly.severity]} showLabel />
+                <StatusDot tone={anomalyStateTone[anomaly.state]} label={t.states[anomaly.state]} showLabel />
+              </span>
+            </span>
+            <p className="break-words">{anomaly.description}</p>
+            {anomaly.action && (
+              <p className="text-body-sm text-[color:var(--text-secondary)]">
+                {fr.distributionJourney.platforms.anomalyAction(
+                  anomaly.action,
+                  anomaly.ownerName,
+                  anomaly.dueOn ? formatShortDay(anomaly.dueOn, { bare: true }) : null,
                 )}
-                <p className="text-sm">
-                  <span className="text-muted-foreground">
-                    {t.correctIn(t.modules[anomaly.module])}
-                  </span>{" "}
-                  <Link
-                    href={moduleHref(anomaly.module, {
-                      projectId,
-                      masterId,
-                      releaseId,
-                    })}
-                    className="font-medium underline-offset-4 hover:underline focus-visible:underline"
-                  >
-                    {t.open}
-                  </Link>
-                </p>
-                <p className="text-sm text-muted-foreground">
-                  {t.reported(
-                    anomaly.reportedBy,
-                    formatShortDate(anomaly.reportedAt),
-                    anomaly.version,
-                  )}
-                </p>
-                {anomaly.stateAt && (
-                  <p className="text-sm break-words text-muted-foreground">
-                    {t.stateLine(
-                      t.states[anomaly.state],
-                      anomaly.stateBy,
-                      formatShortDate(anomaly.stateAt),
-                    )}
-                    {anomaly.stateNote && ` · « ${anomaly.stateNote} »`}
-                  </p>
-                )}
-              </div>
-              {(canCheck || (prepare && isOpen(anomaly))) && (
-                <div className="flex shrink-0 flex-wrap gap-2">
-                  {prepare && isOpen(anomaly) && (
-                    <PrepareNextLink next={prepare} />
-                  )}
-                  {canCheck && (
-                    <AnomalyStateButton
-                      projectId={projectId}
-                      anomalyId={anomaly.id}
-                      state={anomaly.state}
-                    />
-                  )}
-                </div>
+              </p>
+            )}
+            {anomaly.platform && (
+              <p className="text-body-sm text-[color:var(--text-secondary)]">
+                {t.platform(nameOf(anomaly.platform) ?? anomaly.platform)}
+              </p>
+            )}
+            <span className="mt-1 flex flex-wrap items-center gap-2">
+              <ViewLink
+                href={moduleHref(anomaly.module, { projectId, masterId, releaseId })}
+                className={buttonVariants({ variant: "outline", size: "sm" })}
+              >
+                <ButtonRoll>{t.correctIn(t.modules[anomaly.module])}</ButtonRoll>
+              </ViewLink>
+              {prepare && isOpen(anomaly) && <PrepareNextLink next={prepare} />}
+              {canCheck && (
+                <AnomalyStateButton projectId={projectId} anomalyId={anomaly.id} state={anomaly.state} />
               )}
-            </li>
-          ))}
-        </ul>
+            </span>
+          </article>
+        ))
       )}
-    </PageSection>
+    </div>
   );
 }

@@ -6,6 +6,8 @@ import { Field } from "@/components/auth/field";
 import { FormMessage } from "@/components/auth/form-message";
 import { TextareaField } from "@/components/auth/textarea-field";
 import { Button } from "@/components/ui/button";
+import { DialogFormActions } from "@/components/ui/dialog-form-actions";
+import { FormRows } from "@/components/ui/form-row";
 import { FormDialog } from "@/components/ui/form-dialog";
 import { production } from "@/lib/i18n/fr/production";
 import { setDeliverableFinal } from "@/lib/production/actions";
@@ -19,7 +21,6 @@ export function FinalFileButton({
   projectId,
   deliverableId,
   current,
-  onVersion = false,
   proposed = null,
 }: {
   projectId: string;
@@ -78,55 +79,41 @@ export function FinalFileButton({
           setOpen(next);
         }}
         title={t.finalTitle}
-        description={
-          onVersion ? t.finalDescriptionOnVersion : t.finalDescription
-        }
         closeLabel={t.close}
       >
-        <form noValidate className="flex flex-col gap-5" onSubmit={submit}>
-          <Field
-            name="url"
-            label={t.finalUrl}
-            hint={
-              !current && proposed
-                ? t.finalUrlProposed(proposed.version)
-                : t.finalUrlHint
-            }
-            type="url"
-            inputMode="url"
-            required
-            maxLength={2048}
-            placeholder="https://"
-            defaultValue={current?.url ?? proposed?.url ?? ""}
-            error={urlError}
-          />
-          <TextareaField
-            name="note"
-            label={t.finalNote}
-            hint={t.finalNoteHint}
-            rows={2}
-            maxLength={1000}
-            defaultValue={current?.note ?? ""}
-          />
+        <form noValidate className="flex flex-col gap-6" onSubmit={submit}>
+          <FormRows>
+            <Field
+              name="url"
+              label={t.finalUrl}
+              hint={
+                !current && proposed
+                  ? t.finalUrlProposed(proposed.version)
+                  : undefined
+              }
+              type="url"
+              inputMode="url"
+              required
+              maxLength={2048}
+              placeholder="https://"
+              defaultValue={current?.url ?? proposed?.url ?? ""}
+              error={urlError}
+            />
+            <TextareaField
+              name="note"
+              label={t.finalNote}
+              rows={2}
+              maxLength={1000}
+              defaultValue={current?.note ?? ""}
+            />
+          </FormRows>
           {error && <FormMessage kind="error">{error}</FormMessage>}
-          <div className="flex flex-col-reverse gap-2 sm:flex-row sm:justify-end">
-            <Button
-              type="button"
-              variant="ghost"
-              size="lg"
-              onClick={() => setOpen(false)}
-            >
-              {t.cancel}
-            </Button>
-            <Button
-              type="submit"
-              size="lg"
-              disabled={pending}
-              aria-busy={pending || undefined}
-            >
-              {pending ? t.saving : t.save}
-            </Button>
-          </div>
+          <DialogFormActions
+            pending={pending}
+            submitLabel={t.save}
+            pendingLabel={t.saving}
+            onCancel={() => setOpen(false)}
+          />
         </form>
       </FormDialog>
     </>

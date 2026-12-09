@@ -153,7 +153,6 @@ function MyFileRequest({
         open={open}
         onOpenChange={setOpen}
         title={t.depositTitle(line.title)}
-        description={t.depositDescription}
         closeLabel={fr.dialogs.close}
       >
         {open && (

@@ -7,7 +7,8 @@ import { FormMessage } from "@/components/auth/form-message";
 import { OptionSelect } from "@/components/framing/option-select";
 import { ChipMultiChoice } from "@/components/ui/chip-choice";
 import { DialogFormActions } from "@/components/ui/dialog-form-actions";
-import { Label } from "@/components/ui/label";
+import { FormHeadTitle } from "@/components/ui/form-head";
+import { FormRow, FormRows } from "@/components/ui/form-row";
 import { useWriteSubmit } from "@/components/ui/use-write-submit";
 import { framingIntel } from "@/lib/i18n/fr/framing-intel";
 import { planSteps } from "@/lib/i18n/fr/plan-steps";
@@ -77,21 +78,17 @@ export function PlanStepForm({
       }}
     >
       {withTitle && (
-        <Field
+        <FormHeadTitle
           name="step-title"
           label={t.title}
-          required
           maxLength={200}
           value={values.title ?? ""}
           onChange={(e) => set({ title: e.target.value })}
           error={tried && titleMissing ? t.missingTitle : undefined}
         />
       )}
-      <div className="grid gap-4 sm:grid-cols-2">
-        <div className="grid gap-1.5">
-          <Label htmlFor="step-column" required>
-            {t.column}
-          </Label>
+      <FormRows>
+        <FormRow label={t.column} htmlFor="step-column" required>
           <OptionSelect
             id="step-column"
             label={t.column}
@@ -100,16 +97,8 @@ export function PlanStepForm({
             value={values.column}
             onChange={(v) => set({ column: v as PlanColumn })}
           />
-        </div>
-        <Field
-          name="step-due"
-          type="date"
-          label={t.due}
-          value={values.dueDate ?? ""}
-          onChange={(e) => set({ dueDate: e.target.value || null })}
-        />
-        <div className="grid gap-1.5">
-          <Label htmlFor="step-pilot">{t.pilot}</Label>
+        </FormRow>
+        <FormRow label={t.pilot} htmlFor="step-pilot">
           <OptionSelect
             id="step-pilot"
             label={t.pilot}
@@ -117,9 +106,8 @@ export function PlanStepForm({
             value={values.ownerPersonId ?? NOBODY}
             onChange={(v) => set({ ownerPersonId: v === NOBODY ? null : v })}
           />
-        </div>
-        <div className="grid gap-1.5">
-          <Label htmlFor="step-executor">{t.executor}</Label>
+        </FormRow>
+        <FormRow label={t.executor} htmlFor="step-executor">
           <OptionSelect
             id="step-executor"
             label={t.executor}
@@ -127,18 +115,25 @@ export function PlanStepForm({
             value={values.executorPersonId ?? NOBODY}
             onChange={(v) => set({ executorPersonId: v === NOBODY ? null : v })}
           />
-        </div>
-      </div>
-      <ChipMultiChoice
-        name="step-depends"
-        legend={t.dependsOn}
-        options={PLAN_WORKFLOWS.filter((w) => w !== workflow).map((w) => ({
-          value: w,
-          label: tp.workflows[w],
-        }))}
-        defaultValue={values.dependsOn ?? []}
-        onChange={(dependsOn) => set({ dependsOn })}
-      />
+        </FormRow>
+        <Field
+          name="step-due"
+          type="date"
+          label={t.due}
+          value={values.dueDate ?? ""}
+          onChange={(e) => set({ dueDate: e.target.value || null })}
+        />
+        <ChipMultiChoice
+          name="step-depends"
+          legend={t.dependsOn}
+          options={PLAN_WORKFLOWS.filter((w) => w !== workflow).map((w) => ({
+            value: w,
+            label: tp.workflows[w],
+          }))}
+          defaultValue={values.dependsOn ?? []}
+          onChange={(dependsOn) => set({ dependsOn })}
+        />
+      </FormRows>
       {error && <FormMessage kind="error">{error}</FormMessage>}
       <DialogFormActions
         pending={pending}

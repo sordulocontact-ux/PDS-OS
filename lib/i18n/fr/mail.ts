@@ -25,7 +25,9 @@ export const mail = {
   attachment: "Pièce jointe",
   message: "Message",
   title: "L'e-mail que PDS OS enverra",
-  line: "De : l'adresse de PO · gardé dans l'historique, c'est la preuve d'envoi",
+  // No « gardé dans l'historique »: no screen shows such a history (Juridique,
+  // finitions du 07/12/2026); the screen only promises what the app does.
+  line: "Envoyé depuis l'adresse de PO",
   fromNetwork: "Réseau",
   added: "Ajouté automatiquement à la fin de l'e-mail :",
   pageLink: "le lien de sa page, sans compte",

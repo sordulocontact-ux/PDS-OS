@@ -2,7 +2,12 @@ import "server-only";
 
 import { trackedCache } from "@/lib/projects/live-deps";
 
-import { asOf, CHECK_METHODS, CHECK_RESULTS } from "@/lib/activations/model";
+import {
+  asOf,
+  CHECK_METHODS,
+  CHECK_RESULTS,
+  COVERAGE_TYPES,
+} from "@/lib/activations/model";
 import type { Reserve } from "@/lib/activations/states";
 import type {
   ActivationRecord,
@@ -137,6 +142,7 @@ export const loadActivationData = trackedCache(async (projectId: string) => {
     targetId: e.target_id,
     agencyRowId: e.agency_row_id,
     kind: e.kind as EvidenceRecord["kind"],
+    coverageType: asOf(COVERAGE_TYPES, e.coverage_type),
     platform: e.platform,
     url: e.url,
     fileId: e.file_id,

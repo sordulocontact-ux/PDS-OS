@@ -18,7 +18,15 @@ const H = 72;
  * two (Ibé 16/11/2026: « qu'on voie soit les jours, soit les mois »).
  * Decorative: the card's sentence says the figures.
  */
-export function TreasurySpark({ treasury }: { treasury: Treasury }) {
+export function TreasurySpark({
+  treasury,
+  axis = true,
+}: {
+  treasury: Treasury;
+  // The days named under the line; off in a narrow card whose title already
+  // names the period (the home's « Finance de décembre »).
+  axis?: boolean;
+}) {
   const points = treasury.points;
   if (points.length < 2) return null;
   const days = points.map((p) => Date.parse(`${p.day}T00:00:00Z`));
@@ -112,10 +120,12 @@ export function TreasurySpark({ treasury }: { treasury: Treasury }) {
           vectorEffect="non-scaling-stroke"
         />
       </svg>
-      <DayAxis
-        ticks={ticks}
-        marker={{ at: todayAt, label: fr.treasury.chart.today }}
-      />
+      {axis && (
+        <DayAxis
+          ticks={ticks}
+          marker={{ at: todayAt, label: fr.treasury.chart.today }}
+        />
+      )}
     </div>
   );
 }

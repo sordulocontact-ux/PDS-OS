@@ -13,6 +13,13 @@ export const productionQuotes = {
     internal: "Aucun devis pour l'instant.",
   },
   add: "Ajouter un devis",
+  // The quote awaited from the company (audit du parcours Marketing, lot 4):
+  // its card, its private link, a way out of every wait.
+  waiting: {
+    send: "Envoyer le lien",
+    line: "Société de production",
+    depositInstead: "Déposer le devis à sa place",
+  },
   addTitle: "Ajouter un devis",
   addDescription:
     "Le devis d'un loueur, ou celui de la société reçu par e-mail. Il arrive « Déposé, à vérifier ».",
@@ -45,51 +52,38 @@ export const productionQuotes = {
   said: (who: string, text: string) => `${who} : « ${text} »`,
   byLink: "la société",
   check: {
-    title: (n: number) => `Vérifier le devis V${n}`,
-    computed: "calculé par le code",
-    amountOk: (amount: string, envelope: string) =>
-      `Montant ${amount} ≤ enveloppe ${envelope}`,
-    amountOver: (amount: string, envelope: string) =>
-      `Montant ${amount} > enveloppe ${envelope}`,
-    amountNoEnvelope: (amount: string) =>
-      `Montant ${amount} : aucune enveloppe fixée pour comparer`,
-    loc: (amount: string, days: number) =>
-      `Dont lieux : ${amount} pour ${days} jour${days > 1 ? "s" : ""} de tournage`,
-    locSource: "le lieu retenu sera comparé à ce montant",
-    locMissing: "Le devis ne dit pas le montant prévu pour les lieux",
-    delay: (shoot: string | null, delivery: string | null) =>
-      `Délais compatibles avec ${
-        [
-          shoot ? `le tournage du ${shoot}` : null,
-          delivery ? `la livraison du ${delivery}` : null,
-        ]
-          .filter(Boolean)
-          .join(" et ") || "les dates de la fiche"
-      }`,
-    scope:
-      "Postes complets : réalisation, équipe, matériel, lieux, régie, postproduction",
-    comment: "Commentaire",
-    commentHint: "Obligatoire pour demander une modification",
+    // Nothing to tick (Sacha, 07/12/2026): the quote is read as a document,
+    // then sent to the validator or sent back for a revision.
+    title: "Vérifier le devis",
+    comment: "Ce qui doit changer",
+    commentHint: "La société le lira.",
     commentRequired: (company: string) =>
       `Dites ce qui doit changer : ${company} le lira.`,
-    submit: (who: string) => `Soumettre à ${who}`,
-    changes: "Demander une modification",
-    incomplete:
-      "Cochez ce que vous avez vérifié, ou demandez une modification.",
+    submit: (who: string) => `Envoyer à ${who}`,
+    changes: "Demander une révision",
+  },
+  // The quote as a document (proto quoteDoc, 07/12/2026): its total and
+  // the gap with the budget planned, a warning that never blocks.
+  doc: {
+    name: (company: string, n: number) => `Devis de ${company} · V${n}`,
+    planned: (amount: string) => `Prévu ${amount}`,
+    pdf: "Voir le PDF",
+    loc: "Dont lieux",
+    delivery: "Livraison proposée",
+    total: "Total",
+    under: (gap: string) => `${gap} sous le budget prévu`,
+    over: (gap: string) => `Dépasse le budget prévu de ${gap}.`,
+    checked: (who: string, at: string) => ` · vérifié par ${who} le ${at}`,
   },
   decide: {
-    title: (n: number) => `Décider du devis V${n}`,
-    checkedBy: (who: string) =>
-      `Vérifié par ${who} : délais et postes cochés, montant dans l'enveloppe.`,
     comment: "Commentaire",
-    commentHint: "Obligatoire pour une modification ou un refus",
-    approve: (n: number) => `Valider le devis V${n}`,
-    changes: "Demander une modification",
+    commentHint: "Obligatoire pour une révision ou un refus",
+    approve: "Valider le devis",
+    changes: "Demander une révision",
     reject: "Refuser",
   },
   active: (n: number, amount: string) => `Référence active : V${n} · ${amount}`,
   activeBy: (who: string, at: string) => `, validée par ${who} le ${at}.`,
-  previous: " Les versions précédentes restent ci-dessous.",
   revision: {
     open: "Demander une révision du devis",
     note: (n: number) =>

@@ -17,6 +17,7 @@ import {
   type MoveTarget,
 } from "@/lib/finance/move-target";
 import { spendsHref } from "@/lib/finance/spend-links";
+import type { FinanceSpend } from "@/lib/finance/spends";
 import {
   addDays,
   type PaidDay,
@@ -42,7 +43,17 @@ export type PlanningMove = {
   balanceCents: number | null;
   // What it opens in the side sheet (its spend, its income, or a link).
   target: MoveTarget;
+  // Put on another day by a drag or « Changer la date » (Ibé, 30/11/2026):
+  // an income still awaited, a spend not paid that no recurring charge
+  // made. Never the real, an engine's move nor a charge's due day.
+  movable: boolean;
 };
+
+// The spends a forecast move may stand for, as Dépenses reads them.
+type SpendFacts = Pick<
+  FinanceSpend,
+  "id" | "status" | "refused" | "recurringChargeId"
+>;
 
 // Under the reserve that day; the low point of the forecast (under the
 // reserve or not).
@@ -59,8 +70,12 @@ export type PlanningDay = {
   marks: PlanningMark[];
 };
 
-function forecastMove(e: Treasury["events"][number]): PlanningMove {
+function forecastMove(
+  e: Treasury["events"][number],
+  spends: ReadonlyMap<string, SpendFacts>,
+): PlanningMove {
   const source: TreasuryEvent["source"] = e.source;
+  const spend = source.kind === "spend" ? spends.get(source.id) : undefined;
   return {
     key: e.key,
     label: e.label,
@@ -78,6 +93,12 @@ function forecastMove(e: Treasury["events"][number]): PlanningMove {
             ? "recurring"
             : source.engine,
     target: targetOfEvent(source),
+    movable:
+      source.kind === "income" ||
+      (spend !== undefined &&
+        spend.status !== "paid" &&
+        !spend.refused &&
+        !spend.recurringChargeId),
   };
 }
 
@@ -89,6 +110,7 @@ export function planningDays({
   incomes,
   paid,
   engines,
+  spends = [],
 }: {
   month: string;
   today: string;
@@ -96,6 +118,8 @@ export function planningDays({
   incomes: Income[];
   paid: PaidDay[];
   engines: EngineData;
+  // What says whether a spend of the forecast may move.
+  spends?: SpendFacts[];
 }): PlanningDay[] {
   const first = `${month}-01`;
   const days: string[] = [];
@@ -108,7 +132,13 @@ export function planningDays({
     if (on < first || on > last) return;
     moves.set(on, [...(moves.get(on) ?? []), move]);
   };
-  const real = { real: true, dueOn: null, balanceCents: null } as const;
+  const real = {
+    real: true,
+    dueOn: null,
+    balanceCents: null,
+    movable: false,
+  } as const;
+  const bySpend = new Map(spends.map((s) => [s.id, s] as const));
 
   for (const income of incomes) {
     for (const r of income.receipts)
@@ -148,7 +178,7 @@ export function planningDays({
       target: fundingsTarget(),
     }),
   );
-  for (const e of treasury?.events ?? []) put(e.day, forecastMove(e));
+  for (const e of treasury?.events ?? []) put(e.day, forecastMove(e, bySpend));
 
   // End-of-day balances; on today, the forecast's point comes after the real.
   const end = new Map<string, number>();

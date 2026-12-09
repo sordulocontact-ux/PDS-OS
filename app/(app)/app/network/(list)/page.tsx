@@ -1,26 +1,37 @@
-import { IconBoxArchive, IconNodes } from "nucleo-sharp-essential";
-import Link from "next/link";
+import {
+  IconBoxArchive,
+  IconFolderOpen,
+  IconNodes,
+  IconUnorderedList,
+} from "nucleo-sharp-essential";
 
 import { LiveViewLink } from "@/components/archive/live-view-link";
 import { FormMessage } from "@/components/auth/form-message";
 import { UrlFilters, type UrlFilterGroup } from "@/components/ui/url-filters";
+import { AddAllToListButton } from "@/components/network/folders/add-all-to-list-button";
+import { NetworkFolders } from "@/components/network/folders/network-folders";
 import { NetworkList } from "@/components/network/network-list";
 import { NewContactButton } from "@/components/network/new-contact-button";
 import { EmptyState } from "@/components/shell/empty-state";
-import { buttonVariants, ButtonRoll } from "@/components/ui/button";
 import { PageContainer } from "@/components/shell/page-container";
 import { PageHeader } from "@/components/shell/page-header";
 import { SectionFrame } from "@/components/shell/section-frame";
 import { DataTableViews } from "@/components/ui/data-table";
+import { ViewToggle } from "@/components/ui/view-toggle";
 import { archiveFilterGroup } from "@/lib/archive/filter";
 import { isArchivedView } from "@/lib/archive/types";
 import { can } from "@/lib/auth/access";
 import { requireApproved } from "@/lib/auth/dal";
 import { routes } from "@/lib/auth/redirects";
 import { fr } from "@/lib/i18n/fr";
+import { networkFolders } from "@/lib/i18n/fr/network-folders";
 import { loadContactProjectTitles } from "@/lib/network/contact-projects";
-import { listNetworkListOptions } from "@/lib/network/lists";
-import { networkListRoutes } from "@/lib/network/lists-types";
+import {
+  asNetworkCategoryId,
+  contactsOfCategory,
+  SPOTTED_CATEGORY,
+} from "@/lib/network/categories";
+import { listNetworkListOptions, listNetworkLists } from "@/lib/network/lists";
 import { listNetworkContacts } from "@/lib/network/queries";
 import {
   asNetworkDomain,
@@ -45,9 +56,15 @@ export const metadata = { title: `${fr.network.title} · ${fr.app.name}` };
 
 /**
  * The network (MVP "Réseau simple"): every person and organization PDS works
- * with, shared by the whole team. Tabs by kind and the spotted artists, then
- * « Filtres » by métier, relation type and city (tickets « Retour PO /
- * Réseau » of 10 and 11/10/2026); the director also sees the archive.
+ * with, shared by the whole team. It opens on its folders (Ibé, 30/11/2026):
+ * the lists and one category per métier; a button switches to the table and
+ * back (Sacha, 09/12/2026: a way to see the Réseau, not one of its filters).
+ * A category (`?metier=`) is the table filtered, as « Tout », « Personnes »
+ * and « Organisations » are (`?tab=`, the table's own views), then
+ * « Filtres » by métier, relation type and city (tickets
+ * « Retour PO / Réseau » of 10 and 11/10/2026). The search of the entry
+ * looks in the whole network. The director also sees the archive, without
+ * folders.
  */
 export default async function NetworkPage({
   searchParams,
@@ -57,7 +74,13 @@ export default async function NetworkPage({
   const params = await searchParams;
   const canArchive = can(access, "archive_records");
   const archived = canArchive && isArchivedView(params.view);
-  const tab = asNetworkView(params.tab);
+  const tabParam = asNetworkView(params.tab);
+  // The spotted artists are a category, their old address still works.
+  const categoryId = archived
+    ? null
+    : (asNetworkCategoryId(params.metier) ??
+      (tabParam === "spotted" ? SPOTTED_CATEGORY : null));
+  const tab = categoryId ? null : tabParam;
   // Several values per filter: any of them.
   const domain = filterValues(params.domain).flatMap(
     (value) => asNetworkDomain(value) ?? [],
@@ -67,31 +90,25 @@ export default async function NetworkPage({
   );
   const city = filterValues(params.city).map(normalizeSearch);
   const canWrite = can(access, "manage_network") && !archived;
-  const [all, projectsOf, lists] = await Promise.all([
+  // Filters and the « Tout » tab keep the table; the entry shows folders.
+  const filtering = isFiltering({
+    domain,
+    relation,
+    city: filterValues(params.city),
+  });
+  const folders =
+    !archived && !categoryId && !tab && params.tab !== "all" && !filtering;
+  const [all, projectsOf, lists, listItems] = await Promise.all([
     listNetworkContacts(archived),
     loadContactProjectTitles(),
     // « Ajouter à une liste » on the people ticked (Ibé, 18/11/2026).
     canWrite ? listNetworkListOptions() : null,
+    folders ? listNetworkLists() : null,
   ]);
   const projects = Object.fromEntries(
     [...projectsOf].map(([id, list]) => [id, list.map((p) => p.title)]),
   );
   const newButton = canWrite ? <NewContactButton /> : null;
-  // « Mes listes » (Ibé, 18/11/2026), beside « Nouveau contact ».
-  const listsLink = (
-    <Link
-      href={networkListRoutes.lists}
-      className={buttonVariants({ variant: "outline", size: "lg" })}
-    >
-      <ButtonRoll>{t.lists.open}</ButtonRoll>
-    </Link>
-  );
-  const action = (
-    <div className="flex flex-wrap gap-2">
-      {listsLink}
-      {all && all.length > 0 && newButton}
-    </div>
-  );
 
   if (!all)
     return (
@@ -109,7 +126,27 @@ export default async function NetworkPage({
       (city.length === 0 ||
         (!!c.city && city.includes(normalizeSearch(c.city)))),
   );
-  const contacts = tab ? filtered.filter((c) => inView(c, tab)) : filtered;
+  // A category: its contacts, under the same filters.
+  const inCategory = categoryId
+    ? new Set(contactsOfCategory(all, categoryId).map((c) => c.id))
+    : null;
+  const scoped = inCategory
+    ? filtered.filter((c) => inCategory.has(c.id))
+    : filtered;
+  const contacts = tab ? scoped.filter((c) => inView(c, tab)) : scoped;
+  const categoryName = categoryId ? fr.network.folders.names[categoryId] : "";
+  const action = (
+    <div className="flex flex-wrap gap-2">
+      {categoryId && lists && (
+        <AddAllToListButton
+          lists={lists}
+          contactIds={contactsOfCategory(all, categoryId).map((c) => c.id)}
+          categoryName={categoryName}
+        />
+      )}
+      {all.length > 0 && newButton}
+    </div>
+  );
   const view = archived ? "archived" : null;
   const chosen = {
     domain,
@@ -117,8 +154,9 @@ export default async function NetworkPage({
     city: filterValues(params.city),
   };
   const filters = filterParamsOf(chosen);
-  const filtering = isFiltering(chosen);
-  const ofTab = tab ? all.filter((c) => inView(c, tab)) : all;
+  const ofTab = (tab ? all.filter((c) => inView(c, tab)) : all).filter(
+    (c) => !inCategory || inCategory.has(c.id),
+  );
   // No row: the archive, the filters, the tab or the network is empty.
   const empty = archived ? (
     <EmptyState
@@ -134,6 +172,12 @@ export default async function NetworkPage({
       icon={IconNodes}
       title={t.emptyFilterTitle}
       body={t.emptyFilterBody}
+    />
+  ) : categoryId ? (
+    <EmptyState
+      icon={IconNodes}
+      title={t.emptyViewTitle(categoryName)}
+      body={t.emptyViewBody}
     />
   ) : tab ? (
     <EmptyState
@@ -152,10 +196,24 @@ export default async function NetworkPage({
 
   return (
     <SectionFrame
-      title={t.title}
-      description={t.description}
+      title={categoryId ? categoryName : t.title}
+      description={categoryId ? undefined : t.description}
       action={action}
       toolsAction
+      // A category is a page under the Réseau: « Réseau › Managers ».
+      list={!categoryId}
+      parent={
+        categoryId
+          ? { label: fr.shell.nav.network, href: routes.network }
+          : undefined
+      }
+      badge={
+        categoryId && (
+          <span className="text-body-md text-[color:var(--text-tertiary)] tabular-nums">
+            {contactsOfCategory(all, categoryId).length}
+          </span>
+        )
+      }
     >
       {all.length === 0 && !archived && !canArchive ? (
         <EmptyState
@@ -167,21 +225,73 @@ export default async function NetworkPage({
       ) : (
         <DataTableViews
           label={t.viewsLabel}
-          pageAction={action}
-          views={[
-            {
-              href: viewHref(routes.network, { view, ...filters }),
-              label: t.views.all,
-              count: filtered.length,
-              current: tab === null,
-            },
-            ...NETWORK_VIEWS.map((key) => ({
-              href: viewHref(routes.network, { tab: key, view, ...filters }),
-              label: t.views[key],
-              count: filtered.filter((c) => inView(c, key)).length,
-              current: tab === key,
-            })),
-          ]}
+          // A category draws its own head, with the action in it.
+          pageAction={categoryId ? undefined : action}
+          action={
+            // Folders or table: not in the archive, nor inside a category.
+            !archived &&
+            !categoryId && (
+              <ViewToggle
+                label={networkFolders.view.label}
+                options={[
+                  {
+                    href: routes.network,
+                    label: (
+                      <ViewIcon
+                        icon={IconFolderOpen}
+                        label={networkFolders.view.folders}
+                      />
+                    ),
+                    current: folders,
+                  },
+                  {
+                    href: folders
+                      ? viewHref(routes.network, { tab: "all" })
+                      : viewHref(routes.network, {
+                          tab: tab ?? "all",
+                          ...filters,
+                        }),
+                    label: (
+                      <ViewIcon
+                        icon={IconUnorderedList}
+                        label={networkFolders.view.table}
+                      />
+                    ),
+                    current: !folders,
+                  },
+                ]}
+              />
+            )
+          }
+          views={
+            // The table's own views: none over the folders.
+            categoryId || folders
+              ? []
+              : [
+                  {
+                    href: viewHref(routes.network, {
+                      tab: archived ? null : "all",
+                      view,
+                      ...filters,
+                    }),
+                    label: t.views.all,
+                    count: filtered.length,
+                    current: tab === null && !folders,
+                  },
+                  ...NETWORK_VIEWS.filter((key) => key !== "spotted").map(
+                    (key) => ({
+                      href: viewHref(routes.network, {
+                        tab: key,
+                        view,
+                        ...filters,
+                      }),
+                      label: t.views[key],
+                      count: filtered.filter((c) => inView(c, key)).length,
+                      current: tab === key,
+                    }),
+                  ),
+                ]
+          }
         >
           {all.length === 0 ? (
             empty
@@ -195,15 +305,32 @@ export default async function NetworkPage({
                 archived,
               }}
               lists={lists}
+              folders={
+                folders && (
+                  <NetworkFolders
+                    contacts={all}
+                    lists={
+                      listItems && !listItems.error ? listItems.lists : null
+                    }
+                    canCreateList={canWrite}
+                  />
+                )
+              }
+              searchLabel={folders ? networkFolders.searchAll : undefined}
               filters={
-                <UrlFilters
-                  path={routes.network}
-                  params={{ tab }}
-                  groups={[
-                    ...filterGroups(ofTab, chosen),
-                    ...(canArchive ? [archiveFilterGroup(archived)] : []),
-                  ]}
-                />
+                folders ? undefined : (
+                  <UrlFilters
+                    path={routes.network}
+                    params={{
+                      tab: tab ?? (params.tab === "all" ? "all" : null),
+                      metier: categoryId,
+                    }}
+                    groups={[
+                      ...filterGroups(ofTab, chosen),
+                      ...(canArchive ? [archiveFilterGroup(archived)] : []),
+                    ]}
+                  />
+                )
               }
               empty={empty}
             />
@@ -211,6 +338,22 @@ export default async function NetworkPage({
         </DataTableViews>
       )}
     </SectionFrame>
+  );
+}
+
+// A view of the toggle: its icon, named for who does not see it.
+function ViewIcon({
+  icon: Icon,
+  label,
+}: {
+  icon: typeof IconFolderOpen;
+  label: string;
+}) {
+  return (
+    <>
+      <Icon aria-hidden className="size-4" />
+      <span className="sr-only">{label}</span>
+    </>
   );
 }
 

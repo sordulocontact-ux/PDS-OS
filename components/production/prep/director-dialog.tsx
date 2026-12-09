@@ -5,7 +5,8 @@ import { useState, useTransition } from "react";
 import { FormMessage } from "@/components/auth/form-message";
 import { Button } from "@/components/ui/button";
 import { FormDialog } from "@/components/ui/form-dialog";
-import { Label } from "@/components/ui/label";
+import { FieldFrame } from "@/components/ui/form-layout";
+import { FormRows } from "@/components/ui/form-row";
 import {
   Select,
   SelectContent,
@@ -53,7 +54,6 @@ export function DirectorDialog({
         open={open}
         onOpenChange={setOpen}
         title={t.dialogTitle}
-        description={t.dialogDescription}
         closeLabel={fr.productionBrief.close}
       >
         <DirectorForm
@@ -120,57 +120,60 @@ function DirectorForm({
 
   return (
     <form
-      className="flex flex-col gap-6"
+      className="flex flex-col gap-5"
       onSubmit={(event) => {
         event.preventDefault();
         submit();
       }}
     >
-      <div className="flex flex-col gap-1.5">
-        <Label htmlFor="production-director">{t.field}</Label>
-        <Select
-          items={items}
-          value={value}
-          onValueChange={(next) => typeof next === "string" && setValue(next)}
-        >
-          <SelectTrigger
-            id="production-director"
-            className="w-full text-base data-[size=default]:h-10 md:text-sm"
+      <FormRows>
+        <FieldFrame label={t.field} htmlFor="production-director">
+          <Select
+            items={items}
+            value={value}
+            onValueChange={(next) => typeof next === "string" && setValue(next)}
           >
-            <SelectValue placeholder={t.placeholder} />
-          </SelectTrigger>
-          <SelectContent>
-            <SelectItem value={NONE}>{t.noneOption}</SelectItem>
-            {members.length > 0 && (
-              <SelectGroup>
-                <SelectLabel>{t.members}</SelectLabel>
-                {members.map((m) => (
-                  <SelectItem key={m.personId} value={`person:${m.personId}`}>
-                    {m.name}
-                  </SelectItem>
-                ))}
-              </SelectGroup>
-            )}
-            {network.length > 0 && (
-              <SelectGroup>
-                <SelectLabel>{t.contacts}</SelectLabel>
-                {network.map((c) => (
-                  <SelectItem key={c.id} value={`contact:${c.id}`}>
-                    {contactLabel(c)}
-                  </SelectItem>
-                ))}
-              </SelectGroup>
-            )}
-          </SelectContent>
-        </Select>
-      </div>
+            <SelectTrigger
+              id="production-director"
+              className="w-full text-base data-[size=default]:h-10 md:text-sm"
+            >
+              <SelectValue placeholder={t.placeholder} />
+            </SelectTrigger>
+            <SelectContent>
+              <SelectItem value={NONE}>{t.noneOption}</SelectItem>
+              {members.length > 0 && (
+                <SelectGroup>
+                  <SelectLabel>{t.members}</SelectLabel>
+                  {members.map((m) => (
+                    <SelectItem key={m.personId} value={`person:${m.personId}`}>
+                      {m.name}
+                    </SelectItem>
+                  ))}
+                </SelectGroup>
+              )}
+              {network.length > 0 && (
+                <SelectGroup>
+                  <SelectLabel>{t.contacts}</SelectLabel>
+                  {network.map((c) => (
+                    <SelectItem key={c.id} value={`contact:${c.id}`}>
+                      {contactLabel(c)}
+                    </SelectItem>
+                  ))}
+                </SelectGroup>
+              )}
+            </SelectContent>
+          </Select>
+        </FieldFrame>
+      </FormRows>
       <FormMessage kind="error">{error}</FormMessage>
-      <div className="flex flex-col-reverse gap-2 sm:flex-row sm:justify-end">
-        <Button type="button" variant="ghost" size="lg" onClick={onDone}>
-          {fr.productionBrief.cancel}
-        </Button>
+      {/* The main button first, on the left (DialogFormActions); disabled
+          while nothing changed, which it cannot say. */}
+      <div className="flex flex-col gap-2 sm:flex-row sm:flex-wrap sm:items-center">
         <Button type="submit" size="lg" disabled={pending || value === initial}>
           {pending ? fr.productionBrief.saving : t.save}
+        </Button>
+        <Button type="button" variant="ghost" size="lg" onClick={onDone}>
+          {fr.productionBrief.cancel}
         </Button>
       </div>
     </form>

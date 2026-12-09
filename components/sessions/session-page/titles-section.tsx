@@ -3,7 +3,6 @@
 import { IconMinus, IconPlus } from "nucleo-sharp-essential";
 import { useState, useTransition } from "react";
 
-import { Field } from "@/components/auth/field";
 import { MasterForm } from "@/components/catalog/master-page/master-form";
 import { OptionSelect } from "@/components/projects/option-select";
 import { EmptyNote } from "@/components/shell/empty-state";
@@ -20,6 +19,7 @@ import {
   DataTableLink,
   DataTableRow,
 } from "@/components/ui/data-table";
+import { FormHeadTitle } from "@/components/ui/form-head";
 import { LoadedFormButton } from "@/components/ui/loaded-form-button";
 import { RowActions } from "@/components/ui/row-actions";
 import { StatusBadge } from "@/components/ui/status-badge";
@@ -73,7 +73,6 @@ export function TitlesSection({
               size="sm"
               variant="outline"
               title={t.attachTitle}
-              description={t.description}
               closeLabel={fr.sessions.page.close}
               load={() => loadAttachableTitles(session.id)}
             >
@@ -106,7 +105,6 @@ export function TitlesSection({
               size="sm"
               variant="outline"
               title={t.newDemoTitle}
-              description={t.newDemoDescription}
               closeLabel={fr.sessions.page.close}
               load={loadSessionFormData}
             >
@@ -118,11 +116,10 @@ export function TitlesSection({
                 >
                   {({ value, error: fieldError }) => (
                     <>
-                      <Field
+                      <FormHeadTitle
                         name="title"
                         label={t.demoName}
-                        required
-                        autoComplete="off"
+                        aria-required
                         maxLength={200}
                         defaultValue={value("title", "")}
                         error={fieldError("title")}

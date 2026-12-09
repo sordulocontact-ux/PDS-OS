@@ -1,9 +1,11 @@
-import { FieldError } from "@/components/auth/form-message";
+"use client";
+
 import { Input } from "@/components/ui/input";
-import { Label } from "@/components/ui/label";
+import { FieldFrame } from "@/components/ui/form-layout";
 import { cn } from "@/lib/utils";
 
-// One form field: label above, input, hint or error below. `suffix`: a
+// One form field: label above (on the left in a modal, FieldFrame), input,
+// hint or error below. `suffix`: a
 // short unit laid at the end of the input ("€"). The « * » follows `required`,
 // or `aria-required` when the form checks it itself (no native validation).
 export function isRequired(props: {
@@ -34,14 +36,16 @@ export function Field({
   const describedBy = error ? `${id}-error` : hint ? `${id}-hint` : undefined;
 
   return (
-    <div className="flex flex-col gap-1.5">
-      <Label
-        htmlFor={id}
-        required={isRequired(inputProps)}
-        className={hideLabel ? "sr-only" : undefined}
-      >
-        {label}
-      </Label>
+    <FieldFrame
+      label={label}
+      htmlFor={id}
+      required={isRequired(inputProps)}
+      hideLabel={hideLabel}
+      hint={hint}
+      hintId={`${id}-hint`}
+      error={error}
+      errorId={`${id}-error`}
+    >
       <div className="relative">
         <Input
           // Base UI refuses a default value changed after mount (it warns): a
@@ -63,13 +67,6 @@ export function Field({
           </span>
         )}
       </div>
-      {error ? (
-        <FieldError id={`${id}-error`}>{error}</FieldError>
-      ) : hint ? (
-        <p id={`${id}-hint`} className="text-xs text-muted-foreground">
-          {hint}
-        </p>
-      ) : null}
-    </div>
+    </FieldFrame>
   );
 }

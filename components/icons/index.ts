@@ -25,3 +25,7 @@ export { IconSidebar } from "./sidebar";
 export { IconStop } from "./stop";
 export { IconUserPlus } from "./user-plus";
 export { IconLinkSlash } from "./link-slash";
+export { IconLayers } from "./layers";
+export { IconCompass } from "./compass";
+export { IconMobile } from "./mobile";
+export { IconNewspaper } from "./newspaper";

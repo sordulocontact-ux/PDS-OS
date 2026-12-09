@@ -1,8 +1,7 @@
 "use client";
 
-import type { FileUIPart } from "ai";
-
 import { AssistantComposer } from "@/components/assistant/assistant-composer";
+import type { Question } from "@/components/assistant/question";
 import { assistant } from "@/lib/i18n/fr/assistant";
 
 const fr = { assistant };
@@ -18,7 +17,7 @@ export function ConversationStart({
   onStop,
   busy,
 }: {
-  onAsk: (question: string, images: FileUIPart[]) => void;
+  onAsk: (question: Question) => void;
   onStop: () => void;
   busy: boolean;
 }) {

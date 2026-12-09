@@ -77,13 +77,14 @@ export function confirmLines(
       : lines.neq("type", "rights");
   }
   if (kind === "deadlines")
-    // A proposed deadline without its date waits for a person to pick it.
+    // A proposed deadline without its date waits for a person to pick it;
+    // one said relative to the releases (J-21) is confirmed as it is.
     return supabase
       .from("framing_deadlines")
       .update(confirmed)
       .eq("project_id", projectId)
       .eq("review_status", "proposed")
-      .not("due_date", "is", null);
+      .or("due_date.not.is.null,release_offset_days.not.is.null");
   return supabase
     .from(kind === "needs" ? "needs" : "project_team_members")
     .update(confirmed)

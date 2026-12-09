@@ -249,6 +249,12 @@ export const activationInfluence = {
       dispute: "Litige",
     },
     move: "Changer le statut",
+    // The direction's decision (audit du parcours Marketing, B4).
+    approve: "Valider le bon à payer",
+    verify: "Vérifier le paiement",
+    dispute: "Contester",
+    disputeReason: "Ce qui ne va pas",
+    disputed: "Paiement contesté.",
     moveTitle: "Changer le statut du paiement",
     moveDescription:
       "« Bon à payer » exige un accord valide ; « Payé vérifié » exige une preuve de paiement (pièce à accès restreint).",

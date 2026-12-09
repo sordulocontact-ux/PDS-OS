@@ -1,7 +1,7 @@
 "use client";
 
 import { IconVolumeUp } from "nucleo-sharp-essential";
-import { useId, useState, useTransition } from "react";
+import { useState, useTransition } from "react";
 
 import { FormMessage } from "@/components/auth/form-message";
 import { AudioPlayer } from "@/components/ui/audio-player";
@@ -10,7 +10,7 @@ import { SegmentedControl } from "@/components/ui/segmented-control";
 import { FileDropZone } from "@/components/ui/file-drop-zone";
 import { useObjectUrl } from "@/components/ui/use-object-url";
 import { toast } from "@/components/ui/toast";
-import { Label } from "@/components/ui/label";
+import { FormRow, FormRows } from "@/components/ui/form-row";
 import {
   AUDIO_ACCEPT,
   fileExtension,
@@ -60,7 +60,6 @@ export function FileRequestDeposit({
   const preview = useObjectUrl(chosen);
   const [error, setError] = useState<string | null>(null);
   const [pending, startTransition] = useTransition();
-  const stateLabel = useId();
 
   function choose(file: File) {
     const extension = fileExtension(file.name);
@@ -109,19 +108,21 @@ export function FileRequestDeposit({
 
   return (
     <div className="flex flex-col gap-4" aria-busy={pending || undefined}>
-      <div className="flex flex-col gap-1.5">
-        <Label id={stateLabel}>{t.audioState}</Label>
-        <SegmentedControl<State>
-          aria-labelledby={stateLabel}
-          className="self-start"
-          value={state}
-          onChange={(next) => next && setState(next)}
-          options={[
-            { value: "rough_mix", label: t.audioStates.rough_mix },
-            { value: "demo", label: t.audioStates.demo },
-          ]}
-        />
-      </div>
+      <FormRows>
+        <FormRow label={t.audioState}>
+          <div>
+            <SegmentedControl<State>
+              aria-label={t.audioState}
+              value={state}
+              onChange={(next) => next && setState(next)}
+              options={[
+                { value: "rough_mix", label: t.audioStates.rough_mix },
+                { value: "demo", label: t.audioStates.demo },
+              ]}
+            />
+          </div>
+        </FormRow>
+      </FormRows>
       {chosen ? (
         <div className="flex flex-col gap-3 rounded-2xl border border-border bg-card p-4">
           <p className="text-sm font-medium">{d.confirmTitle}</p>

@@ -2,10 +2,6 @@
 
 import { DealMemoCard } from "@/components/deals/deal-memo-card";
 import { DealMemoDepositButton } from "@/components/deals/deal-memo-deposit-button";
-import {
-  DealMemoGestures,
-  type MemoSendSetup,
-} from "@/components/deals/deal-memo-gestures";
 import { EmptyNote } from "@/components/shell/empty-state";
 import { Button } from "@/components/ui/button";
 import { PdfExportButton } from "@/components/ui/pdf-export-button";
@@ -61,9 +57,11 @@ export function NewDealMemoButton({ dealId }: { dealId: string }) {
  * The deal memo (BIZ 7) as document cards (Sacha 20/11/2026, proto « Fiche
  * d'un deal » v2): the latest — received by e-mail from the label or the
  * brand and filed here by PDS OS (réunion avec Ibé du 18/11/2026), or a
- * photo of the terms made here — with its gestures (`DealMemoGestures`:
- * show it to the direction, validate or ask for changes, send the agreement
- * back), « Nouveau deal memo » for whoever writes the deal, and with no memo
+ * photo of the terms made here — to read: its gestures (show it to the
+ * direction, validate or ask for changes, send the agreement back) are in
+ * « Maintenant » only (DealMemoNow), never twice on the same view (proto
+ * « Parcours d'un deal »), « Nouveau deal memo » for whoever writes the
+ * deal, and with no memo
  * yet « Déposer le memo reçu » (the label's PDF, received anywhere). A memo
  * never changes: the next version is a new memo. The earlier ones stay
  * below. PO's address of the deal is no longer shown (Sacha 23/11/2026: no
@@ -75,8 +73,6 @@ export function DealMemos({
   memos,
   changed,
   canWrite,
-  canValidate,
-  send,
   organizationId,
 }: {
   dealId: string;
@@ -85,8 +81,6 @@ export function DealMemos({
   // The terms moved since the latest memo.
   changed: boolean;
   canWrite: boolean;
-  canValidate: boolean;
-  send: MemoSendSetup;
   organizationId: string | null;
 }) {
   const [latest, ...older] = memos;
@@ -117,23 +111,7 @@ export function DealMemos({
 
   return (
     <div className="flex flex-col gap-3">
-      <DealMemoCard
-        memo={latest}
-        changed={changed}
-        open={pdf(latest)}
-        actions={
-          <>
-            <DealMemoGestures
-              dealId={dealId}
-              dealName={dealName}
-              memo={latest}
-              canWrite={canWrite}
-              canValidate={canValidate}
-              send={send}
-            />
-          </>
-        }
-      />
+      <DealMemoCard memo={latest} changed={changed} open={pdf(latest)} />
       {older.length > 0 && (
         <details className="group flex flex-col gap-2">
           <summary className="w-fit cursor-pointer text-body-md font-medium text-[color:var(--text-secondary)]">

@@ -100,7 +100,8 @@ const GROUP: Record<DistributionStep, string> = {
 const PREREQ: Record<DistributionStep, DistributionStep[]> = {
   prep: [],
   params: [],
-  dossier: ["params"],
+  // The parameters are set in the dossier and confirmed by its sending.
+  dossier: [],
   deposit: ["dossier"],
   orchard: ["deposit"],
   platforms: ["orchard"],
@@ -165,7 +166,9 @@ export function distributionJourney(
           summary: t.summary.paramsConfirmed(i.params.confirmedBy),
           actor: null,
         }
-      : { done: false, summary: null, actor: owner(t.todo.confirmParams) },
+      : // Confirmed by the sending of the dossier (audit du 04/12/2026,
+        // lot 7): no gesture of its own any more.
+        { done: false, summary: null, actor: null },
     dossier:
       i.dossier.open?.status === "approved"
         ? {
@@ -309,12 +312,20 @@ function platformsOutcome(
       done: false,
       summary: null,
       waiting: true,
-      actor: third(
-        t.todo.detection,
-        p.releaseDay
-          ? t.todo.detectionTodo(p.releaseDay)
-          : t.todo.detectionTodoUndated,
-      ),
+      // A person, never the machine (audit du 04/12/2026, D-B4): the owner
+      // pastes the links, the detection only helps.
+      actor:
+        owner(
+          p.releaseDay
+            ? t.todo.pasteLinks(p.releaseDay)
+            : t.todo.pasteLinksUndated,
+        ) ??
+        third(
+          t.todo.detection,
+          p.releaseDay
+            ? t.todo.detectionTodo(p.releaseDay)
+            : t.todo.detectionTodoUndated,
+        ),
     };
   // An anomaly is followed where the next version of the dossier is
   // prepared, once its source is corrected (audit des parcours du

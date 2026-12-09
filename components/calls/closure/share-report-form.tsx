@@ -132,13 +132,14 @@ export function ShareReportForm({
           hint: t.scopeHints[s],
         }))}
       />
-      <fieldset className="flex flex-col gap-2">
+      <fieldset className="flex flex-col gap-3">
         <legend className="mb-2 text-sm font-medium">{t.members}</legend>
         {members.length === 0 ? (
           <p className="text-body-md text-muted-foreground">{t.noMembers}</p>
         ) : (
           members.map((m) => (
             <CheckboxField
+              pick
               key={m.personId}
               label={m.name}
               checked={people.has(m.personId)}

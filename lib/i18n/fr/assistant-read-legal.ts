@@ -51,8 +51,11 @@ export const assistantReadLegal = {
       upcoming: "pas encore ouverte",
       obsolete: "plus nécessaire",
     } as Record<string, string>,
+    // What PDS OS already knows of the project's rights (the former État
+    // des lieux, no step since 04/12/2026: read here, pre-filled in the
+    // Dossier's questions).
     inventory: (known: number, toConfirm: number, missing: number) =>
-      `État des lieux : ${known} connu${known > 1 ? "s" : ""}, ${toConfirm} à confirmer, ${missing} manquant${missing > 1 ? "s" : ""}.`,
+      `Ce que PDS OS sait des droits du projet : ${known} connu${known > 1 ? "s" : ""}, ${toConfirm} à confirmer, ${missing} manquant${missing > 1 ? "s" : ""}.`,
     fact: (section: string, label: string, state: string, detail: string) =>
       `${section} : ${label}${detail}, ${state}.`,
     sections: {
@@ -64,7 +67,7 @@ export const assistantReadLegal = {
       flags: "Points du Cadrage",
     } as Record<string, string>,
     sectionFailed: (section: string) =>
-      `La section « ${section} » de l'État des lieux n'a pas pu être lue.`,
+      `La section « ${section} » de ce que PDS OS sait des droits n'a pas pu être lue.`,
     splitsHidden:
       "Les répartitions ne sont pas lisibles sans le droit de gérer le catalogue.",
     clearance: (work: string, element: string, state: string, who: string) =>
@@ -102,7 +105,8 @@ export const assistantReadLegal = {
       action_required: "correction demandée",
       rejected: "rejetée",
     } as Record<string, string>,
-    planNotLaunched: "Le plan d'action du Juridique n'est pas encore lancé.",
+    planNotLaunched:
+      "Les démarches du Juridique ne sont pas encore ouvertes : elles naissent de la Confirmation du dossier.",
     planItem: (label: string, state: string, who: string, due: string) =>
       `Démarche « ${label} » : ${state}${who}${due}.`,
     planStates: {

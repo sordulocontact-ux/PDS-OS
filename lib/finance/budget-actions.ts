@@ -149,6 +149,26 @@ export async function reviseCostCenter(
   return { ok: true, done: done.revised };
 }
 
+const fileInput = z.object({ lineId: z.uuid(), costCenterId: z.uuid() });
+
+/** « Ranger dans un budget »: an off-budget spend goes into another budget
+ * (SQL checks the Finance, the spend and the open budget). */
+export async function fileOffBudgetSpend(
+  input: z.input<typeof fileInput>,
+): Promise<WriteResult> {
+  await requireApproved();
+  const p = fileInput.safeParse(input);
+  if (!p.success) return { ok: false, error: t.invalid };
+  const supabase = await createClient();
+  const { error } = await supabase.rpc("file_off_budget_line", {
+    p_line: p.data.lineId,
+    p_cost_center: p.data.costCenterId,
+  });
+  if (error) return failure(error, "fileOffBudgetSpend");
+  refresh();
+  return { ok: true, done: done.filed };
+}
+
 const shareInput = z.object({
   kind: kindInput,
   id: z.uuid(),

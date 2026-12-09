@@ -15,8 +15,7 @@ const t = fr.legalDocuments.bulletin;
 export function bulletinGenerated(f: FormalityView): string | null {
   const latest = f.documents[0];
   if (!latest) return null;
-  const signed = f.signatures.filter((s) => s.status === "signed").length;
-  return t.generatedOn(formatDay(latest.at), signed, f.signatures.length);
+  return t.generatedOn(formatDay(latest.at));
 }
 
 /** « Télécharger » the latest bulletin (« Bulletin_725_Neons_v1.pdf »), in

@@ -126,7 +126,9 @@ export function RecordActions({
           size={editSize}
           onOpenChange={(next) => !next && close()}
           title={t.edit.title[kind]}
-          description={t.edit.description[kind]}
+          description={
+            kind === "project" ? t.edit.description.project : undefined
+          }
           closeLabel={t.edit.close}
         >
           {edit(close)}

@@ -115,7 +115,7 @@ export default async function AppLayout({
     ) : null;
 
   const brand = (
-    <Link href={routes.app} aria-label={fr.shell.brand}>
+    <Link href={routes.app} aria-label={fr.shell.brand} data-app-brand>
       <PdsLogo entryLanding className="w-8" />
     </Link>
   );

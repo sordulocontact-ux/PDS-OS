@@ -137,7 +137,6 @@ export function DeclarationsSection({
         open={editing !== null}
         onOpenChange={(open) => !open && setEditing(null)}
         title={editing ? t.dialogTitle(t.organisms[editing]) : ""}
-        description={t.formDescription}
         closeLabel={fr.masterPage.form.close}
       >
         {editing && (

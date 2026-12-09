@@ -25,16 +25,36 @@ export const CREATOR_ROLES: readonly ContributorRole[] = [
 
 const t = fr.legal.plan.items;
 
+/** What a title's split and SACEM wait for: the fiches of the creators
+ * credited on this title only, never the whole project's (audit du
+ * 04/12/2026, B2: « Une personne d'un son n'est que dans ce son »,
+ * docs/VISION-UX.md § 3). Mirrors legal_title_fiches_done
+ * (20261206160101). */
+export const TITLE_FICHES_PREFIX = "fiches:";
+export const titleFichesKey = (masterId: string) =>
+  `${TITLE_FICHES_PREFIX}${masterId}`;
+export const masterOfFichesKey = (key: string) =>
+  key.startsWith(TITLE_FICHES_PREFIX)
+    ? key.slice(TITLE_FICHES_PREFIX.length)
+    : null;
+
+/** The creators credited on a title (authors, composers, arrangers). */
+export const titleCreators = (rows: InventoryRows, masterId: string) =>
+  (rows.creditsOf.get(masterId) ?? []).filter((c) =>
+    CREATOR_ROLES.includes(c.role),
+  );
+
 export function titleItems(
   rows: InventoryRows,
-  afterOnboarding: string[],
+  ficheMissing: (credit: { contactId: string | null }) => boolean,
   clearances: PlanItem[],
   sacem: Record<string, TitleSacem>,
 ): PlanItem[] {
   return rows.titles.flatMap((master): PlanItem[] => {
-    const creators = (rows.creditsOf.get(master.id) ?? []).filter((c) =>
-      CREATOR_ROLES.includes(c.role),
-    );
+    const creators = titleCreators(rows, master.id);
+    const afterOnboarding = creators.some(ficheMissing)
+      ? [titleFichesKey(master.id)]
+      : [];
     const splits: PlanItem[] =
       creators.length > 0
         ? [

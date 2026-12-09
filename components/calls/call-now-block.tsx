@@ -1,7 +1,5 @@
 import { NowFrame } from "@/components/shell/journey/now-card";
-import { StatusBadge } from "@/components/ui/status-badge";
 import { TitleBlock } from "@/components/ui/title-block";
-import type { Tone } from "@/lib/ui/state-tones";
 import { cn } from "@/lib/utils";
 
 const secondary =
@@ -9,21 +7,19 @@ const secondary =
 
 /**
  * One « Maintenant » of a call's page, in the frame of the home and the
- * Travail (NowFrame): who it is for and where, the gesture, why, what comes
- * after, then the gesture itself (a button, the recorder, the processing).
+ * Travail (NowFrame): the gesture, why, what comes after, then the gesture
+ * itself (a button, the recorder, the processing). No « À vous · … » line
+ * above it (as the modules' StepPanel, Sacha 04/12/2026): the page's head
+ * already names the call and says its state.
  */
 export function CallNowBlock({
   label,
-  badge,
-  eyebrow,
   title,
   why,
   then,
   children,
 }: {
   label: string;
-  badge: { tone: Tone; text: string };
-  eyebrow: string;
   title: string;
   why: string;
   // « Ensuite : … », what the call asks after this.
@@ -32,10 +28,6 @@ export function CallNowBlock({
 }) {
   return (
     <NowFrame label={label}>
-      <div className="flex flex-wrap items-center gap-2 text-[length:var(--type-caption)] leading-[var(--type-caption-lh)] text-[color:var(--text-secondary)]">
-        <StatusBadge tone={badge.tone}>{badge.text}</StatusBadge>
-        <span>{eyebrow}</span>
-      </div>
       <TitleBlock>
         <h2 className="text-[length:var(--type-display-sm)] leading-[var(--type-display-sm-lh)] font-medium tracking-[var(--type-display-tracking)] text-balance">
           {title}

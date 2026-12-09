@@ -6,7 +6,9 @@ import { SessionsList } from "@/components/sessions/sessions-list";
 import { EmptyState } from "@/components/shell/empty-state";
 import { DataTableViews } from "@/components/ui/data-table";
 import { sessions } from "@/lib/i18n/fr/sessions";
+import { sessionGroupParam, type SessionGroup } from "@/lib/sessions/group";
 import {
+  DEFAULT_SESSION_VIEW,
   inSessionView,
   SESSION_VIEWS,
   type SessionView,
@@ -18,7 +20,8 @@ const fr = { sessions };
 
 /**
  * A list of sessions with its tabs (À venir, À compléter, Terminées, Toutes,
- * in the URL; Ibé, 06/11/2026),
+ * in the URL, Toutes first; Ibé, 06/11/2026, Sacha 08/12/2026), its
+ * « Grouper » (none, by state, by month: in the URL too),
  * its search and its empty states: the menu's page, an artist's tab, a
  * project's section. `scope`: the artist or project it is opened from (its
  * column hidden, « Nouvelle session » with it already chosen).
@@ -27,6 +30,7 @@ export function SessionsView({
   rows,
   error,
   view,
+  groupBy,
   path,
   canCreate,
   scope,
@@ -35,6 +39,7 @@ export function SessionsView({
   rows: StudioSessionRow[];
   error: boolean;
   view: SessionView;
+  groupBy: SessionGroup;
   path: string;
   canCreate: boolean;
   scope?: { artistId: string } | { projectId: string };
@@ -84,7 +89,10 @@ export function SessionsView({
       action={scope ? create : null}
       pageAction={pageAction}
       views={SESSION_VIEWS.map((value) => ({
-        href: viewHref(path, { vue: value === "upcoming" ? null : value }),
+        href: viewHref(path, {
+          vue: value === DEFAULT_SESSION_VIEW ? null : value,
+          grouper: sessionGroupParam(groupBy),
+        }),
         label: t.views[value],
         count: rows.filter((s) => inSessionView(s.state, value)).length,
         current: view === value,
@@ -105,6 +113,9 @@ export function SessionsView({
       ) : (
         <SessionsList
           sessions={visible}
+          path={path}
+          view={view}
+          groupBy={groupBy}
           door={
             scope
               ? "artistId" in scope

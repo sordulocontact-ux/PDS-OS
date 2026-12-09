@@ -64,7 +64,7 @@ export function ImportReview({
 
   if (proposals.brief.length === 0 && proposals.needs.length === 0) {
     return (
-      <div className="flex flex-col gap-6">
+      <div className="flex flex-col gap-5">
         <FormMessage kind="info">{t.review.empty}</FormMessage>
         <Actions onBack={onBack} />
       </div>
@@ -107,7 +107,7 @@ export function ImportReview({
   };
 
   return (
-    <div className="flex flex-col gap-6">
+    <div className="flex flex-col gap-5">
       <p className="text-muted-foreground">{t.review.hint}</p>
       {proposals.brief.length > 0 && (
         <section className="flex flex-col gap-3" aria-labelledby="pi-brief">
@@ -136,14 +136,9 @@ export function ImportReview({
       )}
       {proposals.needs.length > 0 && (
         <section className="flex flex-col gap-3" aria-labelledby="pi-needs">
-          <div className="flex flex-col gap-1">
-            <h3 id="pi-needs" className="font-semibold">
-              {t.review.needs}
-            </h3>
-            <p className="text-caption text-muted-foreground">
-              {t.review.needsHint}
-            </p>
-          </div>
+          <h3 id="pi-needs" className="font-semibold">
+            {t.review.needs}
+          </h3>
           <Rows>
             {proposals.needs.map((n) => {
               return (
@@ -192,7 +187,7 @@ export function ImportReview({
 const countIdOf = (id: string) =>
   `production-import-count-${id.replace(":", "-")}`;
 
-/** « Modifier le texte » (ghost), then the main action when there is one. */
+/** The main action when there is one, then « Modifier le texte » (ghost). */
 function Actions({
   onBack,
   pending = false,
@@ -203,7 +198,8 @@ function Actions({
   children?: React.ReactNode;
 }) {
   return (
-    <div className="flex flex-col-reverse gap-2 sm:flex-row sm:justify-end">
+    <div className="flex flex-col gap-2 sm:flex-row sm:flex-wrap sm:items-center">
+      {children}
       <Button
         type="button"
         variant="ghost"
@@ -213,7 +209,6 @@ function Actions({
       >
         {fr.productionImport.review.back}
       </Button>
-      {children}
     </div>
   );
 }

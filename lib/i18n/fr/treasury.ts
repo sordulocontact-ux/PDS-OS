@@ -15,7 +15,7 @@ export const treasury = {
     treasury: "Trésorerie",
     planning: "Planning",
     budgets: "Budgets",
-    incomes: "Factures",
+    incomes: "Entrées",
     fundings: "Financements",
     reconcile: "Rapprochement",
     receipts: "Justificatifs",
@@ -34,7 +34,7 @@ export const treasury = {
     overview: "Vue d'ensemble",
     treasury: "Trésorerie",
     budgets: "Budgets",
-    incomes: "Factures",
+    incomes: "Entrées",
   },
   loadError:
     "Une partie des chiffres n'a pas pu être chargée. Rechargez la page.",
@@ -83,10 +83,27 @@ export const treasury = {
       all: "Tous les budgets",
     },
     due: (day: string) => `En retard · prévue le ${day}`,
+    // The next moves (Planning holds them all, Sacha 30/11/2026).
+    moves: {
+      title: "Prochains mouvements",
+      all: "Planning",
+      empty: "Aucun mouvement prévu.",
+    },
+    // The recurring spends: what they cost a month (HT), the next due days.
+    recurring: {
+      title: "Dépenses récurrentes / mois",
+      caption: (count: number) =>
+        count === 0
+          ? "Aucune en cours"
+          : plural(count, "dépense en cours", "dépenses en cours"),
+      list: "Dépenses récurrentes",
+      all: "Dépenses",
+      empty: "Aucune échéance à venir.",
+    },
     // The rows are the Alertes page's (finance-alerts.ts).
     watch: {
       title: "À surveiller",
-      all: "Tout voir",
+      all: "Alertes",
       empty: "Rien à surveiller.",
     },
     noStatement: {
@@ -154,7 +171,6 @@ export const treasury = {
       nature: "Statut",
       amount: "Montant",
       balance: "Solde prévu",
-      late: (day: string) => `En retard · prévue le ${day}`,
       in: "Entrée",
       out: "Sortie",
       spend: "Dépense",
@@ -183,7 +199,9 @@ export const treasury = {
   },
   kinds: {
     advance: "Avance",
-    service: "Prestation",
+    // « Prestation » names a cachet too (Ibé, 30/11/2026: « Adidas t'envoie
+    // un cachet »): no kind more in the base.
+    service: "Prestation, cachet",
     label_refund: "Remboursement label",
     rebilling: "Refacturation",
     distribution: "Distribution",
@@ -255,7 +273,6 @@ export const treasury = {
     edit: "Modifier",
     cancel: "Annuler la facture",
     cancelEntry: "Annuler l'entrée",
-    partOf: (received: string, total: string) => `${received} sur ${total}`,
     invoice: (number: string) => `Facture ${number}`,
   },
 
@@ -273,6 +290,9 @@ export const treasury = {
     search: "Rechercher",
     noMatch: "Aucun résultat",
     expectedOn: "Attendue le",
+    // « Déjà reçue » (a new income only): its receipt entered with it.
+    received: "Déjà reçue",
+    receivedOn: "Reçue le",
     invoiceTitle: "Facture",
     invoiceNumber: "Numéro de facture",
     invoicedOn: "Date d'émission",
@@ -284,6 +304,7 @@ export const treasury = {
       label: "Donnez un libellé.",
       amount: "Indiquez un montant en euros.",
       expectedOn: "Indiquez la date prévue.",
+      receivedOn: "Indiquez la date de réception.",
       invoicedOn: "Indiquez la date d'émission de la facture.",
       invoiceNumber: "Indiquez le numéro de la facture.",
       dueOn: "L'échéance suit l'émission de la facture.",
@@ -291,7 +312,14 @@ export const treasury = {
       missing: (count: number) =>
         count === 1 ? "Un champ à corriger." : `${count} champs à corriger.`,
     },
-    done: { created: "Entrée enregistrée", changed: "Entrée modifiée" },
+    done: {
+      created: "Entrée enregistrée",
+      createdReceived: "Entrée et encaissement enregistrés",
+      changed: "Entrée modifiée",
+      // The income exists; only its receipt failed (a warning, never silent).
+      receiptFailed:
+        "L'entrée est enregistrée, mais pas son encaissement : ouvrez-la et enregistrez l'encaissement.",
+    },
   },
 
   receiptForm: {

@@ -6,7 +6,8 @@ import { Field } from "@/components/auth/field";
 import { FormMessage } from "@/components/auth/form-message";
 import { TextareaField } from "@/components/auth/textarea-field";
 import { Button } from "@/components/ui/button";
-import { ChoiceCards } from "@/components/ui/choice-cards";
+import { ChipChoice } from "@/components/ui/chip-choice";
+import { FormRows } from "@/components/ui/form-row";
 import type { Member } from "@/lib/framing/related";
 import { productionPost } from "@/lib/i18n/fr/production-post";
 import { uploadProductionFile } from "@/lib/production/files/upload";
@@ -130,71 +131,74 @@ export function VersionForm({
           {t.numberHint(defaults.nextNumber)}
         </p>
       )}
-      <HolderSelect
-        id="post-version-author"
-        label={t.author}
-        noneLabel={t.authorNone}
-        value={author}
-        current={version?.author ?? null}
-        members={members}
-        contacts={contacts}
-        onChange={setAuthor}
-      />
-      <ChoiceCards
-        name="media"
-        legend={t.mediaLegend}
-        value={media}
-        onChange={setMedia}
-        choices={(["file", "link"] as const).map((m) => ({
-          value: m,
-          label: t.media[m].label,
-          hint: t.media[m].hint,
-        }))}
-      />
-      {media === "file" ? (
-        <div className="flex flex-col gap-1.5">
-          {version?.file && !file && (
-            <p className="text-sm break-all text-muted-foreground">
-              {t.keepFile(version.file.fileName)}
-            </p>
-          )}
-          <FilePickField
-            id="post-version-file"
-            label={t.file}
-            hint={t.fileHint}
-            chosenLabel={fr.productionPost.references.fileChosen}
-            file={file}
-            onFile={setFile}
-          />
-        </div>
-      ) : (
-        <Field
-          name="url"
-          type="url"
-          label={t.url}
-          hint={fr.productionPost.references.urlHint}
-          maxLength={2000}
-          defaultValue={version?.url ?? ""}
-          error={
-            urlError ? fr.productionPost.references.missing.url : undefined
-          }
+      <FormRows>
+        <HolderSelect
+          id="post-version-author"
+          label={t.author}
+          noneLabel={t.authorNone}
+          value={author}
+          current={version?.author ?? null}
+          members={members}
+          contacts={contacts}
+          onChange={setAuthor}
         />
-      )}
-      <TextareaField
-        name="notes"
-        label={t.notes}
-        rows={3}
-        maxLength={4000}
-        placeholder={t.notesPlaceholder}
-        defaultValue={version?.notes ?? ""}
-      />
+        <ChipChoice
+          name="media"
+          legend={t.mediaLegend}
+          value={media}
+          onChange={(next) => setMedia(next ?? "file")}
+          options={(["file", "link"] as const).map((m) => ({
+            value: m,
+            label: t.media[m].label,
+          }))}
+        />
+        {media === "file" ? (
+          <div className="flex flex-col gap-1.5">
+            {version?.file && !file && (
+              <p className="text-sm break-all text-muted-foreground">
+                {t.keepFile(version.file.fileName)}
+              </p>
+            )}
+            <FilePickField
+              id="post-version-file"
+              label={t.file}
+              hint={t.fileHint}
+              chosenLabel={fr.productionPost.references.fileChosen}
+              file={file}
+              onFile={setFile}
+            />
+          </div>
+        ) : (
+          <Field
+            name="url"
+            type="url"
+            label={t.url}
+            hint={fr.productionPost.references.urlHint}
+            maxLength={2000}
+            defaultValue={version?.url ?? ""}
+            error={
+              urlError ? fr.productionPost.references.missing.url : undefined
+            }
+          />
+        )}
+        <TextareaField
+          name="notes"
+          label={t.notes}
+          rows={3}
+          maxLength={4000}
+          placeholder={t.notesPlaceholder}
+          defaultValue={version?.notes ?? ""}
+        />
+      </FormRows>
       <FormMessage kind="error">{error}</FormMessage>
-      <div className="flex flex-col-reverse gap-2 sm:flex-row sm:flex-wrap sm:justify-end">
+      {/* The main button first, on the left, « Annuler » last
+          (DialogFormActions): two ways to send, so not that component. */}
+      <div className="flex flex-col gap-2 sm:flex-row sm:flex-wrap sm:items-center">
+        {submitButton("review", t.submitReview)}
+        {submitButton("draft", t.saveDraft)}
         <Button type="button" variant="ghost" size="lg" onClick={onDone}>
           {fr.productionPost.cancel}
         </Button>
-        {submitButton("draft", t.saveDraft)}
-        {submitButton("review", t.submitReview)}
       </div>
     </form>
   );

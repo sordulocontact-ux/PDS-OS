@@ -102,6 +102,21 @@ function cells(line: string, separator: string): string[] {
   return out.map((c) => c.trim());
 }
 
+/** The rows read, as importBudgetLines takes them (the import form and
+ * « Valider » on PO's drafts). */
+export function importRowsInput(rows: ImportRow[]) {
+  return rows.map((r) => ({
+    label: r.label,
+    family: r.family,
+    familyDetail: r.familyDetail,
+    subpost: r.subpost,
+    cents: r.cents,
+    supplier: r.supplier,
+    dueOn: r.dueOn,
+    status: r.status,
+  }));
+}
+
 /**
  * The rows of a pasted table: tab (a spreadsheet's copy), « ; » or « , »
  * separated, a header row naming the columns (else Libellé, Poste,

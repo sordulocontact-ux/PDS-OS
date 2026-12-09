@@ -151,7 +151,7 @@ Aucune nouvelle couleur. Toutes viennent des tokens existants (`--text-*`, `--to
 | --- | --- | --- |
 | Texte principal | `--text-primary` | nom d'une ligne, valeur |
 | Secondaire | `--text-secondary` | titre de carte, sous-ligne, légende, axe, en-tête de colonne, total sous liste |
-| Tertiaire | `--text-tertiary` | libellé d'un fait (`SheetFacts`), surtitre d'une fiche, placeholder |
+| Tertiaire | `--text-tertiary` | surtitre d'une fiche, placeholder |
 | Argent qui entre | `--tone-success-fg` + « + » | `SignedAmount` |
 | Argent qui sort | encre + « − » | `SignedAmount` |
 | Manque / dépassement / retard sur un chiffre | `--error` (sur **son propre** `<span>`) | `RestAmount`, `MetricCard danger` |
@@ -203,7 +203,7 @@ La cloche passe son compteur en ton danger **seulement** si une alerte est grave
 | Ligne de tableau | **48** minimum (aujourd'hui 46 + filet : poser `h-12` sur `DataTableCell`), 15 px, `px-3.5 py-3` | `DataTableCell` |
 | Bord de ligne | 16 de chaque côté | `ROW_INSET` |
 | Ligne de lien | `py-2.5 px-2`, filet entre lignes, 15 px + sous-ligne 13 px | `LinkRows` |
-| Fait d'une fiche | `py-2.5`, libellé 160 max à gauche, 13 px tertiaire | `SheetFacts` |
+| Fait d'une fiche | « icône · libellé · valeur », libellé 160 max à gauche, aucun trait entre deux lignes (02/12/2026) | `SheetFactBlocks` / `SheetLine` |
 | Fiche / panneau de droite | 520 de large, à 12 du bord haut, bas et droit, arrondi 8, filet, **pas d'ombre** ; contenu `px-6`, `gap-6` (fiche) / `p-6 gap-5` (formulaire) | `FinanceSheet`, `rightPanel` |
 | Modale centrée | 520 (`--dialog-width`), arrondi 12 | `DialogContent side="center"` |
 | Infobulle | apparaît en 150 ms | `TooltipTrigger delay` |
@@ -377,7 +377,7 @@ dépôts. Remplace les petites listes maison des autres pages.
 ### 6.7 Détail d'une ligne : la fiche latérale
 
 Modèle : `FinanceSheet` (`components/finance/finance-sheet.tsx`) → à remonter en `components/ui/side-sheet.tsx`
-(avec `SheetHead`, `SheetFacts`), et utilisé pour **toute ligne de liste qu'on consulte** (dépense, opération,
+(avec `SheetHead`, `SheetFactBlocks`), et utilisé pour **toute ligne de liste qu'on consulte** (dépense, opération,
 facture, contact, fichier, version audio, tâche…).
 
 - Panneau à droite, **flottant** à 12 px des bords, 520 px, arrondi 8, filet `--border-default`, **sans ombre** ;
@@ -386,8 +386,10 @@ facture, contact, fichier, version audio, tâche…).
 - En tête : le **nom de la ligne** en titre (18 px) à côté de la croix (`ghost icon-sm`). Pas de compteur, pas de
   flèches à l'écran ; **↑ ↓** passent à la ligne voisine au clavier, **Échap** ferme.
 - Contenu (`gap-6`) : `SheetHead` (surtitre 13 px tertiaire = où la ligne se range ; montant en 28 px, vert si
-  entrée ; ligne d'état dessous), puis `SheetFacts` (libellé / valeur, filet entre chaque), puis les gestes
-  (une action principale noire au plus, le reste dans « ⋯ »), puis l'historique de l'enregistrement.
+  entrée ; ligne d'état dessous), puis les gestes
+  (une action principale noire au plus, le reste dans « ⋯ »), puis `SheetFactBlocks` (blocs titrés de lignes
+  « icône · libellé · valeur », comme la fiche du Réseau, sans trait entre deux lignes : Sacha 02/12/2026, d'après la
+  fiche d'une facture de Midday).
 - Une source commune (« Lu dans le PDF ») se dit **une fois** dans le titre de la section, pas sur chaque valeur.
 
 ### 6.7 bis Fiche d'un enregistrement : le modèle du Réseau (Sacha, 24/11/2026)
@@ -538,7 +540,7 @@ exceptions ci-dessus.
 | Lot | Contenu | Vérifier |
 | --- | --- | --- |
 | 0 | **Tokens** : valeurs `.finance-scope` dans `:root` / `@theme` (§ 2), règles état et Geist Mono rendues globales, nav 40 px et ligne 48 px (§ 4.2) ; `pnpm ds:tokens` ; `docs/DESIGN.md` § 2 et § 4 réécrits | toutes les pages principales en clair, sombre, 375 px : rien de coupé, aucun bouton qui déborde |
-| 1 | **Composants remontés** : `SideSheet` (+ `SheetHead`, `SheetFacts`), `LinkRows`, `CardFigures`, `SignedAmount`, `RestAmount`, `SectionTopbar`, `SectionLoading`, constante du panneau de droite ; Finance les importe ; `docs/COMPOSANTS.md` à jour | Finance identique pixel pour pixel (comparer au proto capturé, `docs/PROTOS.md` § 8) |
+| 1 | **Composants remontés** : `SideSheet` (+ `SheetHead`, `SheetFactBlocks`), `LinkRows`, `CardFigures`, `SignedAmount`, `RestAmount`, `SectionTopbar`, `SectionLoading`, constante du panneau de droite ; Finance les importe ; `docs/COMPOSANTS.md` à jour | Finance identique pixel pour pixel (comparer au proto capturé, `docs/PROTOS.md` § 8) |
 | 2 | **Panneau de droite partout** : `DialogSideProvider side="right"` dans la coquille de l'app, exceptions en `center` | chaque `FormDialog`, `ConfirmDialog`, `DialogButton` ouvert au moins une fois ; PO peut toujours ouvrir le vrai formulaire pré-rempli |
 | 3 | **Sections hors projet** (Réseau, Catalogue, Sessions studio, Contrats, Deals, Calls, Équipe, Retours) : coquille § 5.1 (colonne plate à icônes, bandeau, page sans titre), pages listes § 6.1, détail en fiche § 6.7 | chaque liste : recherche, filtres dans l'URL, total, vide |
 | 4 | **Pages d'un projet** : tokens et patterns (tableaux, états, cartes chiffre, boutons), `JourneyLayout` gardé | chaque étape de chaque workflow, rôle responsable et DG |
@@ -647,7 +649,7 @@ l'ancien. Le lot 6 (nettoyage) attend donc sa décision.
   **Refusé** : remettre les valeurs du bloc classique dans `:root`/`@theme`, supprimer les classes `modern:`
   et le reste ci-dessus. Les deux se trouvent par `grep -rn "classic:\|modern:\|useDesignStyle"`.
 - **Composants remontés au lot 1** : `SideSheet` (`components/ui/side-sheet.tsx`, ex-`FinanceSheet`, avec
-  `SheetHead`, `SheetFacts`), `LinkRows`, `SignedAmount`, `RestAmount` (`components/ui/`), `SectionTopbar`,
+  `SheetHead`, `SheetFactBlocks`), `LinkRows`, `SignedAmount`, `RestAmount` (`components/ui/`), `SectionTopbar`,
   `SectionLoading` (`components/shell/`), la classe du panneau de droite (`components/ui/side-panel-class.ts`,
   `size` de `DialogContent` pour un formulaire long : `medium`, `wide`).
 - **Pages listes** : `PageHeader list` (titre pour les lecteurs d'écran seulement en nouveau style, action

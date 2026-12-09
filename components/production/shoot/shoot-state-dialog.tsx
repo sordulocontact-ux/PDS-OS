@@ -8,6 +8,8 @@ import { useWriteSubmit } from "@/components/ui/use-write-submit";
 import { Button } from "@/components/ui/button";
 import { ChoiceCards } from "@/components/ui/choice-cards";
 import { FormDialog } from "@/components/ui/form-dialog";
+import { FormMore } from "@/components/ui/form-more";
+import { FormRows } from "@/components/ui/form-row";
 import { productionShoot } from "@/lib/i18n/fr/production-shoot";
 import {
   needsMissingSequences,
@@ -48,7 +50,6 @@ export function ShootStateDialog({
         open={open}
         onOpenChange={setOpen}
         title={t.dialogTitle}
-        description={t.dialogDescription}
         closeLabel={fr.productionShoot.close}
         size="wide"
       >
@@ -117,7 +118,7 @@ function ShootStateForm({
   return (
     <form
       noValidate
-      className="flex flex-col gap-5"
+      className="flex flex-col gap-6"
       onSubmit={(event) => {
         event.preventDefault();
         submit(event.currentTarget);
@@ -135,51 +136,63 @@ function ShootStateForm({
           return {
             value,
             label: t.labels[value],
-            hint: locked ? t.notReadyHint : t.hints[value],
+            hint: locked ? t.notReadyHint : undefined,
             disabled: locked,
           };
         })}
       />
-      <TextareaField
-        id="shoot-observations"
-        name="observations"
-        label={t.observations}
-        rows={4}
-        maxLength={4000}
-        placeholder={t.observationsPlaceholder}
-        defaultValue={shoot.observations ?? ""}
-      />
-      {state === "postponed" && (
-        <Field
-          id="shoot-new-date"
-          name="newShootDate"
-          type="date"
-          label={t.newShootDate}
-          hint={t.newShootDateHint}
-          required
-          error={missingDate ? t.newShootDateMissing : undefined}
+      <FormRows>
+        <TextareaField
+          id="shoot-observations"
+          name="observations"
+          label={t.observations}
+          rows={4}
+          maxLength={4000}
+          placeholder={t.observationsPlaceholder}
+          defaultValue={shoot.observations ?? ""}
         />
-      )}
-      <TextareaField
-        id="shoot-missing"
-        name="missingSequences"
-        label={t.missingSequences}
-        rows={3}
-        maxLength={2000}
-        aria-required={needsMissingSequences(state)}
-        placeholder={t.missingPlaceholder}
-        defaultValue={shoot.missingSequences ?? ""}
-        error={missing ? t.missingRequired : undefined}
-      />
-      <TextareaField
-        id="shoot-deviations"
-        name="deviations"
-        label={t.deviations}
-        rows={3}
-        maxLength={2000}
-        placeholder={t.deviationsPlaceholder}
-        defaultValue={shoot.deviations ?? ""}
-      />
+        {state === "postponed" && (
+          <Field
+            id="shoot-new-date"
+            name="newShootDate"
+            type="date"
+            label={t.newShootDate}
+            required
+            error={missingDate ? t.newShootDateMissing : undefined}
+          />
+        )}
+        <TextareaField
+          id="shoot-missing"
+          name="missingSequences"
+          label={t.missingSequences}
+          rows={3}
+          maxLength={2000}
+          aria-required={needsMissingSequences(state)}
+          placeholder={t.missingPlaceholder}
+          defaultValue={shoot.missingSequences ?? ""}
+          error={missing ? t.missingRequired : undefined}
+        />
+        <FormMore
+          items={[
+            {
+              key: "deviations",
+              label: t.deviations,
+              filled: Boolean(shoot.deviations),
+              content: (
+                <TextareaField
+                  id="shoot-deviations"
+                  name="deviations"
+                  label={t.deviations}
+                  rows={3}
+                  maxLength={2000}
+                  placeholder={t.deviationsPlaceholder}
+                  defaultValue={shoot.deviations ?? ""}
+                />
+              ),
+            },
+          ]}
+        />
+      </FormRows>
       <ShootFormActions
         pending={pending}
         error={error}

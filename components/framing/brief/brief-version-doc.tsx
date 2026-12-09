@@ -11,7 +11,9 @@ const fr = { framingIntel, framingJourney };
 /**
  * A version of the Brief as a document (proto « Suite du Cadrage », Sacha
  * 29/10/2026): one section per dimension, its name, then « libellé |
- * valeur » with the source under the value; « À revoir » on the dimensions
+ * valeur », its source in an ⓘ beside the value, the questions left empty
+ * named on one last line « Non renseigné » (Sacha, 03/12/2026: « très
+ * long »); « À revoir » on the dimensions
  * the direction sent back. `marking`: the direction asking for a change
  * marks the dimensions here, in the document it reads, not in a second
  * list. Read from the stored snapshot, never recomputed. Server-safe.
@@ -43,19 +45,33 @@ export function BriefVersionDoc({
             key: f.label,
             label: f.label,
             value: f.value,
-            source: null as string | null,
+            origin: null as string | null,
           })),
-          ...d.items.map((item) => ({
-            key: item.key,
-            label: item.label,
-            // One entry per line, as its PDF (PDS MIC 3, 02: a party per
-            // line, never one long sentence).
-            value: item.lines.length
-              ? item.lines.join("\n")
-              : (item.value ?? t.notProvided),
-            source: item.source ?? null,
-          })),
+          ...d.items
+            .filter((item) => item.lines.length > 0 || item.value !== null)
+            .map((item) => ({
+              key: item.key,
+              label: item.label,
+              // One entry per line, as its PDF (PDS MIC 3, 02: a party per
+              // line, never one long sentence).
+              value: item.lines.length
+                ? item.lines.join("\n")
+                : (item.value ?? ""),
+              origin: item.source ?? null,
+            })),
         ];
+        // What is not known, said once for the dimension (docs/VISION-UX.md
+        // § 5 rule 5: one decides seeing what is missing too).
+        const empty = d.items.filter(
+          (item) => item.lines.length === 0 && item.value === null,
+        );
+        if (empty.length > 0)
+          lines.push({
+            key: "not-provided",
+            label: t.notProvided,
+            value: empty.map((item) => item.label).join(", "),
+            origin: null,
+          });
         return (
           <DocumentSection
             key={dimension}

@@ -7,6 +7,42 @@ pilotage », « Activations / Influence », « Activations / Relations presse »
 clôture ». Les fixtures de ses tickets (Piégée / Dioo / Alka, ATYR) ne sont jamais des données : le proto
 utilise « Néons ». Proto de référence : `docs/protos/marketing.html` (test : `docs/protos/tests/marketing.cjs`).
 
+## Marketing par action (03/12/2026, proto `marketing-action.html`, fait foi sur la forme)
+
+Une action = un objet, une page, un parcours (`docs/VISION-UX.md` § 3). Où est passé chaque élément :
+
+**Retours de Sacha du 07/12/2026** (proto validé sur cinq points) : devis lu comme un document, sans case à cocher ;
+publication déclarée (« C'est programmé »), plateformes dans la Fiche ; retombée = parution (média, type, date, lien) ;
+playlists = un pitch par plateforme déposé hors de l'app et déclaré, curateurs du Réseau à partir de la sortie, playlists
+obtenues notées dans Mesurer ; résultats en bloc dans le Bilan. Détail : `docs/CONTEXTE-PROJET.md` § 10.
+
+- **Stratégie** → frise Démarrer → Brief de sortie (`/marketing/strategie`). Le Brief garde la sortie (reprise
+  du Cadrage), le positionnement, le public (et le narratif s'il est écrit), les **actions** (type, nom, J-n de sa
+  sortie, budget, « Pour ») et le seul « reste ». **Depuis le 04/12/2026, c'est une planche** (proto
+  `briefs-moins-algo.html`, « Planche 3 ») : les faits en cartes, les actions posées sur un axe en J-n, une voie par
+  sortie, « À dater », huit types d'action (clip / vidéo, contenus réseaux, playlisting, presse, influence,
+  pochette / visuel, événement, autre ; un contenu = clip, contenus réseaux, pochette). La page Marketing suit le
+  même plan sur la même planche (état de chaque action, « Aujourd'hui », un clic ouvre l'action). Les 8 dimensions, le calendrier en temps forts, les échéances
+  amont, la répartition par levier quittent l'écran (données gardées). Validation par la direction sur la page
+  du Brief. **Plan de sortie** : un export PDF (« Exporter en PDF ») ; Dossier de presse : son générateur reste
+  (`/strategy/press-kit`). **Suivi** (KPIs notés, recommandations) : premier point du Bilan.
+- **Conception** → la **Direction créative** (`/marketing/direction-creative` : Accueil, Intentions, Références,
+  Direction artistique, Brief créatif), et la **Fiche** de chaque contenu = point « Fiche » de son action
+  (versions, validation par la direction, transfert). Identité artistique : fiche de l'artiste, reprise par le
+  Brief créatif.
+- **Production** → les points de production de l'action : Devis (qui produit, call, devis versionné), Préparation
+  (réalisation, préproduction, équipes et matériel, lieux, feuille de service, contrôle), Tournage (tournage,
+  incidents, rushes et sauvegarde), Montage (versions, retours horodatés), Livraison (exports, livraison,
+  transmission, clôture). Pochette et teasers déclinés : Versions, Livraison. Liens privés `/p/…` et `/c/…`
+  inchangés, gérés dans « Qui fait quoi » de l'action. Blocages et informations notées sur chaque étape.
+- **Activations** → Préparer / Lancer / Mesurer d'une action sans contenu (module influence, presse, agence,
+  messages, preuves, relevés, réserves, clôture inchangés), Publication / Résultats d'un contenu. Une activation de
+  contenu ne se lance plus sans contenu livré (B7, en base).
+- **Suivi & bilan** → le **Bilan** (`/marketing/bilan`) : Suivi, Bilan provisoire, Réserves, Clôture (rapport figé
+  et versionné, réserves arbitrées, clôture et réouverture inchangés).
+- **Budget** → une ligne de la page Marketing : enveloppe − (devis validé, sinon estimation, de chaque action) −
+  autres dépenses du projet ; « Ajouter une dépense » dans ce bloc, plus dans les en-têtes.
+
 ## Transverse (architecture globale)
 
 - Stratégie, Conception, Production, Activations, Suivi & bilan : une **organisation**, pas une séquence ;

@@ -153,7 +153,6 @@ export function EquipmentReturnActions({
         open={dialog === "incident"}
         onOpenChange={onOpenChange}
         title={t.incidentTitle}
-        description={t.incidentDescription}
         closeLabel={fr.productionShoot.close}
       >
         <ReturnIncidentForm projectId={projectId} line={line} onDone={close} />
@@ -162,7 +161,6 @@ export function EquipmentReturnActions({
         open={dialog === "holder"}
         onOpenChange={onOpenChange}
         title={t.holderTitle}
-        description={t.holderDescription}
         closeLabel={fr.productionShoot.close}
       >
         <ReturnHolderForm
@@ -177,7 +175,6 @@ export function EquipmentReturnActions({
         open={dialog === "report"}
         onOpenChange={onOpenChange}
         title={fr.productionShoot.incidents.addTitle}
-        description={fr.productionShoot.incidents.addDescription}
         closeLabel={fr.productionShoot.close}
       >
         <IncidentForm

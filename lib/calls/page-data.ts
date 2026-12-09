@@ -6,7 +6,7 @@ import {
   loadCallClosures,
   type CallClosure,
 } from "@/lib/calls/closure-queries";
-import { summaryDraft } from "@/lib/calls/meeting/draft";
+import { summaryDraft, summaryHasContent } from "@/lib/calls/meeting/draft";
 import { loadCallSummaries, loadMeeting } from "@/lib/calls/meeting/queries";
 import type { MeetingData, MeetingLine } from "@/lib/calls/meeting/types";
 import { loadCallOutcomes, type CallOutcomes } from "@/lib/calls/outcomes";
@@ -116,6 +116,7 @@ export async function loadCallPage(
     ),
   };
 
+  const drafted = meeting && draftMeeting(meeting, outcomes, ownerName);
   return {
     emailEnabled: emailEnabled(),
     outcomes,
@@ -123,15 +124,18 @@ export async function loadCallPage(
     summarySent: summaries.length > 0,
     pendingProposals: pending.count ?? 0,
     meeting,
-    summary: meeting && {
-      draft: summaryDraft(
-        draftMeeting(meeting, outcomes, ownerName),
-        ownerName,
-      ),
-      recipients: meeting.participants.filter(
-        (p) => p.key !== `m:${mePersonId}`,
-      ),
-    },
+    // No summary to send when the report gave nothing to say (a mail never
+    // announces a content it does not have, Sacha 04/12/2026): no « Envoyer
+    // le résumé » in the call's « Maintenant » either.
+    summary:
+      drafted && summaryHasContent(drafted.lines)
+        ? {
+            draft: summaryDraft(drafted, ownerName),
+            recipients: drafted.participants.filter(
+              (p) => p.key !== `m:${mePersonId}`,
+            ),
+          }
+        : null,
   };
 }
 

@@ -51,7 +51,6 @@ export function CreateCallForm({
         variant={variant}
         size="lg"
         title={t.title}
-        description={t.description}
         wide
       >
         {(close) => <ProjectCallFields {...props} onCancel={close} />}
@@ -93,13 +92,10 @@ function ProjectCallFields({
         .filter((p) => p.place === "owner" || p.place === "team")
         .map((p) => p.personId)}
       contacts={contacts}
-      participantsHint={fr.calls.schedule.participantsProjectHint}
       googleMeet={googleMeet}
       submitLabel={t.submit}
       pendingLabel={t.pending}
-      cancelLabel={t.cancel}
       onCancel={onCancel}
-      footer={onCancel ? undefined : "start"}
     />
   );
 }

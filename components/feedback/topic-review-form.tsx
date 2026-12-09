@@ -80,7 +80,6 @@ export function TopicReviewForm({
             if (next) setPriority(next);
             setMissing(false);
           }}
-          hint={priority ? t.review.priorityHints[priority] : undefined}
           error={missing ? t.review.priorityRequired : undefined}
         />
       )}

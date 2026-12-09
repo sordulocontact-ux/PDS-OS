@@ -31,7 +31,7 @@ export const assistantShow = {
     } as Record<number, string>,
     shown: "Graphique affiché sous la réponse.",
     noStatement:
-      "Pas de graphique : aucun relevé de compte n'est saisi dans Finance › Trésorerie.",
+      "Pas de graphique : aucun relevé de compte n'est saisi dans Finance › Vue d'ensemble.",
     hidden:
       "Ce graphique lit la Finance du label : votre poste ne la voit pas.",
     budgetHidden:

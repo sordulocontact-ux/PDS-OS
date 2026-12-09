@@ -8,17 +8,14 @@ import { ChipChoice } from "@/components/ui/chip-choice";
 import { termInputs } from "@/lib/deals/term-input";
 import type { TermFormat, TermValue } from "@/lib/deals/terms";
 import { deals } from "@/lib/i18n/fr/deals";
-import { legalSplits } from "@/lib/i18n/fr/legal-splits";
-import { SPLIT_ROLES } from "@/lib/legal/splits/shares";
 
-const fr = { deals, legalSplits };
+const fr = { deals };
 
 /**
  * The value of a term in its format (BIZ 3), prefilled: free words, a share,
  * an advance or a fee, an amount, yes or no with a detail (asked with the
- * term's own label), or shares by the Juridique's roles (one field per
- * role, empty = not in the deal). Names read back by
- * lib/deals/term-input.ts.
+ * term's own label), a term added (its words). A split has its own fields
+ * (TermSplitFields). Names read back by lib/deals/term-input.ts.
  */
 export function TermValueFields({
   id,
@@ -45,8 +42,8 @@ export function TermValueFields({
   );
 
   return (
-    <div data-term-value className="flex flex-col gap-4">
-      {format === "text" && (
+    <div data-term-value className="flex flex-col gap-1">
+      {(format === "text" || format === "custom") && (
         <TextareaField
           id={`${id}-text`}
           name="text"
@@ -129,23 +126,6 @@ export function TermValueFields({
             defaultValue={start.detail}
           />
         </>
-      )}
-      {format === "split" && (
-        <fieldset className="grid gap-4 sm:grid-cols-2">
-          <legend className="sr-only">{t.labels.songwriting_split}</legend>
-          {SPLIT_ROLES.map((role) => (
-            <Field
-              key={role}
-              id={`${id}-${role}`}
-              name={`share-${role}`}
-              label={fr.legalSplits.roles[role]}
-              inputMode="decimal"
-              suffix="%"
-              defaultValue={start[`share-${role}`]}
-              error={role === SPLIT_ROLES[0] ? error : undefined}
-            />
-          ))}
-        </fieldset>
       )}
     </div>
   );

@@ -249,8 +249,8 @@ export const legalForms = {
     prepare: "Préparer la fiche",
     preparing: "Préparation…",
     namesake:
-      "Quelqu'un de ce nom est déjà dans le Réseau : reliez d'abord son crédit sur l'État des lieux.",
-    linkFirst: "Relier sur l'État des lieux",
+      "Quelqu'un de ce nom est déjà dans le Réseau : reliez d'abord son crédit.",
+    linkFirst: "Relier son crédit",
     // A featured artist without a contact linked to their artist page.
     notInNetwork: (name: string) =>
       `${name} est en featuring : ajoutez cette personne au Réseau, reliée à sa fiche artiste, avant de lui envoyer une fiche.`,
@@ -326,6 +326,8 @@ export const legalForms = {
     askHintEmailed:
       "Sur son lien privé, la personne ne verra que ce qui manque. PDS OS lui envoie ce message par e-mail.",
     ask: "Redemander ce qui manque",
+    // The modal's button (proto validé le 07/12/2026).
+    askSend: "Envoyer la demande",
     complementWaiting: (at: string, fields: string) =>
       `Complément demandé le ${at} : ${fields}.`,
     revokedWhy: (reason: string) => `Accès révoqué : « ${reason} »`,

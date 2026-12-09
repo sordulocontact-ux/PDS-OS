@@ -15,26 +15,18 @@ export const projectShell = {
   // The Cadrage's steps until its journey comes (zone Cadrage): what the
   // overview shows before the workflows.
   framing: {
+    // The Cadrage's three steps (proto « cadrage-simple.html », 04/12/2026).
     steps: {
-      start: "Démarrer le cadrage",
-      dimensions: "Les 6 dimensions",
+      start: "Démarrer",
       brief: "Brief de cadrage",
       plan: "Plan du projet",
     },
-    why: {
-      start:
-        "Commencer directement avec PO, ou préparer un échange : les deux chemins mènent au même Brief de cadrage.",
-      dimensions:
-        "Ce que le projet sait déjà, ce qui reste à confirmer, ce qui manque. PO pose une question à la fois et ne redemande jamais ce qui est connu.",
-      brief:
-        "Les 6 dimensions dans un document versionné, avec leurs sources. La direction le valide ; une demande de modification ne rouvre que les dimensions concernées.",
-      plan: "Ce qui commence maintenant, ce qui suit, ce qui avance en parallèle, ce qu'il faut prévoir. Rien ne démarre avant « Lancer le plan ».",
-    },
+    why: { start: "", brief: "", plan: "" },
     todo: {
       start: "Démarrer le cadrage",
-      dimensions: "Répondre aux questions de PO",
-      brief: "Valider le Brief de cadrage",
-      plan: "Lancer le plan du projet",
+      send: "Envoyer le Brief",
+      brief: "Valider le Brief",
+      plan: "Lancer le plan",
     },
     summary: {
       start: "Commencé",

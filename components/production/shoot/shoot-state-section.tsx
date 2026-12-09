@@ -93,7 +93,7 @@ export function ShootStateSection({
           </ToneCallout>
         )}
         <FactList
-          emptyLabel={t.notFilled}
+          hideEmpty
           facts={[
             {
               label: t.shootDate,

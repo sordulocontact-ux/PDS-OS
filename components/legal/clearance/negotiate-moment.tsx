@@ -6,6 +6,8 @@ import { toast } from "@/components/ui/toast";
 
 import { TextareaField } from "@/components/auth/textarea-field";
 import { Button } from "@/components/ui/button";
+import { DialogButton } from "@/components/ui/dialog-button";
+import { ReasonForm } from "@/components/ui/reason-form";
 import { StepWaiting } from "@/components/shell/journey/step-waiting";
 import { ToneCallout } from "@/components/ui/tone-callout";
 import { legalClearance } from "@/lib/i18n/fr/legal-clearance";
@@ -36,8 +38,10 @@ import { formatInstant } from "@/lib/utils/instant";
 
 const fr = { legalClearance, legalDemarches };
 
-// What PO read, line by line (one per right), as the person may correct it.
-type Reading = { refusal: boolean; lines: TermsLine[] };
+// What PO read, line by line (one per right), as the person may correct it;
+// `byHand`: PO could not read it, the person writes the conditions from their
+// reply (never an impasse, PRINCIPES 2).
+type Reading = { refusal: boolean; lines: TermsLine[]; byHand?: boolean };
 
 const EMPTY_LINE: TermsLine = {
   right: null,
@@ -99,6 +103,10 @@ export function NegotiateMoment({
   const proposed = clearance.terms.filter((x) => x.status === "proposed");
   const countered = clearance.terms.some((x) => x.status === "rejected");
   const lastIn = clearance.exchanges.find((e) => e.direction === "in");
+  // The direction's proposal, newest first.
+  const counterNote = clearance.exchanges.find(
+    (e) => e.kind === "note" && e.direction === "internal",
+  );
 
   // A reply received by e-mail is read by PO as soon as the step opens
   // (Sacha, 09/11/2026), once: its reading is kept with it, so the next
@@ -188,7 +196,7 @@ export function NegotiateMoment({
     return (
       <>
         {box}
-        <p className="text-sm text-muted-foreground">{t.validateNote}</p>
+        <ToneCallout tone="info">{t.validateNote}</ToneCallout>
         <div className="flex flex-wrap gap-2">
           <Button
             disabled={pending}
@@ -204,21 +212,31 @@ export function NegotiateMoment({
           >
             {t.validate}
           </Button>
-          <Button
+          {/* What the direction proposes is asked after the click, in its
+              window (proto validé le 07/12/2026), never a field at rest. */}
+          <DialogButton
+            label={t.counter}
+            title={t.counter}
+            size="default"
             variant="outline"
-            disabled={pending}
-            onClick={() =>
-              run(() =>
-                counterClearanceTerms({
-                  projectId,
-                  clearanceId: clearance.id,
-                  termsIds,
-                }),
-              )
-            }
           >
-            {t.counter}
-          </Button>
+            {(close) => (
+              <ReasonForm
+                label={t.counterWhat}
+                submitLabel={t.counterSend}
+                doneMessage={t.counterDone}
+                run={(proposal) =>
+                  counterClearanceTerms({
+                    projectId,
+                    clearanceId: clearance.id,
+                    termsIds,
+                    proposal,
+                  })
+                }
+                onDone={close}
+              />
+            )}
+          </DialogButton>
         </div>
       </>
     );
@@ -236,14 +254,27 @@ export function NegotiateMoment({
         reply.trim(),
         receivedId,
       );
-      if (!result.ok) return void toast.error(result.error);
+      if (!result.ok) {
+        toast.error(result.error);
+        return setReading({
+          refusal: false,
+          lines: [EMPTY_LINE],
+          byHand: true,
+        });
+      }
       setReading(readingOf(result.proposal));
     });
   };
 
   return (
     <>
-      {countered && <ToneCallout tone="neutral">{t.countered}</ToneCallout>}
+      {countered && (
+        <ToneCallout tone="neutral">
+          {counterNote
+            ? t.counteredWith(counterNote.by, counterNote.body)
+            : t.countered}
+        </ToneCallout>
+      )}
       {reading === null ? (
         <>
           <TextareaField
@@ -308,7 +339,7 @@ export function NegotiateMoment({
         <>
           <div className="flex flex-col gap-3 rounded-xl border bg-card p-4">
             <span className="text-sm text-muted-foreground">
-              {t.understood}
+              {reading.byHand ? t.byHand : t.understood}
             </span>
             <TermsLinesEditor
               clearanceId={clearance.id}
@@ -322,7 +353,11 @@ export function NegotiateMoment({
             <blockquote className="border-l-2 pl-3 text-sm break-words text-muted-foreground">
               « {reply} »
             </blockquote>
-            <span className="text-sm text-muted-foreground">{t.verbatim}</span>
+            {!reading.byHand && (
+              <span className="text-sm text-muted-foreground">
+                {t.verbatim}
+              </span>
+            )}
           </div>
           <div className="flex flex-wrap gap-2">
             <Button

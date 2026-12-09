@@ -1,0 +1,11 @@
+# Automatically generated - DO NOT EDIT!
+
+[[permission]]
+identifier = "allow-recorder-placement"
+description = "Enables the recorder_placement command without any pre-configured scope."
+commands.allow = ["recorder_placement"]
+
+[[permission]]
+identifier = "deny-recorder-placement"
+description = "Denies the recorder_placement command without any pre-configured scope."
+commands.deny = ["recorder_placement"]

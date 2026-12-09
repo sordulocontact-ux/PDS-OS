@@ -2,6 +2,8 @@ export const core = {
   // Shared by every form (docs/DESIGN.md § 4, « Champs obligatoires »).
   forms: {
     required: "obligatoire",
+    // A yes / no of a modal, as segments (components/ui/checkbox-field.tsx).
+    yesNo: { no: "Non", yes: "Oui" },
   },
   // The generic dialogs (components/ui/dialog-button.tsx,
   // confirm-button.tsx, dialog-form-actions.tsx).
@@ -13,6 +15,9 @@ export const core = {
   // A file chosen for a form (components/ui/file-pick-field.tsx).
   filePick: {
     replace: "Remplacer",
+    // A file of a modal, as a line of the record's sheet.
+    none: "Pas encore",
+    join: "Joindre",
   },
   // An awaited due day said in words (components/ui/due-date.tsx).
   dueDate: {

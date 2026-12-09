@@ -140,9 +140,6 @@ export async function TrunkNow({
       return (
         <div className="flex flex-col gap-2.5 modern:gap-2">
           {note && <Note>{note}</Note>}
-          <span className="text-[length:var(--type-micro)] leading-[var(--type-micro-lh)] text-[color:var(--text-tertiary)]">
-            {t.gesture.doneNote}
-          </span>
           <GestureButton ids={ids} gesture="declare_done" />
         </div>
       );

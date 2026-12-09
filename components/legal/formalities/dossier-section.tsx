@@ -48,9 +48,16 @@ export function DossierSection({
   text,
   obj,
   set,
+  keys,
+  bare = false,
 }: {
   projectId: string;
   section: FormalitySection;
+  // Only these fields (« À décider », « Ce que PDS OS a rempli », lot 5);
+  // all when absent. Nothing to show: nothing rendered.
+  keys?: ReadonlySet<string>;
+  // Without its numbered title (inside « À décider »).
+  bare?: boolean;
   title: TitleFormality;
   errors: DossierErrors | null;
   editable: (key: string) => boolean;
@@ -108,168 +115,173 @@ export function DossierSection({
     };
   };
 
-  return (
-    <StepSection title={t.sections[section]}>
-      <FactRows>
-        {SACEM_725_FIELDS.filter((field) => field.section === section).map(
-          (field) => {
-            const label = t.fields[field.key];
-            const disabled = !editable(field.key);
-            const value = text(field.key);
-            // One line under the field: where its value stands, else its
-            // note — never the same words twice (Sacha, 09/11/2026).
-            const said = stateOf(field.key);
-            const note =
-              said?.reason && said.state !== "optional"
-                ? undefined
-                : t.notes[field.key];
-            return (
-              <BulletinRow
-                key={field.key}
-                label={label}
-                required={
-                  field.kind === "arrangement"
-                    ? arranger
-                    : field.kind === "contract"
-                      ? publishers.length > 0
-                      : field.kind === "genre" ||
-                        field.kind === "dep_dr" ||
-                        field.required
-                }
-                {...rowState(
-                  field.key,
-                  field.kind === "creators"
-                    ? creators.length > 0
-                    : field.kind === "publishers"
-                      ? publishers.length > 0 || Boolean(split.no_publisher)
-                      : field.kind === "phono_split"
-                        ? true
-                        : field.kind === "dep_dr"
-                          ? Boolean(depDr.choice)
-                          : value.trim() !== "",
+  const fields = SACEM_725_FIELDS.filter(
+    (field) => field.section === section && (!keys || keys.has(field.key)),
+  );
+  const borrowings = section === "work" && (!keys || !bare);
+  if (fields.length === 0 && others.length === 0 && !borrowings) return null;
+  const rows = (
+    <FactRows>
+      {fields.map((field) => {
+        const label = t.fields[field.key];
+        const disabled = !editable(field.key);
+        const value = text(field.key);
+        // One line under the field: where its value stands, else its
+        // note — never the same words twice (Sacha, 09/11/2026).
+        const said = stateOf(field.key);
+        const note =
+          said?.reason && said.state !== "optional"
+            ? undefined
+            : t.notes[field.key];
+        return (
+          <BulletinRow
+            key={field.key}
+            label={label}
+            required={
+              field.kind === "arrangement"
+                ? arranger
+                : field.kind === "contract"
+                  ? publishers.length > 0
+                  : field.kind === "genre" ||
+                    field.kind === "dep_dr" ||
+                    field.required
+            }
+            {...rowState(
+              field.key,
+              field.kind === "creators"
+                ? creators.length > 0
+                : field.kind === "publishers"
+                  ? publishers.length > 0 || Boolean(split.no_publisher)
+                  : field.kind === "phono_split"
+                    ? true
+                    : field.kind === "dep_dr"
+                      ? Boolean(depDr.choice)
+                      : value.trim() !== "",
+            )}
+            control={
+              <>
+                {(field.kind === "text" || field.kind === "date") && (
+                  <Field
+                    type={field.kind}
+                    name={`${f.id}-${field.key}`}
+                    label={label}
+                    hideLabel
+                    aria-required={field.required || undefined}
+                    value={value}
+                    disabled={disabled}
+                    maxLength={2000}
+                    hint={note}
+                    error={errors?.fields[field.key]}
+                    onChange={(e) => set(field.key, e.target.value)}
+                  />
                 )}
-                control={
-                  <>
-                    {(field.kind === "text" || field.kind === "date") && (
-                      <Field
-                        type={field.kind}
-                        name={`${f.id}-${field.key}`}
-                        label={label}
-                        hideLabel
-                        aria-required={field.required || undefined}
-                        value={value}
-                        disabled={disabled}
-                        maxLength={2000}
-                        hint={note}
-                        error={errors?.fields[field.key]}
-                        onChange={(e) => set(field.key, e.target.value)}
-                      />
+                {field.kind === "genre" && (
+                  <OptionSelect
+                    name={`${f.id}-genre`}
+                    label={label}
+                    // The row says « Genre * » already.
+                    hideLabel
+                    required
+                    placeholder={t.genrePlaceholder}
+                    items={Object.fromEntries(
+                      [
+                        ...SACEM_GENRES,
+                        // A genre typed before the list stays chosen.
+                        ...(value && !SACEM_GENRES.some((g) => g === value)
+                          ? [value]
+                          : []),
+                      ].map((g) => [g, g]),
                     )}
-                    {field.kind === "genre" && (
-                      <OptionSelect
-                        name={`${f.id}-genre`}
-                        label={label}
-                        // The row says « Genre * » already.
-                        hideLabel
-                        required
-                        placeholder={t.genrePlaceholder}
-                        items={Object.fromEntries(
-                          [
-                            ...SACEM_GENRES,
-                            // A genre typed before the list stays chosen.
-                            ...(value && !SACEM_GENRES.some((g) => g === value)
-                              ? [value]
-                              : []),
-                          ].map((g) => [g, g]),
-                        )}
-                        defaultValue={value || null}
-                        error={errors?.fields.genre}
-                        onValueChange={(v) => set("genre", v)}
-                      />
-                    )}
-                    {(field.kind === "creators" ||
-                      field.kind === "publishers") && (
-                      <PeopleEditor
-                        part={field.kind}
-                        masterId={title.masterId}
-                        formalityId={f.id}
-                        errors={errors}
-                        people={{ creators, publishers }}
-                        noPublisher={Boolean(split.no_publisher)}
-                        disabled={disabled}
-                        hasSplit={Boolean(title.splitShares)}
-                        fromSplit={fromSplit}
-                        onPeople={setPeople}
-                        onNoPublisher={(none) =>
-                          set("phono_split", { ...split, no_publisher: none })
-                        }
-                      />
-                    )}
-                    {field.kind === "phono_split" && (
-                      <CategoryShares
-                        id={`${f.id}-shares`}
-                        creators={creators}
-                        publishers={publishers}
-                        split={split}
-                        disabled={disabled}
-                        errors={errors}
-                        onPeople={setPeople}
-                        onSplit={(next: PhonoSplit) => set("phono_split", next)}
-                      />
-                    )}
-                    {field.kind === "dep_dr" && (
-                      <DepDrField
-                        id={f.id}
-                        label={label}
-                        hint={note}
-                        value={depDr}
-                        creators={creators}
-                        publishers={publishers}
-                        split={split}
-                        errors={errors}
-                        onChange={(v) => set("dep_dr", v)}
-                      />
-                    )}
-                    {field.kind === "arrangement" && (
-                      <ArrangementField
-                        id={f.id}
-                        label={label}
-                        // Required once a creator is an arranger.
-                        required={arranger}
-                        disabled={disabled}
-                        value={obj("arrangement", { scope: "", detail: "" })}
-                        error={errors?.fields.arrangement}
-                        onChange={(v) => set("arrangement", v)}
-                      />
-                    )}
-                    {field.kind === "contract" && (
-                      <ContractField
-                        id={f.id}
-                        // Without a copy, the rubric G is required as soon as
-                        // there is a publisher (formality_missing).
-                        required={publishers.length > 0}
-                        disabled={disabled}
-                        error={errors?.fields.publishing_contract}
-                        value={obj("publishing_contract", {
-                          provided: false,
-                          rubric_g: "",
-                        })}
-                        onChange={(v) => set("publishing_contract", v)}
-                      />
-                    )}
-                  </>
-                }
-              />
-            );
-          },
-        )}
-        {section === "work" && (
-          <BorrowingLine projectId={projectId} borrowings={title.borrowings} />
-        )}
-        {others.map((o) => (
-          <BulletinRow key={o.key} state="missing" label={o.label} />
-        ))}
-      </FactRows>
-    </StepSection>
+                    defaultValue={value || null}
+                    error={errors?.fields.genre}
+                    onValueChange={(v) => set("genre", v)}
+                  />
+                )}
+                {(field.kind === "creators" || field.kind === "publishers") && (
+                  <PeopleEditor
+                    part={field.kind}
+                    masterId={title.masterId}
+                    formalityId={f.id}
+                    errors={errors}
+                    people={{ creators, publishers }}
+                    noPublisher={Boolean(split.no_publisher)}
+                    disabled={disabled}
+                    hasSplit={Boolean(title.splitShares)}
+                    fromSplit={fromSplit}
+                    onPeople={setPeople}
+                    onNoPublisher={(none) =>
+                      set("phono_split", { ...split, no_publisher: none })
+                    }
+                  />
+                )}
+                {field.kind === "phono_split" && (
+                  <CategoryShares
+                    id={`${f.id}-shares`}
+                    creators={creators}
+                    publishers={publishers}
+                    split={split}
+                    disabled={disabled}
+                    errors={errors}
+                    onPeople={setPeople}
+                    onSplit={(next: PhonoSplit) => set("phono_split", next)}
+                  />
+                )}
+                {field.kind === "dep_dr" && (
+                  <DepDrField
+                    id={f.id}
+                    label={label}
+                    hint={note}
+                    value={depDr}
+                    creators={creators}
+                    publishers={publishers}
+                    split={split}
+                    errors={errors}
+                    onChange={(v) => set("dep_dr", v)}
+                  />
+                )}
+                {field.kind === "arrangement" && (
+                  <ArrangementField
+                    id={f.id}
+                    label={label}
+                    // Required once a creator is an arranger.
+                    required={arranger}
+                    disabled={disabled}
+                    value={obj("arrangement", { scope: "", detail: "" })}
+                    error={errors?.fields.arrangement}
+                    onChange={(v) => set("arrangement", v)}
+                  />
+                )}
+                {field.kind === "contract" && (
+                  <ContractField
+                    id={f.id}
+                    // Without a copy, the rubric G is required as soon as
+                    // there is a publisher (formality_missing).
+                    required={publishers.length > 0}
+                    disabled={disabled}
+                    error={errors?.fields.publishing_contract}
+                    value={obj("publishing_contract", {
+                      provided: false,
+                      rubric_g: "",
+                    })}
+                    onChange={(v) => set("publishing_contract", v)}
+                  />
+                )}
+              </>
+            }
+          />
+        );
+      })}
+      {borrowings && (
+        <BorrowingLine projectId={projectId} borrowings={title.borrowings} />
+      )}
+      {others.map((o) => (
+        <BulletinRow key={o.key} state="missing" label={o.label} />
+      ))}
+    </FactRows>
+  );
+  return bare ? (
+    rows
+  ) : (
+    <StepSection title={t.sections[section]}>{rows}</StepSection>
   );
 }

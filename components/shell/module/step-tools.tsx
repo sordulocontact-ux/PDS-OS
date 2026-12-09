@@ -1,78 +1,71 @@
 "use client";
 
-import { useState } from "react";
-
-import { Button } from "@/components/ui/button";
+import { IconPenWriting2, IconTriangleWarning } from "nucleo-sharp-essential";
 import { stepTools } from "@/lib/i18n/fr/step-tools";
 import type { StepChoice, StepNote, StepRef } from "@/lib/step-tools/model";
 
-import { BlockerForm, type BlockerDefaults } from "./blocker-form";
-import { NoteForm, type NoteDefaults } from "./note-form";
+import { BlockerForm } from "./blocker-form";
+import { ModuleMenu } from "./module-menu";
+import { NoteForm } from "./note-form";
 
 const fr = { stepTools };
 
 const t = fr.stepTools;
 
 /**
- * « Signaler un blocage » and « Noter une information », side by side at the
- * bottom of a step (proto `detail`), each opening its form in place on a
- * soft card. The caller shows them to the team only, never on a locked step
- * (`StepToolsBlock` does both checks). `open` + `defaults`: opened already
- * filled (a draft of PO).
+ * « Signaler un blocage » and « Noter une information » in the module
+ * header's « ⋯ », beside « Qui fait quoi », each opening its form in a
+ * modal (decision of 05/12/2026, audit des parcours, CODER.md: two text
+ * buttons alone at the foot of every step broke « jamais une rangée de
+ * boutons texte seuls »). The menu goes into ModuleHeader's slot, shared
+ * with the object's own entries (`ModuleMenu`, 07/12/2026); on a page
+ * without one, it stays at the foot of the step. The caller
+ * shows it to the team only, never on a locked step (`StepToolsBlock`).
  */
 export function StepTools({
   stepRef,
   steps,
   notes,
-  open: initial = null,
-  blockerDefaults,
-  noteDefaults,
 }: {
   stepRef: StepRef;
   steps?: StepChoice[];
   notes: StepNote[];
-  open?: "blocker" | "note" | null;
-  blockerDefaults?: BlockerDefaults;
-  noteDefaults?: NoteDefaults;
 }) {
-  const [open, setOpen] = useState(initial);
-  const close = () => setOpen(null);
-  if (open === "blocker")
-    return (
-      <BlockerForm
-        stepRef={stepRef}
-        defaults={blockerDefaults}
-        onDone={close}
-      />
-    );
-  if (open === "note")
-    return (
-      <NoteForm
-        stepRef={stepRef}
-        steps={steps}
-        notes={notes}
-        defaults={noteDefaults}
-        onDone={close}
-      />
-    );
   return (
-    <div className="flex flex-wrap justify-end gap-2">
-      <Button
-        type="button"
-        variant="ghost"
-        size="sm"
-        onClick={() => setOpen("blocker")}
-      >
-        {t.report}
-      </Button>
-      <Button
-        type="button"
-        variant="ghost"
-        size="sm"
-        onClick={() => setOpen("note")}
-      >
-        {t.note}
-      </Button>
-    </div>
+    <ModuleMenu
+      menuKey="step-tools"
+      order={0}
+      label={t.more}
+      actions={[
+        {
+          key: "blocker",
+          label: t.report,
+          icon: IconTriangleWarning,
+          dialog: {
+            title: t.blocker.title,
+            body: (close) => (
+              <BlockerForm stepRef={stepRef} bare onDone={close} />
+            ),
+          },
+        },
+        {
+          key: "note",
+          label: t.note,
+          icon: IconPenWriting2,
+          dialog: {
+            title: t.noteForm.title,
+            body: (close) => (
+              <NoteForm
+                stepRef={stepRef}
+                steps={steps}
+                notes={notes}
+                bare
+                onDone={close}
+              />
+            ),
+          },
+        },
+      ]}
+    />
   );
 }

@@ -4,6 +4,7 @@ import { IconXmark } from "nucleo-sharp-essential";
 import { useId, useMemo } from "react";
 
 import { FieldError } from "@/components/auth/form-message";
+import { FieldFrame, useFormLayout } from "@/components/ui/form-layout";
 import {
   SearchPicker,
   type PickerOption,
@@ -36,6 +37,7 @@ export function SinglePicker({
   noSuggestionLabel,
   removeLabel,
   error,
+  hint,
   onQueryChange,
   keepName,
   uniqueLabels,
@@ -60,6 +62,9 @@ export function SinglePicker({
   noSuggestionLabel?: string;
   removeLabel: (label: string) => string;
   error?: string;
+  // Under the control while there is no error (what to do when the list
+  // lacks someone).
+  hint?: string;
   onQueryChange?: (query: string) => void;
   keepName?: React.ComponentProps<typeof SearchPicker>["keepName"];
   // No « create » row for a name already among the options (artists).
@@ -68,33 +73,17 @@ export function SinglePicker({
   const id = useId();
   const selected = options.find((o) => o.id === selectedId) ?? null;
   const excluded = useMemo(() => new Set<string>(), []);
+  const rows = useFormLayout() === "rows";
 
-  return (
-    <div
-      role="group"
-      aria-labelledby={`${id}-label`}
-      // A chosen value refused: the reason read with the group (the search
-      // carries it otherwise).
-      aria-describedby={selected && error ? `${id}-error` : undefined}
-      className="flex flex-col gap-1.5"
-    >
-      <span
-        id={`${id}-label`}
-        className={cn(
-          "text-sm leading-none font-medium",
-          hideLegend && "sr-only",
-        )}
-      >
-        {legend}
-        {required && <RequiredMark announce />}
-      </span>
+  const control = (
+    <>
       <input type="hidden" name={name} value={selected?.id ?? ""} />
       {selected ? (
         <div
           className={cn(
             "flex items-center gap-2 rounded-lg border bg-card py-1.5 pr-1.5 pl-3",
             error ? "border-error" : "border-border",
-            !hideLegend && "mt-1",
+            !hideLegend && !rows && "mt-1",
           )}
         >
           <span className="flex min-w-0 flex-1 flex-col">
@@ -118,7 +107,7 @@ export function SinglePicker({
           </Button>
         </div>
       ) : (
-        <div className={cn(!hideLegend && "pt-1")}>
+        <div className={cn(!hideLegend && !rows && "pt-1")}>
           <SearchPicker
             label={searchLabel}
             placeholder={placeholder}
@@ -139,7 +128,61 @@ export function SinglePicker({
           />
         </div>
       )}
-      <FieldError id={`${id}-error`}>{error}</FieldError>
+    </>
+  );
+
+  // In a modal, a row as the record's sheet (FieldFrame).
+  if (rows && !hideLegend) {
+    return (
+      <FieldFrame
+        label={legend}
+        required={required}
+        hint={hint}
+        hintId={`${id}-hint`}
+        error={error}
+        errorId={`${id}-error`}
+      >
+        <div
+          role="group"
+          aria-label={legend}
+          aria-describedby={selected && error ? `${id}-error` : undefined}
+          className="flex flex-col gap-1.5"
+        >
+          {control}
+        </div>
+      </FieldFrame>
+    );
+  }
+
+  return (
+    <div
+      role="group"
+      aria-labelledby={`${id}-label`}
+      // A chosen value refused: the reason read with the group (the search
+      // carries it otherwise).
+      aria-describedby={selected && error ? `${id}-error` : undefined}
+      className="flex flex-col gap-1.5"
+    >
+      <span
+        id={`${id}-label`}
+        className={cn(
+          "text-sm leading-none font-medium",
+          hideLegend && "sr-only",
+        )}
+      >
+        {legend}
+        {required && <RequiredMark announce />}
+      </span>
+      {control}
+      {error ? (
+        <FieldError id={`${id}-error`}>{error}</FieldError>
+      ) : (
+        hint && (
+          <p id={`${id}-hint`} className="text-xs text-muted-foreground">
+            {hint}
+          </p>
+        )
+      )}
     </div>
   );
 }

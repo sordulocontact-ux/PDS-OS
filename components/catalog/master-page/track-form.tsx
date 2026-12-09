@@ -46,7 +46,6 @@ export function TrackForm({
           <Field
             name="name"
             label={t.fields.name}
-            hint={t.fields.nameHint}
             required
             autoFocus
             autoComplete="off"

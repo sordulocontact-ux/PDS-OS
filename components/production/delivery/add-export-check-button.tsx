@@ -30,7 +30,6 @@ export function AddExportCheckButton({
         open={open}
         onOpenChange={setOpen}
         title={t.checklist.form.addTitle}
-        description={t.checklist.form.description}
         closeLabel={t.close}
       >
         <ExportCheckForm

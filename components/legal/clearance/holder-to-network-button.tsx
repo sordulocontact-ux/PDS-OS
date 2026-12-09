@@ -51,7 +51,6 @@ export function HolderToNetworkButton({
       variant="outline"
       size="sm"
       title={t.createTitle}
-      description={t.createDescription}
       closeLabel={t.close}
       load={loadContactOptions}
     >

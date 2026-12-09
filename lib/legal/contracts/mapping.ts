@@ -44,6 +44,8 @@ export type StoredNeed = {
   // from its contract type).
   nature?: AgreementNature | null;
   contractType?: string | null;
+  // The values written in the contract before its generation (deal.*).
+  typedValues?: Record<string, string>;
 };
 
 /** A decision saved alone for a person (legal_agreement_decisions). */
@@ -107,7 +109,9 @@ export type AgreementRow = {
     returned: boolean;
     countersigned: boolean;
   } | null;
-  template: { id: string; name: string; version: number } | null;
+  // Its text ({{…}} kept) so the contract reads as a document before it is
+  // generated, each missing value at its place (audit du 04/12/2026, lot 3).
+  template: { id: string; name: string; version: number; body: string } | null;
   // Validated templates meant for these roles, best match first.
   compatible: Array<{ id: string; label: string }>;
   // What the mapping form starts from.
@@ -130,6 +134,13 @@ export type AgreementRow = {
   // Ibé's 18/11/2026): the titles awaited. The contract is not drafted
   // before (lib/legal/title-contracts-rules.ts); set by loadAgreements.
   awaitingAgreement?: string[] | null;
+  // A template asked of the direction for them, still to validate: its
+  // name (lib/legal/journey-context.ts); the contract waits for it.
+  requestedTemplate?: string | null;
+  // The latest template asked for them was refused by the direction (its
+  // name): the project's owner sends a new version (proto validé le
+  // 07/12/2026).
+  refusedTemplate?: string | null;
 };
 
 export type MappingInput = {
@@ -212,6 +223,7 @@ export function agreementRows(input: MappingInput): AgreementRow[] {
       ? fieldValues({
           ...ctx,
           feeCents: need?.feeCents ?? null,
+          typed: need?.typedValues,
           language: template?.language ?? "fr",
         })
       : null;
@@ -298,7 +310,12 @@ export function agreementRows(input: MappingInput): AgreementRow[] {
           }
         : null,
       template: template
-        ? { id: template.id, name: template.name, version: template.version }
+        ? {
+            id: template.id,
+            name: template.name,
+            version: template.version,
+            body: template.body,
+          }
         : null,
       compatible,
       proposal: need

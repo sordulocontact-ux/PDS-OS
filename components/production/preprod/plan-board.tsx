@@ -120,12 +120,7 @@ export function PlanBoard({
               {t.fromCall(fromCall)}
             </Button>
           )}
-          <DialogButton
-            label={t.add}
-            icon={IconPlus}
-            title={t.addTitle}
-            description={t.formDescription}
-          >
+          <DialogButton label={t.add} icon={IconPlus} title={t.addTitle}>
             {(close) => (
               <PlanActionForm
                 projectId={projectId}

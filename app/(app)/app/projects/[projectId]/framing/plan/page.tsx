@@ -1,38 +1,32 @@
 import { notFound } from "next/navigation";
 
 import { FramingStepFrame } from "@/components/framing/framing-step-frame";
-import { LaunchWorkflowButton } from "@/components/plan/launch-workflow-button";
 import { BriefDrift } from "@/components/plan/brief-drift";
+import { LaunchWorkflowButton } from "@/components/plan/launch-workflow-button";
 import { PlanBoard } from "@/components/plan/plan-board";
+import { PlanCard } from "@/components/plan/plan-card";
 import { PlanColumns } from "@/components/plan/plan-columns";
-import { PlanStepCard } from "@/components/plan/plan-step-card";
 import { PlanStepsSection } from "@/components/plan/plan-steps-section";
 import { Fold } from "@/components/ui/fold";
-import { SunkCard } from "@/components/ui/sunk-card";
 import { briefDrift } from "@/lib/framing/brief-drift";
 import { framingJourneyContext } from "@/lib/framing/journey-context";
 import { workflowsToLaunch } from "@/lib/framing/plan-to-launch";
 import { fr } from "@/lib/i18n/fr";
-import {
-  MARKETING_PARTS,
-  PLAN_COLUMNS,
-  proposePlan,
-  type PlanColumn,
-} from "@/lib/plan/propose";
+import { cardStatus, planCards } from "@/lib/plan/cards";
+import { PLAN_COLUMNS, proposePlan, type PlanColumn } from "@/lib/plan/propose";
 import { loadLaunchedPlan } from "@/lib/plan/queries";
 import { stepStatus } from "@/lib/plan/steps";
-import { formatShortInstant } from "@/lib/utils/day";
 import { loadWorkflowStates } from "@/lib/workflow-status/load";
 import { applicableWorkflows } from "@/lib/workflow-status/rules";
 
 /**
- * Cadrage › Plan du projet (proto « Suite du Cadrage », Sacha 29/10/2026;
- * ticket § 9): PO's proposal in one card, its source said in its head —
- * Focus, Ensuite, Pendant ce temps, À anticiper, one row per workflow — the
- * owner opens a row to change it and « Lancer le plan » starts every
- * workflow, said under it before the gesture. Launched, the same card says
- * who launched it and each row its real state; the steps' table
- * stays folded.
+ * Cadrage › Plan du projet (proto « cadrage-simple.html » v2, Sacha
+ * 04/12/2026): the fil conducteur from now to the release — Focus, Pendant
+ * ce temps, Ensuite —, one card per workflow and one for the Marketing, a
+ * date only for the master final; the owner changes a pilot on its card
+ * and « Lancer le plan » starts every workflow. Launched, the same cards
+ * with their real state; a workflow left out (« Hors du plan ») is added
+ * from here, the steps' table stays folded.
  */
 export default async function FramingPlanPage({
   params,
@@ -54,8 +48,6 @@ export default async function FramingPlanPage({
     (r) => r.field_key === "target_date" && r.status === "confirmed",
   );
   const target = typeof targetRow?.value === "string" ? targetRow.value : null;
-  const briefVersion =
-    k.briefs.find((b) => b.state === "approved")?.version ?? null;
 
   let body: React.ReactNode = null;
   if (validated && flows && !plan)
@@ -65,82 +57,65 @@ export default async function FramingPlanPage({
         items={proposePlan(k)}
         members={k.framing.members}
         editable={canEdit}
-        title={t.title}
-        meta={t.proposedFrom(briefVersion)}
-        context={{
-          states: flows.states,
-          targetDate: target,
-        }}
+        context={{ states: flows.states, targetDate: target }}
       />
     );
   else if (plan && flows) {
     // Stratégie, Master, Juridique left out of the plan wait until added
-    // (« Ajouter et lancer »); the others open with the plan. Only those
-    // the project has: no Master without a title (recette 19/10).
+    // (« Ajouter et lancer »). Only those the project has.
     const applies = applicableWorkflows({
       type: project.type,
       masterCount: project.masters.length,
       collective: project.collective,
     });
     const { absent } = workflowsToLaunch(plan.items, applies);
-    const group = (w: string | null) =>
-      w && (MARKETING_PARTS as readonly string[]).includes(w) ? t.group : null;
-    const cards = Object.fromEntries(
+    const cards = planCards(plan.items.map((i) => ({ ...i, key: i.id })));
+    const byColumn = Object.fromEntries(
       PLAN_COLUMNS.map((column) => [
         column,
-        plan.items
-          .filter((i) => i.column === column)
-          .map((i) => (
-            <PlanStepCard
-              key={i.id}
-              stepKey={i.id}
-              title={i.title}
-              group={group(i.workflow)}
-              why={i.why}
-              specialized={null}
-              status={stepStatus(i, flows.states)}
-              pilot={i.ownerName}
-              dueDate={i.dueDate}
-              muted={i.workflow === null && i.column === "anticipate"}
-              actions={
-                // A workflow a plan launched before « Lancer le plan »
-                // started them all, still waiting (« Lancer maintenant »).
-                canEdit &&
-                i.workflow &&
-                !i.launchedAt && (
-                  <LaunchWorkflowButton
-                    projectId={projectId}
-                    workflow={i.workflow}
-                    pilot={i.ownerName}
-                  />
-                )
-              }
-            />
-          )),
+        cards
+          .filter((c) => c.column === column)
+          .map((card) => {
+            // A workflow a plan launched before « Lancer le plan » started
+            // them all, still waiting (« Lancer maintenant »).
+            const waiting = card.items.find((i) => i.workflow && !i.launchedAt);
+            const lead = card.items[0];
+            return (
+              <li key={card.key} className="min-w-0">
+                <PlanCard
+                  title={card.title}
+                  sub={card.sub}
+                  status={cardStatus(
+                    card.items.map((i) => stepStatus(i, flows.states)),
+                  )}
+                  pilot={lead.ownerName}
+                  dueDate={card.dueDate}
+                  actions={
+                    canEdit &&
+                    waiting?.workflow && (
+                      <LaunchWorkflowButton
+                        projectId={projectId}
+                        workflow={waiting.workflow}
+                        pilot={waiting.ownerName}
+                      />
+                    )
+                  }
+                />
+              </li>
+            );
+          }),
       ]),
     ) as Record<PlanColumn, React.ReactNode[]>;
     body = (
       <>
-        <SunkCard
-          id="project-plan"
-          title={t.title}
-          meta={t.launchedMeta(
-            plan.launchedByName,
-            formatShortInstant(plan.launchedAt),
-          )}
-        >
-          <PlanColumns cards={cards} targetDate={target} />
-        </SunkCard>
+        <div className="max-w-[51.25rem]">
+          <PlanColumns cards={byColumn} targetDate={target} />
+        </div>
         {absent.length > 0 && (
           <section className="flex flex-col gap-2">
             <h3 className="text-body-md font-semibold">
               {fr.framingIntel.plan.absentTitle}
             </h3>
-            <p className="text-caption text-[color:var(--text-secondary)]">
-              {canEdit
-                ? fr.framingIntel.plan.absentHint
-                : fr.framingIntel.plan.absentReadOnly}
-            </p>
             <ul className="flex flex-wrap gap-3">
               {absent.map((w) => (
                 <li key={w} className="flex items-center gap-2 text-body-md">
@@ -172,7 +147,7 @@ export default async function FramingPlanPage({
 
   return (
     <FramingStepFrame projectId={projectId} stepKey="plan">
-      <div className="flex flex-col gap-4">
+      <div className="flex flex-col gap-5">
         {validated && <BriefDrift projectId={projectId} changes={drift} />}
         {body}
       </div>

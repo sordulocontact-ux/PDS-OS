@@ -84,6 +84,10 @@ export const reviewJourney = {
   // MKT-BIL-002), under « Voir le détail ».
   goals: {
     objectives: "Objectifs et résultats",
+    // The block of results (Sacha, 07/12/2026, ResultRows).
+    source: "Brief de sortie › Objectifs",
+    budgetEngaged: "Budget engagé",
+    verifiedPart: (n: string) => `dont ${n} vérifiés`,
     objectivesNone: "Aucun objectif chiffré dans la Stratégie.",
     objective: "Objectif",
     target: "Cible",
@@ -301,9 +305,9 @@ export const reviewJourney = {
       not_applicable: "Non applicable",
       duplicate: "Doublon",
     },
-    duplicateOf: "Doublon de",
-    person: "Qui suit",
-    dueOn: "À suivre pour le",
+    duplicateOf: "Réserve gardée",
+    person: "Qui la suit",
+    dueOn: "Échéance",
     channel: "Canal de suivi",
     channelPlaceholder: "Ex. : point hebdomadaire, e-mail à l'agence",
     reason: "Motif",

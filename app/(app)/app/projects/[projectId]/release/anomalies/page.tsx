@@ -1,52 +1,23 @@
-import type { Metadata } from "next";
-import { notFound } from "next/navigation";
+import { notFound, redirect } from "next/navigation";
 
-import { AnomaliesSection } from "@/components/distribution/anomalies-section";
-import { prepareNextOf } from "@/components/distribution/dossier/prepare-next-link";
-import { anomalyMasterId } from "@/lib/distribution/anomalies";
-import { DistributionFrame } from "@/components/distribution/frame/distribution-frame";
-import { JourneyBack } from "@/components/distribution/frame/journey-back";
-import { platformLabel } from "@/lib/distribution/platforms";
-import { fr } from "@/lib/i18n/fr";
-import { isUuid } from "@/lib/release/uuid";
+import { distributionContext } from "@/lib/distribution/journey-context";
 import { releaseParamOf } from "@/lib/distribution/scope";
+import { distributionEntry } from "@/lib/journey/landing";
+import { isUuid } from "@/lib/release/uuid";
 
-export const metadata: Metadata = {
-  title: `${fr.distributionJourney.views.anomalies} · ${fr.app.name}`,
-};
-
-// Distribution › Anomalies, opened from the foot of the journey: what is
-// wrong and the module where it is corrected; nothing is corrected here.
+// The former page « Anomalies »: a frame anchored at the right of every
+// step since the audit du 04/12/2026 (lot 8). The address stays for the
+// links already sent; it opens the step that awaits, the frame open.
 export default async function DistributionAnomaliesPage({
   params,
   searchParams,
 }: PageProps<"/app/projects/[projectId]/release/anomalies">) {
   const { projectId } = await params;
-  // A collective's release (lot 15).
-  const releaseId = releaseParamOf(await searchParams);
   if (!isUuid(projectId)) notFound();
-  return (
-    <DistributionFrame projectId={projectId} releaseId={releaseId}>
-      {(ctx) => (
-        <div className="flex flex-col gap-3">
-          <JourneyBack projectId={projectId} releaseId={releaseId} />
-          <AnomaliesSection
-            projectId={projectId}
-            anomalies={ctx.anomalies}
-            platforms={ctx.platforms.platforms.map((p) => ({
-              key: p.platform,
-              name: platformLabel(p),
-            }))}
-            masterId={anomalyMasterId(ctx.project.masters)}
-            releaseId={ctx.releaseId}
-            uncheckedChecks={
-              ctx.view.checks.filter((c) => c.result === "unchecked").length
-            }
-            canCheck={ctx.platforms.canCheck}
-            prepare={prepareNextOf(ctx)}
-          />
-        </div>
-      )}
-    </DistributionFrame>
+  const releaseId = releaseParamOf(await searchParams);
+  const ctx = await distributionContext(projectId, releaseId);
+  if (!ctx) notFound();
+  redirect(
+    `${distributionEntry(projectId, ctx.steps, ctx.releaseId ?? null)}#anomalies`,
   );
 }

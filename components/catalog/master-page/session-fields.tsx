@@ -79,22 +79,20 @@ export function SessionWhenFields({
         defaultValue={value("date", session?.date)}
         error={error("date")}
       />
-      <div className="grid grid-cols-2 gap-3">
-        <Field
-          name="startsAt"
-          type="time"
-          label={t.fields2.startsAt}
-          defaultValue={value("startsAt", session?.startsAt)}
-          error={error("startsAt")}
-        />
-        <Field
-          name="endsAt"
-          type="time"
-          label={t.fields2.endsAt}
-          defaultValue={value("endsAt", session?.endsAt)}
-          error={error("endsAt")}
-        />
-      </div>
+      <Field
+        name="startsAt"
+        type="time"
+        label={t.fields2.startsAt}
+        defaultValue={value("startsAt", session?.startsAt)}
+        error={error("startsAt")}
+      />
+      <Field
+        name="endsAt"
+        type="time"
+        label={t.fields2.endsAt}
+        defaultValue={value("endsAt", session?.endsAt)}
+        error={error("endsAt")}
+      />
       <Field
         name="studio"
         label={t.fields.studio}

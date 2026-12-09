@@ -1,12 +1,13 @@
 -- Business, réunion avec Ibé du 18/11/2026 (…20261120140101): the call of
--- negotiation. The project's owner plans a music deal's call on the
--- negotiator's free slots without writing the deal; the call stays the
--- deal's (recorded by its negotiator); a participation without a deal gets
--- one; the board reads where a participation's deal stands; the project's
--- owner is told when the accord is validated.
+-- negotiation. Since the PDS MIC process (Ibé 02/12/2026, 20261204100101) the
+-- negotiator plans his deal's call on his own free slots, or the direction
+-- does; the project's owner no longer plans it. The call stays the deal's; a
+-- participation without a deal gets one (the direction); the board reads
+-- where a participation's deal stands; the project's owner is told when the
+-- accord is validated.
 -- Run with `supabase test db`.
 begin;
-select plan(46);
+select plan(48);
 
 -- Fixtures (as deal-calls.test.sql) ------------------------------------------
 create function pg_temp.new_user(p_email text) returns uuid language plpgsql as $$
@@ -110,12 +111,21 @@ select throws_ok($$ select * from public.negotiator_free_slots(pg_temp.id_of('cr
   '42501', null, 'never the slots of a member who does not negotiate');
 reset role;
 select pg_temp.act_as(pg_temp.id_of('glen'));
+select ok((select count(*) from public.negotiator_free_slots(pg_temp.id_of('glen_person'))) > 0,
+  'a negotiator reads his own free slots (he plans his calls)');
+reset role;
+select pg_temp.act_as(pg_temp.id_of('thibault'));
 select throws_ok($$ select * from public.negotiator_free_slots(pg_temp.id_of('glen_person')) $$,
-  '42501', null, 'read by whoever plans calls (direction, project managers), not by a negotiator');
+  '42501', null, 'never another negotiator''s');
 reset role;
 
 -- « Caler le call » on a deal ------------------------------------------------------------------
 select pg_temp.act_as(pg_temp.id_of('owner'));
+select throws_ok($$ select public.plan_deal_negotiation_call('x', pg_temp.at(1), pg_temp.at(2),
+  p_deal_id => pg_temp.id_of('d1')) $$, '42501', 'forbidden',
+  'the project''s owner no longer plans the call of a deal (PDS MIC, 02/12/2026)');
+reset role;
+select pg_temp.act_as(pg_temp.id_of('glen'));
 insert into ids select 'k1', public.plan_deal_negotiation_call(
   'Call · Nadia', (select v::timestamptz from vars where k = 'slot'),
   (select v::timestamptz + interval '30 minutes' from vars where k = 'slot'),
@@ -123,8 +133,8 @@ insert into ids select 'k1', public.plan_deal_negotiation_call(
   p_guests => '[{"email": "Manager@Nadia.test", "name": "Son manager"}]'::jsonb,
   p_agenda => '[{"topic": "Où en est le deal", "minutes": 5}]'::jsonb);
 select is((select (deal_id, project_id, created_by) from public.calls where id = pg_temp.id_of('k1')),
-  (pg_temp.id_of('d1'), null::uuid, pg_temp.id_of('owner_person')),
-  'the project''s owner plans the deal''s call: the deal''s, by her');
+  (pg_temp.id_of('d1'), null::uuid, pg_temp.id_of('glen_person')),
+  'the negotiator plans the deal''s call: the deal''s, by him');
 select is((select email from public.call_guests where call_id = pg_temp.id_of('k1')),
   'manager@nadia.test', 'with its guest');
 select is((select stage from public.deals where id = pg_temp.id_of('d1')), 'call_planned',
@@ -134,12 +144,12 @@ select is((select count(*)::int from public.deal_events
               and detail ->> 'call' = pg_temp.id_of('k1')::text),
   1, 'its journal says which call');
 select ok(public.is_call_owner(pg_temp.id_of('k1')),
-  'she runs the call she planned: records and processes it (Sacha 21/11/2026)');
+  'he runs the call he planned: records and processes it');
 select ok(not exists (select 1 from public.negotiator_free_slots(pg_temp.id_of('glen_person'))
                        where starts_at = (select v::timestamptz from vars where k = 'slot')),
   'the slot taken is no longer free');
 select lives_ok($$ select public.set_deal_negotiation_call_link(pg_temp.id_of('k1'),
-  'https://meet.google.com/abc-defg-hij', 'evt1') $$, 'she writes the Meet link Google gave');
+  'https://meet.google.com/abc-defg-hij', 'evt1') $$, 'he writes the Meet link Google gave');
 select throws_ok($$ select public.set_deal_negotiation_call_link(pg_temp.id_of('k1'),
   'https://meet.google.com/xyz', 'evt2') $$, 'P0001', 'link_exists', 'once');
 select throws_ok($$ select public.plan_deal_negotiation_call('x', pg_temp.at(2), pg_temp.at(1),
@@ -148,16 +158,16 @@ select throws_ok($$ select public.plan_deal_negotiation_call('x', pg_temp.at(1),
   p_deal_id => pg_temp.id_of('d1'), p_assignee_person_id => pg_temp.id_of('thibault_person')) $$,
   'P0001', 'negotiator_changed', 'never with another negotiator than the deal''s');
 select throws_ok($$ update public.deals set stage = 'negotiation' where id = pg_temp.id_of('d1') $$,
-  '42501', null, 'she still never writes the deal');
+  '42501', null, 'nobody writes the deal''s row directly');
 select lives_ok($$ select public.reschedule_call(pg_temp.id_of('k1'), pg_temp.at(30),
-  pg_temp.at(30) + interval '30 minutes') $$, 'she moves the call she planned');
+  pg_temp.at(30) + interval '30 minutes') $$, 'he moves the call he planned');
 select is((select occurred_at from public.calls where id = pg_temp.id_of('k1')), pg_temp.at(30),
   'to its new slot');
 select throws_ok($$ select public.reschedule_call(pg_temp.id_of('k1'), pg_temp.at(31),
   pg_temp.at(30)) $$, '22023', 'invalid_slot', 'a moved slot ends after it starts');
-select ok(public.can_arrange_call(pg_temp.id_of('k1')), 'she arranges the call she planned');
+select ok(public.can_arrange_call(pg_temp.id_of('k1')), 'he arranges the call he planned');
 select lives_ok($$ insert into public.call_guests (call_id, organization_id, email)
-  values (pg_temp.id_of('k1'), pg_temp.id_of('org'), 'avocat@nadia.test') $$, 'she adds a guest');
+  values (pg_temp.id_of('k1'), pg_temp.id_of('org'), 'avocat@nadia.test') $$, 'he adds a guest');
 select lives_ok($$ delete from public.call_guests where call_id = pg_temp.id_of('k1')
   and email = 'avocat@nadia.test' $$, 'and takes one off');
 select is((select count(*)::int from public.call_guests
@@ -165,15 +175,11 @@ select is((select count(*)::int from public.call_guests
 update public.calls set agenda = '[{"topic": "Avance", "minutes": 10}]'::jsonb, title = 'Call · Nadia (2)'
  where id = pg_temp.id_of('k1');
 select is((select title from public.calls where id = pg_temp.id_of('k1')), 'Call · Nadia (2)',
-  'she changes its name and agenda');
-reset role;
-
-select pg_temp.act_as(pg_temp.id_of('glen'));
-select ok(public.is_call_owner(pg_temp.id_of('k1')), 'the negotiator records and processes it');
+  'he changes its name and agenda');
 select lives_ok($$ select public.reschedule_call(pg_temp.id_of('k1'),
   (select v::timestamptz from vars where k = 'slot'),
   (select v::timestamptz + interval '30 minutes' from vars where k = 'slot')) $$,
-  'the negotiator moves it too (back to its first slot)');
+  'he moves it again (back to its first slot)');
 select throws_ok($$ select public.set_deal_stage(pg_temp.id_of('d1'), 'negotiation') $$,
   'P0001', 'negotiation_needs_call', 'no negotiation before the call took place');
 reset role;
@@ -192,6 +198,11 @@ reset role;
 
 -- On a participation without a deal ---------------------------------------------------------
 select pg_temp.act_as(pg_temp.id_of('owner'));
+select throws_ok($$ select public.plan_deal_negotiation_call('x', pg_temp.at(3), pg_temp.at(4),
+  p_participation_id => pg_temp.id_of('p2'), p_assignee_person_id => pg_temp.id_of('glen_person')) $$,
+  '42501', 'forbidden', 'the project''s owner transmits the participation, never plans its call');
+reset role;
+select pg_temp.act_as(pg_temp.id_of('director'));
 select throws_ok($$ select public.plan_deal_negotiation_call('x', pg_temp.at(3), pg_temp.at(4),
   p_participation_id => pg_temp.id_of('p2')) $$, '22023', 'negotiator_required',
   'a new deal needs its negotiator');
@@ -212,12 +223,14 @@ select is((select count(*)::int from public.deal_events
   1, 'its journal says which call');
 select ok((select occurred_at <= now() and ends_at <= now() from public.calls where id = pg_temp.id_of('k2')),
   'a call planned later but whose exchange is saved took place: it is no longer to come');
+reset role;
 
 -- Where a participation's deal stands ----------------------------------------------------------
+select pg_temp.act_as(pg_temp.id_of('owner'));
 select is((select (deal_id, stage, agreement_validated, can_plan_call)
              from public.participation_deal_state(pg_temp.id_of('p1'))),
-  (pg_temp.id_of('d1'), 'call_planned'::text, false, true),
-  'the owner reads her participation''s deal: its stage, its accord, her gesture');
+  (pg_temp.id_of('d1'), 'call_planned'::text, false, false),
+  'the owner reads her participation''s deal: its stage, its accord; the call is not hers');
 select is((select next_call_at from public.participation_deal_state(pg_temp.id_of('p1'))),
   (select v::timestamptz from vars where k = 'slot'), 'and its next call');
 select is((select count(*)::int from public.project_participation_deal_states(pg_temp.id_of('c1'))),

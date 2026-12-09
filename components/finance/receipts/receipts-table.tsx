@@ -1,9 +1,6 @@
 "use client";
 
-import {
-  proofFrom,
-  proofTitle,
-} from "@/components/finance/receipts/receipt-card";
+import { proofTitle } from "@/components/finance/receipts/receipt-card";
 import { ReceiptAction } from "@/components/finance/receipts/receipt-action";
 import {
   DataTable,
@@ -16,8 +13,8 @@ import {
   DataTableRow,
   EMPTY_CELL,
 } from "@/components/ui/data-table";
+import { FactSourceHint } from "@/components/ui/fact-source-hint";
 import { StatusBadge } from "@/components/ui/status-badge";
-import { isPhoto } from "@/lib/finance/proofs";
 import type { ProofRow } from "@/lib/finance/proof-view";
 import { financeReceipts } from "@/lib/i18n/fr/finance-receipts";
 import { proofStateTone } from "@/lib/ui/state-tones";
@@ -38,9 +35,11 @@ function spendNote(row: ProofRow) {
 }
 
 /**
- * The proofs as a list, without their look (proto, « Liste »): received
- * on, supplier (from whom, a photo), amount, the spend proposed or
- * attached, the state with the gesture of the line. A row opens its sheet.
+ * The proofs as a list, without their look (proto, « Liste »), laid out as
+ * Rapprochement's (Sacha 30/11/2026, one fact per column): received on,
+ * supplier, amount, the spend proposed or attached (its budget and why in
+ * the ⓘ, the gesture beside it), the state alone. Who sent it and how stay
+ * in its sheet. A row opens its sheet.
  */
 export function ReceiptsTable({
   rows,
@@ -55,61 +54,65 @@ export function ReceiptsTable({
   return (
     <DataTable framed>
       <DataTableHeader>
-        <DataTableHead icon="date" hideBelow="sm">
+        <DataTableHead icon="date" hideBelow="sm" className="w-32">
           {c.received}
         </DataTableHead>
         <DataTableHead icon="contact" fill>
           {c.vendor}
         </DataTableHead>
-        <DataTableHead icon="amount" align="end">
+        <DataTableHead icon="amount" align="end" className="w-32">
           {c.amount}
         </DataTableHead>
-        <DataTableHead icon="item" hideBelow="md">
+        <DataTableHead icon="item" fill hideBelow="md">
           {c.spend}
         </DataTableHead>
-        <DataTableHead icon="status">{c.state}</DataTableHead>
+        <DataTableHead icon="status" className="w-44">
+          {c.state}
+        </DataTableHead>
       </DataTableHeader>
       <DataTableBody>
         {rows.map((row, index) => {
           const { proof } = row;
           const spend = row.attached ?? row.matches[0]?.spend;
+          const note = spendNote(row);
           return (
             <DataTableRow key={proof.id}>
-              <DataTableCell hideBelow="sm" className="tabular-nums">
+              <DataTableCell hideBelow="sm" className="w-32 tabular-nums">
                 {formatDay(proof.receivedAt.slice(0, 10), { weekday: false })}
               </DataTableCell>
-              <DataTableCell fill>
+              <DataTableCell fill className="max-w-0">
                 <DataTableMedia
                   title={
                     <DataTableLink href={null} onOpen={() => onOpen(index)}>
                       {proofTitle(row)}
                     </DataTableLink>
                   }
-                  subtitle={[
-                    row.state === "other" && t.kinds.other,
-                    proofFrom(row),
-                    isPhoto(proof) && t.photo,
-                  ]
-                    .filter(Boolean)
-                    .join(" · ")}
                 />
               </DataTableCell>
-              <DataTableCell align="end" className="tabular-nums">
+              <DataTableCell align="end" className="w-32 tabular-nums">
                 {proof.values.amountCents !== null
                   ? formatAmount(proof.values.amountCents, { ht: false })
                   : EMPTY_CELL}
               </DataTableCell>
-              <DataTableCell hideBelow="md">
-                {spend ? (
-                  <DataTableMedia
-                    title={<span className="truncate">{spend.label}</span>}
-                    subtitle={spendNote(row)}
-                  />
+              <DataTableCell fill hideBelow="md" className="max-w-0">
+                {spend || (canManage && row.state === "toCheck") ? (
+                  <span className="flex min-w-0 items-center gap-1">
+                    {spend && <span className="truncate">{spend.label}</span>}
+                    {note && <FactSourceHint label={note} />}
+                    {canManage && (
+                      <span className="ml-2 shrink-0">
+                        <ReceiptAction
+                          row={row}
+                          onCheck={() => onOpen(index)}
+                        />
+                      </span>
+                    )}
+                  </span>
                 ) : (
                   EMPTY_CELL
                 )}
               </DataTableCell>
-              <DataTableCell>
+              <DataTableCell className="w-44">
                 <span className="flex items-center gap-2">
                   <StatusBadge
                     tone={proofStateTone[row.state]}
@@ -123,8 +126,12 @@ export function ReceiptsTable({
                   >
                     {t.states[row.state]}
                   </StatusBadge>
+                  {/* Under md the Dépense column is hidden: the gesture
+                      stays on the line, beside the state. */}
                   {canManage && (
-                    <ReceiptAction row={row} onCheck={() => onOpen(index)} />
+                    <span className="md:hidden">
+                      <ReceiptAction row={row} onCheck={() => onOpen(index)} />
+                    </span>
                   )}
                 </span>
               </DataTableCell>

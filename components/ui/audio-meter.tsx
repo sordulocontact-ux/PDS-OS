@@ -16,6 +16,9 @@ const BARS = 240;
 const rowVariants = cva("flex shrink-0 items-center will-change-transform", {
   variants: {
     size: {
+      // Spaced dots the height of their meter: the pills of the Mac app
+      // (recording, dictation), as Notion's.
+      xs: "h-4 gap-1",
       sm: "h-15 gap-0.5",
       md: "h-10 gap-1",
     },
@@ -24,13 +27,16 @@ const rowVariants = cva("flex shrink-0 items-center will-change-transform", {
 });
 
 const barVariants = cva(
-  // Resting height matches AUDIO_METER_REST in use-audio-meter.ts.
-  "h-full shrink-0 origin-center scale-y-[0.04] rounded-pill bg-[var(--meter-fill-over)]",
+  "h-full shrink-0 origin-center rounded-pill bg-[var(--meter-fill-over)]",
   {
     variants: {
+      // In silence a bar is a dot, as wide as it is high (Sacha 03/12/2026:
+      // « elles ne bougent pas mais elles sont là »): the resting scale is the
+      // bar's width over its height, as useAudioMeter measures it.
       size: {
-        sm: "w-0.5",
-        md: "w-1",
+        xs: "w-1 scale-y-[0.25]",
+        sm: "w-0.5 scale-y-[0.04]",
+        md: "w-1 scale-y-[0.1]",
       },
     },
     defaultVariants: { size: "md" },

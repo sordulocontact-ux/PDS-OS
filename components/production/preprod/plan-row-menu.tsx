@@ -109,7 +109,6 @@ export function PlanRowMenu({
         extra={extra}
         edit={{
           title: t.editTitle,
-          description: t.formDescription,
           form: (close) => (
             <PlanActionForm
               projectId={projectId}
@@ -133,7 +132,6 @@ export function PlanRowMenu({
         open={taskOpen}
         onOpenChange={setTaskOpen}
         title={t.taskTitle}
-        description={t.taskDescription}
         closeLabel={fr.productionPreprod.close}
       >
         <PlanTaskForm

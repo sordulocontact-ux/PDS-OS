@@ -130,6 +130,7 @@ export async function PressTarget({
         email={target.journalistEmail ?? target.contactEmail}
         members={members}
         canWrite={canWrite}
+          canValidate={canValidate}
         today={today}
       />
       <OpportunitiesSection

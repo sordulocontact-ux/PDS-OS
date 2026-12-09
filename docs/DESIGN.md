@@ -111,6 +111,12 @@ pour que « Responsable » ou « Échéance » aient la même icône partout ; l
 **Texte coupé** (Sacha, 25/11/2026) : tout texte d'un tableau coupé par « … » se lit entier au survol,
 dans une bulle posée sur lui (`OverflowHintArea`, intégré à `DataTable`) ; plus de `title` natif.
 
+**Bandeau de groupe** (Sacha, 09/12/2026, liste des deals) : un groupe n'a son bandeau qu'à partir de **deux lignes** ;
+les lignes seules sont réunies sous un seul bandeau en fin de tableau (« Autres deals »), et ce que le bandeau aurait
+dit d'elles prend **sa colonne** (« Projet »), vide sous un bandeau qui le dit déjà. Quand un bandeau résume son
+groupe, le résumé est **posé sur les colonnes** (`DataTableGroupCell`) : un seul chiffre sous la colonne qu'il résume
+(« 4 accords sur 5 » sous « Étape », la date sous « Échéance »), jamais une suite de compteurs après le titre.
+
 **Un fait par colonne** (Sacha, 25/11/2026) : une cellule ne superpose jamais deux informations
 (« Rattaché à » + son type, un contrat + son état, une date + son motif) ; chacune a sa colonne.
 Seule la cellule du nom garde une sous-ligne grise (`DataTableMedia`), pour ce qui précise le nom
@@ -144,11 +150,33 @@ copier, PDF, modifier, supprimer), soit dans le **« ⋯ »** (`RowActions` : `o
 pour un formulaire en modale). Le « ⋯ » et les icônes seules ne comptent pas dans les deux. Les deux
 boutons d'un pied de modale (`DialogFormActions`) ne sont pas concernés.
 
+**« Signaler un blocage » et « Noter une information » sont dans le « ⋯ » de l'en-tête du module**, à côté de
+« Qui fait quoi », dans tous les modules (05/12/2026, audit des parcours) : plus de deux boutons texte seuls au
+pied de chaque étape. Les informations notées restent au pied de l'étape (`StepToolsBlock`).
+
 **Lien privé** (maquette Figma PDS OS, node `229:2257`) : en-tête = icône lien, « Lien privé
 de … », pastille d'état ; dessous, l'URL dans une pastille avec son bouton-icône « Copier »
 (icône copy), puis « Relancer » et « Nouveau lien » en texte, le reste (« Marquer comme envoyé »,
 « Révoquer l'accès ») dans « ⋯ » (27/11/2026 : jamais trois boutons à texte). Ni
 sous-titre ni ligne de dates : seuls « Révoqué le … » ou « Expiré le … » s'affichent.
+
+### Icônes de la Planche (04/12/2026)
+
+Le Brief de sortie et la page Marketing (la Planche) ont **une icône par fait** et **une icône par type
+d'action**, Nucleo Sharp seulement, sans fond, à l'encre secondaire, **jamais de couleur par type** (la couleur
+reste aux états) :
+
+- faits : Sortie le `IconCalendarDays`, Enveloppe `IconMoneyBillCoin`, Objectif `IconTarget`, KPIs
+  `IconChartBarTrendUp`, Priorité `IconStar`, Positionnement `IconCompass` (dessinée), Public `IconUsers2`,
+  Narratif `IconFeather` ;
+- types (`components/marketing/planche/type-icons.tsx`) : clip / vidéo `IconFilm`, contenus réseaux `IconMobile`
+  (dessinée), playlisting `IconUnorderedList`, presse `IconNewspaper` (dessinée), influence `IconUsersHeart`,
+  pochette / visuel `IconImage`, événement `IconMicrophone`, autre `IconGridCirclePlus` ;
+- plus d'icônes d'échelle : le contrôle à trois niveaux a été retiré (Sacha, 04/12/2026), le zoom se fait sur l'axe.
+
+**Sur la frise, l'icône du type n'apparaît qu'à petite échelle (« vue large »)** (Sacha, 04/12/2026), où la carte se réduit à l'icône et
+au J-n ; en vue normale et rapprochée, le nom suffit (il dit déjà le type). Pas d'interrupteur « avec / sans ».
+Les icônes restent sur les vignettes de type du panneau et sur les cartes de faits.
 
 ### Accessibilité
 
@@ -171,6 +199,9 @@ Le composant Nucleo n'ajoute pas `aria-hidden` tout seul :
 - **Google Sans Flex** pour tout : titres, texte, boutons, tableaux. Licence OFL,
   chargée par `next/font/google` dans `app/layout.tsx` (axe de graisse variable seul).
 - **Geist Mono** pour les identifiants, si un écran en a besoin.
+  Servie depuis le dépôt (`app/fonts/geist-mono-latin.woff2`, OFL, `next/font/local`) et non plus par
+  `next/font/google` : le 02/12/2026, Google a renvoyé des URL `fonts.gstatic.com/l/font?…&…` que Turbopack ne sait
+  pas résoudre, ce qui cassait toute l'app en dev.
 - **Sharp Grotesk** est la typo de titre des maquettes Figma, mais elle n'est **pas
   utilisable** : le vault n'en a qu'une version d'essai, sans licence commerciale, et
   PDS OS est un projet client. Si une licence web est achetée, il suffira de changer
@@ -382,6 +413,29 @@ Demande de Sacha du 10/10/2026 : toute l'application existe en clair et en sombr
 
 ---
 
+## 3 quinquies. Le Marketing par action (03/12/2026)
+
+- **Page d'un objet du Marketing** (Stratégie, action, Direction créative, Bilan) : `ObjectPage` — titre = le nom de
+  l'objet, « Qui fait quoi » à droite, fil « Projet / Marketing / Objet », puis `StepFrieze` (points liés,
+  `mine` pour celui qui attend la personne), puis l'étape seule, sans carte : le patron de tous les modules (« Patron
+  d'étape : la frise en haut »). Pas de pilules.
+  **Flèche de retour avant le titre** (`BackLink icon`, prop `back`, Sacha 04/12/2026) : vers la page Marketing ; même
+  flèche sur « Projet » ou un son du Juridique d'un collectif (`LegalSonFrame`), vers la liste des sons ; sur un titre du
+  Master d'un collectif de plusieurs titres, vers la liste des titres ; sur une sortie de la Distribution d'un collectif,
+  vers « Sorties » ; sur les Anomalies de la Distribution, vers ses étapes (elle remplace « ← Parcours »). Une seule flèche
+  par page, vers la page parente (jamais l'historique du navigateur) ; une page ouverte par la barre latérale n'en a pas.
+- **Page Marketing** : `PlanLine` (un objet en une ligne, l'état à droite, « À vous · … » en couleur de sélection),
+  `PlanBlock` (bloc repliable natif `<details>` : Budget). **Le rétroplanning est la Planche** (04/12/2026, « La
+  Planche » ci-dessous) : une carte par action, son état en seconde ligne, terminée atténuée avec une coche à sa place
+  (plus de bloc « Terminées »), « Aujourd'hui » dans chaque voie, un clic ouvre sa page.
+- **Brief de sortie** : **la Planche** (04/12/2026) : les faits en cartes avec leur icône, Positionnement et Public en
+  emplacements, les actions sur l'axe en J-n ; la direction lit le même écran en document (« La Planche » ci-dessous).
+  Remplace les lignes `BriefFact` / `BriefTextLine` / `BriefActions` (« trop algorithmique », Sacha et Ibé).
+- **`FactRowFrame`** : libellé et valeur côte à côte selon la largeur de la **ligne** (requête de conteneur
+  `@lg`), plus celle de la fenêtre ; valeur au moins 10 caractères (B3).
+- **« Ajouter une dépense »** n'est plus dans les en-têtes : dans le bloc Budget de la page Marketing (et Budget,
+  Finance).
+
 ## 4. Coquille, surfaces et arrondis
 
 Source : maquette Figma « Desktop - 11 » (accueil) et « Devis Sordulo » nœuds 120:47 /
@@ -521,7 +575,7 @@ Source : maquette Figma « Desktop - 11 » (accueil) et « Devis Sordulo » nœu
      collectif, la vue des titres d'un module est **son entrée** (Sacha, 28/11/2026, proto « Entrée du
      Master ») : « Master », « Juridique » ouvrent la liste de leurs titres (`ModuleScopesList` ; au Juridique, « Projet » en carte au-dessus, `LegalProjectCard`, Sacha 29/11/2026), plus
      « Où en sont les titres » en bas de chaque étape.
-  Le **Master et la Distribution n'ont plus de chevrons** (leurs étapes sont dans le parcours),
+  Le **Master et la Distribution n'ont plus de chevrons** (leurs étapes sont sur la frise),
   ni le Juridique ni le Cadrage. Le layout du projet rend un en-tête par défaut, tiré de l'URL ;
   une section qui a ses propres faits ou actions rend son `ModuleHeader` en tête de page, et
   celui du layout s'efface (règle et mécanisme : `docs/ARCHITECTURE.md` § 3 ter). Projet non
@@ -536,15 +590,31 @@ Source : maquette Figma « Desktop - 11 » (accueil) et « Devis Sordulo » nœu
   au-dessus du contenu. Exception assumée à « une pastille = un filtre » (§ « Onglets et
   filtres ») : ces puces sont des liens de navigation, signalés comme tels (`nav`,
   `aria-current`), jamais mêlées à des filtres sur la même ligne.
-- **Patron d'étape** (`JourneyLayout`, `JourneySpine`, `StepPanel`, `docs/VISION-UX.md` § 4 ;
-  proto « Mise en page des modules », Sacha 10/11/2026) : colonne de contenu de **1180 px** au
-  plus. Le **parcours tient toute la hauteur à gauche** (carte, `[240 px | 1fr]` écart 24 px dès
-  900 px, `[272 px | 1fr]` écart 32 px dès 1280 px), collé en haut quand on fait défiler, titré
-  « Parcours » seul ; à sa droite l'en-tête (`ProjectHeader head`), les puces d'attention, puis
-  l'étape **sans carte** (écart 14 px). Sous 900 px : l'en-tête, le parcours, puis l'étape. **Pas
-  de carte « Maintenant » dans un module** ; elle reste en tête de l'Accueil, du Travail, de la Vue
-  d'ensemble et des activations, avec le même filet que les autres cartes, `--border-hairline`,
+- **Patron d'étape : la frise en haut** (`JourneyLayout frieze`, `StepPanel`, `docs/VISION-UX.md` § 4 ; Sacha
+  03/12/2026 pour le Juridique d'un collectif et le Marketing, **« étends la frise partout » le 04/12/2026**) :
+  colonne de contenu de **1180 px** au plus, comme la page d'un deal. De haut en bas : l'en-tête (`ProjectHeader`,
+  titre et « Qui fait quoi » à droite, faits du module), les puces d'attention (écart 20 px), la frise (`StepFrieze`
+  par `JourneyStepsFrieze` pour un point par étape, `LegalFrieze` pour des points regroupés ; écart 24 px), puis
+  **le point ouvert seul, pleine largeur, sans carte** (écart 24 px). Plus de colonne « Parcours » : le Master, la
+  Distribution, le Juridique (simple et collectif), les objets du Marketing (`ObjectPage`) et le Cadrage (04/12/2026). Sur un téléphone, le même ordre ; la frise
+  défile dans sa boîte, chaque point garde au moins 96 px pour que les noms ne se touchent pas. **Titre** : celui
+  du point ouvert avec son échéance pour un module à un objet (Master, Distribution, Juridique simple ; le nom du
+  point pour un point de lignes : « Accord », « Dossier ») ; le nom de l'objet quand le module en a plusieurs (un
+  son, une action, un deal). **Une frise lisible a six points environ** : au-delà, des points regroupés
+  (`lib/legal/simple-points.ts`, `lib/legal/points.ts`), jamais une étape retirée ; la Distribution garde ses sept.
+  **Squelette** : `JourneyLoading` (la ligne de faits, les points de la frise au nombre du module, les lignes de
+  l'étape). **« Anomalies » de la Distribution**, au pied de l'ancienne colonne, passe dans l'en-tête en contour à
+  côté de « Qui fait quoi ». **Pas de carte « Maintenant » dans un module** ; elle reste en tête de l'Accueil, du
+  Travail, de la Vue d'ensemble et des activations, avec le même filet que les autres cartes, `--border-hairline`,
   **sans ombre** (Sacha, 30/10/2026).
+- **Juridique en frise** (proto `juridique-par-son`, Proposition, Sacha 03/12/2026 ; projet simple le 04/12/2026) :
+  un collectif, le fil « Juridique / son ⌄ / point », le nom du son (ou « Projet ») en h1 ; un projet simple, le fil
+  « Juridique / point », le titre du point. Puis la frise (l'étape qui attend la personne au nom bleu, `mine`), puis
+  le point ouvert seul, pleine largeur. « Accord », « Fiches », « Dossier » et « Suivi » (d'un projet simple : le Dossier une
+  fois son plan lancé, les démarches proposées avant) se lisent en lignes de texte (`FactRows`, une par démarche ou par étape, « Aya Nour · Validée
+  le 03/12 ») ; un clic ouvre la ligne sur place (fond `--surface-sunken`) avec ses gestes, sa tête ou Échap la
+  referme ; une seule ligne : ouverte d'office. Un point à venir : « Se débloque après : … » au cadenas, ses lignes en
+  lecture (`LegalPointsFrame`, `docs/ARCHITECTURE.md` § 8 sexies).
 - **Tout cadre et tout champ ont un fond** (Sacha, 10/11/2026) : l'étape n'est plus dans une
   carte, donc le fond de l'app (`--surface-app`) passe dessous. Un bloc dessiné par son contour
   (liste, carte de document, zone de dépôt, état vide) prend `bg-card`, jamais un contour seul ; un
@@ -573,8 +643,9 @@ Source : maquette Figma « Desktop - 11 » (accueil) et « Devis Sordulo » nœu
   bouton flottant ; sur ordinateur, l'entrée est sur la page Dépenses et dans chaque Budget. Le
   formulaire est celui de toute dépense, dans l'ordre justificatif (photo) → montant → libellé →
   poste → projet ou artiste (les derniers utilisés en tête) → statut (Payé par défaut) et date.
-- Barre principale repliée (dans un projet) : le carré du logo (40 px, rayon 12, monogramme 24 px) reste
-  toujours visible au-dessus du bouton de dépliage ; « Travail » porte le nombre de mes actions
+- Carré du logo en tête de la barre dépliée : **40 px, monogramme 24 px** (Sacha, 01/12/2026 : il faisait 60 et 36),
+  à la hauteur du « + » et du bouton de repli. Barre principale repliée (dans un projet) : le logo s'efface,
+  le bouton de dépliage reste seul ; « Travail » porte le nombre de mes actions
   du projet ouvert (`CountBadge size="sm"` 16 px au coin de l'icône).
 
 ### Barre de défilement
@@ -586,6 +657,43 @@ Source : maquette Figma « Desktop - 11 » (accueil) et « Devis Sordulo » nœu
 - **Sa place est toujours réservée** (`scrollbar-gutter: stable` sur `html`) : une page qui devient
   plus haute que l'écran (passer d'« Actions des projets » à « Mes tâches », ouvrir un pli) ne saute
   plus de côté, ni à l'ouverture d'une modale.
+
+### Icône de l'app (Sacha, 01/12/2026)
+
+**Source : Figma « PDS OS », page LOGO** (`m53Pg64HxLmuTNSebK5kgl`, node `617:4762`) : deux icônes, noire (« Frame 90 »)
+et blanche (« Frame 94 »), carré arrondi (rayon 26 % du côté), lumière interne le long du bord et « po » en relief,
+d'après Accordee puis Orca. Dessinées, pas rendues par macOS (une icône `.icns` est affichée telle quelle).
+- **Onglet du navigateur** : la noire quand le navigateur est en thème clair, la blanche en thème sombre
+  (`metadata.icons` de `app/layout.tsx`, `public/icons/`) ; `app/favicon.ico` (la noire) pour les vieux navigateurs.
+- **iPhone** (`app/apple-icon.png`, carré, iOS l'arrondit), **notifications et e-mails** (`public/icon-192.png`),
+  **app Mac** (`desktop/app-icon.png`, carré de 824 px dans 1 024 avec une ombre douce) : la noire.
+- Pour la changer : exporter le cadre en PNG ×4 depuis Figma, retirer le gris du canevas dans les coins (masque du
+  carré arrondi, bord dé-mélangé du gris), puis tirer les tailles. Le rendu SVG local des ombres intérieures diffère
+  de Figma : partir du PNG.
+Le logo de la coquille (`PdsLogo`) reste le monogramme plat, à la couleur du texte.
+
+### Barre de titre de l'app Mac (Sacha, 01/12/2026)
+
+Écart voulu de l'app Mac (`html[data-desktop-app]`, `app/globals.css`) : pas de barre de titre macOS ni de logo dans la
+barre latérale. Son en-tête devient la barre de titre, comme dans Notion, Teams, Outlook ou Orca : **une bande de 56 px,
+fermée par un trait à la même hauteur que celui du bandeau du titre des pages** (même `--border-hairline`), d'un bord à
+l'autre de la barre. Sur sa ligne médiane (28 px) : les trois boutons de la fenêtre, « replier » épinglé juste après eux
+(jamais déplacé, ouverte ou repliée), le nom « PDS OS », « + » à droite, en taille de barre de titre (boutons 28 px,
+icônes 16 px). Repliée (aussi d'elle-même dans un projet, Finance, Paramètres), la barre d'icônes garde sa bande ; son
+trait vertical commence sous la bande ; l'en-tête d'une colonne de section (56 px aussi) continue la bande, son titre
+décalé après « déplier » ; sans colonne de section (Travail, Calendrier…), c'est le contenu du bandeau de la page
+(`SectionTopbar`) qui commence après « déplier ». La barre latérale passe au-dessus du bandeau de la page, qui couvrait
+« déplier ». Vérifié par mesure dans la fenêtre (positions et élément visible au premier plan) : Travail et calendrier
+ouverts et repliés, Paramètres, Finance, un projet.
+
+### Fenêtres flottantes de l'app Mac (01/12/2026)
+
+La carte « Réunion détectée » (en haut à droite, comme celle de Notion) et la pastille de dictée (en bas au centre,
+noire, comme Wispr Flow) sont les seules surfaces hors de la coquille : `FloatingCard` (variantes `card` et `pill`), carte
+`bg-card`, filet, rayon `rounded-xl`, **sans ombre CSS** : la fenêtre a la taille exacte de la carte, macOS arrondit ses
+coins (rayon lu sur la carte) et dessine l'ombre, comme pour un panneau natif. Une marge transparente autour de la
+carte, même avec une ombre qui y tenait, était voilée de gris par la vue web (Sacha, 01/12/2026, deux captures). Pas de titre de
+fenêtre ni de phrase d'explication : le service détecté, le call à rattacher, un bouton (`docs/APP-MAC.md`).
 
 ### Écran d'entrée
 
@@ -630,30 +738,67 @@ l'activation des notifications du navigateur), PO prépare et vous décidez. Rem
 - **À la fermeture**, « Maintenant » s'allume une fois (1,8 s) quand la page en a un.
 - Clavier : ← →, Échap ; le focus reste sur le bouton principal.
 
+### Bulle de PO (Ibé 30/11/2026, codée le 01/12)
+
+Réunion du 30/11 : « une bulle en bas à droite, comme si c'était PO, tu cliques pour lui parler » ; le « + »
+de création reste où il est. Sacha : qu'on puisse la déplacer.
+
+- **Bouton rond de 48 px, noir (`bg-primary`), étincelle de PO**, à 16 px des bords, en bas à droite par
+  défaut, sur toute page sauf celle de PO (qui a sa saisie en bas). Ombre `elevation-2` : elle flotte sur la page.
+- **Se glisse** : tenue, elle se soulève (1,06) et suit le doigt ; lâchée, elle rejoint le **bord gauche ou
+  droit** le plus proche, à la hauteur où elle tombe (têtes de discussion), avec un léger rebond
+  (`--ease-spring`, 420 ms). La vitesse du lâcher la porte : un lancer suffit. Au-delà de l'écran, elle résiste.
+  Sa place est gardée dans le navigateur (préférence d'affichage, pas une donnée métier). Pourquoi un bord et
+  pas quatre coins : en haut à droite sont les actions de page, en bas à gauche le compte ; la hauteur libre
+  laisse chacun l'écarter de ce qu'elle cache.
+- **Un clic ouvre la conversation à côté d'elle** (au-dessus si elle est basse, dessous si elle est haute),
+  sans voile : la page reste utilisable, un clic ailleurs ne la ferme pas ; Échap ou la croix la ferment, la
+  bulle devient une croix tant qu'elle est ouverte. La conversation **reprend** à la réouverture ; le « + »
+  de l'en-tête en commence une autre. Espace Espace et « Nouvelle conversation » du « + » l'ouvrent sur une
+  nouvelle conversation (la première en écoutant).
+- Les toasts (en bas à droite) **montent au-dessus** quand elle est dessous.
+- **Sa conversation, d'après le Quick Chat d'Accordee** (Sacha, 01/12/2026) : panneau de 448 px sur 640 au plus,
+  sans marge ; en-tête de 52 px sur un filet, « PO / titre de la conversation » (« Nouvelle conversation » avant la
+  première question), puis « + » (nouvelle conversation), « Ouvrir en grand » (la page de la conversation) et la
+  croix ; vide, l'étincelle de PO, « Nouvelle conversation avec PO » en `display-sm` et une ligne grise, centrés ;
+  ensuite le fil, qui défile seul, et la saisie au pied avec la mention de PO.
+
+### Saisie de PO (Sacha, 01/12/2026, d'après Accordee)
+
+Partout où l'on écrit à PO (accueil, page de PO, bulle, « Je veux… » de Finance) : **une carte blanche** (filet
+`--border-default`, sans ombre portée (Sacha, 01/12/2026), arrondi `--radius-xl` ; à angles droits pour « Je veux… »), le texte en
+haut, puis une rangée d'**icônes nues** (sans filet, grises, teinte au survol) : « + », « @ », et à droite le micro et
+l'envoi plein (noir). Le filet fonce un peu au focus, sans anneau bleu.
+
+- **« + »** ouvre un menu en deux groupes : *Ajouter au message* (« Joindre une image », « Lier un projet, un
+  artiste… ») et *Demander à PO de* (ce qui m'attend aujourd'hui, ce qui est en retard, préparer mon prochain call,
+  rédiger un mail, faire le point sur ma semaine). Une demande part tout de suite, sauf « Rédiger un mail », qui
+  attend la fin de la phrase dans la saisie.
+- **« @ »** et « Lier… » ouvrent la recherche du ⌘K au-dessus de la saisie, ses fiches seulement (projet, artiste,
+  titre, contact, contrat, deal, call, session) ; chaque élément lié devient une pastille dans la saisie, puis sous la
+  question envoyée, où elle ouvre sa page.
+
 ### Accueil
 
-- Salutation et sous-titre centrés, puis une colonne de 896 px : suggestions en
-  pilules à contour, saisie de PO sur fond teinté `--surface-tint` (micro en carré
-  blanc, envoi en carré noir, 32 px), puis le fil de l'accueil (29/10/2026, proto
-  `docs/protos/accueil.html`) : « Maintenant » (`WorkLead`, le cadre de `NowFrame`) suivi à
-  16 px de « Aussi à vous » (trois lignes), puis à 40 px « Ce que vous attendez » (quatre lignes,
-  initiales en disque gris, seul le nom en gras) et « Vos projets » (en-tête Projet, Responsable
-  seulement s'il n'est pas toujours la personne, Échéance avec « dans n jours », Pour vous =
-  **l'action la plus pressée** en semi-gras, « +n » s'il y en a d'autres, son échéance ou « En
-  retard » dessous, et la ligne ouvre ce geste ; sinon « Transmis… » ou « Suivi » en pastille.
-  Jamais un compte seul : « 2 à vous » ne disait rien, Sacha 29/10). Une seule colonne, 40 px entre les blocs, plus de grille de cartes.
-- Liste de l'accueil (`HomeSection`) : titre `caption` semi-gras gris au-dessus, nombre en gris
-  clair, lien souligné à droite ; liste encadrée `--border-default`, rayon 12, filets
-  `--border-hairline` entre les lignes ; ligne de 12 × 16 px entièrement cliquable, titre
-  `body-md` semi-gras, détail `caption` gris, pastilles puis chevron à droite.
+- **Cartes-phrases depuis le 02/12/2026** (Ibé 30/11 : « épurer à fond » ; Sacha 02/12, proto « Accueil par
+  rôle » v2, capture de Midday) : « Bonjour » puis le prénom en `--text-tertiary` (`display-xl`), à gauche
+  comme la Vue d'ensemble de Finance, le sous-titre `body-md` dessous ; plus de saisie de PO au centre.
+- Grille `HOME_GRID` (`components/home/home-grid.ts`) : 4 colonnes dès `xl`, 2 dès `md`, 1 sur téléphone,
+  12 px entre les cartes. « Maintenant » (`WorkLead`) sur deux colonnes (trois sans « Aussi à vous »),
+  « À venir » en quatrième colonne sur deux rangées, les cartes du rôle dessous.
+- Chaque carte est une `SentenceCard` (`components/ui/`) : icône et sujet en `caption`, une phrase dont les
+  chiffres sont en gras, puis au pied un chiffre en grand ou un petit visuel (courbe du solde, liste des
+  prochains calls), et ce qu'un clic ouvre. Toute la carte est le lien, sauf « À venir » (`linkOn="foot"`) :
+  chaque call s'y ouvre, le pied ouvre le Calendrier.
+- **Peu de texte** (Sacha 02/12/2026, « trop de texte pour rien ») : une phrase d'une ou deux lignes, sans
+  le nom de la carte répété. **Ce qui se liste se liste** (`CardLinks` : nom en semi-gras, une ligne grise
+  dessous), jamais compté dans une phrase avant (« Encore 2 actions : … ») : « Aussi à vous », « À venir »,
+  les deals à valider. Une carte qui ne fait que lister n'a pas de phrase, sa liste suit le titre.
 - Sous la salutation, le sous-titre compte ce qui attend la personne (`HomeSummary`) ; la
   phrase « Suivez chaque sortie, du cadrage au bilan » le remplace pendant la lecture.
 - Une question ouvre la **page de conversation** (d'après Midday) : en-tête avec retour
   et « + » en boutons carrés à contour, titre centré (la première question, tronquée) ;
   fil de 896 px qui défile seul, saisie teintée collée en bas avec la mention de PO.
-- Carte de l'accueil (`ListCard`) : contour `--border-default`, ni fond ni ombre, marge
-  intérieure 12 px, libellé `caption` gris, lignes en `body-md` (titre semi-gras, détail
-  medium) ; au-delà des lignes montrées, une ligne `caption` grise dit combien il en reste.
 
 ### Page Travail
 
@@ -797,9 +942,14 @@ d'abord à la Stratégie (`app/(app)/app/projects/[projectId]/strategy`,
 - **Pas de cadre dans un cadre** : la page n'est pas enfermée dans une carte, les
   sections sont espacées (48 px) sans trait ; seuls les éléments (réponses, leviers,
   livrables, temps forts) et les blocs de la colonne de droite ont un contour.
+  Dans une carte (« Maintenant »), un formulaire, un document à valider ou un mail se posent sans
+  contour ; deux parties se séparent par un filet (Sacha, 01/12/2026).
 - Titre de section en `display-sm` semi-gras, libellé de champ en `body-md` medium noir
   au-dessus du contrôle ; pas de phrase qui explique la section. Une source (call,
   citation) tient en une ligne `caption`.
+  Écart voulu (proto « Parcours d'un deal » v5, Sacha 01/12/2026) : le formulaire de l'objectif de
+  négociation, posé dans « Maintenant », met ses libellés en 14 px gris au-dessus du champ, comme les
+  libellés de ligne de la fiche (`DealObjectiveForm`).
 - Actions de la page (proposer, dicter) à droite du titre ; boutons d'une réponse en bas
   à droite, secondaires en `ghost` d'abord, le principal (noir) en dernier.
 
@@ -882,6 +1032,65 @@ saisie : `--destructive` reste à l'encre pour les actions définitives (décisi
 Un champ redevient normal dès qu'il est corrigé. Le bouton n'est jamais désactivé pour
 cause de champs manquants.
 
+### Dossier en cartes : une personne = une carte, une question oui / non = une ligne (Sacha, 04/12/2026)
+
+Sacha, 04/12/2026, sur le proto « Briefs moins algorithmiques » : **« pour le juridique je veux des cards sauf pour les
+questions sur le projet qui seront des lignes »**. Remplace la « liste à éditer » du 03/12 (une personne = une ligne
+de texte) dans le Dossier d'un collectif (`components/legal/sons/`, Questions sur les sons et Confirmation), **et
+d'un projet simple depuis le 04/12/2026** (mêmes composants ; les textes disent « titre » au lieu de « son » par
+`legalCollective.nouns`, jamais par un second composant).
+
+- **Un son = un groupe** (`SonGroup`) : pochette du Catalogue (`ReleaseCover`, 44 px, disque sur gris sans pochette),
+  titre en `body-md` 550, « feat. … » en encre secondaire, puis ses cartes dans `SonCardGrid` (2 colonnes sur
+  téléphone, 3 puis 4 selon la place : plus dense que `FactCards`, une carte de personne étant courte ; les Règles du
+  projet prennent la même grille pour que les colonnes s'alignent).
+- **Une personne = une carte** (`PersonCard`, cadre de `FactCard` : rayon 12, filet `--border-hairline`, fond carte,
+  112 px de haut au moins) : initiales (`Avatar`), nom en 550, son rôle dessous (Confirmation), puis au pied ce qu'on
+  en sait : ses rôles en encre secondaire (Questions) ou l'accord prévu en gras (Confirmation), une note dessous
+  (citation de « Dicter ou coller », motif d'un « Pas d'accord »). **Au repos une carte se lit**, sans aucun bouton ;
+  toute la carte est le bouton. **Ouverte**, elle prend toute la rangée (`col-span-full`, fond `--control-bg-soft`) et
+  montre ses contrôles : puces (`FilterChip`), puis le secondaire en contour à gauche (« Retirer de ce son »,
+  « Annuler ») et « Enregistrer » plein. Une seule carte ouverte ; Échap la ferme et rend le focus à la carte.
+- **Ce qui manque = un emplacement en pointillé** à sa place (filet 1,5 px pointillé `--border-default`, sans fond,
+  « + » et le geste en 550 secondaire, comme `FactSlot`) : « Ajouter une personne » en fin de son (`FactSlot`), « Rôle à
+  choisir » sur la carte d'une personne sans rôle, « Choisir l'accord » sur une exception de la Confirmation. Lu sans
+  droit d'écrire : « À choisir » en tertiaire, sans « + ».
+- **Une question oui / non du projet = une ligne** (`YesNoLine`, bloc à filets) : la question à gauche, la réponse à
+  droite ; sans réponse, « Oui | Non » en segments sur la ligne (`YesNoChoice inline`) ; répondue, elle se lit en texte
+  (« Non ») et toute la ligne la rouvre ; un « Oui » garde ses précisions ouvertes sous la ligne ; lue seulement, ce
+  qu'il nomme s'écrit sous la réponse en tertiaire (« Éditions Néon »).
+- **Manques** : à l'envoi, la carte passe en pointillé rouge (`--error`) avec sa raison à la place du geste
+  (« Choisissez au moins un rôle. », « Choisissez l'accord de Karl Mixe. »), la ligne garde son choix ouvert au contour
+  rouge et dit « Répondez pour continuer. » ; un `FormMessage` compte les manques au-dessus du bouton ; le focus va au
+  premier (`data-missing`). « Enregistrer » d'une carte incomplète ne montre que l'erreur de cette carte : le reste ne
+  rougit qu'au premier envoi. Jamais de bouton désactivé.
+- **L'artiste principal d'un projet simple** est une carte comme les autres à la Confirmation (« Choisir l'accord ») ;
+  pas encore dans le Réseau, sa carte dit « À ajouter au Réseau » avec « Ajouter au Réseau » en contour (`xs`) dessous
+  (`AgreementNetworkCard`) et rougit à l'envoi avec sa raison. Une question encore à répondre montre sous elle ce que
+  le Cadrage en a dit, en tertiaire (« Cadrage : « … » »), sans le changer en réponse.
+- **Les Règles du projet** sont des faits, pas des personnes : une `FactCard` chacune (l'artiste principal d'un
+  collectif → « Pas d'accord, artiste du label » ; « Invité en featuring » → « Participation », son modèle en note, ou le choix du modèle
+  sur la carte pour la direction, alors sur deux colonnes, montré dans un projet simple seulement s'il a un invité,
+  sans modèle ; SACEM).
+- **Chargement** : `SonsLoading` a la forme des groupes (pochette, deux lignes, trois cartes de 112 px) derrière un
+  `Suspense` dans l'étape : la frise arrive tout de suite, puis les cartes.
+
+### Rangée de cartes et détail en onglet (Sacha, 07/12/2026, Accords du Juridique)
+
+Quand une carte d'une rangée s'ouvre sur un détail long (la personne dans « Accords ») : **la rangée ne bouge pas**,
+la carte choisie devient l'**onglet** du détail qui s'ouvre **sous la rangée** (`CardTabs`, `docs/COMPOSANTS.md`).
+- Même fond pour la carte et le détail (opaque), la carte perd sa bordure du bas ; **coins rentrants arrondis** au rayon
+  des cartes, le filet suit la courbe sans trait en double ; première ou dernière carte : son bord prolonge celui du
+  détail en ligne droite (une seule courbe) ; une colonne : un bloc, un filet entre carte et détail.
+- **Pas de contour bleu** : le bleu reste au contrôle coché (§ 3 bis).
+- Ce qui est posé dans le détail est un cran plus clair en sombre (« Cadre dans des cadres »), un seul niveau de cadre.
+- Le détail **ne redit rien de la carte** (nom, rôle, état) : des lignes-phrases (`DetailLine`), puis l'objet, la
+  décision en bas.
+- **Animation « Fondu »** (choisie par Sacha parmi plusieurs) : en changeant de carte, l'ancien onglet s'éteint pendant
+  que le nouveau s'allume (`--duration-grow`, sans déplacement), la hauteur du détail suit (`--duration-slide`), son
+  contenu arrive en fondu court (`--duration-fast`, 4 px) ; ouvrir déplie, refermer (la carte, Échap) replie ;
+  interruptible ; mouvement réduit = fondu court seul. Courbe `--ease-out`.
+
 ### Texte à l'écran : le strict minimum (Ibé 17-18/11, Sacha 21/11/2026)
 
 Ibé (retour Notion « L'utilisateur n'a pas besoin de voir ça », 17/11) : « enlever le plus de choses
@@ -898,7 +1107,53 @@ demander si l'utilisateur en a besoin **pour agir** ; sinon, elle ne s'écrit pa
 - **Pas de règle du code à l'écran** (« jamais un zéro », « additionnés seulement entre… ») : le code
   l'applique, l'écran montre le résultat.
 - **Dans le doute, retirer** : un texte manquant se rajoute sur demande ; un texte en trop fatigue tout le monde.
+- **Une information se dit une fois, d'un seul calcul** (Sacha, 03/12/2026, Cadrage et Cadrage juridique :
+  « énormément d'information pour rien », `docs/bonnes-pratiques/une-information-une-fois.md`) : un compte
+  qui paraît à plusieurs endroits (Parcours, « Avancement », « n sur N » de l'encadré) vient d'une seule
+  fonction et dit le même nombre ; pas de second compteur (frise de thèmes, « n réponses sur N ») au-dessus
+  du « n sur N » ; pas de phrase qui justifie une recommandation (sous `StartChoices`) ou explique un bouton
+  (à côté de « Confirmer les n ») ; ce qu'une étape précédente a fait confirmer ne se redemande pas ; une
+  valeur s'écrit comme une phrase, jamais en étiquettes séparées par des points ; ni « Créée par … le … » ni
+  « Lancé par … » sous un document dont la pastille dit l'état.
 - **Aucun historique à l'écran** (Ibé, 23/11/2026 : « ça ne sert à rien, on dirait que c'est pour des robots ») : ni section, ni page, ni bloc « Historique » / « Déjà fait » ; les journaux restent en base pour la frise, les notifications et PO. Restent à l'écran les listes qui sont des objets qu'on ouvre : versions de fichiers, conversations de PO, validations, fichiers à retélécharger.
+
+### Brief rédigé : un formulaire écrit en phrases (Cadrage, 04/12/2026)
+
+**Remplacé le 04/12/2026 par le Brief en Planche** (Sacha : « pour le cadrage je voudrais qu'il soit en planche
+comme le marketing, là c'est rédigé alors que je ne le voulais pas ») : **une carte par fait** (`FactCard`, icône
+Nucleo Sharp `size-4` sans fond en encre secondaire avant le libellé, source en ⓘ à droite, valeur en gras ; une
+valeur longue — contraintes, objectif, ce qu'il faut produire — en graisse normale, sur deux colonnes au-delà de
+~90 caractères, sur toute la rangée au-delà de ~240), une section par partie (titre 16 px en 550, « Dicter ou
+coller » à droite du premier). Un manque obligatoire = **emplacement en pointillé** qui dit quoi y mettre (« + Écrire
+l'objectif ») ; un facultatif vide n'est pas dessiné : « + Contraintes », « + Échéances », « + Mix et mastering » en
+contour sous la section (rien pour qui lit). Un clic ouvre la ligne **dans la carte**, sur toute la rangée, contour
+`--selection` (Entrée enregistre, Échap ou « Annuler » referme). L'équipe en **personnes** (initiales, nom, rôle
+quand mix et mastering sont deux). Les **échéances sur la Planche** du Marketing (une voie « Sortie » au jour du
+Brief, une icône par type d'échéance, glisser change le jour, panneau `PageAside` pour créer ou modifier, la carte
+en création dessinée pendant la saisie, « À dater » seulement s'il contient une échéance sans jour à compter). Après
+un envoi, chaque manque passe en rouge à sa place avec sa raison, le compte à côté du bouton, focus sur le premier.
+La direction lit les mêmes cartes dans `BriefDocument` (sections `DocumentSection`), ses deux gestes en bas.
+Présentation : `BriefCards` (`components/framing/brief/`), qui lit le modèle. Ce qui suit décrit la vue retirée,
+pour mémoire :
+
+Proto `cadrage-simple.html` v2. Sacha (04/12) : les Briefs en lignes « libellé | valeur » sont « trop
+algorithmiques », Ibé n'aime pas les tableaux. Le Brief de cadrage se lit **en phrases**, une section par partie
+(titre 16 px en 550, pas de phrase sous le titre), corps en `--type-body-lg` avec un interlignage de 1,875 pour
+que le soulignement respire, 680 px de mesure au plus. Chaque valeur est **un mot souligné** (filet
+`--border-default`, décalé de 5 px) : un clic ouvre, sous lui, sa fenêtre (`Popover`, une seule à la fois, Échap
+ferme, le focus revient au mot) avec l'éditeur de la ligne et sa source en petit (ⓘ, `--text-tertiary`) ; pour qui
+lit, le soulignement est pointillé et la fenêtre ne montre que la source. Un manque obligatoire se lit
+« [à écrire] » / « [à choisir] » en `--selection`, souligné en tirets ; un facultatif vide en `--text-tertiary`
+(« aucune ») ; après un envoi, un manque passe en `--error` avec sa raison dans la fenêtre, le compte à côté du
+bouton, le focus sur le premier (jamais de bouton désactivé). « Dicter ou coller » est un bouton en contour à
+droite du titre de la première section. La direction lit la même chose dans `BriefDocument`, chaque section un
+`DocumentSection` (corps en phrases, prop `children`), et ses deux gestes **en bas** du document. La présentation
+est un seul composant (`BriefProse`) qui lit le modèle : en changer ne touche rien d'autre.
+
+**Plan du projet en cartes** (même proto) : une carte par workflow sur le fil, en lecture au repos (nom, sous-titre
+au besoin, état réel une fois lancé, pilote avec son avatar) ; la carte entière est le bouton qui ouvre son pilote
+(puces, « Enregistrer »), une à la fois, sur fond `--surface-soft`. Une seule carte Marketing ; une date seulement
+pour le master final ; « Sortie » et sa date au bout du fil.
 
 ### Relecture avant validation (PDS MIC 3, 04, 28/11/2026)
 
@@ -908,6 +1163,13 @@ décision elle-même et lui donne le focus, jamais sa section seulement, 29/11/2
 commune), puis **une ligne par titre** avec ses exceptions visibles et son détail en `SideSheet` ; une
 exception ne change que son titre. Un projet d'un seul titre n'a que la tête « À décider ». Jamais de
 longue liste brute de réponses ni de badges répétés.
+**Écart voulu, Les 6 dimensions du Cadrage** (écran retiré le 04/12/2026, voir « Brief rédigé » ci-dessus ; retour d'Ibé du 30/11/2026 : l'encadré en tête prend trop de
+place, n'engage pas, les questions de PO sont « directes, intuitives ») : la question de PO reste en tête, et
+ce qui reste à trancher passe **sous l'encadré**, titré « Encore à trancher », une question par artiste
+(« Quel contrat avec Karim Haddou (Ciel ouvert) ? », « Qui est Mona Lys pour le projet ? »). À la
+Confirmation juridique, « Règles du projet » passe **sous les titres** (même réunion : « d'abord ce qui est
+sous Titres »). La Confirmation et le Brief du Master gardent « À décider » en tête : à trancher par Sacha
+s'il faut les aligner.
 
 ### Sections d'une étape
 
@@ -948,6 +1210,15 @@ D'après le proto « Projet complet » (`docs/protos/projet.html`), qui fait foi
   écran par écran. **Jamais une rangée de boutons texte sans contour** (Sacha, 07/11/2026 : « on dirait
   des textes qui volent ») : un `ghost` ne sert qu'à hiérarchiser, donc seulement à côté d'un bouton en
   contour. Exemple : une proposition = « Modifier » en contour, « Écarter » en texte à côté.
+- **Celui qui valide lit un document, ses boutons sont en bas** (Sacha, 04/12/2026 : « les boutons
+  valider / demander des modifications devraient être en bas, et il faudrait lui mettre en composant
+  document ») : la personne qui décide lit le Brief dans un `BriefDocument` (`DocumentSection`,
+  état en pastille, « Exporter en PDF » dans la tête de la carte), puis, **sous** la lecture,
+  « Valider … » (principal) et « Demander une modification » (contour, qui ouvre la modale du motif,
+  `ReasonForm`). Jamais les boutons de décision au-dessus du contenu. Une fois validé, la direction et
+  la cheffe de projet lisent le même document ; seul l'auteur qui écrit garde sa page d'édition
+  (Brief de sortie du Marketing : `BriefReadDoc` / `BriefView`). Une date inconnue se dit en mots
+  (« Date pas encore fixée »), jamais par un tiret seul.
 - **Livrables engagés** (Sacha, 07/11/2026, « on se perd ») : chaque levier et le formulaire « Nouveau
   livrable » sont séparés par un **filet** (`--border-hairline`), jamais encadrés (« pas une card
   complète, juste un contour qui le sépare »). Un menu (`OptionSelect`) ne dépasse jamais sa
@@ -1119,8 +1390,8 @@ composant par motif, dans `components/ui/` (`docs/COMPOSANTS.md`) :
 > liste reste derrière le voile. En-tête sur une ligne (icône de type, nom, rattachement · taille · jour en gris,
 > « Ouvrir dans un nouvel onglet » et « Télécharger », filet, fermer), corps sur `--surface-sunken`. Il ne porte
 > aucun geste d'écriture : ceux-ci restent dans le « ⋯ » de la ligne.
-> Le verre centré ne reste que pour ⌘K, la visionneuse, l'aperçu d'un fichier, la présentation, PO et le menu du
-> téléphone (`side="center"`). Ce qui suit décrit le **style classique**, gardé derrière l'interrupteur de Réglages.
+> Le verre centré ne reste que pour ⌘K, la visionneuse, l'aperçu d'un fichier, la présentation et le menu du
+> téléphone (`side="center"`). PO n'a plus de modale : il s'ouvre depuis sa bulle (« Bulle de PO », plus bas). Ce qui suit décrit le **style classique**, gardé derrière l'interrupteur de Réglages.
 
 **Toute modale du site est la fenêtre « verre »** d'Espace Espace (décision de Sacha,
 27/09/2026) : modifier un artiste, un master, un projet, confirmer, transmettre, créer
@@ -1163,7 +1434,7 @@ n'a plus de variante. Toute nouvelle modale passe par `Dialog` / `FormDialog` /
   `Popover`, `Tooltip`).
 - **Entrée** : opacité et `scale(.97 → 1)` (montée du bord bas sur téléphone) en `--duration-base` (180 ms) `--ease-out`, le flou
   de la page monte avec le panneau ; sortie en opacité, `--duration-fast`. Mouvement réduit :
-  opacité seule. **Sauf une modale ouverte au clavier** (la fenêtre de PO, Espace Espace) :
+  opacité seule. **Sauf une modale ouverte au clavier** (autrefois la fenêtre de PO, Espace Espace, devenue la bulle de PO le 01/12/2026) :
   `DialogContent instant`, aucune transition, elle est là dès la touche (Sacha, 03/11/2026).
 - **Menus, popovers et info-bulles** (`DropdownMenu`, `Popover`, `Tooltip`, Sacha 03/11/2026,
   `components/ui/popup-motion.ts`) : ouverts des dizaines de fois par jour, donc presque rien.
@@ -1182,12 +1453,92 @@ n'a plus de variante. Toute nouvelle modale passe par `Dialog` / `FormDialog` /
 - **Barre de sélection** (`SelectionBar`, 29/11/2026, d'après Accordee) : monte du bas (12 px et
   opacité, `--duration-slide`) à la première case cochée et **redescend** quand la dernière est
   décochée (`--duration-fast`), en gardant son nombre et ses gestes jusqu'à disparaître.
-- **Courbe** : `--ease-out` = `cubic-bezier(0.16, 1, 0.3, 1)` depuis le 29/11/2026 (celle d'Accordee,
-  rapide puis posée) ; l'ancienne, `cubic-bezier(0, 0, 0.2, 1)`, faisait arriver menus et modales
-  mous. `--ease-standard` reste pour les survols et les couleurs.
+- **Courbe** : `--ease-out` = `cubic-bezier(0, 0, 0.2, 1)`. Celle d'Accordee (`cubic-bezier(0.16, 1, 0.3, 1)`),
+  posée le 29/11/2026, a été retirée le 30/11 : Sacha parlait des **endroits** qu'Accordee anime, pas de
+  sa courbe, qui avait changé le mouvement des boutons. `--ease-standard` reste pour les survols et les
+  couleurs.
 - **Boutons d'une modale ou d'une décision** (décision C0) : le **principal d'abord, à
   gauche**, puis les secondaires (« Annuler » en dernier), comme le proto. Un seul endroit :
   `DialogFormActions` et `ReasonForm` ; aucune modale ne range ses boutons à la main.
+
+### La Planche : le rétroplanning sur un axe (Sacha, 04/12/2026)
+
+Proto `docs/protos/briefs-moins-algo.html`, intention « Planche 3 », validée par Sacha le 04/12 (« tout est bon […]
+tu peux coder ça pour le marketing »), puis étendue à la page Marketing le même jour (« tu ne mets pas le
+rétroplanning en frise ? »). **Un seul composant** (`PlancheBoard`) : dans le Brief on écrit le plan, sur la page
+Marketing on le suit.
+
+- **Faits en haut, une carte par fait** (`FactCard` / `FactSlot` avec `icon`) : ce qui vient du Cadrage en lecture, ⓘ
+  pour la source ; Positionnement et Public en pointillé quand ils sont vides, corrigés dans la carte. Un collectif n'a
+  pas de carte « Sorties » : la date de chaque sortie est sur sa voie (une information, une fois).
+- **L'axe** : J-n, une voie par sortie (son nom et sa date collés à gauche pendant que la frise défile), J marqué d'un
+  trait `--selection` à 50 %, graduations selon l'échelle (quinzaine, semaine, jour ; jour de la semaine sous chaque
+  jour en vue rapprochée d'un single), « À dater » dessous : un bac en pointillé là où l'on peut y déposer (le Brief),
+  un cadre plein ailleurs, une ligne de noms pour qui lit. Sur la page Marketing, **« Aujourd'hui »** en tirets
+  `--selection` dans chaque voie (le jour diffère d'une sortie à l'autre).
+- **Cartes** : 48 px de haut (36 en vue large), filet `--border-default`, fond `--surface-page`, un petit repère au-dessus
+  marque le jour ; empilées en rangées sans se recouvrir (une semaine chargée fait grandir la voie). Vue large : icône +
+  J-n (+ un point `--selection` quand l'action attend la personne), le nom au survol et au focus ; normale : nom +
+  « J-7 · 28/11 » ; rapprochée : nom + « J-7 · sam. 28/11 ». Page Marketing : la seconde ligne dit l'état (celui de la
+  liste d'avant, `actionState`, « À vous · … » en `--selection`), les cartes sont plus larges (164 / 220 px). Terminée :
+  atténuée, coche. En création : pointillé `--selection`. Proposition de PO : point d'attention (ton warning).
+- **Planning / Liste** (Sacha, 04/12/2026 : « je ne veux plus des boutons pour réduire/agrandir, à la place je veux un
+  bouton planning ou liste ») : un `SegmentedControl` à la place des barres d'échelle, à côté de « + Action ». Planning =
+  la frise ; Liste = les actions par dates, une ligne par action **lue comme du texte au repos** (nom en 550, type · J-n ·
+  jour en clair en encre tertiaire, état à droite ; lignes séparées d'un filet dans un cadre par sortie, « Aujourd'hui »
+  à sa place, « À dater » en fin), avec les gestes de l'écran sauf le glisser (le jour se change dans le panneau).
+  Le choix se garde dans l'adresse (`?vue=planning|liste`, comme « Mois / Liste » du Planning de Finance), écrit sans
+  aller-retour serveur. Par défaut : Planning ; la page Marketing passe en Liste sous 640 px. La direction a le même choix,
+  en lecture.
+- **Zoom par l'axe des dates** (même retour : « zoomer dézoomer en cliquant sur ou entre les dates et glisser d'un côté ou
+  de l'autre ») : on appuie sur l'axe et on glisse ; **vers la droite on étire le temps (agrandir), vers la gauche on le
+  resserre**, en continu (×e tous les 160 px), **le jour appuyé reste sous le curseur**. Un clic seul ne fait rien ; un
+  double-clic ramène à la vue d'ouverture. L'axe l'annonce : curseur `ew-resize`, fond `--surface-soft` au survol, 40 px de
+  haut, nom accessible (`role="img"` + libellé du geste) ; au doigt, `touch-action: none` sur l'axe (la page ne défile pas).
+  Les graduations (quinzaine, semaine, jour) et la forme des cartes suivent l'échelle par seuils (8 / 11 / 30 px par jour).
+  « Ajuster » (contour) n'apparaît que hors de la vue d'ouverture ; pincement du pavé tactile, + / − / 0 et défilement de
+  côté dans le cadre restent. Le glisser d'une carte part d'une carte, le zoom part de l'axe : ils ne se confondent pas.
+- **Ce qu'un déplacement a fait** (« Déplacée à J-12 · mar. 24/11 · Annuler ») se dit **à côté du titre de la planche**
+  (`notice`, `role="status"`, 8 s), plus dans un toast qui se posait sur les boutons du panneau ancré.
+- **Glisser** (le Brief, souris et stylet) : la carte se soulève, un fantôme suit le pointeur et s'accroche au jour
+  (« J-12 · mar. 24/11 », calculé par le code), un repère `--selection` montre le jour visé, une autre voie change le
+  « Pour », le bac « À dater » s'éclaire ; au lâcher, l'écriture part tout de suite (optimiste) et le toast dit
+  « Déplacée à J-12 · mar. 24/11 · Annuler » ; refusé, la carte revient et l'erreur s'affiche. **Jamais le seul moyen** :
+  flèches = un jour, Maj + flèche = une semaine, et le panneau. Sur téléphone, pas de glisser.
+- **Création en direct** (Sacha, 04/12/2026 : « quand on crée une nouvelle action on la voit apparaître à droite avec son
+  nom qui change, la date, etc. ») : dès le type choisi dans « + Action », la carte apparaît en pointillé (dans « À dater »
+  sans date) et suit le panneau ; « Enregistrer » l'écrit, fermer sans enregistrer l'efface. Une action existante suit
+  aussi son panneau en direct ; Échap annule.
+- **La direction** lit le même écran dans `BriefDocument` (état en pastille, PDF dans la tête), la Planche en lecture
+  (zoom, rien ne bouge, cartes focusables), « Valider la stratégie » et « Demander une modification » en bas.
+
+**Écarts voulus avec le proto** : le panneau fait 384 px (380 dans le proto) et c'est un cadre ancré (ci-dessous) ;
+pas d'interrupteur « Icônes sur la frise » (barre du proto).
+
+**Écart voulu, la page Marketing sur téléphone** (décision du 04/12/2026, après captures côte à côte : la frise à 390 px
+montrait deux ou trois cartes aux états coupés, moins lisible que l'ancienne liste) : **sous 640 px, la page Marketing
+montre les actions en liste verticale par dates** (`PlancheBoard listBelowSm` → `BoardList`, sans choix dans l'adresse ; « Planning » reste choisissable) : la même carte
+(`BoardCard layout="row"`) et le même modèle, une par ligne sur toute la largeur — nom, état en entier, J-n et jour —,
+groupées par sortie dans un collectif, un séparateur « Aujourd'hui » à sa place, « À dater » en fin ; ni axe ni zoom.
+**Le Brief garde la planche sur téléphone** (on y écrit, avec le panneau du bas).
+
+**Lisibilité (04/12/2026)** : la carte réduite de la vue large contient toujours son icône, son J-n entier et son point
+(jamais de « J… ») ; sur la page Marketing l'état est l'information principale : la carte fait 200 px (240 en vue
+rapprochée) et 60 px de haut, l'état sur deux lignes au plus, le nom coupé avant lui (entier au survol et au focus) ;
+dans « À dater », même largeur. « Aujourd'hui » se lit dans la tête de la voie, sur fond de carte, où ne passent ni
+graduation ni carte ; son trait en tirets descend la voie. Glisser une carte contre un bord du cadre fait défiler la
+frise (plus vite près du bord, 12 px par image au plus), l'accroche au jour suit.
+
+### Cadre ancré à droite : sans ombre ni voile (Sacha, 04/12/2026)
+
+« La modale de création action, je ne voudrais pas qu'elle ait d'ombre portée, je voudrais juste une nouvelle frame à
+droite qui s'ouvre. » **Un panneau qui accompagne un espace de travail qu'on continue d'utiliser est un cadre ancré**
+(`PageAside`) : une colonne de plus de la page, qui la resserre ; ni ombre portée, ni voile, ni flou ; un filet à gauche
+(`--border-hairline`) sur la surface de la page ; collé sous la barre du haut, son contenu défile dedans, ses gestes
+restent en bas ; le focus y entre sans y être piégé (rôle `region`, pas `aria-modal`), Échap et la croix rendent le
+focus à la carte. Sur téléphone il monte du bas, pleine largeur, un filet en haut, et couvre faute de place.
+**L'ombre et le voile restent à ce qui interrompt** (une modale, une confirmation) et à la fiche qu'on consulte par-dessus
+une liste (`SideSheet`).
 
 ### Fiche latérale d'un enregistrement (24/11/2026)
 
@@ -1196,6 +1547,46 @@ latérale de tout enregistrement qu'on lit (contact, artiste, titre, deal…) : 
 communication, une carte de synthèse, blocs titrés sans carte absents quand ils sont vides, chargement en deux temps,
 ↑ ↓ dans l'ordre affiché. Anatomie et règles : `docs/STYLE-FINANCE-PARTOUT.md` § 6.7 bis. Écart voulu avec la fiche
 d'une ligne d'argent de Finance (grand titre, montant en tête, § 6.7) : là, le montant est le premier fait.
+
+### Créer ou modifier a la forme de la fiche (Sacha, 30/11/2026)
+
+« Quand on ouvre une dépense elle est magnifique, mais quand on la crée ou la modifie c'est ultra complexe. »
+Le formulaire d'un enregistrement reprend l'anatomie de sa fiche :
+- en tête, ce qu'il est et son montant, en grand et sans boîte (`SpendFormHead`) ;
+- puis un champ par fait, dans l'ordre de la fiche, **libellé au-dessus** (14 px gris secondaire,
+  `fieldLabelClass`), chaque champ sur toute la largeur, 16 px entre deux champs (`FormRows`). **Remplace le
+  libellé à gauche du 30/11** (Sacha, 01/12/2026, proto « Toutes les modales » : dans un panneau de 520 px, la
+  colonne des libellés prenait un tiers de la largeur et serrait les choix ; une modale se remplit de haut en
+  bas). La fiche, qu'on lit, garde ses faits libellé à gauche (`SheetFactBlocks`, sans trait entre deux lignes) ;
+- pas de bloc titré en carte au milieu (« Facturation » a disparu) ;
+- un oui / non ou un choix court se fait au `SegmentedControl` (Refacturable, Règlement, Fréquence) ;
+- le justificatif est une ligne « Pas encore · Joindre le justificatif », comme dans la fiche, et accepte un
+  fichier déposé ;
+- **seules les lignes de la fiche sont ouvertes** ; les champs rares attendent derrière « + Échéance »,
+  « + Note », « + Facture » et s'ouvrent d'un clic (`FormMore`), comme « + E-mail » sur un contact ; un champ
+  déjà rempli est ouvert d'emblée (proto « Modales comme la fiche », version « Fiche + compléments », retenue) ;
+- pas de phrase sous le titre de la modale ni d'aide qui explique à quoi sert un champ ; on garde ce qui aide à
+  remplir juste (un format, une contrainte, « Soit 8 400 € TTC ») ou qui prévient d'une conséquence.
+
+**Étendu à toute l'app le 30/11/2026** (« fais les modifications sur toutes les modales pas très claires ») :
+- `FormDialog` pose le mode modale (`FormLayoutProvider` « rows », `components/ui/form-layout.tsx`) ; tout champ
+  libellé le suit par `FieldFrame` → `FormRow`, **libellé au-dessus en gris** depuis le 01/12 (plus à gauche) : `Field`, `TextareaField`, `OptionSelect`, `ChipChoice`, `ChipMultiChoice`,
+  `SinglePicker` (donc `PersonPickerField`), `FilePickField` (ligne « Pas encore · Joindre »). Sur une page, les
+  libellés restent au-dessus. Écart voulu : `size="document"` (un contrat lu à côté de son formulaire) garde les
+  libellés au-dessus, sa colonne est trop étroite pour deux.
+- Dans une modale, `CheckboxField` est un oui / non en segments « Non | Oui » ; une case qui est un élément d'une
+  liste à choisir (dépenses à rattacher, membres, titres) garde la case (`pick`).
+- `FormSection` n'y a plus de carte ni de titre visible.
+- Le nom de l'enregistrement en tête, en grand : `FormHeadTitle` (`components/ui/form-head.tsx`) ; avec un
+  montant : `SpendFormHead`, `IncomeFormHead`, `RecordFormHead` (Production).
+- Pied de toute modale : `DialogFormActions` (principal à gauche, « Annuler » à droite).
+
+### Lecture d'un graphique au survol (Sacha, 30/11/2026)
+
+Le jour et la valeur lus au survol d'une courbe s'affichent **sur le point**, au-dessus (en dessous près du haut),
+et **glissent** d'un point au suivant (`--duration-base`, `--ease-out`), avec la ligne et le point ; ils sautent
+quand le point est loin (plus d'un tiers de la courbe) ou au premier survol, et jamais d'animation en mouvement
+réduit (`ChartReading`).
 
 ### Une note est un document (Sacha, 27/11/2026, d'après Accordee)
 
@@ -1325,7 +1716,8 @@ plan et lots dans `docs/FINANCE-V2.md`. **Écart voulu, limité à Finance** :
 - **Planning** (Sacha 15/11/2026, « un vrai calendrier », comme Midday ; entrée de navigation `IconCalendarDays`
   entre Trésorerie et Rapprochement, icône déjà comptée dans la licence) : la barre des calendriers de l'app
   (`CalendarToolbar modes={false}` : « Aujourd'hui », mois précédent / suivant, le mois en titre), à droite les entrées et
-  sorties du mois. Dessous, le mois en grille lundi → dimanche (semaines entières, les jours des mois voisins vides sur
+  sorties du mois (`summary`) puis l'affichage Calendrier / Liste (`views`), en dernier comme Semaine / Mois du
+  Calendrier, jamais collé au titre (Sacha 30/11/2026). Dessous, le mois en grille lundi → dimanche (semaines entières, les jours des mois voisins vides sur
   `--surface-soft`), à partir de `lg` ; en dessous, une liste des seuls jours qui ont des mouvements (aucun défilement
   horizontal). Un jour : son numéro (cercle encre aujourd'hui), ses marques (`StatusBadge sm`, tons
   `planningMarkTone` : « Sous la réserve » en avertissement le jour où le solde y passe, « Point bas » neutre, en danger
@@ -1352,7 +1744,7 @@ plan et lots dans `docs/FINANCE-V2.md`. **Écart voulu, limité à Finance** :
   - **Dépenses.** La colonne Justificatif montre le trombone, « Manquant » (facturée ou payée sans pièce) ou « Pas encore » (prévue ou engagée). La fiche donne le TTC puis le HT, et sépare « Date » et « Échéance ». Une dépense de projet ou d'artiste mène à son budget (« Modifier dans le projet »).
   - **Chiffres en Geist Mono.** `tabular-nums` seulement sur les montants et les dates, jamais sur un nom ou une référence. Une source commune (« Lu dans le PDF ») se dit une fois, dans le titre de la section.
   - **Menus.** Les menus en portail prennent le thème de la section (`useSectionThemeClass`).
-  - **Recherche ⌘K.** Elle cherche aussi les justificatifs, les opérations et les montants, et propose « Ajouter une dépense » et « Ajouter une entrée » quand le champ est vide.
+  - **Recherche ⌘K.** Plus de recherche propre à Finance (Sacha, 30/11/2026 : « pourquoi un onglet recherche dans la 2e sidebar ? ») : le ⌘K de l'app trouve aussi, pour qui lit Finance, ses pages, budgets, dépenses, entrées, justificatifs et opérations, y compris par montant, en premier sur une page de Finance (`useFinanceHits`). Une seule recherche, un seul ⌘K partout.
 - Touche du clavier nommée à l'écran : `Kbd` (`components/ui/kbd.tsx`, `raised` pour l'accueil).
 
 ### Arrondis
@@ -1395,3 +1787,8 @@ local arrive aussi dans une vraie boîte.
   `lib/i18n/fr/emails.ts`), **à recoller dans Supabase prod et pré-prod** après chaque changement
   (Authentication › Emails › Templates). Prettier ne les touche pas : il couperait les balises Go.
 
+
+### Brief du Master et dossier de distribution (05/12/2026)
+Le Brief du Master suit la forme des Briefs validés : personnes en cartes, Oui / Non en ligne, faits en cartes,
+facultatif derrière « + Ajouter », dates sur la Planche ; les contrôles de distribution sont des lignes d'état
+(calcul et auteur dans l'ⓘ). Le suivi d'un tour (tarif, lien, échanges) est un panneau ancré (`RoundAside`).

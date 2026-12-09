@@ -5,6 +5,7 @@ import { useRef, useState } from "react";
 import { Field } from "@/components/auth/field";
 import { FormMessage } from "@/components/auth/form-message";
 import { DialogFormActions } from "@/components/ui/dialog-form-actions";
+import { FormRows } from "@/components/ui/form-row";
 import { useWriteSubmit } from "@/components/ui/use-write-submit";
 import { centsToInput } from "@/lib/budget/types";
 import { checkProof } from "@/lib/finance/proof-gestures";
@@ -51,7 +52,7 @@ export function ReceiptCheckForm({
     <form
       ref={root}
       noValidate
-      className="flex flex-col gap-5"
+      className="flex flex-col gap-6"
       onSubmit={(event) => {
         event.preventDefault();
         setTried(true);
@@ -64,48 +65,50 @@ export function ReceiptCheckForm({
         submit.run(() => checkProof({ id: proof.id, ...v }));
       }}
     >
-      <Field
-        name="amount"
-        label={f.amount}
-        aria-required
-        inputMode="decimal"
-        autoComplete="off"
-        value={v.amount}
-        hint={t.check.amountHint}
-        error={shown.amount}
-        onChange={(e) => setV({ ...v, amount: e.target.value })}
-      />
-      <Field
-        name="issued-on"
-        type="date"
-        label={f.issuedOn}
-        aria-required
-        value={v.issuedOn}
-        error={shown.issuedOn}
-        onChange={(e) => setV({ ...v, issuedOn: e.target.value })}
-      />
-      <Field
-        name="vendor"
-        label={f.vendor}
-        maxLength={200}
-        value={v.vendor}
-        onChange={(e) => setV({ ...v, vendor: e.target.value })}
-      />
-      <Field
-        name="vat"
-        label={f.vat}
-        inputMode="decimal"
-        autoComplete="off"
-        value={v.vat}
-        onChange={(e) => setV({ ...v, vat: e.target.value })}
-      />
-      <Field
-        name="reference"
-        label={f.reference}
-        maxLength={120}
-        value={v.reference}
-        onChange={(e) => setV({ ...v, reference: e.target.value })}
-      />
+      <FormRows>
+        <Field
+          name="amount"
+          label={f.amount}
+          aria-required
+          inputMode="decimal"
+          autoComplete="off"
+          value={v.amount}
+          hint={t.check.amountHint}
+          error={shown.amount}
+          onChange={(e) => setV({ ...v, amount: e.target.value })}
+        />
+        <Field
+          name="issued-on"
+          type="date"
+          label={f.issuedOn}
+          aria-required
+          value={v.issuedOn}
+          error={shown.issuedOn}
+          onChange={(e) => setV({ ...v, issuedOn: e.target.value })}
+        />
+        <Field
+          name="vendor"
+          label={f.vendor}
+          maxLength={200}
+          value={v.vendor}
+          onChange={(e) => setV({ ...v, vendor: e.target.value })}
+        />
+        <Field
+          name="vat"
+          label={f.vat}
+          inputMode="decimal"
+          autoComplete="off"
+          value={v.vat}
+          onChange={(e) => setV({ ...v, vat: e.target.value })}
+        />
+        <Field
+          name="reference"
+          label={f.reference}
+          maxLength={120}
+          value={v.reference}
+          onChange={(e) => setV({ ...v, reference: e.target.value })}
+        />
+      </FormRows>
       {tried && missing > 0 && (
         <FormMessage kind="error">{t.check.missingCount(missing)}</FormMessage>
       )}

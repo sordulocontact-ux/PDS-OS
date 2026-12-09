@@ -108,6 +108,9 @@ export type RoundStepView = {
   }>;
   // The validated Mix finals: the Mastering's prerequisite.
   mixReady: boolean;
+  // The titles a master came back on: their mix can no longer be reopened
+  // (reopen_mix: mastering_started), said before the reason is asked.
+  mastered: string[];
   // Every title of the round has its validated version, all titles counted
   // even when a collective shows one (lot 8): the rest of the step folds.
   finished: boolean;
@@ -334,6 +337,13 @@ export async function loadRoundStep(
           ]
         : [],
     ),
+    mastered: [
+      ...new Set(
+        facts.versions
+          .filter((v) => v.stage === "mastering")
+          .map((v) => v.masterId),
+      ),
+    ],
     mixReady:
       inRound.length > 0 &&
       inRound.every((t) =>

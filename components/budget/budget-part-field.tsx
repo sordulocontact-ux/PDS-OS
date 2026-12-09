@@ -3,7 +3,7 @@
 import { useEffect, useState } from "react";
 
 import { OptionSelect } from "@/components/framing/option-select";
-import { Label } from "@/components/ui/label";
+import { FormRow } from "@/components/ui/form-row";
 import type { BudgetTarget } from "@/lib/budget/types";
 import { loadSpendParts } from "@/lib/finance/budget-envelope-actions";
 import { ENVELOPE_KINDS, type EnvelopeKind } from "@/lib/finance/envelopes";
@@ -61,8 +61,7 @@ export function BudgetPartField({
   const parts = loaded?.key === key ? loaded.parts : [];
   if (parts.length === 0 || value === undefined) return null;
   return (
-    <div className="grid content-start gap-1.5">
-      <Label htmlFor="budget-part">{t.part}</Label>
+    <FormRow label={t.part} htmlFor="budget-part">
       <OptionSelect
         id="budget-part"
         fill
@@ -74,6 +73,6 @@ export function BudgetPartField({
         value={value}
         onChange={onChange}
       />
-    </div>
+    </FormRow>
   );
 }

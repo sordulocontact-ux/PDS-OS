@@ -8,6 +8,8 @@ import { TextareaField } from "@/components/auth/textarea-field";
 import { Button } from "@/components/ui/button";
 import { ChipChoice } from "@/components/ui/chip-choice";
 import { DialogFormActions } from "@/components/ui/dialog-form-actions";
+import { FormHeadTitle } from "@/components/ui/form-head";
+import { FormRows } from "@/components/ui/form-row";
 import { editFeedbackTopic, proposeTopicRewrite } from "@/lib/feedback/actions";
 import {
   FEEDBACK_KINDS,
@@ -121,38 +123,39 @@ export function TopicEditForm({
         )}
       </div>
 
-      <Field
+      <FormHeadTitle
         name="title"
         label={t.topicTitle}
-        required
+        aria-required
         maxLength={TOPIC_TITLE_MAX}
         value={title}
         onChange={(event) => setTitle(event.target.value)}
         error={errors.title}
       />
-      <TextareaField
-        name="summary"
-        label={t.summary}
-        required
-        rows={5}
-        maxLength={TOPIC_SUMMARY_MAX}
-        value={summary}
-        onChange={(event) => setSummary(event.target.value)}
-        error={errors.summary}
-      />
-      <ChipChoice
-        name="kind"
-        legend={t.kind}
-        required
-        fill
-        options={FEEDBACK_KINDS.map((k) => ({
-          value: k,
-          label: fr.feedback.kinds[k],
-        }))}
-        value={kind}
-        onChange={(next) => next && setKind(next)}
-        hint={fr.feedback.kindHints[kind]}
-      />
+      <FormRows>
+        <TextareaField
+          name="summary"
+          label={t.summary}
+          required
+          rows={5}
+          maxLength={TOPIC_SUMMARY_MAX}
+          value={summary}
+          onChange={(event) => setSummary(event.target.value)}
+          error={errors.summary}
+        />
+        <ChipChoice
+          name="kind"
+          legend={t.kind}
+          required
+          fill
+          options={FEEDBACK_KINDS.map((k) => ({
+            value: k,
+            label: fr.feedback.kinds[k],
+          }))}
+          value={kind}
+          onChange={(next) => next && setKind(next)}
+        />
+      </FormRows>
 
       {formError && <FormMessage kind="error">{formError}</FormMessage>}
 

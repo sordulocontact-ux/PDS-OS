@@ -25,11 +25,7 @@ const fr = { network, masterPage };
 export function AttachSessionButton({ masterId }: { masterId: string }) {
   const t = fr.masterPage.sessions;
   return (
-    <DialogButton
-      label={t.attach}
-      title={t.attachTitle}
-      description={t.attachDescription}
-    >
+    <DialogButton label={t.attach} title={t.attachTitle}>
       {(close) => (
         <Loaded
           load={() => listAttachableSessions(masterId)}

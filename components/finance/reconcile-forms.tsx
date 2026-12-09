@@ -5,10 +5,11 @@ import { useState } from "react";
 import { Field } from "@/components/auth/field";
 import { FormMessage } from "@/components/auth/form-message";
 import { TextareaField } from "@/components/auth/textarea-field";
+import { SearchSelectRow } from "@/components/finance/search-select-row";
 import { SmallForm, positive } from "@/components/finance/funding-forms";
 import { FilePickField } from "@/components/ui/file-pick-field";
-import { Label } from "@/components/ui/label";
-import { SearchSelect } from "@/components/ui/search-select";
+import { ChipChoice } from "@/components/ui/chip-choice";
+import { FormMore } from "@/components/ui/form-more";
 import { useWriteSubmit } from "@/components/ui/use-write-submit";
 import { parseBankImport, type BankRow } from "@/lib/finance/bank-import";
 import type { BankTransaction, Candidate } from "@/lib/finance/reconcile";
@@ -20,12 +21,11 @@ import {
   setTransactionIgnored,
 } from "@/lib/finance/reconcile-actions";
 import { reconcile } from "@/lib/i18n/fr/reconcile";
-import { treasury } from "@/lib/i18n/fr/treasury";
 import { todayInParis } from "@/lib/insights/dates";
 import { parseEurosToCents } from "@/lib/projects/schemas";
 import { amountInput, formatAmount } from "@/lib/utils/money";
 
-const fr = { reconcile, treasury };
+const fr = { reconcile };
 
 const amount = (cents: number) => formatAmount(cents, { ht: false });
 
@@ -124,55 +124,61 @@ export function ManualTransactionForm({ onDone }: { onDone: () => void }) {
           );
       }}
     >
-      <div className="grid gap-5 sm:grid-cols-2">
-        <div className="grid gap-1.5">
-          <Label htmlFor="tx-direction">{t.direction}</Label>
-          <SearchSelect
-            id="tx-direction"
-            label={t.direction}
-            options={{ out: t.out, in: t.in }}
-            value={direction}
-            onChange={(v) => setDirection(v === "in" ? "in" : "out")}
-            searchPlaceholder={fr.treasury.incomeForm.search}
-            emptyLabel={fr.treasury.incomeForm.noMatch}
-            fill
-          />
-        </div>
-        <Field
-          name="tx-amount"
-          label={t.amount}
-          suffix="€"
-          required
-          inputMode="decimal"
-          value={value}
-          error={tried ? errors.amount : undefined}
-          onChange={(e) => setValue(e.target.value)}
-        />
-        <Field
-          name="tx-day"
-          type="date"
-          label={t.bookedOn}
-          required
-          value={bookedOn}
-          error={tried ? errors.bookedOn : undefined}
-          onChange={(e) => setBookedOn(e.target.value)}
-        />
-        <Field
-          name="tx-party"
-          label={t.counterparty}
-          maxLength={200}
-          autoComplete="off"
-          value={counterparty}
-          onChange={(e) => setCounterparty(e.target.value)}
-        />
-      </div>
+      <ChipChoice
+        name="tx-direction"
+        legend={t.direction}
+        options={[
+          { value: "out", label: t.out },
+          { value: "in", label: t.in },
+        ]}
+        value={direction}
+        onChange={(v) => setDirection(v === "in" ? "in" : "out")}
+      />
       <Field
-        name="tx-reference"
-        label={t.reference}
-        maxLength={300}
+        name="tx-amount"
+        label={t.amount}
+        suffix="€"
+        required
+        inputMode="decimal"
+        value={value}
+        error={tried ? errors.amount : undefined}
+        onChange={(e) => setValue(e.target.value)}
+      />
+      <Field
+        name="tx-day"
+        type="date"
+        label={t.bookedOn}
+        required
+        value={bookedOn}
+        error={tried ? errors.bookedOn : undefined}
+        onChange={(e) => setBookedOn(e.target.value)}
+      />
+      <Field
+        name="tx-party"
+        label={t.counterparty}
+        maxLength={200}
         autoComplete="off"
-        value={reference}
-        onChange={(e) => setReference(e.target.value)}
+        value={counterparty}
+        onChange={(e) => setCounterparty(e.target.value)}
+      />
+      <FormMore
+        items={[
+          {
+            key: "reference",
+            label: t.reference,
+            filled: Boolean(reference),
+            content: (
+              <Field
+                name="tx-reference"
+                label={t.reference}
+                maxLength={300}
+                autoComplete="off"
+                value={reference}
+                onChange={(e) => setReference(e.target.value)}
+              />
+            ),
+          },
+        ]}
       />
     </SmallForm>
   );
@@ -230,41 +236,30 @@ export function MatchForm({
           );
       }}
     >
-      <div className="grid gap-1.5">
-        <Label htmlFor="match-target" required>
-          {t.target}
-        </Label>
-        <SearchSelect
-          id="match-target"
-          label={t.target}
-          options={{
-            "": t.targetPlaceholder,
-            ...Object.fromEntries(
-              options.map((c) => [
-                c.id,
-                fr.reconcile.suggestion(
-                  c.label,
-                  fr.reconcile.left(amount(c.leftCents)),
-                ),
-              ]),
-            ),
-          }}
-          value={targetId}
-          onChange={(id) => {
-            setTargetId(id);
-            const chosen = options.find((c) => c.id === id);
-            if (chosen) setValue(amountInput(Math.min(left, chosen.leftCents)));
-          }}
-          searchPlaceholder={fr.treasury.incomeForm.search}
-          emptyLabel={fr.treasury.incomeForm.noMatch}
-          fill
-        />
-        {tried && errors.target && (
-          <p className="text-caption text-[color:var(--error)]">
-            {errors.target}
-          </p>
-        )}
-      </div>
+      <SearchSelectRow
+        id="match-target"
+        label={t.target}
+        required
+        error={tried ? errors.target : undefined}
+        options={{
+          "": t.targetPlaceholder,
+          ...Object.fromEntries(
+            options.map((c) => [
+              c.id,
+              fr.reconcile.suggestion(
+                c.label,
+                fr.reconcile.left(amount(c.leftCents)),
+              ),
+            ]),
+          ),
+        }}
+        value={targetId}
+        onChange={(id) => {
+          setTargetId(id);
+          const chosen = options.find((c) => c.id === id);
+          if (chosen) setValue(amountInput(Math.min(left, chosen.leftCents)));
+        }}
+      />
       <Field
         name="match-amount"
         label={t.amount}

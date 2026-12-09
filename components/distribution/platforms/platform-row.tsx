@@ -8,20 +8,17 @@ import { PlatformConfirm } from "@/components/distribution/platforms/platform-co
 import { PlatformProblem } from "@/components/distribution/platforms/platform-problem";
 import { IconXmark } from "nucleo-sharp-essential";
 
-import { IconExternalLink } from "@/components/icons";
-import { Button, buttonVariants } from "@/components/ui/button";
+import { IconRefresh as IconArrowRotateClockwise } from "@/components/icons";
+import { Button } from "@/components/ui/button";
+import { FactSourceHint } from "@/components/ui/fact-source-hint";
 import { RowActions } from "@/components/ui/row-actions";
-import {
-  Tooltip,
-  TooltipContent,
-  TooltipTrigger,
-} from "@/components/ui/tooltip";
-import { StatusBadge } from "@/components/ui/status-badge";
+import { StatusDot } from "@/components/ui/status-dot";
 import { useWriteSubmit } from "@/components/ui/use-write-submit";
 import { saveDistributionPlatform } from "@/lib/distribution/platforms-actions";
 import { distribution } from "@/lib/i18n/fr/distribution";
 import { distributionJourney } from "@/lib/i18n/fr/distribution-journey";
 import { useDistributionRelease } from "@/components/distribution/frame/release-scope";
+import { cn } from "@/lib/utils";
 
 const fr = { distribution, distributionJourney };
 
@@ -48,18 +45,13 @@ export type PlatformLine = {
   nextCount: number;
 };
 
-const VER_TONE = {
-  unchecked: "neutral",
-  verified: "success",
-  unavailable: "danger",
-} as const;
-
 /**
- * One platform (proto `.plat`): its state, its link with its source, who
- * verified it, what they saw (territory, day) and their proof, then
- * « Ouvrir », « Tout est bon » (available and compliant, with the territory
- * and the proof, recette DIST-005), « Il y a un problème » (what was seen,
- * and the anomaly it opens), « Renseigner le lien », « Revérifier ».
+ * One platform as a card (audit du 04/12/2026, lot 8, proto `ptOnline`):
+ * its name and state, its link (opened in a new tab), where it comes from,
+ * who verified it and what they saw behind ⓘ; « Coller le lien » while
+ * none, « Tout est bon » (available and compliant, with the territory and
+ * the proof, recette DIST-005) and « Il y a un problème » (what was seen,
+ * and the anomaly it opens) on the card; « Revérifier » in its « ⋯ ».
  */
 export function PlatformRow({
   projectId,
@@ -113,137 +105,92 @@ export function PlatformRow({
     );
   };
 
+  const state =
+    line.verification === "verified"
+      ? { tone: "success" as const, label: p.verifications.verified }
+      : line.verification === "unavailable"
+        ? { tone: "danger" as const, label: t.problemSaid }
+        : line.url
+          ? { tone: "action" as const, label: p.verifications.unchecked }
+          : { tone: "neutral" as const, label: t.toFind };
+  // Who verified, what they saw, where the link comes from: behind ⓘ.
+  const hint = [
+    line.extra ? t.extra : null,
+    line.source,
+    line.by,
+    line.seen,
+    line.verification === "verified" ? p.compliances[line.compliance] : null,
+  ]
+    .filter(Boolean)
+    .join(" — ");
+  const wide = mode !== "idle" && mode !== "recheck";
   return (
-    <div className="flex flex-col gap-2 border-b border-[color:var(--border-hairline)] px-3.5 py-3 last:border-b-0 modern:px-4">
-      <div className="flex flex-wrap items-center gap-2">
-        <b className="font-semibold">{line.name}</b>
-        {line.extra && (
-          <span className="text-[length:var(--type-caption)] text-[color:var(--text-secondary)]">
-            {t.extra}
-          </span>
-        )}
-        <span className="flex-1" />
-        <StatusBadge tone={VER_TONE[line.verification]} size="sm">
-          {p.verifications[line.verification]}
-        </StatusBadge>
-        {line.verification === "verified" && (
-          <StatusBadge
-            tone={
-              line.compliance === "compliant"
-                ? "success"
-                : line.compliance === "non_compliant"
-                  ? "danger"
-                  : "neutral"
-            }
-            size="sm"
-          >
-            {p.compliances[line.compliance]}
-          </StatusBadge>
-        )}
+    <div
+      className={cn(
+        "flex min-w-0 flex-col gap-2 rounded-xl border border-[color:var(--border-hairline)] bg-card p-4",
+        wide && "border-[color:var(--selection-border)] @md:col-span-2",
+      )}
+    >
+      <div className="flex flex-wrap items-center justify-between gap-2">
+        <span className="flex items-center gap-1">
+          <b className="font-semibold">{line.name}</b>
+          {hint && <FactSourceHint label={hint} />}
+        </span>
+        <span className="flex items-center gap-2">
+          <StatusDot tone={state.tone} label={state.label} showLabel />
+          {/* Verified: « Revérifier » waits in the card's « ⋯ ». */}
+          {canAct && mode === "idle" && line.url && !ask && (
+            <RowActions
+              label={t.more}
+              actions={[
+                { key: "recheck", label: t.recheck, icon: IconArrowRotateClockwise, onSelect: () => setMode("recheck") },
+              ]}
+            />
+          )}
+        </span>
       </div>
-      <div className="flex flex-col gap-0.5 text-[length:var(--type-body-sm)]">
-        {line.url ? (
-          <code className="break-all">{line.url}</code>
-        ) : (
-          <span className="text-[color:var(--text-tertiary)]">
-            {line.source}
-          </span>
-        )}
-        {[line.url && line.source, line.by, line.seen]
-          .filter(Boolean)
-          .map((text) => (
-            <span
-              key={String(text)}
-              className="text-[length:var(--type-caption)] text-[color:var(--text-secondary)]"
-            >
-              {text}
-            </span>
-          ))}
-        {line.proof && (
-          <span className="text-[length:var(--type-caption)] text-[color:var(--text-secondary)]">
-            {line.proof.href ? (
-              <a
-                href={line.proof.href}
-                target="_blank"
-                rel="noreferrer"
-                className="underline underline-offset-2"
-              >
-                {line.proof.label}
-              </a>
-            ) : (
-              line.proof.label
-            )}
-          </span>
-        )}
-      </div>
-      {canAct && (mode === "idle" || mode === "recheck") && (
-        <div className="flex flex-wrap gap-2">
+      {line.url ? (
+        <a
+          href={line.url}
+          target="_blank"
+          rel="noreferrer"
+          className="truncate text-body-sm text-[color:var(--text-secondary)] underline-offset-2 hover:underline"
+        >
+          {line.url.replace(/^https:\/\//, "")}
+        </a>
+      ) : null}
+      {line.proof?.href && (
+        <a
+          href={line.proof.href}
+          target="_blank"
+          rel="noreferrer"
+          className="text-caption text-[color:var(--text-secondary)] underline underline-offset-2"
+        >
+          {line.proof.label}
+        </a>
+      )}
+      {canAct && (mode === "idle" || mode === "recheck") && (!line.url || ask) && (
+        <div className="mt-auto flex flex-wrap items-center gap-2 pt-1">
           {!line.url ? (
             <Button size="sm" variant="outline" onClick={() => setMode("link")}>
-              {t.fillLink}
+              {t.pasteLink}
             </Button>
-          ) : (
+          ) : ask ? (
             <>
-              <Tooltip>
-                <TooltipTrigger
-                  render={
-                    <a
-                      href={line.url}
-                      target="_blank"
-                      rel="noreferrer"
-                      aria-label={t.open}
-                      className={buttonVariants({
-                        variant: "outline",
-                        size: "icon",
-                      })}
-                    />
-                  }
-                >
-                  <IconExternalLink aria-hidden className="size-5" />
-                </TooltipTrigger>
-                <TooltipContent side="bottom">{t.open}</TooltipContent>
-              </Tooltip>
-              {ask ? (
-                <>
-                  <Button
-                    size="sm"
-                    variant="outline"
-                    onClick={() => setMode("confirm")}
-                  >
-                    {t.allGood}
-                  </Button>
-                  <Button
-                    size="sm"
-                    variant="ghost"
-                    onClick={() => setMode("problem")}
-                  >
-                    {t.problem}
-                  </Button>
-                  {mode === "recheck" && (
-                    <RowActions
-                      label={t.more}
-                      actions={[
-                        {
-                          key: "cancel",
-                          label: t.cancel,
-                          icon: IconXmark,
-                          onSelect: reset,
-                        },
-                      ]}
-                    />
-                  )}
-                </>
-              ) : (
-                <Button
-                  size="sm"
-                  variant="ghost"
-                  onClick={() => setMode("recheck")}
-                >
-                  {t.recheck}
-                </Button>
+              <Button size="sm" onClick={() => setMode("confirm")}>
+                {t.allGood}
+              </Button>
+              <Button size="sm" variant="outline" onClick={() => setMode("problem")}>
+                {t.problem}
+              </Button>
+              {mode === "recheck" && (
+                <RowActions
+                  label={t.more}
+                  actions={[{ key: "cancel", label: t.cancel, icon: IconXmark, onSelect: reset }]}
+                />
               )}
             </>
-          )}
+          ) : null}
         </div>
       )}
       {mode === "confirm" && (
@@ -274,7 +221,7 @@ export function PlatformRow({
             <Button type="submit" size="sm" disabled={pending}>
               {t.save}
             </Button>
-            <Button type="button" size="sm" variant="ghost" onClick={reset}>
+            <Button type="button" size="sm" variant="outline" onClick={reset}>
               {t.cancel}
             </Button>
           </div>

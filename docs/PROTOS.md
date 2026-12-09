@@ -139,6 +139,7 @@ node docs/protos/tests/accueil.cjs       # Accueil (29/10) : quatre rôles, mome
 node docs/protos/tests/cadrage-suite.cjs # Suite du Cadrage (29/10) : « Vérifier en bloc » (corriger une ligne, confirmer par dimension), puis la version une à une : 6 dimensions (flèches, modifier une réponse), Brief envoyé, modification marquée dans le document, version 2, plan modifié puis lancé, mobile
 node docs/protos/tests/projet-transmis.cjs  # Projet pas encore lancé (30/10) : transmettre, précision, réponse, accepter, manques, mobile
 node docs/protos/tests/projet.cjs        # Projet complet : Cadrage puis Master, Juridique, Marketing, Distribution dans une seule coquille, moments du projet, rôles, pages privées réunies
+node docs/protos/tests/briefs-moins-algo.cjs # Briefs moins algorithmiques (04/12) : huit intentions ; « Planche 3 » retenue et codée pour le Marketing (Brief de sortie et page Marketing) : glisser, autre voie, « À dater », pincement, trois échelles, semaine chargée, mobile
 ```
 
 Chaque test finit par `errors: []` (aucune erreur JavaScript) et le mobile par

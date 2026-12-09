@@ -448,7 +448,6 @@ function ReleaseRow({
           open={dialog === "date"}
           onOpenChange={(open) => !open && setDialog(null)}
           title={t.date.title(release.label)}
-          description={t.date.description}
           closeLabel={fr.dialogs.close}
         >
           {dialog === "date" && (

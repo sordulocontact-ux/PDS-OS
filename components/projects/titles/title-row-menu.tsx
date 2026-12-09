@@ -3,8 +3,12 @@
 import { IconMinus, IconPenWriting2, IconPhone } from "nucleo-sharp-essential";
 import { useState, useTransition } from "react";
 
-import { IconUserPlus } from "@/components/icons";
-import type { Credit } from "@/components/projects/titles/board-rows";
+import { IconDisc, IconUserPlus } from "@/components/icons";
+import type {
+  Credit,
+  MoveTarget,
+} from "@/components/projects/titles/board-rows";
+import { MoveParticipationForm } from "@/components/projects/titles/move-participation-form";
 import { PlanCallDialog } from "@/components/projects/titles/recap-edits";
 import { ParticipationStatusForm } from "@/components/projects/titles/title-forms";
 import { ConfirmDialog } from "@/components/ui/confirm-dialog";
@@ -24,9 +28,10 @@ const fr = { dealCalls, dialogs, projectTitles };
 /** « ⋯ » of an artist's row and of its side sheet: « Caler le call » when
  * the row may plan it (`call`, Maël 25/11/2026: no button in the table),
  * the artist's gestures
- * — change its status (modal), withdraw it from the title (détacher,
- * confirmed) or bring a declined or withdrawn one back (rattacher, at once,
- * « À contacter » again) — then its title's (`titleActions`). */
+ * — change its status (modal), move it off a title « à nommer » onto a son
+ * (`move`, 03/12/2026), withdraw it from the title (détacher, confirmed) or
+ * bring a declined or withdrawn one back (rattacher, at once, « À
+ * contacter » again) — then its title's (`titleActions`). */
 export function TitleRowMenu({
   projectId,
   participation,
@@ -35,6 +40,7 @@ export function TitleRowMenu({
   canManage,
   call,
   titleActions,
+  move = null,
 }: {
   projectId: string;
   participation: RecapParticipation;
@@ -45,9 +51,14 @@ export function TitleRowMenu({
   // « Caler le call »'s shared data, when the row may plan it.
   call: SharedNegotiationCall | null;
   titleActions: RowAction[];
+  // « Déplacer sur un son »: the sons it may move onto; `alone`, its title
+  // is then abandoned (said before).
+  move?: { targets: MoveTarget[]; alone: boolean } | null;
 }) {
   const t = fr.projectTitles.participations;
-  const [open, setOpen] = useState<"status" | "withdraw" | "call" | null>(null);
+  const [open, setOpen] = useState<
+    "status" | "move" | "withdraw" | "call" | null
+  >(null);
   const [pending, startTransition] = useTransition();
   const [error, setError] = useState<string | null>(null);
   const close = () => {
@@ -91,6 +102,16 @@ export function TitleRowMenu({
           icon: IconPenWriting2,
           onSelect: () => setOpen("status"),
         },
+        ...(move && move.targets.length > 0
+          ? [
+              {
+                key: "move",
+                label: t.move.action,
+                icon: IconDisc,
+                onSelect: () => setOpen("move"),
+              },
+            ]
+          : []),
         active
           ? {
               key: "withdraw",
@@ -136,6 +157,23 @@ export function TitleRowMenu({
               onDone={close}
             />
           </FormDialog>
+          {move && move.targets.length > 0 && (
+            <FormDialog
+              open={open === "move"}
+              onOpenChange={(next) => !next && close()}
+              title={t.move.title(participation.artist.name)}
+              description={move.alone ? t.move.description(label) : undefined}
+              closeLabel={fr.dialogs.close}
+            >
+              <MoveParticipationForm
+                projectId={projectId}
+                participationId={participation.id}
+                artistName={participation.artist.name}
+                targets={move.targets}
+                onDone={close}
+              />
+            </FormDialog>
+          )}
           <ConfirmDialog
             open={open === "withdraw"}
             onOpenChange={(next) => !next && close()}

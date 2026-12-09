@@ -91,8 +91,8 @@ export function DraftCard({
 }
 
 // What PO proposes: the changes (previous value struck through), or nothing,
-// then what it could not fill.
-function DraftBody({
+// then what it could not fill. Also the body of DraftBatchCard.
+export function DraftBody({
   proposal,
   isFeedback,
 }: {

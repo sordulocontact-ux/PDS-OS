@@ -1,8 +1,7 @@
 import { notFound } from "next/navigation";
 
-import { ProjectHeader } from "@/components/projects/project-header";
-import { JourneyLayout } from "@/components/shell/journey/journey-layout";
-import { JourneySpine } from "@/components/shell/journey/journey-spine";
+import { JourneyFrieze } from "@/components/marketing/plan/journey-frieze";
+import { ObjectPage } from "@/components/marketing/plan/object-page";
 import {
   StepPanel,
   type StepSlots,
@@ -13,7 +12,9 @@ import {
   StepToolsBlock,
 } from "@/components/shell/module/step-tools-block";
 import { WhoDoesWhatButton } from "@/components/shell/module/who-does-what-button";
+import { marketingStrategy } from "@/lib/i18n/fr/marketing-strategy";
 import { strategyJourney } from "@/lib/i18n/fr/strategy-journey";
+import { strategyFrieze } from "@/lib/marketing/strategy/data";
 import type { StrategyStepKey } from "@/lib/strategy/journey";
 import { strategyStepData } from "@/lib/strategy/step-data";
 import { stepChoiceKey, type StepRef } from "@/lib/step-tools/model";
@@ -50,7 +51,11 @@ export async function StrategyStepFrame({
   const ctx = await strategyStepData(projectId);
   if (!ctx) notFound();
   const { steps, validators, project } = ctx;
-  const step = steps.find((s) => s.key === stepKey);
+  // The Stratégie in two points (Marketing par action, 03/12/2026): the
+  // old steps fold into « Démarrer » and « Brief de sortie ».
+  const frieze = strategyFrieze(projectId, ctx);
+  const point = stepKey === "start" ? "start" : "brief";
+  const step = frieze.find((s) => s.key === point);
   if (!step) notFound();
   const stepRef: StepRef = { projectId, module: "strategy", stepKey };
   const choices = steps.map((s) => ({
@@ -61,60 +66,55 @@ export async function StrategyStepFrame({
     ? { ...step, title: page.title, why: page.why ?? "", due: null }
     : step;
   return (
-    <JourneyLayout
-      spine={<JourneySpine steps={steps} openKey={stepKey} />}
-      head={
-        <>
-          <ProjectHeader
-            projectId={projectId}
-            steps={steps}
-            head={shown}
-            back={page ? { href: step.href, label: step.title } : undefined}
-            extraCrumbs={
-              page
-                ? [
-                    { label: step.title, href: step.href },
-                    { label: page.title },
-                  ]
-                : undefined
-            }
-            actions={
-              <WhoDoesWhatButton
-                roles={[
-                  {
-                    key: "owner",
-                    label: t.owner,
-                    kind: "exec",
-                    holder: project.ownerName
-                      ? { name: project.ownerName }
-                      : null,
-                    what: t.roleWhat.owner,
-                  },
-                  ...validators.map((v) => ({
-                    key: `validator-${v.personId}`,
-                    label: v.role === "direction" ? t.direction : t.creative,
-                    kind: "valid" as const,
-                    holder: { name: v.name },
-                    what:
-                      v.role === "direction"
-                        ? t.roleWhat.direction
-                        : t.roleWhat.creative,
-                  })),
-                ]}
-              />
-            }
-          />
-          <ModuleAttention
-            stepRef={stepRef}
-            modules={["strategy"]}
-            steps={choices}
-          />
-        </>
+    <ObjectPage
+      projectId={projectId}
+      title={marketingStrategy.title}
+      // A page reached from a step: the arrow goes up one level, to the step.
+      back={
+        page && {
+          href: step.href,
+          label: marketingStrategy.back,
+        }
+      }
+      frieze={
+        <JourneyFrieze
+          steps={frieze}
+          open={point}
+          label={marketingStrategy.frieze}
+        />
+      }
+      actions={
+        <WhoDoesWhatButton
+          roles={[
+            {
+              key: "owner",
+              label: t.owner,
+              kind: "exec",
+              holder: project.ownerName ? { name: project.ownerName } : null,
+              what: t.roleWhat.owner,
+            },
+            ...validators.map((v) => ({
+              key: `validator-${v.personId}`,
+              label: v.role === "direction" ? t.direction : t.creative,
+              kind: "valid" as const,
+              holder: { name: v.name },
+              what:
+                v.role === "direction"
+                  ? t.roleWhat.direction
+                  : t.roleWhat.creative,
+            })),
+          ]}
+        />
       }
     >
+      <ModuleAttention
+        stepRef={stepRef}
+        modules={["strategy"]}
+        steps={choices}
+      />
       <StepPanel
         step={shown}
-        steps={steps}
+        steps={frieze}
         blockedLabel={t.blocked}
         {...slots}
         // Outside the inert content of a locked step (StepPanel).
@@ -137,6 +137,6 @@ export async function StrategyStepFrame({
       >
         {children}
       </StepPanel>
-    </JourneyLayout>
+    </ObjectPage>
   );
 }

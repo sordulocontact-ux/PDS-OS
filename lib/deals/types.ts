@@ -54,6 +54,24 @@ export const hasCounterpart = (kind: DealKind) => kind !== "music";
 
 export type AgreementStatus = "pending" | "validated";
 
+/** How a stopped deal ended (PDS MIC, Ibé 02/12/2026): refused, no answer,
+ * withdrawn from the project, other (its reason written). A deal abandoned
+ * before 04/12/2026 has none: read as « other ». */
+export const DEAL_OUTCOMES = [
+  "refused",
+  "no_answer",
+  "withdrawn",
+  "other",
+] as const;
+export type DealOutcome = (typeof DEAL_OUTCOMES)[number];
+
+export function isDealOutcome(value: unknown): value is DealOutcome {
+  return (
+    typeof value === "string" &&
+    (DEAL_OUTCOMES as readonly string[]).includes(value)
+  );
+}
+
 /** A deal as its pages read it, with what the reader may do on it. */
 export type Deal = {
   id: string;
@@ -71,6 +89,9 @@ export type Deal = {
   // The organization of the Réseau a label or brand deal is negotiated with.
   counterpartId: string | null;
   counterpartName: string | null;
+  // The picture a deal wears (DealPhoto): the artist's for a music deal, the
+  // counterpart's logo for a label or brand deal; null without one.
+  pictureUrl: string | null;
   // The participation's title: its name, else « Titre n ».
   titleLabel: string | null;
   titlePosition: number | null;
@@ -84,6 +105,11 @@ export type Deal = {
   nextAction: string | null;
   nextActionOn: string | null;
   followUpOn: string | null;
+  // The date the negotiator answers by (transmit_participations).
+  dueOn: string | null;
+  // How it ended once abandoned (null: open, or abandoned before 04/12/2026
+  // = « other »); the reason beside it.
+  outcome: DealOutcome | null;
   abandonReason: string | null;
   stageChangedAt: string;
   createdAt: string;
@@ -91,13 +117,21 @@ export type Deal = {
   canWrite: boolean;
   canAssign: boolean;
   canDecide: boolean;
-  // « Caler le call »: the project's owner, who reads the deal without
-  // writing it, plans the call of a music deal before its accord
-  // (can_plan_negotiation_call, 20261120140101).
+  // « Caler le call » on the negotiator's free slots: the deal's negotiator
+  // or the direction, a music deal before its accord; never the project's
+  // owner any more (can_plan_negotiation_call, 20261204100101).
   canPlanCall: boolean;
   // The reader owns the deal's project: she runs its calls (is_call_owner,
   // Sacha 21/11/2026: « c'est elle qui fait la réunion »).
   ownsProject: boolean;
+  // The deal's project has an owner: she writes the negotiation objective,
+  // else the direction does (20261201130101).
+  projectHasOwner: boolean;
+  // Her id: she prepares the contract (memoStep `ctr`, 20261204100101).
+  projectOwnerId: string | null;
+  // Her name: she prepares the contract, writes the objective (« En attente
+  // de Lina Haddad : préparer le contrat »).
+  projectOwnerName: string | null;
 };
 
 /** A line of a deal's journal. */
@@ -123,7 +157,21 @@ export type DealEvent = {
     | "memo_submitted"
     | "memo_changes_requested"
     | "memo_sent"
-    | "memo_loop";
+    | "memo_loop"
+    // The counterpart's answer (20261202150101).
+    | "memo_reply"
+    | "memo_reply_received"
+    | "memo_reminded"
+    | "memo_reminders_done"
+    // The memo reopened to be modified (20261202170101).
+    | "memo_reopened"
+    // The negotiation objective (20261201130101).
+    | "objective_submitted"
+    | "objective_validated"
+    | "objective_changes_requested"
+    // Handed to a negotiator with a date (PDS MIC, 20261204100101): `reason`
+    // is the note, `detail.due_on` the date.
+    | "transmitted";
   fromStage: DealStage | null;
   toStage: DealStage | null;
   reason: string | null;

@@ -54,7 +54,7 @@ export default async function DistributionClosurePage({
               back && ctx.closure.canEdit ? (
                 <ReturnCallout
                   by={back.by}
-                  outcome={t.dossier.returnedOutcome}
+                  outcome={t.dossier.refusedOutcome}
                   note={back.note}
                 />
               ) : undefined

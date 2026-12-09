@@ -27,3 +27,22 @@ export function deliverableFormat(
   const text = `${title} ${leverLabel ?? ""}`;
   return RULES.find(([, pattern]) => pattern.test(text))?.[0] ?? "other";
 }
+
+// A format typed or stored as a bare English word (« video », audit du
+// 03/12/2026, B10) is said in French; any other words are kept as written.
+const FORMAT_WORDS: Record<string, string> = {
+  video: "Vidéo",
+  image: "Image",
+  photo: "Photo",
+  audio: "Audio",
+  cover: "Pochette",
+  clip: "Clip",
+  short: "Format court",
+  story: "Story",
+  reel: "Reel",
+  vertical: "Vertical",
+};
+
+export function formatWords(text: string): string {
+  return FORMAT_WORDS[text.trim().toLowerCase()] ?? text;
+}

@@ -6,6 +6,8 @@ import { Field } from "@/components/auth/field";
 import { FormMessage } from "@/components/auth/form-message";
 import { OptionSelect } from "@/components/projects/option-select";
 import { DialogFormActions } from "@/components/ui/dialog-form-actions";
+import { FormHeadTitle } from "@/components/ui/form-head";
+import { FormRows } from "@/components/ui/form-row";
 import { useWriteSubmit } from "@/components/ui/use-write-submit";
 import type { Member } from "@/lib/framing/related";
 import { writtenOf } from "@/lib/framing/written";
@@ -90,16 +92,15 @@ export function RecommendationTaskForm({
         <p className="text-caption text-muted-foreground">{t.context}</p>
         <p className="text-body-md">{recommendation.text}</p>
       </div>
-      <Field
+      <FormHeadTitle
         id="reco-task-title"
         name="title"
         label={t.name}
-        required
         maxLength={300}
         defaultValue={recommendation.action}
         error={errors.title}
       />
-      <div className="grid gap-4 sm:grid-cols-2">
+      <FormRows>
         <OptionSelect
           id="reco-task-assignee"
           name="assignee"
@@ -120,7 +121,7 @@ export function RecommendationTaskForm({
           hint={t.dueHint(basis)}
           error={errors.due}
         />
-      </div>
+      </FormRows>
       {Object.keys(errors).length > 0 && (
         <FormMessage kind="error">
           {t.missing(Object.keys(errors).length)}

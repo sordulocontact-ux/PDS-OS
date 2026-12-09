@@ -5,7 +5,7 @@ import { buttonVariants, ButtonRoll } from "@/components/ui/button";
 import { ViewLink } from "@/components/ui/view-link";
 import { routes } from "@/lib/auth/redirects";
 import { legalDemarches } from "@/lib/i18n/fr/legal-demarches";
-import { scopeEntry } from "@/lib/legal/title-groups";
+import { scopeEntryHref } from "@/lib/legal/points";
 import { legalTitleLayout } from "@/lib/legal/title-layout";
 import { loadProjectTitles } from "@/lib/projects/titles";
 import {
@@ -40,8 +40,8 @@ export async function TitleCreditsStep({
   const key = legalTitleCreditsKey(titleId);
   const scope = layout.scopes.find((s) => s.titleId === titleId);
   if (!title.master || !scope?.steps.some((s) => s.key === key)) {
-    const first = scope && scopeEntry(scope);
-    redirect(first?.href ?? routes.projectLegal(projectId));
+    const first = scope && scopeEntryHref(layout, scope);
+    redirect(first || routes.projectLegal(projectId));
   }
   // What is expected, then the credits with the way back to this step
   // (audit du 29/11/2026: the button left the project without either).

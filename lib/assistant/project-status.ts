@@ -14,8 +14,7 @@ import {
 } from "@/lib/assistant/facts";
 import { journeyFacts } from "@/lib/assistant/journey-facts";
 import { type Source } from "@/lib/assistant/sources";
-import { assessFraming } from "@/lib/framing/assess";
-import { DIMENSIONS } from "@/lib/framing/dimensions";
+import { briefModel } from "@/lib/framing/brief-form";
 import { loadFramingKnowledge } from "@/lib/framing/knowledge";
 import { loadFraming } from "@/lib/framing/queries";
 import { isOverdue, todayInParis } from "@/lib/insights/dates";
@@ -92,22 +91,24 @@ export async function projectStatus(projectId: string, access: Access) {
       `Validation du Cadrage demandée${asked ? ` le ${formatDay(asked)}` : ""} à ${framing.pendingValidation.validatorName}, en attente de sa décision.`,
     );
   }
-  // The Cadrage as its page shows it (assessFraming), never the legacy free
-  // fields: « Temporalité : pas encore renseigné » was given as the cause of
-  // a Brief that could not be sent (UX test of 09/10/2026).
+  // The Cadrage as its page shows it: the Brief de cadrage, its form
+  // (lib/framing/brief-form.ts, 04/12/2026), line by line — written,
+  // pre-filled to confirm by the send, or missing with its reason. The
+  // values are data, quoted as written.
   if (knowledge) {
-    const assessment = assessFraming(knowledge);
-    for (const dimension of DIMENSIONS) {
-      const d = assessment.dimensions.find((x) => x.dimension === dimension);
-      if (!d) continue;
+    const model = briefModel(knowledge);
+    for (const field of model.sections.flatMap((s) => s.fields)) {
+      if (field.editor.kind === "readonly") continue;
       facts.push(
-        `Cadrage — ${fr.framingIntel.dimensions[dimension]} : ${d.counts.known} connue(s), ${d.counts.to_confirm} à confirmer, ${d.counts.missing} manquante(s).`,
+        field.value === null
+          ? `Brief de cadrage — ${field.label} : ${field.required ? `manquant (${field.error ?? "à remplir"})` : "non renseigné"}.`
+          : `Brief de cadrage — ${field.label} : « ${field.value} »${field.proposed ? " (pré-rempli, confirmé à l'envoi)" : ""}${field.error ? ` — ${field.error}` : ""}.`,
       );
     }
     facts.push(
-      assessment.ready
-        ? "Brief : toutes les informations nécessaires sont là, il peut être créé ou envoyé."
-        : `Brief : ${assessment.blocking.length} information(s) nécessaire(s) à confirmer ou à compléter avant de le créer.`,
+      model.missing.length === 0
+        ? "Brief de cadrage : complet, il peut être envoyé à la direction."
+        : `Brief de cadrage : ${model.missing.length} ligne(s) obligatoire(s) à compléter avant l'envoi.`,
     );
     const validators = framing?.validators ?? [];
     if (validators.length !== 1)

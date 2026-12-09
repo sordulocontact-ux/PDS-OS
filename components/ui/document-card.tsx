@@ -54,7 +54,9 @@ export function DocumentCard({
   const head = (
     <>
       <Icon aria-hidden className="size-5 shrink-0 text-foreground" />
-      <span className="flex min-w-0 flex-1 flex-col">
+      {/* A base width: on a phone the state and « Voir le PDF » wrap under the
+          name instead of squeezing it to a letter a line. */}
+      <span className="flex min-w-0 flex-1 basis-48 flex-col">
         <b className="font-semibold break-words">{name}</b>
         {line && (
           <span className="text-[length:var(--type-body-sm)] leading-[var(--type-body-sm-lh)] text-[color:var(--text-secondary)]">

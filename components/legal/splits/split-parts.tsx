@@ -85,7 +85,8 @@ function SplitTotal({
         aria-live="polite"
         className={cn(
           "self-end font-semibold tabular-nums",
-          total !== FULL && "text-[color:var(--tone-warning-fg)]",
+          // Red only once a sending was tried (PRINCIPES 7, audit G3).
+          total !== FULL && error && "text-error",
         )}
       >
         {total === FULL ? t.totalOk : t.total(formatShare(total))}
@@ -100,7 +101,8 @@ const frame =
 
 /** « Quelle part proposez-vous à chacun ? » (JUR-01): one part per
  * creator, typed by a person — empty at first, PO never proposes one —
- * and the total, exactly 100 % (with the publishers' parts, once asked). */
+ * and the total, exactly 100 % (said under the publishers' parts instead,
+ * once they are asked). */
 export function SplitParts({
   draft,
   errors,
@@ -123,7 +125,14 @@ export function SplitParts({
           set: (v: string) => onCreator(c.key, v),
         }))}
       />
-      <SplitTotal draft={draft} error={errors?.total} id="split-total-error" />
+      {/* Said once: after the publishers' parts when they are asked. */}
+      {publishersOf(draft.creators).length === 0 && (
+        <SplitTotal
+          draft={draft}
+          error={errors?.total}
+          id="split-total-error"
+        />
+      )}
     </div>
   );
 }
@@ -155,7 +164,7 @@ export function SplitPublisherParts({
           set: (v: string) => onPublisher(p.key, v),
         }))}
       />
-      <SplitTotal draft={draft} id="split-total-publishers" />
+      <SplitTotal draft={draft} error={errors?.total} id="split-total-error" />
     </div>
   );
 }

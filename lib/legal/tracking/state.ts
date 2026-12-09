@@ -11,6 +11,10 @@
 
 import type { InventoryRows } from "@/lib/legal/inventory-rows";
 import type { PlanItemStatus } from "@/lib/legal/plan/proposal";
+import {
+  masterOfFichesKey,
+  titleCreators,
+} from "@/lib/legal/plan/proposal-titles";
 import type { PlanRow } from "@/lib/legal/plan/queries";
 import type { TitleSacem } from "@/lib/legal/sacem-titles";
 import type { SplitState } from "@/lib/legal/splits/queries";
@@ -60,6 +64,13 @@ export function trackPlan(input: {
   // Dependencies first: an action is free once all it waits for is done or
   // no longer needed (« débloquée indépendamment »). Plans are small.
   const result = new Map<string, TrackedItem>();
+  // A title's own creators' fiches (B2, 04/12/2026): `fiches:<master>`, and
+  // the shared « onboarding » a title's item stored before 06/12/2026 read
+  // the same way, never the whole project's fiches.
+  const titleFichesDone = (masterId: string) =>
+    titleCreators(input.rows, masterId).every(
+      (c) => c.contactId !== null && input.completeContacts.has(c.contactId),
+    );
   const resolve = (
     item: PlanRow & { id: string },
     seen = new Set<string>(),
@@ -68,6 +79,10 @@ export function trackPlan(input: {
     if (known) return known;
     seen.add(item.key);
     const depsDone = item.dependsOn.every((key) => {
+      const ofTitle =
+        masterOfFichesKey(key) ??
+        (key === "onboarding" && item.masterId ? item.masterId : null);
+      if (ofTitle) return titleFichesDone(ofTitle);
       const dep = input.items.find((i) => i.key === key);
       if (!dep || seen.has(key)) return true;
       const state = resolve(dep, seen).current;

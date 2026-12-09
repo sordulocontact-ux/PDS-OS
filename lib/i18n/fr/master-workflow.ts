@@ -877,6 +877,16 @@ export const masterWorkflow = {
     expired: "Ce lien a expiré. Demandez un nouveau lien au label.",
     revoked:
       "Le label a désactivé ce lien. Demandez-lui un nouveau lien si vous en avez encore besoin.",
+    expects: "Ce que PDS attend de vous",
+    // A closed link's way out (audit du 04/12/2026, M-B5).
+    askLink: {
+      button: (owner: string | null) =>
+        owner ? `Demander un nouveau lien à ${owner}` : "Demander un nouveau lien",
+      subject: (project: string, person: string | null) =>
+        `« ${project} » : un nouveau lien${person ? ` pour ${person}` : ""}`,
+      body: (owner: string | null) =>
+        `Bonjour${owner ? ` ${owner.split(" ")[0]}` : ""},\n\nMon lien vers le dossier ne s'ouvre plus. Pouvez-vous m'en envoyer un nouveau ?\n\nMerci`,
+    },
     failed: "La confirmation n'a pas pu être envoyée. Réessayez.",
   },
   inventory: {

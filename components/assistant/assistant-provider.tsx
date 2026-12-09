@@ -16,7 +16,8 @@ import { AssistantLauncher } from "@/components/assistant/assistant-launcher";
 import { keepChat, keptChat } from "@/components/assistant/chat-registry";
 import type { SavedLink } from "@/components/assistant/draft-forms";
 import { Dialog, DialogContent } from "@/components/ui/dialog";
-import { proposalOf, type DraftProposal } from "@/lib/assistant/drafts";
+import { splitBatch } from "@/lib/assistant/draft-batch";
+import { draftsOf, type DraftProposal } from "@/lib/assistant/drafts";
 import { assistant } from "@/lib/i18n/fr/assistant";
 import { dialogs } from "@/lib/i18n/fr/dialogs";
 
@@ -38,13 +39,16 @@ type AssistantContextValue = {
   /** A draft completed outside the review modal (a feedback sent from its card). */
   markSaved: (toolCallId: string, link: SavedLink) => void;
   launcherOpen: boolean;
-  /** Opens or closes the window; opened, it listens (Espace Espace). */
+  /** Opens or closes PO's bubble; opened, it listens in a new conversation
+   * (Espace Espace). */
   setLauncherOpen: (open: boolean) => void;
-  /** Opens the window; `voice: false` = typed, the dictation stays off (a
-   * click on the shell's « + » is not a request to speak). */
-  openLauncher: (options: { voice: boolean }) => void;
-  /** Whether the window listens when it opens. */
-  launcherVoice: boolean;
+  /** Opens the bubble; `voice: false` = typed, the dictation stays off (a
+   * click is not a request to speak); `fresh` = a new conversation, else
+   * the last one goes on. */
+  openLauncher: (options: { voice: boolean; fresh: boolean }) => void;
+  /** How the bubble opened: listening, in a new conversation. Its `key`
+   * changes at every opening, so the conversation mounts again. */
+  launcherMode: { voice: boolean; fresh: boolean; key: number };
   /** The page the conversation was opened from, if any. */
   origin: PoOrigin | null;
   setOrigin: (origin: PoOrigin | null) => void;
@@ -59,8 +63,8 @@ export function useAssistant(): AssistantContextValue {
 }
 
 /**
- * The home PO conversation (one per tab), the Espace Espace window (which
- * opens its own), and the modal where a PO draft is reviewed and saved
+ * The home PO conversation (one per tab), PO's bubble (which keeps its
+ * own), and the modal where a PO draft is reviewed and saved
  * (docs/ASSISTANT.md § 3 bis). The conversations are saved by
  * /api/assistant in the viewer's history (§ 2 ter), not here.
  */
@@ -68,7 +72,7 @@ export function AssistantProvider({
   launcher,
   children,
 }: {
-  // The Espace Espace window, for a signed-in member only.
+  // PO's bubble and Espace Espace, for a signed-in member only.
   launcher: boolean;
   children: ReactNode;
 }) {
@@ -77,15 +81,25 @@ export function AssistantProvider({
   useEffect(() => () => keepChat(null), []);
   const [saved, setSaved] = useState<Record<string, SavedLink>>({});
   const [launcherOpen, setOpen] = useState(false);
-  const [launcherVoice, setLauncherVoice] = useState(true);
-  const setLauncherOpen = useCallback((open: boolean) => {
-    if (open) setLauncherVoice(true);
-    setOpen(open);
-  }, []);
-  const openLauncher = useCallback(({ voice }: { voice: boolean }) => {
-    setLauncherVoice(voice);
-    setOpen(true);
-  }, []);
+  const [launcherMode, setLauncherMode] = useState({
+    voice: true,
+    fresh: true,
+    key: 0,
+  });
+  const openLauncher = useCallback(
+    ({ voice, fresh }: { voice: boolean; fresh: boolean }) => {
+      setLauncherMode((mode) => ({ voice, fresh, key: mode.key + 1 }));
+      setOpen(true);
+    },
+    [],
+  );
+  const setLauncherOpen = useCallback(
+    (open: boolean) => {
+      if (open) openLauncher({ voice: true, fresh: true });
+      else setOpen(false);
+    },
+    [openLauncher],
+  );
   const [origin, setOrigin] = useState<PoOrigin | null>(null);
   const [reviewing, setReviewing] = useState<{
     toolCallId: string;
@@ -98,11 +112,12 @@ export function AssistantProvider({
       launcherOpen,
       setLauncherOpen,
       openLauncher,
-      launcherVoice,
+      launcherMode,
       origin,
       setOrigin,
       review(toolCallId, proposal) {
-        // Never two layers: the window gives way to the panel.
+        // Never two layers: the bubble's conversation gives way to the
+        // panel (it is kept, and comes back with the bubble).
         setLauncherOpen(false);
         setReviewing({ toolCallId, proposal });
       },
@@ -110,7 +125,7 @@ export function AssistantProvider({
         setSaved((previous) => ({ ...previous, [toolCallId]: link }));
       },
     }),
-    [saved, launcherOpen, setLauncherOpen, openLauncher, launcherVoice, origin],
+    [saved, launcherOpen, setLauncherOpen, openLauncher, launcherMode, origin],
   );
 
   // The draft after `toolCallId` in the same answer, not saved yet: an
@@ -121,13 +136,15 @@ export function AssistantProvider({
       const drafts = message.parts.flatMap((part) => {
         if (!("toolCallId" in part) || part.state !== "output-available")
           return [];
-        const proposal = proposalOf(part.output);
-        return proposal ? [{ toolCallId: part.toolCallId, proposal }] : [];
+        return draftsOf(part.toolCallId, part.output);
       });
-      const at = drafts.findIndex((d) => d.toolCallId === toolCallId);
-      if (at < 0) continue;
+      if (!drafts.some((d) => d.toolCallId === toolCallId)) continue;
+      // A draft of DraftBatchCard opened alone: the card brings the next one.
+      const { single } = splitBatch(drafts);
+      const at = single.findIndex((d) => d.toolCallId === toolCallId);
+      if (at < 0) return null;
       return (
-        drafts
+        single
           .slice(at + 1)
           .find(
             (d) => !done[d.toolCallId] && d.proposal.draft.kind !== "feedback",

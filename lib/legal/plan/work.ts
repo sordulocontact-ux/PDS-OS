@@ -35,7 +35,10 @@ import {
   withModule,
   type JourneyStep,
 } from "@/lib/ui/journey";
-import { legalParticipationsHref, legalStepHref } from "@/lib/ui/legal-steps";
+import {
+  legalDemarcheHref,
+  legalParticipationsHref,
+} from "@/lib/ui/legal-steps";
 import type { Tone } from "@/lib/ui/state-tones";
 
 const fr = { journey, legalDemarches, legalForms, masterPage };
@@ -46,9 +49,10 @@ const w = fr.legalDemarches.work;
  * fiches » (decided 28/11/2026: a week, no automatic reminder exists). */
 export const REMIND_AFTER_DAYS = 7;
 
-/** The titles view of the plan, a title's SACEM opened at once. */
+/** A title's SACEM, decided in its own step (B3, 04/12/2026: the former
+ * Plan d'action decides no title any more). */
 export const sacemDecisionHref = (projectId: string, masterId: string) =>
-  `${legalStepHref(projectId, "plan")}?vue=titres&sacem=${masterId}`;
+  legalDemarcheHref(projectId, "sacem", masterId);
 
 export type LotAction =
   // Creates the links of these people's fiches (their e-mail when PDS OS

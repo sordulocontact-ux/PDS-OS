@@ -2,10 +2,11 @@ import { notFound, redirect } from "next/navigation";
 
 import { LegalStepFrame } from "@/components/legal/legal-step-frame";
 import { AttachTitlePanel } from "@/components/legal/steps/attach-title-panel";
+import { ToneCallout } from "@/components/ui/tone-callout";
 import { routes } from "@/lib/auth/redirects";
 import { legalDemarches } from "@/lib/i18n/fr/legal-demarches";
 import { legalJourneyContext } from "@/lib/legal/journey-context";
-import { scopeEntry } from "@/lib/legal/title-groups";
+import { scopeEntryHref } from "@/lib/legal/points";
 import { legalTitleLayout } from "@/lib/legal/title-layout";
 import { canEditProject } from "@/lib/projects/edit-access";
 import { titleBoardChoices } from "@/lib/projects/title-board";
@@ -36,8 +37,8 @@ export async function AttachTitleStep({
   const key = legalAttachKey(titleId);
   const scope = layout.scopes.find((s) => s.titleId === titleId);
   if (!scope?.steps.some((s) => s.key === key)) {
-    const first = scope && scopeEntry(scope);
-    redirect(first?.href ?? routes.projectLegal(projectId));
+    const first = scope && scopeEntryHref(layout, scope);
+    redirect(first || routes.projectLegal(projectId));
   }
   const canManage = canEditProject(ctx.access, ctx.project);
   const { masterOptions } = await titleBoardChoices(
@@ -55,9 +56,9 @@ export async function AttachTitleStep({
           masterOptions={masterOptions}
         />
       ) : (
-        <p className="text-[length:var(--type-body-md)] leading-[var(--type-body-md-lh)] text-[color:var(--text-secondary)]">
+        <ToneCallout tone="info">
           {fr.legalDemarches.attach.onlyOwner(ctx.project.ownerName ?? "—")}
-        </p>
+        </ToneCallout>
       )}
     </LegalStepFrame>
   );

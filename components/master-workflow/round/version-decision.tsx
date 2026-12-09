@@ -2,11 +2,10 @@
 
 import { useState } from "react";
 
-import { IconRefresh } from "@/components/icons";
+import { Button } from "@/components/ui/button";
 import { DecisionPanel } from "@/components/ui/decision-panel";
 import { FormDialog } from "@/components/ui/form-dialog";
 import { ReasonForm } from "@/components/ui/reason-form";
-import { RowActions } from "@/components/ui/row-actions";
 import { dialogs } from "@/lib/i18n/fr/dialogs";
 import { masterRound } from "@/lib/i18n/fr/master-round";
 import { decideRound, reopenMix } from "@/lib/master-workflow/round-actions";
@@ -15,8 +14,10 @@ const fr = { dialogs, masterRound };
 
 const t = fr.masterRound;
 
-/** « Valider ce mix » / « Demander une modification » (the validator, the
- * latest version undecided; the comment always said, rule 6). */
+/** « Valider ce mix » / « Demander une modification » at the foot of the
+ * version's card (the validator, the latest version undecided): the
+ * buttons alone, the change asked in a window (DecisionPanel
+ * `reasonInDialog`, as the proto); the team's feedback is the card's. */
 export function VersionDecision({
   projectId,
   versionId,
@@ -34,7 +35,8 @@ export function VersionDecision({
   return (
     <DecisionPanel
       id={`decision-${versionId}`}
-      title={t.decision.title}
+      title={null}
+      reasonInDialog
       commentLabel={t.decision.comment}
       commentHint={t.decision.commentHint(engineer)}
       commentRequired={t.decision.commentRequired(engineer)}
@@ -68,7 +70,7 @@ export function VersionDecision({
 }
 
 /**
- * « Rouvrir le mix / le master » in the « ⋯ » of the validated version
+ * « Rouvrir le mix / le master » on the validated version, in outline
  * (Ibé, 04/11/2026: the validated mix's page keeps only the essential),
  * its reason asked in a modal (rule 6).
  */
@@ -85,22 +87,20 @@ export function ReopenMenu({
   const r = stage === "mix" ? t.reopen : t.reopen.master;
   return (
     <>
-      <RowActions
-        label={t.reopen.menu}
-        actions={[
-          {
-            key: "reopen",
-            label: r.button,
-            icon: IconRefresh,
-            onSelect: () => setOpen(true),
-          },
-        ]}
-      />
+      {/* Its own words, in outline: never a mute « ⋯ » (audit du
+          04/12/2026, M-G9). */}
+      <Button
+        size="sm"
+        variant="outline"
+        className="self-start"
+        onClick={() => setOpen(true)}
+      >
+        {r.button}
+      </Button>
       <FormDialog
         open={open}
         onOpenChange={setOpen}
         title={r.button}
-        description={r.hint}
         closeLabel={fr.dialogs.close}
       >
         <ReasonForm

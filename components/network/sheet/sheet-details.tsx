@@ -5,6 +5,7 @@ import {
   IconGlobePointer,
   IconLink,
   IconLocation2,
+  IconPaperPlane2,
   IconPenWriting4,
   IconPhone,
   IconUser,
@@ -21,6 +22,7 @@ import {
 import { routes } from "@/lib/auth/redirects";
 import { network } from "@/lib/i18n/fr/network";
 import type { ContactSheetData } from "@/lib/network/sheet-types";
+import { networkListRoutes } from "@/lib/network/lists-types";
 import { instagramUrl, tiktokUrl } from "@/lib/network/socials";
 import type { NetworkContactRow } from "@/lib/network/types";
 import { formatShortDate } from "@/lib/release/format";
@@ -133,6 +135,24 @@ export function DetailsBlock({
                 {d.noNextCall}
               </span>
             )}
+          </SheetLine>
+        )}
+        {data?.lastContact && (
+          <SheetLine icon={IconPaperPlane2} label={d.lastContact}>
+            <span>
+              {d.lastContactBy(data.lastContact)}
+              {" · "}
+              <span className="tabular-nums">
+                {formatShortDate(data.lastContact.at)}
+              </span>
+              {" · "}
+              <Link
+                href={networkListRoutes.list(data.lastContact.listId)}
+                className={SHEET_LINK}
+              >
+                {data.lastContact.listName}
+              </Link>
+            </span>
           </SheetLine>
         )}
         {data?.since && (

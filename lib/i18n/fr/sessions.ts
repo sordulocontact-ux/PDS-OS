@@ -13,6 +13,24 @@ export const sessions = {
     done: "Terminées",
     all: "Toutes",
   },
+  // « Grouper » in the list's tool line (Sacha, 08/12/2026): the rows under
+  // a heading each, by state or by month; none = the flat table.
+  group: {
+    label: "Grouper",
+    none: "Aucun",
+    state: "État",
+    month: "Mois",
+    // A heading of the « État » grouping, in the tabs' words.
+    states: {
+      toReport: "À compléter",
+      ongoing: "En cours",
+      planned: "À venir",
+      done: "Terminées",
+      cancelled: "Annulées",
+    },
+    // The heading of the sessions whose day is not fixed yet.
+    noDate: "Date à fixer",
+  },
   // One fact a column (Sacha, 27/11/2026).
   columns: {
     session: "Séance",

@@ -42,7 +42,7 @@ export function RightsForm({
           <Field
             name="iswc"
             label={t.fields.iswc}
-            hint={t.fields.iswcHint}
+            placeholder="T-034.524.680-1"
             autoFocus
             autoComplete="off"
             maxLength={20}
@@ -61,7 +61,6 @@ export function RightsForm({
           <Field
             name="rightsYear"
             label={t.fields.rightsYear}
-            hint={t.fields.rightsYearHint}
             inputMode="numeric"
             autoComplete="off"
             maxLength={4}
@@ -117,7 +116,7 @@ function RightsHolderField({
       hint={
         proposed && holder === proposed.name
           ? t.rightsHolderSuggested(proposed.role)
-          : t.rightsHolderHint
+          : undefined
       }
       autoComplete="off"
       maxLength={200}

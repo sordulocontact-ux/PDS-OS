@@ -4,6 +4,7 @@ import { FormMessage } from "@/components/auth/form-message";
 import { TextareaField } from "@/components/auth/textarea-field";
 import { OptionSelect } from "@/components/projects/option-select";
 import { DialogFormActions } from "@/components/ui/dialog-form-actions";
+import { FormRows } from "@/components/ui/form-row";
 import { useWriteSubmit } from "@/components/ui/use-write-submit";
 import { setDealStage } from "@/lib/deals/actions";
 import { MOVABLE_DEAL_STAGES, type Deal } from "@/lib/deals/types";
@@ -23,13 +24,16 @@ function reachable(deal: Deal) {
   });
 }
 
-/** « Changer d'étape » of a deal, with why (BIZ 4). */
+/** « Changer d'étape » of a deal, with why (BIZ 4). `onCancel`: closed
+ * without moving (default `onDone`). */
 export function DealStageForm({
   deal,
   onDone,
+  onCancel = onDone,
 }: {
   deal: Deal;
   onDone: () => void;
+  onCancel?: () => void;
 }) {
   const t = fr.deals.page;
   const { pending, error, run } = useWriteSubmit(onDone, "");
@@ -49,26 +53,28 @@ export function DealStageForm({
         );
       }}
     >
-      <OptionSelect
-        id={`deal-${deal.id}-stage`}
-        name="stage"
-        label={t.stage}
-        required
-        items={Object.fromEntries(stages.map((s) => [s, fr.deals.stages[s]]))}
-        defaultValue={stages[0] ?? null}
-      />
-      <TextareaField
-        id={`deal-${deal.id}-note`}
-        name="note"
-        label={t.note}
-        rows={3}
-        maxLength={2000}
-      />
+      <FormRows>
+        <OptionSelect
+          id={`deal-${deal.id}-stage`}
+          name="stage"
+          label={t.stage}
+          required
+          items={Object.fromEntries(stages.map((s) => [s, fr.deals.stages[s]]))}
+          defaultValue={stages[0] ?? null}
+        />
+        <TextareaField
+          id={`deal-${deal.id}-note`}
+          name="note"
+          label={t.note}
+          rows={3}
+          maxLength={2000}
+        />
+      </FormRows>
       {error && <FormMessage kind="error">{error}</FormMessage>}
       <DialogFormActions
         pending={pending}
         submitLabel={t.stageSubmit}
-        onCancel={onDone}
+        onCancel={onCancel}
       />
     </form>
   );

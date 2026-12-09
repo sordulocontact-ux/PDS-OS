@@ -6,6 +6,7 @@ import { routes } from "@/lib/auth/redirects";
 import { deals as dealsFr } from "@/lib/i18n/fr/deals";
 import { shell } from "@/lib/i18n/fr/shell";
 import { createClient } from "@/lib/supabase/server";
+import { FINANCE_SECTIONS } from "@/lib/ui/finance-sections";
 import { NAV_ITEMS, navItemAllowed } from "@/lib/ui/nav-items";
 import { formatShortDay } from "@/lib/utils/day";
 import { SEARCH_GROUPS, type SearchHit, type SearchResult } from "./types";
@@ -48,6 +49,22 @@ export async function appSearch(input: string): Promise<SearchResult> {
     href: item.href,
   }));
   if (!text) return { hits: pages, error: false };
+  // Finance's sections, once something is typed (« Trésorerie »), named
+  // after Finance: they were the pages of its own search until 30/11/2026.
+  if (can(access, "read_finance"))
+    pages.push(
+      ...FINANCE_SECTIONS.filter(
+        (s) =>
+          s.label.toLowerCase().includes(needle) &&
+          !pages.some((p) => p.href === s.href),
+      ).map((s): SearchHit => ({
+        id: `page:${s.href}`,
+        group: "page",
+        label: s.label,
+        detail: shell.nav.finance,
+        href: s.href,
+      })),
+    );
 
   const like = `%${text.replace(/[\\%_]/g, (c) => `\\${c}`)}%`;
   // Inside .or(), PostgREST reads commas, parentheses and quotes as its own

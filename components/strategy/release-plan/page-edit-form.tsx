@@ -2,9 +2,9 @@
 
 import { useState } from "react";
 
-import { Button } from "@/components/ui/button";
-import { Input } from "@/components/ui/input";
-import { Label } from "@/components/ui/label";
+import { DialogFormActions } from "@/components/ui/dialog-form-actions";
+import { FormHeadTitle } from "@/components/ui/form-head";
+import { FormRow, FormRows } from "@/components/ui/form-row";
 import { Textarea } from "@/components/ui/textarea";
 import { strategyReleasePlan } from "@/lib/i18n/fr/strategy-release-plan";
 import type { AnyPageChoice } from "@/lib/strategy/documents/release-plan-model";
@@ -39,32 +39,30 @@ export function PageEditForm({
         });
       }}
     >
-      <div className="flex flex-col gap-1.5">
-        <Label htmlFor="page-title">{t.pageTitle}</Label>
-        <Input
-          id="page-title"
-          value={title}
-          maxLength={120}
-          placeholder={name}
-          onChange={(e) => setTitle(e.target.value)}
-        />
-      </div>
-      <div className="flex flex-col gap-1.5">
-        <Label htmlFor="page-text">{t.pageText}</Label>
-        <Textarea
-          id="page-text"
-          value={text}
-          maxLength={4000}
-          rows={6}
-          onChange={(e) => setText(e.target.value)}
-        />
-      </div>
-      <div className="flex flex-col-reverse gap-2 sm:flex-row sm:justify-end">
-        <Button type="button" variant="ghost" onClick={onCancel}>
-          {a.cancel}
-        </Button>
-        <Button type="submit">{a.save}</Button>
-      </div>
+      <FormHeadTitle
+        name="page-title"
+        label={t.pageTitle}
+        value={title}
+        maxLength={120}
+        placeholder={name}
+        onChange={(e) => setTitle(e.target.value)}
+      />
+      <FormRows>
+        <FormRow label={t.pageText} htmlFor="page-text">
+          <Textarea
+            id="page-text"
+            value={text}
+            maxLength={4000}
+            rows={6}
+            onChange={(e) => setText(e.target.value)}
+          />
+        </FormRow>
+      </FormRows>
+      <DialogFormActions
+        pending={false}
+        submitLabel={a.save}
+        onCancel={onCancel}
+      />
     </form>
   );
 }

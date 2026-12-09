@@ -95,7 +95,10 @@ export type FieldSource =
   // The terms of a deal's validated memo.
   | "deal"
   // The document itself: the day it is written.
-  | "document";
+  | "document"
+  // Written in the contract by the project's team (a deal's term no source
+  // of the project gives, 20261206160201).
+  | "typed";
 
 // Same pattern as contract_placeholders (SQL).
 const PLACEHOLDER = /\{\{\s*([a-z0-9_.]+)\s*\}\}/g;

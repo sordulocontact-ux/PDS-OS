@@ -8,12 +8,15 @@
 // declaration or a borrowing of its master, the fiche and contract of each
 // artist it invites (a guest of two titles in both: the same démarche, done
 // once). A title not in the Catalogue yet opens on « Rattacher le titre au
-// Catalogue » (§ 3.6), then « Contrats du titre » (§ 3.4, with « En attente
-// de l'accord » of its guests, § 3.5, `extra`). Only for a collective: a
+// Catalogue » (§ 3.6). Since the proto « juridique-par-son » (03/12/2026),
+// « Projet » decides everything once (Questions sur les sons,
+// Confirmation, which replaces « Contrats du titre »): a son is closed until
+// then, and a person of a son (a guest, an ingé son credited on it) is in
+// that son only. Only for a collective: a
 // project of its own keeps its journey as it is (legalJourney). Pure,
 // client-safe; read by lib/legal/title-layout.ts.
 
-import { legalContracts } from "@/lib/i18n/fr/legal-contracts";
+import { legalCollective } from "@/lib/i18n/fr/legal-collective";
 import { legalDemarches } from "@/lib/i18n/fr/legal-demarches";
 import { joinArtistNames } from "@/lib/projects/participation-rules";
 import {
@@ -22,10 +25,6 @@ import {
   titleGuestNames,
   type ProjectTitle,
 } from "@/lib/projects/title-rules";
-import {
-  awaitingNames,
-  type TitleContractNeeds,
-} from "@/lib/legal/title-contracts-rules";
 import { titleHue, type Hue } from "@/lib/ui/category-hues";
 import {
   type JourneyPerson,
@@ -41,14 +40,12 @@ import {
   legalAttachKey,
   legalTitleCreditsHref,
   legalTitleCreditsKey,
-  legalTitleContractsHref,
-  legalTitleContractsKey,
   legalTitlePlanHref,
   legalTitlePlanKey,
   type LegalDemarcheKind,
 } from "@/lib/ui/legal-steps";
 
-const fr = { legalContracts, legalDemarches };
+const fr = { legalCollective, legalDemarches };
 
 const t = fr.legalDemarches;
 
@@ -113,12 +110,16 @@ export function legalTitlesOf(
 
 /** What ties a démarche to a title: the master of a split, a SACEM
  * declaration or a borrowing; the artist pages a person is known as (their
- * key `artist:<id>`, the artist their contact is linked to). */
+ * key `artist:<id>`, the artist their contact is linked to) and the masters
+ * they are credited on (a collective's ingé son goes to their son, proto
+ * « juridique-par-son »; never the main artist, who is the whole
+ * project's). */
 export type DemarcheAnchor = {
   key: string;
   kind: LegalDemarcheKind;
   masterId: string | null;
   artistIds: string[];
+  masterIds?: string[];
 };
 
 /** The titles a démarche belongs to; none: the whole project's. A person
@@ -129,8 +130,10 @@ export function titlesOfDemarche(
   titles: LegalTitle[],
 ): LegalTitle[] {
   if (anchor.kind === "person") {
-    const theirs = titles.filter((title) =>
-      title.guestArtistIds.some((id) => anchor.artistIds.includes(id)),
+    const theirs = titles.filter(
+      (title) =>
+        title.guestArtistIds.some((id) => anchor.artistIds.includes(id)) ||
+        Boolean(title.masterId && anchor.masterIds?.includes(title.masterId)),
     );
     const live = theirs.filter((title) => !title.abandoned);
     return live.length > 0 ? live : theirs;
@@ -153,12 +156,28 @@ export type LegalScope = {
   guests: string | null;
   abandoned: boolean;
   hue: Hue | null;
+  // Its master in the Catalogue (its cover); null for « Projet ».
+  masterId: string | null;
+  // A son before the project's Confirmation (proto « juridique-par-son »):
+  // seen in the list, never opened; a click leads to the Dossier.
+  closed: boolean;
   steps: JourneyStep[];
 };
 
 export type TitleLayout = {
+  projectId: string;
   // Every title of the project (abandoned ones too), by project title id.
   titleIds: string[];
+  // The keys of the steps that are a person's fiche (« Fiche de X », alone
+  // or beside their agreement): the frieze gathers them in « Fiches »
+  // (lib/legal/points.ts).
+  fiches: string[];
+  // A person's agreement that asks nothing (« Pas d'accord nécessaire »):
+  // not a démarche of « Accord », folded under « Sans accord » (Sacha,
+  // 03/12/2026); the main artist's, never shown there (said once in the
+  // Confirmation's rules).
+  withoutAccord: string[];
+  mainAccords: string[];
   // « Projet » first, then each title that has steps.
   scopes: LegalScope[];
 };
@@ -185,16 +204,6 @@ export function withTitre(href: string, titleId: string): string {
 /** `?titre=` of a person's step shown in « Projet »: the journey one clicked
  * it in stays « Projet », though the link alone opens their title. */
 export const PROJECT_TITRE = "projet";
-
-/** A person's step in « Projet » (they are on titles too): its links keep
- * « Projet », as a title's keep the title. */
-const inProject = (step: JourneyStep): JourneyStep => ({
-  ...step,
-  href: withTitre(step.href, PROJECT_TITRE),
-  actor: step.actor?.href
-    ? { ...step.actor, href: withTitre(step.actor.href, PROJECT_TITRE) }
-    : step.actor,
-});
 
 /** A link's page, without its query nor its anchor. */
 const pathOf = (href: string) => href.split(/[?#]/)[0];
@@ -279,42 +288,6 @@ function attachStep(
   };
 }
 
-/** « Contrats du titre »: the first step of a live title's group after its
- * attach step, done once the Juridique confirmed the contracts it needs.
- * `awaiting`: the guests of the title whose accord is awaited, said in the
- * journey while it lasts (no contract goes before the accord). A step of the
- * spine only: it has no tools of its own. */
-export function titleContractsStep(
-  projectId: string,
-  title: LegalTitle,
-  needs: TitleContractNeeds,
-  awaiting: readonly string[],
-  owner: JourneyPerson | null = null,
-): JourneyStep {
-  const tc = t.titleContracts;
-  return {
-    key: legalTitleContractsKey(title.id),
-    href: legalTitleContractsHref(projectId, title.id),
-    title: tc.title,
-    why: "",
-    status: needs.confirmed ? "done" : "current",
-    owner: null,
-    validator: null,
-    prereq: [],
-    next: [],
-    actor: !needs.confirmed && owner ? { ...owner, todo: tc.confirm } : null,
-    // Done: what it confirmed; the negotiation still to conclude is said
-    // on the guest's own agreement then (audit du 29/11/2026).
-    summary: needs.confirmed
-      ? needs.kinds.length > 0
-        ? needs.kinds.map((kind) => tc.kinds[kind]).join(", ")
-        : tc.none
-      : awaiting.length > 0
-        ? fr.legalContracts.agreements.awaitingOf(awaitingNames(awaiting))
-        : null,
-  };
-}
-
 /**
  * What a title in the Catalogue still needs before its démarches exist
  * (Sacha, 28/11/2026: once attached, its Juridique read « Terminé »): its
@@ -367,6 +340,32 @@ export function titlePendingSteps(
   ];
 }
 
+/** A son's step before the Confirmation: locked, nobody acts, and what it
+ * waits for leads to the Dossier (« Ouvrir le Dossier »). */
+function closedStep(
+  step: JourneyStep,
+  dossier: { label: string; href: string },
+): JourneyStep {
+  if (step.status === "done" || step.status === "obsolete") return step;
+  return {
+    ...step,
+    status: "blocked",
+    actor: null,
+    alert: undefined,
+    prereq: [],
+    external: [
+      {
+        key: "confirmation",
+        label: dossier.label,
+        done: false,
+        links: [
+          { label: fr.legalCollective.son.openDossier, href: dossier.href },
+        ],
+      },
+    ],
+  };
+}
+
 /**
  * The Juridique's journeys of a collective: `steps` as legalJourney built
  * them (Dossier, démarches, Sortie), each démarche put in « Projet » or in
@@ -384,8 +383,15 @@ export function layoutByTitle(input: {
   titles: LegalTitle[];
   extra?: Record<string, JourneyStep[]>;
   // The project's owner, who acts on a title's own steps (attach,
-  // contracts, authors, plan): « À vous » for them, else whom we wait for.
+  // authors, plan): « À vous » for them, else whom we wait for.
   owner?: JourneyPerson | null;
+  // Before the Confirmation, every son is closed: its steps locked, each
+  // leading to the Dossier's step in progress (proto « juridique-par-son »).
+  closed?: { label: string; href: string } | null;
+  // The steps that are a person's fiche (TitleLayout.fiches).
+  fiches?: string[];
+  withoutAccord?: string[];
+  mainAccords?: string[];
 }): TitleLayout {
   const anchorOf = new Map(input.anchors.map((a) => [a.key, a]));
   const project: JourneyStep[] = [];
@@ -399,10 +405,8 @@ export function layoutByTitle(input: {
       project.push(step);
       continue;
     }
-    // A person stays among the project's people too, beside their titles:
-    // the Suivi lists every guest the overview asks a fiche of (test de
-    // parcours du 26/11/2026).
-    if (anchor.kind === "person") project.push(inProject(step));
+    // A person of a son is in that son only, never in « Projet » too
+    // (proto « juridique-par-son », 03/12/2026).
     for (const title of titles)
       byTitle.get(title.id)?.push(inTitle(anchor.kind, step));
   }
@@ -431,8 +435,10 @@ export function layoutByTitle(input: {
         guests: title.guests,
         abandoned: title.abandoned,
         hue: title.hue,
+        masterId: title.masterId,
+        closed: Boolean(input.closed),
         steps: own.map((step) => ({
-          ...step,
+          ...(input.closed ? closedStep(step, input.closed) : step),
           href: withTitre(step.href, title.id),
           actor: step.actor?.href
             ? { ...step.actor, href: withTitre(step.actor.href, title.id) }
@@ -445,7 +451,11 @@ export function layoutByTitle(input: {
     ];
   });
   return {
+    projectId: input.projectId,
     titleIds: input.titles.map((title) => title.id),
+    fiches: input.fiches ?? [],
+    withoutAccord: input.withoutAccord ?? [],
+    mainAccords: input.mainAccords ?? [],
     scopes: [
       {
         key: PROJECT_SCOPE,
@@ -455,6 +465,8 @@ export function layoutByTitle(input: {
         guests: null,
         abandoned: false,
         hue: null,
+        masterId: null,
+        closed: false,
         steps: project,
       },
       ...scopes,
@@ -481,7 +493,7 @@ const TITLE_OWN: Record<string, keyof typeof t.titleTodo> = {
  */
 export function titleOwnSteps(layout: TitleLayout): JourneyStep[] {
   return layout.scopes.flatMap((scope) =>
-    scope.titleId
+    scope.titleId && !scope.closed
       ? scope.steps.flatMap((step) => {
           const kind = TITLE_OWN[step.key.slice(0, step.key.indexOf(":"))];
           if (!kind) return [];

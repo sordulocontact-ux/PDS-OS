@@ -53,7 +53,7 @@ export function SplitLinks({
     });
 
   return (
-    <StepSection title={s.confirmations} description={s.confirmationsBody}>
+    <StepSection title={s.confirmations}>
       <ul className="flex flex-col gap-3">
         {waiting.map((line) => {
           const link = line.confirmation.link!;

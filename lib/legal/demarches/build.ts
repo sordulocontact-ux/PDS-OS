@@ -32,6 +32,7 @@ import {
 } from "@/lib/ui/legal-steps";
 
 import { isToDecide } from "@/lib/legal/contracts/decision-view";
+import { masterOfFichesKey } from "@/lib/legal/plan/proposal-titles";
 import { isAwaitingAgreement } from "@/lib/legal/title-contracts-rules";
 
 import { bare, expectedOf } from "./todo";
@@ -62,6 +63,10 @@ export type Demarche = {
   // The item whose responsible and due date the démarche shows.
   own: TrackedItem | null;
   proposed: boolean;
+  // A person whose agreement is still to decide (isToDecide), with or
+  // without a contract in the plan yet: every reading says « À décider »,
+  // never their fiche's state (audit du 04/12/2026, B1).
+  agreementToDecide?: boolean;
 };
 
 export type DemarcheContext = {
@@ -82,9 +87,16 @@ export type DemarcheContext = {
   // The people still to decide (isToDecide): their agreement is decided
   // now, even before their contract is in the plan (PDS MIC 3, 09).
   toDecide?: Set<string>;
+  // A model asked of the direction for a person, or refused, by their key:
+  // said on their agreement even before it is in the plan (Verre clair,
+  // 07/12/2026).
+  templateAsks?: Map<string, { requested?: string; refused?: string }>;
   // A collective's live titles by master id (project title id, label): a
   // fiche waited for names its person's title and opens on it.
   titleOfMaster?: Map<string, { id: string; label: string }>;
+  // Each title's creators (their fiche keys), by master: a title's split
+  // and SACEM wait for these fiches only (B2, 04/12/2026).
+  titleCreators?: Map<string, Set<string>>;
 };
 
 // Most urgent first (lib/legal/plan/board.ts).
@@ -232,6 +244,43 @@ function ficheprereqs(forms: FormRow[], ctx: DemarcheContext): JourneyPrereq[] {
   }));
 }
 
+/** A person's model asked of the direction (its « À vous », or whom the
+ * others wait for), or refused (the owner sends a new version). */
+function askedTemplateState(
+  ref: string,
+  ctx: DemarcheContext,
+): {
+  status: JourneyStatus;
+  actor: JourneyActor | null;
+  alert?: JourneyStep["alert"];
+} | null {
+  const ask = ctx.templateAsks?.get(ref);
+  if (ask?.requested)
+    return {
+      status: ctx.viewer.canValidate ? "current" : "waiting",
+      actor: {
+        name: ctx.viewer.canValidate
+          ? (ctx.viewer.name ?? t.direction)
+          : (ctx.validatorName ?? t.direction),
+        viewer: ctx.viewer.canValidate,
+        viaLink: false,
+        todo: t.todo.validateTemplate(ask.requested),
+        kind: "validate",
+      },
+    };
+  if (ask?.refused && ctx.owner.name)
+    return {
+      status: "current",
+      actor: {
+        name: ctx.owner.name,
+        viewer: ctx.owner.personId === ctx.viewer.personId,
+        viaLink: false,
+        todo: t.todo.resendTemplate,
+      },
+    };
+  return null;
+}
+
 function stateOf(
   current: BoardRow,
   parts: BoardRow[],
@@ -245,7 +294,16 @@ function stateOf(
   if (own?.current === "obsolete") return { status: "obsolete", actor: null };
   if (parts.every((p) => p.group === "done"))
     return { status: "done", actor: null };
-  if (current.group === "silent") return { status: "blocked", actor: null };
+  // A contract's model asked of the direction, or refused, waits for no
+  // fiche: its gesture is said at once (Verre clair, 07/12/2026 — the card
+  // said « En attente de Lina » to the director who had to validate it).
+  const template =
+    current.panel.kind === "contract" &&
+    Boolean(
+      current.panel.row.requestedTemplate || current.panel.row.refusedTemplate,
+    );
+  if (current.group === "silent" && !template)
+    return { status: "blocked", actor: null };
   const expected = expectedOf(current);
   const overdue = own?.overdue ? ("overdue" as const) : undefined;
   if (!expected) return { status: "current", actor: null, alert: overdue };
@@ -320,7 +378,14 @@ export function launchedDemarches(input: {
   ctx: DemarcheContext;
 }): Demarche[] {
   const { ctx } = input;
-  const fiches = ficheprereqs(input.forms, ctx);
+  // The fiches a title's démarche waits for: its own creators' only (B2).
+  const fichesOf = (masterId: string | null) => {
+    const keys = masterId ? ctx.titleCreators?.get(masterId) : undefined;
+    return ficheprereqs(
+      keys ? input.forms.filter((f) => keys.has(f.key)) : input.forms,
+      ctx,
+    );
+  };
   const built = groupLines(input.board).map(({ kind, ref, parts }) => {
     const items = [
       ...new Map(
@@ -333,9 +398,12 @@ export function launchedDemarches(input: {
         : null;
     const pending =
       kind === "person" && Boolean(ctx.pendingContracts?.has(ref));
+    // A model asked of the direction (or refused) for their agreement: it
+    // is a step of its own, beside the fiche (Verre clair, 07/12/2026).
+    const asked = kind === "person" && ctx.templateAsks?.has(ref) === true;
     // Two steps when the person has a fiche and an agreement (or one to
-    // add to the plan).
-    const split = Boolean(fichePart) && (parts.length > 1 || pending);
+    // add to the plan, or whose model is asked).
+    const split = Boolean(fichePart) && (parts.length > 1 || pending || asked);
     // A person: their contract's item (delegated per person); the fiches'
     // item only when the fiche is the démarche's one step. An agreement not
     // in the plan yet has none: never the fiche's due date nor delay
@@ -403,10 +471,11 @@ export function launchedDemarches(input: {
       ? struck
       : current
         ? mainState({ kind, ref, current, parts: mainParts, own, ctx })
-        : // An agreement not in the plan yet: decided first when it is still
-          // to decide, else added to the plan; a due date passed said in
-          // red, as on any other.
-          {
+        : // An agreement not in the plan yet: its model asked of the
+          // direction (or refused) first, then decided when it is still to
+          // decide, else added to the plan; a due date passed said in red,
+          // as on any other.
+          (askedTemplateState(ref, ctx) ?? {
             status: "current" as const,
             alert: own?.overdue ? ("overdue" as const) : undefined,
             actor: ctx.owner.name
@@ -425,7 +494,7 @@ export function launchedDemarches(input: {
                       }),
                 }
               : null,
-          };
+          });
     const ficheAlone = kind === "person" && !split && Boolean(fichePart);
     const title =
       kind === "person"
@@ -456,7 +525,10 @@ export function launchedDemarches(input: {
       validator: ficheAlone ? null : validatorOf(kind, ctx),
       prereq,
       external:
-        kind !== "person" && deps.includes("onboarding") ? fiches : undefined,
+        kind !== "person" &&
+        deps.some((dep) => dep === "onboarding" || masterOfFichesKey(dep))
+          ? fichesOf(own?.masterId ?? null)
+          : undefined,
       next: [],
       actor: state.actor,
       summary:
@@ -477,6 +549,13 @@ export function launchedDemarches(input: {
       alert: state.alert,
       due: own?.dueOn ?? null,
     };
+    const contractPart = mainParts.find((p) => p.panel.kind === "contract");
+    const agreementToDecide =
+      kind === "person" &&
+      !gone &&
+      (contractPart?.panel.kind === "contract"
+        ? isToDecide(contractPart.panel.row)
+        : Boolean(ctx.toDecide?.has(ref)));
     return {
       kind,
       ref,
@@ -488,6 +567,7 @@ export function launchedDemarches(input: {
       items,
       own,
       proposed: false,
+      agreementToDecide,
     };
   });
   return withNext(built);

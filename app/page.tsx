@@ -42,7 +42,8 @@ export default async function Home({ searchParams }: PageProps<"/">) {
   }
 
   const access = await getAccess();
-  if (access.state !== "anonymous") redirect(destinationFor(access.state));
+  if (access.state !== "anonymous")
+    redirect(destinationFor(access.state, access.permissions));
 
   const t = fr.auth;
   return (

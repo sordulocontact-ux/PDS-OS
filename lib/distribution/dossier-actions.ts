@@ -3,6 +3,7 @@
 import { z } from "zod";
 
 import { prepareDistributionVersion } from "@/lib/distribution/anomalies-actions";
+import { confirmParamsWrite } from "@/lib/distribution/params-actions";
 import {
   decideDistributionVersion,
   grantDistributionDerogation,
@@ -24,7 +25,7 @@ const id = z.uuid();
 // follows (VISION-UX rule 7): the journeys read before and after the write
 // (lib/journey/outcome.ts), the toast with the verb of the button.
 
-/** « Soumettre la Vn à Claire Morel ». */
+/** « Envoyer la Vn à Claire Morel ». */
 export async function submitDossier(input: {
   projectId: string;
   releaseId?: string | null;
@@ -36,12 +37,20 @@ export async function submitDossier(input: {
   return withOutcome(
     input.projectId,
     ["distribution"],
-    t.submitted(input.number, input.validator),
-    () =>
-      submitDistributionVersion({
+    fr.distributionJourney.doc.sent(input.number, input.validator),
+    async () => {
+      // The sending confirms the parameters (audit du 04/12/2026: no
+      // « Confirmer les paramètres » of its own any more), then submits.
+      const confirmed = await confirmParamsWrite({
         projectId: input.projectId,
         releaseId: input.releaseId,
-      }),
+      });
+      if (!confirmed.ok) return confirmed;
+      return submitDistributionVersion({
+        projectId: input.projectId,
+        releaseId: input.releaseId,
+      });
+    },
   );
 }
 

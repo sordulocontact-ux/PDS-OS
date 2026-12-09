@@ -6,6 +6,15 @@
 const de = (name: string) =>
   /^[aeiouyàâéèêëîïôûüh]/i.test(name) ? `d'${name}` : `de ${name}`;
 
+// « le Master », « la Distribution », « Marketing › Conception ».
+const ARTICLE: Record<string, string> = {
+  Master: "le Master",
+  Catalogue: "le Catalogue",
+  Juridique: "le Juridique",
+  Distribution: "la Distribution",
+};
+const withArticle = (source: string) => ARTICLE[source] ?? source;
+
 export const legalReadiness = {
   domains: {
     master: "Master & audio",
@@ -95,7 +104,7 @@ export const legalReadiness = {
     grant: "Accorder une dérogation",
     why: "Pourquoi vous accordez une dérogation",
     whyMissing: "Une dérogation est motivée : écrivez pourquoi.",
-    body: "La sortie passe « À risque » ; la dérogation reste dans l'historique.",
+    body: "La sortie passe « À risque ».",
     done: "Dérogation accordée",
     by: (who: string, at: string, reason: string) =>
       `Dérogation de ${who} le ${at} : « ${reason} »`,
@@ -126,4 +135,30 @@ export const legalReadiness = {
     already: "La sortie est déjà validée.",
   },
   open: "Ouvrir",
+  // The page refait d'après le proto validé le 07/12/2026 (lot 6): the
+  // verdict in one line, what blocks as cards, the rest in lines.
+  verdict: {
+    no: "Non prête",
+    ready: "Prête à être validée",
+    validated: "Sortie validée",
+    delivered: "Livrée au distributeur",
+    blocking: (n: number) =>
+      n > 1 ? `${n} points bloquent la sortie` : "1 point bloque la sortie",
+    nothing: "plus rien ne bloque",
+    waived: (who: string) => `avec une dérogation de ${who}`,
+    validatedBy: (who: string, at: string) =>
+      `par ${who} le ${at} : la Distribution peut livrer à The Orchard`,
+    deliveredOn: (date: string) => `le distributeur l'a reçue le ${date}`,
+  },
+  sections: {
+    blocking: (n: number) => `Ce qui bloque la sortie · ${n}`,
+    follow: (n: number) => `À suivre · ${n}`,
+    done: (n: number) => `Fait · ${n}`,
+  },
+  mine: (what: string) => `À vous · ${what}`,
+  waitFor: (who: string, what: string) => `En attente de ${who} : ${what}`,
+  fixIn: (source: string) => `Corriger dans ${withArticle(source)}`,
+  openIn: (source: string) => `Ouvrir ${withArticle(source)}`,
+  menu: "Plus d'actions",
+  policyDialog: "Politique du label",
 } as const;

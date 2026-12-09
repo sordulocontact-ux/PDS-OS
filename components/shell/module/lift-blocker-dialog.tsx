@@ -30,7 +30,6 @@ export function LiftBlockerDialog({
       variant="outline"
       size="sm"
       title={t.lift.title}
-      description={t.lift.description}
     >
       {(close) => (
         <>

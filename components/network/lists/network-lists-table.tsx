@@ -75,7 +75,11 @@ export function NetworkListsTable({
                 {t.peopleCount(names.length)}
               </DataTableCell>
               <DataTableCell hideBelow="md" className="tabular-nums">
-                {t.repliedCount(list.replied, names.length)}
+                {t.followCount(
+                  list.counts.to_contact,
+                  list.counts.replied,
+                  names.length,
+                )}
               </DataTableCell>
               <DataTableCell>
                 <StatusBadge tone={networkListStateTone[list.state]}>

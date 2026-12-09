@@ -504,6 +504,7 @@ export async function loadTitleRecap(
                   )
                 : null,
               href: deal ? routes.deal(deal.id) : null,
+              dueOn: deal?.dueOn ?? null,
               canPlanCall: state?.canPlanCall ?? false,
               showPlanCall: shown,
               call: target,

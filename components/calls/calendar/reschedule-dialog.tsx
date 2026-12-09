@@ -7,7 +7,7 @@ import {
   CallSlotFields,
   type SlotErrors,
 } from "@/components/calls/call-slot-fields";
-import { Button } from "@/components/ui/button";
+import { DialogFormActions } from "@/components/ui/dialog-form-actions";
 import { FormDialog } from "@/components/ui/form-dialog";
 import type { CalendarEvent } from "@/lib/calls/calendar";
 import { minutesOf, slotMinutes, type SlotInput } from "@/lib/calls/slot";
@@ -113,14 +113,11 @@ function RescheduleForm({
       {missing > 0 && (
         <FormMessage kind="error">{s.missingCount(missing)}</FormMessage>
       )}
-      <div className="flex flex-col-reverse gap-2 sm:flex-row sm:justify-end">
-        <Button type="button" variant="ghost" size="lg" onClick={onCancel}>
-          {t.cancel}
-        </Button>
-        <Button type="submit" size="lg">
-          {t.save}
-        </Button>
-      </div>
+      <DialogFormActions
+        pending={false}
+        submitLabel={t.save}
+        onCancel={onCancel}
+      />
     </form>
   );
 }

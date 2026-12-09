@@ -1,12 +1,12 @@
 "use client";
 
-import { IconChevronDown } from "nucleo-sharp-essential";
-import { Fragment, useState } from "react";
+import { Fragment } from "react";
 
 import {
   DataTable,
   DataTableBody,
   DataTableCell,
+  DataTableGroupFold,
   DataTableGroupRow,
   DataTableHead,
   DataTableHeader,
@@ -16,6 +16,7 @@ import {
   EMPTY_CELL,
 } from "@/components/ui/data-table";
 import { StatusBadge } from "@/components/ui/status-badge";
+import { useFoldedGroups } from "@/components/ui/use-folded-groups";
 import { MarkedText } from "@/components/ui/marked-text";
 import { work } from "@/lib/i18n/fr/work";
 import { workStatusTone } from "@/lib/ui/state-tones";
@@ -57,8 +58,7 @@ function RowState({ row }: { row: WorkRow }) {
   );
 }
 
-/** A group's title (« En retard  2 »), a button folding its rows (Asana's
- * sections). */
+/** A group's title (« En retard  2 »), folding its rows (Asana's sections). */
 function GroupRow({
   group,
   count,
@@ -72,26 +72,13 @@ function GroupRow({
 }) {
   return (
     <DataTableGroupRow columns={COLUMNS}>
-      <button
-        type="button"
-        aria-expanded={open}
-        onClick={onToggle}
-        className="-ml-1 flex items-center gap-2 rounded-sm px-1 text-[length:var(--type-body-md)] font-semibold text-[color:var(--text-primary)] focus-visible:ring-3 focus-visible:ring-ring/50 focus-visible:outline-none [@media(hover:hover)]:hover:text-[color:var(--text-secondary)]"
-      >
-        <IconChevronDown
-          aria-hidden
-          className={cn(
-            "size-3.5 text-[color:var(--text-tertiary)] transition-transform duration-[var(--duration-fast)] ease-[var(--ease-standard)] motion-reduce:transition-none",
-            !open && "-rotate-90",
-          )}
-        />
-        <span className={cn(group === "overdue" && "text-error")}>
-          {t.groups[group]}
-        </span>
-        <span className="font-medium text-[color:var(--text-tertiary)] tabular-nums">
-          {count}
-        </span>
-      </button>
+      <DataTableGroupFold
+        label={t.groups[group]}
+        count={count}
+        danger={group === "overdue"}
+        open={open}
+        onToggle={onToggle}
+      />
     </DataTableGroupRow>
   );
 }
@@ -170,13 +157,7 @@ export function WorkTable({
 }: {
   groups: { group: WorkGroup; rows: WorkRow[] }[];
 }) {
-  const [closed, setClosed] = useState<ReadonlySet<WorkGroup>>(new Set());
-  const toggle = (group: WorkGroup) =>
-    setClosed((current) => {
-      const next = new Set(current);
-      if (!next.delete(group)) next.add(group);
-      return next;
-    });
+  const { isOpen, toggle } = useFoldedGroups<WorkGroup>();
 
   return (
     <DataTable>
@@ -202,7 +183,7 @@ export function WorkTable({
       </DataTableHeader>
       <DataTableBody>
         {groups.map(({ group, rows }) => {
-          const open = !closed.has(group);
+          const open = isOpen(group);
           return (
             <Fragment key={group}>
               <GroupRow

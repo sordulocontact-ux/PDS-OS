@@ -5,7 +5,6 @@ import { useState } from "react";
 
 import { PageHeader } from "@/components/shell/page-header";
 import { AddTaskButton } from "@/components/work/add-task-button";
-import { SegmentedControl } from "@/components/ui/segmented-control";
 import { TabBar } from "@/components/ui/tab-bar";
 import { work } from "@/lib/i18n/fr/work";
 import { cn } from "@/lib/utils";
@@ -70,26 +69,23 @@ export function WorkSections({
         list
         toolsAction
       />
-      {/* The new style: the two sections as a segmented filter, the action
-          at the end of its line; the classic style keeps the tabs. */}
-      <div className="flex flex-wrap items-center gap-3 classic:hidden">
-        <SegmentedControl
-          aria-label={t.label}
-          options={WORK_SECTIONS.map((key) => ({ value: key, label: t[key] }))}
-          value={section}
-          onChange={(next) => next && select(next)}
-        />
-        <div className="ml-auto shrink-0">{add}</div>
-      </div>
-      <div className="modern:hidden">
-        <TabBar
-          label={t.label}
-          items={WORK_SECTIONS.map((key) => ({
-            label: t[key],
-            current: section === key,
-            onSelect: () => select(key),
-          }))}
-        />
+      {/* The two sections as underlined tabs in every style (Sacha,
+          30/11/2026): a tab changes what is listed, a segmented control
+          filters it (Tout | À faire | À valider, under). The rule runs
+          under the action too, the tabs at the foot of the line and the action
+          above the rule; in the classic style the header shows it. */}
+      <div className="flex flex-col-reverse gap-3 sm:flex-row sm:items-end sm:justify-between sm:shadow-[inset_0_-1px_0_var(--border-hairline)]">
+        <div className="min-w-0 flex-1">
+          <TabBar
+            label={t.label}
+            items={WORK_SECTIONS.map((key) => ({
+              label: t[key],
+              current: section === key,
+              onSelect: () => select(key),
+            }))}
+          />
+        </div>
+        <div className="shrink-0 sm:pb-2 classic:hidden">{add}</div>
       </div>
       {/* Both kept mounted: their state (search, filters, a task being
           written) survives a switch. */}

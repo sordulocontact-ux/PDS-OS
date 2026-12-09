@@ -1,7 +1,8 @@
 import { ProjectHeader } from "@/components/projects/project-header";
 import { JourneyLayout } from "@/components/shell/journey/journey-layout";
-import { JourneySpine } from "@/components/shell/journey/journey-spine";
+import { JourneyStepsFrieze } from "@/components/shell/journey/journey-steps-frieze";
 import { StepPanel } from "@/components/shell/journey/step-panel";
+import { PageAsideHost } from "@/components/shell/page-aside";
 import { ModuleAttention } from "@/components/shell/module/module-attention";
 import {
   StepBlockers,
@@ -9,6 +10,7 @@ import {
 } from "@/components/shell/module/step-tools-block";
 import { ContactLinksSection } from "@/components/portal/contact-links-section";
 import { WhoDoesWhatButton } from "@/components/shell/module/who-does-what-button";
+import { routes } from "@/lib/auth/redirects";
 import { todayInParis } from "@/lib/insights/dates";
 import { masterFinal } from "@/lib/i18n/fr/master-final";
 import { masterJourney } from "@/lib/i18n/fr/master-journey";
@@ -45,6 +47,10 @@ const t = fr.masterJourney;
 export async function masterFacts(
   projectId: string,
   titleScope: MasterTitleScope | null = null,
+  // The master final's date: at the Master's entry only. A step's head no
+  // longer says it (audit Master du 04/12/2026, M-G14: « dépassée » in red
+  // on every step, tied to no gesture); the Brief's planche holds it.
+  withDue = true,
 ): Promise<ModuleFact[]> {
   const [data, { facts, steps }, titleRelease] = await Promise.all([
     projectHeaderData(projectId),
@@ -70,7 +76,7 @@ export async function masterFacts(
       : []
     : (data?.facts ?? []).filter((f) => f.key === "release");
   return [
-    ...(due
+    ...(due && withDue
       ? [
           {
             key: "master-final",
@@ -108,11 +114,13 @@ async function loadTitleRelease(
 }
 
 /**
- * The frame of a Master step (docs/VISION-UX.md § 4, JourneyLayout): the
- * journey on the left with « Historique du master » at its foot, on its
- * right the head (h1 = the step's title, its why, « Qui fait quoi », the
- * Master's facts) then the step's content. A collective's titles are
- * listed at the Master's entry (MasterTitlesPage), not under each step.
+ * The frame of a Master step (docs/VISION-UX.md § 4, JourneyLayout with its
+ * frieze, Sacha 04/12/2026): the head (h1 = the step's title, its due
+ * date, « Qui fait quoi », the Master's facts), the frieze of the five
+ * steps, then the open step alone, full width. A collective's titles are
+ * listed at the Master's entry (MasterTitlesPage), not under each step: a
+ * title one enters from that list has the arrow back to it before its
+ * title (Sacha, 04/12/2026).
  */
 export async function MasterStepFrame({
   projectId,
@@ -157,67 +165,87 @@ export async function MasterStepFrame({
     label: s.title,
   }));
   const roles = masterRoles(rows, project.ownerName, projectId);
+  // Entered from the list of titles, which only a collective of several
+  // live titles shows (/master opens the only one directly).
+  const fromList = Boolean(
+    titleScope?.collective && titleScope.choices.length > 1,
+  );
   return (
-    <JourneyLayout
-      spine={<JourneySpine steps={titled} openKey={stepKey} />}
-      head={
-        <>
-          <ProjectHeader
-            projectId={projectId}
-            steps={titled}
-            head={step}
-            extraCrumbs={
-              titleScope
-                ? [titleCrumb(projectId, stepKey, titleScope)]
-                : undefined
-            }
-            facts={masterFacts(projectId, titleScope)}
-            actions={
-              <WhoDoesWhatButton
-                {...roles}
-                personLinks={
-                  <ContactLinksSection
-                    projectId={projectId}
-                    sub={(roles.links?.length ?? 0) > 0}
+    // The step's anchored frames (the Brief's dates, a round's follow-up)
+    // open at its right (PageAside).
+    <div className="flex min-w-0 items-start gap-6">
+      <div className="min-w-0 flex-1">
+        <JourneyLayout
+          frieze={<JourneyStepsFrieze steps={titled} open={stepKey} compact />}
+          head={
+            <>
+              <ProjectHeader
+                projectId={projectId}
+                steps={titled}
+                head={step}
+                back={
+                  fromList
+                    ? {
+                        href: routes.projectMaster(projectId),
+                        label: t.backToList,
+                      }
+                    : undefined
+                }
+                extraCrumbs={
+                  titleScope
+                    ? [titleCrumb(projectId, stepKey, titleScope)]
+                    : undefined
+                }
+                facts={masterFacts(projectId, titleScope, false)}
+                actions={
+                  <WhoDoesWhatButton
+                    {...roles}
+                    personLinks={
+                      <ContactLinksSection
+                        projectId={projectId}
+                        sub={(roles.links?.length ?? 0) > 0}
+                      />
+                    }
                   />
                 }
               />
+              <ModuleAttention
+                stepRef={stepRef}
+                modules={["master"]}
+                steps={choices}
+              />
+            </>
+          }
+        >
+          <StepPanel
+            step={step}
+            steps={titled}
+            blockedLabel={t.blocked}
+            {...slots}
+            // Outside the inert content of a locked step (StepPanel).
+            blockers={
+              <>
+                {slots?.blockers}
+                <StepBlockers stepRef={stepRef} steps={choices} />
+              </>
             }
-          />
-          <ModuleAttention
-            stepRef={stepRef}
-            modules={["master"]}
-            steps={choices}
-          />
-        </>
-      }
-    >
-      <StepPanel
-        step={step}
-        steps={titled}
-        blockedLabel={t.blocked}
-        {...slots}
-        // Outside the inert content of a locked step (StepPanel).
-        blockers={
-          <>
-            {slots?.blockers}
-            <StepBlockers stepRef={stepRef} steps={choices} />
-          </>
-        }
-        notes={
-          <>
-            {slots?.notes}
-            <StepToolsBlock
-              stepRef={stepRef}
-              steps={choices}
-              locked={step.status === "blocked"}
-            />
-          </>
-        }
-      >
-        {children}
-      </StepPanel>
-    </JourneyLayout>
+            notes={
+              <>
+                {slots?.notes}
+                <StepToolsBlock
+                  stepRef={stepRef}
+                  steps={choices}
+                  locked={step.status === "blocked"}
+                />
+              </>
+            }
+          >
+            {children}
+          </StepPanel>
+        </JourneyLayout>
+      </div>
+      <PageAsideHost />
+    </div>
   );
 }
 

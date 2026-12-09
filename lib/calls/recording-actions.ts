@@ -22,6 +22,8 @@ import { createClient } from "@/lib/supabase/server";
 const FORMATS: Record<string, string> = {
   "audio/webm": "webm",
   "audio/mp4": "m4a",
+  // The Mac app (desktop/) records MP3 itself.
+  "audio/mpeg": "mp3",
 };
 // Pieces downloaded at once when assembling.
 const PARALLEL = 6;

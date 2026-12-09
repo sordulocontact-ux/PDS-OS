@@ -3,56 +3,18 @@
 import { useState } from "react";
 
 import { Field } from "@/components/auth/field";
+import { SearchSelectRow } from "@/components/finance/search-select-row";
 import { SmallForm, positive, whole } from "@/components/finance/funding-forms";
-import { Label } from "@/components/ui/label";
-import { SearchSelect } from "@/components/ui/search-select";
+import { FormHeadTitle } from "@/components/ui/form-head";
 import { useWriteSubmit } from "@/components/ui/use-write-submit";
 import type { CreditLine, Show, ShowFormat } from "@/lib/finance/engines";
 import { addCreditDraw, saveShow } from "@/lib/finance/funding-actions";
 import { spendTtc, type FinanceSpend } from "@/lib/finance/spends";
 import { fundings } from "@/lib/i18n/fr/fundings";
-import { treasury } from "@/lib/i18n/fr/treasury";
 import { todayInParis } from "@/lib/insights/dates";
 import { amountInput, formatAmount } from "@/lib/utils/money";
 
-const fr = { fundings, treasury };
-
-function Select({
-  id,
-  label,
-  options,
-  value,
-  onChange,
-  error,
-}: {
-  id: string;
-  label: string;
-  options: Record<string, string>;
-  value: string;
-  onChange: (value: string) => void;
-  error?: string;
-}) {
-  return (
-    <div className="grid gap-1.5">
-      <Label htmlFor={id} required>
-        {label}
-      </Label>
-      <SearchSelect
-        id={id}
-        label={label}
-        options={options}
-        value={value}
-        onChange={onChange}
-        searchPlaceholder={fr.treasury.incomeForm.search}
-        emptyLabel={fr.treasury.incomeForm.noMatch}
-        fill
-      />
-      {error && (
-        <p className="text-caption text-[color:var(--error)]">{error}</p>
-      )}
-    </div>
-  );
-}
+const fr = { fundings };
 
 /** « Planifier une émission », or move one: its format, name and day. */
 export function ShowForm({
@@ -87,6 +49,17 @@ export function ShowForm({
       saveLabel={t.save}
       savingLabel={t.saving}
       onCancel={onDone}
+      head={
+        <FormHeadTitle
+          name="show-label"
+          label={t.label}
+          aria-required
+          maxLength={120}
+          value={label}
+          error={tried ? errors.label : undefined}
+          onChange={(e) => setLabel(e.target.value)}
+        />
+      }
       onSubmit={() => {
         setTried(true);
         if (!Object.values(errors).some(Boolean))
@@ -95,7 +68,8 @@ export function ShowForm({
           );
       }}
     >
-      <Select
+      <SearchSelectRow
+        required
         id="show-format"
         label={t.format}
         options={Object.fromEntries(live.map((f) => [f.id, f.name]))}
@@ -103,27 +77,15 @@ export function ShowForm({
         onChange={setFormatId}
         error={tried ? errors.format : undefined}
       />
-      <div className="grid gap-5 sm:grid-cols-2">
-        <Field
-          name="show-label"
-          label={t.label}
-          required
-          maxLength={120}
-          autoComplete="off"
-          value={label}
-          error={tried ? errors.label : undefined}
-          onChange={(e) => setLabel(e.target.value)}
-        />
-        <Field
-          name="show-day"
-          type="date"
-          label={t.day}
-          required
-          value={day}
-          error={tried ? errors.day : undefined}
-          onChange={(e) => setDay(e.target.value)}
-        />
-      </div>
+      <Field
+        name="show-day"
+        type="date"
+        label={t.day}
+        required
+        value={day}
+        error={tried ? errors.day : undefined}
+        onChange={(e) => setDay(e.target.value)}
+      />
     </SmallForm>
   );
 }
@@ -172,6 +134,17 @@ export function DrawForm({
       saveLabel={t.save}
       savingLabel={t.saving}
       onCancel={onDone}
+      head={
+        <FormHeadTitle
+          name="draw-label"
+          label={t.label}
+          aria-required
+          maxLength={200}
+          value={label}
+          error={shown("label")}
+          onChange={(e) => setLabel(e.target.value)}
+        />
+      }
       onSubmit={() => {
         setTried(true);
         if (!Object.values(errors).some(Boolean))
@@ -188,7 +161,8 @@ export function DrawForm({
           );
       }}
     >
-      <Select
+      <SearchSelectRow
+        required
         id="draw-line"
         label={t.line}
         options={Object.fromEntries(live.map((l) => [l.id, l.name]))}
@@ -196,85 +170,67 @@ export function DrawForm({
         onChange={setLineId}
         error={shown("line")}
       />
-      <div className="grid gap-1.5">
-        <Label htmlFor="draw-spend">{t.spend}</Label>
-        <SearchSelect
-          id="draw-spend"
-          label={t.spend}
-          options={{
-            "": t.noSpend,
-            ...Object.fromEntries(
-              spends.map((s) => [
-                s.id,
-                `${s.label} · ${formatAmount(spendTtc(s), { ht: false })}`,
-              ]),
-            ),
-          }}
-          value={spendId}
-          onChange={(id) => {
-            setSpendId(id);
-            const spend = spends.find((s) => s.id === id);
-            if (spend) {
-              setLabel(spend.label);
-              setAmount(amountInput(spendTtc(spend)));
-            }
-          }}
-          searchPlaceholder={fr.treasury.incomeForm.search}
-          emptyLabel={fr.treasury.incomeForm.noMatch}
-          fill
-        />
-      </div>
-      <Field
-        name="draw-label"
-        label={t.label}
-        required
-        maxLength={200}
-        autoComplete="off"
-        value={label}
-        error={shown("label")}
-        onChange={(e) => setLabel(e.target.value)}
+      <SearchSelectRow
+        id="draw-spend"
+        label={t.spend}
+        options={{
+          "": t.noSpend,
+          ...Object.fromEntries(
+            spends.map((s) => [
+              s.id,
+              `${s.label} · ${formatAmount(spendTtc(s), { ht: false })}`,
+            ]),
+          ),
+        }}
+        value={spendId}
+        onChange={(id) => {
+          setSpendId(id);
+          const spend = spends.find((s) => s.id === id);
+          if (spend) {
+            setLabel(spend.label);
+            setAmount(amountInput(spendTtc(spend)));
+          }
+        }}
       />
-      <div className="grid gap-5 sm:grid-cols-2">
-        <Field
-          name="draw-amount"
-          label={t.amount}
-          suffix="€"
-          required
-          inputMode="decimal"
-          value={amount}
-          error={shown("amount")}
-          onChange={(e) => setAmount(e.target.value)}
-        />
-        <Field
-          name="draw-on"
-          type="date"
-          label={t.drawnOn}
-          required
-          value={drawnOn}
-          error={shown("drawnOn")}
-          onChange={(e) => setDrawnOn(e.target.value)}
-        />
-        <Field
-          name="draw-installments"
-          label={t.installments}
-          required
-          inputMode="numeric"
-          value={installments}
-          error={shown("installments")}
-          onChange={(e) => setInstallments(e.target.value)}
-        />
-        <Field
-          name="draw-fee"
-          label={t.fee}
-          suffix="%"
-          required
-          inputMode="decimal"
-          hint={t.feeHint}
-          value={fee}
-          error={shown("fee")}
-          onChange={(e) => setFee(e.target.value)}
-        />
-      </div>
+      <Field
+        name="draw-amount"
+        label={t.amount}
+        suffix="€"
+        required
+        inputMode="decimal"
+        value={amount}
+        error={shown("amount")}
+        onChange={(e) => setAmount(e.target.value)}
+      />
+      <Field
+        name="draw-on"
+        type="date"
+        label={t.drawnOn}
+        required
+        value={drawnOn}
+        error={shown("drawnOn")}
+        onChange={(e) => setDrawnOn(e.target.value)}
+      />
+      <Field
+        name="draw-installments"
+        label={t.installments}
+        required
+        inputMode="numeric"
+        value={installments}
+        error={shown("installments")}
+        onChange={(e) => setInstallments(e.target.value)}
+      />
+      <Field
+        name="draw-fee"
+        label={t.fee}
+        suffix="%"
+        required
+        inputMode="decimal"
+        hint={t.feeHint}
+        value={fee}
+        error={shown("fee")}
+        onChange={(e) => setFee(e.target.value)}
+      />
     </SmallForm>
   );
 }

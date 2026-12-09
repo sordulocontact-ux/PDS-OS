@@ -2,13 +2,15 @@
 
 import { useState, useTransition, type FormEvent } from "react";
 import { toast } from "@/components/ui/toast";
+import { DialogFormActions } from "@/components/ui/dialog-form-actions";
 
 import { Field } from "@/components/auth/field";
 import { FormMessage } from "@/components/auth/form-message";
 import { PersonPickerField } from "@/components/network/person-picker-field";
 import { usePickerLoad } from "@/components/network/use-picker-load";
-import { Button } from "@/components/ui/button";
-import { ChoiceCards } from "@/components/ui/choice-cards";
+import { ChipChoice } from "@/components/ui/chip-choice";
+import { FormMore } from "@/components/ui/form-more";
+import { FormRows } from "@/components/ui/form-row";
 import { createAgencySource } from "@/lib/activations/agency/source-actions";
 import { activationAgency } from "@/lib/i18n/fr/activation-agency";
 import { activations } from "@/lib/i18n/fr/activations";
@@ -64,66 +66,76 @@ export function SourceForm({
   }
 
   return (
-    <form noValidate className="flex flex-col gap-5" onSubmit={submit}>
-      <ChoiceCards
-        name="kind"
-        legend={t.kind}
-        required
-        value={kind}
-        onChange={setKind}
-        choices={(["google_sheet", "file", "manual"] as const).map((k) => ({
-          value: k,
-          label: t.kinds[k],
-        }))}
-      />
-      <Field
-        name="label"
-        label={t.label}
-        hint={t.labelHint}
-        required
-        maxLength={120}
-      />
-      {kind === "google_sheet" && (
-        <>
-          <Field
-            name="url"
-            type="url"
-            label={t.url}
-            required
-            placeholder="https://docs.google.com/spreadsheets/d/…"
-          />
-          <Field
-            name="gid"
-            label={t.gid}
-            hint={t.gidHint}
-            inputMode="numeric"
-            maxLength={12}
-          />
-        </>
-      )}
-      <PersonPickerField<RankedPerson>
-        refName="agencyId"
-        nameName="agencyName"
-        legend={t.agency}
-        load={loadAgencies}
-        defaultRef={null}
-        defaultName={null}
-        createRoles={["agency"]}
-        createKind="organization"
-        refOfContact={(id) => id}
-        allowNameOnly={false}
-        suggest={(o) => o.group !== "network"}
-      />
-      <Field name="person" label={t.person} maxLength={200} />
+    <form noValidate className="flex flex-col gap-4" onSubmit={submit}>
+      <FormRows>
+        <ChipChoice
+          name="kind"
+          legend={t.kind}
+          required
+          value={kind}
+          onChange={(v) => setKind(v ?? "google_sheet")}
+          options={(["google_sheet", "file", "manual"] as const).map((k) => ({
+            value: k,
+            label: t.kinds[k],
+          }))}
+        />
+        <Field
+          name="label"
+          label={t.label}
+          hint={t.labelHint}
+          required
+          maxLength={120}
+        />
+        {kind === "google_sheet" && (
+          <>
+            <Field
+              name="url"
+              type="url"
+              label={t.url}
+              required
+              placeholder="https://docs.google.com/spreadsheets/d/…"
+            />
+            <FormMore
+              items={[
+                {
+                  key: "gid",
+                  label: t.gid,
+                  content: (
+                    <Field
+                      name="gid"
+                      label={t.gid}
+                      hint={t.gidHint}
+                      inputMode="numeric"
+                      maxLength={12}
+                    />
+                  ),
+                },
+              ]}
+            />
+          </>
+        )}
+        <PersonPickerField<RankedPerson>
+          refName="agencyId"
+          nameName="agencyName"
+          legend={t.agency}
+          load={loadAgencies}
+          defaultRef={null}
+          defaultName={null}
+          createRoles={["agency"]}
+          createKind="organization"
+          refOfContact={(id) => id}
+          allowNameOnly={false}
+          suggest={(o) => o.group !== "network"}
+        />
+        <Field name="person" label={t.person} maxLength={200} />
+      </FormRows>
       {error && <FormMessage kind="error">{error}</FormMessage>}
-      <div className="flex flex-wrap justify-end gap-2">
-        <Button type="button" variant="outline" size="lg" onClick={onDone}>
-          {fr.activations.cancel}
-        </Button>
-        <Button type="submit" size="lg" disabled={pending}>
-          {pending ? fr.activations.saving : t.add}
-        </Button>
-      </div>
+      <DialogFormActions
+        pending={pending}
+        submitLabel={t.add}
+        pendingLabel={fr.activations.saving}
+        onCancel={onDone}
+      />
     </form>
   );
 }

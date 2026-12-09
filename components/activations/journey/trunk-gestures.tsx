@@ -8,6 +8,7 @@ import {
   MemberSelect,
   memberValue,
 } from "@/components/activations/member-select";
+import { useOpenPoint } from "@/components/marketing/action/use-open-point";
 import { Button } from "@/components/ui/button";
 import { dueError, type DueBounds } from "@/lib/activations/due-bounds";
 import { useWriteSubmit } from "@/components/ui/use-write-submit";
@@ -153,7 +154,13 @@ export function GestureButton({
   ids: Ids;
   gesture: keyof typeof GESTURES;
 }) {
-  const { pending, error, run } = useWriteSubmit(undefined, "");
+  // Launched from « Préparer » on its action's page, « Lancer » opens
+  // (the address kept the point just done: 07/12/2026).
+  const openPoint = useOpenPoint();
+  const { pending, error, run } = useWriteSubmit(
+    gesture === "launch" ? () => openPoint("prepare", "launch") : undefined,
+    "",
+  );
   const g = GESTURES[gesture];
   return (
     <div className="flex flex-col gap-2">

@@ -16,13 +16,19 @@ import {
 } from "@/components/projects/project-kind-fields";
 import { ProjectTeamFields } from "@/components/projects/project-team-fields";
 import { useProjectDraft } from "@/components/projects/use-project-draft";
-import { Button, buttonVariants, ButtonRoll } from "@/components/ui/button";
+import { buttonVariants, ButtonRoll } from "@/components/ui/button";
 import { ChipChoice } from "@/components/ui/chip-choice";
+import { DialogFormActions } from "@/components/ui/dialog-form-actions";
+import { FormHeadTitle } from "@/components/ui/form-head";
+import { useFormLayout } from "@/components/ui/form-layout";
+import { FormMore } from "@/components/ui/form-more";
+import { FormRows } from "@/components/ui/form-row";
 import { FormSection } from "@/components/ui/form-section";
 import { toast } from "@/components/ui/toast";
 import { routes } from "@/lib/auth/redirects";
 import type { ArtistOption, MasterOption } from "@/lib/catalog/types";
 import type { CollectiveContext } from "@/lib/projects/collective-rules";
+import type { GuestPlacement } from "@/lib/projects/guest-placements";
 import { projectShell } from "@/lib/i18n/fr/project-shell";
 import { shell } from "@/lib/i18n/fr/shell";
 import { createProject } from "@/lib/projects/actions";
@@ -52,8 +58,10 @@ export type ProjectFormDefaults = {
   collective?: boolean;
   mainArtistId?: string | null;
   selectionId?: string | null;
-  // The guests named in the form (test UX du 12/11/2026).
+  // Guests without a son (a list of the Réseau, drafts before 03/12/2026).
   guestArtistIds?: string[];
+  // Each guest on their son, or on none (03/12/2026).
+  guestPlacements?: GuestPlacement[];
   masterIds: string[];
   assigneePersonId?: string | null;
   creativePersonIds?: string[];
@@ -108,7 +116,7 @@ export function CreateProjectForm({
   cancelHref?: string;
 }) {
   const t = fr.shell.newProject;
-  const [state, action] = useActionState(
+  const [state, action, pending] = useActionState(
     projectId ? updateProject : createProject,
     idleCreateProjectState,
   );
@@ -155,6 +163,9 @@ export function CreateProjectForm({
   const withDraft = !projectId && !onSaved && !holder;
   // In a modal, the sections lose their cards.
   const plain = Boolean(projectId) || Boolean(onSaved);
+  // In a FormDialog the facts are rows as the project's sheet: its name at
+  // the head, the rare field kept behind a « + ».
+  const rows = useFormLayout() === "rows";
   const draft = useProjectDraft(formRef, resumedDraftId, withDraft);
 
   // A refused creation keeps the form, and its draft, going.
@@ -205,6 +216,15 @@ export function CreateProjectForm({
   }, [state]);
 
   const music = type === "music_release";
+  const contextField = (
+    <TextareaField
+      name="initialContext"
+      label={t.fields.initialContext}
+      maxLength={20000}
+      defaultValue={values.initialContext ?? defaults.initialContext ?? ""}
+      error={errors.initialContext}
+    />
+  );
 
   return (
     <form
@@ -229,135 +249,162 @@ export function CreateProjectForm({
       )}
       {projectId && <input type="hidden" name="projectId" value={projectId} />}
 
-      <FormSection title={t.sections.project} plain={plain}>
-        <ProjectKindFields
-          type={type}
-          onTypeChange={setType}
-          defaults={{
-            musicFormat: defaults.musicFormat ?? null,
-            contentMode: defaults.contentMode ?? null,
-            contentFormatId: defaults.contentFormatId ?? null,
-            artistId: defaults.artistId ?? null,
-            mainArtistId: defaults.mainArtistId ?? null,
-            masterIds: defaults.masterIds,
-            guestArtistIds: defaults.guestArtistIds ?? [],
-          }}
-          masters={masters}
-          artists={artists}
-          contentFormats={contentFormats}
-          errors={errors}
-          onMastersChange={(chosen) => {
-            if (typedTitle) return;
-            // A collective made from a selection keeps the selection's name.
-            if (collective && selection) return;
-            const only = chosen.length === 1 ? chosen[0].title : null;
-            setTitle(only ?? "");
-            setTitleFrom(only ? { name: only, from: "master" } : null);
-          }}
-          collective={collective}
-          onCollectiveChange={setCollective}
-          collectiveMode={collectiveMode}
-          collectiveContext={collectiveContext}
-          selectionId={selectionId}
-          onSelectionChange={(next) => {
-            setSelectionId(next?.id ?? null);
-            if (typedTitle) return;
-            setTitle(next?.name ?? "");
-            setTitleFrom(next ? { name: next.name, from: "selection" } : null);
-          }}
-        />
-      </FormSection>
-
-      <FormSection title={t.sections.details} plain={plain}>
-        <Field
+      {rows && (
+        <FormHeadTitle
           name="title"
           label={t.fields.title}
-          required
-          autoComplete="off"
-          maxLength={200}
+          aria-required
           value={title}
           onChange={(event) => setTitle(event.target.value)}
-          hint={
-            titleFrom && title === titleFrom.name
-              ? titleFrom.from === "selection"
-                ? t.collective.titleFromSelection(titleFrom.name)
-                : t.fields.titleFromMaster(titleFrom.name)
-              : undefined
-          }
+          maxLength={200}
           error={errors.title}
         />
-        <div className="grid gap-5 sm:grid-cols-2">
-          <Field
-            name="dueDate"
-            type="date"
-            label={music ? t.fields.releaseDate : t.fields.dueDate}
-            hint={music ? t.fields.releaseDateHint : undefined}
-            defaultValue={values.dueDate ?? defaults.dueDate ?? ""}
-            error={errors.dueDate}
-          />
-          <Field
-            name="budget"
-            label={t.fields.budget}
-            suffix="€"
-            inputMode="decimal"
-            autoComplete="off"
-            maxLength={20}
-            defaultValue={values.budget ?? defaults.budget ?? ""}
-            error={errors.budget}
-            className="h-10 pr-9 text-base tabular-nums md:text-sm"
-          />
-        </div>
-        {withCover && <ProjectCoverField file={cover} onFile={setCover} />}
-        <ChipChoice
-          name="priority"
-          legend={t.fields.priority}
-          options={PRIORITIES.map((value) => ({
-            value,
-            label: fr.shell.priorities[value],
-          }))}
-          value={priority}
-          onChange={setPriority}
-          deselectable
-          hint={t.fields.priorityHint}
-          error={errors.priority}
-        />
-        <TextareaField
-          name="initialContext"
-          label={t.fields.initialContext}
-          hint={t.fields.initialContextHint}
-          maxLength={20000}
-          defaultValue={values.initialContext ?? defaults.initialContext ?? ""}
-          error={errors.initialContext}
-        />
-      </FormSection>
-
-      {!projectId && (
-        <FormSection title={t.sections.team} plain={plain}>
-          <ProjectTeamFields
-            managers={managers}
-            creatives={creatives}
-            defaultManagerId={
-              values.assigneePersonId || defaults.assigneePersonId || null
-            }
-            suggestedManagerId={
-              collective ? (selection?.holder.personId ?? null) : null
-            }
-            self={holder}
-            defaultCreativeIds={
-              values.creativePersonIds
-                ? parseIds(values.creativePersonIds)
-                : (defaults.creativePersonIds ?? [])
-            }
-            withMasterValidator={music}
-            defaultMasterValidatorId={
-              values.masterValidatorPersonId ||
-              defaults.masterValidatorPersonId ||
-              null
-            }
+      )}
+      <SectionsFlow rows={rows}>
+        <FormSection title={t.sections.project} plain={plain}>
+          <ProjectKindFields
+            type={type}
+            onTypeChange={setType}
+            defaults={{
+              musicFormat: defaults.musicFormat ?? null,
+              contentMode: defaults.contentMode ?? null,
+              contentFormatId: defaults.contentFormatId ?? null,
+              artistId: defaults.artistId ?? null,
+              mainArtistId: defaults.mainArtistId ?? null,
+              masterIds: defaults.masterIds,
+              guestArtistIds: defaults.guestArtistIds ?? [],
+              guestPlacements: defaults.guestPlacements ?? [],
+            }}
+            masters={masters}
+            artists={artists}
+            contentFormats={contentFormats}
             errors={errors}
+            onMastersChange={(chosen) => {
+              if (typedTitle) return;
+              // A collective made from a selection keeps the selection's name.
+              if (collective && selection) return;
+              const only = chosen.length === 1 ? chosen[0].title : null;
+              setTitle(only ?? "");
+              setTitleFrom(only ? { name: only, from: "master" } : null);
+            }}
+            collective={collective}
+            onCollectiveChange={setCollective}
+            collectiveMode={collectiveMode}
+            collectiveContext={collectiveContext}
+            selectionId={selectionId}
+            onSelectionChange={(next) => {
+              setSelectionId(next?.id ?? null);
+              if (typedTitle) return;
+              setTitle(next?.name ?? "");
+              setTitleFrom(
+                next ? { name: next.name, from: "selection" } : null,
+              );
+            }}
           />
         </FormSection>
-      )}
+
+        <FormSection title={t.sections.details} plain={plain}>
+          {!rows && (
+            <Field
+              name="title"
+              label={t.fields.title}
+              required
+              autoComplete="off"
+              maxLength={200}
+              value={title}
+              onChange={(event) => setTitle(event.target.value)}
+              hint={
+                titleFrom && title === titleFrom.name
+                  ? titleFrom.from === "selection"
+                    ? t.collective.titleFromSelection(titleFrom.name)
+                    : t.fields.titleFromMaster(titleFrom.name)
+                  : undefined
+              }
+              error={errors.title}
+            />
+          )}
+          <div className={rows ? "contents" : "grid gap-5 sm:grid-cols-2"}>
+            <Field
+              name="dueDate"
+              type="date"
+              label={music ? t.fields.releaseDate : t.fields.dueDate}
+              hint={music ? t.fields.releaseDateHint : undefined}
+              defaultValue={values.dueDate ?? defaults.dueDate ?? ""}
+              error={errors.dueDate}
+            />
+            <Field
+              name="budget"
+              label={t.fields.budget}
+              suffix="€"
+              inputMode="decimal"
+              autoComplete="off"
+              maxLength={20}
+              defaultValue={values.budget ?? defaults.budget ?? ""}
+              error={errors.budget}
+              className="h-10 pr-9 text-base tabular-nums md:text-sm"
+            />
+          </div>
+          {withCover && <ProjectCoverField file={cover} onFile={setCover} />}
+          <ChipChoice
+            name="priority"
+            legend={t.fields.priority}
+            options={PRIORITIES.map((value) => ({
+              value,
+              label: fr.shell.priorities[value],
+            }))}
+            value={priority}
+            onChange={setPriority}
+            deselectable
+            error={errors.priority}
+          />
+          {rows ? (
+            <FormMore
+              items={[
+                {
+                  key: "initialContext",
+                  label: t.fields.initialContext,
+                  filled: Boolean(
+                    values.initialContext ||
+                    defaults.initialContext ||
+                    errors.initialContext,
+                  ),
+                  content: contextField,
+                },
+              ]}
+            />
+          ) : (
+            contextField
+          )}
+        </FormSection>
+
+        {!projectId && (
+          <FormSection title={t.sections.team} plain={plain}>
+            <ProjectTeamFields
+              managers={managers}
+              creatives={creatives}
+              defaultManagerId={
+                values.assigneePersonId || defaults.assigneePersonId || null
+              }
+              suggestedManagerId={
+                collective ? (selection?.holder.personId ?? null) : null
+              }
+              self={holder}
+              defaultCreativeIds={
+                values.creativePersonIds
+                  ? parseIds(values.creativePersonIds)
+                  : (defaults.creativePersonIds ?? [])
+              }
+              withMasterValidator={music}
+              defaultMasterValidatorId={
+                values.masterValidatorPersonId ||
+                defaults.masterValidatorPersonId ||
+                null
+              }
+              errors={errors}
+            />
+          </FormSection>
+        )}
+      </SectionsFlow>
 
       {state.status === "error" && state.formError && (
         <FormMessage kind="error">{state.formError}</FormMessage>
@@ -380,31 +427,58 @@ export function CreateProjectForm({
         />
       )}
 
-      <div className="flex flex-col-reverse gap-2 sm:flex-row sm:justify-end">
-        {onCancel ? (
-          <Button type="button" variant="ghost" size="lg" onClick={onCancel}>
-            {t.cancel}
-          </Button>
-        ) : (
+      {onCancel ? (
+        <DialogFormActions
+          pending={pending || filing}
+          submitLabel={projectId ? t.save : t.submit}
+          pendingLabel={
+            filing
+              ? fr.projectShell.cover.saving
+              : projectId
+                ? t.saving
+                : t.submitting
+          }
+          onCancel={onCancel}
+        />
+      ) : (
+        <div className="flex flex-col-reverse gap-2 sm:flex-row sm:justify-end">
           <Link
             href={cancelHref}
             className={buttonVariants({ variant: "ghost", size: "lg" })}
           >
             <ButtonRoll>{t.cancel}</ButtonRoll>
           </Link>
-        )}
-        {projectId ? (
-          <SubmitButton pendingLabel={t.saving}>{t.save}</SubmitButton>
-        ) : (
-          <SubmitButton
-            pendingLabel={filing ? fr.projectShell.cover.saving : t.submitting}
-            busy={filing}
-          >
-            {t.submit}
-          </SubmitButton>
-        )}
-      </div>
+          {projectId ? (
+            <SubmitButton pendingLabel={t.saving}>{t.save}</SubmitButton>
+          ) : (
+            <SubmitButton
+              pendingLabel={
+                filing ? fr.projectShell.cover.saving : t.submitting
+              }
+              busy={filing}
+            >
+              {t.submit}
+            </SubmitButton>
+          )}
+        </div>
+      )}
     </form>
+  );
+}
+
+// The sections of the form: rows as the project's sheet in a FormDialog, else
+// the form's own column.
+function SectionsFlow({
+  rows,
+  children,
+}: {
+  rows: boolean;
+  children: React.ReactNode;
+}) {
+  return rows ? (
+    <FormRows>{children}</FormRows>
+  ) : (
+    <div className="contents">{children}</div>
   );
 }
 

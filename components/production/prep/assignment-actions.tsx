@@ -7,6 +7,7 @@ import { toast } from "@/components/ui/toast";
 import { FormMessage } from "@/components/auth/form-message";
 import { TextareaField } from "@/components/auth/textarea-field";
 import { ConfirmDialog } from "@/components/ui/confirm-dialog";
+import { FormRows } from "@/components/ui/form-row";
 import { FormDialog } from "@/components/ui/form-dialog";
 import { RowActions } from "@/components/ui/row-actions";
 import { productionNeeds } from "@/lib/i18n/fr/production-needs";
@@ -78,7 +79,6 @@ export function AssignmentActions({
         open={dialog === "availability"}
         onOpenChange={(open) => !open && close()}
         title={t.changeTitle(name)}
-        description={t.changeDescription}
         closeLabel={fr.productionNeeds.close}
       >
         <AvailabilityForm
@@ -117,7 +117,7 @@ function AvailabilityForm({
   const { pending, error, run } = useWriteSubmit(onDone, t.changed);
   return (
     <form
-      className="flex flex-col gap-5"
+      className="flex flex-col gap-6"
       onSubmit={(event) => {
         event.preventDefault();
         const data = new FormData(event.currentTarget);
@@ -131,19 +131,21 @@ function AvailabilityForm({
         );
       }}
     >
-      <AvailabilityChoices
-        name="availability"
-        defaultValue={assignment.availability}
-      />
-      <TextareaField
-        id={`availability-${assignment.id}-note`}
-        name="note"
-        label={t.note}
-        rows={2}
-        maxLength={500}
-        placeholder={t.notePlaceholder}
-        defaultValue={assignment.note ?? ""}
-      />
+      <FormRows>
+        <AvailabilityChoices
+          name="availability"
+          defaultValue={assignment.availability}
+        />
+        <TextareaField
+          id={`availability-${assignment.id}-note`}
+          name="note"
+          label={t.note}
+          rows={2}
+          maxLength={500}
+          placeholder={t.notePlaceholder}
+          defaultValue={assignment.note ?? ""}
+        />
+      </FormRows>
       <FormMessage kind="error">{error}</FormMessage>
       <DialogFormActions
         pending={pending}

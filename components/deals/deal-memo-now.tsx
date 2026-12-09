@@ -4,6 +4,7 @@ import { FormMessage } from "@/components/auth/form-message";
 import { MemoFileButton } from "@/components/deals/deal-memo-card";
 import { DealGmailMemos } from "@/components/deals/deal-gmail-memos";
 import { DealMemoDepositButton } from "@/components/deals/deal-memo-deposit-button";
+import { MemoTermsCheck } from "@/components/deals/memo-terms-check";
 import {
   DealMemoSendForm,
   type MemoReplyTo,
@@ -18,7 +19,8 @@ import {
   requestDealMemoChanges,
   submitDealMemo,
 } from "@/lib/deals/memo-mail-actions";
-import type { MemoFile } from "@/lib/deals/memos";
+import type { MemoFile, MemoTerm } from "@/lib/deals/memos";
+import type { DealObjective } from "@/lib/deals/objective";
 import { dealMemos } from "@/lib/i18n/fr/deal-memos";
 
 const t = dealMemos;
@@ -46,7 +48,11 @@ export type MemoStep = {
     // rien regarder »): the PDF received, else the memo made here.
     file: MemoFile | null;
     pdf: { href: string; fileName: string } | null;
+    // The terms of a memo written in PDS OS (a label's memo is its PDF).
+    terms: MemoTerm[];
   } | null;
+  // The validated negotiation objective, each term read against it.
+  objective: DealObjective | null;
   // For « Déposer le memo reçu » (the deal's folder of deal-files).
   organizationId: string | null;
   // The label or the brand that sends it; none for a music deal, where PDS
@@ -98,7 +104,7 @@ export function DealMemoNow({
       aria-busy={write.pending || undefined}
       onClick={() => write.run(() => createDealMemo(dealId))}
     >
-      {t.now.write}
+      {t.now.writeButton}
     </Button>
   );
   // The memo to read, before the gesture on it.
@@ -154,10 +160,13 @@ export function DealMemoNow({
 
   let heading: string;
   let gesture: React.ReactNode;
+  // What to read before the gesture, under the heading.
+  let lead: React.ReactNode = null;
   if (step.director && memo?.toValidate) {
     // The direction decides on the memo itself: read, ask for changes, or
     // validate (the main gesture last, at the right).
     heading = t.now.validate;
+    lead = <MemoTermsCheck terms={memo.terms} objective={step.objective} />;
     gesture = (
       <>
         {read}
@@ -189,8 +198,27 @@ export function DealMemoNow({
       </>
     );
   } else if (step.stage === "agreement" && memo?.toSend) {
-    heading = who ? t.now.resend(who) : t.send.button;
-    gesture = mailButton(t.send.button, t.send.title, t.send.description, null);
+    // The e-mail written right here (proto « Parcours d'un deal »: the mail
+    // in « Maintenant », « Envoyer » / « Je l'ai envoyé autrement »), never
+    // behind a button of the same name.
+    const to = who ?? step.replyTo?.name ?? null;
+    return (
+      <>
+        <h2 className={nowHeading}>{to ? t.now.resend(to) : t.send.button}</h2>
+        <DealMemoSendForm
+          dealId={dealId}
+          dealName={step.dealName}
+          memoId={memo.id}
+          receivedSubject={memo.receivedSubject}
+          attachment={memo.attachment}
+          replyTo={step.replyTo}
+          copies={step.copies}
+          canEmail={step.canEmail}
+          open={read}
+          onDone={() => {}}
+        />
+      </>
+    );
   } else if (memo?.open) {
     heading = t.now.show;
     gesture = (
@@ -249,6 +277,7 @@ export function DealMemoNow({
   return (
     <>
       <h2 className={nowHeading}>{heading}</h2>
+      {lead}
       <div className="flex flex-wrap gap-2">{gesture}</div>
       {error && <FormMessage kind="error">{error}</FormMessage>}
     </>

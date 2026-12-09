@@ -40,7 +40,6 @@ export function RecordMetricButton(props: {
       label={t.record}
       icon={IconPlus}
       title={t.recordTitle}
-      description={t.recordDescription}
     >
       {(close) => <MetricForm {...form} onDone={close} />}
     </DialogButton>
@@ -117,7 +116,6 @@ export function MetricActions({
         open={invalidating}
         onOpenChange={setInvalidating}
         title={t.invalidateTitle}
-        description={t.invalidateDescription}
         closeLabel={fr.dialogs.close}
       >
         <ReasonForm

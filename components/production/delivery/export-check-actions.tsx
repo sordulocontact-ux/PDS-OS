@@ -91,7 +91,6 @@ export function ExportCheckActions({
         open={dialog === "check"}
         onOpenChange={(open) => !open && close()}
         title={p.dialogTitle(line.label)}
-        description={p.dialogDescription}
         closeLabel={t.close}
       >
         <ExportPointsForm projectId={projectId} line={line} onDone={close} />
@@ -100,7 +99,6 @@ export function ExportCheckActions({
         open={dialog === "edit"}
         onOpenChange={(open) => !open && close()}
         title={t.checklist.form.editTitle}
-        description={t.checklist.form.description}
         closeLabel={t.close}
       >
         <ExportCheckForm

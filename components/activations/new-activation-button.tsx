@@ -37,7 +37,6 @@ export function NewActivationButton({
       variant={quiet || source ? "outline" : "default"}
       size={quiet ? "sm" : source ? "xs" : "lg"}
       title={t.title}
-      description={t.description}
     >
       {(close) => (
         <ActivationForm

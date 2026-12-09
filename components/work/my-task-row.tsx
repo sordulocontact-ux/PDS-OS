@@ -209,7 +209,6 @@ export function TaskRow({
             }
             edit={{
               title: t.form.editTitle,
-              description: t.form.editDescription,
               form: (close) => (
                 <TaskForm
                   task={task}

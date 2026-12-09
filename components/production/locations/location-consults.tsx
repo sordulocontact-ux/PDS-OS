@@ -73,12 +73,7 @@ export function LocationConsults({
           <p className="text-xs text-muted-foreground">{t.hint}</p>
         </div>
         {canOrganize && (
-          <DialogButton
-            label={t.add}
-            variant="outline"
-            title={t.addTitle}
-            description={t.addDescription}
-          >
+          <DialogButton label={t.add} variant="outline" title={t.addTitle}>
             {(close) => (
               <ConsultForm
                 projectId={projectId}

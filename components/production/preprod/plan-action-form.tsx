@@ -6,8 +6,10 @@ import { TextareaField } from "@/components/auth/textarea-field";
 import { DialogFormActions } from "@/components/ui/dialog-form-actions";
 import { useWriteSubmit } from "@/components/ui/use-write-submit";
 import { OptionSelect } from "@/components/projects/option-select";
-import { Checkbox } from "@/components/ui/checkbox";
-import { Label } from "@/components/ui/label";
+import { CheckboxField } from "@/components/ui/checkbox-field";
+import { FormHeadTitle } from "@/components/ui/form-head";
+import { FormMore } from "@/components/ui/form-more";
+import { FormRows } from "@/components/ui/form-row";
 import type { Member } from "@/lib/framing/related";
 import { productionPreprod } from "@/lib/i18n/fr/production-preprod";
 import {
@@ -51,7 +53,7 @@ export function PlanActionForm({
   const id = action ? `plan-${action.id}` : "plan-new";
   return (
     <form
-      className="flex flex-col gap-5"
+      className="flex flex-col gap-6"
       onSubmit={(event) => {
         event.preventDefault();
         const data = new FormData(event.currentTarget);
@@ -71,7 +73,7 @@ export function PlanActionForm({
         );
       }}
     >
-      <Field
+      <FormHeadTitle
         id={`${id}-title`}
         name="title"
         label={t.fields.title}
@@ -79,47 +81,57 @@ export function PlanActionForm({
         maxLength={300}
         defaultValue={action?.title ?? ""}
       />
-      <OptionSelect
-        id={`${id}-holder`}
-        name="holder"
-        label={t.fields.holder}
-        items={holderItems(members, contacts)}
-        defaultValue={holderValue(action?.holder ?? null)}
-      />
-      <Field
-        id={`${id}-due`}
-        name="dueDate"
-        type="date"
-        label={t.fields.due}
-        defaultValue={action?.dueDate ?? ""}
-      />
-      {dependencies.length > 0 && (
+      <FormRows>
         <OptionSelect
-          id={`${id}-depends`}
-          name="dependsOn"
-          label={t.fields.dependsOn}
-          multiple
-          max={50}
-          items={Object.fromEntries(dependencies.map((d) => [d.id, d.title]))}
-          defaultValue={action?.dependsOn ?? []}
+          id={`${id}-holder`}
+          name="holder"
+          label={t.fields.holder}
+          items={holderItems(members, contacts)}
+          defaultValue={holderValue(action?.holder ?? null)}
         />
-      )}
-      <div className="flex items-center gap-2">
-        <Checkbox
-          id={`${id}-blocking`}
+        <Field
+          id={`${id}-due`}
+          name="dueDate"
+          type="date"
+          label={t.fields.due}
+          defaultValue={action?.dueDate ?? ""}
+        />
+        {dependencies.length > 0 && (
+          <OptionSelect
+            id={`${id}-depends`}
+            name="dependsOn"
+            label={t.fields.dependsOn}
+            multiple
+            max={50}
+            items={Object.fromEntries(dependencies.map((d) => [d.id, d.title]))}
+            defaultValue={action?.dependsOn ?? []}
+          />
+        )}
+        <CheckboxField
           name="blocking"
+          label={t.fields.blocking}
           defaultChecked={action?.blocking ?? false}
         />
-        <Label htmlFor={`${id}-blocking`}>{t.fields.blocking}</Label>
-      </div>
-      <TextareaField
-        id={`${id}-note`}
-        name="note"
-        label={t.fields.note}
-        rows={2}
-        maxLength={1000}
-        defaultValue={action?.note ?? ""}
-      />
+        <FormMore
+          items={[
+            {
+              key: "note",
+              label: t.fields.note,
+              filled: Boolean(action?.note),
+              content: (
+                <TextareaField
+                  id={`${id}-note`}
+                  name="note"
+                  label={t.fields.note}
+                  rows={2}
+                  maxLength={1000}
+                  defaultValue={action?.note ?? ""}
+                />
+              ),
+            },
+          ]}
+        />
+      </FormRows>
       <FormMessage kind="error">{error}</FormMessage>
       <DialogFormActions
         pending={pending}

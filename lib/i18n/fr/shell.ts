@@ -33,6 +33,8 @@ export const shell = {
     expenses: "Dépenses",
     finance: "Finance",
     deals: "Deals",
+    // The negotiator's own space (Ibé 30/11/2026).
+    myDeals: "Mes deals",
     members: "Équipe",
     feedback: "Retours",
     labo: "Repérage",
@@ -79,6 +81,72 @@ export const shell = {
   home: {
     welcome: (firstName: string) => `Bonjour ${firstName}`,
     welcomeAnonymous: "Bonjour",
+    // The greeting's first word; the first name follows, quieter (as
+    // Finance's overview, after Midday).
+    hello: "Bonjour",
+    // The cards under the greeting (Ibé 30/11/2026: « épurer », cards by
+    // role). Every figure is computed by code; the words only frame them.
+    cards: {
+      label: "Accueil en un coup d'œil",
+      // Short sentences only (Sacha 02/12/2026: « trop de texte pour rien »):
+      // a list is listed, never counted in a sentence before it.
+      also: {
+        title: "Aussi à vous",
+        open: "Tout voir dans Travail",
+      },
+      calls: {
+        title: "À venir",
+        open: "Voir le Calendrier",
+      },
+      finance: {
+        title: (month: string) => `Finance de ${month}`,
+        // « Solde 51 665,50 €. En décembre : +22 280 €, −57 777,99 €. »
+        balance: "Solde ",
+        month: (month: string) => `. En ${month} : `,
+        in: (amount: string) => `+${amount}`,
+        out: (amount: string) => `−${amount}`,
+        late: " en retard",
+        noStatement: "Importez un relevé de compte pour voir le solde.",
+        open: "Voir la Finance",
+      },
+      projects: {
+        title: "Projets",
+        count: (count: number) =>
+          `${count} projet${count > 1 ? "s" : ""} en cours`,
+        // « Prochaine échéance : Assurance 30, Sam. 05/12/2026. »
+        nearest: ". Prochaine échéance : ",
+        open: "Voir les projets",
+      },
+      project: {
+        followed: "Rien ne vous attend ici",
+        due: "Échéance ",
+        open: "Ouvrir le projet",
+        openMove: "Ouvrir l'action",
+      },
+      deals: {
+        title: "Deals",
+        count: (count: number) =>
+          `${count} deal${count > 1 ? "s" : ""} en cours`,
+        toValidate: (count: number) => `${count} à valider`,
+        nothing: ", rien à valider",
+        open: "Voir les deals",
+      },
+      deal: {
+        // What happened on the deal memo, from the circuit's step (Ibé
+        // 30/11/2026: « il a répondu », « il a validé, tu peux l'envoyer »),
+        // without the deal's name: the card's title says it.
+        memo: {
+          reply: (who: string) => `${who} a répondu au deal memo`,
+          replyNobody: "La contrepartie a répondu au deal memo",
+          send: "Deal memo validé, à envoyer",
+          recap: "Deal memo à rédiger",
+          ctr: "Contrat à préparer",
+        },
+        due: (day: string) => ` · pour le ${day}`,
+        nothing: "Rien à faire pour l'instant",
+        open: "Ouvrir le deal",
+      },
+    },
     // Under the greeting: what waits, counted by code (docs/VISION-UX.md § 2).
     body: "Suivez chaque sortie, du cadrage au bilan",
     // After the summary, for whoever reads Finance (UX test of 15/11/2026).
@@ -363,7 +431,7 @@ export const shell = {
       selectionAllSelected: "Aucune autre sélection.",
       selectionRemove: (name: string) => `Retirer ${name}`,
       noSelection:
-        "Aucune sélection d'artistes au Catalogue : nommez les invités ci-dessous, ou ajoutez-les ensuite dans le projet.",
+        "Aucune sélection d'artistes au Catalogue : invitez les artistes sur leurs titres, ou ajoutez-les ensuite dans le projet.",
       // Under the selection chosen: who comes, and how.
       guests: (count: number) =>
         count === 1 ? "1 artiste importé" : `${count} artistes importés`,
@@ -384,8 +452,21 @@ export const shell = {
       // The guests named in the form (test UX du 12/11/2026: a collective
       // was created without them), beside or instead of a selection.
       guestsField: "Artistes invités",
-      guestAlready: (name: string) => `${name} est déjà invité.`,
       guestIsMain: (name: string) => `${name} est l'artiste principal.`,
+      // Each guest on their son (03/12/2026): a card per title chosen.
+      addGuest: "Invité",
+      addGuestOn: (where: string) => `Ajouter un invité sur ${where}`,
+      guestsOf: (where: string) => `Invités sur ${where}`,
+      removeGuest: (name: string, where: string) =>
+        `Retirer ${name} de ${where}`,
+      removeSon: (title: string) => `Retirer ${title}`,
+      guestOnCard: (name: string) => `${name} est déjà ici.`,
+      // Where an artist already is, in the search of « + Invité ».
+      guestOn: (title: string) => `sur ${title}`,
+      guestLoose: "sans son",
+      // The only way to a title « à nommer ».
+      loose: "Sans son",
+      looseAdd: "Invité sans son",
     },
     // Creating transmits it to the chosen project manager (submitHint).
     submit: "Créer le projet",
@@ -463,6 +544,8 @@ export const shell = {
             : `Cet artiste participe aux titres ${new Intl.ListFormat("fr-FR", { type: "conjunction" }).format(titles.map((t) => `« ${t} »`))}. Retirez ses participations avant d'en faire l'artiste principal.`,
       selectionRequired: "Choisissez une de vos sélections d'artistes.",
       invalidGuests: "Choisissez les artistes invités dans la liste.",
+      guestTitleNotChosen:
+        "Un invité est sur un titre retiré du projet. Retirez-le ou placez-le sur un titre choisi.",
       selectionNotFound:
         "Cette sélection n'existe plus. Choisissez-en une autre.",
       notSelectionHolder:
@@ -537,10 +620,13 @@ export const shell = {
     legalSteps: {
       label: "Étapes juridiques",
       soon: "Bientôt disponible",
-      inventory: "État des lieux",
-      framing: "Cadrage juridique",
+      // The overview's two chevrons (« inventory », « plan »): the Dossier,
+      // then its démarches (one model for every project since 04/12/2026:
+      // no État des lieux, Cadrage juridique nor Plan d'action any more).
+      inventory: "Dossier",
+      framing: "Questions",
       confirmation: "Confirmation",
-      plan: "Plan d'action",
+      plan: "Démarches",
       tracking: "Suivi",
       // The branches' pages, each opened from an action of the plan.
       branches: {
@@ -674,6 +760,12 @@ export const shell = {
       deal: "Deals",
       call: "Calls",
       session: "Sessions studio",
+      // Finance's records, for who reads Finance (30/11/2026).
+      envelope: "Budgets",
+      spend: "Dépenses",
+      income: "Entrées",
+      proof: "Justificatifs",
+      transaction: "Opérations bancaires",
       action: "Créer",
     },
     untitled: "Sans titre",

@@ -4,6 +4,7 @@ import { useState, type KeyboardEvent, type PointerEvent } from "react";
 
 import { DayAxis } from "@/components/ui/day-axis";
 import type { TreasuryPoint } from "@/lib/finance/treasury";
+import { ChartReading } from "@/components/finance/chart-reading";
 import {
   lineIndices,
   linePath,
@@ -18,6 +19,10 @@ import { formatAmount, formatAmountCompact } from "@/lib/utils/money";
 const fr = { treasury };
 
 const amount = (cents: number) => formatAmount(cents, { ht: false });
+
+// Beyond this share of the line, the reading jumps instead of gliding (a
+// long glide would trail behind the pointer).
+const FAR = 0.3;
 
 /** Round bounds and four steps: 1, 2, 2.5 or 5 times a power of ten. */
 function axis(low: number, high: number) {
@@ -38,7 +43,7 @@ function axis(low: number, high: number) {
  * and the low point (lib/finance/treasury-line.ts, Sacha 24/11/2026), one ink, the real balance solid up to
  * today, the forecast dashed after it, the minimum reserve dotted amber,
  * the low point marked; the grid in faint dashes. Hover, touch or the arrow keys
- * read the balance of a point of the line. The figures it draws are those of the calendar
+ * read the balance of a point of the line, where it is (ChartReading). The figures it draws are those of the calendar
  * below it (lib/finance/treasury.ts).
  */
 export function TreasuryChart({
@@ -53,7 +58,12 @@ export function TreasuryChart({
   tall?: boolean;
 }) {
   const t = fr.treasury.chart;
-  const [active, setActive] = useState<number | null>(null);
+  // The point read, and whether it was reached by a jump (the first one,
+  // or far from the one before): no glide then.
+  const [hover, setHover] = useState<{ index: number; jump: boolean } | null>(
+    null,
+  );
+  const active = hover?.index ?? null;
   const values = points.map((p) => p.cents);
   const {
     bottom,
@@ -87,13 +97,23 @@ export function TreasuryChart({
   // (Ibé 16/11/2026: see the days or the months).
   const ticks = dayTicks(points.map((p) => p.day));
 
+  function moveTo(next: number) {
+    setHover((current) =>
+      current?.index === next
+        ? current
+        : {
+            index: next,
+            jump: !current || Math.abs(next - current.index) > last * FAR,
+          },
+    );
+  }
   function pick(event: PointerEvent<HTMLDivElement>) {
     const box = event.currentTarget.getBoundingClientRect();
     const ratio = Math.min(
       Math.max((event.clientX - box.left) / box.width, 0),
       1,
     );
-    setActive(nearestIndex(picked, Math.round(ratio * last)));
+    moveTo(nearestIndex(picked, Math.round(ratio * last)));
   }
   function key(event: KeyboardEvent<HTMLDivElement>) {
     const step = {
@@ -104,12 +124,10 @@ export function TreasuryChart({
     }[event.key];
     if (step === undefined) return;
     event.preventDefault();
-    setActive((current) => {
-      const from = picked.indexOf(
-        nearestIndex(picked, current ?? Math.max(todayIndex, 0)),
-      );
-      return picked[Math.min(Math.max(from + step, 0), picked.length - 1)];
-    });
+    const from = picked.indexOf(
+      nearestIndex(picked, active ?? Math.max(todayIndex, 0)),
+    );
+    moveTo(picked[Math.min(Math.max(from + step, 0), picked.length - 1)]);
   }
 
   return (
@@ -145,8 +163,8 @@ export function TreasuryChart({
           )}
           onPointerMove={pick}
           onPointerDown={pick}
-          onPointerLeave={() => setActive(null)}
-          onBlur={() => setActive(null)}
+          onPointerLeave={() => setHover(null)}
+          onBlur={() => setHover(null)}
           onKeyDown={key}
         >
           <svg
@@ -219,16 +237,6 @@ export function TreasuryChart({
               vectorEffect="non-scaling-stroke"
               className="stroke-[var(--text-tertiary)]"
             />
-            {shown && (
-              <line
-                x1={x(active ?? 0)}
-                x2={x(active ?? 0)}
-                y1="0"
-                y2="100"
-                vectorEffect="non-scaling-stroke"
-                className="stroke-[var(--text-tertiary)]"
-              />
-            )}
           </svg>
           {lowIndex >= 0 && (
             <span
@@ -238,31 +246,14 @@ export function TreasuryChart({
             />
           )}
           {shown && active !== null && (
-            <>
-              <span
-                aria-hidden
-                className="absolute size-2.5 -translate-1/2 rounded-full bg-[var(--text-primary)] ring-2 ring-card"
-                style={{ left: `${x(active)}%`, top: `${y(shown.cents)}%` }}
-              />
-              <span
-                aria-live="polite"
-                className={cn(
-                  "pointer-events-none absolute top-0 z-10 flex w-max flex-col gap-0.5 rounded-lg border border-border bg-popover px-2.5 py-2 text-caption text-popover-foreground shadow-md",
-                  active > last / 2
-                    ? "-translate-x-[calc(100%+8px)]"
-                    : "translate-x-2",
-                )}
-                style={{ left: `${x(active)}%` }}
-              >
-                <span className="text-[color:var(--text-secondary)]">
-                  {formatShortDay(shown.day, { bare: true })} ·{" "}
-                  {shown.forecast ? t.forecast : t.real}
-                </span>
-                <span className="font-semibold tabular-nums">
-                  {amount(shown.cents)}
-                </span>
-              </span>
-            </>
+            <ChartReading
+              x={x(active)}
+              y={y(shown.cents)}
+              glide={!hover?.jump}
+              day={formatShortDay(shown.day, { bare: true })}
+              kind={shown.forecast ? t.forecast : t.real}
+              value={amount(shown.cents)}
+            />
           )}
         </div>
         <DayAxis

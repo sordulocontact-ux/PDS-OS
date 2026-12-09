@@ -4,6 +4,7 @@ import { tool } from "ai";
 import { z } from "zod";
 
 import { personName } from "@/lib/projects/types";
+import { askUserTool } from "@/lib/assistant/ask-user-tool";
 import { matchByName } from "@/lib/assistant/fuzzy-name";
 import {
   findArtistsTool,
@@ -22,6 +23,9 @@ import { showChartTool } from "@/lib/assistant/show/chart";
 import { exportListTool } from "@/lib/assistant/show/export";
 import { makePdfTool } from "@/lib/assistant/show/pdf";
 import { proposeArtistTool } from "@/lib/assistant/propose/artist";
+import { proposeBudgetLineTool } from "@/lib/assistant/propose/budget";
+import { proposeBudgetsTool } from "@/lib/assistant/propose/budgets";
+import { proposeSpendImportTool } from "@/lib/assistant/propose/spend-import";
 import { proposeContractTool } from "@/lib/assistant/propose/contract";
 import { proposeContractTemplateTool } from "@/lib/assistant/propose/contract-template";
 import { proposeFeedbackTool } from "@/lib/assistant/propose/feedback";
@@ -29,11 +33,10 @@ import { feedbackReviewTools } from "@/lib/assistant/propose/feedback-review";
 import { proposeMasterTool } from "@/lib/assistant/propose/master";
 import { proposeMeetingTool } from "@/lib/assistant/propose/meeting";
 import { proposeNetworkContactTool } from "@/lib/assistant/propose/network-contact";
+import { proposeNetworkListTool } from "@/lib/assistant/propose/network-list";
+import { proposeNetworkListPeopleTool } from "@/lib/assistant/propose/network-list-people";
 import { proposeProjectTool } from "@/lib/assistant/propose/project";
-import {
-  proposeBudgetLineTool,
-  proposeTaskTool,
-} from "@/lib/assistant/propose/project-items";
+import { proposeTaskTool } from "@/lib/assistant/propose/project-items";
 import { proposeTitleItemTool } from "@/lib/assistant/propose/title-item";
 import { uniqueSources, type Source } from "@/lib/assistant/sources";
 import { fillPageTestDataTool } from "@/lib/assistant/test-data/fill-tool";
@@ -78,6 +81,7 @@ export function createAssistantTools(
     export_list: exportListTool(access),
     make_pdf: makePdfTool(pagePath),
     report_gap: reportGapTool(),
+    ask_user: askUserTool(),
     find_artists: findArtistsTool(),
     find_masters: findMastersTool(),
     propose_artist: proposeArtistTool(context),
@@ -87,9 +91,13 @@ export function createAssistantTools(
     propose_contract_template: proposeContractTemplateTool(context),
     propose_contract: proposeContractTool(context),
     propose_network_contact: proposeNetworkContactTool(context),
+    propose_network_list: proposeNetworkListTool(context),
+    propose_network_list_people: proposeNetworkListPeopleTool(context),
     propose_task: proposeTaskTool(context),
     propose_meeting: proposeMeetingTool(context),
     propose_budget_line: proposeBudgetLineTool(context),
+    propose_budgets: proposeBudgetsTool(context),
+    propose_spend_import: proposeSpendImportTool(context),
     propose_feedback: proposeFeedbackTool(context),
     ...(can(access, "read_feedback") ? feedbackReviewTools(context) : {}),
     ...(isTestDataEnabled()

@@ -35,7 +35,7 @@ export const legalFormalities = {
     complete: "Enregistrée par la SACEM : la déclaration est terminée.",
     reject: "Rejet enregistré : préparez une nouvelle déclaration.",
     restart:
-      "Nouvelle déclaration : le dossier est rouvert, l'historique reste.",
+      "Nouvelle déclaration : le dossier est rouvert, rien n'est effacé.",
   },
   statuses: {
     none: "Pas encore ouverte",
@@ -116,6 +116,39 @@ export const legalFormalities = {
     confirm: "Confirmer son rôle",
     confirmed: "Rôle confirmé",
   },
+  // The bulletin generated, read as a document (audit du Juridique, lot 5).
+  summary: {
+    work: "Œuvre.",
+    creators: "Créateurs.",
+    publishers: "Éditeurs.",
+    sharing: "Répartition.",
+    exploitation: "Exploitation.",
+    performedBy: (who: string) => `interprétée par ${who}`,
+    noPublisher: "Aucun éditeur.",
+    publisherOf: (name: string, of: string) => `${name}, éditeur de ${of}`,
+    phonoUsual: "Parts Phono : auteur 25 %, compositeur 25 %, éditeur 50 %.",
+    phonoNoPublisher: "Parts Phono : auteur 50 %, compositeur 50 %.",
+    phono: (a: string, c: string, p: string) =>
+      `Parts Phono : auteur ${a} %, compositeur ${c} %, éditeur ${p} %.`,
+    // Rubrique D only changes the split inside each category, never between
+    // them (notice du bulletin 725): said so, or « comme les parts Phono »
+    // read beside a third of the DEP each looked like a lie (07/12/2026).
+    depDr: {
+      follow_phono:
+        "DEP et DR : entre catégories selon le Règlement général, dans chaque catégorie comme les parts Phono.",
+      statutory: "DEP et DR : partage égal du Règlement général de la SACEM.",
+    } as Record<string, string>,
+    firstOn: (day: string) => `Première exploitation le ${day}`,
+    territories: (where: string) => `territoires : ${where}`,
+    edit: "Modifier le bulletin",
+  },
+  // What is left to decide on the dossier, then what PDS OS filled.
+  toDecide: "À décider",
+  filledByPds: "Ce que PDS OS a rempli",
+  confirmTaken: (n: number) =>
+    n > 1
+      ? `Confirmer les ${n} valeurs reprises`
+      : "Confirmer la valeur reprise",
   qualities: {
     author: "Auteur",
     composer: "Compositeur",
@@ -172,8 +205,9 @@ export const legalFormalities = {
       "Calculées par PDS OS : la part de la catégorie multipliée par la part de chacun dedans. Le total fait toujours 100 %.",
   },
   sharing: {
-    // JUR-02: computed by the code, checked by a person.
-    toCheck: "Calculées par le code depuis les parts de l'œuvre : à vérifier",
+    // JUR-02: computed by the code, checked by a person (how it is computed
+    // stays in the ⓘ of the title: nothing for the machine here).
+    toCheck: "À vérifier ligne par ligne avant de cocher",
     check: "J'ai vérifié les parts DEP et DR",
     title: "Aperçu des DEP et DR",
     intro:
@@ -397,7 +431,7 @@ export const legalFormalities = {
     submitBody:
       "Déposez la version signée sur l'espace SACEM, puis gardez ici l'accusé de dépôt. Déposé ne veut pas dire enregistré : la SACEM répondra.",
     submitFile: "Accusé de dépôt (PDF)",
-    submitProof: "Note (facultatif : date, référence)",
+    submitProof: "Note",
     proofHint: "Un PDF de 20 Mo au plus.",
     proofChosen: (name: string) => `Fichier choisi : ${name}`,
     proofMissing: "Joignez le PDF : c'est la preuve.",

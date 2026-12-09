@@ -28,9 +28,9 @@ export const sourceOf = (value: FormDataEntryValue | null) => {
 };
 
 /**
- * « Dépôt manuel effectué dans The Orchard » (proto `UI.declare`): the date,
- * The Orchard's identifier and a proof, all three optional and their
- * absence kept visible, then « Déclarer le dépôt ». The proof goes to the
+ * The card « Dépôt fait » (audit du 04/12/2026, lot 8): the date (today),
+ * The Orchard's identifier, where it was made and a proof, all optional and
+ * their absence kept visible on the line, then « Déclarer le dépôt ». The proof goes to the
  * private bucket first, and is removed if the declaration is refused.
  */
 export function DepositForm({
@@ -76,13 +76,12 @@ export function DepositForm({
   };
 
   return (
-    <form noValidate onSubmit={submit} className="flex flex-col gap-3">
-      <h3 className="text-[length:var(--type-body-md)] leading-[var(--type-body-md-lh)] font-semibold">
-        {t.title}
-      </h3>
-      <p className="text-[length:var(--type-body-sm)] leading-[var(--type-body-sm-lh)] text-[color:var(--text-secondary)]">
-        {t.body}
-      </p>
+    <form
+      noValidate
+      onSubmit={submit}
+      className="flex flex-col gap-3 rounded-xl border border-[color:var(--border-hairline)] bg-card p-4"
+    >
+      <h3 className="text-body-md font-semibold">{t.doneCard}</h3>
       <div className="grid gap-3 sm:grid-cols-2">
         <Field
           name="declaredOn"

@@ -87,7 +87,6 @@ export function ProposeSplitButton({
     showLinks(title, links, `${fr.legalDocuments.split.proposed}.`);
   return (
     <Button
-      size="sm"
       disabled={pending}
       aria-busy={pending || undefined}
       onClick={() =>

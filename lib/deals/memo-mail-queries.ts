@@ -3,10 +3,7 @@ import "server-only";
 import { dealMemoAddress } from "@/lib/email/deal-memo-address";
 import { inboxEnabled } from "@/lib/email/inbox";
 import { emailEnabled } from "@/lib/email/send";
-import {
-  contactAddressOf,
-  withPrivateDetails,
-} from "@/lib/network/private-details";
+import { withPrivateDetails } from "@/lib/network/private-details";
 import { personName } from "@/lib/projects/types";
 import { createClient } from "@/lib/supabase/server";
 
@@ -100,22 +97,18 @@ export function dealMailSetup(dealId: string): {
   };
 }
 
-/** To whom the validated memo goes back by default: the address that sent
- * the latest memo received, else the counterpart's address in the Réseau;
- * a music deal has none (Sacha 24/11/2026: « ça doit être pré-rempli »),
- * then the deal's contacts, the artist's manager, the artist's own Réseau
- * contact, the first with an address. Each read only by whoever may (a
- * private contact's address stays hidden); else nobody known. */
-export async function memoReplyTo(
-  latestFrom: string | null,
-  deal: { id: string; counterpartId: string | null; artistId: string | null },
-): Promise<{
-  name: string;
-  email: string;
-  source: "email" | "network";
-} | null> {
-  if (latestFrom)
-    return { name: latestFrom, email: latestFrom, source: "email" };
+/** The deal's contact a memo written by PDS is addressed to (Sacha
+ * 24/11/2026: « ça doit être pré-rempli »): the counterpart, then the deal's
+ * contacts, the artist's manager, the artist's own Réseau contact — the
+ * first with an address, else the first whose coordinates the reader may
+ * read (no address yet: written in the mail, then kept on « Enregistrer »,
+ * Sacha 02/12/2026). A private contact's address stays hidden to whoever
+ * may not read it, and such a contact is never offered to complete. */
+export async function memoRecipientContact(deal: {
+  id: string;
+  counterpartId: string | null;
+  artistId: string | null;
+}): Promise<{ id: string; name: string; email: string | null } | null> {
   const supabase = await createClient();
   const [contacts, managers, artist] = await Promise.all([
     supabase
@@ -139,15 +132,47 @@ export async function memoReplyTo(
       : null,
   ]);
   const candidates = [
-    deal.counterpartId,
-    ...(contacts.data ?? []).map((row) => row.contact_id),
-    ...(managers?.data ?? []).map((row) => row.contact_id),
-    ...(artist?.data ?? []).map((row) => row.id),
-  ].filter((id): id is string => Boolean(id));
-  for (const id of new Set(candidates)) {
-    const contact = await contactAddressOf(supabase, id);
-    if (contact?.email)
-      return { name: contact.name, email: contact.email, source: "network" };
-  }
-  return null;
+    ...new Set(
+      [
+        deal.counterpartId,
+        ...(contacts.data ?? []).map((row) => row.contact_id),
+        ...(managers?.data ?? []).map((row) => row.contact_id),
+        ...(artist?.data ?? []).map((row) => row.id),
+      ].filter((id): id is string => Boolean(id)),
+    ),
+  ];
+  if (candidates.length === 0) return null;
+  const { data, error } = await supabase
+    .from("network_contacts")
+    .select("id, name, email, private_owner_person_id, archived_at")
+    .in("id", candidates);
+  if (error) console.error("memoRecipientContact:", error.message);
+  const { rows, hidden } = await withPrivateDetails(supabase, data ?? []);
+  const byId = new Map(rows.map((c) => [c.id, c]));
+  const ordered = candidates.flatMap((id) => byId.get(id) ?? []);
+  const found =
+    ordered.find((c) => c.email) ??
+    ordered.find((c) => !c.archived_at && !hidden.has(c.id));
+  return found
+    ? { id: found.id, name: found.name, email: found.email ?? null }
+    : null;
+}
+
+/** To whom the validated memo goes back by default: the address that sent
+ * the latest memo received, else the deal's contact with an address
+ * (memoRecipientContact); else nobody known. */
+export async function memoReplyTo(
+  latestFrom: string | null,
+  deal: { id: string; counterpartId: string | null; artistId: string | null },
+): Promise<{
+  name: string;
+  email: string;
+  source: "email" | "network";
+} | null> {
+  if (latestFrom)
+    return { name: latestFrom, email: latestFrom, source: "email" };
+  const contact = await memoRecipientContact(deal);
+  return contact?.email
+    ? { name: contact.name, email: contact.email, source: "network" }
+    : null;
 }

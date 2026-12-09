@@ -1,6 +1,5 @@
-import { ProjectHeader } from "@/components/projects/project-header";
-import { JourneyLayout } from "@/components/shell/journey/journey-layout";
-import { JourneySpine } from "@/components/shell/journey/journey-spine";
+import { JourneyFrieze } from "@/components/marketing/plan/journey-frieze";
+import { ObjectPage } from "@/components/marketing/plan/object-page";
 import {
   StepPanel,
   type StepSlots,
@@ -11,7 +10,9 @@ import {
   StepToolsBlock,
 } from "@/components/shell/module/step-tools-block";
 import { WhoDoesWhatButton } from "@/components/shell/module/who-does-what-button";
+import { marketingActions } from "@/lib/i18n/fr/marketing-actions";
 import { reviewJourney } from "@/lib/i18n/fr/review-journey";
+import { bilanSteps } from "@/lib/marketing/plan/bilan-steps";
 import { reviewJourneyContext } from "@/lib/marketing/review/context";
 import { loadStanding } from "@/lib/marketing/review/standing-data";
 import { stepChoiceKey, type StepRef } from "@/lib/step-tools/model";
@@ -20,7 +21,7 @@ import { reviewStepHref, type ReviewStepKey } from "@/lib/ui/review-steps";
 
 import { StandingCard } from "./standing-card";
 
-const fr = { reviewJourney };
+const fr = { reviewJourney, marketingActions };
 
 const t = fr.reviewJourney;
 
@@ -56,47 +57,35 @@ export async function ReviewStepFrame({
     label: s.title,
   }));
   return (
-    <JourneyLayout
-      spine={<JourneySpine steps={steps} openKey={stepKey} />}
-      head={
-        <>
-          <ProjectHeader
-            projectId={projectId}
-            steps={steps}
-            head={step}
-            actions={
-              <WhoDoesWhatButton
-                roles={[
-                  {
-                    key: "owner",
-                    label: t.roles.owner,
-                    kind: "exec",
-                    holder: owner ? { name: owner.name } : null,
-                    what: t.roles.ownerWhat,
-                  },
-                  {
-                    key: "validator",
-                    label: t.roles.validator,
-                    kind: "valid",
-                    holder: validator ? { name: validator.name } : null,
-                    what: t.roles.validatorWhat,
-                  },
-                ]}
-              />
-            }
-          />
-          <ModuleAttention
-            stepRef={stepRef}
-            modules={["review"]}
-            steps={choices}
-          />
-          <StandingCard
-            {...standing}
-            action={reviewStepHref(projectId, stepKey)}
-          />
-        </>
+    <ObjectPage
+      projectId={projectId}
+      title={fr.marketingActions.page.bilan}
+      frieze={
+        <JourneyFrieze steps={bilanSteps(projectId, steps)} open={stepKey} />
+      }
+      actions={
+        <WhoDoesWhatButton
+          roles={[
+            {
+              key: "owner",
+              label: t.roles.owner,
+              kind: "exec",
+              holder: owner ? { name: owner.name } : null,
+              what: t.roles.ownerWhat,
+            },
+            {
+              key: "validator",
+              label: t.roles.validator,
+              kind: "valid",
+              holder: validator ? { name: validator.name } : null,
+              what: t.roles.validatorWhat,
+            },
+          ]}
+        />
       }
     >
+      <ModuleAttention stepRef={stepRef} modules={["review"]} steps={choices} />
+      <StandingCard {...standing} action={reviewStepHref(projectId, stepKey)} />
       <StepPanel
         step={step}
         steps={steps}
@@ -122,6 +111,6 @@ export async function ReviewStepFrame({
       >
         {children}
       </StepPanel>
-    </JourneyLayout>
+    </ObjectPage>
   );
 }

@@ -1,3 +1,4 @@
+import { FactSourceHint } from "@/components/ui/fact-source-hint";
 import { ToneCallout } from "@/components/ui/tone-callout";
 import { cn } from "@/lib/utils";
 import { nestedCardClass } from "@/components/ui/nested-card";
@@ -83,45 +84,49 @@ export function DepDrPreview({
       aria-labelledby="dep-dr-preview"
       className={cn(nestedCardClass, "flex flex-col gap-3")}
     >
-      <h4 id="dep-dr-preview" className="text-body-md font-semibold">
+      {/* What DEP and DR are, the rule and its version: behind the ⓘ
+          (audit du Juridique du 04/12/2026, G6); one line per right holder,
+          never a table of five columns (G2). */}
+      <h4
+        id="dep-dr-preview"
+        className="flex items-center gap-1 text-body-md font-semibold"
+      >
         {t.title}
+        <FactSourceHint
+          label={[
+            t.intro,
+            shown.rule ? t.rule(shown.rule.source) : null,
+            t.confirm,
+          ]
+            .filter(Boolean)
+            .join(" ")}
+        />
       </h4>
-      <p className="text-body-sm text-muted-foreground">{t.intro}</p>
       {shown.alerts.map((alert, i) => (
         <ToneCallout key={i} tone="warning">
           {alertText(alert, quality)}
         </ToneCallout>
       ))}
-      <div className="overflow-x-auto">
-        <table className="w-full text-sm tabular-nums">
-          <thead>
-            <tr className="text-left text-muted-foreground">
-              <th className="py-1.5 pr-3 font-medium">{t.columns.name}</th>
-              <th className="py-1.5 pr-3 font-medium">{t.columns.category}</th>
-              <th className="py-1.5 pr-3 text-right font-medium">
-                {t.columns.phono}
-              </th>
-              <th className="py-1.5 pr-3 text-right font-medium">
-                {t.columns.dep}
-              </th>
-              <th className="py-1.5 text-right font-medium">{t.columns.dr}</th>
-            </tr>
-          </thead>
-          <tbody className="divide-y">
-            {shown.lines.map((line, i) => (
-              <tr key={i}>
-                <td className="py-1.5 pr-3 font-medium break-words">
-                  {line.name}
-                </td>
-                <td className="py-1.5 pr-3">{quality(line.quality)}</td>
-                <td className="py-1.5 pr-3 text-right">{share(line.phono)}</td>
-                <td className="py-1.5 pr-3 text-right">{share(line.dep)}</td>
-                <td className="py-1.5 text-right">{share(line.dr)}</td>
-              </tr>
-            ))}
-          </tbody>
-        </table>
-      </div>
+      <ul className="flex flex-col divide-y divide-[color:var(--border-hairline)]">
+        {shown.lines.map((line, i) => (
+          <li
+            key={i}
+            className="flex flex-wrap items-baseline justify-between gap-x-4 gap-y-1 py-2"
+          >
+            <span className="min-w-0 break-words">
+              <span className="font-medium">{line.name}</span>
+              <span className="text-[color:var(--text-secondary)]">
+                {" · "}
+                {quality(line.quality)}
+              </span>
+            </span>
+            <span className="text-body-sm">
+              {t.columns.phono} {share(line.phono)} · {t.columns.dep}{" "}
+              {share(line.dep)} · {t.columns.dr} {share(line.dr)}
+            </span>
+          </li>
+        ))}
+      </ul>
       <div className="flex flex-col gap-1">
         <p className="text-sm font-medium">{t.effectTitle}</p>
         {effects.length === 0 ? (
@@ -131,7 +136,7 @@ export function DepDrPreview({
             <p className="text-body-sm text-muted-foreground">
               {t.effectIntro}
             </p>
-            <ul className="flex list-disc flex-col gap-0.5 pl-5 text-sm tabular-nums">
+            <ul className="flex list-disc flex-col gap-0.5 pl-5 text-sm">
               {effects.map((e) => (
                 <li key={e}>{e}</li>
               ))}
@@ -139,10 +144,6 @@ export function DepDrPreview({
           </>
         )}
       </div>
-      <p className="text-caption text-muted-foreground">
-        {shown.rule ? `${t.rule(shown.rule.source)} ` : ""}
-        {t.confirm}
-      </p>
     </section>
   );
 }

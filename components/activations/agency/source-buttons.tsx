@@ -3,14 +3,15 @@
 import { IconPlus } from "nucleo-sharp-essential";
 import { useState, useTransition } from "react";
 import { toast } from "@/components/ui/toast";
+import { DialogFormActions } from "@/components/ui/dialog-form-actions";
 
 import { Field } from "@/components/auth/field";
 import { FormMessage } from "@/components/auth/form-message";
-import { Button } from "@/components/ui/button";
 import { IconDownload } from "@/components/icons";
 import { ConfirmDialog } from "@/components/ui/confirm-dialog";
 import { DialogButton } from "@/components/ui/dialog-button";
 import { RowActions } from "@/components/ui/row-actions";
+import { FormRows } from "@/components/ui/form-row";
 import { useWriteSubmit } from "@/components/ui/use-write-submit";
 import {
   AGENCY_FIELDS,
@@ -43,7 +44,6 @@ export function AddSourceButton({
       icon={IconPlus}
       variant="default"
       title={t.sources.addTitle}
-      description={t.sources.addDescription}
       wide
     >
       {(close) => (
@@ -86,20 +86,18 @@ function ManualRowForm({
         run(() => addManualAgencyRow({ projectId, sourceId, values }));
       }}
     >
-      <div className="grid gap-3 sm:grid-cols-2">
+      <FormRows>
         {fields.map((f) => (
           <Field key={f} name={f} label={t.fieldLabels[f]} maxLength={2000} />
         ))}
-      </div>
+      </FormRows>
       {error && <FormMessage kind="error">{error}</FormMessage>}
-      <div className="flex flex-wrap justify-end gap-2">
-        <Button type="button" variant="outline" size="lg" onClick={onDone}>
-          {fr.activations.cancel}
-        </Button>
-        <Button type="submit" size="lg" disabled={pending}>
-          {pending ? fr.activations.saving : t.sources.addRow}
-        </Button>
-      </div>
+      <DialogFormActions
+        pending={pending}
+        submitLabel={t.sources.addRow}
+        pendingLabel={fr.activations.saving}
+        onCancel={onDone}
+      />
     </form>
   );
 }
@@ -120,7 +118,6 @@ export function ManualRowButton({
       size="xs"
       variant={variant}
       title={t.sources.addRowTitle}
-      description={t.sources.addRowDescription}
       wide
     >
       {(close) => <ManualRowForm {...props} onDone={close} />}

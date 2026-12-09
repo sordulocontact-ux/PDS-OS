@@ -117,6 +117,9 @@ export const budget = {
       "Cette dépense suit une facture : son montant et son état changent avec elle.",
     generic: "La dépense n'a pas pu être enregistrée. Réessayez.",
     partOther: "Ce sous-budget n'est pas celui du budget de la dépense.",
+    // A new spend is never written « Hors budget » (Ibé, 30/11/2026).
+    offBudgetNew:
+      "Une nouvelle dépense va dans un budget : choisissez un projet, un artiste ou un autre budget.",
   },
   add: "Ajouter une dépense",
   edit: (label: string) => `Modifier « ${label} »`,
@@ -131,7 +134,10 @@ export const budget = {
       "Un libellé, un montant et son statut suffisent : le classement est proposé, à corriger si besoin. La dépense rejoint le Budget du projet.",
     loading: "Chargement…",
     label: "Libellé",
+    // The head of the form, as the spend's sheet (30/11/2026).
+    labelPlaceholder: "Libellé de la dépense",
     amount: "Montant HT (€)",
+    amountUnit: "€ HT",
     followsInvoice:
       "Le montant et l'état suivent la facture : ils changent quand elle est reçue, puis payée.",
     labelMissing:
@@ -145,12 +151,13 @@ export const budget = {
     targetPlaceholder: "Choisir un projet ou un artiste",
     targetSearch: "Rechercher un projet ou un artiste",
     targetNone: "Aucun projet ni artiste ne correspond.",
-    // For the Finance, who also has cost centers and « Hors budget » (UX test of 15/11/2026).
+    // For the Finance, who also has cost centers. Everything goes in a
+    // budget, « Hors budget » is no more offered (Ibé, 30/11/2026).
     finance: {
-      targetPlaceholder: "Projet, artiste, autre budget ou hors budget",
+      targetPlaceholder: "Projet, artiste ou autre budget",
       targetSearch: "Rechercher un projet, un artiste, un budget…",
       targetNone:
-        "Rien ne correspond. Une dépense de structure (loyer, abonnement) va dans « Hors budget ».",
+        "Rien ne correspond. Une dépense de structure, de vie quotidienne ou de salaire va dans un autre budget : créez-le dans Finance › Budgets.",
     },
     targetMissing: "Choisissez à quoi va la dépense.",
     // Its kind as a badge after the name (Sacha 11/11/2026), « récent » beside.
@@ -163,15 +170,13 @@ export const budget = {
     targetRecent: "récent",
     quickTitle: "Nouvelle dépense",
     offBudget: "Hors budget",
-    // Its line in « Pour », beside its « Hors budget » badge: found by
-    // « loyer », « structure », « aucun ».
-    offBudgetOption: "Loyer, abonnement, frais de structure (aucun projet)",
     subpost: "Sous-poste",
     part: "Sous-budget",
     partNone: "Aucun",
-    offBudgetHint: "Sur aucun budget : les Alertes de Finance la signalent.",
+    // Nothing to put a spend in. The Finance's own budgets are created in
+    // Finance › Budgets (Structure, Vie quotidienne, Salaires…).
     noTargets:
-      "Vous ne menez aucun projet et ne lisez pas le budget des artistes : aucune dépense à saisir ici.",
+      "Aucun budget où ranger une dépense : vous ne menez aucun projet et ne lisez pas le budget des artistes. La Finance crée d'abord un budget (Structure, Vie quotidienne, Salaires…) dans Finance › Budgets.",
     spentOnMissing: "Indiquez le jour de la dépense.",
     missingCount: (n: number) =>
       n > 1 ? `${n} champs à compléter.` : "Un champ à compléter.",
@@ -189,6 +194,10 @@ export const budget = {
     linkSuggestion: (label: string) =>
       `Proposé : ${label} (même mot dans le libellé).`,
     attachment: "Justificatif (photo du ticket, facture)",
+    // Its row in the form, as in the spend's sheet (30/11/2026).
+    attachmentRow: "Justificatif",
+    attachmentNone: "Pas encore",
+    attachmentJoin: "Joindre le justificatif",
     // An artist's spend: the receipt is kept with the artist, read by the
     // budget's readers only.
     attachmentHintArtist:
@@ -197,6 +206,18 @@ export const budget = {
     attachmentOf: (label: string) => `Justificatif de la dépense « ${label} »`,
     attachmentFailed:
       "Le justificatif n'a pas pu être déposé. Réessayez, ou enregistrez la dépense sans lui.",
+    // « Ajouter une dépense » begins with its document (« Facture à gauche »,
+    // 02/12/2026): dropped, read, shown beside the form.
+    document: {
+      drop: "Déposez le justificatif",
+      hint: "PDF, PNG ou JPEG : le formulaire se remplit d'après lui.",
+      skip: "Saisir sans justificatif",
+      show: "Voir le justificatif",
+      hide: "Masquer le justificatif",
+      replace: "Remplacer",
+      reading: "Lecture du justificatif…",
+      preview: "Justificatif de la dépense",
+    },
     none: "Aucun",
     note: "Note",
     save: "Enregistrer",
@@ -230,7 +251,6 @@ export const budget = {
     search: "Rechercher",
     noMatch: "Aucun résultat",
     rebillable: "Refacturable",
-    rebillableHint:
-      "Refacturée à un client ou un partenaire : une entrée attendue est prévue pour elle.",
+    rebillableChoices: { no: "Non", yes: "Oui" },
   },
 } as const;

@@ -31,7 +31,6 @@ export function ConfirmIntentionGroup({
     <DimensionConfirm
       label={t.label(count)}
       pendingLabel={t.pending}
-      hint={t.hint(count)}
       pending={pending}
       onConfirm={() =>
         run(() => confirmDesignTargetProposals(projectId, target))

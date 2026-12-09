@@ -21,12 +21,7 @@ export function AddLocationButton({
   sheetId: string;
 }) {
   return (
-    <DialogButton
-      label={t.add}
-      icon={IconPlus}
-      title={t.addTitle}
-      description={t.formDescription}
-    >
+    <DialogButton label={t.add} icon={IconPlus} title={t.addTitle}>
       {(close) => (
         <LocationOptionForm
           projectId={projectId}

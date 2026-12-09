@@ -23,14 +23,16 @@ const t = financeRecurring.errors;
 const done = financeRecurring.done;
 
 // The recurring charges of Finance: with the session, the rules in SQL
-// (manage_finance, one envelope or « hors budget », the due days born as
-// spends by finance_generate_recurring:
+// (manage_finance, one envelope; never « hors budget » for a new charge since
+// 30/11/2026, the SQL still allowing it for the charges already there; the
+// due days born as spends by finance_generate_recurring:
 // 20261130100101_finance_recurring_charges.sql). A change never touches the
 // spends already born; a charge is stopped, never deleted.
 
 const targetInput = z.union([
   z.object({ kind: z.literal("cost_center"), id: z.uuid() }),
-  // « Hors budget », as the spend form's target (its id is "").
+  // « Hors budget »: read and kept only for a charge already there
+  // (createRecurringCharge and updateRecurringCharge refuse the rest).
   z.object({ kind: z.literal("off_budget"), id: z.literal("").optional() }),
 ]);
 
@@ -118,6 +120,9 @@ export async function createRecurringCharge(
   if (!p.success) return { ok: false, error: t.invalid };
   if (p.data.endsOn && p.data.endsOn < p.data.firstOn)
     return { ok: false, error: t.endsBeforeFirst };
+  // Everything goes in a budget (Ibé, 30/11/2026).
+  if (p.data.target.kind === "off_budget")
+    return { ok: false, error: t.offBudgetNew };
   const supabase = await createClient();
   const { data, error } = await supabase
     .from("finance_recurring_charges")
@@ -139,6 +144,18 @@ export async function updateRecurringCharge(
   if (p.data.endsOn && p.data.endsOn < p.data.firstOn)
     return { ok: false, error: t.endsBeforeFirst };
   const supabase = await createClient();
+  // Off budget only if the charge already is (and then it may stay, until it
+  // is ranged in a budget); never moved there from a budget.
+  if (p.data.target.kind === "off_budget") {
+    const { data: current, error: readError } = await supabase
+      .from("finance_recurring_charges")
+      .select("off_budget")
+      .eq("id", p.data.id)
+      .maybeSingle();
+    if (readError) return failure(readError, "updateRecurringCharge");
+    if (!current) return { ok: false, error: t.notFound };
+    if (!current.off_budget) return { ok: false, error: t.offBudgetNew };
+  }
   const { data, error } = await supabase
     .from("finance_recurring_charges")
     .update(values(p.data))

@@ -86,56 +86,50 @@ export function OrchardContractForm({
         error={shown("contract")}
         onChange={(e) => setContract(e.target.value)}
       />
-      <div className="grid gap-5 sm:grid-cols-2">
-        <Field
-          name="orchard-tranche"
-          label={t.tranche}
-          suffix="€"
-          required
-          inputMode="decimal"
-          value={tranche}
-          error={shown("tranche")}
-          onChange={(e) => setTranche(e.target.value)}
-        />
-        <Field
-          name="orchard-per"
-          label={t.per}
-          required
-          inputMode="numeric"
-          value={per}
-          error={shown("per")}
-          onChange={(e) => setPer(e.target.value)}
-        />
-      </div>
+      <Field
+        name="orchard-tranche"
+        label={t.tranche}
+        suffix="€"
+        required
+        inputMode="decimal"
+        value={tranche}
+        error={shown("tranche")}
+        onChange={(e) => setTranche(e.target.value)}
+      />
+      <Field
+        name="orchard-per"
+        label={t.per}
+        required
+        inputMode="numeric"
+        value={per}
+        error={shown("per")}
+        onChange={(e) => setPer(e.target.value)}
+      />
       <Field
         name="orchard-counts-from"
         label={t.countsFrom}
         type="date"
         value={countsFrom}
-        hint={t.countsFromHint}
         onChange={(e) => setCountsFrom(e.target.value)}
       />
-      <div className="grid gap-5 sm:grid-cols-2">
-        <Field
-          name="orchard-counted"
-          label={t.counted}
-          required
-          inputMode="numeric"
-          value={counted}
-          hint={t.countedHint}
-          error={shown("counted")}
-          onChange={(e) => setCounted(e.target.value)}
-        />
-        <Field
-          name="orchard-received"
-          label={t.received}
-          required
-          inputMode="numeric"
-          value={received}
-          error={shown("received")}
-          onChange={(e) => setReceived(e.target.value)}
-        />
-      </div>
+      <Field
+        name="orchard-counted"
+        label={t.counted}
+        required
+        inputMode="numeric"
+        value={counted}
+        error={shown("counted")}
+        onChange={(e) => setCounted(e.target.value)}
+      />
+      <Field
+        name="orchard-received"
+        label={t.received}
+        required
+        inputMode="numeric"
+        value={received}
+        error={shown("received")}
+        onChange={(e) => setReceived(e.target.value)}
+      />
     </SmallForm>
   );
 }

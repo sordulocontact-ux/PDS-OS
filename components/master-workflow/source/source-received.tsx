@@ -48,6 +48,15 @@ export function ReceivedSource({
           ? t.check.checkedBy(start.checkedBy, formatShortDay(start.checkedAt))
           : undefined
       }
+      menu={
+        view.organizationId && (
+          <AudioFileActions
+            organizationId={view.organizationId}
+            masterId={title.id}
+            file={file}
+          />
+        )
+      }
     >
       <ViewLink
         href={`${masterStepHref(view.projectId, "final")}?titre=${title.id}`}
@@ -55,13 +64,6 @@ export function ReceivedSource({
       >
         {checked ? t.check.toFinal : t.check.go}
       </ViewLink>
-      {view.organizationId && (
-        <AudioFileActions
-          organizationId={view.organizationId}
-          masterId={title.id}
-          file={file}
-        />
-      )}
     </AudioFileCard>
   );
 }

@@ -15,8 +15,10 @@ import type { Database, Json } from "@/lib/supabase/database.types";
  * keeps who and when). A term read twice (two calls): the latest wins, the
  * older is set aside. Each one is checked again by its term's format; one
  * the deal no longer knows how to read stays proposed, for a person.
- * Since 23/11/2026 (Sacha: « ce que PO lit est validé »), right after PO
- * reads a call; « Tout valider » is the same for what was left.
+ * Only on a person's gesture (« Tout valider », applyDealTermProposals):
+ * since 02/12/2026 PO's reading of a call is no longer written by itself
+ * (proto « Parcours d'un deal » v5, each term « À vérifier »; rule 6). A
+ * split PO read only in part does not pass its format and stays proposed.
  */
 export async function applyTermProposals(
   supabase: SupabaseClient<Database>,

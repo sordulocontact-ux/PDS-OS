@@ -6,9 +6,11 @@ import { FormMessage } from "@/components/auth/form-message";
 import { NoteForm } from "@/components/distribution/note-form";
 import { TextareaField } from "@/components/auth/textarea-field";
 import { OptionSelect } from "@/components/projects/option-select";
-import { ChoiceCards } from "@/components/ui/choice-cards";
+import { ChipChoice } from "@/components/ui/chip-choice";
 import { DialogButton } from "@/components/ui/dialog-button";
 import { DialogFormActions } from "@/components/ui/dialog-form-actions";
+import { FormMore } from "@/components/ui/form-more";
+import { FormRows } from "@/components/ui/form-row";
 import { useWriteSubmit } from "@/components/ui/use-write-submit";
 import {
   ANOMALY_KINDS,
@@ -47,11 +49,7 @@ export function ReportAnomalyButton({
   platforms: Array<{ key: string; name: string }>;
 }) {
   return (
-    <DialogButton
-      label={t.report}
-      title={t.form.title}
-      description={t.form.description}
-    >
+    <DialogButton label={t.report} title={t.form.title}>
       {(close) => (
         <ReportForm
           projectId={projectId}
@@ -103,55 +101,68 @@ function ReportForm({
   }
 
   return (
-    <form noValidate className="flex flex-col gap-5" onSubmit={submit}>
-      <OptionSelect
-        name="kind"
-        label={t.form.kind}
-        items={items(ANOMALY_KINDS, t.kinds)}
-        defaultValue={kind}
-        onValueChange={(value) => {
-          const next = value as AnomalyKind;
-          setKind(next);
-          setModule(DEFAULT_MODULE[next]);
-        }}
-        required
-      />
-      <TextareaField
-        name="description"
-        label={t.form.description_}
-        rows={3}
-        maxLength={2000}
-        required
-        error={descriptionError}
-      />
-      {platforms.length > 0 && (
+    <form noValidate className="flex flex-col gap-4" onSubmit={submit}>
+      <FormRows>
         <OptionSelect
-          name="platform"
-          label={t.form.platform}
-          placeholder={t.form.platformNone}
-          items={Object.fromEntries(platforms.map((p) => [p.key, p.name]))}
-          defaultValue={null}
+          name="kind"
+          label={t.form.kind}
+          items={items(ANOMALY_KINDS, t.kinds)}
+          defaultValue={kind}
+          onValueChange={(value) => {
+            const next = value as AnomalyKind;
+            setKind(next);
+            setModule(DEFAULT_MODULE[next]);
+          }}
+          required
         />
-      )}
-      <ChoiceCards
-        name="severity"
-        legend={t.form.severity}
-        columns={3}
-        value={severity}
-        onChange={setSeverity}
-        choices={SEVERITIES.map((value) => ({
-          value,
-          label: t.severities[value],
-        }))}
-      />
-      <OptionSelect
-        name="module"
-        label={t.form.module}
-        items={items(ANOMALY_MODULES, t.modules)}
-        defaultValue={module}
-        onValueChange={(value) => setModule(value as AnomalyModule)}
-        required
-      />
+        <TextareaField
+          name="description"
+          label={t.form.description_}
+          rows={3}
+          maxLength={2000}
+          required
+          error={descriptionError}
+        />
+        <ChipChoice
+          name="severity"
+          legend={t.form.severity}
+          value={severity}
+          onChange={(value) => value && setSeverity(value)}
+          options={SEVERITIES.map((value) => ({
+            value,
+            label: t.severities[value],
+          }))}
+        />
+        <OptionSelect
+          name="module"
+          label={t.form.module}
+          items={items(ANOMALY_MODULES, t.modules)}
+          defaultValue={module}
+          onValueChange={(value) => setModule(value as AnomalyModule)}
+          required
+        />
+        {platforms.length > 0 && (
+          <FormMore
+            items={[
+              {
+                key: "platform",
+                label: t.form.platform,
+                content: (
+                  <OptionSelect
+                    name="platform"
+                    label={t.form.platform}
+                    placeholder={t.form.platformNone}
+                    items={Object.fromEntries(
+                      platforms.map((p) => [p.key, p.name]),
+                    )}
+                    defaultValue={null}
+                  />
+                ),
+              },
+            ]}
+          />
+        )}
+      </FormRows>
       {error && <FormMessage kind="error">{error}</FormMessage>}
       <DialogFormActions
         pending={pending}
@@ -173,12 +184,7 @@ export function AnomalyStateButton({
   state: AnomalyState;
 }) {
   return (
-    <DialogButton
-      label={t.change}
-      variant="ghost"
-      title={t.form.stateTitle}
-      description={t.form.stateDescription}
-    >
+    <DialogButton label={t.change} variant="ghost" title={t.form.stateTitle}>
       {(close) => (
         <StateForm
           projectId={projectId}
@@ -231,25 +237,24 @@ function StateForm({
   }
 
   return (
-    <form noValidate className="flex flex-col gap-5" onSubmit={submit}>
-      <ChoiceCards
-        name="state"
-        legend={t.form.state}
-        value={next}
-        onChange={setNext}
-        choices={ANOMALY_STATES.map((value) => ({
-          value,
-          label: t.states[value],
-        }))}
-      />
-      <TextareaField
-        name="note"
-        label={t.form.note}
-        rows={2}
-        maxLength={1000}
-        required={closing}
-        error={noteError}
-      />
+    <form noValidate className="flex flex-col gap-4" onSubmit={submit}>
+      <FormRows>
+        <OptionSelect
+          name="state"
+          label={t.form.state}
+          items={items(ANOMALY_STATES, t.states)}
+          defaultValue={next}
+          onValueChange={(value) => setNext(value as AnomalyState)}
+        />
+        <TextareaField
+          name="note"
+          label={t.form.note}
+          rows={2}
+          maxLength={1000}
+          required={closing}
+          error={noteError}
+        />
+      </FormRows>
       {error && <FormMessage kind="error">{error}</FormMessage>}
       <DialogFormActions
         pending={pending}

@@ -49,7 +49,13 @@ export default async function ContactPage({ params }: PageProps<"/c/[token]">) {
   return (
     <PortalShell
       frame={frame}
-      title={portalTitle(cards, frame?.person ?? null)}
+      // « Bonjour Mona », then « Ce que PDS attend de vous » says whether
+      // anything is asked (proto du Juridique validé le 07/12/2026).
+      title={
+        cards.length > 0
+          ? t.headings.todo(frame.person ?? null)
+          : portalTitle(cards, frame.person ?? null)
+      }
     >
       {cards.length > 0 && <PortalSections cards={cards} grouped />}
     </PortalShell>

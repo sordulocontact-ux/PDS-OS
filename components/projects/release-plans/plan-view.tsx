@@ -236,7 +236,7 @@ function Dialog({
   open: boolean;
   onClose: () => void;
   title: string;
-  description: string;
+  description?: string;
   children: React.ReactNode;
   size?: "default" | "medium" | "wide";
 }) {
@@ -400,7 +400,6 @@ function ReleaseSection({ projectId, plan, editable }: Ctx) {
         open={open}
         onClose={() => setOpen(false)}
         title={t.forms.release.title}
-        description={t.forms.release.description}
       >
         <ReleaseForm
           projectId={projectId}
@@ -467,7 +466,6 @@ function IntentSection({ projectId, plan, editable }: Ctx) {
         open={open}
         onClose={() => setOpen(false)}
         title={t.forms.intent.title}
-        description={t.forms.intent.description}
       >
         <IntentForm
           projectId={projectId}
@@ -521,7 +519,6 @@ function PhasesSection({ projectId, plan, editable }: Ctx) {
         open={open}
         onClose={() => setOpen(false)}
         title={t.forms.phases.title}
-        description={t.forms.phases.description}
         size="medium"
       >
         <PhasesForm
@@ -639,7 +636,6 @@ function ActionGroup({
         open={editing !== null}
         onClose={() => setEditing(null)}
         title={editing ? t.forms.action.title(editing.title) : ""}
-        description={t.forms.action.description}
         size="medium"
       >
         {editing && (
@@ -865,7 +861,6 @@ function TimelineSection({ projectId, plan, editable }: Ctx) {
             ? t.forms.entry.editTitle
             : t.forms.entry.addTitle
         }
-        description={t.forms.entry.description}
         size="medium"
       >
         {(dialog?.kind === "add" || dialog?.kind === "entry") && (
@@ -888,7 +883,6 @@ function TimelineSection({ projectId, plan, editable }: Ctx) {
             ? t.forms.entry.actionTitle(dialog.action.title)
             : ""
         }
-        description={t.forms.entry.actionDescription}
         size="medium"
       >
         {dialog?.kind === "action" && (
@@ -1088,7 +1082,6 @@ function MoodboardSection({
         open={linkOpen}
         onClose={() => setLinkOpen(false)}
         title={t.forms.link.title}
-        description={t.forms.link.description}
       >
         <LinkForm
           projectId={projectId}

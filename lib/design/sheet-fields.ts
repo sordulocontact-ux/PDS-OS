@@ -9,6 +9,9 @@ export const SHEET_FIELDS = [
   "intention",
   "duration",
   "ratios",
+  // Where the content is published (Sacha, 07/12/2026): chosen here, read
+  // by the publication.
+  "platforms",
   "subtitles",
   "variants",
   "notes",
@@ -67,6 +70,13 @@ export const RATIO_PRESETS = ["16:9", "9:16", "1:1", "4:5"] as const;
 export function isRatio(value: string): boolean {
   return /^\d{1,2}(\.\d{1,2})?:\d{1,2}(\.\d{1,2})?$/.test(value.trim());
 }
+
+// Where a content is published (Sacha, 07/12/2026): PDS OS publishes
+// nothing there, it says where; the publication reads them from the Fiche.
+export const PLATFORMS = ["youtube", "instagram", "tiktok", "facebook"] as const;
+export type Platform = (typeof PLATFORMS)[number];
+export const isPlatform = (v: unknown): v is Platform =>
+  PLATFORMS.includes(v as Platform);
 
 export const SUBTITLE_MODES = ["burned", "file", "both"] as const;
 export type SubtitleMode = (typeof SUBTITLE_MODES)[number];

@@ -1,18 +1,28 @@
 import type { Transcript } from "@/lib/ai/schemas/transcript";
 import { labo } from "@/lib/i18n/fr/labo";
 import { formatTimestamp } from "@/lib/labo/format";
+import { cn } from "@/lib/utils";
 
 const fr = { labo };
 
-/** The transcript, segment by segment with its timing when available. */
-export function TranscriptPanel({ transcript }: { transcript: Transcript }) {
+/** The transcript, segment by segment with its timing when available. In a
+ * box that scrolls within, or (`fill`, a call's « Transcription » tab) at its
+ * full height, the page scrolling. */
+export function TranscriptPanel({
+  transcript,
+  fill = false,
+}: {
+  transcript: Transcript;
+  fill?: boolean;
+}) {
+  const box = fill ? "" : "max-h-80 overflow-y-auto";
   if (transcript.segments.length === 0) {
     return (
       <div className="space-y-2">
         <p className="text-xs text-muted-foreground">
           {fr.labo.transcript.noTiming}
         </p>
-        <p className="max-h-80 overflow-y-auto text-sm whitespace-pre-wrap">
+        <p className={cn(box, "text-sm whitespace-pre-wrap")}>
           {transcript.text}
         </p>
       </div>
@@ -30,12 +40,16 @@ export function TranscriptPanel({ transcript }: { transcript: Transcript }) {
   };
 
   return (
-    <ol className="max-h-80 space-y-1.5 overflow-y-auto text-sm">
+    <ol className={cn(box, "space-y-1.5 text-sm")}>
       {transcript.segments.map((segment, index) => (
         <li
           key={index}
           id={anchorOf(segment.start)}
-          className="grid scroll-mt-2 grid-cols-[3rem_1fr] gap-3 rounded-md target:bg-[var(--tone-info-bg)] target:text-[color:var(--tone-info-fg)]"
+          // In the page (fill), clear of its top band when a link lands here.
+          className={cn(
+            "grid grid-cols-[3rem_1fr] gap-3 rounded-md target:bg-[var(--tone-info-bg)] target:text-[color:var(--tone-info-fg)]",
+            fill ? "scroll-mt-24" : "scroll-mt-2",
+          )}
         >
           <span className="pt-0.5 font-mono text-xs text-muted-foreground">
             {formatTimestamp(segment.start)}

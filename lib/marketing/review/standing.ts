@@ -256,7 +256,7 @@ export function computeStanding(input: StandingInput): Standing {
                 ? money(budget.envelopeCents)
                 : t.noSource,
             ),
-            sub: t.budgetHint,
+            sub: null,
             figure: {
               ...budgetFigures[1],
               title: `${t.labels.budget} · ${money(sum(committed))}`,

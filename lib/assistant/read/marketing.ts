@@ -28,9 +28,20 @@ import { todayInParis } from "@/lib/insights/dates";
 import type { ModuleJourney } from "@/lib/journey/types";
 import { loadShellJourneys } from "@/lib/overview/journeys";
 import { getProject } from "@/lib/projects/queries";
+import { marketingActions } from "@/lib/i18n/fr/marketing-actions";
+import { actionState } from "@/lib/marketing/actions/href";
+import { loadMarketingActions } from "@/lib/marketing/actions/load";
+import { marketingPlanche } from "@/lib/i18n/fr/marketing-planche";
+import { plancheTypeOf } from "@/lib/marketing/planche/types";
 import { loadBriefSource } from "@/lib/strategy/documents/brief-source";
 
-const fr = { assistantReadWorkflows, activations, conception, strategyPilot };
+const fr = {
+  assistantReadWorkflows,
+  activations,
+  conception,
+  strategyPilot,
+  marketingActions,
+};
 const t = fr.assistantReadWorkflows.marketing;
 const MAX_ACTIVATIONS = 25;
 
@@ -43,14 +54,35 @@ const PARTS = [
 ] as const;
 type Part = (typeof PARTS)[number];
 
+// Marketing par action (03/12/2026): each action is a journey
+// « action:<id> », read here as the « activations » part (named
+// « Actions »); « production » asks for the same.
 const partOf = (journey: ModuleJourney): Part | null => {
   const key = journey.part?.key ?? "";
-  return key.startsWith("production")
-    ? "production"
+  return key.startsWith("action:")
+    ? "activations"
     : (PARTS as readonly string[]).includes(key)
       ? (key as Part)
       : null;
 };
+
+/** Each action of the rétroplanning: its J-n, its date, where it stands. */
+async function actionFacts(projectId: string) {
+  const actions = await loadMarketingActions(projectId);
+  const today = todayInParis();
+  return {
+    facts: actions.map((a) =>
+      t.action(
+        a.name,
+        marketingPlanche.types[plancheTypeOf(a.type)].label,
+        a.offsetDays !== null ? fr.marketingActions.jn(a.offsetDays) : null,
+        a.date ? formatDay(a.date) : null,
+        actionState(a, today)?.text ?? null,
+      ),
+    ),
+    sources: [],
+  };
+}
 
 async function strategyFacts(projectId: string, access: Access) {
   const brief = await loadBriefSource(projectId, access);
@@ -142,7 +174,7 @@ async function activationFacts(projectId: string): Promise<ReadResult> {
 export function marketingStatusTool(_access: Access, pagePath: string | null) {
   return tool({
     description:
-      "Le Marketing d'un projet : Stratégie (8 dimensions et leur état, Brief de sortie validé ou non), Conception (étapes, fiches livrables et leur état), Production (livrables, étape de chacun, devis), Activations (liste, statut, responsable, échéance, preuves manquantes), Suivi & bilan (bilan, réserves, clôture). Sans `part` : un résumé court par partie ; avec `part` : le détail d'une seule. À appeler pour « où en est le marketing ? », « quelles activations sont en retard ? », « le Brief de sortie est validé ? ». Sans nom de projet : celui de la page ouverte.",
+      "Le Marketing d'un projet, une page et une page par action : Stratégie (Brief de sortie : sortie, positionnement, public, actions ; validé ou non), Direction créative (intentions, références, direction artistique, Brief créatif), Actions du rétroplanning (chacune en J-n de sa sortie : fiche, production, publication, résultats ; ou préparer, lancer, mesurer), Bilan (suivi, bilan provisoire, réserves, clôture). Sans `part` : un résumé court par partie ; avec `part` : le détail d'une seule. À appeler pour « où en est le marketing ? », « quelles activations sont en retard ? », « le Brief de sortie est validé ? ». Sans nom de projet : celui de la page ouverte.",
     inputSchema: z.object({
       project: z
         .string()
@@ -153,7 +185,7 @@ export function marketingStatusTool(_access: Access, pagePath: string | null) {
         .enum(PARTS)
         .optional()
         .describe(
-          "Une seule partie : strategy, design, production, activations ou review",
+          "Une seule partie : strategy, design (Direction créative), activations (les actions), review (le Bilan)",
         ),
     }),
     execute: async ({ project, part }): Promise<ReadResult> => {
@@ -202,6 +234,7 @@ export function marketingStatusTool(_access: Access, pagePath: string | null) {
           return { facts, sources: uniqueSources(sources) };
         }
 
+        if (part === "production") part = "activations";
         for (const journey of own.filter((j) => partOf(j) === part)) {
           const lines = stepLines(journey);
           facts.push(...lines.facts);
@@ -214,7 +247,13 @@ export function marketingStatusTool(_access: Access, pagePath: string | null) {
             : part === "design"
               ? await designFacts(id, access)
               : part === "activations"
-                ? await activationFacts(id)
+                ? await actionFacts(id).then(async (x) => {
+                    const more = await activationFacts(id);
+                    return {
+                      facts: [...x.facts, ...more.facts],
+                      sources: [...x.sources, ...more.sources],
+                    };
+                  })
                 : { facts: [], sources: [] };
         facts.push(...extra.facts);
         sources.push(...extra.sources);

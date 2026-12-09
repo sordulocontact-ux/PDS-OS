@@ -7,9 +7,15 @@ import {
   DialogHeader,
   DialogTitle,
 } from "@/components/ui/dialog";
+import { FormLayoutProvider, type FormLayout } from "@/components/ui/form-layout";
 
 // A form in the design system's modal (bottom sheet on phones). The body is
 // mounted per opening only: a form always starts from the saved values.
+// Its fields are laid out for a modal (`rows`, FormLayoutProvider): the
+// label above in grey, each field on the whole width (Sacha 01/12/2026,
+// proto « Toutes les modales », replacing the label on the left of 30/11),
+// yes / no in segments, no section card; the record's sheet, which is read,
+// keeps its facts label on the left.
 export function FormDialog({
   open,
   onOpenChange,
@@ -18,6 +24,7 @@ export function FormDialog({
   closeLabel,
   trigger,
   size = "default",
+  layout,
   children,
 }: {
   open: boolean;
@@ -33,6 +40,8 @@ export function FormDialog({
   // `medium`: one column with room to breathe (a contact of the Réseau, a
   // feedback). `document`: a document read beside its form.
   size?: "default" | "medium" | "wide" | "document";
+  // `stack` beside a document (the page's labels); a modal's by default.
+  layout?: FormLayout;
   children: React.ReactNode;
 }) {
   return (
@@ -64,7 +73,11 @@ export function FormDialog({
             className="flex flex-col gap-6"
             onSubmit={(event) => event.stopPropagation()}
           >
-            {children}
+            <FormLayoutProvider
+              layout={layout ?? "rows"}
+            >
+              {children}
+            </FormLayoutProvider>
           </div>
         )}
       </DialogContent>

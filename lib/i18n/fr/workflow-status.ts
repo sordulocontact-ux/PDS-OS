@@ -161,10 +161,10 @@ export const workflowStatus = {
       `${done} livrable${done > 1 ? "s" : ""} reçu${done > 1 ? "s" : ""} sur ${total}`,
   },
   legal: {
+    // The Dossier's questions, a form since 03-04/12/2026 (no PO).
     questions: (n: number) =>
-      `${plural(n, "question de PO", "questions de PO")} à répondre`,
+      `${plural(n, "question", "questions")} à répondre`,
     confirm: "Dossier à confirmer",
-    launch: "Plan d'action à lancer",
     decisions: (n: number) =>
       plural(n, "décision requise", "décisions requises"),
     now: (n: number) => plural(n, "action à traiter", "actions à traiter"),

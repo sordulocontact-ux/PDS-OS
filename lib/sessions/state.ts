@@ -44,14 +44,17 @@ export function sessionStateOf(
 }
 
 /** The list's tabs: À venir (planned or under way), À compléter, Terminées,
- * Toutes (the cancelled ones only there). */
+ * Toutes (the cancelled ones only there), which opens first (Sacha,
+ * 08/12/2026). */
 export const SESSION_VIEWS = ["upcoming", "toReport", "done", "all"] as const;
 export type SessionView = (typeof SESSION_VIEWS)[number];
+
+export const DEFAULT_SESSION_VIEW: SessionView = "all";
 
 export function sessionViewOf(value: unknown): SessionView {
   return (SESSION_VIEWS as readonly unknown[]).includes(value)
     ? (value as SessionView)
-    : "upcoming";
+    : DEFAULT_SESSION_VIEW;
 }
 
 export function inSessionView(state: SessionState, view: SessionView): boolean {

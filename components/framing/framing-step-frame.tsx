@@ -2,17 +2,17 @@ import { notFound } from "next/navigation";
 
 import { ProjectHeader } from "@/components/projects/project-header";
 import { JourneyLayout } from "@/components/shell/journey/journey-layout";
-import { JourneySpine } from "@/components/shell/journey/journey-spine";
+import { JourneyStepsFrieze } from "@/components/shell/journey/journey-steps-frieze";
+import {
+  StepPanel,
+  type StepSlots,
+} from "@/components/shell/journey/step-panel";
 import { ModuleAttention } from "@/components/shell/module/module-attention";
 import {
   StepBlockers,
   StepToolsBlock,
 } from "@/components/shell/module/step-tools-block";
 import { WhoDoesWhatButton } from "@/components/shell/module/who-does-what-button";
-import {
-  StepPanel,
-  type StepSlots,
-} from "@/components/shell/journey/step-panel";
 import { framingJourneyContext } from "@/lib/framing/journey-context";
 import type { FramingStepKey } from "@/lib/framing/journey";
 import { framingJourney } from "@/lib/i18n/fr/framing-journey";
@@ -23,11 +23,15 @@ const fr = { framingJourney };
 const t = fr.framingJourney;
 
 /**
- * The frame of a Cadrage step (docs/VISION-UX.md § 4, JourneyLayout): the
- * journey on the left, on its right the head (trail « Projet › Cadrage ›
- * Étape » in the top bar, h1 = the step's title, its why, « Qui fait
- * quoi ») then the step's content. A locked step stays readable (StepPanel
- * makes it inert).
+ * The frame of a Cadrage step (proto « cadrage-simple.html », Sacha
+ * 04/12/2026; JourneyLayout `frieze`, the pattern of every module): the
+ * head (h1 = the open step's title, « Qui fait quoi » beside it, the trail
+ * « Cadrage / Étape » in the top bar), the frieze Démarrer → Brief de
+ * cadrage → Plan du projet — each point a link to its page, the viewer's in
+ * the selection colour —, then the open step alone, full width, without a
+ * card. No journey column and no arrow back: the Cadrage opens from the
+ * project's navigation. A locked step stays readable (StepPanel makes it
+ * inert).
  */
 export async function FramingStepFrame({
   projectId,
@@ -50,9 +54,24 @@ export async function FramingStepFrame({
     key: stepChoiceKey({ module: "framing", stepKey: s.key }),
     label: s.title,
   }));
+  // The day each point was reached, when the project keeps it (a direct
+  // start has no day of its own: the stage's moves later overwrite it).
+  const approved = ctx.k.briefs.find((b) => b.state === "approved");
+  const reached: Record<string, string | null> = {
+    start: ctx.call?.reported ? ctx.call.occurredAt : null,
+    brief: approved?.decided_at ?? null,
+    plan: ctx.plan?.launchedAt ?? null,
+  };
   return (
     <JourneyLayout
-      spine={<JourneySpine steps={steps} openKey={stepKey} />}
+      frieze={
+        <JourneyStepsFrieze
+          steps={steps}
+          open={stepKey}
+          label={t.frieze}
+          dates={reached}
+        />
+      }
       head={
         <>
           <ProjectHeader

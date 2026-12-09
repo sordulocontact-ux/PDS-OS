@@ -2,7 +2,6 @@
 
 import { useActionState, useEffect, useState } from "react";
 
-import { Field } from "@/components/auth/field";
 import { FormMessage } from "@/components/auth/form-message";
 import {
   ArtistNamesake,
@@ -14,8 +13,10 @@ import { ContactPictureField } from "@/components/network/contact-picture-field"
 import { ParentOrganizationField } from "@/components/network/parent-organization-field";
 import { useKindRoles } from "@/components/network/use-kind-roles";
 import { OptionSelect } from "@/components/projects/option-select";
-import { Button } from "@/components/ui/button";
 import { ChipChoice } from "@/components/ui/chip-choice";
+import { DialogFormActions } from "@/components/ui/dialog-form-actions";
+import { FormHeadTitle } from "@/components/ui/form-head";
+import { FormRows } from "@/components/ui/form-row";
 import { network } from "@/lib/i18n/fr/network";
 import { normalizeSearch } from "@/lib/utils/search";
 import { saveNetworkContact } from "@/lib/network/actions";
@@ -113,37 +114,6 @@ export function ContactForm({
     <form action={formAction} className="flex flex-col gap-5">
       {contact && <input type="hidden" name="id" value={contact.id} />}
       {stay && <input type="hidden" name="stay" value="1" />}
-      <ChipChoice
-        name="kind"
-        legend={t.kind}
-        required
-        options={NETWORK_KINDS.map((value) => ({
-          value,
-          label: fr.network.kinds[value],
-        }))}
-        value={kind}
-        onChange={(value) => value && setKind(value)}
-      />
-      {(contact ? kind !== contact.kind : aside.length > 0) && (
-        <KindChangeNotice
-          saved={!!contact}
-          kind={kind}
-          roles={aside.length > 0 ? rolesText(aside) : null}
-          parentName={
-            contact?.parentId
-              ? (options.organizations.find((o) => o.id === contact.parentId)
-                  ?.name ?? null)
-              : null
-          }
-          artistName={
-            contact?.artistId
-              ? (options.artists.find((a) => a.id === contact.artistId)?.name ??
-                null)
-              : null
-          }
-          memberCount={contact?.memberCount ?? 0}
-        />
-      )}
       <ContactPictureField
         name={name}
         kind={kind}
@@ -151,12 +121,11 @@ export function ContactForm({
         pictureSource={contact?.pictureSource ?? initial?.pictureSource ?? null}
         error={error?.field === "picture" ? error.error : undefined}
       >
-        <Field
+        <FormHeadTitle
           name="name"
           label={t.nameLabel[kind]}
-          required
+          aria-required
           maxLength={200}
-          autoComplete="off"
           placeholder={t.namePlaceholder[kind]}
           value={name}
           onChange={(event) => setName(event.target.value)}
@@ -173,99 +142,125 @@ export function ContactForm({
           onToggle={() => setUnlinked((value) => !value)}
         />
       )}
-      <OptionSelect
-        multiple
-        name="roles"
-        label={t.roles[kind]}
-        placeholder={t.rolesPlaceholder[kind]}
-        items={Object.fromEntries(
-          roleItems.map((value) => [value, fr.network.roles[value]]),
+      <FormRows>
+        <ChipChoice
+          name="kind"
+          legend={t.kind}
+          required
+          options={NETWORK_KINDS.map((value) => ({
+            value,
+            label: fr.network.kinds[value],
+          }))}
+          value={kind}
+          onChange={(value) => value && setKind(value)}
+        />
+        {(contact ? kind !== contact.kind : aside.length > 0) && (
+          <KindChangeNotice
+            saved={!!contact}
+            kind={kind}
+            roles={aside.length > 0 ? rolesText(aside) : null}
+            parentName={
+              contact?.parentId
+                ? (options.organizations.find((o) => o.id === contact.parentId)
+                    ?.name ?? null)
+                : null
+            }
+            artistName={
+              contact?.artistId
+                ? (options.artists.find((a) => a.id === contact.artistId)
+                    ?.name ?? null)
+                : null
+            }
+            memberCount={contact?.memberCount ?? 0}
+          />
         )}
-        value={roles}
-        onValueChange={(value) => setRoles(networkRolesOf(value))}
-        // The database accepts up to 8 roles (network_contacts_roles_check).
-        max={8}
-      />
-      {/* A manager's artists (Sacha 23/11/2026), for whoever writes the
+        <OptionSelect
+          multiple
+          name="roles"
+          label={t.roles[kind]}
+          placeholder={t.rolesPlaceholder[kind]}
+          items={Object.fromEntries(
+            roleItems.map((value) => [value, fr.network.roles[value]]),
+          )}
+          value={roles}
+          onValueChange={(value) => setRoles(networkRolesOf(value))}
+          // The database accepts up to 8 roles (network_contacts_roles_check).
+          max={8}
+        />
+        {/* A manager's artists (Sacha 23/11/2026), for whoever writes the
           artists' contacts; written on each artist's « Contacts ». Sent
           empty once « Management » is taken off: the links go with it. */}
-      {options.canLinkArtists && options.artists.length > 0 && (
-        <>
-          <input type="hidden" name="managedArtistsShown" value="1" />
-          {roles.includes("manager") && (
-            <OptionSelect
-              multiple
-              name="managedArtists"
-              label={t.managedArtists}
-              placeholder={t.managedArtistsPlaceholder}
-              items={Object.fromEntries(
-                options.artists.map((a) => [a.id, a.name]),
-              )}
-              defaultValue={contact?.managedArtistIds ?? []}
-            />
-          )}
-        </>
-      )}
-      <OptionSelect
-        multiple
-        name="relations"
-        label={t.relations}
-        placeholder={t.relationsPlaceholder}
-        items={Object.fromEntries(
-          NETWORK_RELATIONS.map((value) => [
-            value,
-            fr.network.relations[value],
-          ]),
+        {options.canLinkArtists && options.artists.length > 0 && (
+          <>
+            <input type="hidden" name="managedArtistsShown" value="1" />
+            {roles.includes("manager") && (
+              <OptionSelect
+                multiple
+                name="managedArtists"
+                label={t.managedArtists}
+                placeholder={t.managedArtistsPlaceholder}
+                items={Object.fromEntries(
+                  options.artists.map((a) => [a.id, a.name]),
+                )}
+                defaultValue={contact?.managedArtistIds ?? []}
+              />
+            )}
+          </>
         )}
-        defaultValue={contact?.relations ?? initial?.relations ?? []}
-      />
-      {kind === "person" && (
-        <ParentOrganizationField
-          contactId={contact?.id}
-          organizations={options.organizations}
-          defaultId={contact?.parentId ?? initial?.parentId ?? null}
-        />
-      )}
-      {contact && kind === "person" && options.artists.length > 0 && (
         <OptionSelect
-          name="artistId"
-          label={t.artist}
-          items={{
-            none: t.artistNone,
-            ...Object.fromEntries(options.artists.map((a) => [a.id, a.name])),
-          }}
-          defaultValue={contact?.artistId ?? initial?.artistId ?? "none"}
+          multiple
+          name="relations"
+          label={t.relations}
+          placeholder={t.relationsPlaceholder}
+          items={Object.fromEntries(
+            NETWORK_RELATIONS.map((value) => [
+              value,
+              fr.network.relations[value],
+            ]),
+          )}
+          defaultValue={contact?.relations ?? initial?.relations ?? []}
         />
-      )}
-      {/* Creation never lists the catalog's artists (Sacha, 10/10/2026): a
+        {kind === "person" && (
+          <ParentOrganizationField
+            contactId={contact?.id}
+            organizations={options.organizations}
+            defaultId={contact?.parentId ?? initial?.parentId ?? null}
+          />
+        )}
+        {contact && kind === "person" && options.artists.length > 0 && (
+          <OptionSelect
+            name="artistId"
+            label={t.artist}
+            items={{
+              none: t.artistNone,
+              ...Object.fromEntries(options.artists.map((a) => [a.id, a.name])),
+            }}
+            defaultValue={contact?.artistId ?? initial?.artistId ?? "none"}
+          />
+        )}
+        {/* Creation never lists the catalog's artists (Sacha, 10/10/2026): a
           link found by PO's draft is kept as is, the rest is set by editing. */}
-      {!contact && kind === "person" && initial?.artistId && (
-        <input type="hidden" name="artistId" value={initial.artistId} />
-      )}
-      {namesake && !unlinked && (
-        <input type="hidden" name="artistId" value={namesake.id} />
-      )}
-      <ContactDetailsFields
-        values={contact ?? initial}
-        error={error}
-        privateHidden={contact?.coordinatesHidden}
-      />
+        {!contact && kind === "person" && initial?.artistId && (
+          <input type="hidden" name="artistId" value={initial.artistId} />
+        )}
+        {namesake && !unlinked && (
+          <input type="hidden" name="artistId" value={namesake.id} />
+        )}
+        <ContactDetailsFields
+          values={contact ?? initial}
+          error={error}
+          privateHidden={contact?.coordinatesHidden}
+        />
+      </FormRows>
       {error && !error.field && (
         <FormMessage kind="error">{error.error}</FormMessage>
       )}
-      <div className="flex flex-col-reverse gap-2 border-t border-[color:var(--border-hairline)] pt-5 sm:flex-row sm:justify-end">
-        <Button type="button" variant="ghost" size="lg" onClick={onCancel}>
-          {t.cancel}
-        </Button>
-        <Button
-          type="submit"
-          size="lg"
-          disabled={pending}
-          aria-busy={pending || undefined}
-        >
-          {pending ? t.pending : contact ? t.submitEdit : t.submitCreate}
-        </Button>
-      </div>
+      <DialogFormActions
+        pending={pending}
+        submitLabel={contact ? t.submitEdit : t.submitCreate}
+        pendingLabel={t.pending}
+        onCancel={onCancel}
+      />
     </form>
   );
 }

@@ -1,5 +1,6 @@
 "use client";
 
+import { FormRow } from "@/components/ui/form-row";
 import { PersonPickerField } from "@/components/network/person-picker-field";
 import { usePickerLoad } from "@/components/network/use-picker-load";
 import { budget } from "@/lib/i18n/fr/budget";
@@ -23,19 +24,22 @@ export function SupplierField({
 }) {
   const loadSuppliers = usePickerLoad(() => listNetworkForRole(SUPPLIER_ROLES));
   return (
-    <PersonPickerField
-      refName="supplierContactId"
-      nameName="supplierName"
-      legend={fr.budget.spendDetails.supplier}
-      load={loadSuppliers}
-      defaultRef={contactId || null}
-      defaultName={contactId ? null : name || null}
-      createRoles={["company"]}
-      createKind="organization"
-      refOfContact={(id) => id}
-      onPick={(option, picked) =>
-        onChange({ contactId: option?.id ?? "", name: picked })
-      }
-    />
+    <FormRow label={fr.budget.spendDetails.supplier}>
+      <PersonPickerField
+        hideLegend
+        refName="supplierContactId"
+        nameName="supplierName"
+        legend={fr.budget.spendDetails.supplier}
+        load={loadSuppliers}
+        defaultRef={contactId || null}
+        defaultName={contactId ? null : name || null}
+        createRoles={["company"]}
+        createKind="organization"
+        refOfContact={(id) => id}
+        onPick={(option, picked) =>
+          onChange({ contactId: option?.id ?? "", name: picked })
+        }
+      />
+    </FormRow>
   );
 }

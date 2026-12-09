@@ -1,8 +1,10 @@
 // A term's value from its form, and back (BIZ 3). Client-safe: the same
-// field names as components/deals/term-value-fields.tsx.
+// field names as components/deals/term-value-fields.tsx. A split is edited
+// line by line, its value held by its form (components/deals/
+// term-split-fields.tsx, lib/deals/term-split-input.ts).
 
 import type { TermFormat, TermValue } from "@/lib/deals/terms";
-import { SPLIT_ROLES, exactShare, unitsOf } from "@/lib/legal/splits/shares";
+import { exactShare, unitsOf } from "@/lib/legal/splits/shares";
 import { amountInput, parseAmount } from "@/lib/utils/money";
 
 const text = (data: FormData, name: string) =>
@@ -39,13 +41,14 @@ export function readTermValue(
       if (yes !== "yes" && yes !== "no") return null;
       return { yes: yes === "yes", detail: text(data, "detail") || null };
     }
-    case "split": {
-      const entries = SPLIT_ROLES.flatMap((role) => {
-        const units = unitsOf(text(data, `share-${role}`));
-        return units === null ? [] : [{ role, units }];
-      });
-      return entries.length > 0 ? { entries } : null;
+    case "custom": {
+      const label = text(data, "label");
+      const value = text(data, "text");
+      return label && value ? { label, text: value } : null;
     }
+    case "parties":
+    case "split":
+      return null;
   }
 }
 
@@ -70,12 +73,12 @@ export function termInputs(
       const v = value as TermValue<"yesno">;
       return { yesno: v.yes ? "yes" : "no", detail: v.detail ?? "" };
     }
+    case "custom": {
+      const v = value as TermValue<"custom">;
+      return { label: v.label, text: v.text };
+    }
+    case "parties":
     case "split":
-      return Object.fromEntries(
-        (value as TermValue<"split">).entries.map((e) => [
-          `share-${e.role}`,
-          exactShare(e.units),
-        ]),
-      );
+      return {};
   }
 }

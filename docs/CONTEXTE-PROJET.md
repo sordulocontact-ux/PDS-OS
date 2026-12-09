@@ -225,6 +225,112 @@ Décisions prises en construisant le lot (`docs/ARCHITECTURE.md` § 8 undecies),
   confirmer avec un juriste pour les œuvres où le partage Phono diffère de la répartition de
   l'édition.
 
+### Deals : l'objectif de négociation (réunion avec Ibé du 30/11/2026, lot 1, 01/12/2026)
+
+Demandé par Ibé : avant le call de négociation, la cheffe de projet (ou Ibé) écrit une proposition
+(« entre 30 et 50 % »), Ibé la valide, le business manager la voit pendant le call ; elle dépend du
+contexte (titre fait au studio avec Ibé : ~70 % ; artiste qui arrive avec son son et son clip : ~50 %).
+Forme retenue : proto `docs/protos/deals-parcours.html`, version v5 « splits », validée par Sacha le 01/12/2026.
+
+- **Contenu** : la part du master pour PDS en fourchette (au moins / au plus, en %), d'autres parties
+  éventuelles (une personne ou une structure du Réseau, jamais un nom libre, chacune sa fourchette),
+  l'artiste du deal garde **le reste, calculé** (de 100 − Σmax à 100 − Σmin, jamais stocké) ; l'avance ou
+  le cachet (« Pas d'avance » ou « Au plus » + montant HT) ; les crédits (pré-remplis « <artiste> en
+  featuring » pour une participation d'un projet collectif) ; le pourquoi.
+- **Contrôles** (code, puis la base) : chaque fourchette remplie, 0 ≤ min ≤ max ≤ 100 %, une partie une fois,
+  Σmin ≤ 100 %, une avance « au plus » est un montant.
+- **Qui écrit** : le responsable du projet du deal, ou la direction. Écrit par un non-directeur, il part
+  « à valider » ; écrit par la direction, il est validé d'office. **Qui valide** : la direction (« Valider
+  l'objectif » ou « Demander une modification », motif obligatoire, qui revient signé en tête du formulaire).
+  Un objectif validé se modifie : la nouvelle version repart à valider (VISION-UX règle 14), **la précédente
+  reste celle du business manager** en attendant. **Qui lit** : ceux qui lisent le deal ; le business manager
+  seulement les versions validées.
+- **Décisions prises sans Ibé (01/12/2026)** :
+  - Seulement pour un deal **Musique** (la part du master) ; un deal Label ou Partenariat de marque n'en a pas.
+  - Un deal sans responsable de projet (deal sur un artiste seul) : la direction l'écrit (et le valide d'office).
+    Quand le projet a un responsable, « Maintenant » ne le demande qu'à lui ; la direction le lit et le valide.
+  - « Maintenant » le demande, et il se modifie, tant que le chef de projet peut caler le call (« À contacter »,
+    « Call prévu », « Négociation » : le deal d'une participation acceptée commence en négociation, avant tout
+    call) ; plus après l'accord de principe.
+  - **Le call n'est pas bloqué en base** tant que l'objectif n'est pas validé : l'ordre « objectif, puis
+    call » est une règle de parcours (« Caler le call » n'apparaît dans « Maintenant » du chef de projet
+    qu'une fois l'objectif validé), pas de sécurité ; la direction et le business manager calent toujours
+    un call sans objectif.
+    **Mise à jour 02/12/2026 (Sacha)** : quand le projet du deal Musique a un responsable, c'est lui qui cale le call ;
+    le négociateur et la direction voient « En attente de <responsable> : caler le call avec <négociateur> » dans
+    « Maintenant », sans second bouton (la base le permet toujours, l'écran ne le propose plus).
+    **Annulé le 04/12/2026 (nouveau processus PDS MIC, Ibé 02/12)** : la responsable du projet ne cale plus le call ; le
+    négociateur (business manager) et la direction le calent, la responsable voit « En attente de <négociateur> : prendre
+    contact » (voir « PDS MIC : nouveau processus » plus bas).
+  - Une version encore à valider remplacée par une nouvelle passe « Remplacée » (elle reste en base).
+
+### Deals : le deal memo récapitulatif, les termes par partie, Mes deals (réunion avec Ibé du 30/11/2026, lot 2, 02/12/2026)
+
+Forme retenue : proto `docs/protos/deals-parcours.html` v5 ; ticket `.tickets/2026-12-02-deals-parcours-ibe/TICKET.md` (« Décisions »).
+
+- **Le circuit du deal memo écrit par PDS** : après le call, le négociateur vérifie les termes lus par PO puis envoie le deal
+  memo (la photo des termes) à la direction ; elle le valide ou demande des modifications (motif) ; il part ensuite à la
+  contrepartie ; **elle répond** : elle confirme l'accord (le deal passe en Contractualisation) ou demande une modification (le
+  deal revient en Négociation avec sa demande, signée de son nom, et le memo suivant porte le numéro suivant). Rédaction et
+  validation se font en Négociation, envoi et attente en Accord de principe.
+- **Qui envoie** : le responsable du projet du deal, sinon le négociateur ; la direction peut toujours ; le négociateur est en
+  copie et prévenu quand la direction valide (« vous pouvez lancer l'envoi »). Le responsable du projet n'écrit pas le deal :
+  ce seul geste lui est donné. L'e-mail part de po@, au nom de l'expéditeur.
+- **« Je l'ai envoyé autrement »** (WhatsApp, son e-mail, de vive voix, avec le jour) note l'envoi **sans rien valider** : la
+  réponse de la contrepartie est toujours attendue (c'était le bug « envoyé autrement validé d'office », avec une boucle sur la
+  demande de modification). Sans mail, « Noter sa réponse ».
+- **Relance** : « Chaque jour à 10 h » cochée par défaut, par e-mail seulement, dans le même fil, tant qu'aucune réponse n'est
+  notée ; **7 relances au plus** puis l'expéditeur est prévenu (garde-fou choisi par défaut, pas demandé par Ibé).
+- **Réponse par e-mail** : elle arrive dans la boîte de po@ ; PO la range dans le deal et dit ce qu'il y lit (confirme /
+  demande une modification, avec la phrase du mail) ; **un humain confirme** (« Confirmer : … » ou « Ce n'est pas ça »). L'IA ne
+  décide jamais l'état (règle 6). Un deal memo **reçu** d'un label garde son circuit (montré à la direction, validé, renvoyé).
+- **Termes par partie nommée** : une répartition (la part du master) nomme chaque partie (PDS Records, l'artiste du deal, une
+  personne ou une structure du Réseau), au total **exactement 100 %**, **sans « reste » implicite**, plus de deux parties
+  possibles ; la répartition auteur-compositeur garde en plus le rôle de chaque ligne. Les anciennes valeurs se relisent.
+- **Termes ajoutés** : « Ajouter un terme » (un nom et ce qui est convenu), pour ce que la liste du type de deal n'a pas
+  (« Compte YouTube ») ; il entre dans le deal memo et son PDF et se retire.
+- **Ce que PO lit dans un call** n'est plus confirmé d'office : chaque terme reste « À vérifier » jusqu'au geste de la
+  personne. Tout call dont l'échange est enregistré ouvre la Négociation, que le deal soit « À contacter » ou « Call prévu ».
+- **« Mes deals »** : pour qui négocie sans piloter le label (business manager, poste business), la barre dit « Mes deals », la
+  connexion y mène, la première vue est « À traiter » (les deals où le geste est le sien). Pas de section « Maintenant » sur la
+  liste. **Photo** de l'artiste ou logo de la structure en tête de ligne et à côté du titre. **« Nouveau deal »** aussi depuis la
+  Vue d'ensemble d'un projet, pré-rempli avec le projet (pour qui peut ouvrir un deal).
+- Hors périmètre : cartes de l'accueil selon le rôle, encadré « où on en est » en tête du deal (Ibé s'est rangé à l'avis de Sacha).
+
+### PDS MIC : nouveau processus (Ibé, 02/12/2026, livré le 04/12/2026)
+
+Source : `docs/reunions/2026-12-02-process-pds-mic.md` ; ticket `.tickets/2026-12-04-pds-mic-process/TICKET.md`. Ibé : « le
+business manager va recevoir la liste des artistes et c'est lui qui sera responsable de les contacter, de négocier. C'est
+plus la chef de projet qui va caler les calls. » Décisions prises sans question (Sacha dormait, « tous les lots, en autonomie ») :
+
+- **Calls** : le négociateur du deal (business manager) et la direction calent les calls ; la responsable du projet **ne cale
+  plus** (elle voit « En attente de <négociateur> : prendre contact »). Cela **annule** la mise à jour du 02/12 ci-dessus
+  (« la responsable du projet cale le call »). « Caler le call » d'une participation sans deal, depuis le récap des Titres :
+  la direction seule (la responsable transmet). « Call prévu » se dit **« Contacté »** à l'écran (le négociateur s'organise
+  seul ; l'étape en base reste `call_planned`).
+- **Deal memo** : envoyé par le négociateur (transmission de l'accord, PDF « Transmission des accords »), sinon par la
+  responsable du projet si le deal n'a pas de négociateur ; la direction peut toujours (« ⋯ › Envoyer »). L'étape « Préparer
+  le contrat » revient à la responsable du projet (sinon au négociateur). L'objectif de négociation reste écrit par la
+  responsable (« conditions envisagées »). Elle est prévenue quand l'accord est validé (« place au contrat »).
+- **Tournage** : `projects.shoot_on`, référence du rétroplanning, modifiable par la responsable du projet et la direction
+  (un créateur avant le lancement). Échéances **calculées par le code**, jamais stockées : transmission S-4 (28 j avant),
+  accords S-3 (21 j), contrats signés S-1 (7 j) ; les dates des accords et des contrats se modifient (écart en jours,
+  nul = défaut, « Revenir au calcul »), dans l'ordre transmission, accords, contrats, tournage.
+- **Transmission** : depuis les Titres d'un collectif, la responsable coche des artistes (participations en jeu, pas déjà
+  confiées) puis « Transmettre au business manager » : un négociateur (membre qui négocie), une date limite (pré-remplie
+  avec S-3, à venir), une note facultative. Un deal par participation (le deal vivant repris s'il existe), confié au
+  négociateur avec sa date limite (`deals.due_on`). **Une seule notification groupée** au négociateur.
+- **Issue d'un deal arrêté** : Refusé, Sans réponse, Retiré du projet ou Autre ; le motif libre n'est demandé que pour
+  « Autre ». Un deal abandonné avant le 04/12 n'a pas d'issue et se lit « Autre ».
+- **Liste des deals** : regroupée par projet dans toutes les vues (en-tête : nom du projet, compteurs calculés — accords, en
+  négociation, à contacter, arrêtés —, date limite des accords), « Sans projet » en dernier (et filtre du même nom),
+  colonne « Échéance » (la date la plus proche : relance, rappel ou date limite) ; chaque groupe se replie.
+- **Rappels** (cron quotidien existant) : date limite d'un deal dans 2 jours ou dépassée, avant l'accord → négociateur et
+  responsable du projet ; contrats non tous signés de S-1 au tournage → responsable du projet ; une fois par jour et par deal.
+- **À trancher avec Ibé** : fiche artiste en trois parties et statuts business détaillés, « Mes deals » sur plusieurs projets,
+  notification d'accord à la responsable et retour au business manager en renégociation (propositions du PDF, non reprises
+  telles quelles).
+
 ### Contrats : business manager et langue (réunion d'Ibé du 18/11/2026)
 
 Décidé par Ibé : le business manager valide les modèles de contrat et les contrats envoyés
@@ -474,7 +580,9 @@ d'enregistrement d'un call est un état à part entière, avec ses conséquences
    pas la récompense de fin de parcours.
 3. **Desktop-first, responsive, installable en PWA.** Le travail de composition se fait
    au bureau ; le mobile sert à consulter, valider, être notifié et capter de l'audio.
-   Pas d'application native, pas de store.
+   **Revu le 30/11/2026 (Ibé) : application Mac** en plus du web, pour le 1er janvier 2027,
+   d'abord pour enregistrer et transcrire les calls sur la machine, sans partage d'écran.
+   Pas d'iOS pour l'instant (Sacha, 01/12/2026) ; Windows plus tard (`docs/reunions/2026-11-30-ibe.md` § 3).
 4. **Pas de compte pour les intervenants externes.** Un prestataire dépose un fichier
    et lit un retour via un **lien à jeton**, sans jamais créer de compte.
 
@@ -694,7 +802,7 @@ obligation naturellement.
 - Bot qui rejoint automatiquement les visioconférences
 - Transcription en temps réel
 - Génération d'images
-- Application native et présence sur les stores
+- ~~Application native et présence sur les stores~~ : décidée le 30/11/2026 (Ibé), voir § 4
 - Le module « Airbnb des studios », qui est un second produit
 
 ---
@@ -719,6 +827,171 @@ Par ordre d'importance. Les trois premières bloquent le modèle de données.
    (Songstats) ou 129 $/mois (Soundcharts PRO).
 5. **Une seule chose qui doit absolument fonctionner le lundi matin.** S'il ne peut pas
    répondre, le périmètre n'est pas mûr.
+5. **Marketing par action (03/12/2026), choix du proto codés tels quels, à valider avec Ibé** :
+   (a) « Pour » sur l'action pour le marketing par titre (une sortie dans un collectif ; pas de question de
+   dimension au Cadrage) ; (b) une action démarre après la Stratégie validée (le ticket disait « une
+   organisation, pas une séquence ») ; (c) le Plan de sortie devient un export PDF du Brief et du
+   rétroplanning, plus un générateur en 8 écrans (les versions déjà générées restent lisibles en PDF ; le
+   Dossier de presse garde son générateur) ; (d) les dates de production n'apparaissent pas dans le
+   rétroplanning ; (e) le Brief réduit à Sortie, Positionnement, Public et Actions (narratif lu s'il existe,
+   KPIs et priorité repris du Cadrage ; temps forts, échéances amont, répartition par levier et suivi des
+   8 dimensions retirés de l'écran, gardés en base).
+6. **Décidé seul pour le Marketing par action (03/12/2026), à confirmer** : la Fiche est faite quand elle
+   est **transférée** (« Transférer en Production » reste un geste de la cheffe de projet) ; la production
+   d'un tournage tient en cinq points (Devis, Préparation, Tournage, Montage, Livraison) ; « Programmer la
+   publication » crée l'activation et la lance (responsable : la cheffe de projet, échéance : la date de
+   l'action si elle est entre aujourd'hui et sortie + 28 j) ; deux leviers qui disent la même chose (les mots
+   de l'un commencent par ceux de l'autre : « Clip » / « Clip en plan-séquence… ») sont une seule action ;
+   un besoin du Cadrage encore listé devient une action à l'envoi du Brief ; la Direction créative garde son
+   Accueil (responsable créatif, échange créatif possible) ; « Pour un titre » d'un single à plusieurs titres
+   (proto : « Campagne d'influence · Lignes de fuite ») n'est pas codé, seul « Pour une sortie » l'est.
+
+7. **Nouveau Cadrage (04/12/2026, proto `cadrage-simple.html`), décidé seul ou repris du proto, à confirmer** :
+   (a) les contradictions (échéance de sortie ≠ date de sortie, dépenses au-delà de l'enveloppe, contrat
+   « Existant » plus signé) ne s'affichent plus et ne bloquent plus l'envoi du Brief (PROJ-BUG-04 d'Ibé
+   challengé : elles reposaient des questions) ; (b) le cadre juridique (« Quels contrats faut-il prévoir ? »,
+   PDS MIC 3, 02 ; « une question par artiste », Ibé 30/11) quitte le Cadrage pour le Juridique, qui décide déjà
+   la nature de chaque contrat ; (c) « Demander une modification » est un texte, plus une liste de demandes par
+   dimension ou par question, obligatoires ou non (PROJ-UX-06 d'Ibé challengé) ; une demande rouvre tout le Brief ;
+   (d) retirés de l'écran, gardés en base : état de départ, prérequis, décideurs, ressources manquantes,
+   engagements, rôles autres que la direction créative et le mix / mastering, enveloppe « estimée » ; (e) seul le
+   Master porte une date sur le plan, et seulement si une échéance « master final » existe (le proto la déduisait
+   à J-14 de la sortie) ; (f) le titre de la page est celui de l'étape (règle commune des modules), le proto
+   disait « Cadrage » ; (g) la présentation du Brief : **tranché le 04/12/2026 par Sacha, en Planche** comme le
+   Brief de sortie (cartes de faits, emplacements, échéances sur l'axe). **Décidé seul le 04/12, à confirmer** :
+   (h) les échéances du Cadrage sont sur **une seule voie**, la date de sortie du Brief (le Cadrage n'en a qu'une) ;
+   les sorties d'un collectif sont des échéances « Sortie de … » posées dessus ; une échéance relative (« J-21 de
+   chaque sortie ») se place à son J-n et se glisse en J-n ; une date absolue se place en J-n de la sortie et reste
+   une date quand on la glisse ; sans date de sortie, ou sans date du tout, elle est dans « À dater » avec ses mots,
+   et rien ne se dépose dans « À dater » (une échéance garde un jour : on la retire dans son panneau) ;
+   (i) « Annuler l'échange » n'existe que tant que rien n'est enregistré (rien de ce qui a été dit n'est jamais
+   supprimé) ; une fois enregistré et en échec, la sortie est « Continuer sans le compte rendu », l'échange restant
+   dans Notes ; annuler l'échange du Brief du Master le ramène au choix de départ seulement si c'était son seul
+   échange ; la Production garde son mode (« Qui produit ? » le change) et retrouve le formulaire du call ;
+   (j) aucun résumé aux participants n'est proposé quand le compte rendu n'a rien donné de gardé ; « Passer » ne
+   garde aucune trace (le résumé reste proposé sur « Démarrer » si on y revient).
+8. **La Planche du Marketing (04/12/2026, proto `briefs-moins-algo.html` « Planche 3 »), points à trancher** — le
+   code ne les tranche pas, il garde les règles d'avant :
+   (a) **déplacer une date après la validation de la Stratégie redemande-t-il la direction ?** Aujourd'hui les dates
+   ne s'écrivent que dans le Brief, fermé une fois validé (RLS `strategy_is_editable`) : la planche de la page Marketing
+   est en lecture, et une action « à dater » après validation n'a nulle part où recevoir sa date ;
+   (b) **une action peut-elle tomber après sa sortie** (J+n) ? Le code l'accepte (raccourci J+7, bornes ±365 de la base) ;
+   (c) **changer la sortie (« Pour ») d'une action déjà commencée** : le code le laisse faire tant que le Brief est
+   ouvert ; seul son **type** ne change plus une fois commencée (fiche, devis ou activation), décision de la mission ;
+   (d) le **type « Autre »** est une action sans contenu (un levier) ; un contenu « autre » se range en contenus
+   réseaux ou en pochette / visuel.
+   **Décidé seul, à confirmer** : (e) le type choisi est gardé dans `action_type` (migration `20261205100101`) sur la
+   ligne de l'action ; sans type choisi, il est lu de ses mots comme avant ; (f) changer le type d'un contenu en type
+   sans contenu (avant tout commencement) transforme la ligne en levier et y déplace son estimation ; l'inverse garde
+   le levier (un levier « Clip » sans livrable existait déjà) ; (g) « Supprimer » une action retire aussi son estimation
+   prévue (avant, elle restait comptée dans le reste sous « autres dépenses ») ; « Annuler » la remet (un levier
+   reprend son état, un contenu est réécrit) ; une proposition de PO ne se glisse pas (elle se garde ou se retire dans
+   son panneau, une par une) ; un besoin du Cadrage glissé sur la frise est gardé comme action à cette date ;
+   (h) un collectif n'a pas de carte « Sorties » en tête : la date de chaque sortie est sur sa voie ;
+   (i) la page Marketing ne marque pas d'action « en retard » : la liste d'avant n'en calculait pas, rien n'a été
+   inventé.
+9. **Le Dossier du Juridique d'un collectif en cartes (04/12/2026, proto `briefs-moins-algo.html` « Cartes »), point
+   à trancher avec Ibé** : le proto termine la Confirmation par **« Envoyer à Claire Morel »**, puis la direction lit le
+   dossier et **« Valider le dossier »** / « Demander une modification ». **Non codé** : dans l'app, la cheffe de projet
+   confirme le dossier elle-même (« Confirmer le dossier » génère le plan d'action, Ibé 30/11 : « il ne faut jamais
+   bloquer le dossier ») et la direction ne valide que le **modèle de participation**, sur la carte de la règle.
+   Faut-il une validation du dossier par la direction avant que les sons s'ouvrent ? Si oui : une étape de plus, son
+   état en SQL (migration) et un « À vous » pour la direction. **Décidé seul, à confirmer** : (a) « Enregistrer »
+   d'une carte incomplète ne montre en rouge que cette carte, le reste attend le premier envoi ; (b) au premier envoi,
+   la première carte en rouge prend le focus sans s'ouvrir (au repos on lit) ; (c) une question du projet répondue se
+   lit en texte et se rouvre d'un clic ; un « Oui » garde ses précisions ouvertes dessous ; (d) le motif d'un « Pas
+   d'accord » déjà décidé se lit sous l'accord sur sa carte (le proto le montre) ; (e) « Un accord existe-t-il déjà
+   pour ce projet ? » garde son « Avec qui » en champ texte, comme avant (une partie à un accord n'est pas forcément
+   au Réseau ; à passer en `PersonPickerField` si Ibé le veut).
+
+10. **Un seul Juridique pour le projet simple et le collectif (Sacha, 04/12/2026 : « juridique il y a encore des
+   questions type IA ? » → « ok lance »), demandes d'Ibé que ce chantier change, à confirmer avec lui** :
+   (a) **État des lieux** (ticket Juridique 01, ticket « Architecture globale » § 7 : « État des lieux > Cadrage
+   juridique > Confirmation > Plan d'action > Suivi ») : ce n'est plus une étape. Ce qu'il lisait (crédits, Réseau,
+   répartitions, déclarations, contrats, points du Cadrage) est pré-rempli dans les Questions ou repris par les
+   démarches et « Prêt pour la sortie » ; ses gestes d'écriture sur place (ISRC, ISWC, ℗, splits, déclarations,
+   « Ajouter un intervenant » non crédité, « Nouveau contrat ») se font depuis la fiche du titre au Catalogue et les
+   démarches ; PO lit toujours ses données (`legal_status`). Pourquoi : une étape qui ne demandait rien qu'à lire
+   (Sacha 03/12 : « pas d'État des lieux en étape »). (b) **Cadrage juridique** (ticket 01 : « calculer la
+   meilleure prochaine question », une question à la fois par PO) : remplacé par le formulaire en cartes ; la règle
+   « ne jamais redemander une information déjà fiable » est gardée (mêmes questions, même code `intakeQuestions`) ;
+   l'IA ne sert que dans « Dicter ou coller ». (c) **Plan d'action** (ticket 07, PDS MIC 3 06 et 10 : « un plan
+   proposé puis lancé », responsable et échéance de chaque démarche avant lancement, retrait d'une démarche, vues
+   « Par actions / Par artistes / Par titres », lots) : la Confirmation lance le plan avec toutes les démarches, le
+   responsable du projet et les échéances calculées (comme le collectif depuis le 03/12, Ibé 30/11 : « il ne faut
+   jamais bloquer le dossier ») ; on change responsable et échéance dans chaque démarche ; les vues du plan lancé et
+   ses lots sont remplacés par les points de la frise. (d) **Contrats à prévoir** et décision de la direction sur un
+   modèle demandé : la décision d'accord se prend sur la carte de la personne à la Confirmation ; la direction décide
+   un modèle demandé sur la page Confirmation (ancienne adresse du Plan redirigée). (e) **Règles du projet d'un
+   projet simple** : appliquées par défaut comme dans un collectif (invité en featuring = Participation ; SACEM
+   déclarée par PDS, ou par l'éditeur si les titres en ont un) au lieu d'être choisies une à une ; un beatmaker sans
+   règle se choisit sur sa carte. **Décidé seul, à confirmer** : (f) **l'artiste principal d'un projet simple a un
+   vrai contrat** (consigne de Sacha) : sa carte se choisit à la Confirmation, il entre au dossier juridique comme
+   interprète et reçoit une démarche de contrat ; absent du Réseau, il faut l'y ajouter d'abord (bouton sur sa carte),
+   sinon le dossier ne se confirme pas. Les natures d'accord n'ont pas de « contrat d'artiste » : on choisit « Licence du
+   master » ou « Autre accord » ; faut-il une nature « Contrat d'artiste » ? (g) un dossier **confirmé avant le
+   04/12** garde ses démarches ; son artiste principal n'a pas de démarche d'accord s'il n'était pas crédité (« Lumière
+   froide ») : faut-il la proposer (« Ajouter au plan ») sur ces projets ? (h) un projet simple à plusieurs titres
+   garde **un seul Dossier** (pas de liste de titres comme le collectif) ; un titre ne peut porter qu'**un emprunt et
+   un éditeur** dans le formulaire (un second, déjà répondu, est gardé tel quel) ; (i) ce que le Cadrage a dit d'une
+   question encore ouverte s'affiche sous elle (« Cadrage : « … » »), sans devenir une réponse, aussi dans un collectif.
+11. **Le Juridique après le Dossier, codé d'après l'audit du 04/12/2026 (décisions de Sacha du 05/12,
+   `.tickets/2026-12-04-audit-parcours/CODER.md`), à confirmer avec Ibé** : (a) **« Accord » et « Fiches » ne font
+   plus qu'un point, « Accords », une carte par personne** (Ibé avait deux points, frise du 03/12) : une personne ne
+   dit plus son état à deux endroits, ses deux démarches (fiche JUR-06, contrat JUR-11) restent distinctes dans la
+   carte. (b) **La règle SACEM du projet s'applique aux titres des dossiers confirmés** : un dossier confirmé avant le
+   04/12 sans règle enregistrée reçoit celle que sa Confirmation affichait (par l'éditeur si le Dossier en nommait un,
+   sinon PDS) ; un titre dont PDS avait commencé le bulletin reste déclaré par PDS (exception) ; l'étape SACEM ne
+   redemande plus « Décider pour ce titre », « Changer pour ce titre » fait l'exception sur place. (c) **La répartition
+   et la SACEM d'un titre n'attendent que les fiches des créateurs de ce titre** (avant : toutes les fiches du projet,
+   dans un collectif celles des autres sons). (d) « Changer l'accord » est un bouton de la carte tant que le contrat
+   n'est pas généré (même formulaire, mêmes refus que la décision).
+12. **Le proto du Juridique validé par Sacha le 07/12/2026, codé (à confirmer avec Ibé)** : (a) **« Prêt pour la
+   sortie » sans les trois tuiles** (JUR-07 les demandait) : leurs nombres sont les titres des sections (« Ce qui bloque
+   la sortie · 4 », « À suivre · 6 », « Fait · 5 ») ; la source de chaque contrôle passe dans l'ⓘ ; la politique
+   « SACEM bloquante » dans le « ⋯ » du verdict (direction). (b) **« Participations et contrats » : un seul état par
+   invité** au lieu de trois pastilles (participation, contrat, deal) : celui du deal tant qu'il n'est pas signé, puis
+   celui du contrat. (c) **La page privée d'une personne commence par « Ce que PDS attend de vous »**, tous workflows
+   confondus, au lieu d'un intertitre par workflow. (d) **« Échanges » d'une œuvre reprise retiré de l'écran** (Ibé
+   23/11 : aucun historique), gardés en base. (e) Le contrat se replie une fois validé (« Voir le PDF » et le chevron le
+   rouvrent). **Questions pour Ibé** : la contre-signature en un dépôt (le PDF signé des deux parties vaut signature pour
+   PDS) lui convient-elle ? Un modèle refusé : la cheffe de projet renvoie une nouvelle version du même modèle, ou en
+   choisit un autre (« Changer l'accord ») — les deux restent possibles, laquelle mettre en avant ? « Participations et
+   contrats » doit-il rester une fenêtre de la page Titres ou devenir un panneau ancré à côté du Juridique ?
+- **Calls, sessions studio, Plan du projet (05/12/2026, à confirmer à Ibé ; audit
+  `.tickets/2026-12-04-audit-parcours/calls-sessions-plan/`)** : (a) le jour du call, **un seul bouton « Rejoindre et
+  enregistrer »** (Ibé, réunion du 30/11, B11, demandait un message au clic sur « Rejoindre ») : un toast se lit mal au
+  moment où l'on rejoint, un geste unique ne s'oublie pas ; « Arrêter » envoie (« Arrêter et envoyer »), comme l'app Mac.
+  (b) **« Pas une tâche »** sur un point à suivre (Ibé 14/10 : chaque action devient une tâche choisie par la personne) :
+  une phrase dite en passant bloquait la clôture ; **clôturer est toujours possible**, ce qui reste est dit au-dessus.
+  **Tout est revenu à la version actuelle** : le Plan du projet et les Sessions studio le 07/12 (Sacha : « je préfère la
+  version actuelle »), les calls et les Notes le 08/12 (« on garde la version actuelle, elle est beaucoup plus simple à
+  lire »). Les points (a) et (b) ne sont donc plus dans l'app ; l'actuel sera amélioré à part, d'abord dans un proto.
+
+### Parcours Marketing : ce qui change par rapport aux demandes d'Ibé (05/12/2026, à lui confirmer)
+
+Audit `.tickets/2026-12-04-marketing-parcours/audit.md` § 3, décisions de Sacha du 05/12.
+
+- **Responsable de chaque fiche** — Ibé (ticket « Workflow Conception ») : la cheffe de projet désigne le responsable de
+  chaque fiche, « une suggestion n'est jamais une affectation ». **Fait** : elle le désigne une fois, en désignant la
+  responsable créative (« Écrit aussi les fiches des contenus · Oui / Non »), et le change fiche par fiche. **Pourquoi** :
+  c'est presque toujours la directrice créative ; c'est toujours un clic explicite de la cheffe de projet.
+- **La Fiche attend la Conception** — avant, il fallait démarrer la Direction créative pour pouvoir désigner qui écrit
+  une fiche. **Fait** : la Fiche se désigne dès le Brief de sortie validé (va dans le sens de « une organisation, pas une
+  séquence »).
+- **Dates de tournage et de postproduction dans la Fiche** — demandées par le ticket Conception. **Fait** : retirées de la
+  Fiche, fixées en Production avec la société. **Pourquoi** : demandées deux fois, elles se contredisaient.
+- **« Refuser » une fiche** — **retiré de l'écran** : « Demander une modification » avec son motif suffit ; une action se
+  supprime dans le Brief.
+- **Transfert en Production** — **fait automatiquement à la validation** (« chaque fiche validée part en Production
+  seule », ticket Conception), au lieu d'un bouton de la cheffe de projet.
+- **« Comment organiser la préproduction ? »** (PO, call, import) — **retiré du Devis** : c'était la cinquième question
+  « échange ou direct » ; la préparation devient une ligne du Tournage et le devis d'une société ne l'attend plus.
+- **Frise d'un clip** — 8 points ramenés à 6 (Préparation dans Tournage, Livraison dans Montage), chaque étape restant
+  une ligne avec son geste.
+- **Dates après validation de la Stratégie** — avant, une date ne changeait qu'en révisant le Brief (validé par la
+  direction). **Fait** : la cheffe de projet date et déplace une action sur la planche de la page Marketing ; ajouter,
+  supprimer ou changer un budget passe toujours par une révision du Brief.
 
 ### Ce que le client doit fournir
 
@@ -730,6 +1003,42 @@ Par ordre d'importance. Les trois premières bloquent le modèle de données.
 - Ses références visuelles et codes de marque
 
 ---
+
+### Master et Distribution : demandes d'Ibé changées par la refonte du 05/12/2026 (à lui confirmer)
+
+- **Brief du Master, choix de départ** (« commencer directement ou préparer un échange », ticket Master § 3) : le Brief
+  s'ouvre directement sur ses cartes pré-remplies ; « Préparer un échange » reste à un clic, à côté du geste. Pourquoi :
+  demander « comment remplir ? » avant de montrer ce qui est déjà rempli fait décider à l'aveugle.
+- **Direction artistique demandée à la direction créative** (ticket § 6) : elle écrit **elle-même** Direction, Références
+  et Contraintes dans les cartes du Brief ; plus de lecture par PO ni d'« Ajouter au Brief » par la cheffe de projet, qui
+  garde la main puisque rien ne part avant qu'elle enregistre le Brief et envoie le dossier.
+- **Dates proposées « À vérifier »** (ticket § 7) : plus de pastille ; enregistrer le Brief vaut vérification. Les dates
+  sont sur la Planche, glissées ou changées dans le panneau.
+- **Frise de la Distribution** (sept étapes) : quatre points, Dossier · Dépôt · En ligne · Clôture ; les sept étapes
+  restent dans l'app. Pourquoi : la Préparation n'a aucun geste et les Paramètres une seule confirmation.
+- **Plateformes** : tant qu'aucun lien n'est trouvé, la responsable est attendue (« coller les liens »), plus « la
+  détection automatique ».
+
+### Retours de Sacha du 07/12/2026 sur le proto du parcours Marketing (à confirmer à Ibé)
+
+- **Devis d'un clip** : Ibé (14/10) voulait que le chargé de production vérifie la cohérence avec le budget et les délais
+  puis soumette au DG ; l'app lui faisait cocher deux points. **Fait** : plus de case ; le devis se lit comme un document
+  avec l'écart au budget prévu, un dépassement est signalé sans bloquer, « Envoyer à <DG> » ou « Demander une révision ».
+- **Publication** : l'app ne publie ni ne programme rien ; « C'est programmé » déclare. Les plateformes se choisissent dans la
+  Fiche (obligatoire, sauf pochette) au lieu d'être déduites du format.
+- **Retombée presse** = une parution (article, interview, passage radio, chronique), plus une personne. La règle d'Ibé
+  MKT-ACT-001 (pas de clôture sans retombée) est gardée.
+- **Playlists** : on dépose un pitch par plateforme (Spotify for Artists 7 jours avant la sortie, Deezer par le distributeur
+  7 jours avant, Apple Music par le distributeur, Amazon Music for Artists) ; les curateurs indépendants ne sont contactés
+  qu'à partir de la sortie ; personne ne valide un pitch. **Décision de Sacha** : un pitch de plateforme n'est possible
+  qu'une fois le titre livré : tant que le Dépôt de la Distribution n'est pas déclaré, la carte dit « Se débloque quand le
+  titre est déposé » avec le lien vers la Distribution. **Décision prise en codant** : une campagne de playlists sans
+  échéance la reçoit au lancement (le jour de la sortie, sinon aujourd'hui), sinon le lancement était une impasse.
+- **Questions pour Ibé** : qui dépose les pitchs éditoriaux chez PDS (l'équipe sur Spotify for Artists, The Orchard pour le
+  reste ?) ; les limites de Spotify (un seul titre en pitch à la fois ; ni compilation ni titre où l'artiste n'est
+  qu'invité) : comment traiter un collectif PDS Mic ?
+- **Résultats** : dans le Bilan, un bloc « Résultats » (une ligne par objectif, jauge neutre, verte et « Atteint » seulement
+  atteint ; budget engagé en dernière ligne) remplace le tableau Objectif / Cible / Déclaré / Vérifié / Écart.
 
 ## 11. Entités métier pressenties
 

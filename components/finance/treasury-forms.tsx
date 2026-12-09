@@ -6,6 +6,8 @@ import { Field } from "@/components/auth/field";
 import { FormMessage } from "@/components/auth/form-message";
 import { DialogButton } from "@/components/ui/dialog-button";
 import { DialogFormActions } from "@/components/ui/dialog-form-actions";
+import { FormMore } from "@/components/ui/form-more";
+import { FormRows } from "@/components/ui/form-row";
 import { useWriteSubmit } from "@/components/ui/use-write-submit";
 import { saveReserve, saveStatement } from "@/lib/finance/treasury-actions";
 import { treasury } from "@/lib/i18n/fr/treasury";
@@ -56,8 +58,8 @@ function StatementForm({ onDone }: { onDone: () => void }) {
   }
 
   return (
-    <form ref={root} noValidate onSubmit={send} className="flex flex-col gap-5">
-      <div className="grid gap-5 sm:grid-cols-2">
+    <form ref={root} noValidate onSubmit={send} className="flex flex-col gap-6">
+      <FormRows>
         <Field
           name="statement-amount"
           label={t.amount}
@@ -79,15 +81,26 @@ function StatementForm({ onDone }: { onDone: () => void }) {
           error={tried ? errors.asOf : undefined}
           onChange={(e) => setAsOf(e.target.value)}
         />
-      </div>
-      <Field
-        name="statement-note"
-        label={t.note}
-        maxLength={500}
-        autoComplete="off"
-        value={note}
-        onChange={(e) => setNote(e.target.value)}
-      />
+        <FormMore
+          items={[
+            {
+              key: "note",
+              label: t.note,
+              filled: Boolean(note),
+              content: (
+                <Field
+                  name="statement-note"
+                  label={t.note}
+                  maxLength={500}
+                  autoComplete="off"
+                  value={note}
+                  onChange={(e) => setNote(e.target.value)}
+                />
+              ),
+            },
+          ]}
+        />
+      </FormRows>
       {submit.error && <FormMessage kind="error">{submit.error}</FormMessage>}
       <DialogFormActions
         pending={submit.pending}
@@ -161,7 +174,6 @@ export function StatementButton({
       variant={variant}
       size="default"
       title={t.statementForm.title}
-      description={t.statementForm.description}
     >
       {(close) => <StatementForm onDone={close} />}
     </DialogButton>
@@ -180,7 +192,6 @@ export function ReserveButton({ reserveCents }: { reserveCents: number }) {
       variant="outline"
       size="default"
       title={t.reserveForm.title}
-      description={t.reserveForm.description}
     >
       {(close) => <ReserveForm reserveCents={reserveCents} onDone={close} />}
     </DialogButton>

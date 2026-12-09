@@ -7,54 +7,47 @@ const plural = (n: number, one: string, many: string) =>
 
 export const framingJourney = {
   module: "Cadrage",
+  frieze: "Étapes du Cadrage",
   owner: "Responsable du projet",
   validatorRole: "Validation de la direction",
   // « Qui fait quoi » of the Cadrage.
   roleWhat: {
-    owner: "Mène le cadrage, crée le Brief et lance le plan",
+    owner: "Mène le cadrage, envoie le Brief et lance le plan",
     validator: "Valide le Brief de cadrage",
   },
   // « S'ouvre après : Les 6 dimensions. » (Marketing wording).
   blocked: (prereqs: string) =>
     `S'ouvre après : ${prereqs}${/[.?!]$/.test(prereqs) ? "" : "."}`,
   steps: {
-    start: {
-      title: "Démarrer le cadrage",
-      why: "Commencer directement avec PO, ou préparer un échange : les deux chemins mènent au même Brief de cadrage.",
-    },
-    dimensions: {
-      title: "Les 6 dimensions",
-      why: "Ce que le projet sait déjà, ce que PO a compris de l'échange, ce qui manque. PO ne pose que ce qui manque ; le reste se vérifie dimension par dimension.",
-    },
-    brief: {
-      title: "Brief de cadrage",
-      why: "Les 6 dimensions dans un document versionné, avec leurs sources. La direction le valide ; une demande de modification ne rouvre que les dimensions concernées.",
-    },
-    plan: {
-      title: "Plan du projet",
-      why: "Ce qui commence maintenant, ce qui suit, ce qui avance en parallèle, ce qu'il faut prévoir. Rien ne démarre avant « Lancer le plan ».",
-    },
+    // Three points on the frieze (proto « cadrage-simple.html », Sacha
+    // 04/12/2026); no line under the title (« pas de phrase sous un titre »).
+    start: { title: "Démarrer", why: "" },
+    brief: { title: "Brief de cadrage", why: "" },
+    plan: { title: "Plan du projet", why: "" },
   },
   todo: {
     start: "Démarrer le cadrage",
     hold: "Tenir l'échange de cadrage",
     holdOn: (day: string) => `Tenir l'échange de cadrage du ${day}`,
-    // The box's questions, then PO's proposals checked in the list (Sacha
-    // 29/10/2026).
+    // The same numbers as « Avancement » (Sacha, 03/12/2026: one count
+    // for the same thing).
     answer: (questions: number, verify: number) =>
       [
         questions
-          ? `Répondre à ${plural(questions, "question", "questions")} de PO`
+          ? `Répondre à ${plural(questions, "question", "questions")}`
           : "",
         verify
-          ? `${questions ? "vérifier" : "Vérifier"} ${plural(verify, "information proposée", "informations proposées")}`
+          ? `${questions ? "vérifier" : "Vérifier"} ${plural(verify, "information", "informations")}`
           : "",
       ]
         .filter(Boolean)
         .join(" et "),
-    send: "Envoyer le Brief de cadrage en validation",
-    validate: "Valider le Brief de cadrage",
-    launch: "Lancer le plan du projet",
+    // Only contradictions left.
+    decide: "Trancher ce qui se contredit",
+    send: "Envoyer le Brief",
+    resend: "Renvoyer le Brief",
+    validate: "Valider le Brief",
+    launch: "Lancer le plan",
     // The plan launched, a workflow left to launch from it.
     launchWorkflows: (names: string) => `Lancer depuis le plan : ${names}`,
   },
@@ -78,67 +71,47 @@ export const framingJourney = {
     planLaunched: "Plan lancé",
   },
   start: {
-    knownTitle: "Ce que le projet sait déjà",
-    known: (known: number, toConfirm: number, missing: number) =>
-      `${plural(known, "information faite", "informations faites")} · ${toConfirm} à vérifier · ${missing} à faire`,
-    detail: "Voir le détail",
     notKnown: "Pas encore connu",
+    // One short line a card (Sacha, 03/12/2026: « énormément d'information
+    // pour rien »).
     choices: {
+      // Proto « cadrage-simple.html » (04/12/2026): no more questions by
+      // PO, the Brief is the form.
       po: {
-        title: "Commencer le cadrage",
-        body: "PO pose une question à la fois, dans les 6 dimensions, et ne redemande jamais ce qui est connu.",
+        title: "Commencer directement",
+        body: "Le Brief s'ouvre, pré-rempli.",
       },
       call: {
         title: "Préparer un échange",
-        body: "Un échange avec la direction ; PO en tire des propositions, chacune avec la phrase exacte.",
+        body: "Un call ; ce qui s'y dit pré-remplit le Brief.",
       },
       // Once started with PO, the way in can still change (Sacha 01/11/2026).
       resume: {
         title: "Reprendre avec PO",
-        body: "PO reprend ses questions où vous en êtes : rien de ce qui est déjà répondu n'est perdu.",
+        body: "Là où vous en étiez.",
         startedOn: (day: string) => `Commencé le ${day}`,
       },
     },
     changeLegend: "Continuer ou changer de départ",
-    // Only when the exchange is recommended (proto); the counts are just
-    // above, in « Ce que le projet sait déjà » (Ibé 01/11/2026).
-    reason:
-      "Avec autant de manques, un échange ira plus vite que des questions une à une.",
     waiting: (name: string) => `En attente de ${name} : démarrer le cadrage`,
     departure: "Départ",
+    // Started directly, an exchange can still be prepared (Sacha 01/11).
+    exchangeLater: "Préparer un échange",
     departureCall: (when: string) => `Échange de cadrage du ${when}`,
     departureDirect: (name: string | null, when: string) =>
       name
         ? `Commencé directement par ${name} le ${when}`
         : `Commencé directement le ${when}`,
-    // Beside « Réessayer » when the exchange's report keeps failing
-    // (Ibé 02/12/2026, « on est bloqué »): the Cadrage goes on with PO, the
-    // transcript stays in Notes and « Réessayer » stays offered.
-    continueWithoutReport: "Continuer sans le compte rendu",
-    // « Annuler l'échange » (Sacha 28/10): back to the two ways in.
-    cancel: {
-      label: "Annuler l'échange",
-      title: "Annuler l'échange de cadrage ?",
-      body: (when: string) =>
-        `L'échange du ${when} est supprimé, avec son invitation. Vous revenez au choix : commencer le cadrage avec PO ou préparer un autre échange.`,
-      keep: "Garder l'échange",
-      pending: "Annulation…",
-      done: "Échange annulé",
-      googleFailed:
-        "Échange annulé, mais Google n'a pas pu retirer l'invitation : prévenez les participants.",
-      errors: {
-        recorded:
-          "L'échange a déjà été enregistré : il ne peut plus être annulé.",
-        forbidden: "Seul le responsable du projet peut annuler l'échange.",
-        generic: "L'échange n'a pas pu être annulé. Réessayez.",
-      },
-    },
     meetingName: "Échange de cadrage",
+    // Held, the step is done: on to the Brief (no summary to send).
+    toBrief: "Ouvrir le Brief de cadrage",
     summaryNext: "Le Brief de cadrage part en validation",
   },
   dimensions: {
     // The contradictions to resolve, at the head (PDS MIC 3, 04).
-    decisions: { title: "À décider", act: "Ouvrir la question" },
+    // After PO's question (Ibé, 30/11/2026: « À décider » took too much
+    // room at the head, « pas engageant »; its title reworded).
+    decisions: { title: "Encore à trancher", act: "Ouvrir la question" },
     question: "Question de PO",
     missing: "Information manquante",
     toConfirm: "À vérifier",
@@ -159,10 +132,6 @@ export const framingJourney = {
     questions: (n: number) => plural(n, "question", "questions"),
     // Under a dimension's proposals (Sacha 29/10/2026).
     confirmAll: (n: number) => (n > 1 ? `Confirmer les ${n}` : "Confirmer"),
-    confirmAllHint: (n: number) =>
-      n > 1
-        ? "Tout est juste ? Confirmez-les ensemble, ou cliquez sur une ligne pour la corriger."
-        : "C'est juste ? Confirmez-le, ou cliquez sur la ligne pour la corriger.",
     confirmedAll: (n: number, dimension: string) =>
       `${plural(n, "information confirmée", "informations confirmées")} · ${dimension}`,
     open: (label: string) => `Ouvrir : ${label}`,
@@ -216,8 +185,6 @@ export const framingJourney = {
   },
   brief: {
     versionTitle: (n: number) => `Brief de cadrage · version ${n}`,
-    created: (name: string | null, when: string) =>
-      name ? `Créée par ${name} le ${when}` : `Créée le ${when}`,
     notYet: (n: number) =>
       `Le Brief se crée quand les 6 dimensions sont complètes : ${plural(n, "point", "points")} à traiter dans « Les 6 dimensions ».`,
     sendTo: (name: string) => `Envoyer en validation à ${name}`,
@@ -240,10 +207,6 @@ export const framingJourney = {
     commentRequired: "Dites ce qui doit changer.",
     returned: (name: string, comment: string, dims: string) =>
       `Retour de ${name} : « ${comment} » · ${dims}`,
-    validatedMeta: (name: string | null, when: string) =>
-      `validée par ${name ?? "la direction"} le ${when}`,
-    // The version to send, made from the 6 dimensions at the gesture.
-    draftMeta: "Faite depuis les 6 dimensions, créée à l'envoi",
     changedSince: (version: number, list: string) =>
       `Changé depuis la version ${version} : ${list}`,
     change: (label: string, before: string, after: string) =>
@@ -282,12 +245,6 @@ export const framingJourney = {
   plan: {
     // The proposal, in one card (proto « Suite du Cadrage », Sacha 29/10/2026).
     title: "Organisation du projet",
-    proposedFrom: (version: number | null) =>
-      version
-        ? `Proposée par PO à partir du Brief de cadrage · version ${version}`
-        : "Proposée par PO à partir du Brief de cadrage",
-    launchedMeta: (name: string | null, when: string) =>
-      `Lancée par ${name ?? "—"} le ${when}`,
     starts: (list: string) =>
       `Lancer le plan démarre : ${list}. Chaque pilote voit son étape dans Travail.`,
     moreSettings: "Autres réglages",

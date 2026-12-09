@@ -14,17 +14,24 @@ export function InfoButton({
   label,
   title,
   description,
+  iconOnly = false,
   children,
 }: {
   label: string;
+  // The ⓘ alone, its label in the tooltip (a choice's consequence, Master's
+  // Source, audit du 04/12/2026).
+  iconOnly?: boolean;
   title: string;
-  description: string;
+  // A phrase under the title only when it changes what one does (DESIGN.md,
+  // « Texte à l'écran »).
+  description?: string;
   children: React.ReactNode;
 }) {
   return (
     <DialogButton
       label={label}
       icon={IconCircleInfo}
+      iconOnly={iconOnly}
       title={title}
       description={description}
     >

@@ -10,6 +10,7 @@ import { usePublishResult } from "@/components/shell/module/result-banner";
 import { Button } from "@/components/ui/button";
 import { DialogFormActions } from "@/components/ui/dialog-form-actions";
 import { FormDialog } from "@/components/ui/form-dialog";
+import { FormRows } from "@/components/ui/form-row";
 import { toast } from "@/components/ui/toast";
 import { legal } from "@/lib/i18n/fr/legal";
 import { masterPage } from "@/lib/i18n/fr/master-page";
@@ -56,7 +57,6 @@ export function DelegateButton({
         open={open}
         onOpenChange={setOpen}
         title={t.delegateTitle}
-        description={t.delegateDescription}
         closeLabel={fr.masterPage.form.close}
       >
         <DelegateForm {...delegation} onDone={() => setOpen(false)} showLabel />
@@ -122,34 +122,38 @@ export function DelegateForm({
   return (
     <form className="flex flex-col gap-5" onSubmit={save} noValidate>
       {showLabel && <p className="font-medium break-words">{label}</p>}
-      <OptionSelect
-        name={`delegate-${itemId}`}
-        label={p.responsible}
-        items={{
-          [NONE]: p.noResponsible,
-          ...Object.fromEntries(people.map((x) => [x.personId, x.name])),
-        }}
-        defaultValue={responsibleId ?? NONE}
-        onValueChange={(value) => setResponsible(value === NONE ? null : value)}
-      />
-      <Field
-        name={`delegate-due-${itemId}`}
-        type="date"
-        label={p.due}
-        defaultValue={dueOn ?? ""}
-        onChange={(event) => setDue(event.target.value || null)}
-      />
-      <TextareaField
-        id={`delegate-why-${itemId}`}
-        name="reason"
-        label={t.delegateWhy}
-        required
-        rows={2}
-        maxLength={1000}
-        value={reason}
-        onChange={(event) => setReason(event.target.value)}
-        error={tried && missing ? t.delegateWhyMissing : undefined}
-      />
+      <FormRows>
+        <OptionSelect
+          name={`delegate-${itemId}`}
+          label={p.responsible}
+          items={{
+            [NONE]: p.noResponsible,
+            ...Object.fromEntries(people.map((x) => [x.personId, x.name])),
+          }}
+          defaultValue={responsibleId ?? NONE}
+          onValueChange={(value) =>
+            setResponsible(value === NONE ? null : value)
+          }
+        />
+        <Field
+          name={`delegate-due-${itemId}`}
+          type="date"
+          label={p.due}
+          defaultValue={dueOn ?? ""}
+          onChange={(event) => setDue(event.target.value || null)}
+        />
+        <TextareaField
+          id={`delegate-why-${itemId}`}
+          name="reason"
+          label={t.delegateWhy}
+          required
+          rows={2}
+          maxLength={1000}
+          value={reason}
+          onChange={(event) => setReason(event.target.value)}
+          error={tried && missing ? t.delegateWhyMissing : undefined}
+        />
+      </FormRows>
       {error && <FormMessage kind="error">{error}</FormMessage>}
       <DialogFormActions
         pending={pending}

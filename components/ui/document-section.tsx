@@ -1,13 +1,18 @@
 import type { ReactNode } from "react";
 
+import { FactSourceHint } from "@/components/ui/fact-source-hint";
 import { cn } from "@/lib/utils";
 
 export type DocumentLine = {
   key: string;
   label: string;
   value: ReactNode;
-  // Where it comes from, or what it weighs on, in small under the value.
+  // What it weighs on, in small under the value (« J-7 »).
   source?: ReactNode;
+  // Where it comes from, a place (« Équipe du projet », « Call « … » »):
+  // an ⓘ beside the value, its words in a tooltip (docs/VISION-UX.md § 5
+  // rule 1, Sacha 27/11/2026; the Brief de cadrage, 03/12/2026).
+  origin?: string | null;
 };
 
 /**
@@ -17,19 +22,23 @@ export type DocumentLine = {
  * back, what stays to arbitrate). `aside`: a pill or a toggle on the right.
  * The Brief de cadrage and the Brief de sortie read the same way (Sacha
  * 09/11/2026: « les patterns doivent être pareils partout »).
+ * `children` (optional): a body of its own under the title instead of, or
+ * after, the lines — the Brief de cadrage written in sentences (04/12/2026).
  */
 export function DocumentSection({
   id,
   title,
-  lines,
+  lines = [],
   marked = false,
   aside,
+  children,
 }: {
   id: string;
   title: string;
-  lines: DocumentLine[];
+  lines?: DocumentLine[];
   marked?: boolean;
   aside?: ReactNode;
+  children?: ReactNode;
 }) {
   return (
     <section
@@ -46,12 +55,24 @@ export function DocumentSection({
         </h4>
         {aside}
       </div>
+      {lines.length > 0 && (
       <dl className="grid grid-cols-1 gap-x-4 gap-y-1.5 text-body-sm sm:grid-cols-[minmax(0,12rem)_minmax(0,1fr)]">
         {lines.map((line) => (
           <div key={line.key} className="contents">
             <dt className="text-[color:var(--text-secondary)]">{line.label}</dt>
             <dd className="mb-1.5 flex min-w-0 flex-col break-words sm:mb-0">
-              <span className="whitespace-pre-line">{line.value}</span>
+              {line.origin ? (
+                <span className="flex items-start gap-1">
+                  <span className="min-w-0 whitespace-pre-line">
+                    {line.value}
+                  </span>
+                  <span className="-my-0.5 shrink-0">
+                    <FactSourceHint label={line.origin} />
+                  </span>
+                </span>
+              ) : (
+                <span className="whitespace-pre-line">{line.value}</span>
+              )}
               {line.source && (
                 <span className="text-caption text-[color:var(--text-tertiary)]">
                   {line.source}
@@ -61,6 +82,8 @@ export function DocumentSection({
           </div>
         ))}
       </dl>
+      )}
+      {children}
     </section>
   );
 }

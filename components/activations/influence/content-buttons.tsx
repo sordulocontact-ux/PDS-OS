@@ -42,12 +42,7 @@ export function AddContentButton(props: {
   nextLabel: string;
 }) {
   return (
-    <DialogButton
-      label={t.add}
-      icon={IconPlus}
-      title={t.addTitle}
-      description={t.addDescription}
-    >
+    <DialogButton label={t.add} icon={IconPlus} title={t.addTitle}>
       {(close) => <ContentForm {...props} onDone={close} />}
     </DialogButton>
   );
@@ -120,7 +115,6 @@ export function ContentDecisionButtons({
           size="xs"
           variant="outline"
           title={t.addFeedback}
-          description={t.description}
         >
           {(close) => (
             <FeedbackForm

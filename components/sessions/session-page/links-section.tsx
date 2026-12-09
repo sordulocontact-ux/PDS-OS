@@ -21,6 +21,7 @@ import {
   DataTableRow,
 } from "@/components/ui/data-table";
 import { DialogButton } from "@/components/ui/dialog-button";
+import { FormHeadTitle } from "@/components/ui/form-head";
 import { RowActions } from "@/components/ui/row-actions";
 import { toast } from "@/components/ui/toast";
 import { masterPage } from "@/lib/i18n/fr/master-page";
@@ -72,7 +73,6 @@ export function LinksSection({
             variant="outline"
             size="sm"
             title={t.addTitle}
-            description={t.description}
           >
             {(close) => (
               <MasterForm
@@ -85,11 +85,10 @@ export function LinksSection({
               >
                 {({ value, error: fieldError }) => (
                   <>
-                    <Field
+                    <FormHeadTitle
                       name="label"
                       label={t.label}
-                      required
-                      autoComplete="off"
+                      aria-required
                       maxLength={200}
                       placeholder={t.labelPlaceholder}
                       defaultValue={value("label", "")}

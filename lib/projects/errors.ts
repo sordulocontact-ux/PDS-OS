@@ -37,6 +37,11 @@ export function collectiveError(
     return { fieldErrors: { mainArtistId: pe.mainArtistIsGuest([]) } };
   if (message.includes("artist_required"))
     return { fieldErrors: { mainArtistId: pe.mainArtistRequired } };
+  // A guest on a son not chosen, or placements the form did not write.
+  if (message.includes("guest_title_not_chosen"))
+    return { fieldErrors: { guestPlacements: pe.guestTitleNotChosen } };
+  if (message.includes("invalid_guest_placements"))
+    return { fieldErrors: { guestPlacements: pe.invalidGuests } };
   if (message.includes("artist_not_found"))
     return { fieldErrors: { mainArtistId: pe.invalidMainArtist } };
   if (message.includes("selection_not_found"))

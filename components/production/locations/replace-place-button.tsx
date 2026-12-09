@@ -168,6 +168,7 @@ export function ReplacePlaceButton({
           {notes.map((n) => (
             <CheckboxField
               key={n.id}
+              pick
               label={`« ${n.body} »`}
               hint={n.source}
               checked={linked.includes(n.id)}
@@ -188,6 +189,7 @@ export function ReplacePlaceButton({
         {keys.map((k) => (
           <CheckboxField
             key={k}
+            pick
             label={`${t.items[k]} ${t.to(holders[k]?.name ?? "—")}`}
             checked={review[k]}
             onChange={(on) => setReview((r) => ({ ...r, [k]: on }))}

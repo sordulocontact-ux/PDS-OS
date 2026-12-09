@@ -4,6 +4,7 @@ import { Field } from "@/components/auth/field";
 import { FormMessage } from "@/components/auth/form-message";
 import { TextareaField } from "@/components/auth/textarea-field";
 import { DialogFormActions } from "@/components/ui/dialog-form-actions";
+import { FormRows } from "@/components/ui/form-row";
 import { useWriteSubmit } from "@/components/ui/use-write-submit";
 import { productionPreprod } from "@/lib/i18n/fr/production-preprod";
 import { saveCallSheet } from "@/lib/production/preprod/actions-readiness";
@@ -35,12 +36,7 @@ export function CallSheetEditButton({
   proposed: CallSheetDefaults;
 }) {
   return (
-    <DialogButton
-      label={t.edit}
-      title={t.editTitle}
-      description={t.editDescription}
-      wide
-    >
+    <DialogButton label={t.edit} title={t.editTitle} wide>
       {(close) => (
         <CallSheetForm
           projectId={projectId}
@@ -70,7 +66,7 @@ function CallSheetForm({
   const { pending, error, run } = useWriteSubmit(onDone, t.saved);
   return (
     <form
-      className="flex flex-col gap-5"
+      className="flex flex-col gap-6"
       onSubmit={(event) => {
         event.preventDefault();
         const data = new FormData(event.currentTarget);
@@ -80,29 +76,33 @@ function CallSheetForm({
         run(() => saveCallSheet({ projectId, sheetId, ...values }));
       }}
     >
-      {CALL_SHEET_FIELDS.map((key) =>
-        key === "callTime" ? (
-          <Field
-            key={key}
-            id={`call-sheet-${key}`}
-            name={key}
-            label={t.fields[key]}
-            maxLength={CALL_SHEET_LIMITS[key]}
-            defaultValue={callSheet?.[key] ?? ""}
-          />
-        ) : (
-          <TextareaField
-            key={key}
-            id={`call-sheet-${key}`}
-            name={key}
-            label={t.fields[key]}
-            rows={3}
-            maxLength={CALL_SHEET_LIMITS[key]}
-            defaultValue={callSheet?.[key] ?? proposed[key]?.value ?? ""}
-            hint={proposed[key] ? t.proposed[proposed[key].source] : undefined}
-          />
-        ),
-      )}
+      <FormRows>
+        {CALL_SHEET_FIELDS.map((key) =>
+          key === "callTime" ? (
+            <Field
+              key={key}
+              id={`call-sheet-${key}`}
+              name={key}
+              label={t.fields[key]}
+              maxLength={CALL_SHEET_LIMITS[key]}
+              defaultValue={callSheet?.[key] ?? ""}
+            />
+          ) : (
+            <TextareaField
+              key={key}
+              id={`call-sheet-${key}`}
+              name={key}
+              label={t.fields[key]}
+              rows={3}
+              maxLength={CALL_SHEET_LIMITS[key]}
+              defaultValue={callSheet?.[key] ?? proposed[key]?.value ?? ""}
+              hint={
+                proposed[key] ? t.proposed[proposed[key].source] : undefined
+              }
+            />
+          ),
+        )}
+      </FormRows>
       <FormMessage kind="error">{error}</FormMessage>
       <DialogFormActions
         pending={pending}

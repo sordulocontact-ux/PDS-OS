@@ -97,6 +97,7 @@ export function DeliverForm({
         {list.map((o) => (
           <CheckboxField
             key={o.key}
+            pick
             label={`${o.name}${o.personId && o.personId === viewerId ? t.you : ""}`}
             hint={o.detail ?? undefined}
             checked={checked.has(o.key)}

@@ -513,17 +513,34 @@ async function validateClearanceTermsFlow(
 
 /** « Demander une contre-proposition » (the direction): the conditions
  * refused; the borrowing waits for their next answer. */
+// The direction's own proposal, asked after « Demander une
+// contre-proposition » (proto du Juridique validé le 07/12/2026): kept as an
+// internal note of the borrowing, read by the project's owner.
+const counterSchema = termsSchema.extend({
+  proposal: z.string().trim().min(1).max(2000),
+});
+
 export async function counterClearanceTerms(
-  input: z.input<typeof termsSchema>,
+  input: z.input<typeof counterSchema>,
 ) {
   return gesture(input, done.countered, counterClearanceTermsFlow);
 }
 
 async function counterClearanceTermsFlow(
-  input: z.input<typeof termsSchema>,
+  input: z.input<typeof counterSchema>,
 ): Promise<ClearanceResult> {
-  const p = termsSchema.safeParse(input);
+  const p = counterSchema.safeParse(input);
   if (!p.success) return failed();
+  const noted = await run(p.data.projectId, (s) =>
+    s.rpc("log_clearance_communication", {
+      p_clearance_id: p.data.clearanceId,
+      p_kind: "note",
+      p_direction: "internal",
+      p_body: p.data.proposal,
+      p_occurred_at: null,
+    }),
+  );
+  if (!noted.ok) return noted;
   for (const termsId of p.data.termsIds) {
     const decided = await run(p.data.projectId, (s) =>
       s.rpc("decide_clearance_terms", {

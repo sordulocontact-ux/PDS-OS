@@ -30,13 +30,7 @@ export function NewMessageButton({
   label?: string;
 }) {
   return (
-    <DialogButton
-      label={label}
-      icon={IconPlus}
-      title={t.addTitle}
-      description={t.addDescription}
-      wide
-    >
+    <DialogButton label={label} icon={IconPlus} title={t.addTitle} wide>
       {(close) => (
         <MessageForm
           projectId={projectId}

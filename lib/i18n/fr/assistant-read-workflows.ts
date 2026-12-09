@@ -180,11 +180,14 @@ export const assistantReadWorkflows = {
     workflow: "Marketing",
     parts: {
       strategy: "Stratégie",
-      design: "Conception",
-      production: "Production",
-      activations: "Activations",
-      review: "Suivi & bilan",
+      design: "Direction créative",
+      production: "Actions",
+      activations: "Actions",
+      review: "Bilan",
     },
+    // Its type is one of the eight of the Planche (« Presse », « Clip, vidéo »).
+    action: (name: string, type: string, jn: string | null, day: string | null, state: string | null) =>
+      `Action « ${name} » (${type.toLowerCase()}${jn ? `, ${jn}` : ""}${day ? `, ${day}` : ""})${state ? ` : ${state}` : ""}.`,
     strategy: {
       dimension: (name: string, state: string, summary: string) =>
         `Dimension « ${name} » : ${state}. ${summary}`,

@@ -4,8 +4,10 @@ import { useState } from "react";
 
 import { Field } from "@/components/auth/field";
 import { FormMessage } from "@/components/auth/form-message";
-import { Button } from "@/components/ui/button";
+import { DialogFormActions } from "@/components/ui/dialog-form-actions";
 import { FilePickField } from "@/components/ui/file-pick-field";
+import { FormMore } from "@/components/ui/form-more";
+import { FormRows } from "@/components/ui/form-row";
 import { useWriteSubmit } from "@/components/ui/use-write-submit";
 import { uploadActivationFile } from "@/lib/activations/files/upload";
 import { submitContent } from "@/lib/activations/influence/content-actions";
@@ -65,44 +67,52 @@ export function ContentForm({
         });
       }}
     >
-      <Field
-        name="label"
-        label={t.label}
-        required
-        maxLength={80}
-        defaultValue={nextLabel}
-        placeholder={t.labelPlaceholder}
-      />
-      <Field
-        name="url"
-        type="url"
-        label={t.url}
-        placeholder="https://"
-        maxLength={2000}
-      />
-      <FilePickField
-        id="content-file"
-        label={t.file}
-        hint={fr.activations.fileHint}
-        chosenLabel={fr.activations.fileChosen}
-        file={file}
-        onFile={setFile}
-      />
-      <Field name="note" label={t.note} maxLength={2000} />
+      <FormRows>
+        <Field
+          name="label"
+          label={t.label}
+          required
+          maxLength={80}
+          defaultValue={nextLabel}
+          placeholder={t.labelPlaceholder}
+        />
+        <Field
+          name="url"
+          type="url"
+          label={t.url}
+          placeholder="https://"
+          maxLength={2000}
+        />
+        <FilePickField
+          id="content-file"
+          label={t.file}
+          hint={fr.activations.fileHint}
+          chosenLabel={fr.activations.fileChosen}
+          file={file}
+          onFile={setFile}
+        />
+        <FormMore
+          items={[
+            {
+              key: "note",
+              label: t.note,
+              content: <Field name="note" label={t.note} maxLength={2000} />,
+            },
+          ]}
+        />
+      </FormRows>
       {mediaMissing && (
         <FormMessage kind="error">
           {fr.activationInfluence.errors.mediaRequired}
         </FormMessage>
       )}
       {error && <FormMessage kind="error">{error}</FormMessage>}
-      <div className="flex flex-wrap justify-end gap-2">
-        <Button type="button" variant="outline" size="lg" onClick={onDone}>
-          {fr.activations.cancel}
-        </Button>
-        <Button type="submit" size="lg" disabled={pending}>
-          {pending ? fr.activations.saving : t.add}
-        </Button>
-      </div>
+      <DialogFormActions
+        pending={pending}
+        submitLabel={t.add}
+        pendingLabel={fr.activations.saving}
+        onCancel={onDone}
+      />
     </form>
   );
 }

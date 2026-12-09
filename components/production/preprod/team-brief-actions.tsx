@@ -47,7 +47,6 @@ export function TeamBriefActions({
         label={t.editAction}
         variant="ghost"
         title={t.editTitle(label)}
-        description={t.editDescription}
       >
         {(close) => (
           <TeamBriefForm

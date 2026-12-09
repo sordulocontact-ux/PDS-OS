@@ -6,8 +6,9 @@ import { toast } from "@/components/ui/toast";
 import { useFramingAction } from "@/components/framing/use-framing-action";
 import { Button } from "@/components/ui/button";
 import { FormDialog } from "@/components/ui/form-dialog";
-import { Input } from "@/components/ui/input";
-import { Label } from "@/components/ui/label";
+import { DialogFormActions } from "@/components/ui/dialog-form-actions";
+import { FormMore } from "@/components/ui/form-more";
+import { FormRowInput, FormRows } from "@/components/ui/form-row";
 import { strategyFollowUp } from "@/lib/i18n/fr/strategy-follow-up";
 import { noteKpiMeasure } from "@/lib/strategy/actions/follow-up";
 
@@ -49,7 +50,6 @@ export function NoteKpiButton({
         open={open}
         onOpenChange={setOpen}
         title={t.noteTitle(label)}
-        description={t.noteBody}
         closeLabel={t.close}
       >
         <form
@@ -73,26 +73,19 @@ export function NoteKpiButton({
             );
           }}
         >
-          <div className="flex flex-col gap-1.5">
-            <Label htmlFor={id("value")} required>
-              {t.value}
-              {unit ? ` (${unit})` : ""}
-            </Label>
-            <Input
+          <FormRows>
+            <FormRowInput
               id={id("value")}
+              label={`${t.value}${unit ? ` (${unit})` : ""}`}
               inputMode="decimal"
               required
               value={value}
               onChange={(e) => setValue(e.target.value)}
               className="tabular-nums"
             />
-          </div>
-          <div className="flex flex-col gap-1.5">
-            <Label htmlFor={id("date")} required>
-              {t.date}
-            </Label>
-            <Input
+            <FormRowInput
               id={id("date")}
+              label={t.date}
               type="date"
               required
               max={today}
@@ -100,34 +93,31 @@ export function NoteKpiButton({
               onChange={(e) => setDate(e.target.value)}
               className="w-fit"
             />
-          </div>
-          <div className="flex flex-col gap-1.5">
-            <Label htmlFor={id("source")}>{t.source}</Label>
-            <Input
-              id={id("source")}
-              maxLength={200}
-              value={source}
-              placeholder={t.sourcePlaceholder}
-              onChange={(e) => setSource(e.target.value)}
+            <FormMore
+              items={[
+                {
+                  key: "source",
+                  label: t.source,
+                  content: (
+                    <FormRowInput
+                      id={id("source")}
+                      label={t.source}
+                      maxLength={200}
+                      value={source}
+                      placeholder={t.sourcePlaceholder}
+                      onChange={(e) => setSource(e.target.value)}
+                    />
+                  ),
+                },
+              ]}
             />
-          </div>
-          <div className="flex flex-col-reverse gap-2 sm:flex-row sm:justify-end">
-            <Button
-              type="button"
-              variant="ghost"
-              size="lg"
-              onClick={() => setOpen(false)}
-            >
-              {t.cancel}
-            </Button>
-            <Button
-              type="submit"
-              size="lg"
-              disabled={pending || value.trim() === ""}
-            >
-              {pending ? t.saving : t.save}
-            </Button>
-          </div>
+          </FormRows>
+          <DialogFormActions
+            pending={pending}
+            submitLabel={t.save}
+            pendingLabel={t.saving}
+            onCancel={() => setOpen(false)}
+          />
         </form>
       </FormDialog>
     </>

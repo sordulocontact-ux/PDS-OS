@@ -90,8 +90,10 @@ function RowCheckbox(props: React.ComponentProps<typeof Checkbox>) {
   );
 }
 
-// First column header: ticks every row shown, half-ticked when some are.
-export function SelectAllHead({ label }: { label: string }) {
+// The « tick every row shown » box, half-ticked when some are: in the first
+// column header (SelectAllHead), or before a head's label (« Titres » par
+// artiste, whose first column stays on the left while it scrolls).
+export function SelectAllBox({ label }: { label: string }) {
   const { selected, shownCount, toggleAll } = useRowSelection();
   const ref = useRef<HTMLInputElement>(null);
   const all = shownCount > 0 && selected.length === shownCount;
@@ -101,20 +103,28 @@ export function SelectAllHead({ label }: { label: string }) {
   }, [some]);
 
   return (
+    <RowCheckbox
+      ref={ref}
+      aria-label={label}
+      checked={all}
+      disabled={shownCount === 0}
+      onChange={(event) => toggleAll(event.target.checked)}
+    />
+  );
+}
+
+// First column header: ticks every row shown, half-ticked when some are.
+export function SelectAllHead({ label }: { label: string }) {
+  return (
     <TableHead className="h-auto w-10 px-0 pb-0 align-middle">
-      <RowCheckbox
-        ref={ref}
-        aria-label={label}
-        checked={all}
-        disabled={shownCount === 0}
-        onChange={(event) => toggleAll(event.target.checked)}
-      />
+      <SelectAllBox label={label} />
     </TableHead>
   );
 }
 
-// First cell of a row.
-export function SelectRowCell({
+// A row's box, registering the row while it is shown: in the row's first
+// cell (SelectRowCell), or before its name (a card, a sticky first column).
+export function SelectRowBox({
   row,
   label,
 }: {
@@ -126,12 +136,25 @@ export function SelectRowCell({
   useEffect(() => register({ id, name, draft }), [register, id, name, draft]);
 
   return (
+    <RowCheckbox
+      aria-label={label}
+      checked={isSelected(id)}
+      onChange={(event) => toggle(id, event.target.checked)}
+    />
+  );
+}
+
+// First cell of a row.
+export function SelectRowCell({
+  row,
+  label,
+}: {
+  row: SelectableRow;
+  label: string;
+}) {
+  return (
     <TableCell className="w-10 px-0 py-0.5 align-middle">
-      <RowCheckbox
-        aria-label={label}
-        checked={isSelected(id)}
-        onChange={(event) => toggle(id, event.target.checked)}
-      />
+      <SelectRowBox row={row} label={label} />
     </TableCell>
   );
 }

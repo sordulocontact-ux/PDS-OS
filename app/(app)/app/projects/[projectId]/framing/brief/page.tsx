@@ -1,39 +1,50 @@
 import { notFound } from "next/navigation";
 
-import { BriefActions } from "@/components/framing/guide/brief-actions";
-import { BriefDocument } from "@/components/ui/brief-document";
-import { BriefOwnerStep } from "@/components/framing/brief/brief-owner-step";
-import { BriefReview } from "@/components/framing/brief/brief-review";
+import { BriefFormView } from "@/components/framing/brief/brief-form-view";
+import { BriefDecide } from "@/components/framing/brief/brief-decide";
+import { BriefRead } from "@/components/framing/brief/brief-read";
 import { BriefVersionDoc } from "@/components/framing/brief/brief-version-doc";
 import { FramingStepFrame } from "@/components/framing/framing-step-frame";
+import { BriefActions } from "@/components/framing/guide/brief-actions";
 import { BriefRequestsSection } from "@/components/framing/requests/brief-requests-section";
+import { BriefDocument } from "@/components/ui/brief-document";
 import { Fold } from "@/components/ui/fold";
 import { ToneCallout } from "@/components/ui/tone-callout";
 import { can } from "@/lib/auth/access";
 import { routes } from "@/lib/auth/redirects";
-import { briefFileName } from "@/lib/framing/brief-pdf";
-import { blocksValidation } from "@/lib/framing/brief-request-view";
-import { loadBriefRequests } from "@/lib/framing/brief-requests";
 import {
-  briefChanges,
-  buildBriefSnapshot,
-  snapshotMatches,
-  snapshotOf,
-  type BriefSnapshot,
-} from "@/lib/framing/brief-snapshot";
-import type { Dimension } from "@/lib/framing/dimensions";
+  fieldOf,
+  isBriefFieldKey,
+  modelFromSnapshot,
+  type BriefFieldKey,
+} from "@/lib/framing/brief-form";
+import { briefFileName } from "@/lib/framing/brief-pdf";
+import { loadBriefRequests } from "@/lib/framing/brief-requests";
+import { briefChanges, snapshotOf } from "@/lib/framing/brief-snapshot";
 import { framingJourneyContext } from "@/lib/framing/journey-context";
 import { fr } from "@/lib/i18n/fr";
 import { briefVersionTone } from "@/lib/ui/state-tones";
-import { formatShortInstant } from "@/lib/utils/day";
+
+const first = (value: string | string[] | undefined) =>
+  Array.isArray(value) ? value[0] : value;
+
+// The Cadrage's old questions (links kept in notifications, Travail, PO)
+// land on their line of the Brief.
+const LINE_OF: Record<string, BriefFieldKey> = {
+  contributors: "creative_direction",
+  constraints: "calendar_constraints",
+};
 
 /**
- * Cadrage › Brief de cadrage (proto « Suite du Cadrage », Sacha 29/10/2026;
- * ticket § 7 and § 8): ONE document, the version to send or the last one
- * sent, with what changed since the one before; the gesture under it — the
- * owner sends it, the direction validates it or marks in it the dimensions
- * to review, which alone reopen. The previous versions are folded; the
- * detailed corrections show only when there are some.
+ * Cadrage › Brief de cadrage (proto « cadrage-simple.html » v2, Sacha
+ * 04/12/2026): the Brief IS the form, a Planche of cards (Sacha 04/12: « en
+ * planche comme le marketing »). Its author reads one card per fact, what
+ * PDS OS knows already there (creation, Catalogue, Réseau, the exchange),
+ * opens a card to change it, places the deadlines on the axis of the days
+ * and sends it in one gesture.
+ * The direction reads the version sent as a document, on the same page,
+ * and decides at its bottom. Once sent or validated, everyone reads the
+ * document; the versions before are folded.
  */
 export default async function FramingBriefPage({
   params,
@@ -42,152 +53,160 @@ export default async function FramingBriefPage({
   const { projectId } = await params;
   const sp = await searchParams;
   const showAll = sp.demandes === "toutes";
+  const asked = first(sp.ligne);
+  const initialOpen = isBriefFieldKey(asked)
+    ? asked
+    : asked && LINE_OF[asked]
+      ? LINE_OF[asked]
+      : null;
   const [ctx, loadedRequests] = await Promise.all([
     framingJourneyContext(projectId),
     loadBriefRequests(projectId),
   ]);
   if (!ctx) notFound();
-  const { k, assessment, stage, canEdit, access, project } = ctx;
-  const t = fr.framingJourney.brief;
+  const { k, stage, canEdit, access, project, model } = ctx;
+  const t = fr.framingBrief;
   const ti = fr.framingIntel;
   const requests = loadedRequests ?? [];
+  const step = ctx.steps.find((s) => s.key === "brief");
   const latest = k.briefs[0] ?? null;
-  const live = buildBriefSnapshot(k);
   const pending = k.framing.pendingValidation;
-  const open = assessment.blocking.length + assessment.conflicts.length;
   const working = stage === "not_started" || stage === "in_progress";
-  // The owner sends the Cadrage: it is shown as the next version.
-  const sending =
-    stage !== "validated" &&
-    latest?.state !== "sent" &&
+  const validatorName = ctx.validator?.name ?? "—";
+  const writes =
     canEdit &&
     working &&
-    open === 0;
+    latest?.state !== "sent" &&
+    step?.status !== "blocked";
 
-  // The versions the direction received, latest first. A draft never sent,
-  // left from before the one gesture, is not a version anyone read.
+  // The versions the direction received, latest first.
   const sent = k.briefs.filter((b) => b.sent_at);
-  const shownSent = sending ? null : (sent[0] ?? null);
-  const before = shownSent ? sent[1] : sent[0];
-  const beforeSnap = before ? snapshotOf(before.content) : null;
-  const changesFrom = (snap: BriefSnapshot) => {
-    if (!before || !beforeSnap) return null;
-    const list = briefChanges(beforeSnap, snap);
+  const shown = writes ? null : (sent[0] ?? null);
+  const before = shown ? sent[1] : null;
+  const changesOf = () => {
+    const now = shown ? snapshotOf(shown.content) : null;
+    const then = before ? snapshotOf(before.content) : null;
+    if (!now || !then || !before) return null;
+    const list = briefChanges(then, now);
     return list.length
-      ? t.changedSince(
+      ? fr.framingJourney.brief.changedSince(
           before.version,
-          list.map((c) => t.change(c.label, c.before, c.after)).join(" ; "),
+          list
+            .map((c) =>
+              fr.framingJourney.brief.change(c.label, c.before, c.after),
+            )
+            .join(" ; "),
         )
       : null;
   };
 
-  let doc: React.ReactNode = null;
-  if (sending) {
-    const stored = latest ? snapshotOf(latest.content) : null;
-    const changes = changesFrom(live);
-    doc = (
-      <BriefDocument
-        title={t.versionTitle(
-          // A draft left from before that still says the same is the one sent.
-          latest?.state === "pending" && stored && snapshotMatches(stored, live)
-            ? latest.version
-            : (latest?.version ?? 0) + 1,
+  let body: React.ReactNode = null;
+  if (step?.status === "blocked") body = null;
+  else if (writes) {
+    const returned = latest?.state === "changes_requested" ? latest : null;
+    body = (
+      <div className="flex flex-col gap-5">
+        {returned?.change_comment && (
+          <ToneCallout tone="warning" role="note">
+            {t.note(
+              returned.decidedByName ?? validatorName,
+              returned.change_comment,
+            )}
+          </ToneCallout>
         )}
-        meta={t.draftMeta}
-        status={{
-          tone: briefVersionTone.pending,
-          label: ti.brief.states.pending,
-        }}
-        footer={
-          <BriefOwnerStep
-            projectId={projectId}
-            validatorName={ctx.validator?.name ?? "—"}
-            unchangedFrom={
-              before && beforeSnap && snapshotMatches(beforeSnap, live)
-                ? before.version
-                : null
-            }
-          />
-        }
-        changes={changes}
-      >
-        <BriefVersionDoc snapshot={live} />
-      </BriefDocument>
-    );
-  } else if (shownSent) {
-    const snap = snapshotOf(shownSent.content);
-    const state = (ti.brief.states as Record<string, string>)[shownSent.state];
-    const created = t.created(
-      shownSent.createdByName,
-      formatShortInstant(shownSent.created_at),
-    );
-    const card = {
-      title: t.versionTitle(shownSent.version),
-      meta:
-        shownSent.state === "approved" && shownSent.decided_at
-          ? `${created} · ${t.validatedMeta(shownSent.decidedByName, formatShortInstant(shownSent.decided_at))}`
-          : created,
-      status: {
-        tone: briefVersionTone[shownSent.state] ?? "neutral",
-        label: state ?? shownSent.state,
-      },
-      // Keyed: an element sent in an object to a client component
-      // (BriefReview) is checked as a child of a list by React.
-      actions: (
-        <BriefActions
-          key="brief-actions"
+        <BriefFormView
           projectId={projectId}
-          pdfHref={routes.projectFramingBriefPdf(projectId, shownSent.version)}
-          fileName={briefFileName(project.title)}
-          // The public link is made by those who send and validate it.
-          canShare={canEdit || can(access, "validate")}
+          model={model}
+          validatorName={validatorName}
+          resend={Boolean(returned)}
+          initialOpen={initialOpen}
         />
-      ),
-      changes: snap ? changesFrom(snap) : null,
+      </div>
+    );
+  } else if (shown) {
+    const snap = snapshotOf(shown.content);
+    const status = {
+      tone: briefVersionTone[shown.state] ?? "neutral",
+      label:
+        (ti.brief.states as Record<string, string>)[shown.state] ?? shown.state,
     };
+    const actions = (
+      <BriefActions
+        key="brief-actions"
+        projectId={projectId}
+        pdfHref={routes.projectFramingBriefPdf(projectId, shown.version)}
+        fileName={briefFileName(project.title)}
+        canShare={canEdit || can(access, "validate")}
+      />
+    );
     const decides =
-      shownSent.state === "sent" &&
+      shown.state === "sent" &&
       pending &&
       pending.validatorPersonId === access.personId;
-    doc =
-      snap &&
-      (decides ? (
-        <BriefReview
+    const footer = decides ? (
+      <BriefDecide projectId={projectId} validationId={pending.id} />
+    ) : null;
+    const title = t.versionTitle(shown.version);
+    // Sent or validated, the Cadrage is frozen (RLS): its deadlines are the
+    // version's, placed on the Planche; a version sent back reads as sent.
+    const live = fieldOf(model, "target_date")?.editor;
+    const frozen =
+      shown === latest && shown.state !== "changes_requested"
+        ? {
+            items: k.deadlines,
+            release: live?.kind === "date" ? live.value : null,
+          }
+        : null;
+    // A version sent before 04/12/2026 has no lines of the form: it reads
+    // as it was sent, by its six dimensions.
+    body = snap?.brief ? (
+      <BriefRead
+        projectId={projectId}
+        model={modelFromSnapshot(snap.brief)}
+        title={title}
+        status={status}
+        actions={actions}
+        changes={changesOf()}
+        footer={footer}
+        deadlines={frozen}
+      />
+    ) : snap ? (
+      <BriefDocument
+        title={title}
+        status={status}
+        actions={actions}
+        changes={changesOf()}
+        footer={footer}
+      >
+        <BriefVersionDoc snapshot={snap} />
+      </BriefDocument>
+    ) : null;
+  } else if (stage === "validated")
+    // A Cadrage validated before the versions reads live.
+    body = (
+      <div className="flex flex-col gap-4">
+        <ToneCallout tone="neutral">{t.legacy}</ToneCallout>
+        <BriefRead
           projectId={projectId}
-          validationId={pending.id}
-          openMandatory={requests.filter(blocksValidation).length}
-          snapshot={snap}
-          card={card}
+          model={{ ...model, missing: [] }}
+          title={fr.framingJourney.steps.brief.title}
+          status={{
+            tone: briefVersionTone.approved ?? "success",
+            label: ti.brief.states.approved,
+          }}
         />
-      ) : (
-        <BriefDocument
-          title={card.title}
-          meta={card.meta}
-          status={card.status}
-          actions={card.actions}
-          changes={card.changes}
-        >
-          <BriefVersionDoc
-            snapshot={snap}
-            reopened={
-              shownSent.state === "changes_requested"
-                ? (shownSent.reopened_dimensions ?? [])
-                : []
-            }
-          />
-        </BriefDocument>
-      ));
-  }
+      </div>
+    );
 
   // Every version but the one shown, folded, with the direction's return.
-  const older = sent.filter((b) => b !== shownSent);
+  const older = sent.filter((b) => b !== shown);
   const previous = older.length > 0 && (
     <Fold summary={t.previous(older.length)}>
       <ul className="flex flex-col gap-2">
         {older.map((b) => (
           <li
             key={b.id}
-            className="flex flex-col gap-1 rounded-lg border border-[color:var(--border-hairline)] bg-card px-3.5 py-3 text-body-sm modern:px-3"
+            className="flex flex-col gap-1 rounded-lg border border-[color:var(--border-hairline)] bg-card px-3 py-3 text-body-sm"
           >
             <span>
               <span className="font-semibold">{t.versionTitle(b.version)}</span>
@@ -195,19 +214,11 @@ export default async function FramingBriefPage({
                 {" · "}
                 {(ti.brief.states as Record<string, string>)[b.state] ??
                   b.state}
-                {" · "}
-                {t.created(b.createdByName, formatShortInstant(b.created_at))}
               </span>
             </span>
             {b.change_comment && (
               <span className="text-caption text-[color:var(--text-secondary)]">
-                {t.returned(
-                  b.decidedByName ?? "—",
-                  b.change_comment,
-                  (b.reopened_dimensions ?? [])
-                    .map((d) => ti.dimensions[d as Dimension])
-                    .join(", "),
-                )}
+                {t.note(b.decidedByName ?? "—", b.change_comment)}
               </span>
             )}
           </li>
@@ -218,20 +229,10 @@ export default async function FramingBriefPage({
 
   return (
     <FramingStepFrame projectId={projectId} stepKey="brief">
-      <div className="flex flex-col gap-4">
-        {/* A Cadrage validated before the versions reads live. */}
-        {!latest && stage === "validated" && (
-          <>
-            <ToneCallout tone="neutral">{ti.brief.legacy}</ToneCallout>
-            <BriefVersionDoc snapshot={live} />
-          </>
-        )}
-        {!doc && open > 0 && working && (
-          <p className="text-[length:var(--type-body-sm)] leading-[var(--type-body-sm-lh)] text-[color:var(--text-secondary)]">
-            {t.notYet(open)}
-          </p>
-        )}
-        {doc}
+      <div className="flex flex-col gap-5">
+        {body}
+        {/* Corrections asked one by one before 04/12/2026: shown only when
+            there are some (a mandatory one still holds the send, in SQL). */}
         <BriefRequestsSection
           projectId={projectId}
           requests={requests}

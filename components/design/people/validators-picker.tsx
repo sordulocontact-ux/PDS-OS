@@ -2,9 +2,9 @@
 
 import { useState } from "react";
 
-import { SubmitButton } from "@/components/auth/submit-button";
 import { OptionSelect } from "@/components/projects/option-select";
 import { Button } from "@/components/ui/button";
+import { DialogFormActions } from "@/components/ui/dialog-form-actions";
 import { FormDialog } from "@/components/ui/form-dialog";
 import { useDesignAction } from "@/components/design/work/use-design-action";
 import { setDesignValidators } from "@/lib/design/actions/people";
@@ -58,7 +58,6 @@ export function ValidatorsPicker({
         open={open}
         onOpenChange={setOpen}
         title={t.validatorsDialogTitle}
-        description={t.validatorsDialogBody}
         closeLabel={t.close}
       >
         <ValidatorsForm
@@ -112,14 +111,12 @@ function ValidatorsForm({
         )}
         defaultValue={current}
       />
-      <div className="flex flex-col-reverse gap-2 sm:flex-row sm:justify-end">
-        <Button type="button" variant="ghost" size="lg" onClick={onDone}>
-          {t.cancel}
-        </Button>
-        <SubmitButton pendingLabel={t.saving} busy={pending}>
-          {t.save}
-        </SubmitButton>
-      </div>
+      <DialogFormActions
+        pending={pending}
+        submitLabel={t.save}
+        pendingLabel={t.saving}
+        onCancel={onDone}
+      />
     </form>
   );
 }

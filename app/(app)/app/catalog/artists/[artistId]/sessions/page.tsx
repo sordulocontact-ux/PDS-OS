@@ -6,6 +6,7 @@ import { requireApproved } from "@/lib/auth/dal";
 import { routes } from "@/lib/auth/redirects";
 import { getArtist } from "@/lib/catalog/artist-queries";
 import { fr } from "@/lib/i18n/fr";
+import { sessionGroupOf } from "@/lib/sessions/group";
 import { listStudioSessions } from "@/lib/sessions/queries";
 import { sessionViewOf } from "@/lib/sessions/state";
 import { allInOrder } from "@/lib/utils/parallel";
@@ -31,6 +32,7 @@ export default async function ArtistSessionsPage({
       rows={sessions}
       error={error}
       view={sessionViewOf(query.vue)}
+      groupBy={sessionGroupOf(query.grouper)}
       path={routes.artistSessions(artist.id)}
       canCreate={can(access, "manage_sessions")}
       scope={{ artistId: artist.id }}

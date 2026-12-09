@@ -4,7 +4,9 @@ import { useState } from "react";
 
 import { Field } from "@/components/auth/field";
 import { FormMessage } from "@/components/auth/form-message";
-import { Button } from "@/components/ui/button";
+import { DialogFormActions } from "@/components/ui/dialog-form-actions";
+import { FormMore } from "@/components/ui/form-more";
+import { FormRows } from "@/components/ui/form-row";
 import { useWriteSubmit } from "@/components/ui/use-write-submit";
 import { advanceMessage } from "@/lib/activations/messages/actions";
 import { activationWork } from "@/lib/i18n/fr/activation-work";
@@ -50,32 +52,46 @@ export function DeclareSentForm({
         );
       }}
     >
-      <Field
-        name="sentOn"
-        type="date"
-        label={t.sentOn}
-        required
-        max={today}
-        defaultValue={today}
-        error={missing ? fr.activations.errors.dateRequired : undefined}
-      />
-      <Field
-        name="proof"
-        type="url"
-        label={t.proof}
-        placeholder="https://"
-        maxLength={2000}
-      />
-      <Field name="note" label={t.note} maxLength={1000} />
+      <FormRows>
+        <Field
+          name="sentOn"
+          type="date"
+          label={t.sentOn}
+          required
+          max={today}
+          defaultValue={today}
+          error={missing ? fr.activations.errors.dateRequired : undefined}
+        />
+        <FormMore
+          items={[
+            {
+              key: "proof",
+              label: t.proof,
+              content: (
+                <Field
+                  name="proof"
+                  type="url"
+                  label={t.proof}
+                  placeholder="https://"
+                  maxLength={2000}
+                />
+              ),
+            },
+            {
+              key: "note",
+              label: t.note,
+              content: <Field name="note" label={t.note} maxLength={1000} />,
+            },
+          ]}
+        />
+      </FormRows>
       {error && <FormMessage kind="error">{error}</FormMessage>}
-      <div className="flex flex-wrap justify-end gap-2">
-        <Button type="button" variant="outline" size="lg" onClick={onDone}>
-          {fr.activations.cancel}
-        </Button>
-        <Button type="submit" size="lg" disabled={pending}>
-          {pending ? fr.activations.saving : t.declare}
-        </Button>
-      </div>
+      <DialogFormActions
+        pending={pending}
+        submitLabel={t.declare}
+        pendingLabel={fr.activations.saving}
+        onCancel={onDone}
+      />
     </form>
   );
 }

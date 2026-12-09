@@ -21,7 +21,12 @@ import { legal } from "@/lib/i18n/fr/legal";
 import { legalForms } from "@/lib/i18n/fr/legal-forms";
 import { masterPage } from "@/lib/i18n/fr/master-page";
 import type { InventoryRows } from "@/lib/legal/inventory-rows";
-import { titleItems } from "@/lib/legal/plan/proposal-titles";
+import {
+  isMainArtist,
+  mainArtistFicheMasters,
+  type MainArtist,
+} from "@/lib/legal/main-artist";
+import { CREATOR_ROLES, titleItems } from "@/lib/legal/plan/proposal-titles";
 import type { TitleSacem } from "@/lib/legal/sacem-titles";
 import { featuredArtists, featuredKey } from "@/lib/legal/forms/people";
 import { normalizeSearch } from "@/lib/utils/search";
@@ -88,6 +93,9 @@ export function proposePlan(input: {
   noAgreement?: Set<string>;
   // Each title's SACEM as decided (lib/legal/sacem-queries.ts), by title.
   sacem: Record<string, TitleSacem>;
+  // A collective's main artist: no agreement (the label's artist), a fiche
+  // only when a son's SACEM needs it (Sacha, 03/12/2026).
+  mainArtist?: MainArtist | null;
 }): PlanItem[] {
   const { rows } = input;
   const titleOf = new Map(rows.titles.map((m) => [m.id, m.title]));
@@ -138,6 +146,32 @@ export function proposePlan(input: {
       creditIds: [],
     });
   }
+  // A performer added to the legal file (a project of its own's main
+  // artist, put there by its Confirmation: Sacha, 04/12/2026, a real
+  // contract) is contracted like a featured artist. Other roles of the
+  // legal file (studio, lawyer…) keep their fiche alone, as before.
+  for (const contact of rows.projectContacts) {
+    if (contact.role !== "performer") continue;
+    if ([...people.values()].some((p) => p.contactId === contact.contactId))
+      continue;
+    people.set(`contact:${contact.contactId}`, {
+      name: contact.name,
+      contactId: contact.contactId,
+      roles: new Set([fr.legalForms.roles.performer]),
+      creditIds: [],
+    });
+  }
+
+  // A collective's main artist: asked nothing unless a son needs their
+  // fiche; never a contract.
+  const main = input.mainArtist ?? null;
+  const isMain = (p: { name: string }) => isMainArtist(main, p);
+  if (
+    main &&
+    mainArtistFicheMasters(main, rows.creditsOf, input.sacem, CREATOR_ROLES)
+      .length === 0
+  )
+    for (const [key, person] of people) if (isMain(person)) people.delete(key);
 
   // « PO détecte une Person incomplète » : no contact yet, or a fiche not
   // complete.
@@ -170,6 +204,7 @@ export function proposePlan(input: {
         (c) => person.contactId && c.partyIds.includes(person.contactId),
       );
       if (theirs.some((c) => c.status === "signed")) return [];
+      if (isMain(person)) return [];
       // Qualified in the Cadrage as needing no new contract (existing, not
       // needed, not applicable): no « Faire signer » (PROJ-BUG-03).
       if (rows.settledParties.has(normalizeSearch(person.name.trim())))
@@ -234,7 +269,8 @@ export function proposePlan(input: {
       };
     });
 
-  const perTitle = titleItems(rows, afterOnboarding, clearances, input.sacem);
+  // A title waits for its own creators' fiches only (B2, 04/12/2026).
+  const perTitle = titleItems(rows, ficheMissing, clearances, input.sacem);
 
   return [...onboarding, ...clearances, ...contracts, ...perTitle];
 }

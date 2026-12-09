@@ -5,23 +5,15 @@ import { useState } from "react";
 import { FormMessage } from "@/components/auth/form-message";
 import { TextareaField } from "@/components/auth/textarea-field";
 import { Button } from "@/components/ui/button";
-import { ChipMultiChoice } from "@/components/ui/chip-choice";
-import { DecisionPanel } from "@/components/ui/decision-panel";
 import { useWriteSubmit } from "@/components/ui/use-write-submit";
 import {
-  decideDossier,
   prepareNextDossier,
   submitDossier,
 } from "@/lib/distribution/dossier-actions";
-import {
-  REFUSAL_MODULES,
-  type RefusalModule,
-} from "@/lib/distribution/validation";
-import { distribution } from "@/lib/i18n/fr/distribution";
 import { distributionJourney } from "@/lib/i18n/fr/distribution-journey";
 import { useDistributionRelease } from "@/components/distribution/frame/release-scope";
 
-const fr = { distribution, distributionJourney };
+const fr = { distributionJourney };
 
 const t = fr.distributionJourney.dossier;
 
@@ -67,71 +59,6 @@ export function SubmitDossier({
         </Button>
       </div>
     </div>
-  );
-}
-
-/** The validator decides on the evidence: « Valider la Vn » or refuse with
- * a reason and what is to correct, which come back in head of the owner's
- * step (the next version passes once those modules changed). */
-export function DecideDossier({
-  projectId,
-  versionId,
-  number,
-  owner,
-}: {
-  projectId: string;
-  versionId: string;
-  number: number;
-  owner: string;
-}) {
-  const releaseId = useDistributionRelease();
-  const [modules, setModules] = useState<RefusalModule[]>([]);
-  const [missing, setMissing] = useState(false);
-  return (
-    <DecisionPanel
-      id="dossier-decision"
-      title={null}
-      commentLabel={t.reason}
-      commentHint={t.reasonHint(owner)}
-      fields={
-        <ChipMultiChoice
-          name="refusal-modules"
-          legend={t.refuseModules}
-          options={REFUSAL_MODULES.map((m) => ({
-            value: m,
-            label: fr.distribution.anomalies.modules[m],
-          }))}
-          defaultValue={[]}
-          onChange={(next) => {
-            setModules(next);
-            if (next.length) setMissing(false);
-          }}
-          hint={t.refuseModulesHint}
-          error={missing ? t.refuseModulesRequired : undefined}
-        />
-      }
-      check={(kind) => {
-        const lacking = kind === "refuse" && modules.length === 0;
-        setMissing(lacking);
-        return !lacking;
-      }}
-      outcomes={[
-        { kind: "approve", label: t.approve(number), done: t.approved(number) },
-        { kind: "refuse", label: t.refuse, done: t.refused(number, owner) },
-      ]}
-      onDecide={(kind, comment) =>
-        decideDossier({
-          projectId,
-          releaseId,
-          versionId,
-          number,
-          approve: kind === "approve",
-          note: comment,
-          owner,
-          modules: kind === "approve" ? [] : modules,
-        })
-      }
-    />
   );
 }
 

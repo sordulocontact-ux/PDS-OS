@@ -1,6 +1,7 @@
+"use client";
+
 import { isRequired } from "@/components/auth/field";
-import { FieldError } from "@/components/auth/form-message";
-import { Label } from "@/components/ui/label";
+import { FieldFrame } from "@/components/ui/form-layout";
 import { Textarea } from "@/components/ui/textarea";
 import { cn } from "@/lib/utils";
 
@@ -30,14 +31,16 @@ export function TextareaField({
   const describedBy = error ? `${id}-error` : hint ? `${id}-hint` : undefined;
 
   return (
-    <div className="flex flex-col gap-1.5">
-      <Label
-        htmlFor={id}
-        required={isRequired(textareaProps)}
-        className={hideLabel ? "sr-only" : undefined}
-      >
-        {label}
-      </Label>
+    <FieldFrame
+      label={label}
+      htmlFor={id}
+      required={isRequired(textareaProps)}
+      hideLabel={hideLabel}
+      hint={hint}
+      hintId={`${id}-hint`}
+      error={error}
+      errorId={`${id}-error`}
+    >
       <div className="relative">
         <Textarea
           key={String(textareaProps.defaultValue ?? "")}
@@ -58,13 +61,6 @@ export function TextareaField({
           </div>
         )}
       </div>
-      {error ? (
-        <FieldError id={`${id}-error`}>{error}</FieldError>
-      ) : hint ? (
-        <p id={`${id}-hint`} className="text-xs text-muted-foreground">
-          {hint}
-        </p>
-      ) : null}
-    </div>
+    </FieldFrame>
   );
 }

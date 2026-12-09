@@ -4,6 +4,7 @@ import Link from "next/link";
 import { useRef, useState } from "react";
 
 import { Button } from "@/components/ui/button";
+import { ToneCallout } from "@/components/ui/tone-callout";
 import { useLegalAction } from "@/components/legal/use-legal-action";
 import { routes } from "@/lib/auth/redirects";
 import { legalClearance } from "@/lib/i18n/fr/legal-clearance";
@@ -99,7 +100,7 @@ export function ClearanceContractSend({
   if (noText)
     return (
       <>
-        <p className="text-sm text-muted-foreground">{t.noDocument}</p>
+        <ToneCallout tone="info">{t.noDocument}</ToneCallout>
         {organizationId && (
           <ContractProofSlot
             organizationId={organizationId}

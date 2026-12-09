@@ -107,27 +107,24 @@ export const strategyJourney = {
     choices: {
       po: {
         title: "Commencer la stratégie",
-        body: "Directement sur les 8 dimensions, avec ce que PDS OS sait déjà.",
+        body: "Directement sur le Brief de sortie, avec ce que PDS OS sait déjà.",
       },
       call: {
         title: "Préparer un échange",
-        body: "Un call avec l'équipe ; PO en tire des propositions pour chaque dimension.",
+        body: "Un call avec l'équipe ; PO en tire des propositions pour le Brief.",
       },
       // Once started, the way in can still change (as the Cadrage, Sacha
       // 06/11/2026).
       resume: {
         title: "Reprendre la stratégie",
-        body: "Les 8 dimensions où vous en êtes : rien de ce qui est déjà décidé n'est perdu.",
+        body: "Le Brief où vous en êtes : rien de ce qui est déjà décidé n'est perdu.",
         startedOn: (day: string) => `Commencée le ${day}`,
       },
     },
     changeLegend: "Continuer ou changer de départ",
-    // Same rule as the Cadrage's (docs/ARCHITECTURE.md § 6 bis, « Lot 3 »).
-    reason: (known: number, missing: number) =>
-      `PDS OS connaît déjà ${plural(known, "dimension", "dimensions")} sur 8 ; ${missing} ${missing > 1 ? "restent" : "reste"} à décider : un échange ira plus vite qu'une dimension après l'autre.`,
-    reasonPo: (known: number) =>
-      `PDS OS connaît déjà ${plural(known, "dimension", "dimensions")} sur 8 : il reste peu à décider, directement.`,
     waiting: (name: string) => `En attente de ${name} : démarrer la stratégie`,
+    // Held, the step is done: on to the Brief de sortie (04/12/2026).
+    toBrief: "Ouvrir le Brief de sortie",
     departure: "Départ",
     departureCall: (when: string) => `Échange stratégique du ${when}`,
     departureDirect: (name: string | null, when: string) =>

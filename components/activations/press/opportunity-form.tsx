@@ -6,7 +6,10 @@ import { Field } from "@/components/auth/field";
 import { FormMessage } from "@/components/auth/form-message";
 import { TextareaField } from "@/components/auth/textarea-field";
 import { OptionSelect } from "@/components/projects/option-select";
-import { Button } from "@/components/ui/button";
+import { DialogFormActions } from "@/components/ui/dialog-form-actions";
+import { FormHeadTitle } from "@/components/ui/form-head";
+import { FormMore } from "@/components/ui/form-more";
+import { FormRows } from "@/components/ui/form-row";
 import { useWriteSubmit } from "@/components/ui/use-write-submit";
 import { MESSAGE_CHANNELS } from "@/lib/activations/model";
 import { saveOpportunity } from "@/lib/activations/press/opportunity-actions";
@@ -46,6 +49,13 @@ export function OpportunityForm({
   const [status, setStatus] = useState<string>(o?.status ?? "proposed");
   const { pending, error, run } = useWriteSubmit(onDone, t.saved);
   const slotted = SLOTTED.includes(status);
+  // The confirmation only counts for a slotted opportunity; kept visible when
+  // the record already carries one.
+  const confirmation =
+    slotted ||
+    Boolean(
+      o?.confirmedByName || o?.confirmationChannel || o?.confirmationProofUrl,
+    );
   return (
     <form
       noValidate
@@ -77,7 +87,13 @@ export function OpportunityForm({
         );
       }}
     >
-      <div className="grid gap-4 sm:grid-cols-2">
+      <FormHeadTitle
+        name="subject"
+        label={t.subject}
+        maxLength={500}
+        defaultValue={o?.subject ?? ""}
+      />
+      <FormRows>
         <OptionSelect
           name="type"
           label={t.type}
@@ -93,20 +109,6 @@ export function OpportunityForm({
           defaultValue={status}
           onValueChange={setStatus}
         />
-      </div>
-      <Field
-        name="subject"
-        label={t.subject}
-        maxLength={500}
-        defaultValue={o?.subject ?? ""}
-      />
-      <div className="grid gap-4 sm:grid-cols-2">
-        <Field
-          name="format"
-          label={t.format}
-          maxLength={120}
-          defaultValue={o?.format ?? ""}
-        />
         <Field
           name="scheduledAt"
           type="datetime-local"
@@ -116,20 +118,6 @@ export function OpportunityForm({
             o?.scheduledAt ? toParisLocalInput(new Date(o.scheduledAt)) : ""
           }
         />
-      </div>
-      <Field
-        name="location"
-        label={t.location}
-        maxLength={500}
-        defaultValue={o?.location ?? ""}
-      />
-      <div className="grid gap-4 sm:grid-cols-2">
-        <Field
-          name="participants"
-          label={t.participants}
-          maxLength={500}
-          defaultValue={o?.participants ?? ""}
-        />
         <MemberSelect
           name="pdsPerson"
           label={t.pdsPerson}
@@ -137,58 +125,115 @@ export function OpportunityForm({
           noneLabel={fr.activations.noOwner}
           defaultValue={o?.pdsPersonId ?? null}
         />
-      </div>
-      <TextareaField
-        name="constraints"
-        label={t.constraints}
-        rows={2}
-        maxLength={1000}
-        defaultValue={o?.constraints ?? ""}
-      />
-      <div className="grid gap-4 sm:grid-cols-2">
-        <Field
-          name="confirmedBy"
-          label={t.confirmedBy}
-          required={slotted}
-          maxLength={200}
-          defaultValue={o?.confirmedByName ?? ""}
+        {confirmation && (
+          <>
+            <Field
+              name="confirmedBy"
+              label={t.confirmedBy}
+              required={slotted}
+              maxLength={200}
+              defaultValue={o?.confirmedByName ?? ""}
+            />
+            <OptionSelect
+              name="channel"
+              label={t.confirmationChannel}
+              required={slotted}
+              items={Object.fromEntries(
+                MESSAGE_CHANNELS.map((c) => [
+                  c,
+                  fr.activationWork.messages.channels[c],
+                ]),
+              )}
+              defaultValue={o?.confirmationChannel ?? null}
+            />
+            <Field
+              name="proof"
+              type="url"
+              label={t.confirmationProof}
+              placeholder="https://"
+              maxLength={2000}
+              defaultValue={o?.confirmationProofUrl ?? ""}
+            />
+          </>
+        )}
+        <FormMore
+          items={[
+            {
+              key: "format",
+              label: t.format,
+              filled: Boolean(o?.format),
+              content: (
+                <Field
+                  name="format"
+                  label={t.format}
+                  maxLength={120}
+                  defaultValue={o?.format ?? ""}
+                />
+              ),
+            },
+            {
+              key: "location",
+              label: t.location,
+              filled: Boolean(o?.location),
+              content: (
+                <Field
+                  name="location"
+                  label={t.location}
+                  maxLength={500}
+                  defaultValue={o?.location ?? ""}
+                />
+              ),
+            },
+            {
+              key: "participants",
+              label: t.participants,
+              filled: Boolean(o?.participants),
+              content: (
+                <Field
+                  name="participants"
+                  label={t.participants}
+                  maxLength={500}
+                  defaultValue={o?.participants ?? ""}
+                />
+              ),
+            },
+            {
+              key: "constraints",
+              label: t.constraints,
+              filled: Boolean(o?.constraints),
+              content: (
+                <TextareaField
+                  name="constraints"
+                  label={t.constraints}
+                  rows={2}
+                  maxLength={1000}
+                  defaultValue={o?.constraints ?? ""}
+                />
+              ),
+            },
+            {
+              key: "statusNote",
+              label: t.statusNote,
+              filled: Boolean(o?.statusNote),
+              content: (
+                <Field
+                  name="statusNote"
+                  label={t.statusNote}
+                  maxLength={1000}
+                  defaultValue={o?.statusNote ?? ""}
+                />
+              ),
+            },
+          ]}
         />
-        <OptionSelect
-          name="channel"
-          label={t.confirmationChannel}
-          required={slotted}
-          items={Object.fromEntries(
-            MESSAGE_CHANNELS.map((c) => [
-              c,
-              fr.activationWork.messages.channels[c],
-            ]),
-          )}
-          defaultValue={o?.confirmationChannel ?? null}
-        />
-      </div>
-      <Field
-        name="proof"
-        type="url"
-        label={t.confirmationProof}
-        placeholder="https://"
-        maxLength={2000}
-        defaultValue={o?.confirmationProofUrl ?? ""}
-      />
-      <Field
-        name="statusNote"
-        label={t.statusNote}
-        maxLength={1000}
-        defaultValue={o?.statusNote ?? ""}
-      />
+      </FormRows>
       {error && <FormMessage kind="error">{error}</FormMessage>}
-      <div className="flex flex-wrap justify-end gap-2">
-        <Button type="button" variant="outline" size="lg" onClick={onDone}>
-          {fr.activations.cancel}
-        </Button>
-        <Button type="submit" size="lg" disabled={pending}>
-          {pending ? fr.activations.saving : o ? t.edit : t.add}
-        </Button>
-      </div>
+      <DialogFormActions
+        pending={pending}
+        submitLabel={o ? t.edit : t.add}
+        pendingLabel={fr.activations.saving}
+        onCancel={onDone}
+      />
     </form>
   );
 }

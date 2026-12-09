@@ -48,7 +48,6 @@ export function CallNow({
   members: Member[];
 }) {
   const t = fr.calls.page.now;
-  const eyebrow = `${call.title} · ${where}`;
   const unreviewed = {
     actions: (data.outcomes?.actions ?? []).filter((a) => !a.task).length,
     proposals: data.pendingProposals,
@@ -80,8 +79,6 @@ export function CallNow({
     return (
       <CallNowBlock
         label={t.label}
-        badge={{ tone: "info", text: t.mine }}
-        eyebrow={eyebrow}
         title={texts[0]}
         why={texts[1]}
         then={
@@ -111,8 +108,6 @@ export function CallNow({
     return (
       <CallNowBlock
         label={t.label}
-        badge={{ tone: "info", text: t.processing }}
-        eyebrow={call.title}
         title={t.processingTitle}
         why={call.projectId ? t.processingWhy : t.processingWhyMeeting}
       >
@@ -133,8 +128,6 @@ export function CallNow({
     return (
       <CallNowBlock
         label={t.label}
-        badge={{ tone: "neutral", text: t.closed }}
-        eyebrow={call.title}
         title={t.closedTitle(formatDay(latest.closedAt))}
         why={t.closedWhy}
       >
@@ -154,8 +147,6 @@ export function CallNow({
   return (
     <CallNowBlock
       label={t.label}
-      badge={{ tone: "neutral", text: t.nothing }}
-      eyebrow={call.title}
       title={t.waiting(
         ownerName ?? "—",
         stage === "ready" ? t.waitingReport : t.waitingRecord,

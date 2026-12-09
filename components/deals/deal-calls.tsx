@@ -1,6 +1,7 @@
 import { IconChevronRight } from "nucleo-sharp-essential";
 
 import { callState } from "@/components/calls/call-badges";
+import { JoinCallLink } from "@/components/calls/join-call-link";
 import { DealCallMenu } from "@/components/deals/deal-call-menu";
 import { EmptyNote } from "@/components/shell/empty-state";
 import { documentCardClass } from "@/components/ui/document-card-classes";
@@ -23,8 +24,9 @@ const fr = { dealCalls };
  * One call of a deal as a card (Sacha 21/11/2026): its day as a calendar
  * leaf (DateTile, strong for one to come), its name, its hours, its state;
  * the whole card opens its page in Calls. Its report's summary folds under
- * it, closed at first (Sacha 24/11/2026). In « Calls » and, for the next
- * one, in « Prochaine action ».
+ * it, closed at first (Sacha 24/11/2026). A call to come with its video
+ * link has « Rejoindre » (Sacha 01/12/2026); it is recorded in place in
+ * « Calls » (DealCallsSection). In « Calls » and in « Informations ».
  */
 export function DealCallCard({
   call,
@@ -48,7 +50,7 @@ export function DealCallCard({
         "relative gap-3 p-3 transition-colors has-[a:hover]:bg-[var(--control-bg-hover)]",
       )}
     >
-      <div className="flex items-center gap-3">
+      <div className="flex flex-wrap items-center gap-3">
         <DateTile iso={call.occurredAt} ahead={upcoming} />
         <span className="flex min-w-0 flex-1 flex-col gap-0.5">
           {/* The whole card opens the call; its « ⋯ » stays above the link. */}
@@ -63,6 +65,12 @@ export function DealCallCard({
             {hours}
           </span>
         </span>
+        {upcoming && call.meetingUrl && (
+          // Above the card's stretched link.
+          <span className="relative z-10 flex shrink-0 items-center gap-2 max-sm:order-last max-sm:basis-full">
+            <JoinCallLink url={call.meetingUrl} title={call.title} size="sm" />
+          </span>
+        )}
         <StatusBadge tone={state.tone} size="sm">
           {state.label}
         </StatusBadge>

@@ -25,7 +25,6 @@ export default function QuickContact({
       open={open}
       onOpenChange={(next) => !next && onClose()}
       title={t.createTitle}
-      description={t.createDescription}
       closeLabel={t.close}
     >
       <Loaded

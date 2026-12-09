@@ -9,8 +9,10 @@ const fr = { framingJourney };
 const PARTY = "party:";
 
 /**
- * « À décider » at the head of « Les 6 dimensions » (PDS MIC 3, 04, a rule
- * for every module): what the Cadrage's answers and the project's records
+ * « Encore à trancher » under PO's question in « Les 6 dimensions » (PDS
+ * MIC 3, 04; moved under the question and reworded after Ibé, 30/11/2026:
+ * « trop de place en tête », one question per artist): what the Cadrage's
+ * answers and the project's records
  * say against each other, found by code, that a person resolves before the
  * Brief (PROJ-BUG-04). Each line opens its question in place, under its
  * line, PO's box keeping its own; a party's contract opens that party's

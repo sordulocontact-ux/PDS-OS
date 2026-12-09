@@ -88,7 +88,6 @@ export function SelectionActions({
             icon: IconUsers2,
             dialog: {
               title: t.transmit.title,
-              description: t.transmit.description,
               body: (close) => (
                 <TransmitForm
                   selectionId={selectionId}
@@ -112,7 +111,6 @@ export function SelectionActions({
         open={renaming}
         onOpenChange={setRenaming}
         title={t.rename.title}
-        description={t.rename.description}
         closeLabel={fr.dialogs.close}
       >
         {renaming && (
@@ -149,7 +147,6 @@ export function AddArtistsButton({
       variant={variant}
       size="lg"
       title={t.title}
-      description={t.description}
     >
       {(close) => (
         <AddArtistsForm

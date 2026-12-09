@@ -94,7 +94,6 @@ export function RefreshButton({
         open={fileOpen}
         onOpenChange={setFileOpen}
         title={t.refreshTitle}
-        description={t.refreshDescription}
         closeLabel={fr.dialogs.close}
       >
         <div className="flex flex-col gap-4">
@@ -118,7 +117,6 @@ export function RefreshButton({
         open={needs !== null}
         onOpenChange={(open) => !open && setNeeds(null)}
         title={t.mappingTitle}
-        description={t.needsMapping}
         closeLabel={fr.dialogs.close}
         size="wide"
       >

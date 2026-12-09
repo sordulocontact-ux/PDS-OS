@@ -2,112 +2,44 @@ import "server-only";
 
 import type { SupabaseClient } from "@supabase/supabase-js";
 
-import { DEAL_CALL_PROPOSALS_INSTRUCTIONS } from "@/lib/ai/instructions/deal-call-proposals";
+import {
+  DEAL_CALL_PROPOSALS_INSTRUCTIONS,
+  DEAL_TERM_FORMAT_HINTS,
+} from "@/lib/ai/instructions/deal-call-proposals";
 import { extract } from "@/lib/ai/llm";
-import { locateQuote } from "@/lib/ai/provenance";
 import {
   dealCallProposalsSchema,
   type DealCallProposalsOutput,
 } from "@/lib/ai/schemas/deal-call-proposals";
 import type { Transcript } from "@/lib/ai/schemas/transcript";
 import { resolveSaidDate } from "@/lib/assistant/said-date";
-import { parseSaidEuros } from "@/lib/assistant/verbatim";
 import { loadLatestTranscript } from "@/lib/calls/queries";
-import { applyTermProposals } from "@/lib/deals/call-apply";
 import {
-  DEAL_TERMS,
-  TERM_VALUES,
-  type TermDefinition,
-  type TermState,
-  type TermValue,
-} from "@/lib/deals/terms";
+  fold,
+  valueOf,
+  verified,
+  type Parties,
+} from "@/lib/deals/term-from-call";
+import { contactsNamed } from "@/lib/deals/term-parties";
+import { figuresFrom } from "@/lib/deals/term-said";
+import { DEAL_TERMS, type TermState } from "@/lib/deals/terms";
 import { DEAL_KINDS, type DealKind } from "@/lib/deals/types";
+import { dealTerms } from "@/lib/i18n/fr/deal-terms";
 import { deals } from "@/lib/i18n/fr/deals";
 import { todayInParis } from "@/lib/insights/dates";
-import { SPLIT_ROLES, unitsOf } from "@/lib/legal/splits/shares";
 import type { Database, Json } from "@/lib/supabase/database.types";
 
 type Client = SupabaseClient<Database>;
 type Row = Database["public"]["Tables"]["deal_call_proposals"]["Insert"];
-type Said = DealCallProposalsOutput["terms"][number];
 
 // The person confirms them one by one: more would bury the section.
 const MAX_PROPOSALS = 20;
-const MAX_QUOTE = 1000;
 
 const STANCES: Record<string, Exclude<TermState, "to_define">> = {
   pds: "pds_proposal",
   counter: "counter_proposal",
   agreed: "confirmed",
 };
-
-const numbersOf = (text: string) =>
-  (text.match(/\d+(?:[.,]\d+)?/g) ?? []).map((n) => n.replace(",", "."));
-const fold = (text: string) =>
-  text.normalize("NFD").replace(/[̀-ͯ]/g, "").toLowerCase();
-
-/** Every figure of `text` is in `quote`: the model adds none of its own. */
-const figuresFrom = (text: string, quote: string) => {
-  const known = new Set(numbersOf(quote));
-  return numbersOf(text).every((n) => known.has(n));
-};
-
-/** A quote of at least three words, found verbatim in the transcript. */
-function verified(quote: string, transcript: Transcript): string | null {
-  const q = quote.trim();
-  if (q.split(/\s+/).length < 3 || q.length > MAX_QUOTE) return null;
-  return locateQuote(q, transcript).status === "missing" ? null : q;
-}
-
-/** The value said, in its term's shape, every figure taken from the quote. */
-function valueOf(
-  term: TermDefinition,
-  said: Said,
-  quote: string,
-): TermValue | null {
-  const value = said.value.trim();
-  if (!value || !figuresFrom(value, quote)) return null;
-  const parsed = (() => {
-    switch (term.format) {
-      case "text":
-        return { text: value };
-      case "percent": {
-        const n = numbersOf(value)[0];
-        const units = n ? unitsOf(n) : null;
-        return units === null ? null : { units };
-      }
-      case "money": {
-        const cents = parseSaidEuros(value);
-        const mode = said.mode.trim();
-        return cents === null
-          ? null
-          : { mode: mode === "fee" ? "fee" : "advance", cents };
-      }
-      case "amount": {
-        const cents = parseSaidEuros(value);
-        return cents === null ? null : { cents };
-      }
-      case "yesno": {
-        const yes = said.yes.trim();
-        return yes === "yes" || yes === "no"
-          ? { yes: yes === "yes", detail: value === yes ? null : value }
-          : null;
-      }
-      case "split": {
-        const entries = said.parts.flatMap((part) => {
-          const role = SPLIT_ROLES.find((r) => r === part.role.trim());
-          const units = unitsOf(part.percent.trim());
-          return role && units !== null && figuresFrom(part.percent, quote)
-            ? [{ role, units }]
-            : [];
-        });
-        return entries.length > 0 ? { entries } : null;
-      }
-    }
-  })();
-  const checked = TERM_VALUES[term.format].safeParse(parsed);
-  return checked.success ? (checked.data as TermValue) : null;
-}
 
 /** What the model is given: the terms as keys, then the transcript, all
  * as data. */
@@ -116,7 +48,8 @@ function inputOf(kind: DealKind, transcript: Transcript) {
   return [
     "<terms>",
     ...DEAL_TERMS[kind].map(
-      (term) => `${term.key} : ${t.terms.labels[term.key] ?? term.key}`,
+      (term) =>
+        `${term.key} : ${t.terms.labels[term.key] ?? term.key} (${DEAL_TERM_FORMAT_HINTS[term.format]})`,
     ),
     "</terms>",
     "<transcript>",
@@ -125,15 +58,44 @@ function inputOf(kind: DealKind, transcript: Transcript) {
   ].join("\n");
 }
 
+/** Why PO's reading of a call kept less than it read: counts and keys
+ * only, never a word of the call (the transcript is the client's data). */
+function logDropped(
+  callId: string,
+  read: number,
+  kept: string[],
+  dropped: Record<string, string[]>,
+) {
+  const lost = Object.entries(dropped).filter(([, keys]) => keys.length > 0);
+  if (read === 0 || lost.length === 0) return;
+  console.warn(
+    `[deals] call ${callId}: PO read ${read} term(s), kept ${kept.length} (${kept.join(", ") || "none"}); dropped ${lost
+      .map(([why, keys]) => `${why}: ${keys.join(", ")}`)
+      .join("; ")}`,
+  );
+}
+
+/** A provider's failure, said in one line (status, message), not a dump. */
+function providerError(error: unknown): string {
+  if (!(error instanceof Error)) return String(error);
+  const status = (error as { statusCode?: number }).statusCode;
+  return [error.name, status, error.message.slice(0, 300)]
+    .filter(Boolean)
+    .join(" · ");
+}
+
 /**
  * Right after a deal's call report is saved (BIZ 6), PO reads the
  * transcript and proposes what changed in the negotiation: a term's value,
- * the next action (no stage: the deal moves by itself, 21/11/2026). The code keeps only what it can verify — a known
- * term, a quote found verbatim, every figure taken from it, a date said and
- * resolved by code — and writes them under the user's session (RLS:
- * whoever works on the call): the terms are written at once (applyTermProposals,
- * Sacha 23/11/2026), each with its passage, the next action stays proposed. A call already read is not read twice. Returns how many were
- * proposed.
+ * the next action (no stage: the deal moves by itself, 21/11/2026). The
+ * code keeps only what it can verify — a known term, a quote found in the
+ * transcript, every figure taken from it, each party of a split named for
+ * sure, a date said and resolved by code — and writes them under the user's
+ * session (RLS: whoever works on the call) as proposals: a term read by PO
+ * stays « À vérifier » until a person confirms, corrects or sets it aside
+ * on the deal's page (rule 6; proto « Parcours d'un deal » v5, `termCard`,
+ * 02/12/2026, after the « ce que PO lit est validé » of 23/11). A call
+ * already read is not read twice. Returns how many were proposed.
  */
 export async function proposeFromDealCall(
   supabase: Client,
@@ -144,7 +106,9 @@ export async function proposeFromDealCall(
     await Promise.all([
       supabase
         .from("deals")
-        .select("id, organization_id, kind, stage")
+        .select(
+          "id, organization_id, kind, stage, artist:artists!deals_artist_same_org(name)",
+        )
         .eq("id", dealId)
         .maybeSingle(),
       loadLatestTranscript(supabase, callId),
@@ -171,11 +135,21 @@ export async function proposeFromDealCall(
       DEAL_CALL_PROPOSALS_INSTRUCTIONS,
     ));
   } catch (error) {
-    // A provider failure leaves the call without proposals.
-    console.error("proposeFromDealCall:", error);
+    // A provider failure leaves the call without proposals: said plainly
+    // in the logs (the call's page still shows its report).
+    console.error(
+      `[deals] call ${callId}: PO could not read it: ${providerError(error)}`,
+    );
     return 0;
   }
 
+  const parties: Parties = {
+    artist: deal.artist?.name?.trim() || dealTerms.parties.artistFallback,
+    contacts: await contactsNamed(
+      supabase,
+      output.terms.flatMap((said) => said.parts.map((part) => part.party)),
+    ),
+  };
   const current = new Map(
     (terms ?? []).map((t) => [t.term_key, JSON.stringify([t.value, t.state])]),
   );
@@ -186,12 +160,23 @@ export async function proposeFromDealCall(
   };
   const rows: Row[] = [];
   const seen = new Set<string>();
+  const dropped: Record<string, string[]> = {
+    term: [],
+    quote: [],
+    stance: [],
+    value: [],
+  };
   for (const said of output.terms) {
-    const term = DEAL_TERMS[kind].find((d) => d.key === said.term.trim());
+    const key = said.term.trim();
+    const term = DEAL_TERMS[kind].find((d) => d.key === key);
     const quote = verified(said.quote, transcript);
     const state = STANCES[said.stance.trim()];
+    if (!term) dropped.term.push(key.slice(0, 40));
+    else if (!quote) dropped.quote.push(key);
+    else if (!state) dropped.stance.push(key);
     if (!term || !quote || !state || seen.has(term.key)) continue;
-    const value = valueOf(term, said, quote);
+    const value = valueOf(term, said, quote, parties);
+    if (!value) dropped.value.push(key);
     if (!value || current.get(term.key) === JSON.stringify([value, state]))
       continue;
     seen.add(term.key);
@@ -204,6 +189,7 @@ export async function proposeFromDealCall(
       quote,
     });
   }
+  logDropped(callId, output.terms.length, [...seen], dropped);
 
   const action = output.nextAction.trim();
   const actionQuote = verified(output.nextActionQuote, transcript);
@@ -231,15 +217,10 @@ export async function proposeFromDealCall(
   if (kept.length === 0) return 0;
   const { error } = await supabase.from("deal_call_proposals").insert(kept);
   if (error) {
-    console.error("proposeFromDealCall insert:", error.message);
+    console.error(
+      `[deals] call ${callId}: PO's proposals not saved: ${error.code} ${error.message}`,
+    );
     return 0;
-  }
-  // What PO read is the term now (Sacha 23/11/2026: « ce que PO lit est
-  // validé »), its passage kept beside it; a person changes it with the
-  // card's pencil. Who may not write the deal leaves them proposed.
-  if (rows.some((r) => r.kind === "term")) {
-    const applied = await applyTermProposals(supabase, deal.id, kind);
-    if (!applied.ok) console.error("proposeFromDealCall apply:", applied.error);
   }
   return kept.length;
 }

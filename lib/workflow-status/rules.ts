@@ -279,8 +279,9 @@ export type LegalFacts = {
 export function legalState(facts: LegalFacts): WorkflowState {
   const t = fr.workflowStatus.legal;
   const base = { workflow: "legal" as const };
+  // « Dossier » (key « inventory ») is done once confirmed with its plan.
   const done = [
-    ...(facts.confirmed ? ["inventory"] : []),
+    ...(facts.confirmed && facts.planLaunched ? ["inventory"] : []),
     ...(facts.planLaunched && facts.actionsDone === facts.actionsTotal
       ? ["plan"]
       : []),
@@ -305,12 +306,14 @@ export function legalState(facts: LegalFacts): WorkflowState {
       progress: dossier,
       done,
     };
+  // Confirmed before 04/12/2026 without its plan: the Confirmation launches
+  // it now (one gesture, no Plan d'action of its own any more).
   if (!facts.planLaunched)
     return {
       ...base,
       status: "in_progress",
-      step: "plan",
-      reason: t.launch,
+      step: "inventory",
+      reason: t.confirm,
       progress: dossier,
       done,
     };
@@ -513,8 +516,8 @@ export function distributionState(
     );
   if (facts.closure?.status === "pending")
     return state("waiting", "closure", t.closurePending);
-  if (!facts.version && !facts.paramsConfirmed)
-    return state("in_progress", "params", t.params);
+  // The parameters are confirmed by the sending of the dossier (audit du
+  // 04/12/2026, lot 7): no state of their own any more.
   if (!facts.version) return state("in_progress", "dossier", t.submit);
   if (facts.version.status === "pending")
     return state("waiting", "dossier", t.pending(facts.version.number));

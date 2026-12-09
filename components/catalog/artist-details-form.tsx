@@ -4,15 +4,18 @@ import { IconImage } from "nucleo-sharp-essential";
 import Link from "next/link";
 import { useActionState, useEffect, useRef, useState } from "react";
 
-import { Field } from "@/components/auth/field";
 import { FormMessage } from "@/components/auth/form-message";
-import { SubmitButton } from "@/components/auth/submit-button";
 import { TextareaField } from "@/components/auth/textarea-field";
 import { Avatar } from "@/components/ui/avatar";
 import { ArtistRelationField } from "@/components/catalog/artist-relation-field";
 import { ContactPersonFields } from "@/components/catalog/artist-page/contact-person-fields";
 import { Button } from "@/components/ui/button";
 import { ChipChoice } from "@/components/ui/chip-choice";
+import { DialogFormActions } from "@/components/ui/dialog-form-actions";
+import { FormLayoutProvider } from "@/components/ui/form-layout";
+import { FormHeadTitle } from "@/components/ui/form-head";
+import { FormMore } from "@/components/ui/form-more";
+import { FormRow, FormRows } from "@/components/ui/form-row";
 import { useObjectUrl } from "@/components/ui/use-object-url";
 import { routes } from "@/lib/auth/redirects";
 import { createArtist } from "@/lib/catalog/actions";
@@ -71,7 +74,7 @@ export function ArtistDetailsForm({
   const pictureInput = useRef<HTMLInputElement>(null);
   // The picture leaves the browser once the artist exists, in the same
   // submission: the button stays busy until it is sent.
-  const [state, action] = useActionState(
+  const [state, action, pending] = useActionState(
     async (
       previous: CreateArtistState,
       formData: FormData,
@@ -145,185 +148,200 @@ export function ArtistDetailsForm({
   }
 
   return (
-    <form action={action} noValidate className="flex flex-col gap-5">
-      {deezer ? (
-        <div className="flex items-center gap-3 rounded-xl border border-border bg-card p-3">
-          <input type="hidden" name="deezerId" value={deezer.deezerId} />
-          <Avatar
-            name={deezer.name}
-            pictureUrl={deezer.pictureUrl}
-            className="size-12"
-          />
-          <div className="flex min-w-0 flex-1 flex-col">
-            <span className="text-xs text-muted-foreground">
-              {t.deezer.source}
-            </span>
-            <span className="truncate text-sm font-medium">{deezer.name}</span>
-            <span className="text-xs text-muted-foreground">
-              {t.deezer.fans(formatFans(deezer.fans))}
-            </span>
-          </div>
-          <Button type="button" variant="ghost" size="sm" onClick={onBack}>
-            {t.deezer.change}
-          </Button>
-        </div>
-      ) : (
-        <Button
-          type="button"
-          variant="link"
-          className="h-auto w-fit p-0 text-xs"
-          onClick={onBack}
-        >
-          {t.deezer.backToSearch}
-        </Button>
-      )}
-
-      {!deezer && (
-        <fieldset className="flex flex-col gap-2">
-          <legend className="mb-1.5 text-sm font-medium">
-            {t.picture.title}
-          </legend>
-          <div className="flex items-center gap-4">
+    <FormLayoutProvider layout="rows">
+      <form action={action} noValidate className="flex flex-col gap-5">
+        {deezer ? (
+          <div className="flex items-center gap-3 rounded-xl border border-border bg-card p-3">
+            <input type="hidden" name="deezerId" value={deezer.deezerId} />
             <Avatar
-              name={values.name ?? initialName}
-              pictureUrl={preview}
-              className="size-16"
+              name={deezer.name}
+              pictureUrl={deezer.pictureUrl}
+              className="size-12"
             />
-            <div className="flex flex-wrap gap-2">
+            <div className="flex min-w-0 flex-1 flex-col">
+              <span className="text-xs text-muted-foreground">
+                {t.deezer.source}
+              </span>
+              <span className="truncate text-sm font-medium">
+                {deezer.name}
+              </span>
+              <span className="text-xs text-muted-foreground">
+                {t.deezer.fans(formatFans(deezer.fans))}
+              </span>
+            </div>
+            <Button type="button" variant="ghost" size="sm" onClick={onBack}>
+              {t.deezer.change}
+            </Button>
+          </div>
+        ) : (
+          <Button
+            type="button"
+            variant="link"
+            className="h-auto w-fit p-0 text-xs"
+            onClick={onBack}
+          >
+            {t.deezer.backToSearch}
+          </Button>
+        )}
+
+        <div className="flex flex-col gap-1.5">
+          <FormHeadTitle
+            name="name"
+            label={t.name}
+            aria-required
+            autoFocus
+            maxLength={200}
+            defaultValue={values.name ?? initialName}
+            error={errors.name}
+          />
+          {existing &&
+            (pickerMode ? (
               <Button
                 type="button"
-                variant="outline"
-                size="sm"
-                onClick={() => pictureInput.current?.click()}
+                variant="link"
+                className="h-auto w-fit p-0 text-xs"
+                onClick={() => onDone(existing)}
               >
-                <IconImage aria-hidden data-icon="inline-start" />
-                {picture ? t.picture.replace : t.picture.add}
+                {t.selectExisting} : {existing.name}
               </Button>
-              {picture && (
-                <Button
-                  type="button"
-                  variant="ghost"
-                  size="sm"
-                  onClick={() => setPicture(null)}
-                >
-                  {t.picture.remove}
-                </Button>
-              )}
-            </div>
-          </div>
-          <input
-            ref={pictureInput}
-            type="file"
-            accept={Object.keys(PICTURE_EXTENSIONS).join(",")}
-            className="sr-only"
-            tabIndex={-1}
-            aria-hidden
-            onChange={(event) => {
-              choosePicture(event.target.files?.[0]);
-              event.target.value = "";
-            }}
+            ) : (
+              <Link
+                href={routes.artist(existing.id)}
+                className="w-fit text-xs font-medium underline"
+              >
+                {t.openExisting} : {existing.name}
+              </Link>
+            ))}
+        </div>
+
+        <FormRows>
+          <ArtistRelationField
+            defaultValue={relation}
+            error={errors.relation}
           />
-          {pictureError ? (
-            <FormMessage kind="error">{pictureError}</FormMessage>
-          ) : (
-            <p className="text-xs text-muted-foreground">{t.picture.hint}</p>
+
+          {!deezer && (
+            <FormRow
+              label={t.picture.title}
+              error={pictureError}
+              hint={t.picture.hint}
+            >
+              <div className="flex items-center gap-4">
+                <Avatar
+                  name={values.name ?? initialName}
+                  pictureUrl={preview}
+                  className="size-12"
+                />
+                <div className="flex flex-wrap gap-2">
+                  <Button
+                    type="button"
+                    variant="outline"
+                    size="sm"
+                    onClick={() => pictureInput.current?.click()}
+                  >
+                    <IconImage aria-hidden data-icon="inline-start" />
+                    {picture ? t.picture.replace : t.picture.add}
+                  </Button>
+                  {picture && (
+                    <Button
+                      type="button"
+                      variant="ghost"
+                      size="sm"
+                      onClick={() => setPicture(null)}
+                    >
+                      {t.picture.remove}
+                    </Button>
+                  )}
+                </div>
+              </div>
+              <input
+                ref={pictureInput}
+                type="file"
+                accept={Object.keys(PICTURE_EXTENSIONS).join(",")}
+                className="sr-only"
+                tabIndex={-1}
+                aria-hidden
+                onChange={(event) => {
+                  choosePicture(event.target.files?.[0]);
+                  event.target.value = "";
+                }}
+              />
+            </FormRow>
           )}
-        </fieldset>
-      )}
 
-      <div className="flex flex-col gap-1.5">
-        <Field
-          name="name"
-          label={t.name}
-          hint={t.nameHint}
-          required
-          autoFocus
-          autoComplete="off"
-          maxLength={200}
-          defaultValue={values.name ?? initialName}
-          error={errors.name}
-        />
-        {existing &&
-          (pickerMode ? (
-            <Button
-              type="button"
-              variant="link"
-              className="h-auto w-fit p-0 text-xs"
-              onClick={() => onDone(existing)}
-            >
-              {t.selectExisting} : {existing.name}
-            </Button>
-          ) : (
-            <Link
-              href={routes.artist(existing.id)}
-              className="w-fit text-xs font-medium underline"
-            >
-              {t.openExisting} : {existing.name}
-            </Link>
-          ))}
-      </div>
-
-      <ArtistRelationField defaultValue={relation} error={errors.relation} />
-
-      {withContact && (
-        <fieldset className="flex flex-col gap-4 border-t border-border pt-5">
-          <legend className="sr-only">{t.contact.title}</legend>
-          <div className="flex flex-col gap-1">
-            <span className="text-sm font-medium" aria-hidden>
-              {t.contact.title}
-            </span>
-            <span className="text-xs text-muted-foreground">
-              {t.contact.hint}
-            </span>
-          </div>
-          <ChipChoice
-            name="contactRole"
-            legend={t.contact.role}
-            options={CONTACT_ROLES.map((value) => ({
-              value,
-              label: fr.catalog.contacts.roles[value],
-            }))}
-            value={contactRole}
-            onChange={(value) => value && setContactRole(value)}
+          <FormMore
+            items={[
+              ...(withContact
+                ? [
+                    {
+                      key: "contact",
+                      label: t.contact.title,
+                      filled: Boolean(
+                        values.contactName ||
+                        values.contactNetworkContactId ||
+                        errors.contactName,
+                      ),
+                      content: (
+                        <>
+                          <ChipChoice
+                            name="contactRole"
+                            legend={t.contact.role}
+                            options={CONTACT_ROLES.map((value) => ({
+                              value,
+                              label: fr.catalog.contacts.roles[value],
+                            }))}
+                            value={contactRole}
+                            onChange={(value) => value && setContactRole(value)}
+                          />
+                          <ContactPersonFields
+                            prefix="contact"
+                            role={contactRole}
+                            defaultNetworkId={
+                              values.contactNetworkContactId || null
+                            }
+                            defaultName={values.contactName || null}
+                            defaultEmail={values.contactEmail ?? null}
+                            defaultPhone={values.contactPhone ?? null}
+                            errors={{
+                              name: errors.contactName,
+                              email: errors.contactEmail,
+                              phone: errors.contactPhone,
+                            }}
+                          />
+                        </>
+                      ),
+                    },
+                  ]
+                : []),
+              {
+                key: "notes",
+                label: t.notes,
+                filled: Boolean(values.notes || initialNotes || errors.notes),
+                content: (
+                  <TextareaField
+                    name="notes"
+                    label={t.notes}
+                    maxLength={5000}
+                    defaultValue={values.notes ?? initialNotes}
+                    error={errors.notes}
+                  />
+                ),
+              },
+            ]}
           />
-          <ContactPersonFields
-            prefix="contact"
-            role={contactRole}
-            defaultNetworkId={values.contactNetworkContactId || null}
-            defaultName={values.contactName || null}
-            defaultEmail={values.contactEmail ?? null}
-            defaultPhone={values.contactPhone ?? null}
-            errors={{
-              name: errors.contactName,
-              email: errors.contactEmail,
-              phone: errors.contactPhone,
-            }}
-          />
-        </fieldset>
-      )}
+        </FormRows>
 
-      <TextareaField
-        name="notes"
-        label={t.notes}
-        maxLength={5000}
-        defaultValue={values.notes ?? initialNotes}
-        error={errors.notes}
-      />
+        {state.status === "error" && state.formError && (
+          <FormMessage kind="error">{state.formError}</FormMessage>
+        )}
 
-      {state.status === "error" && state.formError && (
-        <FormMessage kind="error">{state.formError}</FormMessage>
-      )}
-
-      <div className="flex flex-col-reverse gap-2 sm:flex-row sm:justify-end">
-        <Button type="button" variant="ghost" size="lg" onClick={onCancel}>
-          {t.cancel}
-        </Button>
-        <SubmitButton
+        <DialogFormActions
+          pending={pending}
+          submitLabel={t.submit}
           pendingLabel={picture ? t.picture.uploading : t.submitting}
-        >
-          {t.submit}
-        </SubmitButton>
-      </div>
-    </form>
+          onCancel={onCancel}
+        />
+      </form>
+    </FormLayoutProvider>
   );
 }

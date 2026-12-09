@@ -173,7 +173,13 @@ export function SimilarResults({
           {error}
         </FormMessage>
       ))}
-      <div className="flex flex-col-reverse gap-2 sm:flex-row sm:justify-end">
+      {/* The main button first, on the left (DialogFormActions). */}
+      <div className="flex flex-col gap-2 sm:flex-row sm:flex-wrap sm:items-center">
+        {total > 0 && (
+          <Button type="button" size="lg" disabled={busy} onClick={keep}>
+            {busy ? t.adding(progress, chosen.length) : t.submit(chosen.length)}
+          </Button>
+        )}
         <Button
           type="button"
           variant="ghost"
@@ -183,11 +189,6 @@ export function SimilarResults({
         >
           {t.again}
         </Button>
-        {total > 0 && (
-          <Button type="button" size="lg" disabled={busy} onClick={keep}>
-            {busy ? t.adding(progress, chosen.length) : t.submit(chosen.length)}
-          </Button>
-        )}
       </div>
     </div>
   );

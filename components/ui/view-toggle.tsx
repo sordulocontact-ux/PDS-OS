@@ -7,7 +7,8 @@ export function ViewToggle({
   options,
 }: {
   label: string;
-  options: Array<{ href: string; label: string; current: boolean }>;
+  // A label of icons names itself for screen readers (sr-only text).
+  options: Array<{ href: string; label: React.ReactNode; current: boolean }>;
 }) {
   return <SegmentedLinks label={label} options={options} />;
 }

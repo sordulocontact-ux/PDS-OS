@@ -9,7 +9,6 @@ import {
   useState,
 } from "react";
 
-import { Field } from "@/components/auth/field";
 import { FormMessage } from "@/components/auth/form-message";
 import { AttendeeChips } from "@/components/calls/prep/attendee-chips";
 import {
@@ -18,6 +17,9 @@ import {
 } from "@/components/calls/call-slot-fields";
 import { MeetField } from "@/components/calls/meet-field";
 import { Button } from "@/components/ui/button";
+import { DialogFormActions } from "@/components/ui/dialog-form-actions";
+import { FormHeadTitle } from "@/components/ui/form-head";
+import { FormRows } from "@/components/ui/form-row";
 import { ToneCallout } from "@/components/ui/tone-callout";
 import type { ActionResult } from "@/lib/calls/constants";
 import type { CallContact } from "@/lib/calls/invite";
@@ -30,7 +32,6 @@ import {
   type SlotInput,
 } from "@/lib/calls/slot";
 import { calls } from "@/lib/i18n/fr/calls";
-import { cn } from "@/lib/utils";
 
 const fr = { calls };
 
@@ -58,15 +59,12 @@ export function CallPlanForm({
   defaultMemberIds,
   defaultContactIds = [],
   contacts,
-  participantsHint,
   googleMeet,
   defaultUrl,
   submitLabel,
   pendingLabel,
-  cancelLabel,
   onCancel,
   onSaved,
-  footer = "end",
   extra,
   people: current,
   slotField,
@@ -89,18 +87,14 @@ export function CallPlanForm({
   // Réseau contacts checked from the start (a deal's guests, pickCallGuests).
   defaultContactIds?: string[];
   contacts: CallContact[];
-  participantsHint?: string;
   googleMeet: boolean;
   defaultUrl?: string;
   submitLabel: string;
   pendingLabel: string;
-  cancelLabel: string;
   onCancel?: () => void;
   // Created from PO's panel: the page stays and gets the new call's id
   // (and whether Google refused its Meet).
   onSaved?: (id: string, meetFailed: boolean) => void;
-  // Buttons on the right (modal) or the left (card in a page).
-  footer?: "start" | "end";
   // Below the fields, above the buttons (a deal call's agenda, folded).
   extra?: React.ReactNode;
   // « Modifier le call »: the choices and who takes part now, read by the
@@ -217,54 +211,54 @@ export function CallPlanForm({
       {Object.entries(hidden ?? {}).map(([name, value]) => (
         <input key={name} type="hidden" name={name} value={value} />
       ))}
-      <Field
+      <FormHeadTitle
         id={`${idPrefix}-title`}
         name="title"
         label={t.fieldTitle}
-        required
+        aria-required
         maxLength={200}
-        autoComplete="off"
         placeholder={titlePlaceholder}
         defaultValue={defaultTitle}
         error={errors.title}
       />
-      <AttendeeChips
-        id={`${idPrefix}-people`}
-        pool={pool}
-        value={people}
-        onChange={setPeople}
-        hint={participantsHint}
-        hiddenNames
-        filesEmails={false}
-      />
-      {slotField ? (
-        slotField({ idPrefix, slot, onChange: setSlot, errors })
-      ) : (
-        <CallSlotFields
-          idPrefix={idPrefix}
-          slot={slot}
-          onChange={setSlot}
-          errors={errors}
+      <FormRows>
+        <AttendeeChips
+          id={`${idPrefix}-people`}
+          pool={pool}
+          value={people}
+          onChange={setPeople}
+          hiddenNames
+          filesEmails={false}
         />
-      )}
-      {past && (
-        <ToneCallout tone="warning">
-          {googleMeet && google ? t.pastSlotGoogle : t.pastSlot}
-        </ToneCallout>
-      )}
-      <MeetField
-        idPrefix={idPrefix}
-        available={googleMeet}
-        google={google}
-        onGoogleChange={(value) => {
-          setGoogle(value);
-          // The link field is mounted again with its first value.
-          setLink(defaultUrl ?? "");
-        }}
-        defaultUrl={defaultUrl}
-        error={errors.link}
-      />
-      {extra}
+        {slotField ? (
+          slotField({ idPrefix, slot, onChange: setSlot, errors })
+        ) : (
+          <CallSlotFields
+            idPrefix={idPrefix}
+            slot={slot}
+            onChange={setSlot}
+            errors={errors}
+          />
+        )}
+        {past && (
+          <ToneCallout tone="warning">
+            {googleMeet && google ? t.pastSlotGoogle : t.pastSlot}
+          </ToneCallout>
+        )}
+        <MeetField
+          idPrefix={idPrefix}
+          available={googleMeet}
+          google={google}
+          onGoogleChange={(value) => {
+            setGoogle(value);
+            // The link field is mounted again with its first value.
+            setLink(defaultUrl ?? "");
+          }}
+          defaultUrl={defaultUrl}
+          error={errors.link}
+        />
+        {extra}
+      </FormRows>
       {tried && missing > 0 ? (
         <FormMessage kind="error">{t.missingCount(missing)}</FormMessage>
       ) : (
@@ -273,22 +267,20 @@ export function CallPlanForm({
           <FormMessage kind="error">{fr.calls.errors[state.error]}</FormMessage>
         )
       )}
-      <div
-        className={cn(
-          "flex flex-col-reverse gap-2 sm:justify-end",
-          // On the left, the main button comes first.
-          footer === "end" ? "sm:flex-row" : "sm:flex-row-reverse",
-        )}
-      >
-        {onCancel && (
-          <Button type="button" variant="ghost" size="lg" onClick={onCancel}>
-            {cancelLabel}
+      {onCancel ? (
+        <DialogFormActions
+          pending={pending}
+          submitLabel={submitLabel}
+          pendingLabel={pendingLabel}
+          onCancel={onCancel}
+        />
+      ) : (
+        <div>
+          <Button type="submit" size="lg" aria-busy={pending || undefined}>
+            {pending ? pendingLabel : submitLabel}
           </Button>
-        )}
-        <Button type="submit" size="lg" aria-busy={pending || undefined}>
-          {pending ? pendingLabel : submitLabel}
-        </Button>
-      </div>
+        </div>
+      )}
     </form>
   );
 }

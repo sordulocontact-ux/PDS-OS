@@ -1,10 +1,19 @@
 import { CallFacts, CallSource } from "@/components/calls/call-facts";
 import { MeetingSummaryBlock } from "@/components/calls/meeting/meeting-summary-block";
 import { MeetingSummaryFor } from "@/components/calls/meeting/meeting-summary-for";
+import { CancelExchangeButton } from "@/components/calls/prep/cancel-exchange-button";
+import { ContinueWithoutReportButton } from "@/components/calls/prep/continue-without-report-button";
 import { PlannedCallInPlace } from "@/components/calls/prep/planned-call-in-place";
-import { meetingSettled, summaryDraft } from "@/lib/calls/meeting/draft";
+import { routes } from "@/lib/auth/redirects";
+import { callWhen } from "@/lib/calls/prep/dates";
+import {
+  meetingSettled,
+  summaryDraft,
+  summaryHasContent,
+} from "@/lib/calls/meeting/draft";
 import { loadCallSummaries, loadMeeting } from "@/lib/calls/meeting/queries";
 import type { MeetingLine } from "@/lib/calls/meeting/types";
+import { chooseDesignStart } from "@/lib/design/actions/home";
 import type { DesignJourneyContext } from "@/lib/design/journey-context";
 import { designJourney } from "@/lib/i18n/fr/design-journey";
 import { designSteps } from "@/lib/i18n/fr/design-steps";
@@ -69,6 +78,22 @@ export async function DesignExchange({ ctx }: { ctx: DesignJourneyContext }) {
                 what: fr.designJourney.todo.holdCall.toLowerCase(),
               }
         }
+        // Never a dead end (Sacha 04/12/2026): planned, cancelled back to
+        // the two ways in; failed, the direction goes on directly
+        // (« Intentions »), the exchange kept in Notes.
+        beside={
+          <CancelExchangeButton
+            callId={call.callId}
+            noun="exchange"
+            when={callWhen(call.occurredAt)}
+          />
+        }
+        fallback={
+          <ContinueWithoutReportButton
+            go={chooseDesignStart.bind(null, ctx.project.id, "direct")}
+            href={routes.projectDesignStep(ctx.project.id, "intentions")}
+          />
+        }
       />
     );
 
@@ -92,10 +117,11 @@ export async function DesignExchange({ ctx }: { ctx: DesignJourneyContext }) {
     />
   );
   if (!base) return held;
+  const heard = designLines(ctx, call.callId);
   const meeting = {
     ...base,
     lines: [
-      ...designLines(ctx, call.callId),
+      ...heard,
       // What follows, said by code (proto: « Nadia Benali soumet la
       // direction artistique à Claire Morel »).
       {
@@ -121,7 +147,10 @@ export async function DesignExchange({ ctx }: { ctx: DesignJourneyContext }) {
     <div className="flex flex-col gap-5">
       {held}
       {ctx.isOwner ? (
-        (meetingSettled(meeting) || summaries.length > 0) && (
+        // Offered only when the exchange gave something to say (a mail
+        // never announces a content it does not have, Sacha 04/12/2026).
+        ((meetingSettled(meeting) && summaryHasContent(heard)) ||
+          summaries.length > 0) && (
           <MeetingSummaryBlock
             callId={call.callId}
             draft={summaryDraft(meeting, ctx.owner?.name ?? null)}

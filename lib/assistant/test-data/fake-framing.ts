@@ -1,4 +1,4 @@
-import type { QuestionKey } from "@/lib/framing/dimensions";
+import type { Measure, QuestionKey } from "@/lib/framing/dimensions";
 
 /**
  * Fake answers to the Cadrage questions, written by code (never by the
@@ -34,6 +34,25 @@ export const FAKE_FRAMING_TEXTS: Partial<Record<QuestionKey, string>> = {
 
 /** Used for a text question added later without its own fake answer. */
 export const FAKE_FRAMING_TEXT = "À préciser lors du prochain échange.";
+
+/** The success criterion as the Cadrage's form stores it (measures): the
+ * Stratégie proposes each one as a KPI (kpiFromFraming). Same words as
+ * FAKE_FRAMING_TEXTS.success_criteria. */
+export const FAKE_SUCCESS_MEASURES: Measure[] = [
+  { metric: "écoutes", target: 500_000, period: "8 semaines", source: null },
+  {
+    metric: "playlists éditoriales",
+    target: 3,
+    period: "8 semaines",
+    source: null,
+  },
+  {
+    metric: "passage radio national",
+    target: 1,
+    period: "8 semaines",
+    source: null,
+  },
+];
 
 /** Envelope when the project sheet has none: 15 000 €. */
 export const FAKE_BUDGET_CENTS = 1_500_000;

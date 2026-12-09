@@ -28,9 +28,7 @@ async function GapWays({
   if (!canOpenLegal) {
     const owner = (await getProject(projectId))?.ownerName;
     return owner ? (
-      <p className="text-[length:var(--type-body-sm)] text-[color:var(--text-secondary)]">
-        {t.callout.owner(owner)}
-      </p>
+      <ToneCallout tone="info">{t.callout.owner(owner)}</ToneCallout>
     ) : null;
   }
   const ways = [

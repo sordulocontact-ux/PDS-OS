@@ -105,7 +105,6 @@ export function RightsSection({
         open={open}
         onOpenChange={setOpen}
         title={t.editTitle}
-        description={t.formDescription}
         closeLabel={fr.masterPage.form.close}
       >
         <RightsForm

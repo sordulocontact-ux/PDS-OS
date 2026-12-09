@@ -3,6 +3,7 @@ import "server-only";
 import { BRIEF_PDF_STYLE } from "@/lib/framing/brief-pdf-style";
 import type { BriefSnapshot } from "@/lib/framing/brief-snapshot";
 import { summaryGroups } from "@/lib/framing/brief-snapshot";
+import { modelFromSnapshot } from "@/lib/framing/brief-form";
 import { DIMENSIONS } from "@/lib/framing/dimensions";
 import { fr } from "@/lib/i18n/fr";
 import { briefVersionTone } from "@/lib/ui/state-tones";
@@ -81,26 +82,47 @@ export function briefHtml({
     text ? `<span class="source">${escape(text)}</span>` : "";
   const items = snapshot.dimensions.flatMap((d) => d.items);
 
-  const sections = DIMENSIONS.map((dimension, index) => {
-    const d = snapshot.dimensions.find((x) => x.dimension === dimension);
-    if (!d) return "";
-    const rows = [
-      ...d.facts.map(
-        (f) =>
-          `<div class="row"><dt>${escape(f.label)}</dt><dd>${escape(f.value)}</dd></div>`,
-      ),
-      ...d.items.map((item) => {
-        const empty = !item.lines.length && !item.value;
-        const value = item.lines.length
-          ? `<ul>${item.lines.map((l) => `<li>${escape(l)}</li>`).join("")}</ul>`
-          : escape(item.value ?? t.notProvided);
-        return `<div class="row"><dt>${escape(item.label)}</dt><dd class="${empty ? "empty" : ""}">${value}${sourceOf(item.initial)}${sourceOf(item.source)}</dd></div>`;
-      }),
-    ].join("");
-    return `<section class="dimension"><header><span class="number">${t.dimensionNumber(index)}</span><h2>${escape(t.dimensions[dimension])}</h2></header><dl>${rows}</dl></section>`;
-  }).join("");
+  // A version of the Brief form (schema 3, 04/12/2026): its three parts,
+  // each line beside its label with its source under it; the six
+  // dimensions only for the versions sent before.
+  const form = snapshot.brief
+    ? modelFromSnapshot(snapshot.brief).sections
+    : null;
+  const formSections = (form ?? [])
+    .map((section, index) => {
+      const rows = section.fields
+        .map(
+          (f) =>
+            `<div class="row"><dt>${escape(f.label)}</dt><dd class="${f.value ? "" : "empty"}">${escape(f.value ?? t.notProvided)}${sourceOf(f.source)}</dd></div>`,
+        )
+        .join("");
+      return `<section class="dimension"><header><span class="number">${t.dimensionNumber(index)}</span><h2>${escape(section.title)}</h2></header><dl>${rows}</dl></section>`;
+    })
+    .join("");
+  const dimensionSections = form
+    ? ""
+    : DIMENSIONS.map((dimension, index) => {
+        const d = snapshot.dimensions.find((x) => x.dimension === dimension);
+        if (!d) return "";
+        const rows = [
+          ...d.facts.map(
+            (f) =>
+              `<div class="row"><dt>${escape(f.label)}</dt><dd>${escape(f.value)}</dd></div>`,
+          ),
+          ...d.items.map((item) => {
+            const empty = !item.lines.length && !item.value;
+            const value = item.lines.length
+              ? `<ul>${item.lines.map((l) => `<li>${escape(l)}</li>`).join("")}</ul>`
+              : escape(item.value ?? t.notProvided);
+            return `<div class="row"><dt>${escape(item.label)}</dt><dd class="${empty ? "empty" : ""}">${value}${sourceOf(item.initial)}${sourceOf(item.source)}</dd></div>`;
+          }),
+        ].join("");
+        return `<section class="dimension"><header><span class="number">${t.dimensionNumber(index)}</span><h2>${escape(t.dimensions[dimension])}</h2></header><dl>${rows}</dl></section>`;
+      }).join("");
+  const sections = form ? formSections : dimensionSections;
 
-  const groups = summaryGroups(snapshot);
+  // The summary is written from the six dimensions: not for a form.
+  const groups = form ? [] : summaryGroups(snapshot);
   const summary = groups.length
     ? `<section class="summary"><h2>${escape(p.summaryTitle)}</h2><p class="intro">${escape(p.summaryIntro)}</p><div class="groups">${groups
         .map(
@@ -110,7 +132,8 @@ export function briefHtml({
         .join("")}</div></section>`
     : "";
 
-  const facts = KEY_FACTS.map((key) => items.find((i) => i.key === key))
+  const keyItems = snapshot.brief ?? items;
+  const facts = KEY_FACTS.map((key) => keyItems.find((i) => i.key === key))
     .filter((i): i is NonNullable<typeof i> => Boolean(i))
     .map(
       (i) =>
@@ -119,9 +142,11 @@ export function briefHtml({
     .join("");
   const contents = [
     ...(groups.length ? [p.summaryTitle] : []),
-    ...DIMENSIONS.filter((d) =>
-      snapshot.dimensions.some((x) => x.dimension === d),
-    ).map((d) => t.dimensions[d]),
+    ...(form
+      ? form.map((section) => section.title)
+      : DIMENSIONS.filter((d) =>
+          snapshot.dimensions.some((x) => x.dimension === d),
+        ).map((d) => t.dimensions[d])),
     p.closing,
   ];
   const kind = [snapshot.project.artist, snapshot.project.kind]

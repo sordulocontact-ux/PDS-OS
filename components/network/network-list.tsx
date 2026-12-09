@@ -1,5 +1,7 @@
 "use client";
 
+import { useState } from "react";
+
 import { NetworkTable } from "@/components/network/network-table";
 import { SearchableList } from "@/components/ui/searchable-list";
 import type { RecordRights } from "@/lib/archive/types";
@@ -18,6 +20,8 @@ export function NetworkList({
   lists = null,
   filters,
   empty,
+  folders,
+  searchLabel,
 }: {
   contacts: NetworkContactRow[];
   projects: Record<string, string[]>;
@@ -27,8 +31,14 @@ export function NetworkList({
   // The page's filters, beside the search; what stands for no row at all.
   filters?: React.ReactNode;
   empty?: React.ReactNode;
+  // The entry's folders, shown in place of the table while the search is
+  // empty: typing searches the whole network (Ibé, 30/11/2026).
+  folders?: React.ReactNode;
+  // Names the search when it differs from the table's (the entry's).
+  searchLabel?: string;
 }) {
   const t = fr.network.search;
+  const [typed, setTyped] = useState("");
   return (
     <SearchableList
       items={contacts}
@@ -41,20 +51,25 @@ export function NetworkList({
         c.tiktok,
         ...(projects[c.id] ?? []),
       ]}
-      label={t.label}
+      label={searchLabel ?? t.label}
       placeholder={t.placeholder}
       noResult={t.noResult}
       filters={filters}
       empty={empty}
+      onQueryChange={folders ? setTyped : undefined}
     >
-      {(visible) => (
-        <NetworkTable
-          contacts={visible}
-          projects={projects}
-          rights={rights}
-          lists={lists}
-        />
-      )}
+      {(visible) =>
+        folders && !typed ? (
+          folders
+        ) : (
+          <NetworkTable
+            contacts={visible}
+            projects={projects}
+            rights={rights}
+            lists={lists}
+          />
+        )
+      }
     </SearchableList>
   );
 }

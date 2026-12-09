@@ -11,6 +11,8 @@ import { VisualTile } from "@/components/strategy/release-plan/visual-tile";
 import { Button } from "@/components/ui/button";
 import { CheckboxField } from "@/components/ui/checkbox-field";
 import { DialogFormActions } from "@/components/ui/dialog-form-actions";
+import { FieldFrame, FormLayoutProvider } from "@/components/ui/form-layout";
+import { FormRows } from "@/components/ui/form-row";
 import { useWriteSubmit } from "@/components/ui/use-write-submit";
 import { titleReleasePlans } from "@/lib/i18n/fr/title-release-plans";
 import { saveTitlePlan } from "@/lib/projects/title-plan/actions";
@@ -70,11 +72,13 @@ function ImageChoice({
   const [open, setOpen] = useState(false);
   const chosen = current ? visuals.find((v) => v.key === current) : undefined;
   return (
-    <div className="flex flex-col gap-2" role="group" aria-labelledby={id}>
-      <div className="flex flex-wrap items-center gap-2">
-        <span id={id} className="text-sm text-muted-foreground">
-          {label}
-        </span>
+    <FieldFrame label={label} className="gap-2">
+      <div
+        role="group"
+        aria-label={label}
+        id={id}
+        className="flex flex-wrap items-center gap-2"
+      >
         {chosen && (
           <span className="flex min-w-0 items-center gap-2 text-sm">
             {/* eslint-disable-next-line @next/next/no-img-element -- signed URL */}
@@ -86,7 +90,7 @@ function ImageChoice({
             <span className="truncate">{chosen.name}</span>
           </span>
         )}
-        <span className="ms-auto flex gap-1">
+        <span className="flex gap-1">
           {visuals.length > 0 && (
             <Button
               type="button"
@@ -129,7 +133,7 @@ function ImageChoice({
           }}
         />
       )}
-    </div>
+    </FieldFrame>
   );
 }
 
@@ -194,91 +198,89 @@ export function ReleaseForm({
         );
       }}
     >
-      <TextareaField
-        id="plan-platforms"
-        name="platforms"
-        label={r.platforms}
-        hint={r.platformsHint}
-        rows={3}
-        defaultValue={(config.platforms ?? []).join("\n")}
-        error={errors.platforms}
-      />
-      <div className="flex flex-col gap-3">
-        <div className="flex flex-col gap-0.5">
-          <span className="text-sm font-medium">{r.placements}</span>
-          <span className="text-[length:var(--type-caption)] text-[color:var(--text-tertiary)]">
-            {r.placementsHint}
-          </span>
-        </div>
-        {placements.map((placement, i) => (
-          <fieldset
-            key={placement.id}
-            className="flex flex-col gap-2 rounded-xl bg-muted/50 p-3"
-          >
-            <legend className="sr-only">{r.placement(i + 1)}</legend>
-            <div className="flex items-start gap-2">
-              <div className="min-w-0 flex-1">
-                <Field
-                  id={`plan-placement-${placement.id}`}
-                  name={`placement-${placement.id}`}
-                  label={r.placementLabel(i + 1)}
-                  hideLabel
-                  maxLength={80}
-                  placeholder={i === 0 ? r.placementPlaceholder : undefined}
-                  value={placement.label}
-                  error={
-                    missing.includes(placement.id)
-                      ? r.placementRequired
-                      : undefined
-                  }
-                  onChange={(event) => {
-                    update(placement.id, { label: event.currentTarget.value });
-                    setMissing((m) => m.filter((x) => x !== placement.id));
-                  }}
-                />
-              </div>
-              <Button
-                type="button"
-                variant="ghost"
-                size="icon-sm"
-                className="mt-1.5"
-                aria-label={r.removePlacement(i + 1)}
-                onClick={() =>
-                  setPlacements((list) =>
-                    list.filter((x) => x.id !== placement.id),
-                  )
-                }
+      <FormRows>
+        <TextareaField
+          id="plan-platforms"
+          name="platforms"
+          label={r.platforms}
+          hint={r.platformsHint}
+          rows={3}
+          defaultValue={(config.platforms ?? []).join("\n")}
+          error={errors.platforms}
+        />
+        <FieldFrame label={r.placements} className="gap-3">
+          <FormLayoutProvider layout="stack">
+            {placements.map((placement, i) => (
+              <fieldset
+                key={placement.id}
+                className="flex flex-col gap-2 rounded-xl bg-muted/50 p-3"
               >
-                <IconXmark aria-hidden />
-              </Button>
-            </div>
-            <ImageChoice
-              id={`plan-placement-image-${placement.id}`}
-              label={r.placementImage}
-              visuals={visuals}
-              value={placement.visual}
-              onChange={(key) => update(placement.id, { visual: key })}
-            />
-          </fieldset>
-        ))}
-        {placements.length < MAX_PLACEMENTS && (
-          <Button
-            type="button"
-            variant="outline"
-            className="self-start"
-            onClick={() =>
-              setPlacements((list) => [
-                ...list,
-                { id: draftId(), label: "", visual: null },
-              ])
-            }
-          >
-            <IconPlus aria-hidden />
-            {r.addPlacement}
-          </Button>
-        )}
-      </div>
-      <div className="flex flex-col gap-3">
+                <legend className="sr-only">{r.placement(i + 1)}</legend>
+                <div className="flex items-start gap-2">
+                  <div className="min-w-0 flex-1">
+                    <Field
+                      id={`plan-placement-${placement.id}`}
+                      name={`placement-${placement.id}`}
+                      label={r.placementLabel(i + 1)}
+                      hideLabel
+                      maxLength={80}
+                      placeholder={i === 0 ? r.placementPlaceholder : undefined}
+                      value={placement.label}
+                      error={
+                        missing.includes(placement.id)
+                          ? r.placementRequired
+                          : undefined
+                      }
+                      onChange={(event) => {
+                        update(placement.id, {
+                          label: event.currentTarget.value,
+                        });
+                        setMissing((m) => m.filter((x) => x !== placement.id));
+                      }}
+                    />
+                  </div>
+                  <Button
+                    type="button"
+                    variant="ghost"
+                    size="icon-sm"
+                    className="mt-1.5"
+                    aria-label={r.removePlacement(i + 1)}
+                    onClick={() =>
+                      setPlacements((list) =>
+                        list.filter((x) => x.id !== placement.id),
+                      )
+                    }
+                  >
+                    <IconXmark aria-hidden />
+                  </Button>
+                </div>
+                <ImageChoice
+                  id={`plan-placement-image-${placement.id}`}
+                  label={r.placementImage}
+                  visuals={visuals}
+                  value={placement.visual}
+                  onChange={(key) => update(placement.id, { visual: key })}
+                />
+              </fieldset>
+            ))}
+          </FormLayoutProvider>
+          {placements.length < MAX_PLACEMENTS && (
+            <Button
+              type="button"
+              variant="outline"
+              className="self-start"
+              onClick={() =>
+                setPlacements((list) => [
+                  ...list,
+                  { id: draftId(), label: "", visual: null },
+                ])
+              }
+            >
+              <IconPlus aria-hidden />
+              {r.addPlacement}
+            </Button>
+          )}
+        </FieldFrame>
         <Field
           id="plan-listening"
           name="listening"
@@ -297,7 +299,7 @@ export function ReleaseForm({
           value={listeningVisual}
           onChange={setListeningVisual}
         />
-      </div>
+      </FormRows>
       {error && <FormMessage kind="error">{error}</FormMessage>}
       <DialogFormActions
         pending={pending}
@@ -340,25 +342,27 @@ export function IntentForm({
         );
       }}
     >
-      {(["objective", "audience", "message"] as const).map((key) => (
-        <TextareaField
-          key={key}
-          id={`plan-${key}`}
-          name={key}
-          label={s[key]}
-          rows={3}
-          maxLength={1000}
-          defaultValue={config[key] || strategy[key] || ""}
-          hint={!config[key] && strategy[key] ? s.fromStrategy : undefined}
+      <FormRows>
+        {(["objective", "audience", "message"] as const).map((key) => (
+          <TextareaField
+            key={key}
+            id={`plan-${key}`}
+            name={key}
+            label={s[key]}
+            rows={3}
+            maxLength={1000}
+            defaultValue={config[key] || strategy[key] || ""}
+            hint={!config[key] && strategy[key] ? s.fromStrategy : undefined}
+          />
+        ))}
+        <OptionSelect
+          id="plan-priority"
+          name="priority"
+          label={`${s.priority} · ${s.internal}`}
+          items={{ [NONE]: s.empty, ...t.priorities }}
+          defaultValue={config.priority ?? NONE}
         />
-      ))}
-      <OptionSelect
-        id="plan-priority"
-        name="priority"
-        label={`${s.priority} · ${s.internal}`}
-        items={{ [NONE]: s.empty, ...t.priorities }}
-        defaultValue={config.priority ?? NONE}
-      />
+      </FormRows>
       {error && <FormMessage kind="error">{error}</FormMessage>}
       <DialogFormActions
         pending={pending}
@@ -547,29 +551,30 @@ export function ActionForm({
         );
       }}
     >
-      <CheckboxField
-        name="include"
-        label={a.include}
-        checked={include}
-        onChange={setInclude}
-      />
-      <TextareaField
-        id={`plan-action-text-${action.key}`}
-        name="text"
-        label={a.text}
-        rows={4}
-        maxLength={800}
-        defaultValue={current?.text ?? ""}
-      />
-      <div className="flex flex-col gap-2">
-        <span className="text-sm font-medium">{a.visuals}</span>
-        <VisualPicker
-          visuals={visuals}
-          selected={picked}
-          max={5}
-          onChange={setPicked}
+      <FormRows>
+        <CheckboxField
+          name="include"
+          label={a.include}
+          checked={include}
+          onChange={setInclude}
         />
-      </div>
+        <TextareaField
+          id={`plan-action-text-${action.key}`}
+          name="text"
+          label={a.text}
+          rows={4}
+          maxLength={800}
+          defaultValue={current?.text ?? ""}
+        />
+        <FieldFrame label={a.visuals}>
+          <VisualPicker
+            visuals={visuals}
+            selected={picked}
+            max={5}
+            onChange={setPicked}
+          />
+        </FieldFrame>
+      </FormRows>
       {error && <FormMessage kind="error">{error}</FormMessage>}
       <DialogFormActions
         pending={pending}
@@ -646,7 +651,7 @@ export function EntryForm({
         );
       }}
     >
-      <div className="grid gap-4 sm:grid-cols-2">
+      <FormRows>
         <Field
           id="plan-entry-date"
           name="date"
@@ -691,22 +696,21 @@ export function EntryForm({
           }}
           defaultValue={entry?.owner ?? NONE}
         />
-      </div>
-      <CheckboxField
-        name="validated"
-        label={e.validated}
-        checked={validated}
-        onChange={setValidated}
-      />
-      <div className="flex flex-col gap-2">
-        <span className="text-sm font-medium">{e.visual}</span>
-        <VisualPicker
-          visuals={visuals}
-          selected={visual}
-          max={1}
-          onChange={setVisual}
+        <CheckboxField
+          name="validated"
+          label={e.validated}
+          checked={validated}
+          onChange={setValidated}
         />
-      </div>
+        <FieldFrame label={e.visual}>
+          <VisualPicker
+            visuals={visuals}
+            selected={visual}
+            max={1}
+            onChange={setVisual}
+          />
+        </FieldFrame>
+      </FormRows>
       {error && <FormMessage kind="error">{error}</FormMessage>}
       <DialogFormActions
         pending={pending}
@@ -753,7 +757,7 @@ export function ActionDateForm({
         );
       }}
     >
-      <div className="grid gap-4 sm:grid-cols-2">
+      <FormRows>
         <OptionSelect
           id="plan-action-channel"
           name="channel"
@@ -769,22 +773,21 @@ export function ActionDateForm({
           placeholder={e.accountPlaceholder}
           defaultValue={current?.account ?? ""}
         />
-      </div>
-      <CheckboxField
-        name="validated"
-        label={e.validated}
-        checked={validated}
-        onChange={setValidated}
-      />
-      <div className="flex flex-col gap-2">
-        <span className="text-sm font-medium">{e.visual}</span>
-        <VisualPicker
-          visuals={visuals}
-          selected={visual}
-          max={1}
-          onChange={setVisual}
+        <CheckboxField
+          name="validated"
+          label={e.validated}
+          checked={validated}
+          onChange={setValidated}
         />
-      </div>
+        <FieldFrame label={e.visual}>
+          <VisualPicker
+            visuals={visuals}
+            selected={visual}
+            max={1}
+            onChange={setVisual}
+          />
+        </FieldFrame>
+      </FormRows>
       {error && <FormMessage kind="error">{error}</FormMessage>}
       <DialogFormActions
         pending={pending}
@@ -822,24 +825,26 @@ export function LinkForm({ projectId, planId, config, onDone }: FormBase) {
         );
       }}
     >
-      <Field
-        id="plan-link-label"
-        name="label"
-        label={l.label}
-        required
-        maxLength={80}
-        placeholder={l.labelPlaceholder}
-        error={errors.label}
-      />
-      <Field
-        id="plan-link-url"
-        name="url"
-        type="url"
-        inputMode="url"
-        label={l.url}
-        required
-        error={errors.url}
-      />
+      <FormRows>
+        <Field
+          id="plan-link-label"
+          name="label"
+          label={l.label}
+          required
+          maxLength={80}
+          placeholder={l.labelPlaceholder}
+          error={errors.label}
+        />
+        <Field
+          id="plan-link-url"
+          name="url"
+          type="url"
+          inputMode="url"
+          label={l.url}
+          required
+          error={errors.url}
+        />
+      </FormRows>
       {error && <FormMessage kind="error">{error}</FormMessage>}
       <DialogFormActions
         pending={pending}

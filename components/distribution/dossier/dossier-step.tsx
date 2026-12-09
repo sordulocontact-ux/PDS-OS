@@ -1,21 +1,17 @@
-import { IconStop } from "@/components/icons";
-import {
-  ChecksBlock,
-  type CheckLine,
-} from "@/components/distribution/dossier/checks-block";
-import { DossierCard } from "@/components/distribution/dossier/dossier-card";
+import { AskDerogation } from "@/components/distribution/dossier/ask-derogation";
+import { type CheckLine, MarkCoherent } from "@/components/distribution/dossier/checks-block";
+import { DecideDossier } from "@/components/distribution/dossier/decide-dossier";
 import { DerogationForm } from "@/components/distribution/dossier/derogation-form";
 import { DerogationNote } from "@/components/distribution/dossier/derogation-note";
-import {
-  DecideDossier,
-  PrepareNext,
-  SubmitDossier,
-} from "@/components/distribution/dossier/dossier-gestures";
-import { buttonVariants, ButtonRoll } from "@/components/ui/button";
+import { DossierDocument } from "@/components/distribution/dossier/dossier-document";
+import { PrepareNext } from "@/components/distribution/dossier/dossier-gestures";
+import { DossierTryProvider } from "@/components/distribution/dossier/dossier-try";
+import { SendDossier } from "@/components/distribution/dossier/send-dossier";
 import { ToneCallout } from "@/components/ui/tone-callout";
 import { VersionCard } from "@/components/ui/version-card";
-import { ViewLink } from "@/components/ui/view-link";
+import { routes } from "@/lib/auth/redirects";
 import { isOpen } from "@/lib/distribution/anomalies";
+import { dossierGaps } from "@/lib/distribution/dossier-gaps";
 import type { DistributionContext } from "@/lib/distribution/journey-context";
 import {
   driftModules,
@@ -24,9 +20,13 @@ import {
 } from "@/lib/distribution/validation";
 import { distribution } from "@/lib/i18n/fr/distribution";
 import { distributionJourney } from "@/lib/i18n/fr/distribution-journey";
+import { legalReadiness } from "@/lib/i18n/fr/legal-readiness";
+import { loadDirectionPerson } from "@/lib/master-workflow/journey-context";
+import { loadStepTools } from "@/lib/step-tools/queries";
+import { LEGAL_READY_KEY } from "@/lib/ui/legal-steps";
 import { formatShortInstant } from "@/lib/utils/day";
 
-const fr = { distribution, distributionJourney };
+const fr = { distribution, distributionJourney, legalReadiness };
 
 const t = fr.distributionJourney.dossier;
 const k = fr.distributionJourney.checks;
@@ -35,12 +35,13 @@ const lines = (drift: DriftLine[]) =>
   drift.map((l) => t.driftLine(l.label, l.before, l.now)).join(" · ");
 
 /**
- * The step « Dossier de livraison » (proto `UI.submit` / `UI.decide` and the
- * done view): the document in head, then the six checks, then the gesture
- * of the person looking — submit (owner), decide on the evidence
+ * The step « Dossier de livraison » (audit du 04/12/2026, lot 7): the
+ * document in cards, the Préparation's blockers and the parameters in it,
+ * each check at the foot of its section; then the gesture of the person
+ * looking at its foot — send (owner, which confirms the parameters), decide
  * (validator), or prepare the next version once a source changed.
  */
-export function DossierStep({ ctx }: { ctx: DistributionContext }) {
+export async function DossierStep({ ctx }: { ctx: DistributionContext }) {
   const v = ctx.view;
   const open = v.open;
   const previous =
@@ -90,14 +91,44 @@ export function DossierStep({ ctx }: { ctx: DistributionContext }) {
         : null,
     computed: c.computed,
   }));
-  const nonCompliant = checks.filter(
-    (c) => c.result === "non_compliant",
-  ).length;
   const gate = v.gate;
   const d = fr.distributionJourney.derogation;
+  // Whom the owner asks a derogation, and whether it is asked already (an
+  // open blocker of the Dossier carrying the request, D-B2).
+  const asking =
+    !open &&
+    v.canEdit &&
+    !v.canDerogate &&
+    gate.derogable.length > 0 &&
+    !gate.derogated;
+  const granting =
+    !open && v.canDerogate && gate.derogable.length > 0 && !gate.derogated;
+  const [direction, tools] = asking
+    ? await Promise.all([loadDirectionPerson(), loadStepTools(ctx.project.id)])
+    : granting
+      ? [null, await loadStepTools(ctx.project.id)]
+      : [null, null];
+  const asked = (tools?.blockers ?? []).some(
+    (b) =>
+      !b.lifted &&
+      b.module === "distribution" &&
+      b.stepKey === "dossier" &&
+      b.subjectId === (ctx.releaseId ?? null) &&
+      b.nextAction === d.request.nextAction,
+  );
 
-  const card = (
-    <DossierCard
+  const edit = !open && v.canEdit;
+  const legal = ctx.legal;
+  const gaps = edit
+    ? dossierGaps({
+        blockers,
+        checks: v.checks,
+        params: ctx.paramsData,
+        checksWaived: Boolean(gate.derogated && v.derogation?.scope.includes("checks")),
+      })
+    : {};
+  const document = (
+    <DossierDocument
       projectId={ctx.project.id}
       projectTitle={ctx.project.title}
       number={number}
@@ -105,15 +136,8 @@ export function DossierStep({ ctx }: { ctx: DistributionContext }) {
         !open
           ? t.preparing
           : open.status === "pending"
-            ? t.submittedLine(
-                formatShortInstant(open.submittedAt),
-                open.submittedBy,
-                open.validatorName,
-              )
-            : t.approvedLine(
-                formatShortInstant(open.decidedAt ?? open.submittedAt),
-                open.decidedBy,
-              )
+            ? t.submittedLine(formatShortInstant(open.submittedAt), open.submittedBy, open.validatorName)
+            : t.approvedLine(formatShortInstant(open.decidedAt ?? open.submittedAt), open.decidedBy)
       }
       pill={
         !open
@@ -123,168 +147,124 @@ export function DossierStep({ ctx }: { ctx: DistributionContext }) {
             : { tone: "success", label: t.pills.approved }
       }
       sections={open?.snapshot?.sections ?? v.sections}
-      items={v.readiness.items}
-      params={ctx.paramsData}
-      releaseSource={ctx.dates.release?.source ?? null}
+      edit={edit}
+      live={!open}
+      fields={{
+        items: v.readiness.items,
+        blockers: new Set(open ? [] : blockers.map((b) => b.key)),
+        canGo: v.canEdit,
+        params: edit ? ctx.paramsData : { ...ctx.paramsData, canEdit: false },
+        releaseSource: ctx.dates.release?.source ?? null,
+      }}
+      checks={checks}
+      // The validator records the checks left while the version waits.
+      checksEditable={(!open && v.canCheck) || (open?.status === "pending" && v.canDecide)}
+      coverFromTitle={ctx.paramsData.coverFromTitle}
+      validatorName={open?.validatorName ?? ctx.validator?.name ?? null}
+      legal={{
+        value:
+          legal.allowed && legal.readiness
+            ? legal.readiness.verdict === "no"
+              ? fr.legalReadiness.verdictBody.no(legal.readiness.blocking.length)
+              : fr.legalReadiness.verdictBody[legal.readiness.verdict]
+            : fr.distributionJourney.legalReady.restricted,
+        source: ctx.legalReady.source ?? null,
+        done: ctx.legalReady.done,
+        href: legal.allowed ? routes.projectLegalStep(ctx.project.id, LEGAL_READY_KEY) : null,
+      }}
       change={change}
-      mode={!open && v.canEdit ? "edit" : "read"}
+      failed={!open && v.sources.failed}
     />
   );
 
   return (
-    <div className="flex flex-col gap-4">
-      {!open && v.canEdit && blockers.length > 0 && (
-        <ToneCallout
-          tone="danger"
-          icon={<IconStop />}
-          as="div"
-          contentClassName="flex flex-col gap-2"
-        >
-          <span>
-            <strong className="font-semibold">
-              {t.blockers(blockers.length)}
-            </strong>{" "}
-            {t.blockersBody}
-          </span>
-          <span className="flex flex-wrap gap-2">
-            {blockers.map((b) => (
-              <ViewLink
-                key={b.key}
-                href={b.href}
-                className={buttonVariants({ variant: "outline", size: "sm" })}
-              >
-                <ButtonRoll>
-                  {t.blockerButton(b.label, fr.distribution.modules[b.module])}
-                </ButtonRoll>
-              </ViewLink>
-            ))}
-          </span>
-        </ToneCallout>
-      )}
-      {open?.status === "pending" && !v.canDecide && (
-        <ToneCallout tone="info">
-          {t.waiting(validator, open.number)}
-        </ToneCallout>
-      )}
-      {open?.derogation && (
-        <DerogationNote
-          derogation={open.derogation}
-          head={d.onVersion(open.number)}
-        />
-      )}
-      {card}
-      {open?.status === "approved" &&
-        v.canEdit &&
-        (v.drift.length > 0 ? (
-          <section className="flex flex-col gap-2.5 modern:gap-2">
-            <h3 className="text-[length:var(--type-body-md)] font-semibold">
-              {t.prepareTitle(number + 1)}
-            </h3>
-            <PrepareNext
-              projectId={ctx.project.id}
-              number={number + 1}
-              proposal={lines(v.drift)}
-              modules={driftModules(v.drift)}
-            />
-          </section>
-        ) : anomalies.length > 0 ? (
-          <VersionCard
-            title={t.prepareTitle(number + 1)}
-            meta={t.openAnomalies(anomalies.length)}
-          >
-            <PrepareNext
-              projectId={ctx.project.id}
-              number={number + 1}
-              proposal=""
-              modules={[...new Set(anomalies.map((x) => x.module))]}
-            />
-          </VersionCard>
-        ) : null)}
-      <ChecksBlock
-        projectId={ctx.project.id}
-        checks={checks}
-        coverFromTitle={ctx.paramsData.coverFromTitle}
-        // The validator records the checks left while the version waits.
-        editable={
-          (!open && v.canCheck) || (open?.status === "pending" && v.canDecide)
-        }
-      />
-      {!open && v.derogation && (
-        <DerogationNote
-          derogation={v.derogation}
-          revoke={v.canDerogate ? ctx.project.id : undefined}
-        />
-      )}
-      {!open &&
-        v.canDerogate &&
-        gate.derogable.length > 0 &&
-        !gate.derogated && (
-          <DerogationForm
-            projectId={ctx.project.id}
-            blocking={gate.derogable.map((x) => x.scope)}
-          />
+    <DossierTryProvider missing={gaps}>
+      <div className="flex flex-col gap-4">
+        {/* Who is awaited is said once, by the step (StepPanel), never
+            again here (audit du 04/12/2026, D-G5). */}
+        {open?.derogation && (
+          <DerogationNote derogation={open.derogation} head={d.onVersion(open.number)} />
         )}
-      {!open && v.canEdit && (
-        <>
-          {nonCompliant > 0 && (
-            <ToneCallout tone="danger">
-              {t.nonCompliant(nonCompliant)}
-            </ToneCallout>
-          )}
-          {gate.derogable.length > 0 && (
-            <ToneCallout
-              tone={gate.derogated ? "warning" : "danger"}
-              as="div"
-              contentClassName="flex flex-col gap-1"
-            >
-              <strong className="font-semibold">{t.cannotSubmit}</strong>
-              {gate.derogable.map((x) => (
-                <span key={x.scope}>{x.text}</span>
-              ))}
-              <span>
-                {gate.derogated
-                  ? t.derogated(v.derogation?.grantedBy ?? null)
-                  : v.canDerogate
-                    ? null
-                    : d.askDirection}
-              </span>
-            </ToneCallout>
-          )}
-          <SubmitDossier
-            projectId={ctx.project.id}
-            number={number}
-            validator={validator}
-            blocked={blockers.length > 0}
-          />
-        </>
-      )}
-      {open?.status === "pending" && v.canDecide && (
-        <>
-          {checks.some((x) => x.result === "unchecked") &&
-            !open.derogation?.scope.includes("checks") && (
-              <ToneCallout tone="warning">
-                {t.checksBeforeApproval(
-                  checks.filter((x) => x.result === "unchecked").length,
-                )}
+        {document}
+        {open?.status === "approved" &&
+          v.canEdit &&
+          (v.drift.length > 0 ? (
+            <section className="flex flex-col gap-2.5 modern:gap-2">
+              <h3 className="text-[length:var(--type-body-md)] font-semibold">{t.prepareTitle(number + 1)}</h3>
+              <PrepareNext
+                projectId={ctx.project.id}
+                number={number + 1}
+                proposal={lines(v.drift)}
+                modules={driftModules(v.drift)}
+              />
+            </section>
+          ) : anomalies.length > 0 ? (
+            <VersionCard title={t.prepareTitle(number + 1)} meta={t.openAnomalies(anomalies.length)}>
+              <PrepareNext
+                projectId={ctx.project.id}
+                number={number + 1}
+                proposal=""
+                modules={[...new Set(anomalies.map((x) => x.module))]}
+              />
+            </VersionCard>
+          ) : null)}
+        {!open && v.derogation && (
+          <DerogationNote derogation={v.derogation} revoke={v.canDerogate ? ctx.project.id : undefined} />
+        )}
+        {!open && v.canDerogate && gate.derogable.length > 0 && !gate.derogated && (
+          <DerogationForm projectId={ctx.project.id} blocking={gate.derogable.map((x) => x.scope)} asked={asked} />
+        )}
+        {edit && (
+          <>
+            {/* What only the direction can let through, said quietly before
+                the sending (red only after a try: D-G4). */}
+            {/* The checks not recorded are said on their own lines. */}
+            {gate.derogable.some((x) => x.scope !== "checks") && (
+              <ToneCallout tone="neutral" as="div" contentClassName="flex flex-col gap-1">
+                {gate.derogable
+                  .filter((x) => x.scope !== "checks")
+                  .map((x) => (
+                    <span key={x.scope}>{x.text}</span>
+                  ))}
+                {gate.derogated && <span>{t.derogated(v.derogation?.grantedBy ?? null)}</span>}
               </ToneCallout>
             )}
-          <ToneCallout tone="info">
-            <strong className="font-semibold">{t.unknownLabel}</strong>{" "}
-            {t.unknown}
-          </ToneCallout>
-          <p className="text-[length:var(--type-body-sm)] text-[color:var(--text-secondary)]">
-            {t.approveNote(owner)}
-          </p>
-          <DecideDossier
-            projectId={ctx.project.id}
-            versionId={open.id}
-            number={open.number}
-            owner={owner}
-          />
-        </>
-      )}
-      <PreviousVersions ctx={ctx} current={number} />
-    </div>
+            <MarkCoherent projectId={ctx.project.id} checks={checks} />
+            <SendDossier
+              projectId={ctx.project.id}
+              number={number}
+              validator={validator}
+              // Before a try, only for what the owner cannot do herself.
+              besideAlways={asked || gate.derogable.some((x) => x.scope !== "checks")}
+              beside={
+                asking && direction ? (
+                  <AskDerogation
+                    projectId={ctx.project.id}
+                    releaseId={ctx.releaseId ?? null}
+                    scopes={gate.derogable.map((x) => x.scope)}
+                    direction={direction.name}
+                    asked={asked}
+                  />
+                ) : undefined
+              }
+            />
+          </>
+        )}
+        {open?.status === "pending" && v.canDecide && (
+          <>
+            {checks.some((x) => x.result === "unchecked") && !open.derogation?.scope.includes("checks") && (
+              <ToneCallout tone="warning">
+                {t.checksBeforeApproval(checks.filter((x) => x.result === "unchecked").length)}
+              </ToneCallout>
+            )}
+            {/* No explanation banners (« Pas encore connu : l'UPC… », « En
+                validant, Lina pourra… »: audit du 04/12/2026, D-G11). */}
+            <DecideDossier projectId={ctx.project.id} versionId={open.id} number={open.number} owner={owner} />
+          </>
+        )}
+        <PreviousVersions ctx={ctx} current={number} />
+      </div>
+    </DossierTryProvider>
   );
 }
 

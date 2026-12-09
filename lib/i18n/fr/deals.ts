@@ -1,3 +1,5 @@
+import type { MovableDealStage } from "@/lib/deals/types";
+
 /** The Business module's deals (BIZ 2 to 4): stages, gestures, errors. */
 export const deals = {
   // What a generated contract says of the deal's party (dealFieldValues).
@@ -15,8 +17,15 @@ export const deals = {
     "Un deal s'ouvre pour un artiste, avec un label ou une marque ; il apparaît ici pour la personne qui le négocie, la direction et le responsable du projet.",
   filtersEmpty: "Aucun deal avec ces filtres",
   filtersEmptyBody: "Retirez un filtre pour revoir les deals.",
+  // « Mes deals »: the same list for whoever only negotiates (Ibé 30/11/2026).
+  myTitle: "Mes deals",
+  myDescription:
+    "Les deals que vous négociez : ceux où c'est à vous d'agir d'abord, puis tous les autres.",
+  todoEmptyTitle: "Rien à traiter",
+  todoEmptyBody: "Aucun de vos deals n'attend un geste de votre part.",
   views: {
     label: "Vues des deals",
+    todo: "À traiter",
     open: "En cours",
     followUp: "À relancer",
     signed: "Signés",
@@ -37,12 +46,15 @@ export const deals = {
   },
   table: {
     deal: "Deal",
+    // Its own column (Sacha 09/12/2026: one fact a column), for a deal that
+    // is not under its project's heading.
+    project: "Projet",
     // Its own column (Sacha, 24/11/2026): Musique, Label, Partenariat.
     kind: "Type",
     stage: "Étape",
-    // « Rappel » (Ibé 30/11/2026 thought « Prochaine action » was PO's
-    // advice): what the negotiator noted to do, and when.
-    next: "Rappel",
+    // The nearest date of a deal (04/12/2026): its reminder (« Rappel »,
+    // Ibé 30/11/2026), its follow-up, or the date its negotiator answers by.
+    next: "Échéance",
     assignee: "Négocié par",
     unassigned: "À affecter",
     contract: "Contrat",
@@ -51,6 +63,10 @@ export const deals = {
     followUpDue: (day: string) => `Relance due · ${day}`,
     followUpOn: (day: string) => `Relancer le ${day}`,
     on: (action: string, day: string) => `${action} · ${day}`,
+    // The date the negotiator answers by (deals.due_on, PDS MIC).
+    // Short: the column is narrow (« Accord attendu le … » was cut).
+    dueOn: (day: string) => `Accord avant le ${day}`,
+    dueOverdue: (day: string) => `En retard · ${day}`,
   },
   kinds: {
     music: "Musique",
@@ -59,7 +75,9 @@ export const deals = {
   },
   stages: {
     to_contact: "À contacter",
-    call_planned: "Call prévu",
+    // « Contacté » (PDS MIC, Ibé 02/12/2026): the negotiator organizes
+    // himself, the call planned is his business.
+    call_planned: "Contacté",
     negotiation: "Négociation",
     agreement: "Accord de principe",
     contracting: "Contractualisation",
@@ -71,6 +89,8 @@ export const deals = {
     title: (position: number) => `Titre ${position}`,
     join: (a: string, b: string) => `${a} · ${b}`,
     fallback: "Deal sans nom",
+    // Under the title of a deal's page: « « BENDO » · PDS MIC 5 ».
+    quoted: (title: string) => `« ${title} »`,
   },
   // A deal's action in Travail and the home (BIZ 4).
   work: {
@@ -79,6 +99,18 @@ export const deals = {
     // differed by their tag only (UX test of 12/11/2026).
     decideOf: (name: string) => `Valider l'accord de principe de ${name}`,
     followUp: "Relancer",
+    // The deal memo's steps (proto STEPS).
+    memo: {
+      recap: (name: string) => `Rédiger le deal memo de ${name}`,
+      recapAgain: (name: string) =>
+        `Rédiger la nouvelle version du deal memo de ${name}`,
+      validate: (name: string) => `Valider le deal memo de ${name}`,
+      sendTo: (contact: string) => `Envoyer le deal memo à ${contact}`,
+      send: (name: string) => `Envoyer le deal memo de ${name}`,
+      replyFrom: (contact: string) => `Vérifier la réponse de ${contact}`,
+      reply: (name: string) => `Vérifier la réponse au deal memo de ${name}`,
+      contract: (name: string) => `Préparer le contrat de ${name}`,
+    },
     todo: {
       to_contact: "Prendre contact",
       call_planned: "Préparer le call",
@@ -131,11 +163,11 @@ export const deals = {
       obligations: "Annulation et reporting",
     } as Record<string, string>,
     states: {
-      // Seen from PDS Records (Sacha 22/11/2026): « Proposé par PDS » read
-      // as « by PDS OS », « Contre-proposition » as an answer to a first
-      // offer when the other side may speak first.
-      pds_proposal: "Notre proposition",
-      counter_proposal: "Leur proposition",
+      // Who proposed it does not matter on screen (Sacha 02/12/2026: « c'est
+      // une proposition, si ça change ça change »): one word for both; the
+      // base keeps which side spoke.
+      pds_proposal: "Proposition",
+      counter_proposal: "Proposition",
       confirmed: "Confirmé",
       to_define: "À définir",
     },
@@ -146,7 +178,6 @@ export const deals = {
     moneyModes: { advance: "Avance", fee: "Cachet" },
     yes: "Oui",
     no: "Non",
-    changed: (who: string, when: string) => `${who}, ${when}`,
     edit: "Modifier",
     editTitle: (label: string) => `Modifier : ${label}`,
     fields: {
@@ -182,8 +213,10 @@ export const deals = {
     // Who a label or brand deal is negotiated with (Ibé 18/11/2026).
     counterpart: { label: "Label", brand_partnership: "Marque" },
     for: "Pour",
-    forParticipation: "Un artiste d'un projet collectif",
-    forOther: "Un projet ou un artiste",
+    // Short, side by side as segments (Sacha 30/11/2026: two long choices
+    // stacked in their frame).
+    forParticipation: "Artiste d'un collectif",
+    forOther: "Projet ou artiste",
     participation: "Participation",
     participationPlaceholder: "Choisir un artiste d'un titre",
     participationSearch: "Rechercher un artiste, un titre",
@@ -191,7 +224,7 @@ export const deals = {
     // A collective's deal goes through its guest's participation
     // (20261112130101): the guest is invited on a title first.
     participationHint:
-      "Un artiste invité d'un projet collectif. Absent de la liste : invitez-le d'abord sur un titre, depuis le projet.",
+      "Absent de la liste : invitez-le d'abord sur un titre du projet.",
     project: "Projet",
     projectPlaceholder: "Choisir un projet",
     projectSearch: "Rechercher un projet",
@@ -207,6 +240,8 @@ export const deals = {
     assignee: "Négocié par",
     assigneeHint:
       "Un membre qui négocie ; laissez vide pour l'affecter plus tard.",
+    // Nobody chosen yet: the deal is given later.
+    assigneePlaceholder: "Plus tard",
     nextAction: "Rappel",
     nextActionOn: "Me le rappeler le",
     submit: "Créer le deal",
@@ -222,11 +257,6 @@ export const deals = {
     },
     missingCount: (count: number) =>
       count === 1 ? "1 champ manque." : `${count} champs manquent.`,
-    // For whoever negotiates but may not open a deal (UX test of 12/11/2026).
-    askTitle: "Ouvrir un deal",
-    askBody: (who: string) =>
-      `Un deal s'ouvre par la direction${who ? ` (${who})` : ""}, le responsable du projet ou le business manager, qui vous le confie. Demandez-leur : le deal apparaîtra ici.`,
-    askClose: "Compris",
   },
   // A deal's page (BIZ 4).
   page: {
@@ -236,25 +266,27 @@ export const deals = {
     now: "Maintenant",
     toValidate: "À valider",
     advance: {
-      call_planned: "Le call est prévu",
+      call_planned: "Marquer comme contacté",
       negotiation: "Démarrer la négociation",
       agreement: "Proposer l'accord de principe",
       contracting: "Passer à la contractualisation",
       signed: "Marquer comme signé",
     } as Record<string, string>,
-    // « Maintenant » of the project's owner on a music deal before its
-    // accord (Ibé 18/11/2026): she calls the negotiation, never writes it.
+    // « Maintenant » of a music deal to contact, for its negotiator (his
+    // own: « Prendre contact ») or the direction (PDS MIC, Ibé 02/12/2026:
+    // the business manager plans his calls himself).
     planCall: {
       title: (who: string | null) =>
         who ? `Caler le call avec ${who}` : "Caler le call de négociation",
+      mine: "Prendre contact",
     },
     // Where a deal stands for who does not write it (Sacha 24/11/2026).
     waitFor: (who: string, todo: string) =>
       `En attente ${/^[aeiouyhàâéèêëîïôöûü]/i.test(who) ? "d'" : "de "}${who} : ${todo.charAt(0).toLowerCase()}${todo.slice(1)}`,
     waitUnassigned: "En attente : personne ne négocie encore ce deal.",
     waitTodos: { sendBack: "renvoyer l'accord validé" },
-    waitDirection:
-      "La direction est prévenue : elle valide l'accord de principe ou le renvoie en négociation.",
+    // Who acts and on what, as every « En attente de … » (proto, waitingFor).
+    waitDirection: "En attente de la direction : valider l'accord de principe.",
     // The terms the direction validates, recalled above its button (UX test
     // of 12/11/2026: never validate what one has not read).
     recap: "Termes confirmés",
@@ -263,10 +295,16 @@ export const deals = {
       count === 1
         ? "1 autre terme n'est pas confirmé."
         : `${count} autres termes ne sont pas confirmés.`,
-    // An abandoned deal (UX test of 12/11/2026): final, and what to do.
-    abandonedTitle: "Deal abandonné",
-    abandonedBody: (reason: string | null) =>
-      `${reason ? `« ${reason} » ` : ""}Un deal abandonné ne se rouvre pas : pour reprendre, la direction ouvre un nouveau deal.`,
+    // A stopped deal (UX test of 12/11/2026, PDS MIC 04/12/2026): how it
+    // ended, its reason if any, final, and what to do.
+    abandonedTitle: {
+      refused: "Deal refusé",
+      no_answer: "Deal sans réponse",
+      withdrawn: "Retiré du projet",
+      other: "Deal abandonné",
+    },
+    abandonedBody:
+      "Un deal arrêté ne se rouvre pas : pour reprendre, la direction ouvre un nouveau deal.",
     reopen: "Ouvrir un nouveau deal",
     decideWhy: (who: string) =>
       `${who} propose un accord de principe sur ces termes : validez-le, ou renvoyez-le en négociation avec un motif.`,
@@ -287,14 +325,23 @@ export const deals = {
     abandonTitle: "Abandonner ce deal",
     abandonDescription:
       "Le deal reste consultable ; il ne change plus ensuite.",
-    abandonReason: "Pourquoi ce deal s'arrête",
     abandonSubmit: "Abandonner le deal",
-    // « Informations » beside the title (DealInfoButton).
-    infoDescription: "Le deal et ses personnes.",
     sections: {
       next: "Rappel",
       info: "Informations",
+      // The view « À contacter »: what PDS OS knows that serves the
+      // negotiation (Sacha 01/12/2026, proto deals-parcours prepSec).
+      prep: "Pour la négociation",
     },
+    // A stage still to come, its view readable: what unlocks it, in one
+    // line (VISION-UX § 4, locked steps).
+    unlocks: {
+      call_planned: "Se débloque quand le call est calé.",
+      negotiation: "Se débloque quand un call du deal a eu lieu.",
+      agreement: "Se débloque quand la direction valide le deal memo.",
+      contracting: "Se débloque quand l'accord est confirmé.",
+      signed: "Se débloque quand le contrat est signé.",
+    } as Partial<Record<MovableDealStage, string>>,
     next: {
       // A note to oneself, not PO's advice (Ibé 30/11/2026).
       action: "Rappel",
@@ -355,6 +402,11 @@ export const deals = {
       day ? `Rappel : ${action} (${day}).` : `Rappel : ${action}.`,
     followUp: (day: string) => `Relance prévue le ${day}.`,
     abandoned: (reason: string) => `Abandonné : « ${reason} ».`,
+    // The date its negotiator answers by (PDS MIC, 04/12/2026), and how a
+    // stopped deal ended.
+    due: (day: string, late: boolean) =>
+      late ? `Date limite dépassée : ${day}.` : `Date limite : ${day}.`,
+    outcome: (outcome: string) => `Issue : ${outcome}.`,
     memo: (n: number, validated: boolean) =>
       `Dernier deal memo : n°${n}, ${validated ? "validé" : "brouillon"}.`,
     calls: (calls: number, proposals: number) =>

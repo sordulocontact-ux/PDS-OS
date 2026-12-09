@@ -1,21 +1,27 @@
 "use client";
 
-import { FilePickField } from "@/components/ui/file-pick-field";
-import { Button } from "@/components/ui/button";
+import { IconPaperclip } from "nucleo-sharp-essential";
+
+import { buttonVariants, Button } from "@/components/ui/button";
+import { FieldFrame } from "@/components/ui/form-layout";
+import { useFileDrop } from "@/components/ui/use-file-drop";
 import { FINANCE_FILE_ACCEPT } from "@/lib/finance/file-rules";
 import type { FinanceFile } from "@/lib/finance/money-in";
 import { clientInvoices } from "@/lib/i18n/fr/client-invoices";
+import { cn } from "@/lib/utils";
 
 const fr = { clientInvoices };
 
 /**
- * The PDF of an invoice or a credit note: the one kept, as a link, until
- * another is chosen or it is removed.
+ * The PDF of an invoice or a credit note, in its row as the sheet says it
+ * (30/11/2026): « Pas encore » and « Joindre la facture », or the file's
+ * name and « Remplacer »; a file dropped on the row is taken too. The one
+ * kept is a link, removable, until another is chosen.
  */
 export function FinanceFileField({
   id,
   label,
-  hint,
+  joinLabel,
   kept,
   file,
   error,
@@ -24,7 +30,8 @@ export function FinanceFileField({
 }: {
   id: string;
   label: string;
-  hint: string;
+  // « Joindre la facture » by default.
+  joinLabel?: string;
   kept: FinanceFile | null;
   file: File | null;
   error?: string | null;
@@ -32,44 +39,71 @@ export function FinanceFileField({
   onRemoveKept?: () => void;
 }) {
   const t = fr.clientInvoices.fields;
+  const { dragging, handlers } = useFileDrop({
+    onFiles: (files) => files[0] && onFile(files[0]),
+  });
+  const shownKept = !file && kept;
+  const errorId = `${id}-error`;
   return (
-    <div className="flex flex-col gap-1.5">
-      <FilePickField
-        id={id}
-        label={label}
-        hint={hint}
-        accept={FINANCE_FILE_ACCEPT}
-        chosenLabel={t.fileChosen}
-        file={file}
-        error={error}
-        onFile={onFile}
-      />
-      {!file && kept && (
-        <div className="flex items-center justify-between gap-3 text-body-md">
-          {kept.url ? (
+    <FieldFrame label={label} htmlFor={id} error={error} errorId={errorId}>
+      <div
+        {...handlers}
+        data-dragging={dragging || undefined}
+        className="flex min-w-0 flex-wrap items-center gap-2 rounded-md transition-colors data-dragging:bg-muted"
+      >
+        {file ? (
+          <span className="min-w-0 truncate text-sm">{file.name}</span>
+        ) : shownKept ? (
+          shownKept.url ? (
             <a
-              href={kept.url}
+              href={shownKept.url}
               target="_blank"
               rel="noreferrer"
-              className="truncate underline underline-offset-4"
+              className="min-w-0 truncate text-sm underline underline-offset-4"
             >
-              {t.fileKept(kept.name)}
+              {shownKept.name}
             </a>
           ) : (
-            <span className="truncate">{t.fileKept(kept.name)}</span>
+            <span className="min-w-0 truncate text-sm">{shownKept.name}</span>
+          )
+        ) : (
+          <span className="text-sm text-[color:var(--text-secondary)]">
+            {t.fileNone}
+          </span>
+        )}
+        <label
+          htmlFor={id}
+          className={cn(
+            buttonVariants({ variant: "outline", size: "sm" }),
+            "cursor-pointer has-focus-visible:outline-2 has-focus-visible:outline-offset-2 has-focus-visible:outline-[color:var(--focus-ring)]",
           )}
-          {onRemoveKept && (
-            <Button
-              type="button"
-              variant="outline"
-              size="xs"
-              onClick={onRemoveKept}
-            >
-              {t.removeFile}
-            </Button>
-          )}
-        </div>
-      )}
-    </div>
+        >
+          <IconPaperclip aria-hidden />
+          {file || shownKept ? t.fileReplace : (joinLabel ?? t.fileJoin)}
+          <input
+            id={id}
+            type="file"
+            accept={FINANCE_FILE_ACCEPT}
+            aria-describedby={error ? errorId : undefined}
+            className="sr-only"
+            onChange={(event) => {
+              const chosen = event.target.files?.[0];
+              event.target.value = "";
+              if (chosen) onFile(chosen);
+            }}
+          />
+        </label>
+        {shownKept && onRemoveKept && (
+          <Button
+            type="button"
+            variant="outline"
+            size="sm"
+            onClick={onRemoveKept}
+          >
+            {t.removeFile}
+          </Button>
+        )}
+      </div>
+    </FieldFrame>
   );
 }

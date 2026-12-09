@@ -17,7 +17,9 @@ export function briefDrift(k: FramingKnowledge): BriefChange[] {
     .sort((a, b) => b.version - a.version)[0];
   const stored = approved ? snapshotOf(approved.content) : null;
   // Versions written before 11/10/2026 are shaped differently (schema 1):
+  // (a schema 2 version compares on the six dimensions, a schema 3 one on
+  // the lines of the Brief form)
   // a comparison would report the code's change, not the project's.
-  if (!stored || stored.schema !== 2) return [];
+  if (!stored || stored.schema === 1) return [];
   return briefChanges(stored, buildBriefSnapshot(k));
 }

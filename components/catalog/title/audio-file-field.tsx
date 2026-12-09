@@ -3,10 +3,9 @@
 import { IconVolumeUp, IconXmark } from "nucleo-sharp-essential";
 import { useId } from "react";
 
-import { FieldError } from "@/components/auth/form-message";
 import { Button } from "@/components/ui/button";
 import { FileDropZone } from "@/components/ui/file-drop-zone";
-import { Label } from "@/components/ui/label";
+import { FieldFrame } from "@/components/ui/form-layout";
 import { AUDIO_ACCEPT, formatFileSize } from "@/lib/catalog/file-rules";
 import { formatDuration } from "@/lib/catalog/types";
 import { catalogFiles } from "@/lib/i18n/fr/catalog-files";
@@ -46,8 +45,10 @@ export function AudioFileField({
     .join(" · ");
 
   return (
-    <div className="flex flex-col gap-1.5">
-      <Label id={`${id}-label`}>{label}</Label>
+    <FieldFrame label={label} error={error} errorId={`${id}-error`}>
+      <span id={`${id}-label`} className="sr-only">
+        {label}
+      </span>
       {file ? (
         <div className="flex items-center gap-3 rounded-lg border border-border bg-card px-3 py-2">
           <IconVolumeUp
@@ -82,7 +83,6 @@ export function AudioFileField({
           onFiles={(files) => onChange(files[0] ?? null)}
         />
       )}
-      {error && <FieldError id={`${id}-error`}>{error}</FieldError>}
-    </div>
+    </FieldFrame>
   );
 }

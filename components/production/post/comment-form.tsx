@@ -6,7 +6,8 @@ import { Field } from "@/components/auth/field";
 import { FormMessage } from "@/components/auth/form-message";
 import { TextareaField } from "@/components/auth/textarea-field";
 import { DialogFormActions } from "@/components/ui/dialog-form-actions";
-import { Label } from "@/components/ui/label";
+import { FieldFrame } from "@/components/ui/form-layout";
+import { FormRows } from "@/components/ui/form-row";
 import {
   Select,
   SelectContent,
@@ -93,13 +94,13 @@ export function CommentForm({
   return (
     <form
       noValidate
-      className="flex flex-col gap-5"
+      className="flex flex-col gap-6"
       onSubmit={(event) => {
         event.preventDefault();
         submit(event.currentTarget);
       }}
     >
-      <div className="grid gap-4 sm:grid-cols-2">
+      <FormRows>
         <Field
           name="timecode"
           label={t.timecode}
@@ -109,10 +110,7 @@ export function CommentForm({
           autoComplete="off"
           error={missing === "timecode" ? t.timecodeInvalid : undefined}
         />
-        <div className="flex flex-col gap-1.5">
-          <Label htmlFor="post-comment-category" required>
-            {t.category}
-          </Label>
+        <FieldFrame label={t.category} htmlFor="post-comment-category" required>
           <Select
             items={t.categories}
             value={category}
@@ -135,26 +133,26 @@ export function CommentForm({
               ))}
             </SelectContent>
           </Select>
-        </div>
-      </div>
-      <TextareaField
-        name="body"
-        label={t.body}
-        rows={4}
-        maxLength={2000}
-        aria-required
-        error={missing === "body" ? t.bodyMissing : undefined}
-      />
-      {canAttach && (
-        <FilePickField
-          id="post-comment-file"
-          label={t.attachment}
-          hint={t.attachmentHint}
-          chosenLabel={fr.productionPost.references.fileChosen}
-          file={file}
-          onFile={setFile}
+        </FieldFrame>
+        <TextareaField
+          name="body"
+          label={t.body}
+          rows={4}
+          maxLength={2000}
+          aria-required
+          error={missing === "body" ? t.bodyMissing : undefined}
         />
-      )}
+        {canAttach && (
+          <FilePickField
+            id="post-comment-file"
+            label={t.attachment}
+            hint={t.attachmentHint}
+            chosenLabel={fr.productionPost.references.fileChosen}
+            file={file}
+            onFile={setFile}
+          />
+        )}
+      </FormRows>
       <FormMessage kind="error">{error}</FormMessage>
       <DialogFormActions
         pending={pending}

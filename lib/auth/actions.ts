@@ -93,7 +93,7 @@ export async function signUp(
   // open, so go straight to where the access state is displayed.
   if (data.session) {
     const access = await fetchAccess(supabase);
-    redirect(destinationFor(access.state));
+    redirect(destinationFor(access.state, access.permissions));
   }
 
   redirect(routes.verifyEmail);
@@ -132,9 +132,10 @@ export async function signIn(
   // Back to the page asked for before signing in (proxy), when approved.
   const next = formData.get("next");
   redirect(
-    access.state === "approved" && next
+    // « /app » alone is no page asked for: the arrival decides.
+    access.state === "approved" && next && safeReturnPath(next) !== routes.app
       ? safeReturnPath(next)
-      : destinationFor(access.state),
+      : destinationFor(access.state, access.permissions),
   );
 }
 
@@ -234,5 +235,5 @@ export async function updatePassword(
   }
 
   const access = await fetchAccess(supabase);
-  redirect(destinationFor(access.state));
+  redirect(destinationFor(access.state, access.permissions));
 }

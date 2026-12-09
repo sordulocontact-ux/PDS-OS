@@ -17,7 +17,7 @@ import { legalDemarcheHref } from "@/lib/ui/legal-steps";
 // state), with the viewer's session.
 
 export async function loadParticipationStep(
-  deal: Pick<Deal, "participationId" | "projectId">,
+  deal: Pick<Deal, "participationId" | "projectId" | "artistName">,
   access: Access,
 ): Promise<ParticipationStep | null> {
   if (!deal.participationId || !deal.projectId) return null;
@@ -58,7 +58,8 @@ export async function loadParticipationStep(
     projectId: project.id,
     projectTitle: project.title,
     ownerName: project.ownerName,
-    person: row?.name ?? artistContacts?.[0]?.name ?? "",
+    // The deal's artist when no contact of the Réseau names the person yet.
+    person: row?.name ?? artistContacts?.[0]?.name ?? deal.artistName ?? "",
     key: row?.key ?? null,
     needId: row?.needId ?? null,
     state: row?.state ?? null,

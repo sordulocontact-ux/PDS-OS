@@ -72,8 +72,8 @@ async function treasuryChart(
   if (data.error) return readFailed();
   const treasury = computeTreasury({ ...data, today, horizon: days });
   const source = {
-    label: "Finance › Trésorerie",
-    href: routes.financeTreasury,
+    label: "Finance › Vue d'ensemble",
+    href: routes.finance,
   };
   if (subject === "entrees_sorties")
     return shown(

@@ -238,7 +238,6 @@ export function DeliverablesSection({
         open={lotLever !== null}
         onOpenChange={(open) => !open && setLotLever(null)}
         title={s.lots.title(levers.find((l) => l.id === lotLever)?.label ?? "")}
-        description={s.lots.description}
         closeLabel={fr.dialogs.close}
       >
         {lotLever && (

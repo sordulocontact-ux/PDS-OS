@@ -86,7 +86,18 @@ export function expectedOf(row: BoardRow): Expected | null {
         case "unmapped":
           return owner(t.mapping(a.name));
         case "needs_info":
-          return owner(t.missing(a.name));
+          if (a.requestedTemplate)
+            return {
+              who: "direction",
+              todo: t.validateTemplate(a.requestedTemplate),
+            };
+          if (a.refusedTemplate) return owner(t.resendTemplate);
+          // No template chosen: that is the gesture, not « compléter »
+          // (seen 07/12: the card said « Compléter ce qui manque » and its
+          // detail had nothing to complete).
+          return a.template || a.decision.kind !== "agreement"
+            ? owner(t.missing(a.name))
+            : owner(t.chooseTemplate);
         case "ready_to_generate":
           // A guest's contract waits for their accord: nobody acts on it.
           return isAwaitingAgreement(a) ? null : owner(t.generate(a.name));
@@ -131,7 +142,11 @@ export function expectedOf(row: BoardRow): Expected | null {
             : owner(t.reply(work));
         case "agreement_reached":
         case "document_pending":
-          return row.group === "waiting"
+          // They sign only once the licence has left: until then it is the
+          // owner's to send (finitions du 07/12/2026: the card said « En
+          // attente d'Éditions Pluie : signer la licence » before it was sent).
+          return row.group === "waiting" &&
+            c.contracts.some((x) => x.state === "sent")
             ? outside(them, t.signLicence, false)
             : owner(t.sendLicence(work));
         case "signed":
@@ -175,8 +190,23 @@ export function expectedOf(row: BoardRow): Expected | null {
         );
       switch (panel.title.formality?.status) {
         case "document_ready":
-        case "signatures_pending":
+        case "signatures_pending": {
+          // Who signs next (proto du Juridique): the people on their page,
+          // then PDS Éditions by the direction; the owner when someone
+          // signs without a link (« A signé autrement »).
+          const left = panel.title.formality.signatures.filter(
+            (x) => x.status === "pending" && !x.superseded,
+          );
+          const people = left.filter((x) => !x.house);
+          if (people.length > 0 && people.every((x) => x.onLink))
+            return outside(
+              joinNames(people.map((x) => x.signer)),
+              t.signBulletin,
+            );
+          if (people.length === 0 && left.some((x) => x.house))
+            return { who: "direction", todo: t.signHouse(title) };
           return owner(t.signatures(title));
+        }
         case "ready_to_submit":
           return owner(t.file(title));
         case "submitted":

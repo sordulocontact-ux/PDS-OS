@@ -6,9 +6,10 @@ import { Field } from "@/components/auth/field";
 import { FormMessage } from "@/components/auth/form-message";
 import { TextareaField } from "@/components/auth/textarea-field";
 import { OptionSelect } from "@/components/projects/option-select";
-import { ChoiceCards } from "@/components/ui/choice-cards";
+import { ChipChoice } from "@/components/ui/chip-choice";
 import { DialogFormActions } from "@/components/ui/dialog-form-actions";
 import { FilePickField } from "@/components/ui/file-pick-field";
+import { FormRows } from "@/components/ui/form-row";
 import { useWriteSubmit } from "@/components/ui/use-write-submit";
 import { legalFormalities } from "@/lib/i18n/fr/legal-formalities";
 import { SACEM_725_FIELDS } from "@/lib/legal/formalities/definition";
@@ -94,39 +95,38 @@ export function SacemAnswerForm({
 
   return (
     <form
-      className="flex flex-col gap-4"
+      className="flex flex-col gap-5"
       onSubmit={(event) => {
         event.preventDefault();
         send();
       }}
     >
-      <p className="text-sm text-muted-foreground">{t.answerBody}</p>
-      <ChoiceCards<Outcome>
-        name={`${formalityId}-outcome`}
-        legend={t.outcome}
-        required
-        choices={(["registered", "fix", "rejected"] as const).map((v) => ({
-          value: v,
-          label: t.outcomes[v],
-        }))}
-        value={outcome}
-        onChange={(v) => {
-          setOutcome(v);
-          setTried(false);
-        }}
-      />
-      {outcome === "registered" && (
-        <>
-          <FilePickField
-            id={`${formalityId}-registered`}
-            label={t.completeFile}
-            hint={t.proofHint}
-            chosenLabel={t.proofChosen}
-            file={file}
-            error={errors?.file}
-            onFile={setFile}
-          />
-          <div className="grid gap-3 sm:grid-cols-2">
+      <FormRows>
+        <ChipChoice<Outcome>
+          name={`${formalityId}-outcome`}
+          legend={t.outcome}
+          required
+          options={(["registered", "fix", "rejected"] as const).map((v) => ({
+            value: v,
+            label: t.outcomes[v],
+          }))}
+          value={outcome}
+          onChange={(v) => {
+            setOutcome(v ?? "registered");
+            setTried(false);
+          }}
+        />
+        {outcome === "registered" && (
+          <>
+            <FilePickField
+              id={`${formalityId}-registered`}
+              label={t.completeFile}
+              hint={t.proofHint}
+              chosenLabel={t.proofChosen}
+              file={file}
+              error={errors?.file}
+              onFile={setFile}
+            />
             <Field
               name={`${formalityId}-external`}
               label={t.externalId}
@@ -142,40 +142,40 @@ export function SacemAnswerForm({
               value={iswc}
               onChange={(e) => setIswc(e.target.value)}
             />
-          </div>
-        </>
-      )}
-      {outcome === "fix" && (
-        <OptionSelect
-          name={`${formalityId}-correction-field`}
-          label={t.correctionFields}
-          required
-          error={errors?.field}
-          items={Object.fromEntries(
-            SACEM_725_FIELDS.map((x) => [
-              x.key,
-              fr.legalFormalities.fields[x.key],
-            ]),
-          )}
-          onValueChange={setField}
+          </>
+        )}
+        {outcome === "fix" && (
+          <OptionSelect
+            name={`${formalityId}-correction-field`}
+            label={t.correctionFields}
+            required
+            error={errors?.field}
+            items={Object.fromEntries(
+              SACEM_725_FIELDS.map((x) => [
+                x.key,
+                fr.legalFormalities.fields[x.key],
+              ]),
+            )}
+            onValueChange={setField}
+          />
+        )}
+        <TextareaField
+          name={`${formalityId}-answer-note`}
+          label={
+            outcome === "registered"
+              ? t.submitProof
+              : outcome === "fix"
+                ? t.correctionNote
+                : t.rejectReason
+          }
+          aria-required={outcome !== "registered" || undefined}
+          rows={2}
+          maxLength={2000}
+          value={note}
+          error={errors?.note}
+          onChange={(e) => setNote(e.target.value)}
         />
-      )}
-      <TextareaField
-        name={`${formalityId}-answer-note`}
-        label={
-          outcome === "registered"
-            ? t.submitProof
-            : outcome === "fix"
-              ? t.correctionNote
-              : t.rejectReason
-        }
-        aria-required={outcome !== "registered" || undefined}
-        rows={2}
-        maxLength={2000}
-        value={note}
-        error={errors?.note}
-        onChange={(e) => setNote(e.target.value)}
-      />
+      </FormRows>
       <FormMessage kind="error">{submit.error}</FormMessage>
       <DialogFormActions
         pending={submit.pending}

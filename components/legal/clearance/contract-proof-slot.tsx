@@ -28,6 +28,7 @@ export function ContractProofSlot({
   hint,
   present,
   invalid = false,
+  onUploaded,
 }: {
   organizationId: string;
   contractId: string;
@@ -38,6 +39,9 @@ export function ContractProofSlot({
   present: boolean;
   // Asked for and still missing: said in red (the panel's last click).
   invalid?: boolean;
+  // What the drop itself does next (PDS's countersignature: one gesture,
+  // two writes, audit du Juridique du 04/12/2026).
+  onUploaded?: () => void;
 }) {
   const t = fr.legalClearance.stages.sign;
   const [busy, setBusy] = useState(false);
@@ -134,6 +138,7 @@ export function ContractProofSlot({
           });
           setBusy(false);
           if (!result.ok) return void toast.error(result.error);
+          if (onUploaded) return onUploaded();
           // The upload refreshes the contract's page only: this one too.
           router.refresh();
         }}

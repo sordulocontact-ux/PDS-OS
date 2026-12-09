@@ -11,6 +11,7 @@ import {
 } from "@/lib/framing/assess";
 import { QUESTIONS, type QuestionDef } from "@/lib/framing/dimensions";
 import type { FramingKnowledge } from "@/lib/framing/knowledge";
+import { isLineOpen } from "@/lib/framing/lines";
 
 /**
  * A proposal confirmed as it stands, exactly as « Confirmer » would. Never:
@@ -23,7 +24,14 @@ export function toVerify(
   k: Pick<FramingKnowledge, "deadlines">,
 ): QuestionState[] {
   const held = new Set<string>(assessment.conflicts.map((c) => c.question));
-  if (k.deadlines.some((d) => d.review_status === "proposed" && !d.due_date))
+  if (
+    k.deadlines.some(
+      (d) =>
+        d.review_status === "proposed" &&
+        !d.due_date &&
+        d.release_offset_days === null,
+    )
+  )
     held.add("deadlines");
   return assessment.dimensions
     .flatMap((d) => d.questions)
@@ -40,8 +48,13 @@ export function toVerify(
     });
 }
 
-/** The questions left to answer in the box, the proposals apart. */
-export const openQuestions = (
-  questions: QuestionState[],
+/** A line still to answer: someone must, it is not a proposal checked in
+ * the list, nor set aside (« Non applicable », « Plus tard »). The one count
+ * of « Les 6 dimensions » — « Avancement », each dimension, the Parcours
+ * and the « n sur N » of PO's box —, so they never say three numbers for
+ * the same thing (Sacha, 03/12/2026: « 1 sur 20 », « répondre à 9
+ * questions », « 19 à répondre »). */
+export const stillToAnswer = (
+  q: QuestionState,
   verified: ReadonlySet<string>,
-) => questions.filter((q) => !verified.has(q.key) && needsSomeone(q)).length;
+) => !verified.has(q.key) && needsSomeone(q) && isLineOpen(q);

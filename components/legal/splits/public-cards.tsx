@@ -34,13 +34,10 @@ export function splitPortalCard({
     order: 1,
     workflow: "legal",
     body:
+      // No sentence under the title: the project is in the page's head,
+      // « cette version » in the notice above the buttons.
       split.state === "open" ? (
-        <>
-          <p className="text-muted-foreground">
-            {t.intro(split.person, split.content.title, split.project)}
-          </p>
-          <PublicSplit token={linkKey} split={split} />
-        </>
+        <PublicSplit token={linkKey} split={split} />
       ) : (
         <p className="font-medium">{t.states[split.state]}</p>
       ),

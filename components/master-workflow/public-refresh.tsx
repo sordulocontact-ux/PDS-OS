@@ -34,7 +34,10 @@ export function PublicRefresh() {
     };
   }, [router]);
   return (
+    // The minute may turn between the server's render and the hydration:
+    // the time is the only text that differs (React's escape hatch).
     <p
+      suppressHydrationWarning
       aria-live="polite"
       className="text-caption text-[color:var(--text-secondary)]"
     >

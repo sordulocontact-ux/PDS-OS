@@ -16,22 +16,25 @@ const fr = { core, projectTitles };
 
 /** Above « Titres » par artiste, on one line (Sacha 27/11/2026): the views
  * (« Par titre / Par artiste »), then the « Filtres » button (the artists
- * of some statuses) and « Effacer » while one is set. No artist counted:
- * the views alone. */
+ * of some statuses) and « Effacer » while one is set, and `aside` at the
+ * end (a PDS MIC's shoot and deadlines), under them on a phone. No artist
+ * counted: the views alone. */
 export function TitlesFilter({
   views,
+  aside,
   recap,
   filter,
   onFilter,
 }: {
   views?: ReactNode;
+  aside?: ReactNode;
   recap: TitleRecap;
   filter: ContactState[];
   onFilter: (filter: ContactState[]) => void;
 }) {
   const r = fr.projectTitles.recap;
   const total = CONTACT_STATES.reduce((sum, s) => sum + recap.counts[s], 0);
-  if (!views && total === 0) return null;
+  if (!views && !aside && total === 0) return null;
   return (
     <div className="flex flex-wrap items-center gap-3">
       {views}
@@ -65,6 +68,7 @@ export function TitlesFilter({
           )}
         </>
       )}
+      {aside && <div className="min-w-0 sm:ml-auto">{aside}</div>}
     </div>
   );
 }

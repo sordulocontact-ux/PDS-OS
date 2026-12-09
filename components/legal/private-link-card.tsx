@@ -9,6 +9,7 @@ import { LinkPill } from "@/components/ui/link-pill";
 import { ReasonForm } from "@/components/ui/reason-form";
 import { RowActions, type RowAction } from "@/components/ui/row-actions";
 import { StatusBadge } from "@/components/ui/status-badge";
+import { ToneCallout } from "@/components/ui/tone-callout";
 import { legalForms } from "@/lib/i18n/fr/legal-forms";
 import type { WriteResult } from "@/lib/utils/write-result";
 
@@ -103,9 +104,7 @@ export function PrivateLinkCard({
         {url ? (
           <LinkPill url={url} copyLabel={t.copy} copiedLabel={t.copied} />
         ) : (
-          <p className="text-[length:var(--type-body-sm)] text-[color:var(--text-secondary)]">
-            {t.noLink}
-          </p>
+          <ToneCallout tone="info">{t.noLink}</ToneCallout>
         )}
         <div className="flex flex-wrap items-center">
           {url && remindHref && (

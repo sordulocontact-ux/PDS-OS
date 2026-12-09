@@ -51,7 +51,6 @@ export function DemoActions({
           variant={status === "validated" && canPromote ? "outline" : "default"}
           size="lg"
           title={t.status.change}
-          description={t.status.validateHint}
         >
           {(close) => (
             <MasterForm
@@ -81,7 +80,6 @@ export function DemoActions({
           icon={IconDisc}
           size="lg"
           title={t.promote.title}
-          description={t.promote.description}
         >
           {(close) => (
             <MasterForm
@@ -99,7 +97,6 @@ export function DemoActions({
                   required
                   autoComplete="off"
                   maxLength={200}
-                  hint={t.promote.nameHint}
                   defaultValue={value("title", title)}
                   error={error("title")}
                 />

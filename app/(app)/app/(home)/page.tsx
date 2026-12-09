@@ -11,15 +11,12 @@ export const metadata = { title: `${fr.shell.nav.home} · ${fr.app.name}` };
 
 export default async function AppHomePage() {
   const access = await requireApproved();
-  const t = fr.shell.home;
 
   return (
     <HomeFrame
-      title={
-        access.firstName ? t.welcome(access.firstName) : t.welcomeAnonymous
-      }
+      firstName={access.firstName}
       subtitle={
-        <Suspense fallback={t.body}>
+        <Suspense fallback={fr.shell.home.body}>
           <HomeSummary access={access} />
         </Suspense>
       }

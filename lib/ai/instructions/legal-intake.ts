@@ -27,3 +27,11 @@ Un beatmaker (celui ou celle qui fait l'instru, la prod) est "composer" : jamais
 
 export const legalIntakeInstructions = (key: QuestionKey) =>
   `${BASE}\n\n${BY_QUESTION[key]}`;
+
+/** « Dicter ou coller » of « Questions sur les sons »: the people of each son
+ * of a collective, read in one text. */
+export const legalSonsPeopleInstructions = `${BASE}
+
+La balise <sons> donne la liste des sons du projet, un par ligne. Le texte dit qui a fait quoi sur ces sons. Pour chaque son dont le texte parle, donne son nom exactement comme dans <sons>, puis les personnes qui y ont participé et leurs rôles. Une personne citée pour plusieurs sons apparaît dans chacun. Si le texte ne dit pas de quel son il parle et qu'il n'y a qu'un son, c'est celui-là ; sinon, n'attribue rien.
+
+${BY_QUESTION.contributors}`;

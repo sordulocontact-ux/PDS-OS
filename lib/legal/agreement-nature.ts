@@ -14,6 +14,9 @@ export const AGREEMENT_NATURES = [
   "coproduction",
   "participation",
   "instrumental_licence",
+  // A project of its own's main artist (audit du Juridique, 05/12/2026,
+  // 20261206160201): their contract with the label.
+  "artist_contract",
   "other",
 ] as const;
 export type AgreementNature = (typeof AGREEMENT_NATURES)[number];
@@ -49,6 +52,7 @@ export function proposedNature(person: {
     person.formRoles.includes("composer")
   )
     return "instrumental_licence";
+  if (person.formRoles.includes("performer")) return "artist_contract";
   return null;
 }
 

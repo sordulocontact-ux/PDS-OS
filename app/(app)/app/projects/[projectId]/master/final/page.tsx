@@ -8,7 +8,6 @@ import { Fold } from "@/components/ui/fold";
 import { MasterStepFrame } from "@/components/master-workflow/master-step-frame";
 import { fr } from "@/lib/i18n/fr";
 import { loadProjectInvoices } from "@/lib/invoices/queries";
-import { loadMasterBudgetLines } from "@/lib/master-workflow/budget-lines";
 import { loadFinalView } from "@/lib/master-workflow/final";
 import { masterJourneyContext } from "@/lib/master-workflow/journey-context";
 import { loadReceivedMasters } from "@/lib/master-workflow/received";
@@ -23,10 +22,9 @@ export default async function ProjectMasterFinalPage({
   const [{ projectId }, { titre }] = await Promise.all([params, searchParams]);
   const { access, project, facts } = await masterJourneyContext(projectId);
 
-  const [whole, invoices, budget, scope, received] = await Promise.all([
+  const [whole, invoices, scope, received] = await Promise.all([
     loadFinalView(project, access),
     loadProjectInvoices(projectId, project.ownerPersonId),
-    loadMasterBudgetLines(projectId),
     loadMasterTitleScope(
       projectId,
       "final",
@@ -66,7 +64,9 @@ export default async function ProjectMasterFinalPage({
     <InvoiceBlock
       projectId={projectId}
       view={invoices}
-      budget={budget}
+      // The engaged rates leave the Master final (audit du 04/12/2026,
+      // M-G11): the Budget page and the round's panel hold them.
+      budget={[]}
       leadIds={new Set(lead.map((i) => i.id))}
       inHouse={Boolean(
         facts.brief?.mixPerson &&

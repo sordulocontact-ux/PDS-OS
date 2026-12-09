@@ -3,7 +3,9 @@
 // the Master's package, a Juridique démarche.
 
 export const personLink = {
-  title: (name: string) => `Lien de ${name}`,
+  // « Lien d'Iris Fallet » (elision before a vowel).
+  title: (name: string) =>
+    `Lien ${/^[AEIOUYÉÈÊÂÎ]/i.test(name) ? "d'" : "de "}${name}`,
   states: {
     notSent: "Pas encore envoyé",
     sent: "Envoyé",
@@ -16,6 +18,7 @@ export const personLink = {
   renew: "Nouveau lien",
   renewHint:
     "Un nouveau lien remplace l'ancien, qui cesse de marcher ; ce qui a été déposé reste.",
-  more: (name: string) => `Autres actions sur le lien de ${name}`,
+  more: (name: string) =>
+    `Autres actions sur le lien ${/^[AEIOUYÉÈÊÂÎ]/i.test(name) ? "d'" : "de "}${name}`,
   create: "Créer le lien",
 } as const;

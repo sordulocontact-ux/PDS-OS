@@ -11,6 +11,10 @@ import { FormalityCard } from "@/components/legal/formalities/formality-card";
 import { ContractPanel } from "@/components/legal/tracking/contract-panel";
 import { FichePanel } from "@/components/legal/tracking/fiche-panel";
 import { SacemDeclaredButton } from "@/components/legal/demarches/sacem-declared-button";
+import {
+  SacemTitleChange,
+  SacemTitleForm,
+} from "@/components/legal/demarches/sacem-title-form";
 import { SplitPanel } from "@/components/legal/tracking/split-panel";
 import { Button } from "@/components/ui/button";
 import { NextCard } from "@/components/ui/next-card";
@@ -18,7 +22,6 @@ import type { ContractProof } from "@/lib/contracts/proof";
 import { ToneCallout } from "@/components/ui/tone-callout";
 import { legal } from "@/lib/i18n/fr/legal";
 import { legalDemarches } from "@/lib/i18n/fr/legal-demarches";
-import { sacemDecisionHref } from "@/lib/legal/plan/work";
 import type { Clearances } from "@/lib/legal/clearance/types";
 import type { ContractCardData } from "@/lib/legal/contracts/document-card";
 import type { BoardRow } from "@/lib/legal/plan/board";
@@ -39,18 +42,19 @@ export async function DemarchePart({
   cards,
   invoices,
   direction,
-  owner,
+  readOnly = false,
 }: {
   projectId: string;
   projectTitle: string;
   row: BoardRow;
+  // The step is locked: what it shows is read, never acted on (B5).
+  readOnly?: boolean;
   // The borrowings' context (who validates, the organization).
   clearances: Clearances;
   proof: Record<string, ContractProof>;
   cards: Record<string, ContractCardData>;
   invoices: ContractInvoices;
   direction: string;
-  owner: string;
 }) {
   const panel = row.panel;
   switch (panel.kind) {
@@ -80,9 +84,7 @@ export async function DemarchePart({
       return (
         <ContractPanel
           projectId={projectId}
-          projectTitle={projectTitle}
           row={panel.row}
-          owner={owner}
           card={contractId ? (cards[contractId] ?? null) : null}
           invoice={
             invoice && (
@@ -117,7 +119,13 @@ export async function DemarchePart({
       );
     }
     case "split":
-      return <SplitPanel projectId={projectId} split={panel.split} />;
+      return (
+        <SplitPanel
+          projectId={projectId}
+          split={panel.split}
+          readOnly={readOnly}
+        />
+      );
     case "clearance":
       return (
         <ClearanceBody
@@ -138,41 +146,39 @@ export async function DemarchePart({
         (row.id.startsWith("sacem:") ||
           row.item?.current === "waiting_external")
       ) {
-        // The decision: its button, never a link inside a grey note
-        // (audit du 29/11/2026).
+        // The decision, made here (audit du 04/12/2026, B3: its button led
+        // to the former Plan d'action, which decides no title any more).
         if (row.id.startsWith("sacem:"))
           return (
-            <Button
-              className="self-start"
-              nativeButton={false}
-              render={
-                <Link
-                  href={sacemDecisionHref(projectId, panel.title.masterId)}
-                />
-              }
-            >
-              {fr.legalDemarches.work.sacemOpen}
-            </Button>
+            <SacemTitleForm
+              projectId={projectId}
+              masterId={panel.title.masterId}
+              title={panel.title.title}
+              sacem={panel.sacem ?? null}
+            />
           );
         // The third party's declaration: PDS says it is done (audit du
-        // 29/11/2026: nothing ended the step).
+        // 29/11/2026: nothing ended the step); the title's choice changes
+        // here, never through the former Plan d'action (B3).
         return (
           <div className="flex flex-col gap-3">
             <ToneCallout tone="info">
               {panel.thirdParty
                 ? fr.legalDemarches.reasons.sacemThirdPartyOf(panel.thirdParty)
-                : fr.legalDemarches.reasons.sacemThirdParty}{" "}
-              <Link
-                href={sacemDecisionHref(projectId, panel.title.masterId)}
-                className="underline underline-offset-4"
-              >
-                {fr.legalDemarches.work.sacemSee}
-              </Link>
+                : fr.legalDemarches.reasons.sacemThirdParty}
             </ToneCallout>
-            <SacemDeclaredButton
+            <div className="flex flex-wrap gap-2">
+              <SacemDeclaredButton
+                projectId={projectId}
+                masterId={panel.title.masterId}
+                thirdParty={panel.thirdParty ?? null}
+              />
+            </div>
+            <SacemTitleChange
               projectId={projectId}
               masterId={panel.title.masterId}
-              thirdParty={panel.thirdParty ?? null}
+              title={panel.title.title}
+              sacem={panel.sacem ?? null}
             />
           </div>
         );
@@ -190,6 +196,7 @@ export async function DemarchePart({
             projectId={projectId}
             projectTitle={projectTitle}
             title={panel.title}
+            direction={direction}
           />
         </>
       );

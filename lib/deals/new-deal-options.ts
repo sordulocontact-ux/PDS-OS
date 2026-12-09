@@ -12,6 +12,9 @@ const t = deals.name;
  * project and/or an artist, and a member who negotiates. */
 export type NewDealOptions = {
   participations: Record<string, string>;
+  // Each participation's project, so the form opened from a project's page
+  // offers only its own (a collective's deals go through them).
+  participationProjects: Record<string, string>;
   projects: Record<string, string>;
   // Each project's artist, filled in when the project is chosen (Sacha
   // 23/11/2026).
@@ -133,6 +136,9 @@ export async function loadNewDealOptions(
       parts
         .map((p) => [p.id, label(p)] as const)
         .sort((a, b) => a[1].localeCompare(b[1], "fr")),
+    ),
+    participationProjects: Object.fromEntries(
+      parts.map((p) => [p.id, p.project_id] as const),
     ),
     // A collective's deals go through a participation (20261112130101):
     // never offered as « un projet ».

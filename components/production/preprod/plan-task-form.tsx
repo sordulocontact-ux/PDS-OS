@@ -3,6 +3,7 @@
 import { Field } from "@/components/auth/field";
 import { FormMessage } from "@/components/auth/form-message";
 import { DialogFormActions } from "@/components/ui/dialog-form-actions";
+import { FormRows } from "@/components/ui/form-row";
 import { useWriteSubmit } from "@/components/ui/use-write-submit";
 import { OptionSelect } from "@/components/projects/option-select";
 import type { Member } from "@/lib/framing/related";
@@ -38,7 +39,7 @@ export function PlanTaskForm({
       : null;
   return (
     <form
-      className="flex flex-col gap-5"
+      className="flex flex-col gap-6"
       onSubmit={(event) => {
         event.preventDefault();
         const data = new FormData(event.currentTarget);
@@ -52,23 +53,27 @@ export function PlanTaskForm({
         );
       }}
     >
-      <p className="text-sm font-medium">{action.title}</p>
-      <OptionSelect
-        id={`task-${action.id}-assignee`}
-        name="assignee"
-        label={t.taskAssignee}
-        required
-        items={Object.fromEntries(members.map((m) => [m.personId, m.name]))}
-        defaultValue={pressenti}
-      />
-      <Field
-        id={`task-${action.id}-due`}
-        name="dueDate"
-        type="date"
-        label={t.taskDue}
-        required
-        defaultValue={action.dueDate ?? ""}
-      />
+      <p className="text-[length:var(--type-display-sm)] leading-[var(--type-display-sm-lh)] font-medium">
+        {action.title}
+      </p>
+      <FormRows>
+        <OptionSelect
+          id={`task-${action.id}-assignee`}
+          name="assignee"
+          label={t.taskAssignee}
+          required
+          items={Object.fromEntries(members.map((m) => [m.personId, m.name]))}
+          defaultValue={pressenti}
+        />
+        <Field
+          id={`task-${action.id}-due`}
+          name="dueDate"
+          type="date"
+          label={t.taskDue}
+          required
+          defaultValue={action.dueDate ?? ""}
+        />
+      </FormRows>
       <FormMessage kind="error">{error}</FormMessage>
       <DialogFormActions
         pending={pending}

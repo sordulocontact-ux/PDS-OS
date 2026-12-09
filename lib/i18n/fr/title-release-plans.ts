@@ -112,7 +112,7 @@ export const titleReleasePlans = {
     revisedTitle: "Enregistrer une version révisée",
     description:
       "La version garde le document tel qu'il est maintenant, son auteur et sa date. Les versions déjà enregistrées et leurs liens ne changent pas.",
-    note: "Note (facultatif)",
+    note: "Note",
     notePlaceholderInternal: "Accord de principe de l'artiste, le 12/11",
     notePlaceholderRevised: "Retours de l'équipe de l'artiste intégrés",
     submit: "Enregistrer la version",

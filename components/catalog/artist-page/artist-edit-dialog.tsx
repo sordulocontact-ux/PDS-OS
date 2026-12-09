@@ -27,7 +27,6 @@ export function ArtistEditDialog({ artist }: { artist: ArtistDetail }) {
       open={open}
       onOpenChange={setOpen}
       title={t.title}
-      description={t.description}
       closeLabel={fr.records.edit.close}
       trigger={
         <DialogTrigger render={<Button variant="outline" size="lg" />}>

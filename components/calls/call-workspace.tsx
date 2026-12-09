@@ -2,11 +2,10 @@ import { CallAgenda } from "@/components/calls/call-agenda";
 import { CallNow } from "@/components/calls/call-now";
 import { CallOutcomes } from "@/components/calls/call-outcomes";
 import { CallRecording } from "@/components/calls/call-recording";
-import {
-  CallReportCard,
-  CallTranscriptCard,
-} from "@/components/calls/call-report-card";
+import { CallOpenPoints } from "@/components/calls/call-report-card";
 import { CallSide } from "@/components/calls/call-side";
+import { CallTabs } from "@/components/calls/call-tabs";
+import { TranscriptPanel } from "@/components/labo/transcript-panel";
 import { PageSection } from "@/components/shell/page-section";
 import { ToneCallout } from "@/components/ui/tone-callout";
 import { isUpcoming } from "@/lib/calls/format";
@@ -27,9 +26,10 @@ const fr = { calls };
  * One call's page (proto `docs/protos/pages.html`, « Calls »), shared by a
  * project's call and an internal meeting, opened from Calls or from its
  * project (CallPage): its head (`CallHeader`), « Maintenant » by state and
- * role, then « Décisions et actions », the report, the agenda and the folded
- * transcript; on the side, the participants, the recording and the video
- * link. CallPage gives what differs (the head of its door, where it
+ * role, then, once recorded, two tabs as a Notion meeting note (CallTabs,
+ * Sacha 04/12/2026): « Résumé » (« Décisions et actions » with what became
+ * of each decision, the points to settle, the agenda) and « Transcription »;
+ * on the side, the participants, the recording and the video link. CallPage gives what differs (the head of its door, where it
  * belongs, the module its proposals are settled in, where its tasks may go).
  */
 export function CallWorkspace({
@@ -135,28 +135,49 @@ export function CallWorkspace({
         </PageSection>
       )}
       <div className="grid items-start gap-6 lg:grid-cols-[minmax(0,1fr)_20rem]">
-        <div className="flex min-w-0 flex-col gap-6">
-          {data.outcomes && (
-            <CallOutcomes
-              outcomes={data.outcomes}
-              members={members}
-              projectId={call.projectId}
-              projects={taskProjects}
-              deliverableId={deliverableId}
-            />
-          )}
-          {data.meeting && <CallReportCard meeting={data.meeting} />}
-          {transcript && <CallTranscriptCard transcript={transcript} />}
-          {/* Last and folded (Sacha 20/11/2026: « prend trop de place »). */}
-          {call.agenda && (
-            <CallAgenda
-              callId={call.id}
-              agenda={call.agenda}
-              durationMinutes={call.durationMinutes}
-              canEdit={canEdit && !call.audioPath && !transcript}
-              edited={call.agendaEdited}
-            />
-          )}
+        <div className="min-w-0">
+          <CallTabs
+            summary={
+              <>
+                {data.outcomes && (
+                  <CallOutcomes
+                    outcomes={data.outcomes}
+                    lines={
+                      data.meeting
+                        ? new Map(data.meeting.lines.map((l) => [l.id, l]))
+                        : undefined
+                    }
+                    members={members}
+                    projectId={call.projectId}
+                    projects={taskProjects}
+                    deliverableId={deliverableId}
+                  />
+                )}
+                {data.meeting && <CallOpenPoints meeting={data.meeting} />}
+                {/* Last and folded (Sacha 20/11/2026: « prend trop de place »). */}
+                {call.agenda && (
+                  <CallAgenda
+                    callId={call.id}
+                    agenda={call.agenda}
+                    durationMinutes={call.durationMinutes}
+                    canEdit={canEdit && !call.audioPath && !transcript}
+                    edited={call.agendaEdited}
+                  />
+                )}
+              </>
+            }
+            transcript={
+              transcript && (
+                <PageSection
+                  id="call-transcript"
+                  title={fr.calls.page.tabs.transcript}
+                  card
+                >
+                  <TranscriptPanel transcript={transcript.transcript} fill />
+                </PageSection>
+              )
+            }
+          />
         </div>
         <CallSide
           call={call}

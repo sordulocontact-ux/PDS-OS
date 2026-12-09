@@ -25,6 +25,7 @@ export async function PlannedCallInPlace({
   waiting,
   beside,
   fallback,
+  bare = false,
 }: {
   callId: string;
   noun: "exchange" | "call";
@@ -36,6 +37,8 @@ export async function PlannedCallInPlace({
   // Recorded but its processing failed: the module's way on, beside
   // « Réessayer » (CallProcessing).
   fallback?: React.ReactNode;
+  // Posed in a card (a deal's « Maintenant »): no frame in a frame.
+  bare?: boolean;
 }) {
   const [planned, state] = await Promise.all([
     loadPlannedCall(callId),
@@ -57,7 +60,7 @@ export async function PlannedCallInPlace({
   return (
     <PlannedCallFacts
       call={planned}
-      noun={noun}
+      bare={bare}
       goal={goal}
       waiting={waiting}
       action={

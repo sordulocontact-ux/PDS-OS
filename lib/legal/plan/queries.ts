@@ -8,6 +8,7 @@ import {
 } from "@/lib/legal/forms/queries";
 import { planDueDates } from "@/lib/legal/plan/due-dates";
 import { readInventoryRows } from "@/lib/legal/inventory-rows";
+import { mainArtistOf } from "@/lib/legal/main-artist";
 import {
   proposePlan,
   type PlanClearance,
@@ -78,6 +79,10 @@ export async function proposeLegalPlan(
   project: {
     id: string;
     masters: Array<{ id: string; title: string; artists: string }>;
+    // A collective's main artist (lib/legal/main-artist.ts).
+    collective?: boolean;
+    artistId?: string | null;
+    artistName?: string | null;
   },
   access: Access,
 ): Promise<PlanItem[]> {
@@ -98,6 +103,7 @@ export async function proposeLegalPlan(
     completeContacts,
     noAgreement,
     sacem,
+    mainArtist: mainArtistOf(project),
   });
 }
 

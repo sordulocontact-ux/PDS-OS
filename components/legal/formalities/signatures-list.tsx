@@ -3,7 +3,6 @@
 import { Button } from "@/components/ui/button";
 import { ConfirmButton } from "@/components/ui/confirm-button";
 import { DialogButton } from "@/components/ui/dialog-button";
-import { FactRow } from "@/components/ui/fact-row";
 import { Fold } from "@/components/ui/fold";
 import { legalFormalities } from "@/lib/i18n/fr/legal-formalities";
 import { signedReturns } from "@/lib/i18n/fr/signed-returns";
@@ -13,7 +12,6 @@ import {
   readPublishers,
 } from "@/lib/legal/formalities/participants";
 import {
-  signatureBadge,
   signatureHow,
   signatureRole,
   type Signature,
@@ -22,9 +20,13 @@ import type { FormalityView } from "@/lib/legal/formalities/types";
 import { signFormalityForHouse } from "@/lib/legal/signed-returns/team-actions";
 import { formatShortDay } from "@/lib/utils/day";
 
+import { PersonCard } from "@/components/legal/sons/person-card";
+import { journey } from "@/lib/i18n/fr/journey";
+import { lowerFirst } from "@/lib/ui/journey";
+
 import { SignedOtherwiseForm } from "./signed-otherwise-form";
 
-const fr = { legalFormalities, signedReturns };
+const fr = { journey, legalFormalities, signedReturns };
 
 // The pieces of « Signatures », under the bulletin's card (Sacha,
 // 10/11/2026: « un peu comme on fait sur le master »): each signer with a
@@ -50,7 +52,6 @@ function SignedOtherwiseButton({ projectId, formalityId, s }: Gesture) {
       variant="outline"
       size="sm"
       title={r.signedOtherwise}
-      description={r.otherwiseBody(s.signer)}
     >
       {(close) => (
         <SignedOtherwiseForm
@@ -100,42 +101,61 @@ export function SignatureFooter(props: Gesture) {
 }
 
 /** A signature without a link card: PDS Éditions, signed by the direction
- * in PDS OS (JUR-03), or a signer the Réseau does not know. */
+ * in PDS OS (JUR-03), or a signer the Réseau does not know — a person's
+ * card (audit du Juridique du 04/12/2026, lot 5): their role, where it
+ * stands in words, the gesture at its foot. */
 export function SignatureRow({
   canSignHouse,
+  direction,
   ...props
-}: Gesture & { canSignHouse: boolean }) {
+}: Gesture & { canSignHouse: boolean; direction: string }) {
   const r = fr.signedReturns.sacem;
+  const j = fr.journey.now;
   const { s, open } = props;
+  // The direction reads its own gesture (« À vous · … », proto du
+  // Juridique), the others whom they wait for.
+  const mine =
+    s.house && canSignHouse && s.status !== "signed" && !s.superseded;
+  const line =
+    signatureHow(s) ??
+    (s.superseded ? (
+      r.superseded
+    ) : mine ? (
+      <span className="text-[color:var(--selection)]">
+        {`${j.mine} · ${r.signHouse}`}
+      </span>
+    ) : s.house ? (
+      `${j.waitFor(direction)}${j.waitingOn(lowerFirst(r.signHouse))}`
+    ) : s.contactId ? (
+      r.noLink
+    ) : (
+      r.noContact
+    ));
+  const action =
+    s.status === "signed" ? (
+      <SignedPdf s={s} />
+    ) : open && s.house ? (
+      canSignHouse && (
+        <ConfirmButton
+          label={r.signHouse}
+          variant="outline"
+          title={r.signHouse}
+          body={r.signHouseBody}
+          confirmLabel={r.signHouse}
+          pendingLabel={r.signingHouse}
+          done={r.signedHouse}
+          run={() => signFormalityForHouse(props.projectId, s.id)}
+        />
+      )
+    ) : open ? (
+      <SignedOtherwiseButton {...props} />
+    ) : null;
   return (
-    <FactRow
-      label={signatureRole(s)}
-      value={<b className="font-semibold">{s.signer}</b>}
-      source={
-        signatureHow(s) ??
-        (s.house ? r.houseWaits : s.contactId ? r.noLink : r.noContact)
-      }
-      state={signatureBadge(s)}
-      side={
-        s.status === "signed" ? (
-          <SignedPdf s={s} />
-        ) : open && s.house ? (
-          canSignHouse && (
-            <ConfirmButton
-              label={r.signHouse}
-              variant="outline"
-              title={r.signHouse}
-              body={r.signHouseBody}
-              confirmLabel={r.signHouse}
-              pendingLabel={r.signingHouse}
-              done={r.signedHouse}
-              run={() => signFormalityForHouse(props.projectId, s.id)}
-            />
-          )
-        ) : open ? (
-          <SignedOtherwiseButton {...props} />
-        ) : null
-      }
+    <PersonCard
+      name={s.signer}
+      sub={signatureRole(s)}
+      text={line}
+      note={action ? <span className="pt-1">{action}</span> : undefined}
     />
   );
 }

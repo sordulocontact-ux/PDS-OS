@@ -1,5 +1,5 @@
 import { PersonLink } from "@/components/portal/person-link";
-import { FactRows } from "@/components/ui/fact-row";
+import { ToneCallout } from "@/components/ui/tone-callout";
 import { legalFormalities } from "@/lib/i18n/fr/legal-formalities";
 import { signedReturns } from "@/lib/i18n/fr/signed-returns";
 import { EDITABLE } from "@/lib/legal/formalities/editable";
@@ -32,10 +32,13 @@ export function SignaturesSection({
   projectId,
   projectTitle,
   f,
+  direction,
 }: {
   projectId: string;
   projectTitle: string;
   f: FormalityView;
+  // Who signs for PDS Éditions (« Claire Morel », else « la direction »).
+  direction: string;
 }) {
   const t = fr.legalFormalities.page;
   const r = fr.signedReturns.sacem;
@@ -43,9 +46,6 @@ export function SignaturesSection({
   // version à signer » (DossierForm) while the dossier can change.
   if (f.signatures.length === 0)
     return EDITABLE.includes(f.status) ? null : <FutureSigners f={f} />;
-  const signed = f.signatures.filter(
-    (s) => s.status === "signed" && !s.superseded,
-  ).length;
   const latest = f.documents[0];
   const gesture = (s: FormalityView["signatures"][number]) => ({
     projectId,
@@ -54,18 +54,23 @@ export function SignaturesSection({
     open: f.status === "signatures_pending" && !s.superseded,
   });
   const row = (s: FormalityView["signatures"][number]) => (
-    <FactRows key={s.id}>
-      <SignatureRow {...gesture(s)} canSignHouse={f.canSignHouse} />
-    </FactRows>
+    <SignatureRow
+      key={s.id}
+      {...gesture(s)}
+      canSignHouse={f.canSignHouse}
+      direction={direction}
+    />
   );
+  // « Signatures » alone: the count is each card's, the version said only
+  // from the second (une information une fois, audit du 04/12/2026).
+  const version = latest?.version ?? 1;
   return (
     <section className="flex flex-col gap-3">
       <h3 className="font-medium">
-        {t.signatures} · {t.version(latest?.version ?? 1)} ·{" "}
-        {t.signedCount(signed, f.signatures.length)}
+        {version > 1 ? `${t.signatures} · ${t.version(version)}` : t.signatures}
       </h3>
       {f.signatures.some((s) => s.superseded) && (
-        <p className="text-sm text-muted-foreground">{r.supersededNote}</p>
+        <ToneCallout tone="info">{r.supersededNote}</ToneCallout>
       )}
       {f.signatures.map((s) =>
         s.house || !s.contactId ? (

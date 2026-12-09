@@ -41,7 +41,6 @@ export function BudgetLineSheet({
       open={open}
       onOpenChange={onOpenChange}
       title={line ? t.editTitle : t.newTitle}
-      description={t.description}
       closeLabel={fr.dialogs.close}
     >
       <BudgetLineForm

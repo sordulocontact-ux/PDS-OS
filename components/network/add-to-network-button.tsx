@@ -43,8 +43,8 @@ export function AddToNetworkButton({
       // every title, is linked by the server.
       description={
         action.links.length > 0
-          ? `${t.createDescription} ${fr.facts.linkMany(action.links.length, action.name)}`
-          : t.createDescription
+          ? fr.facts.linkMany(action.links.length, action.name)
+          : undefined
       }
       closeLabel={t.close}
       load={loadContactOptions}

@@ -5,7 +5,8 @@ import { useState } from "react";
 import { Field } from "@/components/auth/field";
 import { useWriteSubmit } from "@/components/ui/use-write-submit";
 import { Button } from "@/components/ui/button";
-import { Checkbox } from "@/components/ui/checkbox";
+import { CheckboxField } from "@/components/ui/checkbox-field";
+import { FormRows } from "@/components/ui/form-row";
 import { FormDialog } from "@/components/ui/form-dialog";
 import { productionShoot } from "@/lib/i18n/fr/production-shoot";
 import type { Member } from "@/lib/framing/related";
@@ -48,7 +49,6 @@ export function DeclarationsDialog({
         open={open}
         onOpenChange={setOpen}
         title={t.dialogTitle}
-        description={t.dialogDescription}
         closeLabel={fr.productionShoot.close}
       >
         <DeclarationsForm
@@ -103,36 +103,26 @@ function DeclarationsForm({
 
   return (
     <form
-      className="flex flex-col gap-5"
+      className="flex flex-col gap-6"
       onSubmit={(event) => {
         event.preventDefault();
         submit(event.currentTarget);
       }}
     >
-      <div className="flex flex-col gap-3">
+      <FormRows>
         {DECLARATIONS.map((key) => (
-          <label
+          <CheckboxField
             key={key}
-            className="flex cursor-pointer items-center gap-3 text-sm font-medium"
-          >
-            <Checkbox
-              name={key}
-              size="md"
-              defaultChecked={shoot.declarations[key].done}
-            />
-            {t.declarations[key]}
-          </label>
-        ))}
-        <label className="flex cursor-pointer items-center gap-3 text-sm font-medium">
-          <Checkbox
-            name="other_media"
-            size="md"
-            defaultChecked={shoot.otherMedia.done}
+            name={key}
+            label={t.declarations[key]}
+            defaultChecked={shoot.declarations[key].done}
           />
-          {t.otherMedia}
-        </label>
-      </div>
-      <div className="grid gap-5 sm:grid-cols-2">
+        ))}
+        <CheckboxField
+          name="other_media"
+          label={t.otherMedia}
+          defaultChecked={shoot.otherMedia.done}
+        />
         <HolderSelect
           id="shoot-rushes-holder"
           label={t.rushesHolder}
@@ -147,33 +137,31 @@ function DeclarationsForm({
           id="shoot-backup-holder"
           label={t.backupHolder}
           noneLabel={t.holderNone}
-          hint={t.backupHolderHint}
           value={backup}
           current={shoot.backupHolder}
           members={members}
           contacts={contacts}
           onChange={setBackup}
         />
-      </div>
-      <Field
-        id="shoot-files-location"
-        name="filesLocation"
-        label={t.location}
-        autoComplete="off"
-        maxLength={1000}
-        placeholder={t.locationPlaceholder}
-        hint={t.locationHint}
-        defaultValue={shoot.filesLocation ?? ""}
-      />
-      <Field
-        id="shoot-backup-location"
-        name="backupLocation"
-        label={t.backupLocation}
-        autoComplete="off"
-        maxLength={1000}
-        placeholder={t.backupLocationPlaceholder}
-        defaultValue={shoot.backupLocation ?? ""}
-      />
+        <Field
+          id="shoot-files-location"
+          name="filesLocation"
+          label={t.location}
+          autoComplete="off"
+          maxLength={1000}
+          placeholder={t.locationPlaceholder}
+          defaultValue={shoot.filesLocation ?? ""}
+        />
+        <Field
+          id="shoot-backup-location"
+          name="backupLocation"
+          label={t.backupLocation}
+          autoComplete="off"
+          maxLength={1000}
+          placeholder={t.backupLocationPlaceholder}
+          defaultValue={shoot.backupLocation ?? ""}
+        />
+      </FormRows>
       <ShootFormActions
         pending={pending}
         error={error}

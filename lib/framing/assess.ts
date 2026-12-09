@@ -74,7 +74,9 @@ export type DimensionState = {
   counts: Record<QuestionStatus, number>;
   status: QuestionStatus;
   // What the project already knows around it (owner, validator…).
-  facts: Array<{ label: string; value: string }>;
+  // `key`: which fact (« Avancement » keeps only the contracts attached,
+  // the Brief keeps them all).
+  facts: Array<{ key: string; label: string; value: string }>;
 };
 
 export type FramingAssessment = {
@@ -184,13 +186,17 @@ function measureOf(value: unknown): Measure | null {
 
 const number = new Intl.NumberFormat("fr-FR");
 
-/** « Mix (en cours) · Pochette (terminé) ». */
+/** « Mix (en cours) · Pochette (terminé) »; the state left out when the
+ * label says it already (« 1 tâche en cours », never « 1 tâche en cours (en
+ * cours) », Sacha 03/12/2026). */
 export const itemsText = (items: AnswerItem[]) =>
   items
-    .map(
-      (i) =>
-        `${i.label} (${fr.framingIntel.itemStates[i.state].toLowerCase()})`,
-    )
+    .map((i) => {
+      const state = fr.framingIntel.itemStates[i.state].toLowerCase();
+      return i.label.toLowerCase().includes(state)
+        ? i.label
+        : `${i.label} (${state})`;
+    })
     .join(" · ");
 
 /** « 500 000 streams · premier mois · source : Spotify for Artists ». */
@@ -613,6 +619,7 @@ function factsOf(dimension: Dimension, k: FramingKnowledge) {
       return k.titles.length
         ? [
             {
+              key: "titles",
               label: t.titles,
               value: k.titles.map((title) => title.title).join(" · "),
             },
@@ -626,14 +633,16 @@ function factsOf(dimension: Dimension, k: FramingKnowledge) {
       return [];
     case "team":
       return [
-        { label: t.owner, value: p.ownerName ?? t.none },
+        { key: "owner", label: t.owner, value: p.ownerName ?? t.none },
         {
+          key: "validator",
           label: t.validator,
           value: k.framing.validators.map((v) => v.name).join(", ") || t.none,
         },
         ...(k.creatives.length
           ? [
               {
+                key: "creatives",
                 label: t.creatives,
                 value: k.creatives.map((c) => c.name).join(", "),
               },
@@ -647,7 +656,13 @@ function factsOf(dimension: Dimension, k: FramingKnowledge) {
     // what is to prepare is the parties' line.
     case "legal":
       return k.contracts.length
-        ? [{ label: t.contracts, value: String(k.contracts.length) }]
+        ? [
+            {
+              key: "contracts",
+              label: t.contracts,
+              value: String(k.contracts.length),
+            },
+          ]
         : [];
   }
 }

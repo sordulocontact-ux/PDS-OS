@@ -31,6 +31,9 @@ export const masterRound = {
   // The package as the engineer will get it (proto « Dossier pour le
   // mixeur »): one fact per line, each with where it comes from.
   dossier: {
+    documentFor: (name: string) => `Dossier pour ${name}`,
+    delivery: "Livraison",
+    noDirection: "Pas encore de direction artistique : elle se donne au Brief.",
     line: (name: string) =>
       `Calculé à partir du Brief et des fichiers confirmés : c'est exactement ce que ${first(name)} recevra.`,
     lineNoEngineer:
@@ -109,7 +112,7 @@ export const masterRound = {
     sendTitle: "L'e-mail que PDS OS enverra",
     declaredTitle: "L'e-mail à envoyer",
     sendLine: (sender: string) =>
-      `De : l'adresse de PO, au nom de ${sender} · gardé dans l'historique, c'est la preuve d'envoi`,
+      `Envoyé depuis l'adresse de PO, au nom de ${sender}`,
     declaredLine:
       "PDS OS crée le lien privé : copiez-le ou écrivez l'e-mail depuis votre messagerie, puis « Marquer comme envoyé ».",
     toSource: "Réseau",
@@ -138,6 +141,7 @@ export const masterRound = {
       "Le dossier est prêt, mais l'e-mail n'est pas parti : copiez le lien ci-dessous et envoyez-le vous-même.",
   },
   stems: {
+    title: "Envoyer sans les pistes séparées ?",
     missing:
       "Il manque les pistes séparées. L'envoi n'est possible qu'avec une dérogation, écrite et gardée dans l'historique.",
     reason: "Pourquoi envoyer quand même",
@@ -259,8 +263,42 @@ export const masterRound = {
     markSent: "Marquer comme envoyé",
     marked: "Lien marqué comme envoyé",
     expires: (name: string, days: number, day: string) =>
-      `Le dossier de ${first(name)} se ferme dans ${days} jour${days > 1 ? "s" : ""} (${day}).`,
+      days <= 0
+        ? `Le dossier de ${first(name)} se ferme aujourd'hui (${day}).`
+        : `Le dossier de ${first(name)} se ferme dans ${days} jour${days > 1 ? "s" : ""} (${day}).`,
     expired: (day: string) => `Le dossier s'est fermé ${day}.`,
+  },
+  // The round's follow-up in the anchored frame (RoundAside, M-G9).
+  aside: {
+    button: (engineer: string) =>
+      engineer
+        ? `Tarif, lien et échanges avec ${first(engineer)}`
+        : "Tarif, lien et échanges",
+    title: (engineer: string) =>
+      engineer ? `Avec ${engineer}` : "Tarif, lien et échanges",
+  },
+  // A closed package at the head of the step (ClosedPackage, audit Master
+  // du 04/12/2026, M-B1).
+  closed: {
+    expiredTitle: (name: string, day: string) =>
+      `Le dossier de ${first(name)} s'est fermé ${day}`,
+    expiredLine:
+      "Son lien a expiré à la date prévue ; ce qu'il a déposé reste.",
+    withdrawnTitle: (name: string, day: string) =>
+      `Le dossier de ${first(name)} a été retiré ${day}`,
+    withdrawnLine: (reason: string) =>
+      `« ${reason} » · ce qu'il a déposé reste.`,
+    resend: "Renvoyer le dossier",
+    resent: "Dossier renvoyé",
+  },
+  // The package sent without an e-mail by PDS OS (no address in the
+  // Réseau): the owner sends the link herself (audit Master, 06/12/2026).
+  sendLink: {
+    title: (name: string) => `Envoyer son lien à ${name}`,
+    line: (name: string) =>
+      `PDS OS n'a pas l'adresse de ${first(name)} : copiez le lien, envoyez-le-lui, puis marquez-le comme envoyé.`,
+    copy: "Copier le lien",
+    copied: "Lien copié",
   },
 
   rate: {
@@ -302,8 +340,6 @@ export const masterRound = {
   versions: {
     title: (label: string, n: number) =>
       `${label} · ${n > 1 ? `${n} versions` : "1 version"}`,
-    none: (name: string) =>
-      `Aucune version pour l'instant : ${first(name)} dépose la première sur son lien.`,
     previous: (n: number) => `Versions précédentes (${n})`,
     name: (label: string, n: number) => `${label} V${n}`,
     meta: (by: string, day: string, source: string | null) =>
@@ -379,8 +415,6 @@ export const masterRound = {
       `Écrivez ce qu'il faut changer : ce sera le retour de ${first(engineer)}.`,
     approved: (label: string) => `${label} validé`,
     changed: "Modification demandée",
-    waiting: (who: string, label: string, n: number) =>
-      `En attente de ${who} : valider le ${label} V${n}.`,
     working: (file: string) =>
       `Ce mix repose sur ${file}, une version de travail : les voix définitives ne sont pas encore là. Il ne peut pas devenir le mix final.`,
     // What lifts it (retour « Néons » 05), then how the validation resumes.

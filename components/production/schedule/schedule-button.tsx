@@ -8,6 +8,7 @@ import { OptionSelect } from "@/components/projects/option-select";
 import { Button } from "@/components/ui/button";
 import { DialogFormActions } from "@/components/ui/dialog-form-actions";
 import { FormDialog } from "@/components/ui/form-dialog";
+import { FormRows } from "@/components/ui/form-row";
 import { useWriteSubmit } from "@/components/ui/use-write-submit";
 import { dialogs } from "@/lib/i18n/fr/dialogs";
 import { productionSchedule } from "@/lib/i18n/fr/production-schedule";
@@ -86,21 +87,19 @@ export function ScheduleButton({
         open={open}
         onOpenChange={setOpen}
         title={title}
-        description={
-          current ? t.today(current.text, current.by) : t.description
-        }
+        description={current ? t.today(current.text, current.by) : undefined}
         closeLabel={fr.dialogs.close}
       >
-        <form noValidate className="flex flex-col gap-4" onSubmit={submit}>
-          <Field
-            name="date"
-            type="date"
-            label={t.date}
-            required
-            defaultValue={defaults.date}
-            error={errors.date}
-          />
-          <div className="grid gap-4 sm:grid-cols-2">
+        <form noValidate className="flex flex-col gap-5" onSubmit={submit}>
+          <FormRows>
+            <Field
+              name="date"
+              type="date"
+              label={t.date}
+              required
+              defaultValue={defaults.date}
+              error={errors.date}
+            />
             <Field
               name="start"
               type="time"
@@ -119,18 +118,18 @@ export function ScheduleButton({
               defaultValue={defaults.end}
               error={errors.end}
             />
-          </div>
-          <OptionSelect
-            name="source"
-            label={t.source}
-            items={Object.fromEntries(
-              SCHEDULE_SOURCES.map((s) => [s, t.sources[s]]),
-            )}
-            defaultValue={source}
-            onValueChange={(value) =>
-              setSource(SCHEDULE_SOURCES.find((s) => s === value) ?? "other")
-            }
-          />
+            <OptionSelect
+              name="source"
+              label={t.source}
+              items={Object.fromEntries(
+                SCHEDULE_SOURCES.map((s) => [s, t.sources[s]]),
+              )}
+              defaultValue={source}
+              onValueChange={(value) =>
+                setSource(SCHEDULE_SOURCES.find((s) => s === value) ?? "other")
+              }
+            />
+          </FormRows>
           {error && <FormMessage kind="error">{error}</FormMessage>}
           <DialogFormActions
             pending={pending}

@@ -36,7 +36,6 @@ export function AddProposalButton(props: {
       label={t.negotiation.add}
       icon={IconPlus}
       title={t.negotiation.addTitle}
-      description={t.negotiation.addDescription}
       wide
     >
       {(close) => <ProposalForm {...props} onDone={close} />}

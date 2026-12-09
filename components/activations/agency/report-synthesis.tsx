@@ -61,7 +61,6 @@ export function ReportSynthesis({
     <ActivationSection
       id="synthesis"
       title={t.report.synthesis}
-      description={t.report.synthesisDescription}
     >
       <div className="flex flex-col gap-4">
         <p className="text-body-sm font-medium">

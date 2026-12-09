@@ -29,7 +29,7 @@ export function RecordMenu({
   label: string;
   edit?: {
     title: string;
-    description: string;
+    description?: string;
     wide?: boolean;
     form: (close: () => void) => ReactNode;
   };

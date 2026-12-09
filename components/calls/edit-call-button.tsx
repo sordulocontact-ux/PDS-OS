@@ -72,7 +72,6 @@ export function EditCallDialog({
             defaultUrl={data.meetingUrl ?? undefined}
             submitLabel={t.save}
             pendingLabel={t.saving}
-            cancelLabel={t.cancel}
             onCancel={close}
             onSaved={(_id, googleFailed) => {
               if (googleFailed) toast.warning(t.googleFailed);

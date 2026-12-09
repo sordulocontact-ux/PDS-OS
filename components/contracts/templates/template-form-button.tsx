@@ -28,7 +28,6 @@ export function TemplateFormButton({
         open={open}
         onOpenChange={setOpen}
         title={t.form.title}
-        description={t.description}
         closeLabel={t.close}
         size="document"
       >

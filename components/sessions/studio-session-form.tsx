@@ -110,7 +110,6 @@ export function StudioSessionForm({
                 name="titleIds"
                 label={t.titles}
                 placeholder={t.titlesPlaceholder}
-                hint={t.titlesHint}
                 items={data.titles}
                 defaultValue={[]}
                 error={error("titleIds")}
@@ -121,7 +120,6 @@ export function StudioSessionForm({
               name="projectIds"
               label={t.projects}
               placeholder={t.projectsPlaceholder}
-              hint={t.projectsHint}
               items={data.projects}
               defaultValue={session?.linkedProjectIds ?? defaultProjectIds}
               error={error("projectIds")}

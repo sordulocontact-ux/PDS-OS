@@ -9,6 +9,9 @@ export const financeRecurring = {
     invalid: "Certaines informations ne sont pas valides.",
     endsBeforeFirst: "La fin ne peut pas précéder la première échéance.",
     notFound: "Cette charge n'existe plus.",
+    // A charge is never written « Hors budget » any more (Ibé, 30/11/2026).
+    offBudgetNew:
+      "Une charge récurrente va dans un budget : choisissez-en un (Structure, Vie quotidienne, Salaires…).",
     generic: "L'enregistrement n'a pas abouti. Réessayez.",
     // The charge is saved, its spends due today are not born yet: the
     // night's run will create them.
@@ -64,6 +67,8 @@ export const financeRecurring = {
   amountTtc: (amount: string) => `${amount} TTC`,
   rowActions: (label: string) => `Actions pour « ${label} »`,
   sheet: {
+    // The titled blocks of the sheet.
+    blocks: { dates: "Échéances", payment: "Paiement" },
     amount: "Montant",
     perMonth: "Par mois",
     frequency: "Fréquence",
@@ -89,12 +94,19 @@ export const financeRecurring = {
     envelopePlaceholder: "Choisir un budget",
     envelopeSearch: "Rechercher un budget",
     envelopeNone: "Aucun budget ne correspond.",
+    // Only for a charge already off budget (Ibé, 30/11/2026: everything goes
+    // in a budget).
     offBudget: "Hors budget",
+    offBudgetHint: "Sur aucun budget : choisissez-en un pour la ranger.",
+    // No budget exists yet: said in the field (and at the first try, below).
+    envelopeEmpty: "Aucun budget pour l'instant",
     supplier: "Fournisseur",
     frequency: "Fréquence",
     firstOn: "Première échéance",
     endsOn: "Jusqu'au",
     autopaid: "Prélevée automatiquement",
+    // Its row in the form, as in the charge's sheet (« Règlement »).
+    paymentChoices: { manual: "À payer", auto: "Prélevée" },
     vatSearch: "Rechercher un taux",
     vatNone: "Aucun taux ne correspond.",
     // The only line of the edit form: what a change reaches.
@@ -102,6 +114,8 @@ export const financeRecurring = {
     labelMissing: "Indiquez le libellé.",
     amountInvalid: "Indiquez un montant supérieur à 0.",
     envelopeMissing: "Choisissez un budget.",
+    envelopeNoBudget:
+      "Aucun budget n'existe encore : créez-en un (Structure, Vie quotidienne, Salaires…) dans Finance › Budgets.",
     firstOnMissing: "Indiquez la première échéance.",
     endsBeforeFirst: "La fin ne peut pas précéder la première échéance.",
     missingCount: (count: number) =>
