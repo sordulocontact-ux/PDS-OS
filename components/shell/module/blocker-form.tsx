@@ -7,7 +7,8 @@ import { FormMessage } from "@/components/auth/form-message";
 import { TextareaField } from "@/components/auth/textarea-field";
 import { PersonPickerField } from "@/components/network/person-picker-field";
 import { usePickerLoad } from "@/components/network/use-picker-load";
-import { Button } from "@/components/ui/button";
+import { DialogFormActions } from "@/components/ui/dialog-form-actions";
+import { FormRows } from "@/components/ui/form-row";
 import { useWriteSubmit } from "@/components/ui/use-write-submit";
 import { stepTools } from "@/lib/i18n/fr/step-tools";
 import {
@@ -40,10 +41,13 @@ export type BlockerDefaults = {
 export function BlockerForm({
   stepRef,
   defaults,
+  bare = false,
   onDone,
 }: {
   stepRef: StepRef;
   defaults?: BlockerDefaults;
+  // In a modal (StepTools): without its card and title.
+  bare?: boolean;
   onDone: () => void;
 }) {
   const [missing, setMissing] = useState<Missing>({});
@@ -83,7 +87,7 @@ export function BlockerForm({
 
   const count = Object.values(missing).filter(Boolean).length;
   return (
-    <ToolCard title={t.blocker.title}>
+    <ToolCard title={t.blocker.title} bare={bare}>
       <form
         noValidate
         className="flex flex-col gap-4"
@@ -92,17 +96,17 @@ export function BlockerForm({
           submit(event.currentTarget);
         }}
       >
-        <TextareaField
-          name="description"
-          label={t.blocker.what}
-          required
-          rows={2}
-          maxLength={1000}
-          placeholder={t.blocker.whatPlaceholder}
-          defaultValue={defaults?.description}
-          error={missing.what ? t.blocker.missingWhat : undefined}
-        />
-        <div className="grid gap-4 md:grid-cols-2">
+        <FormRows>
+          <TextareaField
+            name="description"
+            label={t.blocker.what}
+            required
+            rows={2}
+            maxLength={1000}
+            placeholder={t.blocker.whatPlaceholder}
+            defaultValue={defaults?.description}
+            error={missing.what ? t.blocker.missingWhat : undefined}
+          />
           <PersonPickerField<UnblockerOption>
             refName="unblockerRef"
             nameName="unblockerName"
@@ -126,19 +130,16 @@ export function BlockerForm({
             defaultValue={defaults?.nextAction}
             error={missing.next ? t.blocker.missingNext : undefined}
           />
-        </div>
+        </FormRows>
         {count > 0 && (
           <FormMessage kind="error">{t.missingCount(count)}</FormMessage>
         )}
         {error && <FormMessage kind="error">{error}</FormMessage>}
-        <div className="flex flex-wrap gap-2">
-          <Button type="submit" size="sm" disabled={pending}>
-            {t.blocker.submit}
-          </Button>
-          <Button type="button" variant="ghost" size="sm" onClick={onDone}>
-            {t.cancel}
-          </Button>
-        </div>
+        <DialogFormActions
+          pending={pending}
+          submitLabel={t.blocker.submit}
+          onCancel={onDone}
+        />
       </form>
     </ToolCard>
   );

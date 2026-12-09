@@ -116,3 +116,36 @@ export function sortProjectTitles<T extends ProjectTitle>(titles: T[]): T[] {
       a.position - b.position,
   );
 }
+
+/** A collective's title as « Ce qui est transmis » says it (03/12/2026):
+ * its name, its master's page once it has a real one, its guests in play. */
+export type HandoverTitle = {
+  id: string;
+  label: string;
+  masterId: string | null;
+  guests: string[];
+};
+
+/** The titles not abandoned, in their order, each with its guests (the
+ * participations neither declined nor withdrawn): who is on which son. */
+export function handoverTitlesOf(
+  titles: readonly {
+    id: string;
+    position: number;
+    status: ProjectTitleStatus;
+    master: { id: string; provisional: boolean } | null;
+    recap: { label: string };
+    participations: readonly { status: string; artist: { name: string } }[];
+  }[],
+): HandoverTitle[] {
+  return [...titles]
+    .filter((title) => title.status !== "abandoned")
+    .sort((a, b) => a.position - b.position)
+    .map((title) => ({
+      id: title.id,
+      label: title.recap.label,
+      masterId:
+        title.master && !title.master.provisional ? title.master.id : null,
+      guests: titleGuestNames(title.participations),
+    }));
+}

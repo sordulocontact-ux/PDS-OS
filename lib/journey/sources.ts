@@ -3,15 +3,11 @@ import "server-only";
 import { getProject } from "@/lib/projects/queries";
 import { byProjectVersion } from "@/lib/projects/version-cache";
 
-import { activationsJourneys } from "./activations";
-import { designJourneys } from "./design";
 import { distributionJourneys } from "./distribution";
 import { framingJourneys } from "./framing";
 import { legalJourneys } from "./legal";
-import { productionJourneys } from "./production";
+import { marketingJourneys } from "./marketing";
 import { masterJourneys } from "./master";
-import { strategyJourneys } from "./strategy";
-import { reviewJourneys } from "./review";
 import type { JourneyModuleKey, ModuleJourney } from "./types";
 
 // One loader per workflow (docs/ARCHITECTURE.md § 3 ter): each returns the
@@ -25,34 +21,21 @@ type Loader = (projectId: string) => Promise<ModuleJourney[]>;
 const kept = (name: string, loader: Loader): Loader =>
   byProjectVersion(`journey-${name}`, loader);
 
-// Marketing: the Stratégie (lib/journey/strategy.ts), the Conception
-// (lib/journey/design.ts), each deliverable's Production
-// (lib/journey/production.ts), the Activations (lib/journey/activations.ts)
-// and the Suivi & bilan (lib/journey/review.ts).
-const keptStrategy = kept("strategy", strategyJourneys);
-const keptDesign = kept("design", designJourneys);
-const keptProduction = kept("production", productionJourneys);
-const keptActivations = kept("activations", activationsJourneys);
-const keptReview = kept("review", reviewJourneys);
-
-const marketing: Loader = async (projectId) => {
-  const [strategy, design, productions, activations, review] =
-    await Promise.all([
-      keptStrategy(projectId),
-      keptDesign(projectId),
-      keptProduction(projectId),
-      keptActivations(projectId),
-      keptReview(projectId),
-    ]);
-  return [...strategy, ...design, ...productions, ...activations, ...review];
-};
+// Marketing by action (lib/journey/marketing.ts, 03/12/2026): the
+// Stratégie, the Direction créative, one journey per action, the Bilan.
+// « -4 »: the Marketing's points changed (05/12/2026), the Direction créative in two points (06/12).
+const marketing: Loader = kept("marketing-6", marketingJourneys);
 
 export const JOURNEY_LOADERS: Record<JourneyModuleKey, Loader> = {
   framing: kept("framing", framingJourneys),
   marketing,
-  master: kept("master", masterJourneys),
-  legal: kept("legal", legalJourneys),
-  distribution: kept("distribution", distributionJourneys),
+  // « -2 »: the Master's Brief has no start choice (05/12/2026).
+  master: kept("master-2", masterJourneys),
+  // « -2 »: « Accords », one card per person, at /legal/accords (05/12/2026).
+  legal: kept("legal-12", legalJourneys),
+  // « -2 »: the platforms wait for the owner, never the detection
+  // (05/12/2026).
+  distribution: kept("distribution-3", distributionJourneys),
 };
 
 /** Whether the project's workflows are launched at all (no journeys before). */

@@ -20,11 +20,12 @@ function at(root: unknown, path: readonly PropertyKey[]): unknown {
 /**
  * Fills the fields the model left out of its answer when the schema accepts
  * an empty value for them: a missing list becomes [], a missing nullable
- * field null. Claude in json-tool mode (no strict grammar, the call report's
- * schema being too large) left `brief.team` out on 02/12/2026 and the whole
- * report failed. Nothing is invented: an absent list is an empty one. A
- * field that accepts neither (a missing summary) stays an error, caught by
- * the next validation. Returns how many fields were filled.
+ * field null, and a missing top-level object starts as {} so its children can
+ * be repaired the same way. Claude in json-tool mode (no strict grammar, the
+ * call report's schema being too large) left report fields out on 02/12/2026.
+ * Nothing is invented: fields that accept neither an empty list nor null
+ * (such as a missing summary) stay errors, caught by the next validation.
+ * Returns how many fields were filled.
  */
 function fillMissingFields(
   current: unknown,
@@ -39,7 +40,12 @@ function fillMissingFields(
       continue;
     const record = parent as Record<PropertyKey, unknown>;
     if (record[key] !== undefined) continue;
-    record[key] = issue.expected === "array" ? [] : null;
+    record[key] =
+      issue.expected === "array"
+        ? []
+        : issue.expected === "object" && issue.path.length === 1
+          ? {}
+          : null;
     filled++;
   }
   return filled;

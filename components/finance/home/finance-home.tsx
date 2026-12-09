@@ -9,7 +9,7 @@ import {
 import type { ReactNode } from "react";
 
 import { FinanceAsk } from "@/components/finance/home/finance-ask";
-import { SentenceCard, Strong } from "@/components/finance/home/sentence-card";
+import { SentenceCard, Strong } from "@/components/ui/sentence-card";
 import { TreasurySpark } from "@/components/finance/home/treasury-spark";
 import { SegmentedLinks } from "@/components/ui/segmented-control";
 import { routes } from "@/lib/auth/redirects";
@@ -107,7 +107,7 @@ export function FinanceHome({
         <SentenceCard
           icon={IconChartBarTrendUp}
           title={t.treasury.title}
-          href={routes.financeTreasury}
+          href={routes.finance}
           foot={t.treasury.open}
           visual={treasury ? <TreasurySpark treasury={treasury} /> : null}
         >
@@ -127,7 +127,7 @@ export function FinanceHome({
         <SentenceCard
           icon={IconTriangleWarning}
           title={t.low.title}
-          href={routes.financeTreasury}
+          href={routes.finance}
           foot={t.low.open}
           figure={
             treasury

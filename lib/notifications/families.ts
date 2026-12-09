@@ -45,6 +45,12 @@ export const REQUEST_KINDS = [
   "deal_follow_up_due",
   "deal_memo_received",
   "deal_memo_submitted",
+  "deal_memo_reply_received",
+  "deal_objective_submitted",
+  "deals_transmitted",
+  "deal_due_soon",
+  "deal_overdue",
+  "project_contracts_due",
 ] as const satisfies readonly NotificationKind[];
 
 export function isRequestKind(kind: NotificationKind): boolean {

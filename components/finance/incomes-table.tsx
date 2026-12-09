@@ -15,9 +15,10 @@ import {
   IncomeDialog,
   type IncomeDialogKind,
 } from "@/components/finance/income-dialog";
-import { IncomeForm } from "@/components/finance/income-form";
+import { IncomeAddDialog } from "@/components/finance/income-add-dialog";
+import { IncomeInvoiceViewer } from "@/components/finance/income-invoice-viewer";
+import type { IncomeInitial } from "@/components/finance/income-form";
 import { Button } from "@/components/ui/button";
-import { DueDate } from "@/components/ui/due-date";
 import {
   DataTable,
   DataTableActionsCell,
@@ -31,7 +32,6 @@ import {
   DataTableRow,
   EMPTY_CELL,
 } from "@/components/ui/data-table";
-import { FormDialog } from "@/components/ui/form-dialog";
 import { RowActions, type RowAction } from "@/components/ui/row-actions";
 import { SideSheet } from "@/components/ui/side-sheet";
 import { TableSortProvider } from "@/components/ui/table-sort";
@@ -57,13 +57,12 @@ import {
 } from "@/lib/finance/money-in";
 import type { FinanceTarget } from "@/lib/finance/treasury-queries";
 import { clientInvoices } from "@/lib/i18n/fr/client-invoices";
-import { dialogs } from "@/lib/i18n/fr/dialogs";
 import { treasury } from "@/lib/i18n/fr/treasury";
 import { incomeStateTone } from "@/lib/ui/state-tones";
 import { formatDay, formatShortDay } from "@/lib/utils/day";
 import { formatAmount } from "@/lib/utils/money";
 
-const fr = { clientInvoices, dialogs, treasury };
+const fr = { clientInvoices, treasury };
 
 const amount = (cents: number) => formatAmount(cents, { ht: false });
 const short = (day: string) => formatShortDay(day, { bare: true });
@@ -75,10 +74,13 @@ export function IncomeAddButton({
   ownerId,
   outline = false,
   iconOnly = false,
+  initial,
 }: {
   targets: FinanceTarget[];
   organizationId: string;
   ownerId: string | null;
+  // What the opener knows (the Planning's day): fills the new income.
+  initial?: IncomeInitial;
   // Among other actions of the same weight (Finance's overview).
   outline?: boolean;
   // « + » alone, its label in a fast tooltip (a list's tools, as Dépenses).
@@ -114,22 +116,14 @@ export function IncomeAddButton({
           {t.incomes.add}
         </Button>
       )}
-      <FormDialog
+      <IncomeAddDialog
         open={open}
         onOpenChange={setOpen}
-        title={t.incomeForm.newTitle}
-        description={t.incomeForm.description}
-        closeLabel={fr.dialogs.close}
-        size="medium"
-      >
-        <IncomeForm
-          income={null}
-          targets={targets}
-          organizationId={organizationId}
-          ownerId={ownerId}
-          onDone={() => setOpen(false)}
-        />
-      </FormDialog>
+        targets={targets}
+        organizationId={organizationId}
+        ownerId={ownerId}
+        initial={initial}
+      />
     </>
   );
 }
@@ -163,6 +157,9 @@ export function IncomesTable({
     kind: IncomeDialogKind;
     income: Income;
   } | null>(null);
+  // The invoice seen large (its number in the table, « Ouvrir la facture »,
+  // the preview of the sheet): the common viewer, not a new tab.
+  const [viewing, setViewing] = useState<Income | null>(null);
   const name = new Map(targets.map((x) => [x.id, x.name]));
   // The row open in the side sheet (lot 3, docs/FINANCE-V2.md).
   const [sheet, setSheet] = useSheetRow(incomes.map((row) => row.id));
@@ -239,8 +236,7 @@ export function IncomesTable({
               key: "file",
               label: a.openFile,
               icon: IconFile,
-              onSelect: () =>
-                window.open(income.file?.url ?? "", "_blank", "noopener"),
+              onSelect: () => setViewing(income),
             },
           ]
         : []),
@@ -269,21 +265,39 @@ export function IncomesTable({
     // One sort for the table and its sheet: ↑ ↓ follow the rows as sorted.
     <TableSortProvider>
       <DataTable framed>
+        {/* Laid out as Rapprochement's (Sacha 30/11/2026): the day, the
+            entry, its number, the amount, then who pays and where it
+            stands; one fact per column, the status only in Statut. */}
         <DataTableHeader>
-          <DataTableHead fill>{c.invoice}</DataTableHead>
-          <DataTableHead hideBelow="lg">{c.client}</DataTableHead>
-          <DataTableHead hideBelow="sm">{c.due}</DataTableHead>
-          <DataTableHead hideBelow="md">{c.status}</DataTableHead>
-          <DataTableHead hideBelow="lg">{c.reminder}</DataTableHead>
-          <DataTableHead align="end">
+          <DataTableHead icon="date" hideBelow="sm" className="w-28">
+            {c.due}
+          </DataTableHead>
+          <DataTableHead icon="item" fill>
+            {c.label}
+          </DataTableHead>
+          <DataTableHead icon="file" hideBelow="xl" className="w-32">
+            {c.invoice}
+          </DataTableHead>
+          <DataTableHead icon="amount" align="end" className="w-32">
             {incomes.some(isOpen) ? c.left : c.total}
+          </DataTableHead>
+          <DataTableHead icon="contact" hideBelow="lg" className="w-40">
+            {c.client}
+          </DataTableHead>
+          <DataTableHead icon="link" hideBelow="2xl">
+            {c.target}
+          </DataTableHead>
+          <DataTableHead icon="status" hideBelow="md">
+            {c.status}
+          </DataTableHead>
+          <DataTableHead icon="next" hideBelow="2xl">
+            {c.reminder}
           </DataTableHead>
           {canManage && <DataTableActionsHead label={c.actions} />}
         </DataTableHeader>
         <DataTableBody>
           {incomes.map((income, index) => {
             const state = incomeState(income, today);
-            const received = receivedCents(income);
             const open = isOpen(income);
             const last = lastReminder(income);
             const nextParts = [
@@ -292,42 +306,63 @@ export function IncomesTable({
             ].filter((part): part is string => Boolean(part));
             return (
               <DataTableRow key={income.id}>
-                <DataTableCell fill>
+                <DataTableCell
+                  hideBelow="sm"
+                  className="w-28 tabular-nums"
+                  sort={awaitedOn(income)}
+                >
+                  {formatDay(awaitedOn(income), { weekday: false })}
+                </DataTableCell>
+                <DataTableCell fill className="max-w-0">
                   <DataTableMedia
                     title={
                       <DataTableLink href={null} onOpen={() => setSheet(index)}>
-                        {income.invoiceNumber ?? income.label}
+                        {income.label}
                       </DataTableLink>
                     }
-                    subtitle={
-                      income.invoiceNumber ? income.label : t.kinds[income.kind]
-                    }
                   />
                 </DataTableCell>
-                <DataTableCell hideBelow="lg">
-                  <DataTableMedia
-                    title={
-                      <span className="truncate">
-                        {income.payer ?? EMPTY_CELL}
-                      </span>
-                    }
-                    subtitle={targetOf(income)}
-                  />
+                <DataTableCell
+                  hideBelow="xl"
+                  className="w-32 text-[color:var(--text-secondary)]"
+                >
+                  {income.invoiceNumber && income.file?.url ? (
+                    <button
+                      type="button"
+                      aria-label={fr.clientInvoices.document.view.open(
+                        income.invoiceNumber,
+                      )}
+                      onClick={() => setViewing(income)}
+                      className="relative z-10 min-w-0 truncate text-left underline-offset-4 hover:underline focus-visible:underline"
+                    >
+                      {income.invoiceNumber}
+                    </button>
+                  ) : (
+                    <span className="truncate">
+                      {income.invoiceNumber ?? EMPTY_CELL}
+                    </span>
+                  )}
                 </DataTableCell>
-                <DataTableCell hideBelow="sm">
-                  <DueDate
-                    dueOn={awaitedOn(income)}
-                    awaited={open && !income.cancelledAt}
-                    today={today}
-                    fallback={formatDay(awaitedOn(income), { weekday: false })}
-                  />
+                <DataTableCell align="end" className="w-32 tabular-nums">
+                  {amount(open ? remainingCents(income) : income.cents)}
+                </DataTableCell>
+                <DataTableCell hideBelow="lg" className="w-40">
+                  <span className="block truncate">
+                    {income.payer ?? EMPTY_CELL}
+                  </span>
+                </DataTableCell>
+                <DataTableCell
+                  hideBelow="2xl"
+                  className="text-[color:var(--text-secondary)]"
+                >
+                  <span className="block truncate">{targetOf(income)}</span>
                 </DataTableCell>
                 <DataTableCell hideBelow="md">
                   <StatusBadge tone={incomeStateTone[state]}>
                     {t.states[state]}
                   </StatusBadge>
                 </DataTableCell>
-                <DataTableCell hideBelow="lg">
+                <DataTableCell hideBelow="2xl">
                   {state === "late" ? (
                     <DataTableMedia
                       title={
@@ -344,21 +379,6 @@ export function IncomesTable({
                   ) : (
                     EMPTY_CELL
                   )}
-                </DataTableCell>
-                <DataTableCell align="end" className="tabular-nums">
-                  <span className="grid justify-items-end">
-                    <span>
-                      {amount(open ? remainingCents(income) : income.cents)}
-                    </span>
-                    {open && received > 0 && (
-                      <span className="text-caption text-[color:var(--text-secondary)]">
-                        {t.incomes.partOf(
-                          amount(received),
-                          amount(income.cents),
-                        )}
-                      </span>
-                    )}
-                  </span>
                 </DataTableCell>
                 {canManage && (
                   <DataTableActionsCell>
@@ -391,6 +411,7 @@ export function IncomesTable({
           />
         </SideSheet>
       )}
+      <IncomeInvoiceViewer income={viewing} onClose={() => setViewing(null)} />
       {open && (
         <IncomeDialog
           kind={open.kind}

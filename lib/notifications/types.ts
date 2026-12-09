@@ -187,9 +187,27 @@ export const NOTIFICATION_KINDS = [
   "deal_memo_changes_requested",
   "deal_memo_validated",
   "deal_memo_sent",
+  // The counterpart's answer to a memo PDS wrote (20261202150101): noted,
+  // received by e-mail (to check), and the last reminder sent unanswered.
+  "deal_memo_replied",
+  "deal_memo_reply_received",
+  "deal_memo_reminders_done",
+  // The negotiation objective (20261201130101): to validate (the direction),
+  // validated (its writer, the negotiator), sent back (its writer).
+  "deal_objective_submitted",
+  "deal_objective_validated",
+  "deal_objective_changes_requested",
   // A call of his deal planned by someone else (20261124140101): to the
   // negotiator; the subject is the call.
   "deal_call_planned",
+  // The PDS MIC process (20261204100101): artists handed to a negotiator
+  // (one notification for all, the subject is the project), a deal's date
+  // in two days or past (its negotiator, the project's owner), the
+  // contracts not all signed from S-1 (the project's owner).
+  "deals_transmitted",
+  "deal_due_soon",
+  "deal_overdue",
+  "project_contracts_due",
   // A selection of artists handed over (lot 4 of docs/pds-mic-plan.md): its
   // page in the Catalogue, no project (the subject is the selection).
   "selection_transmitted",
@@ -301,6 +319,10 @@ export function notificationHref(
   if (kind === "deal_call_planned" && subjectId) return routes.call(subjectId);
   // A deal opens its page, with or without a project (BIZ 4).
   if (kind.startsWith("deal_") && subjectId) return routes.deal(subjectId);
+  // The PDS MIC's deals, grouped by project in the list (the negotiator
+  // sees no project).
+  if (kind === "deals_transmitted" || kind === "project_contracts_due")
+    return routes.deals;
   // A template to validate: its page (the subject is the version), which
   // the business manager reads — not the project's Plan d'action, which he
   // does not (20261120130101).
@@ -342,7 +364,9 @@ export function notificationHref(
   // A fiche received: the project's Fiches de renseignements.
   if (kind === "legal_form_received")
     return routes.projectLegalStep(projectId, "forms");
-  // A template asked from « Contrats à prévoir »: the Plan d'action.
+  // A template asked from a person's contract: the former Plan d'action's
+  // address, which opens the Confirmation where the direction decides it
+  // (a project of its own, since 04/12/2026), else the Juridique's entry.
   if (kind.startsWith("legal_template_"))
     return `${routes.projectLegalStep(projectId, "plan")}#legal-contracts`;
   // An invoice opens the person's démarche (the subject is the contact).

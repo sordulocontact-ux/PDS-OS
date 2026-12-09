@@ -1,7 +1,8 @@
+import { IconChevronDown } from "nucleo-sharp-essential";
 import type { ReactNode } from "react";
 
 import { StepSection } from "@/components/shell/journey/step-section";
-import { FactRow, FactRows } from "@/components/ui/fact-row";
+import { FactCard, FactCards } from "@/components/ui/fact-card";
 import { legal } from "@/lib/i18n/fr/legal";
 import { legalForms } from "@/lib/i18n/fr/legal-forms";
 import type { FormRow } from "@/lib/legal/forms/queries";
@@ -21,12 +22,17 @@ export function FicheAnswers({
   row,
   aside,
   omit = [],
+  check = false,
 }: {
   row: FormRow;
   // Beside the title: where the fiche stands (« Reçue, à vérifier »).
   aside?: ReactNode;
   // Fields said elsewhere (a correction to check).
   omit?: string[];
+  // Received, to check (audit du Juridique du 04/12/2026, lot 3): only
+  // what is new or changed in cards, each correction with what it replaces;
+  // what PDS OS already knew folded (« Déjà connu · n »), still readable.
+  check?: boolean;
 }) {
   const p = fr.legal.panels.fiche;
   const submission = row.submission;
@@ -35,19 +41,61 @@ export function FicheAnswers({
     ...factsOf(submission.person),
     ...factsOf(submission.contribution),
   ].filter((fact) => !omit.includes(fact.id));
+  const known = check ? (submission.known ?? {}) : {};
+  const corrected = check ? submission.corrections : {};
+  const same = facts.filter(
+    (f) =>
+      !corrected[f.id] &&
+      known[f.id] !== undefined &&
+      known[f.id].trim() ===
+        (submission.person[f.id] ?? submission.contribution[f.id] ?? "").trim(),
+  );
+  const fresh = facts.filter((f) => !same.includes(f));
   if (facts.length === 0) return null;
   return (
-    <StepSection title={p.answers(row.name)} aside={aside}>
-      <FactRows>
-        {facts.map((fact) => (
-          <FactRow
-            key={fact.id}
-            label={fact.label}
-            value={fact.value}
-            source={p.fromFiche(row.name)}
-          />
-        ))}
-      </FactRows>
+    <StepSection
+      title={check ? p.check(row.name) : p.answers(row.name)}
+      aside={aside}
+    >
+      {/* In cards, never a grid « libellé | valeur » (audit du Juridique du
+          04/12/2026, G1; Ibé 22/11: tables read as « algorithmiques »). Who
+          filled it is the section's title: no source under each value. */}
+      {fresh.length > 0 && (
+        <FactCards>
+          {fresh.map((fact) => (
+            <FactCard
+              key={fact.id}
+              label={fact.label}
+              value={fact.value}
+              note={
+                corrected[fact.id] ? (
+                  <span className="text-caption text-[color:var(--text-secondary)]">
+                    {p.before(corrected[fact.id].before)}
+                  </span>
+                ) : undefined
+              }
+            />
+          ))}
+        </FactCards>
+      )}
+      {same.length > 0 && (
+        <details className="group/known flex flex-col gap-3">
+          <summary className="flex cursor-pointer list-none items-center gap-1.5 self-start rounded-md py-1 text-body-sm text-[color:var(--text-secondary)] outline-none hover:text-foreground focus-visible:outline-2 focus-visible:outline-[color:var(--focus-ring)] [&::-webkit-details-marker]:hidden">
+            {p.known(same.length)}
+            <IconChevronDown
+              aria-hidden
+              className="size-3 transition-transform group-open/known:rotate-180"
+            />
+          </summary>
+          <div className="pt-3">
+            <FactCards>
+              {same.map((fact) => (
+                <FactCard key={fact.id} label={fact.label} value={fact.value} />
+              ))}
+            </FactCards>
+          </div>
+        </details>
+      )}
     </StepSection>
   );
 }

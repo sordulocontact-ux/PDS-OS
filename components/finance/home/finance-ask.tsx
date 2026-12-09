@@ -1,12 +1,11 @@
 "use client";
 
-import type { FileUIPart } from "ai";
 import { useRouter } from "next/navigation";
 import { useState } from "react";
 
 import { AssistantComposer } from "@/components/assistant/assistant-composer";
 import { useAssistant } from "@/components/assistant/assistant-provider";
-import { questionOf } from "@/components/assistant/question";
+import { questionOf, type Question } from "@/components/assistant/question";
 import { startSharedChat } from "@/components/assistant/shared-chat";
 import { routes } from "@/lib/auth/redirects";
 import { financeHome } from "@/lib/i18n/fr/finance-home";
@@ -41,11 +40,11 @@ export function FinanceAsk({ suggestions }: { suggestions: string[] }) {
   const [typed, setTyped] = useState("");
   const shown = matching(typed, suggestions);
 
-  function ask(text: string, images: FileUIPart[] = []) {
+  function ask(question: Question) {
     // A new conversation, saved apart from the one before.
     const chat = startSharedChat();
     setOrigin({ href: routes.finance, trail: [...t.trail] });
-    void chat.sendMessage(questionOf(text, images));
+    void chat.sendMessage(questionOf(question));
     router.push(routes.assistant);
   }
 
@@ -63,7 +62,9 @@ export function FinanceAsk({ suggestions }: { suggestions: string[] }) {
             <li key={rest}>
               <button
                 type="button"
-                onClick={() => ask(`${t.want} ${rest}`)}
+                onClick={() =>
+                  ask({ text: `${t.want} ${rest}`, images: [], links: [] })
+                }
                 className="w-full px-3 py-2.5 text-left text-body-md text-[color:var(--text-secondary)] transition-colors duration-[var(--duration-fast)] ease-[var(--ease-standard)] hover:bg-[var(--surface-tint)] focus-visible:bg-[var(--surface-tint)] focus-visible:outline-none"
               >
                 <span className="font-medium text-[color:var(--text-primary)]">
@@ -76,7 +77,7 @@ export function FinanceAsk({ suggestions }: { suggestions: string[] }) {
         </ul>
       )}
       <AssistantComposer
-        onAsk={(text, images) => ask(text, images)}
+        onAsk={ask}
         // The answer streams on PO's page, never here.
         onStop={() => {}}
         busy={false}

@@ -9,13 +9,16 @@ import { activations } from "./activations";
 import { activationWork } from "./activation-work";
 import { activationBrief } from "./activation-brief";
 import { activationInfluence } from "./activation-influence";
+import { activationPitch } from "./activation-pitch";
 import { activationPress } from "./activation-press";
 import { activationAgency } from "./activation-agency";
 import { activationJourney } from "./activation-journey";
 import { activationCreator } from "./activation-creator";
 import { dialogs } from "./dialogs";
 import { decisions } from "./decisions";
+import { desktop } from "./desktop";
 import { assistant } from "./assistant";
+import { assistantFinanceDrafts } from "./assistant-finance-drafts";
 import { assistantRecords } from "./assistant-records";
 import { auth } from "./auth";
 import { briefRequests } from "./brief-requests";
@@ -66,7 +69,9 @@ import { invoices } from "./invoices";
 import { legalInvoices } from "./legal-invoices";
 import { signedReturns } from "./signed-returns";
 import { legalJourney } from "./legal-journey";
+import { legalCollective } from "./legal-collective";
 import { framingJourney } from "./framing-journey";
+import { framingBrief } from "./framing-brief";
 import { designJourney } from "./design-journey";
 import { designSteps } from "./design-steps";
 import { legalReadiness } from "./legal-readiness";
@@ -144,6 +149,8 @@ import { projectDates } from "./project-dates";
 import { projectTitles } from "./project-titles";
 import { artistSelections } from "./artist-selections";
 import { marketing } from "./marketing";
+import { marketingActions } from "./marketing-actions";
+import { marketingStrategy } from "./marketing-strategy";
 import { marketingReview } from "./marketing-review";
 import { onboarding } from "./onboarding";
 import { shell } from "./shell";
@@ -172,6 +179,7 @@ import { workflowStatus } from "./workflow-status";
 
 export const fr = {
   decisions,
+  desktop,
   aiUsage,
   googleConnections,
   ...core,
@@ -261,6 +269,8 @@ export const fr = {
   productionShootExternal,
   productionCallSheetPage,
   marketing,
+  marketingActions,
+  marketingStrategy,
   marketingReview,
   projectReview,
   release,
@@ -270,6 +280,7 @@ export const fr = {
   projectTitles,
   artistSelections,
   assistant,
+  assistantFinanceDrafts,
   assistantRecords,
   voice,
   transmission,
@@ -298,7 +309,9 @@ export const fr = {
   legalInvoices,
   signedReturns,
   legalJourney,
+  legalCollective,
   framingJourney,
+  framingBrief,
   designJourney,
   designSteps,
   legalReadiness,
@@ -329,6 +342,7 @@ export const fr = {
   activationWork,
   activationInfluence,
   activationBrief,
+  activationPitch,
   activationPress,
   activationAgency,
   activationJourney,

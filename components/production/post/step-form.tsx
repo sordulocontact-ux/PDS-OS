@@ -6,8 +6,9 @@ import { Field } from "@/components/auth/field";
 import { FormMessage } from "@/components/auth/form-message";
 import { TextareaField } from "@/components/auth/textarea-field";
 import { DialogFormActions } from "@/components/ui/dialog-form-actions";
-import { ChoiceCards } from "@/components/ui/choice-cards";
-import { Label } from "@/components/ui/label";
+import { ChipChoice } from "@/components/ui/chip-choice";
+import { FieldFrame } from "@/components/ui/form-layout";
+import { FormRows } from "@/components/ui/form-row";
 import {
   Select,
   SelectContent,
@@ -21,7 +22,7 @@ import {
   POST_STEP_KEYS,
   POST_STEP_STATUSES,
   postStepKeyOf,
-  postStepStatusOf,
+  type PostStepStatus,
   type PostStepKey,
 } from "@/lib/production/post/rules";
 import { savePostStep } from "@/lib/production/post/step-actions";
@@ -64,6 +65,9 @@ export function StepForm({
   const [expected, setExpected] = useState(
     step?.responsibilities ?? t.expected[step?.key ?? initialKey],
   );
+  const [status, setStatus] = useState<PostStepStatus>(
+    step?.status ?? POST_STEP_STATUSES[0],
+  );
   const [missing, setMissing] = useState<"label" | "dates" | null>(null);
   // A new step starts from what the sheet knows (PROD-003), said so.
   const known = step ? null : (scope.stepDefaults ?? null);
@@ -101,7 +105,7 @@ export function StepForm({
         accessNote: text("accessNote"),
         startsOn,
         endsOn,
-        status: postStepStatusOf(data.get("status")) ?? "todo",
+        status,
       }),
     );
   }
@@ -109,62 +113,59 @@ export function StepForm({
   return (
     <form
       noValidate
-      className="flex flex-col gap-5"
+      className="flex flex-col gap-6"
       onSubmit={(event) => {
         event.preventDefault();
         submit(event.currentTarget);
       }}
     >
-      <div className="flex flex-col gap-1.5">
-        <Label htmlFor="post-step-key" required>
-          {t.key}
-        </Label>
-        <Select
-          items={t.keys}
-          value={key}
-          onValueChange={(next) => {
-            const parsed = postStepKeyOf(next);
-            if (!parsed) return;
-            if (expected === t.expected[key]) setExpected(t.expected[parsed]);
-            setKey(parsed);
-          }}
-        >
-          <SelectTrigger
-            id="post-step-key"
-            className="w-full text-base data-[size=default]:h-10 md:text-sm"
+      <FormRows>
+        <FieldFrame label={t.key} htmlFor="post-step-key" required>
+          <Select
+            items={t.keys}
+            value={key}
+            onValueChange={(next) => {
+              const parsed = postStepKeyOf(next);
+              if (!parsed) return;
+              if (expected === t.expected[key]) setExpected(t.expected[parsed]);
+              setKey(parsed);
+            }}
           >
-            <SelectValue />
-          </SelectTrigger>
-          <SelectContent>
-            {POST_STEP_KEYS.map((k) => (
-              <SelectItem key={k} value={k}>
-                {t.keys[k]}
-              </SelectItem>
-            ))}
-          </SelectContent>
-        </Select>
-      </div>
-      {key === "other" && (
-        <Field
-          name="label"
-          label={t.label}
-          aria-required
-          maxLength={120}
-          defaultValue={step?.label ?? ""}
-          error={missing === "label" ? t.missing.label : undefined}
+            <SelectTrigger
+              id="post-step-key"
+              className="w-full text-base data-[size=default]:h-10 md:text-sm"
+            >
+              <SelectValue />
+            </SelectTrigger>
+            <SelectContent>
+              {POST_STEP_KEYS.map((k) => (
+                <SelectItem key={k} value={k}>
+                  {t.keys[k]}
+                </SelectItem>
+              ))}
+            </SelectContent>
+          </Select>
+        </FieldFrame>
+        {key === "other" && (
+          <Field
+            name="label"
+            label={t.label}
+            aria-required
+            maxLength={120}
+            defaultValue={step?.label ?? ""}
+            error={missing === "label" ? t.missing.label : undefined}
+          />
+        )}
+        <HolderSelect
+          id="post-step-holder"
+          label={t.holder}
+          noneLabel={t.holderNone}
+          value={holder}
+          current={step?.holder ?? null}
+          members={members}
+          contacts={contacts}
+          onChange={setHolder}
         />
-      )}
-      <HolderSelect
-        id="post-step-holder"
-        label={t.holder}
-        noneLabel={t.holderNone}
-        value={holder}
-        current={step?.holder ?? null}
-        members={members}
-        contacts={contacts}
-        onChange={setHolder}
-      />
-      <div className="grid gap-4 sm:grid-cols-2">
         <Field
           name="startsOn"
           type="date"
@@ -177,40 +178,38 @@ export function StepForm({
           type="date"
           label={t.endsOn}
           defaultValue={step?.endsOn ?? known?.endsOn ?? ""}
-          hint={datesHint}
           error={missing === "dates" ? t.missing.dates : undefined}
         />
-      </div>
-      <TextareaField
-        name="responsibilities"
-        label={t.responsibilities}
-        hint={t.responsibilitiesHint}
-        rows={3}
-        maxLength={2000}
-        value={expected}
-        onChange={(event) => setExpected(event.target.value)}
-      />
-      <Field
-        name="accessNote"
-        label={t.access}
-        hint={known?.accessNote ? t.prefill.access : t.accessHint}
-        maxLength={1000}
-        placeholder={t.accessPlaceholder}
-        defaultValue={step?.accessNote ?? known?.accessNote ?? ""}
-      />
-      {/* A new step starts « À faire »: its status is asked once it exists. */}
-      {step && (
-        <ChoiceCards
-          name="status"
-          legend={t.status}
-          columns={3}
-          defaultValue={step?.status ?? POST_STEP_STATUSES[0]}
-          choices={POST_STEP_STATUSES.map((s) => ({
-            value: s,
-            label: t.statuses[s],
-          }))}
+        <TextareaField
+          name="responsibilities"
+          label={t.responsibilities}
+          rows={3}
+          maxLength={2000}
+          value={expected}
+          onChange={(event) => setExpected(event.target.value)}
         />
-      )}
+        <Field
+          name="accessNote"
+          label={t.access}
+          hint={known?.accessNote ? t.prefill.access : undefined}
+          maxLength={1000}
+          placeholder={t.accessPlaceholder}
+          defaultValue={step?.accessNote ?? known?.accessNote ?? ""}
+        />
+        {/* A new step starts « À faire »: its status is asked once it exists. */}
+        {step && (
+          <ChipChoice
+            name="status"
+            legend={t.status}
+            options={POST_STEP_STATUSES.map((s) => ({
+              value: s,
+              label: t.statuses[s],
+            }))}
+            value={status}
+            onChange={(next) => setStatus(next ?? POST_STEP_STATUSES[0])}
+          />
+        )}
+      </FormRows>
       <FormMessage kind="error">{error}</FormMessage>
       <DialogFormActions
         pending={pending}

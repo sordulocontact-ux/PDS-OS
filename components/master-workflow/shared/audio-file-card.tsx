@@ -40,9 +40,12 @@ export function AudioFileCard({
   file,
   badge,
   line,
+  menu,
   children,
 }: {
   file: AudioCardFile;
+  // The « ⋯ » in the card's head (AudioFileActions).
+  menu?: React.ReactNode;
   // What the step made of it (« Confirmée par … le 22/11 »).
   line?: React.ReactNode;
   // The title's state for this file (« À confirmer », « Contrôlé »).
@@ -55,10 +58,15 @@ export function AudioFileCard({
       icon={IconDisc}
       line={line}
       action={
-        badge && (
-          <StatusBadge tone={badge.tone} size="sm">
-            {badge.label}
-          </StatusBadge>
+        (badge || menu) && (
+          <span className="flex items-center gap-2">
+            {badge && (
+              <StatusBadge tone={badge.tone} size="sm">
+                {badge.label}
+              </StatusBadge>
+            )}
+            {menu}
+          </span>
         )
       }
     >
@@ -94,6 +102,8 @@ export function AudioFileDetails({
       />
       <FactList
         className="grid grid-cols-[repeat(auto-fill,minmax(6.5rem,1fr))] gap-x-4 gap-y-3 rounded-none border-0 bg-transparent p-0"
+        // Nothing read (a duration not measured): left out, never « — »
+        // (audit du 04/12/2026).
         facts={[
           ...(shown("state")
             ? [
@@ -128,7 +138,7 @@ export function AudioFileDetails({
                 },
               ]
             : []),
-        ]}
+        ].filter((fact) => fact.value !== null)}
         emptyLabel="—"
       />
     </div>

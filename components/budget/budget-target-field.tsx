@@ -1,7 +1,6 @@
 "use client";
 
-import { FieldError } from "@/components/auth/form-message";
-import { Label } from "@/components/ui/label";
+import { FormRow } from "@/components/ui/form-row";
 import { SearchSelect } from "@/components/ui/search-select";
 import { StatusBadge } from "@/components/ui/status-badge";
 import type { BudgetTarget, ExpenseTarget } from "@/lib/budget/types";
@@ -19,7 +18,7 @@ const partKey = (target: BudgetTarget, partId: string) =>
 
 /**
  * « Pour » of a quick spend (BUD 4): a project the reader runs or an
- * artist (for the Finance, a cost center or « Hors budget » too), searched as one types, the last ones spent on first. The name is
+ * artist (for the Finance, a cost center too, never « Hors budget »: everything goes in a budget, Ibé 30/11/2026), searched as one types, the last ones spent on first. The name is
  * the choice; its kind is a badge in its hue (Projet, Artiste), so the two
  * read apart at a glance (Sacha 11/11/2026). For the Finance, each budget
  * cut into sub-budgets is followed by them (« Frais de structure › Loyer »):
@@ -60,15 +59,20 @@ export function BudgetTargetField({
     value && partId && partName.has(`${value}${PART}${partId}`)
       ? `${value}${PART}${partId}`
       : value;
-  // The Finance also chooses a cost center or « Hors budget ».
-  const words = targets.some((target) => target.kind === "off_budget")
+  // The Finance also chooses a cost center (or any project: it writes them all).
+  const words = targets.some(
+    (target) => target.kind === "cost_center" || target.byFinance === true,
+  )
     ? t.finance
     : t;
   return (
-    <div className="grid gap-1.5">
-      <Label htmlFor="budget-target" required>
-        {t.target}
-      </Label>
+    <FormRow
+      label={t.target}
+      htmlFor="budget-target"
+      required
+      error={error}
+      errorId="budget-target-error"
+    >
       <SearchSelect
         id="budget-target"
         label={t.target}
@@ -118,12 +122,6 @@ export function BudgetTargetField({
           );
         }}
       />
-      {byKey.get(value)?.kind === "off_budget" && (
-        <p className="text-caption text-[color:var(--tone-warning-fg)]">
-          {t.offBudgetHint}
-        </p>
-      )}
-      {error && <FieldError id="budget-target-error">{error}</FieldError>}
-    </div>
+    </FormRow>
   );
 }

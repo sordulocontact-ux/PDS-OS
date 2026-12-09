@@ -5,10 +5,12 @@ import { useRef, useState } from "react";
 
 import { Field } from "@/components/auth/field";
 import { FormMessage } from "@/components/auth/form-message";
+import { SearchSelectRow } from "@/components/finance/search-select-row";
 import { Button } from "@/components/ui/button";
 import { DialogFormActions } from "@/components/ui/dialog-form-actions";
-import { Label } from "@/components/ui/label";
-import { SearchSelect } from "@/components/ui/search-select";
+import { FormMore } from "@/components/ui/form-more";
+import { FormRow, FormRows } from "@/components/ui/form-row";
+import { Input } from "@/components/ui/input";
 import { useWriteSubmit } from "@/components/ui/use-write-submit";
 import type { ArtistEnvelope } from "@/lib/budget/envelope";
 import { saveArtistEnvelope } from "@/lib/budget/envelope-actions";
@@ -113,18 +115,18 @@ export function EnvelopeForm({
   }
 
   return (
-    <form ref={root} noValidate onSubmit={send} className="flex flex-col gap-5">
-      <Field
-        name="envelope-amount"
-        label={t.amount}
-        aria-required
-        inputMode="decimal"
-        autoComplete="off"
-        value={amount}
-        error={tried ? errors.amount : undefined}
-        onChange={(e) => setAmount(e.target.value)}
-      />
-      <div className="grid gap-5 sm:grid-cols-2">
+    <form ref={root} noValidate onSubmit={send} className="flex flex-col gap-6">
+      <FormRows>
+        <Field
+          name="envelope-amount"
+          label={t.amount}
+          aria-required
+          inputMode="decimal"
+          autoComplete="off"
+          value={amount}
+          error={tried ? errors.amount : undefined}
+          onChange={(e) => setAmount(e.target.value)}
+        />
         <Field
           name="envelope-starts-on"
           type="date"
@@ -134,35 +136,53 @@ export function EnvelopeForm({
           error={tried ? errors.startsOn : undefined}
           onChange={(e) => setStartsOn(e.target.value)}
         />
-        <Field
-          name="envelope-ends-on"
-          type="date"
-          label={t.endsOn}
-          min={startsOn || undefined}
-          value={endsOn}
-          error={tried ? errors.endsOn : undefined}
-          onChange={(e) => setEndsOn(e.target.value)}
+        <FormMore
+          items={[
+            {
+              key: "ends-on",
+              label: t.endsOn,
+              filled: Boolean(endsOn),
+              content: (
+                <Field
+                  name="envelope-ends-on"
+                  type="date"
+                  label={t.endsOn}
+                  min={startsOn || undefined}
+                  value={endsOn}
+                  error={tried ? errors.endsOn : undefined}
+                  onChange={(e) => setEndsOn(e.target.value)}
+                />
+              ),
+            },
+          ]}
         />
-      </div>
-      <fieldset className="flex flex-col gap-3">
-        <legend className="mb-2 text-[length:var(--type-body-md)] font-medium">
-          {t.postsTitle}
-        </legend>
         {posts.map((post, index) => (
-          <div key={post.family} className="flex items-end gap-2">
-            <div className="min-w-0 flex-1">
-              <Field
+          <FormRow
+            key={post.family}
+            label={t.postAmount(fr.budget.families[post.family])}
+            htmlFor={`envelope-post-${post.family}`}
+            error={
+              tried && cents(post.amount) === null ? t.postInvalid : undefined
+            }
+            errorId={`envelope-post-${post.family}-error`}
+          >
+            <div className="flex items-center gap-2">
+              <Input
+                id={`envelope-post-${post.family}`}
                 name={`envelope-post-${post.family}`}
-                label={t.postAmount(fr.budget.families[post.family])}
+                aria-required
                 inputMode="decimal"
                 autoComplete="off"
-                aria-required
-                value={post.amount}
-                error={
+                className="h-10 min-w-0 flex-1 text-base md:text-sm"
+                aria-invalid={
+                  tried && cents(post.amount) === null ? true : undefined
+                }
+                aria-describedby={
                   tried && cents(post.amount) === null
-                    ? t.postInvalid
+                    ? `envelope-post-${post.family}-error`
                     : undefined
                 }
+                value={post.amount}
                 onChange={(e) =>
                   setPosts(
                     posts.map((p, i) =>
@@ -171,40 +191,36 @@ export function EnvelopeForm({
                   )
                 }
               />
+              <Button
+                type="button"
+                variant="outline"
+                size="icon-lg"
+                aria-label={t.removePost(fr.budget.families[post.family])}
+                onClick={() => setPosts(posts.filter((_, i) => i !== index))}
+              >
+                <IconTrash aria-hidden />
+              </Button>
             </div>
-            <Button
-              type="button"
-              variant="outline"
-              size="icon-lg"
-              aria-label={t.removePost(fr.budget.families[post.family])}
-              onClick={() => setPosts(posts.filter((_, i) => i !== index))}
-            >
-              <IconTrash aria-hidden />
-            </Button>
-          </div>
+          </FormRow>
         ))}
         {free.length > 0 && (
-          <div className="grid gap-1.5">
-            <Label htmlFor="envelope-add-post">{t.addPost}</Label>
-            <SearchSelect
-              id="envelope-add-post"
-              label={t.addPost}
-              options={{
-                "": t.choosePost,
-                ...Object.fromEntries(
-                  free.map((f) => [f, fr.budget.families[f]]),
-                ),
-              }}
-              value=""
-              onChange={(family) =>
-                isBudgetFamily(family) &&
-                setPosts([...posts, { family, amount: "" }])
-              }
-              searchPlaceholder={fr.budget.form.familySearch}
-              emptyLabel={fr.budget.form.familyNone}
-              fill
-            />
-          </div>
+          <SearchSelectRow
+            id="envelope-add-post"
+            label={t.addPost}
+            options={{
+              "": t.choosePost,
+              ...Object.fromEntries(
+                free.map((f) => [f, fr.budget.families[f]]),
+              ),
+            }}
+            value=""
+            onChange={(family) =>
+              isBudgetFamily(family) &&
+              setPosts([...posts, { family, amount: "" }])
+            }
+            searchPlaceholder={fr.budget.form.familySearch}
+            emptyLabel={fr.budget.form.familyNone}
+          />
         )}
         {total !== null && (
           <p
@@ -223,7 +239,7 @@ export function EnvelopeForm({
                 )}
           </p>
         )}
-      </fieldset>
+      </FormRows>
       {tried && missing > 0 && (
         <FormMessage kind="error">{t.missingCount(missing)}</FormMessage>
       )}

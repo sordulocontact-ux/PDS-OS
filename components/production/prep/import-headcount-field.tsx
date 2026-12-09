@@ -1,8 +1,7 @@
 "use client";
 
-import { FieldError } from "@/components/auth/form-message";
+import { FieldFrame } from "@/components/ui/form-layout";
 import { Input } from "@/components/ui/input";
-import { Label } from "@/components/ui/label";
 import { productionImport } from "@/lib/i18n/fr/production-import";
 import { productionNeeds } from "@/lib/i18n/fr/production-needs";
 import { MAX_HEADCOUNT } from "@/lib/production/roles";
@@ -26,10 +25,16 @@ export function ImportHeadcountField({
 }) {
   const errorId = `${id}-error`;
   return (
-    <div className="mt-1 flex flex-col gap-1.5">
-      <Label htmlFor={id} required>
-        {fr.productionNeeds.fields.headcount}
-      </Label>
+    <FieldFrame
+      label={fr.productionNeeds.fields.headcount}
+      htmlFor={id}
+      required
+      error={
+        invalid ? fr.productionImport.errors.headcount(MAX_HEADCOUNT) : null
+      }
+      errorId={errorId}
+      className="mt-1"
+    >
       <Input
         id={id}
         type="number"
@@ -44,11 +49,6 @@ export function ImportHeadcountField({
         aria-describedby={invalid ? errorId : undefined}
         className="w-28"
       />
-      <FieldError id={errorId}>
-        {invalid
-          ? fr.productionImport.errors.headcount(MAX_HEADCOUNT)
-          : undefined}
-      </FieldError>
-    </div>
+    </FieldFrame>
   );
 }

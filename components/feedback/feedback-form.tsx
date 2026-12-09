@@ -8,6 +8,7 @@ import { ScreenshotField } from "@/components/feedback/screenshot-field";
 import { useScreenshotAttachments } from "@/components/feedback/use-screenshot-attachments";
 import { ChipChoice } from "@/components/ui/chip-choice";
 import { DialogFormActions } from "@/components/ui/dialog-form-actions";
+import { FormRows } from "@/components/ui/form-row";
 import { VoiceFieldControl } from "@/components/voice/voice-field-control";
 import type { FieldErrors } from "@/lib/auth/form-state";
 import { sendFeedback } from "@/lib/feedback/actions";
@@ -126,29 +127,30 @@ export function FeedbackForm({
       noValidate
       className="flex flex-col gap-5"
     >
-      <ChipChoice
-        name="kind"
-        legend={t.kind}
-        required
-        fill
-        options={FEEDBACK_KINDS.map((k) => ({ value: k, label: t.kinds[k] }))}
-        value={kind}
-        onChange={(next) => next && setKind(next)}
-        hint={kind ? t.kindHints[kind] : undefined}
-        error={errors.kind}
-      />
+      <FormRows>
+        <ChipChoice
+          name="kind"
+          legend={t.kind}
+          required
+          fill
+          options={FEEDBACK_KINDS.map((k) => ({ value: k, label: t.kinds[k] }))}
+          value={kind}
+          onChange={(next) => next && setKind(next)}
+          error={errors.kind}
+        />
 
-      <TextareaField
-        name="message"
-        label={t.message}
-        hint={t.messageHint}
-        required
-        rows={4}
-        maxLength={FEEDBACK_MESSAGE_MAX}
-        defaultValue={initial?.message}
-        error={errors.message}
-        addon={<VoiceFieldControl fieldId="message" />}
-      />
+        <TextareaField
+          name="message"
+          label={t.message}
+          hint={t.messageHint}
+          required
+          rows={4}
+          maxLength={FEEDBACK_MESSAGE_MAX}
+          defaultValue={initial?.message}
+          error={errors.message}
+          addon={<VoiceFieldControl fieldId="message" />}
+        />
+      </FormRows>
 
       <ScreenshotField
         kept={screenshots.kept}
@@ -161,18 +163,19 @@ export function FeedbackForm({
       />
 
       {toNotion && (
-        <ChipChoice
-          name="priority"
-          legend={t.review.priority}
-          fill
-          options={FEEDBACK_PRIORITIES.map((p) => ({
-            value: p,
-            label: t.priorities[p],
-          }))}
-          value={priority}
-          onChange={(next) => next && setPriority(next)}
-          hint={priority ? t.review.priorityHints[priority] : undefined}
-        />
+        <FormRows>
+          <ChipChoice
+            name="priority"
+            legend={t.review.priority}
+            fill
+            options={FEEDBACK_PRIORITIES.map((p) => ({
+              value: p,
+              label: t.priorities[p],
+            }))}
+            value={priority}
+            onChange={(next) => next && setPriority(next)}
+          />
+        </FormRows>
       )}
 
       {page && (

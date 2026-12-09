@@ -11,7 +11,7 @@ import { treasury } from "@/lib/i18n/fr/treasury";
 const t = treasury.incomes;
 
 /**
- * Finance › Factures as Dépenses' page: the search on the left, the views
+ * Finance › Entrées as Dépenses' page: the search on the left, the views
  * and the « + » on the right (set by the page), then the table; the search
  * runs on the invoice, its label, the client and its project or artist.
  */

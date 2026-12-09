@@ -1,12 +1,10 @@
-import Link from "next/link";
 import { StepSection } from "@/components/shell/journey/step-section";
 
 import { AudioFileCard } from "@/components/master-workflow/shared/audio-file-card";
 import { TitlesCallout } from "@/components/master-workflow/shared/titles-callout";
-import { buttonVariants, ButtonRoll } from "@/components/ui/button";
-import { FactRow, FactRows } from "@/components/ui/fact-row";
+import { FactCard, FactCards } from "@/components/ui/fact-card";
+import { FactSourceHint } from "@/components/ui/fact-source-hint";
 import { ToneCallout } from "@/components/ui/tone-callout";
-import { routes } from "@/lib/auth/redirects";
 import { masterFinal } from "@/lib/i18n/fr/master-final";
 import { masterWorkflow } from "@/lib/i18n/fr/master-workflow";
 import { masterReceived } from "@/lib/i18n/fr/master-received";
@@ -69,10 +67,10 @@ export function FinalStep({
           received={received?.get(title.id) ?? null}
         />
       ))}
-      {allFinal && (missing > 0 || others.length === 0) && (
-        <ToneCallout tone={missing ? "info" : "success"}>
-          {missing ? t.missing(missing) : t.done}
-        </ToneCallout>
+      {/* « Tous les livrables sont reçus » in green left the screen: the
+          step's head says what is left, if anything (M-G11). */}
+      {allFinal && missing > 0 && (
+        <ToneCallout tone="info">{t.missing(missing)}</ToneCallout>
       )}
       {allFinal && others.length > 0 && (
         <TitlesCallout
@@ -132,7 +130,10 @@ function TitleFinal({
                 ? { tone: "success", label: t.atCatalogue }
                 : { tone: "neutral", label: t.notYet }
             }
-            line={
+            // Its ISRC on the card; « Origine » and « Repris par » leave the
+            // screen (audit du 04/12/2026, M-G11: the frieze and the
+            // Distribution say what follows).
+            line={[
               title.final
                 ? t.validated(
                     title.final.number,
@@ -143,115 +144,66 @@ function TitleFinal({
                     formatShortDay(title.before?.addedAt ?? "", {
                       bare: true,
                     }),
-                  )
-            }
+                  ),
+              title.isrc ? t.isrcLine(title.isrc) : null,
+            ]
+              .filter(Boolean)
+              .join(" · ")}
           />
-          <FactRows>
-            <FactRow
-              label={t.catalogue}
-              value={t.catalogueValue(title.title, title.isrc)}
-              source={t.catalogueSource}
-            />
-            <FactRow
-              label={t.lineage}
-              value={
-                <span className="flex flex-col">
-                  {title.lineage.source && (
-                    <span>
-                      {t.lineageSource(title.lineage.source.fileName)}
-                    </span>
-                  )}
-                  {title.lineage.mixFinal && (
-                    <span>
-                      {t.lineageMix(
-                        title.lineage.mixFinal.number,
-                        title.lineage.mixFinal.fileName,
-                      )}
-                    </span>
-                  )}
-                  {title.final && (
-                    <span>
-                      {t.lineageMaster(
-                        title.final.number,
-                        title.final.fileName,
-                      )}
-                    </span>
-                  )}
-                </span>
-              }
-            />
-            <FactRow
-              label={t.unlocks}
-              value={
-                <span className="flex flex-col">
-                  <span>{t.unlocksDistribution}</span>
-                  <span>{t.unlocksLegal(title.durationSeconds)}</span>
-                </span>
-              }
-              side={
-                <Link
-                  // The title's release (its own, or the compilation).
-                  href={`${routes.projectRelease(view.projectId)}?titre=${title.id}`}
-                  className={buttonVariants({ variant: "outline", size: "sm" })}
-                >
-                  <ButtonRoll>{t.toDistribution}</ButtonRoll>
-                </Link>
-              }
-            />
-          </FactRows>
         </>
       )}
       {!received && title.deliverables.length > 0 && (
         <StepSection title={t.deliverables}>
-          <FactRows>
-            {title.deliverables.map((d) => (
-              <FactRow
-                key={d.key}
-                label={labels[d.key]}
-                value={
-                  d.fileName ? (
-                    <b className="font-semibold break-all">{d.fileName}</b>
-                  ) : d.received ? (
-                    t.received
-                  ) : (
-                    t.expected
-                  )
-                }
-                source={
-                  d.viaLink && d.at
-                    ? t.receivedVia(formatShortInstant(d.at), view.engineer)
-                    : d.received
-                      ? t.receivedSource(null)
-                      : t.expectedSource
-                }
-                state={
-                  d.received
-                    ? { tone: "success", label: t.received }
-                    : { tone: "neutral", label: t.expected }
-                }
-                side={
-                  view.canEdit &&
-                  !d.received && (
-                    <DeliverableReceived
-                      projectId={view.projectId}
-                      masterId={title.id}
-                      deliverable={d.key}
+          {/* A deliverable = a card: received, its file; expected, a dashed
+              place that says whom we wait for (M-G11). */}
+          <FactCards>
+            {title.deliverables.map((d) =>
+              d.received ? (
+                <FactCard
+                  key={d.key}
+                  label={labels[d.key]}
+                  value={
+                    <span className="break-all">
+                      {d.fileName ?? t.received}
+                    </span>
+                  }
+                  badge={
+                    <FactSourceHint
+                      label={
+                        d.viaLink && d.at
+                          ? t.receivedVia(
+                              formatShortInstant(d.at),
+                              view.engineer,
+                            )
+                          : t.receivedSource(null)
+                      }
                     />
-                  )
-                }
-              />
-            ))}
-          </FactRows>
-          {view.engineer &&
-            title.final &&
-            title.deliverables.some((d) => !d.received) && (
-              <p className="text-[length:var(--type-caption)] text-[color:var(--text-secondary)]">
-                {t.waitingEngineer(
-                  view.engineer,
-                  title.deliverables.filter((d) => !d.received).length,
-                )}
-              </p>
+                  }
+                />
+              ) : (
+                <div
+                  key={d.key}
+                  className="flex min-w-0 flex-col gap-1.5 rounded-xl border border-dashed border-[color:var(--border-default)] p-4"
+                >
+                  <span className="text-caption text-[color:var(--text-secondary)]">
+                    {labels[d.key]}
+                  </span>
+                  <span className="text-body-sm font-semibold text-[color:var(--text-secondary)]">
+                    {view.engineer ? t.waitingFor(view.engineer) : t.expected}
+                  </span>
+                  {view.canEdit && (
+                    <span className="mt-auto pt-1">
+                      <DeliverableReceived
+                        projectId={view.projectId}
+                        masterId={title.id}
+                        deliverable={d.key}
+                      />
+                    </span>
+                  )}
+                </div>
+              ),
             )}
+          </FactCards>
         </StepSection>
       )}
     </section>

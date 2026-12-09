@@ -39,8 +39,9 @@ export function NewDealButton({
         open={open}
         onOpenChange={setOpen}
         title={t.title}
-        description={options.own ? t.ownDescription : t.description}
         closeLabel={fr.dialogs.close}
+        // Its type, three segments, needs the room of a row.
+        size="medium"
       >
         {open && (
           <NewDealForm

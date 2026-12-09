@@ -57,7 +57,7 @@ export async function loadTitleBoard(
       supabase
         .from("deals")
         .select(
-          "id, participation_id, stage, agreement_status, stage_changed_at, next_action, next_action_on, follow_up_on, assignee_person_id, assignee:people!deals_assignee_person_id_fkey(first_name, last_name)",
+          "id, participation_id, stage, agreement_status, stage_changed_at, next_action, next_action_on, follow_up_on, due_on, assignee_person_id, assignee:people!deals_assignee_person_id_fkey(first_name, last_name)",
         )
         .eq("project_id", project.id)
         .not("participation_id", "is", null),
@@ -211,6 +211,7 @@ export async function loadTitleBoard(
       nextAction: row.next_action,
       nextActionOn: row.next_action_on,
       followUpOn: row.follow_up_on,
+      dueOn: row.due_on,
     });
     dealsOf.set(row.participation_id, list);
   }

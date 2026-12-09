@@ -1,205 +1,125 @@
-import { ControlRow } from "@/components/legal/readiness/control-row";
-import {
-  SacemPolicyToggle,
-  ValidateReleaseButton,
-} from "@/components/legal/readiness/readiness-gestures";
+import { IconChevronDown } from "nucleo-sharp-essential";
+
+import { BlockCard } from "@/components/legal/readiness/block-card";
+import { ControlLines } from "@/components/legal/readiness/control-lines";
+import { PolicyMenu } from "@/components/legal/readiness/policy-menu";
+import { ValidateReleaseButton } from "@/components/legal/readiness/readiness-gestures";
 import { LegalStepFrame } from "@/components/legal/legal-step-frame";
 import { StepSection } from "@/components/shell/journey/step-section";
-import { Fold } from "@/components/ui/fold";
-import { StatCards } from "@/components/ui/stat-cards";
+import { FactSourceHint } from "@/components/ui/fact-source-hint";
 import { ToneCallout } from "@/components/ui/tone-callout";
-import { legalDemarches } from "@/lib/i18n/fr/legal-demarches";
 import { legalReadiness } from "@/lib/i18n/fr/legal-readiness";
 import { legalJourneyContext } from "@/lib/legal/journey-context";
-import {
-  READINESS_DOMAINS,
-  type LegalReadiness,
-  type ReadinessControl,
-} from "@/lib/legal/readiness/controls";
+import type { LegalReadiness } from "@/lib/legal/readiness/controls";
 import { LEGAL_READY_KEY } from "@/lib/ui/legal-steps";
 import { formatDay } from "@/lib/utils/day";
 
-const fr = { legalDemarches, legalReadiness };
-
+const fr = { legalReadiness };
 const t = fr.legalReadiness;
-const muted =
-  "text-[length:var(--type-body-sm)] text-[color:var(--text-secondary)]";
 
 /**
- * « Prêt pour la sortie » (ticket Juridique 08, recette Juridique V1,
- * JUR-07): at the top, where the release stands — not ready, ready to be
- * validated, validated, delivered to the distributor —, the direction's
- * decision and the next action, then three figures (the direction's
- * validation is the decision, not a control counted); the blocks and the
- * points to follow only when there are some; every control by domain and
- * the label's policy folded.
+ * « Prêt pour la sortie » (ticket Juridique 08, JUR-07; proto du Juridique
+ * validé le 07/12/2026, lot 6): the verdict in one line, the label's policy
+ * in its « ⋯ » (the direction); « Ce qui bloque la sortie », a card per
+ * block with whom it waits for and « Corriger dans … » (the direction's
+ * waiver beside it); « À suivre » in lines; « Fait » folded; the direction's
+ * « Valider la sortie avant The Orchard » last, once nothing blocks. No
+ * tiles: their figures are the sections' titles (audit, G5); the source
+ * behind an ⓘ (G6). The verdict is computed, never stored.
  */
 export async function ReadyStep({ projectId }: { projectId: string }) {
-  const { readiness, clearances, project } =
+  const { readiness, clearances, viewerName } =
     await legalJourneyContext(projectId);
   const canDecide = clearances.canValidate;
   const r = readiness;
+  const open = Boolean(r && !r.validated);
+  const done = r ? r.controls.filter((c) => c.status === "ok" && !c.final) : [];
+  const follow = r ? r.toFollow.filter((c) => !c.final) : [];
   return (
     <LegalStepFrame projectId={projectId} stepKey={LEGAL_READY_KEY}>
       {r && (
-        <div className="flex flex-col gap-3.5 modern:gap-4">
-          <Verdict
-            r={r}
-            canDecide={canDecide}
-            owner={project.ownerName ?? t.head.projectOwner}
-          />
-          {!r.validated &&
-            canDecide &&
-            (r.verdict !== "no" ? (
-              <div className="flex flex-col gap-1.5">
-                <ValidateReleaseButton projectId={projectId} />
-                <p className={muted}>
-                  {t.head.validateNote(r.toFollow.length)}
-                </p>
-              </div>
-            ) : (
-              <p className={muted}>{t.validate.closed}</p>
-            ))}
-          <StatCards
-            columns={3}
-            stats={[
-              {
-                label: t.tiles.controls,
-                value: t.tiles.controlsValue(r.counted.ok, r.counted.total),
-              },
-              {
-                label: t.tiles.blocking,
-                value: String(r.blocking.length),
-                hint: t.tiles.blockingHint(r.blocking.length),
-              },
-              {
-                label: t.tiles.follow,
-                value: String(r.toFollow.length),
-                hint: t.tiles.followHint(r.toFollow.length),
-              },
-            ]}
-          />
-          <Controls
-            title={t.blockingTitle}
-            rows={r.blocking}
-            projectId={projectId}
-            canDecide={canDecide && !r.validated}
-          />
-          <Controls
-            title={t.followTitle}
-            rows={r.toFollow}
-            projectId={projectId}
-            canDecide={canDecide && !r.validated}
-          />
-          <Fold
-            summary={`${t.all} · ${t.allCount(r.counted.ok, r.counted.total)}`}
-          >
-            <div className="flex flex-col gap-3">
-              {READINESS_DOMAINS.map((domain) => {
-                const rows = r.controls.filter((c) => c.domain === domain);
-                return rows.length > 0 ? (
-                  <Controls
-                    key={domain}
-                    title={t.domains[domain]}
-                    rows={rows}
-                    projectId={projectId}
-                    canDecide={false}
-                  />
-                ) : null;
-              })}
-              <section className="flex flex-col gap-1.5 rounded-xl bg-[var(--surface-soft)] p-3.5 modern:p-4">
-                <h4 className="text-[length:var(--type-body-sm)] font-semibold">
-                  {t.policy.title}
-                </h4>
-                <p className={muted}>{t.policy.body(r.sacemBlocks)}</p>
-                <span className="text-[length:var(--type-micro)] text-[color:var(--text-tertiary)]">
-                  {t.policy.by}
-                </span>
-                {canDecide && !r.validated && (
-                  <SacemPolicyToggle
-                    projectId={projectId}
-                    sacemBlocks={r.sacemBlocks}
-                  />
-                )}
-              </section>
+        <div className="flex flex-col gap-6">
+          <div className="flex items-start gap-2">
+            <div className="min-w-0 flex-1">
+              <Verdict r={r} />
             </div>
-          </Fold>
+            {canDecide && open && (
+              <PolicyMenu projectId={projectId} sacemBlocks={r.sacemBlocks} />
+            )}
+          </div>
+          {r.blocking.length > 0 && (
+            <StepSection title={t.sections.blocking(r.blocking.length)}>
+              <ul className="grid gap-3 sm:grid-cols-2 xl:grid-cols-3">
+                {r.blocking.map((c) => (
+                  <BlockCard
+                    key={c.key}
+                    projectId={projectId}
+                    control={c}
+                    viewer={viewerName}
+                    canDecide={canDecide && open}
+                  />
+                ))}
+              </ul>
+            </StepSection>
+          )}
+          {follow.length > 0 && (
+            <StepSection title={t.sections.follow(follow.length)}>
+              <ControlLines rows={follow} viewer={viewerName} />
+            </StepSection>
+          )}
+          {done.length > 0 && (
+            <details className="group/done flex flex-col gap-3">
+              <summary className="flex cursor-pointer list-none items-center gap-1.5 self-start rounded-md py-1 text-body-sm text-[color:var(--text-secondary)] outline-none hover:text-foreground focus-visible:outline-2 focus-visible:outline-[color:var(--focus-ring)] [&::-webkit-details-marker]:hidden">
+                {t.sections.done(done.length)}
+                <IconChevronDown
+                  aria-hidden
+                  className="size-3 transition-transform group-open/done:rotate-180"
+                />
+              </summary>
+              <div className="pt-3">
+                <ControlLines rows={done} viewer={viewerName} done />
+              </div>
+            </details>
+          )}
+          {/* The direction decides last, at the foot (PRINCIPES 4). */}
+          {open && canDecide && r.verdict !== "no" && (
+            <div className="flex items-center gap-1">
+              <ValidateReleaseButton projectId={projectId} />
+              <FactSourceHint label={t.head.validateNote(r.toFollow.length)} />
+            </div>
+          )}
         </div>
       )}
     </LegalStepFrame>
   );
 }
 
-/** The release's state at the top, with the decision and the next action
- * (not said when it is the reader's own: « À vous » already says it). */
-function Verdict({
-  r,
-  canDecide,
-  owner,
-}: {
-  r: LegalReadiness;
-  canDecide: boolean;
-  owner: string;
-}) {
-  const h = t.head;
-  const first = r.blocking[0];
-  const [tone, title, body] = r.deliveredOn
+/** Where the release stands, in one line. */
+function Verdict({ r }: { r: LegalReadiness }) {
+  const v = t.verdict;
+  const waivedBy = r.controls.find((c) => c.waiver)?.waiver?.by;
+  const [tone, title, sub] = r.deliveredOn
     ? ([
         "success",
-        h.delivered,
-        h.deliveredBody(formatDay(r.deliveredOn)),
+        v.delivered,
+        v.deliveredOn(formatDay(r.deliveredOn)),
       ] as const)
     : r.validated
       ? ([
           "success",
-          h.validated,
-          h.validatedBody(r.validated.by, r.validated.at),
+          v.validated,
+          v.validatedBy(r.validated.by, r.validated.at),
         ] as const)
       : r.verdict === "no"
-        ? (["danger", h.no, h.undecided] as const)
-        : (["warning", h.ready, h.undecided] as const);
-  const next = r.deliveredOn
-    ? null
-    : r.validated
-      ? h.next(h.distribution, h.nextDeliver)
-      : first
-        ? h.next(first.responsible ?? owner, first.next ?? first.label)
-        : canDecide
-          ? null
-          : h.next(fr.legalDemarches.direction, h.nextValidate);
+        ? (["danger", v.no, v.blocking(r.blocking.length)] as const)
+        : ([
+            "info",
+            v.ready,
+            waivedBy ? v.waived(waivedBy) : v.nothing,
+          ] as const);
   return (
-    <ToneCallout tone={tone} as="div" contentClassName="flex flex-col gap-1">
-      <h3 className="font-semibold">{title}</h3>
-      <p>{body}</p>
-      {next && <p>{next}</p>}
+    <ToneCallout tone={tone} role="status">
+      <b className="font-semibold">{title}</b> · {sub}
     </ToneCallout>
-  );
-}
-
-function Controls({
-  title,
-  rows,
-  projectId,
-  canDecide,
-}: {
-  title: string;
-  rows: ReadinessControl[];
-  projectId: string;
-  canDecide: boolean;
-}) {
-  if (rows.length === 0) return null;
-  return (
-    <StepSection title={title}>
-      <ul className="flex flex-col divide-y divide-[color:var(--border-hairline)] rounded-xl border border-[color:var(--border-hairline)] bg-card">
-        {rows.map((c) => (
-          <ControlRow
-            key={c.key}
-            projectId={projectId}
-            control={c}
-            canDecide={canDecide}
-          />
-        ))}
-      </ul>
-    </StepSection>
   );
 }

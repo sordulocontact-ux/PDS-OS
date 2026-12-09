@@ -4,9 +4,8 @@ import { OptionSelect } from "@/components/framing/option-select";
 import { Button } from "@/components/ui/button";
 import { SearchSelect } from "@/components/ui/search-select";
 import { Input } from "@/components/ui/input";
-import { Label } from "@/components/ui/label";
+import { FormRow } from "@/components/ui/form-row";
 import {
-  BUDGET_FAMILIES,
   suggestBudgetFamily,
   suggestBudgetLink,
   type BudgetDeliverable,
@@ -56,7 +55,6 @@ export function BudgetClassificationFields({
     onChange({ ...value, ...patch });
   const families = { [NONE]: t.none, ...fr.budget.families };
   const suggested = label.trim() ? suggestBudgetFamily(label) : null;
-  const shownFamily = BUDGET_FAMILIES.find((f) => f === value.family);
   const offered = deliverables.filter(
     (d) => value.leverId === NONE || d.leverId === value.leverId,
   );
@@ -70,8 +68,7 @@ export function BudgetClassificationFields({
 
   return (
     <>
-      <div className="grid gap-1.5">
-        <Label htmlFor="budget-family">{t.family}</Label>
+      <FormRow label={t.family} htmlFor="budget-family">
         {/* 16 postes: searched as one types (retour du 09/11/2026). */}
         <SearchSelect
           id="budget-family"
@@ -83,11 +80,6 @@ export function BudgetClassificationFields({
           emptyLabel={t.familyNone}
           fill
         />
-        {shownFamily && (
-          <p className="text-caption text-muted-foreground">
-            {fr.budget.familyHints[shownFamily]}
-          </p>
-        )}
         {suggested && suggested.family !== value.family && (
           <p className="flex flex-wrap items-center gap-2 text-sm text-[color:var(--text-secondary)]">
             {t.suggestion(fr.budget.families[suggested.family], suggested.word)}
@@ -107,12 +99,15 @@ export function BudgetClassificationFields({
             </Button>
           </p>
         )}
-      </div>
+      </FormRow>
       {value.family === "other" && (
-        <div className="grid gap-1.5">
-          <Label htmlFor="budget-family-detail" required>
-            {t.familyDetail}
-          </Label>
+        <FormRow
+          label={t.familyDetail}
+          htmlFor="budget-family-detail"
+          required
+          error={detailError ? t.familyDetailRequired : null}
+          errorId="budget-family-detail-error"
+        >
           <Input
             id="budget-family-detail"
             maxLength={120}
@@ -123,20 +118,11 @@ export function BudgetClassificationFields({
             }
             onChange={(event) => set({ familyDetail: event.target.value })}
           />
-          {detailError && (
-            <p
-              id="budget-family-detail-error"
-              className="text-caption text-error"
-            >
-              {t.familyDetailRequired}
-            </p>
-          )}
-        </div>
+        </FormRow>
       )}
       {afterFamily}
       {levers.length > 0 && (
-        <div className="grid gap-1.5">
-          <Label htmlFor="budget-lever">{t.lever}</Label>
+        <FormRow label={t.lever} htmlFor="budget-lever">
           <OptionSelect
             id="budget-lever"
             fill
@@ -148,11 +134,10 @@ export function BudgetClassificationFields({
             value={value.leverId}
             onChange={(leverId) => set({ leverId, deliverableId: NONE })}
           />
-        </div>
+        </FormRow>
       )}
       {offered.length > 0 && (
-        <div className="grid gap-1.5">
-          <Label htmlFor="budget-deliverable">{t.deliverable}</Label>
+        <FormRow label={t.deliverable} htmlFor="budget-deliverable">
           <OptionSelect
             id="budget-deliverable"
             fill
@@ -183,7 +168,7 @@ export function BudgetClassificationFields({
               </Button>
             </p>
           )}
-        </div>
+        </FormRow>
       )}
     </>
   );

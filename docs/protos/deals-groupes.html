@@ -1,0 +1,452 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+</head>
+<body style="margin:0">
+<title>Groupes des deals</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Google+Sans+Flex:wght@400..700&family=Geist+Mono:wght@400;500&display=swap">
+<style>
+/* PDS OS, liste des deals (/app/deals) : coquille à gauche, onglets + recherche + tableau à droite.
+   Tokens de app/globals.css (style de Finance partout), Google Sans Flex 15 px en 450, 550 pour ce qui ressort. */
+:root{
+  --surface-app:#fbfbfb;--surface-page:#ffffff;--surface-raised:#ffffff;--surface-soft:#f4f4f4;--surface-sunken:#ececec;
+  --surface-inverse:#000000;--text-primary:#000000;--text-secondary:#5e5e5e;--text-tertiary:#767676;--text-on-dark:#ffffff;
+  --border-hairline:#ececec;--border-default:#d4d4d4;--border-field:#dcdcdc;--border-hover:#afafaf;
+  --selection:#155dfc;--selection-bg:rgb(21 93 252 / .07);
+  --tone-danger-bg:#fce1df;--tone-danger-fg:#9a1b1b;--error:#d92d20;
+  --dot-info:#155dfc;--dot-success:#16a34a;--dot-neutral:#8f8f8f;--dot-warning:#d97706;
+  --veil:rgb(0 0 0 / .32);--shadow:0 12px 40px rgb(0 0 0 / .14);
+  --glass:rgb(18 18 18 / .92);--glass-fg:#ffffff;--glass-2:#b5b5b5;--glass-on:#ffffff;--glass-on-fg:#000000;--glass-line:rgb(255 255 255 / .18);
+  --sans:"Google Sans Flex",ui-sans-serif,system-ui,-apple-system,"Segoe UI",sans-serif;
+  --mono:"Geist Mono",ui-monospace,"SF Mono",Menlo,monospace;
+  --r-card:8px;--r-ctl:6px;--ease:cubic-bezier(.23,1,.32,1);
+}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){
+  --surface-app:#0a0a0a;--surface-page:#0f0f0f;--surface-raised:#161616;--surface-soft:rgb(255 255 255 / .05);--surface-sunken:rgb(255 255 255 / .08);
+  --surface-inverse:#ededed;--text-primary:#ededed;--text-secondary:#a8a8a8;--text-tertiary:#8f8f8f;--text-on-dark:#0f0f0f;
+  --border-hairline:rgb(255 255 255 / .08);--border-default:rgb(255 255 255 / .16);--border-field:rgb(255 255 255 / .14);--border-hover:rgb(255 255 255 / .28);
+  --selection:#3b7bff;--selection-bg:rgb(59 123 255 / .16);
+  --tone-danger-bg:#3a1616;--tone-danger-fg:#ff9b94;--error:#ff6b61;
+  --dot-info:#3b7bff;--dot-success:#2fbf62;--dot-neutral:#7a7a7a;--dot-warning:#e0a030;
+  --veil:rgb(0 0 0 / .6);--shadow:0 12px 40px rgb(0 0 0 / .55);
+  --glass:rgb(38 38 38 / .94);--glass-on:#ededed;--glass-on-fg:#0f0f0f;color-scheme:dark}}
+:root[data-theme="dark"]{
+  --surface-app:#0a0a0a;--surface-page:#0f0f0f;--surface-raised:#161616;--surface-soft:rgb(255 255 255 / .05);--surface-sunken:rgb(255 255 255 / .08);
+  --surface-inverse:#ededed;--text-primary:#ededed;--text-secondary:#a8a8a8;--text-tertiary:#8f8f8f;--text-on-dark:#0f0f0f;
+  --border-hairline:rgb(255 255 255 / .08);--border-default:rgb(255 255 255 / .16);--border-field:rgb(255 255 255 / .14);--border-hover:rgb(255 255 255 / .28);
+  --selection:#3b7bff;--selection-bg:rgb(59 123 255 / .16);
+  --tone-danger-bg:#3a1616;--tone-danger-fg:#ff9b94;--error:#ff6b61;
+  --dot-info:#3b7bff;--dot-success:#2fbf62;--dot-neutral:#7a7a7a;--dot-warning:#e0a030;
+  --veil:rgb(0 0 0 / .6);--shadow:0 12px 40px rgb(0 0 0 / .55);
+  --glass:rgb(38 38 38 / .94);--glass-on:#ededed;--glass-on-fg:#0f0f0f;color-scheme:dark}
+
+*{box-sizing:border-box}
+html,body{min-height:100%}
+body{background:var(--surface-page);color:var(--text-primary);font-family:var(--sans);font-weight:450;font-size:15px;line-height:22px;letter-spacing:-.01em;-webkit-font-smoothing:antialiased}
+button,input{font:inherit;color:inherit;letter-spacing:inherit}
+h1,p{margin:0;font-weight:inherit}
+:focus-visible{outline:2px solid var(--selection);outline-offset:2px}
+svg{flex-shrink:0}
+.f3{color:var(--text-tertiary)}
+.cap{font-size:13px;line-height:18px}
+.mono{font-family:var(--mono);font-size:13px;letter-spacing:-.02em;font-variant-numeric:tabular-nums}
+
+/* Coquille */
+.shell{display:flex;min-height:100dvh}
+.side{position:sticky;top:0;height:100dvh;width:232px;flex-shrink:0;border-right:1px solid var(--border-hairline);background:var(--surface-app);display:flex;flex-direction:column;padding:12px 10px;overflow-y:auto}
+.side .brand{display:flex;align-items:center;gap:10px;height:40px;padding:0 8px;font-weight:550}
+.side .brand i{width:26px;height:26px;border-radius:6px;background:var(--surface-inverse);color:var(--text-on-dark);display:grid;place-items:center;font-style:normal;font-size:12px}
+.side .grp{font-size:12px;color:var(--text-tertiary);padding:14px 8px 4px}
+.side ul{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:1px}
+.side ul.first{margin-top:12px}
+.side a{display:flex;align-items:center;gap:10px;height:34px;padding:0 8px;border-radius:var(--r-ctl);color:var(--text-secondary);text-decoration:none}
+.side a[aria-current="page"]{background:var(--surface-sunken);color:var(--text-primary);font-weight:550}
+.side .me{margin-top:auto;display:flex;align-items:center;gap:10px;padding:8px;font-size:14px;line-height:18px}
+.av{width:28px;height:28px;border-radius:50%;background:var(--surface-sunken);display:grid;place-items:center;font-size:11px;font-weight:550;color:var(--text-secondary);flex-shrink:0}
+.main{flex:1;min-width:0}
+.mbar{display:none}
+.ib{width:36px;height:36px;display:grid;place-items:center;border:0;background:none;border-radius:var(--r-ctl);cursor:pointer;color:var(--text-secondary)}
+.page{max-width:1320px;margin:0 auto;padding-block:20px 200px;padding-left:max(24px,env(safe-area-inset-left,0px));padding-right:max(24px,env(safe-area-inset-right,0px));display:flex;flex-direction:column;gap:16px}
+.page h1{font-size:20px;line-height:28px;font-weight:550;letter-spacing:-.02em}
+
+/* Onglets, recherche, actions */
+.bar{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+.views{display:flex;gap:2px;padding:3px;border:1px solid var(--border-hairline);border-radius:var(--r-card);background:var(--surface-raised);max-width:100%;overflow-x:auto}
+.views button{display:inline-flex;align-items:center;gap:7px;height:32px;padding:0 12px;border:0;border-radius:5px;background:none;color:var(--text-secondary);cursor:pointer;white-space:nowrap}
+.views button[aria-current="page"]{background:var(--surface-sunken);color:var(--text-primary);font-weight:550}
+.views .n{color:var(--text-tertiary);font-weight:450}
+.search{flex:1 1 240px;min-width:0;display:flex;align-items:center;gap:8px;height:40px;padding:0 12px;border:1px solid var(--border-hairline);border-radius:var(--r-card);background:var(--surface-raised);color:var(--text-tertiary)}
+.search input{flex:1;min-width:0;border:0;background:none;outline:0;color:var(--text-primary)}
+.search input::placeholder{color:var(--text-tertiary)}
+.search:focus-within{border-color:var(--border-hover)}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;height:40px;padding:0 14px;border-radius:var(--r-ctl);border:1px solid var(--surface-inverse);background:var(--surface-inverse);color:var(--text-on-dark);cursor:pointer;white-space:nowrap;font-weight:550}
+.btn.o{background:var(--surface-raised);color:var(--text-primary);border-color:var(--border-hairline)}
+.btn:active{transform:scale(.97)}
+
+/* Tableau */
+.tw{border:1px solid var(--border-hairline);border-radius:var(--r-card);background:var(--surface-raised);overflow-x:auto}
+.tw.col{overflow:visible}
+table{width:100%;border-collapse:collapse;table-layout:fixed}
+th{height:44px;padding:0 14px;text-align:left;font-weight:500;color:var(--text-secondary);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+th .hi{display:inline-flex;align-items:center;gap:8px}
+th+th,td+td{border-left:1px solid var(--border-hairline)}
+td{height:56px;padding:8px 14px;border-top:1px solid var(--border-hairline);vertical-align:middle;overflow:hidden;text-overflow:ellipsis}
+th.c-kind{width:150px}th.c-stage{width:200px}th.c-by{width:180px}th.c-pj{width:170px}.kt th.c-due{width:230px}.kt th.c-kind{width:120px}.kt th.c-by{width:160px}
+.colt th.c-proj{width:200px}.colt th.c-kind{width:110px}.colt th.c-stage{width:184px}.colt th.c-due{width:210px}.colt th.c-by{width:150px}
+.media{display:flex;align-items:center;gap:12px;min-width:0}
+.ph{width:32px;height:32px;border-radius:50%;background:var(--surface-sunken);display:grid;place-items:center;font-size:12px;font-weight:550;color:var(--text-tertiary);flex-shrink:0;letter-spacing:0}
+.ph.sq{border-radius:6px}
+.mt{display:flex;flex-direction:column;min-width:0}
+.lnk{color:inherit;text-decoration:none;font-weight:500;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.msub{font-size:13px;line-height:18px;color:var(--text-tertiary);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.msub:empty{display:none}
+.msub .ph-only{display:none}
+.proj{border-radius:3px}
+.dot{display:inline-flex;align-items:center;gap:8px;white-space:nowrap}
+.dot::before{content:"";width:7px;height:7px;border-radius:50%;background:var(--dot-neutral);flex-shrink:0}
+.dot.info::before{background:var(--dot-info)}.dot.success::before{background:var(--dot-success)}.dot.warning::before{background:var(--dot-warning)}
+.clamp{display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.badge{display:inline-flex;align-items:center;height:22px;padding:0 8px;border-radius:999px;font-size:12px;font-weight:550;white-space:nowrap;background:var(--tone-danger-bg);color:var(--tone-danger-fg)}
+.late{color:var(--error);font-weight:500}
+.empty{padding:40px 16px;text-align:center;color:var(--text-secondary)}
+
+/* Bandeau de groupe */
+tr.g td{height:40px;padding:8px 14px;background:var(--surface-soft);border-left:0}
+tr.g{cursor:pointer}
+.gf{display:flex;align-items:center;gap:6px 24px;flex-wrap:wrap}
+.fold{display:inline-flex;align-items:center;gap:8px;border:0;background:none;padding:0;cursor:pointer;font-weight:600;color:var(--text-primary);min-width:0;max-width:100%;border-radius:3px}
+.fold .gt{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.fold svg{color:var(--text-tertiary);transition:transform .15s var(--ease)}
+.fold[aria-expanded="false"] svg{transform:rotate(-90deg)}
+.fold .n{color:var(--text-tertiary);font-weight:500}
+.aside{display:flex;align-items:center;gap:4px 16px;flex-wrap:wrap;color:var(--text-secondary)}
+/* Synthèse condensée : « n accords sur n » et sa jauge */
+.prog{display:inline-flex;align-items:center;gap:10px;white-space:nowrap;color:var(--text-secondary)}
+.prog .pb{width:56px;height:4px;border-radius:2px;background:var(--surface-sunken);overflow:hidden;flex-shrink:0}
+.prog .pb i{display:block;height:100%;background:var(--dot-success);border-radius:2px}
+.gsum{display:none}
+/* Projet en première colonne */
+td.pc{vertical-align:top;padding:17px 14px;height:auto;white-space:normal;overflow:visible}
+.pin .prog{flex-wrap:wrap;white-space:normal;gap:4px 10px}
+.pin{position:sticky;top:16px;display:flex;flex-direction:column;gap:6px;align-items:flex-start}
+.pin .pt{font-weight:600;color:inherit;text-decoration:none}
+tr.gs td{border-top-color:var(--border-default)}
+tbody tr.gs:first-child td{border-top-color:var(--border-hairline)}
+
+@keyframes halo{from{box-shadow:inset 0 0 0 2px var(--selection)}to{box-shadow:inset 0 0 0 2px transparent}}
+@keyframes halo-out{from{box-shadow:0 0 0 3px var(--selection)}to{box-shadow:0 0 0 3px transparent}}
+td.flash{animation:halo 1.5s var(--ease)}
+.proj.flash{animation:halo-out 1.5s var(--ease)}
+
+/* Barre du proto : la seule partie qui n'est pas le produit */
+.pbar{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(14px + env(safe-area-inset-bottom,0px));z-index:50;background:var(--glass);color:var(--glass-fg);border-radius:14px;padding:8px;display:flex;flex-direction:column;gap:6px;box-shadow:var(--shadow);width:min(900px,calc(100% - 24px));backdrop-filter:blur(10px)}
+.pbar .r1{display:flex;align-items:center;gap:6px;flex-wrap:wrap}
+.pbar .lab{font-size:12px;color:var(--glass-2);padding:0 6px;flex-shrink:0;width:68px}
+.pbar button{height:30px;padding:0 10px;border-radius:8px;border:0;background:none;color:var(--glass-fg);cursor:pointer;font-size:13px;white-space:nowrap;flex-shrink:0}
+.pbar button[aria-pressed="true"]{background:var(--glass-on);color:var(--glass-on-fg);font-weight:550}
+.pbar .reco{font-size:11px;opacity:.7;margin-left:6px}
+.pbar .why{font-size:12.5px;line-height:17px;color:var(--glass-2);padding:0 6px 2px}
+.pbar :focus-visible{outline-color:var(--glass-fg)}
+.veil{position:fixed;inset:0;background:var(--veil);z-index:54}
+
+@media (hover:hover) and (pointer:fine){
+  .side a:hover{color:var(--text-primary)}
+  tr.r:hover td:not(.pc){background:var(--surface-soft)}
+  .lnk:hover,.pin .pt:hover{text-decoration:underline}
+  .btn.o:hover{border-color:var(--border-hover)}
+  .views button:hover{color:var(--text-primary)}
+  .pbar button:hover{background:rgb(255 255 255 / .1)}
+  .pbar button[aria-pressed="true"]:hover{background:var(--glass-on)}
+}
+@media (max-width:1080px){.c-kind{display:none}}
+@media (max-width:900px){
+  .c-by,.c-pj{display:none}
+  .side{position:fixed;left:0;z-index:55;transform:translateX(-100%);transition:transform .2s var(--ease)}
+  .side.open{transform:none}
+  .mbar{display:flex;align-items:center;gap:10px;height:52px;position:sticky;top:env(safe-area-inset-top,0px);z-index:40;background:var(--surface-page);border-bottom:1px solid var(--border-hairline);font-weight:550;padding-left:max(8px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px))}
+  .page{padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px))}
+}
+@media (max-width:760px){
+  .c-due{display:none}
+  tr.g .c-stage .prog{display:none}
+  .gsum{display:flex;align-items:center;gap:4px 14px;flex-wrap:wrap;flex-basis:100%;padding-left:20px}
+  .btn span.lbl{display:none}
+}
+@media (max-width:560px){
+  .c-stage{display:none}
+  .msub .ph-only{display:inline}
+  .pbar .why{display:none}
+  .pbar .lab{width:auto}
+  .pbar .r1{flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none}
+}
+@media (prefers-reduced-motion:reduce){td.flash,.proj.flash{animation:none}.side,.fold svg{transition:none}.btn:active{transform:none}}
+</style>
+
+<div id="app"></div>
+<div id="layer"></div>
+<div id="pbar" class="pbar" role="region" aria-label="Commandes du prototype"></div>
+
+<script>
+// ---------- Icônes (trait fin) ----------
+const sv = (d, s = 16) => `<svg width="${s}" height="${s}" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.4" aria-hidden="true">${d}</svg>`;
+const I = {
+  chev: sv('<path d="m3.5 6 4.5 4.5L12.5 6"/>', 14),
+  search: sv('<circle cx="7" cy="7" r="4.5"/><path d="m10.5 10.5 3.5 3.5"/>'),
+  filter: sv('<path d="M2 3h12l-4.5 5.5V13l-3 1.5V8.5z"/>'),
+  menu: sv('<path d="M2 4.5h12M2 8h12M2 11.5h12"/>', 18),
+  deal: sv('<path d="M8 2v12M3 4.5h10M5 14h6M3 4.5 1.5 9a2 2 0 0 0 3.5 0zM13 4.5 11.5 9a2 2 0 0 0 3.5 0z"/>'),
+  kind: sv('<path d="M2 2.5h5.5l6.5 6.5-5 5L2.5 7.5z"/><circle cx="5.2" cy="5.2" r=".8"/>'),
+  step: sv('<path d="M3 3h8v6H3zM5.5 11.5H13V6"/>'),
+  next: sv('<path d="M2.5 3.5h11v10h-11zM5 2v3M11 2v3M5.5 9l1.7 1.7L10.5 7.5"/>'),
+  person: sv('<circle cx="8" cy="5.2" r="2.7"/><path d="M2.5 14c.6-3 2.7-4.3 5.5-4.3s4.900 1.300 5.500 4.300"/>'),
+  proj: sv('<path d="M2 4h4.500l1.500 1.500H14V13H2z"/>'),
+};
+const esc = (s) => String(s).replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
+
+// ---------- Données ----------
+const TODAY = "2026-12-09";
+const STAGES = {
+  to_contact: ["À contacter", "neutral"], call_planned: ["Contacté", "info"], negotiation: ["Négociation", "info"],
+  agreement: ["Accord de principe", "warning"], contracting: ["Contractualisation", "info"],
+  signed: ["Signé", "success"], abandoned: ["Abandonné", "neutral"],
+};
+const KINDS = { music: "Musique", label: "Label", brand: "Partenariat de marque" };
+const MONTHS = ["janv.", "févr.", "mars", "avr.", "mai", "juin", "juil.", "août", "sept.", "oct.", "nov.", "déc."];
+const fmt = (iso) => { const [y, m, d] = iso.split("-").map(Number); return `${d} ${MONTHS[m - 1]} ${y}`; };
+const EF = "Élise Fabre", MD = "Malik Durand";
+let seq = 0;
+const D = (proj, name, stage, by, o = {}) => ({ id: "d" + ++seq, proj, name, stage, by, kind: "music", due: null, alert: false, outcome: null, sq: false, ...o });
+
+function dataset(set) {
+  const projects = {
+    mic29: { title: "PDS Mic 29", dueOn: set === "mic" ? "2026-12-18" : "2026-11-29" },
+    assurance: { title: "Assurance 30", dueOn: null },
+    contrejour: { title: "Contre-jour", dueOn: null },
+    lumiere: { title: "Lumière froide", dueOn: null },
+    mic31: { title: "PDS Mic 31", dueOn: null },
+  };
+  const mic29 = set === "mic" ? [
+    D("mic29", "Malo Rive · Dernier tram", "negotiation", EF, { due: "Accord avant le 15 déc. 2026" }),
+    D("mic29", "Aya Nour · Lignes de fuite", "to_contact", EF),
+    D("mic29", "Sohan · Carte blanche", "contracting", EF),
+    D("mic29", "Inès Mahé · Pas de côté", "agreement", EF),
+    D("mic29", "Yanis Kord · 22 h 40", "negotiation", MD, { due: "Relancer le 11 déc. 2026" }),
+    D("mic29", "Tessa Lune · Faux départ", "call_planned", EF),
+    D("mic29", "Bako · Rond-point", "negotiation", EF, { due: "Renvoyer la proposition 60/40 · 10 déc. 2026" }),
+    D("mic29", "Clem Ardent · Fin de série", "to_contact", MD),
+    D("mic29", "Niro Santi · Zone bleue", "contracting", EF),
+    D("mic29", "Luz Ferrand · Demi-tour", "signed", EF),
+    D("mic29", "Paco Riel · Onze", "signed", EF),
+    D("mic29", "Jo Vellin · Hors champ", "abandoned", EF, { outcome: "Refusé" }),
+  ] : [
+    D("mic29", "Malo Rive · Dernier tram", "negotiation", EF, { due: "Accord avant le 15 déc. 2026" }),
+    D("mic29", "Aya Nour · Lignes de fuite", "to_contact", EF),
+  ];
+  const deals = [
+    ...mic29,
+    D("assurance", "Tavio Marlan · Sans titre", "contracting", EF),
+    D("assurance", "Joss Barelle · Grand large", "negotiation", MD, { due: "Confirmer le split avec son manager · 25 nov. 2026" }),
+    D("assurance", "Nina Sol · Plein phare", "signed", EF),
+    D("assurance", "Oscar Vey · Rien à déclarer", "signed", EF),
+    D("assurance", "Kami · Sous garantie", "signed", MD),
+    D("contrejour", "Aya Nour · Sable noir", "to_contact", MD),
+    D("lumiere", "Label Sillon · Mona Lys", "negotiation", EF, { kind: "label", sq: true }),
+    D("mic31", "Léo Cas · Verre fumé", "contracting", EF),
+    D(null, "Maison Kléber · Collection capsule", "abandoned", EF, { kind: "brand", sq: true, outcome: "Sans réponse" }),
+  ];
+  return { projects, deals };
+}
+
+// L'en-tête d'un projet : compté sur tous ses deals, pas sur ceux de l'onglet (lib/deals/list-groups.ts).
+function headsOf({ projects, deals }) {
+  const h = {};
+  for (const d of deals) {
+    const k = d.proj || "none";
+    const x = h[k] || (h[k] = { key: k, title: projects[k] ? projects[k].title : "Sans projet", agreed: 0, negotiating: 0, toContact: 0, stopped: 0, waiting: false });
+    if (["agreement", "contracting", "signed"].includes(d.stage)) x.agreed++;
+    else if (["negotiation", "call_planned"].includes(d.stage)) { x.negotiating++; x.waiting = true; }
+    else if (d.stage === "to_contact") { x.toContact++; x.waiting = true; }
+    else x.stopped++;
+  }
+  for (const x of Object.values(h)) {
+    x.total = x.agreed + x.negotiating + x.toContact;
+    x.dueOn = x.waiting && projects[x.key] ? projects[x.key].dueOn : null;
+    x.overdue = !!x.dueOn && x.dueOn < TODAY;
+  }
+  return h;
+}
+const inTab = (d, tab) => tab === "signed" ? d.stage === "signed" : tab === "abandoned" ? d.stage === "abandoned" : tab === "followup" ? false : !["signed", "abandoned"].includes(d.stage);
+
+// ---------- État ----------
+const VERSIONS = [
+  ["actuel", "Aujourd'hui", "L'écran actuel : un bandeau par projet, avec le décompte par étape et l'échéance des accords."],
+  ["seuil", "Bandeau dès 2 deals", "Un bandeau seulement quand un projet a au moins deux deals dans la vue. Les autres sont réunis en fin de liste, leur projet écrit sous le nom. Inconvénient : un projet à un seul deal ne se replie plus à part."],
+  ["condense", "Bandeau condensé", "Le bandeau se lit comme une ligne du tableau : « n accords sur n » sous Étape, la date sous Échéance. Inconvénient : combien restent à contacter ne se lit plus que dans les lignes."],
+  ["reco", "Les deux", "Peu de bandeaux, et chacun aligné sur les colonnes. Garde le suivi par projet demandé pour PDS MIC, sans un bandeau par deal isolé."],
+  ["colonne", "Projet en colonne", "Plus de bandeau : le projet est écrit une fois à gauche, sur la hauteur de ses deals, et reste en vue au défilement. Inconvénient : pas de repli, et une colonne de plus qui prend de la largeur."],
+  ["retenu", "Retenue", "La version codée dans l'app : un bandeau pour un projet d'au moins deux deals, aligné sur les colonnes ; les autres deals sous « Autres deals », leur projet dans sa colonne."],
+  ["replies", "Projets repliés", "Une ligne par projet à l'arrivée, qu'on ouvre pour voir ses deals. Inconvénient : un clic de plus pour chaque deal isolé."],
+];
+const SETS = [["now", "Comme aujourd'hui"], ["mic", "Un PDS Mic complet"]];
+const S = { v: "actuel", set: "now", tab: "open", q: "", fold: {}, menu: false, flash: false };
+try { const s = localStorage.getItem("deals-groupes-v"); if (s && VERSIONS.some((x) => x[0] === s)) S.v = s; } catch (e) {}
+const fromHash = () => { const h = location.hash.slice(1); if (VERSIONS.some((x) => x[0] === h)) S.v = h; };
+fromHash();
+const narrow = window.matchMedia("(max-width:760px)");
+// The band spans the columns in sight: the breakpoints of the hidden ones.
+const cols = () => 5 - [1080, 900, 760, 560].filter((w) => window.innerWidth <= w).length;
+
+const isOpen = (k) => { const def = S.v !== "replies"; return S.fold[S.v + ":" + k] ? !def : def; };
+
+// ---------- Morceaux ----------
+function initials(name) {
+  const w = name.split(" · ")[0].split(" ").filter(Boolean);
+  return (w.length > 1 ? w[0][0] + w[1][0] : w[0].slice(0, 2)).toUpperCase();
+}
+const stageOf = (d) => { const [l, t] = STAGES[d.stage]; return [d.stage === "abandoned" && d.outcome ? d.outcome : l, t]; };
+function dueCell(d) {
+  if (!d.due) return "—";
+  return d.alert ? `<span class="badge">${esc(d.due)}</span>` : `<span class="clamp">${esc(d.due)}</span>`;
+}
+function prog(h) {
+  if (!h.total) return `<span class="prog">${h.stopped} ${h.stopped > 1 ? "arrêtés" : "arrêté"}</span>`;
+  const pct = Math.round((h.agreed / h.total) * 100);
+  return `<span class="prog"><span>${h.agreed} ${h.agreed > 1 ? "accords" : "accord"} sur ${h.total}</span><span class="pb" aria-hidden="true"><i style="width:${pct}%"></i></span>${h.stopped ? `<span class="f3">${h.stopped} ${h.stopped > 1 ? "arrêtés" : "arrêté"}</span>` : ""}</span>`;
+}
+const dueText = (h) => !h.dueOn ? "" : `<span class="cap ${h.overdue ? "late" : ""}">${h.overdue ? `Accords en retard · ${fmt(h.dueOn)}` : `Accords avant le ${fmt(h.dueOn)}`}</span>`;
+function counts(h) {
+  const c = [["agreed", "success", (n) => `${n} ${n > 1 ? "accords" : "accord"}`], ["negotiating", "info", (n) => `${n} en négociation`], ["toContact", "neutral", (n) => `${n} à contacter`], ["stopped", "neutral", (n) => `${n} ${n > 1 ? "arrêtés" : "arrêté"}`]];
+  return c.filter(([k]) => h[k] > 0).map(([k, t, f]) => `<span class="dot ${t}">${f(h[k])}</span>`).join("");
+}
+const foldBtn = (key, label, n) => `<button type="button" class="fold" data-act="fold" data-k="${key}" aria-expanded="${isOpen(key)}">${I.chev}<span class="gt">${esc(label)}</span>${n ? `<span class="n">${n}</span>` : ""}</button>`;
+
+function row(d, h, o = {}) {
+  const [sl, tone] = stageOf(d);
+  const sub = o.sub && d.proj ? `<span class="proj mark">${esc(h.title)}</span>${o.sum && h.total >= 2 ? ` · ${h.agreed} ${h.agreed > 1 ? "accords" : "accord"} sur ${h.total}` : ""}` : "";
+  return `<tr class="r ${o.cls || ""}">${o.lead || ""}<td class="c-deal"><div class="media"><span class="ph ${d.sq ? "sq" : ""}">${initials(d.name)}</span><span class="mt"><a href="#" class="lnk" data-act="noop">${esc(d.name)}</a><span class="msub"><span class="ph-only">${esc(sl)} · ${KINDS[d.kind]}${sub ? " · " : ""}</span>${sub}</span></span></div></td>${o.mid || ""}
+    <td class="c-kind">${KINDS[d.kind]}</td><td class="c-stage"><span class="dot ${tone}">${esc(sl)}</span></td><td class="c-due">${dueCell(d)}</td><td class="c-by">${esc(d.by)}</td></tr>`;
+}
+// Le bandeau d'aujourd'hui : titre puis décompte, sur toute la largeur.
+const bandNow = (g) => `<tr class="g" data-act="fold" data-k="${g.key}"><td colspan="${cols()}" class="mark"><div class="gf">${foldBtn(g.key, g.head.title)}<span class="aside">${counts(g.head)}${dueText(g.head)}</span></div></td></tr>`;
+// Le bandeau condensé : une ligne de synthèse alignée sur les colonnes.
+const bandSum = (g) => `<tr class="g" data-act="fold" data-k="${g.key}"><td class="c-deal mark"><div class="gf">${foldBtn(g.key, g.head.title)}<span class="gsum">${prog(g.head)}${dueText(g.head)}</span></div></td><td class="c-kind"></td><td class="c-stage">${prog(g.head)}</td><td class="c-due">${dueText(g.head)}</td><td class="c-by"></td></tr>`;
+const bandOthers = (n) => `<tr class="g" data-act="fold" data-k="others"><td colspan="${cols()}" class="mark"><div class="gf">${foldBtn("others", "Autres projets", n)}</div></td></tr>`;
+
+const TH = [["c-deal", "deal", "Deal"], ["c-kind", "kind", "Type"], ["c-stage", "step", "Étape"], ["c-due", "next", "Échéance"], ["c-by", "person", "Négocié par"]];
+const thead = (lead = "", mid = "") => `<thead><tr>${lead}${TH.map(([c, i, l]) => `<th class="${c}" scope="col"><span class="hi">${I[i]}${l}</span></th>${c === "c-deal" ? mid : ""}`).join("")}</tr></thead>`;
+// La version retenue : le projet dans sa colonne, vide sous un bandeau qui le dit déjà.
+const pjHead = `<th class="c-pj" scope="col"><span class="hi">${I.proj}Projet</span></th>`;
+const pjCell = (d, h, under) => `<td class="c-pj">${under ? "" : d.proj ? `<a href="#" class="lnk" data-act="noop">${esc(h.title)}</a>` : "—"}</td>`;
+const kept = (h) => h.key !== "none" && h.total + h.stopped >= 2;
+const bandKept = (g) => `<tr class="g" data-act="fold" data-k="${g.key}"><td class="c-deal mark"><div class="gf">${foldBtn(g.key, g.head.title)}${g.head.stopped ? `<span class="f3">${g.head.stopped} ${g.head.stopped > 1 ? "arrêtés" : "arrêté"}</span>` : ""}<span class="gsum">${progKept(g.head)}${dueText(g.head)}</span></div></td><td class="c-pj"></td><td class="c-kind"></td><td class="c-stage">${progKept(g.head)}</td><td class="c-due">${dueText(g.head)}</td><td class="c-by"></td></tr>`;
+function progKept(h) {
+  if (!h.total) return "";
+  return `<span class="prog"><span>${h.agreed} ${h.agreed > 1 ? "accords" : "accord"} sur ${h.total}</span><span class="pb" aria-hidden="true"><i style="width:${Math.round((h.agreed / h.total) * 100)}%"></i></span></span>`;
+}
+
+function tableHTML() {
+  const data = dataset(S.set), heads = headsOf(data);
+  const q = S.q.trim().toLowerCase();
+  const rows = data.deals.filter((d) => inTab(d, S.tab) && (!q || (d.name + " " + (d.proj ? heads[d.proj].title : "")).toLowerCase().includes(q)));
+  if (!rows.length) return `<div class="tw"><p class="empty">${q ? `Aucun deal ne correspond à « ${esc(S.q.trim())} ».` : "Aucun deal dans cette vue."}</p></div>`;
+  const map = new Map();
+  for (const d of rows) { const k = d.proj || "none"; (map.get(k) || map.set(k, []).get(k)).push(d); }
+  const groups = [...map].map(([key, list]) => ({ key, head: heads[key], rows: list })).sort((a, b) =>
+    (a.key === "none") - (b.key === "none") || (a.head.dueOn || "9").localeCompare(b.head.dueOn || "9") || a.head.title.localeCompare(b.head.title, "fr"));
+  const v = S.v === "colonne" && narrow.matches ? "condense" : S.v;
+  let body;
+  if (v === "retenu") {
+    const big = groups.length > 1 ? groups.filter((g) => kept(g.head)) : [];
+    const loose = (big.length ? groups.filter((g) => !kept(g.head)) : groups).flatMap((g) => g.rows.map((d) => [d, g.head]));
+    const looseRows = loose.map(([d, h]) => row(d, h, { mid: pjCell(d, h, false) })).join("");
+    const span = cols() + (window.innerWidth > 900 ? 1 : 0);
+    body = !big.length ? looseRows
+      : big.map((g) => bandKept(g) + (isOpen(g.key) ? g.rows.map((d) => row(d, g.head, { mid: pjCell(d, g.head, true) })).join("") : "")).join("")
+        + (loose.length ? `<tr class="g" data-act="fold" data-k="others"><td colspan="${span}" class="mark"><div class="gf">${foldBtn("others", "Autres deals", loose.length)}</div></td></tr>` + (isOpen("others") ? looseRows : "") : "");
+    return `<div class="tw"><table class="kt">${thead("", pjHead)}<tbody>${body}</tbody></table></div>`;
+  }
+  if (groups.length <= 1) body = rows.map((d) => row(d, heads[d.proj || "none"], { sub: true })).join("");
+  else if (v === "colonne") {
+    body = groups.map((g) => g.rows.map((d, i) => row(d, g.head, {
+      cls: i ? "" : "gs",
+      lead: i ? "" : `<td class="pc mark" rowspan="${g.rows.length}"><div class="pin"><a href="#" class="pt" data-act="noop">${esc(g.head.title)}</a>${g.head.total >= 2 ? prog(g.head) : ""}${dueText(g.head)}</div></td>`,
+    })).join("")).join("");
+    return `<div class="tw col"><table class="colt">${thead(`<th class="c-proj" scope="col"><span class="hi">${I.proj}Projet</span></th>`)}<tbody>${body}</tbody></table></div>`;
+  } else if (v === "seuil" || v === "reco") {
+    const big = groups.filter((g) => g.rows.length >= 2), small = groups.filter((g) => g.rows.length < 2);
+    const band = v === "reco" ? bandSum : bandNow;
+    const loose = small.flatMap((g) => g.rows.map((d) => row(d, g.head, { sub: true, sum: v === "reco" }))).join("");
+    body = !big.length ? loose
+      : big.map((g) => band(g) + (isOpen(g.key) ? g.rows.map((d) => row(d, g.head)).join("") : "")).join("")
+        + (small.length ? bandOthers(small.length) + (isOpen("others") ? loose : "") : "");
+  } else {
+    const band = v === "actuel" ? bandNow : bandSum;
+    body = groups.map((g) => band(g) + (isOpen(g.key) ? g.rows.map((d) => row(d, g.head)).join("") : "")).join("");
+  }
+  return `<div class="tw"><table>${thead()}<tbody>${body}</tbody></table></div>`;
+}
+
+// ---------- Rendu ----------
+const NAV = [["", ["Accueil", "PO"]], ["Mon espace", ["Travail", "Calendrier", "Notes", "Mails"]], ["Label", ["Projets", "Sessions studio", "Artistes", "Catalogue", "Fichiers"]], ["Business", ["Réseau", "Contrats", "Deals", "Dépenses", "Finance"]]];
+const side = () => `<nav class="side ${S.menu ? "open" : ""}" aria-label="Navigation principale"><div class="brand"><i>P</i>PDS OS</div>
+  ${NAV.map(([t, items]) => `${t ? `<div class="grp">${t}</div>` : ""}<ul class="${t ? "" : "first"}">${items.map((n) => `<li><a href="#" data-act="noop" ${n === "Deals" ? 'aria-current="page"' : ""}>${n}</a></li>`).join("")}</ul>`).join("")}
+  <div class="me"><span class="av">CM</span><span>Claire Morel<br><span class="f3 cap">Directrice générale</span></span></div></nav>`;
+
+function renderTable() {
+  document.getElementById("tbl").innerHTML = tableHTML();
+  if (S.flash) document.querySelectorAll("#tbl .mark").forEach((el) => el.classList.add("flash"));
+  S.flash = false;
+}
+function render() {
+  const data = dataset(S.set);
+  const n = (t) => data.deals.filter((d) => inTab(d, t)).length;
+  const tabs = [["open", "En cours"], ["followup", "À relancer"], ["signed", "Signés"], ["abandoned", "Abandonnés"]];
+  document.getElementById("app").innerHTML = `<div class="shell">${side()}<div class="main">
+    <div class="mbar"><button class="ib" data-act="menu" aria-label="Ouvrir la navigation">${I.menu}</button>PDS OS</div>
+    <main class="page"><h1>Deals</h1>
+      <div class="bar">
+        <div class="views" role="navigation" aria-label="Vues des deals">${tabs.map(([k, l]) => `<button type="button" data-act="tab" data-v="${k}" ${S.tab === k ? 'aria-current="page"' : ""}>${l}<span class="n mono">${n(k)}</span></button>`).join("")}</div>
+        <label class="search">${I.search}<input id="q" type="search" aria-label="Rechercher un deal" placeholder="Rechercher un artiste, un label, une marque, un projet" value="${esc(S.q)}"></label>
+        <button type="button" class="btn o" data-act="noop">${I.filter}Filtres</button>
+        <button type="button" class="btn" data-act="noop">Nouveau deal</button>
+      </div>
+      <div id="tbl"></div>
+    </main></div></div>`;
+  document.getElementById("layer").innerHTML = S.menu ? '<div class="veil" data-act="menu"></div>' : "";
+  renderTable();
+  const ver = VERSIONS.find((x) => x[0] === S.v);
+  document.getElementById("pbar").innerHTML = `<div class="r1"><span class="lab">Groupes</span>${VERSIONS.map((x) => `<button type="button" data-act="ver" data-v="${x[0]}" aria-pressed="${S.v === x[0]}">${x[1]}${x[0] === "reco" ? '<span class="reco">Recommandé</span>' : ""}</button>`).join("")}</div>
+    <div class="why">${ver[2]}</div>
+    <div class="r1"><span class="lab">Données</span>${SETS.map((x) => `<button type="button" data-act="set" data-v="${x[0]}" aria-pressed="${S.set === x[0]}">${x[1]}</button>`).join("")}</div>`;
+}
+
+document.addEventListener("click", (e) => {
+  const el = e.target.closest("[data-act]");
+  if (!el) return;
+  const act = el.dataset.act;
+  if (act === "noop") { e.preventDefault(); return; }
+  if (act === "ver") {
+    S.v = el.dataset.v; S.flash = true;
+    try { localStorage.setItem("deals-groupes-v", S.v); } catch (err) {}
+    try { history.replaceState(null, "", "#" + S.v); } catch (err) { location.hash = S.v; }
+    render();
+  } else if (act === "set") { S.set = el.dataset.v; S.flash = true; render(); }
+  else if (act === "tab") { S.tab = el.dataset.v; render(); }
+  else if (act === "fold") { const k = S.v + ":" + el.dataset.k; S.fold[k] = !S.fold[k]; renderTable(); }
+  else if (act === "menu") { S.menu = !S.menu; render(); }
+});
+document.addEventListener("input", (e) => { if (e.target.id === "q") { S.q = e.target.value; renderTable(); } });
+window.addEventListener("hashchange", () => { fromHash(); S.flash = true; render(); });
+let raf = 0, lastCols = cols();
+window.addEventListener("resize", () => { cancelAnimationFrame(raf); raf = requestAnimationFrame(() => { if (cols() !== lastCols) { lastCols = cols(); renderTable(); } }); });
+narrow.addEventListener("change", renderTable);
+render();
+</script>
+
+</body>
+</html>

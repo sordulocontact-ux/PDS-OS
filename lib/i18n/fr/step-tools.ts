@@ -7,6 +7,8 @@ const plural = (n: number, one: string, many: string) =>
 export const stepTools = {
   report: "Signaler un blocage",
   note: "Noter une information",
+  // The module header's « ⋯ » that holds both (StepTools).
+  more: "Plus d'actions sur cette étape",
   cancel: "Annuler",
   blocker: {
     title: "Signaler un blocage",

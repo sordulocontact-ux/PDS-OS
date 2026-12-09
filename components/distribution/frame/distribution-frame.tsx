@@ -13,22 +13,27 @@ import { loadCollectiveReleases } from "@/lib/release/collective-releases";
 import type { CrumbOption } from "@/lib/ui/module-frame";
 import { ProjectHeader } from "@/components/projects/project-header";
 import { JourneyLayout } from "@/components/shell/journey/journey-layout";
-import { JourneySpine } from "@/components/shell/journey/journey-spine";
+import { JourneyStepsFrieze } from "@/components/shell/journey/journey-steps-frieze";
+import { PageAsideHost } from "@/components/shell/page-aside";
+import { AnomaliesSection } from "@/components/distribution/anomalies-section";
+import { prepareNextOf } from "@/components/distribution/dossier/prepare-next-link";
+import { AnomaliesAside } from "@/components/distribution/frame/anomalies-aside";
 import { ModuleAttention } from "@/components/shell/module/module-attention";
 import { DistributionRolesButton } from "@/components/distribution/frame/distribution-roles";
+import { distributionPoints } from "@/lib/distribution/frieze-points";
 import { distributionStatus } from "@/lib/distribution/journey";
 import {
   distributionContext,
   distributionLaunched,
   type DistributionContext,
 } from "@/lib/distribution/journey-context";
-import { isOpen } from "@/lib/distribution/anomalies";
+import { anomalyMasterId, isOpen } from "@/lib/distribution/anomalies";
+import { platformLabel } from "@/lib/distribution/platforms";
 import { distributionJourney } from "@/lib/i18n/fr/distribution-journey";
 import { withRelease } from "@/lib/distribution/scope";
 import {
   DISTRIBUTION_STEPS,
   distributionStepHref,
-  distributionViewHref,
   type DistributionStep,
 } from "@/lib/ui/distribution-steps";
 import type { ModuleFact } from "@/lib/ui/module-frame";
@@ -71,12 +76,14 @@ function factsOf(ctx: DistributionContext): ModuleFact[] {
 
 /**
  * The frame of every Distribution page (docs/VISION-UX.md § 4,
- * JourneyLayout): the journey on the left, on its right the head (h1 = the
- * step's title, its why, the module's facts, « Qui fait quoi ») and the
- * open step. The two views of the journey's foot (Anomalies, Historique)
- * keep the module's head (« Distribution », its state, its facts) and take
- * the full width. Before the plan is launched, the module's lock leads to
- * the plan.
+ * JourneyLayout with its frieze, Sacha 04/12/2026): the head (h1 = the
+ * step's title, its due date, the module's facts, « Anomalies » and « Qui
+ * fait quoi » on its right), the frieze of the seven steps, then the open
+ * step alone, full width. The view of the anomalies keeps the module's head
+ * (« Distribution », its state, its facts), the arrow before it back to the
+ * steps. A collective's release, entered from « Sorties », has the arrow
+ * back to that list (Sacha, 04/12/2026). Before the plan is launched, the
+ * module's lock leads to the plan.
  */
 export async function DistributionFrame({
   projectId,
@@ -121,6 +128,9 @@ export async function DistributionFrame({
         ]
       : undefined;
   const open = ctx.anomalies.filter(isOpen).length;
+  // Four points, not seven (audit du 04/12/2026): each the group of steps
+  // it holds.
+  const frieze = distributionPoints(ctx.steps, shownKey ?? null);
   // A collective's release keeps its own blockers and notes (lot 15).
   const stepRef = {
     projectId,
@@ -136,11 +146,28 @@ export async function DistributionFrame({
     }),
     label: s.title,
   }));
-  const actions = (
-    <>
-      <DistributionRolesButton ctx={ctx} />
-    </>
+  // « Anomalies » in the head, in outline beside « Qui fait quoi »; the list
+  // opens in a frame anchored at the right (audit du 04/12/2026, D-G10).
+  const anomaliesLink = (
+    <AnomaliesAside key="anomalies" open={open}>
+      <AnomaliesSection
+        projectId={projectId}
+        anomalies={ctx.anomalies}
+        platforms={ctx.platforms.platforms.map((p) => ({
+          key: p.platform,
+          name: platformLabel(p),
+        }))}
+        masterId={anomalyMasterId(ctx.project.masters)}
+        releaseId={ctx.releaseId}
+        uncheckedChecks={
+          ctx.view.checks.filter((c) => c.result === "unchecked").length
+        }
+        canCheck={ctx.platforms.canCheck}
+        prepare={prepareNextOf(ctx)}
+      />
+    </AnomaliesAside>
   );
+  const roles = <DistributionRolesButton key="roles" ctx={ctx} />;
   // A release archived or its title abandoned: read only (lot 15).
   const readOnly = ctx.release?.readOnly ? (
     <ToneCallout tone="neutral">
@@ -157,6 +184,11 @@ export async function DistributionFrame({
     />
   );
   const shown = ctx.steps.find((s) => s.key === shownKey);
+  // The Préparation and the Paramètres have no page of their own any more
+  // (lot 7): the trail ends on the Dossier, never on them.
+  const headSteps = ctx.steps.filter(
+    (s) => s.key !== "prep" && s.key !== "params",
+  );
   if (!shown)
     return (
       <DistributionReleaseProvider releaseId={scope}>
@@ -169,9 +201,15 @@ export async function DistributionFrame({
               tone: workflowStatusTone[status],
             }}
             facts={factsOf(ctx)}
-            steps={ctx.steps}
+            steps={headSteps}
             extraCrumbs={crumbs}
-            actions={actions}
+            // Back to the step that waits (« ← Parcours » before the
+            // frieze, 04/12/2026).
+            back={{
+              href: withRelease(routes.projectRelease(projectId), scope),
+              label: t.backToSteps,
+            }}
+            actions={roles}
           />
           {attention}
           {readOnly}
@@ -181,15 +219,15 @@ export async function DistributionFrame({
     );
   return (
     <DistributionReleaseProvider releaseId={scope}>
+      {/* The anomalies' frame opens at the right of the step (PageAside). */}
+      <div className="flex min-w-0 items-start gap-6">
+      <div className="min-w-0 flex-1">
       <JourneyLayout
-        spine={
-          <JourneySpine
-            steps={ctx.steps}
-            openKey={shown.key}
-            footer={{
-              href: distributionViewHref(projectId, "anomalies", scope),
-              label: open ? t.footer.anomaliesOpen(open) : t.footer.anomalies,
-            }}
+        frieze={
+          <JourneyStepsFrieze
+            steps={frieze.points}
+            open={frieze.open}
+            compact
           />
         }
         head={
@@ -198,9 +236,17 @@ export async function DistributionFrame({
               projectId={projectId}
               head={shown}
               facts={factsOf(ctx)}
-              steps={ctx.steps}
+              steps={headSteps}
               extraCrumbs={crumbs}
-              actions={actions}
+              back={
+                crumbs
+                  ? {
+                      href: routes.projectReleases(projectId),
+                      label: t.backToList,
+                    }
+                  : undefined
+              }
+              actions={[anomaliesLink, roles]}
             />
             {attention}
             {readOnly}
@@ -209,6 +255,9 @@ export async function DistributionFrame({
       >
         {children(ctx)}
       </JourneyLayout>
+      </div>
+      <PageAsideHost />
+      </div>
     </DistributionReleaseProvider>
   );
 }

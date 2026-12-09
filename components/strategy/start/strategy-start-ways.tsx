@@ -18,7 +18,7 @@ const fr = { strategyJourney };
  * The two ways in (proto stratEntry / prepGate « strat »): « Commencer la
  * stratégie » (straight on the 8 dimensions) and « Préparer un échange »
  * (the common call form, in the step). « Recommandé » on the one the code
- * chose, its reason under the cards. The form's « Revenir au choix » goes back to
+ * chose (no reason under the cards, Sacha 03/12/2026). The form's « Revenir au choix » goes back to
  * the cards until the exchange is created (as the Cadrage, Sacha 29/10).
  * Once started directly (`started`), the cards stay while the strategy is
  * open: « Reprendre la stratégie » or an exchange after all — the way in
@@ -27,14 +27,12 @@ const fr = { strategyJourney };
 export function StrategyStartWays({
   projectId,
   recommended,
-  reason,
   callDefaults,
   started = false,
   startedOn = null,
 }: {
   projectId: string;
   recommended: "call" | "po";
-  reason: string | null;
   callDefaults: CallPrepDefaults;
   started?: boolean;
   // « 28/10 »: when it was started, said on « Reprendre la stratégie ».
@@ -61,7 +59,6 @@ export function StrategyStartWays({
       <StartChoices
         legend={started ? t.changeLegend : undefined}
         recommended={recommended}
-        reason={reason}
         pending={pending ? "po" : null}
         choices={[
           {

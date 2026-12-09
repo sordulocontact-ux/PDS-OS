@@ -33,12 +33,7 @@ export function ProjectLinkButton({
 }) {
   const t = fr.masterPage.projects.link;
   return (
-    <DialogButton
-      label={t.button}
-      icon={IconLink}
-      title={t.title}
-      description={t.description}
-    >
+    <DialogButton label={t.button} icon={IconLink} title={t.title}>
       {(close) => (
         <LinkForm masterId={masterId} projects={projects} onDone={close} />
       )}

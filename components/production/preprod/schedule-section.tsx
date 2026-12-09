@@ -119,7 +119,7 @@ export function ScheduleSection({
           {ownerName ? t.owner(ownerName) : t.ownerUnnamed}
         </p>
         <FactList
-          emptyLabel={fr.productionPreprod.notFilled}
+          hideEmpty
           facts={[
             fact(t.fields.shootDate, logistics.shootDate, day),
             fact(t.fields.postStart, logistics.postStart, day),

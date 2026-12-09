@@ -9,6 +9,7 @@ import { addDays, weekStart } from "@/lib/utils/date-input";
 
 import { PlanningCell, PlanningDayNumber } from "./planning-cell";
 import { dayLabel } from "./planning-format";
+import type { PlanningDrag } from "./use-planning-drag";
 
 const fr = { datePicker };
 
@@ -36,13 +37,16 @@ function moved(day: string, key: string): string | null {
  * The month as a grid, Monday first, whole weeks (the other months' days
  * empty and quieter). One day holds the focus (arrows, Home, End move it
  * inside the month); Enter, Space or a click opens a day with moves, on
- * the move clicked if any.
+ * the move clicked if any, and any day to whoever may add to it (`canAdd`).
+ * `drag`: the pills that move and the day they are dropped on.
  */
 export function PlanningGrid({
   label,
   cells,
   days,
   today,
+  canAdd,
+  drag,
   onOpen,
 }: {
   label: string;
@@ -51,6 +55,8 @@ export function PlanningGrid({
   // The month's days, with their moves.
   days: PlanningDay[];
   today: string;
+  canAdd: boolean;
+  drag: PlanningDrag;
   onOpen: (day: string, move: string | null) => void;
 }) {
   const grid = useRef<HTMLTableElement>(null);
@@ -70,7 +76,7 @@ export function PlanningGrid({
     grid.current?.querySelector<HTMLElement>(`[data-day="${next}"]`)?.focus();
   };
   const open = (d: PlanningDay, target: EventTarget | null) => {
-    if (d.moves.length === 0) return;
+    if (d.moves.length === 0 && !canAdd) return;
     const move =
       target instanceof Element
         ? target.closest<HTMLElement>("[data-move]")?.dataset.move
@@ -127,6 +133,7 @@ export function PlanningGrid({
                     <PlanningDayNumber day={cell} today={today} muted />
                   </td>
                 );
+              const opens = d.moves.length > 0 || canAdd;
               return (
                 <td
                   key={cell}
@@ -134,18 +141,21 @@ export function PlanningGrid({
                   data-day={cell}
                   tabIndex={cell === cursor ? 0 : -1}
                   aria-label={dayLabel(d)}
-                  aria-haspopup={d.moves.length > 0 ? "dialog" : undefined}
+                  aria-haspopup={opens ? "dialog" : undefined}
                   onFocus={() => setCursor(cell)}
                   onClick={(e) => open(d, e.target)}
                   onKeyDown={(e) => onKey(d, e)}
+                  {...drag.cell(cell)}
                   className={cn(
                     edge,
                     "outline-none focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-[color:var(--focus-ring)]",
-                    d.moves.length > 0 &&
+                    opens &&
                       "cursor-pointer [@media(hover:hover)]:hover:bg-[var(--control-bg-hover)]",
+                    drag.over === cell &&
+                      "bg-[var(--selection-bg)] [@media(hover:hover)]:hover:bg-[var(--selection-bg)]",
                   )}
                 >
-                  <PlanningCell day={d} today={today} />
+                  <PlanningCell day={d} today={today} drag={drag} />
                 </td>
               );
             })}

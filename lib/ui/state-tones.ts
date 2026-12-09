@@ -121,6 +121,20 @@ export const productionDeliveryTone: Record<
 
 export const overdueTone: Tone = "danger";
 
+/** A card of « Accords » as a dot, in a row whose card is open (CardTabs,
+ * 09/12/2026): the viewer's gesture in blue, late in red, someone else's in
+ * amber, locked in grey, done in green (lib/legal/person-cards.ts). */
+export const legalCardTone: Record<
+  "me" | "late" | "wait" | "lock" | "done",
+  Tone
+> = {
+  me: "info",
+  late: "danger",
+  wait: "warning",
+  lock: "neutral",
+  done: "success",
+};
+
 /**
  * A validation waiting for the signed-in person specifically (their own
  * "Validations qui m'attendent" card): more visible than warning, which
@@ -535,6 +549,23 @@ export const agreementTone: Record<string, Tone> = {
   review_required: "info",
   ready_for_signature: "action",
   signature_pending: "info",
+  signed: "success",
+  ended: "neutral",
+};
+
+/** A person's contract as its document's head says it in the Juridique
+ * (lib/legal/contracts/head.ts, proto validé le 07/12/2026 `C_TAG`): waiting
+ * for someone in warning, validated or signed in success, the rest neutral. */
+export const contractHeadTone: Record<string, Tone> = {
+  to_complete: "warning",
+  to_generate: "neutral",
+  draft: "neutral",
+  changes: "warning",
+  review: "warning",
+  validated: "success",
+  sent: "neutral",
+  deposited: "warning",
+  countersigned: "warning",
   signed: "success",
   ended: "neutral",
 };
@@ -1333,7 +1364,8 @@ export const participationStatusTone: Record<string, Tone> = {
  * nothing yet. */
 export const dealTermTone = {
   pds_proposal: "warning",
-  counter_proposal: "action",
+  // One « Proposition » whoever made it (02/12/2026).
+  counter_proposal: "warning",
   confirmed: "success",
   to_define: "neutral",
 } as const satisfies Record<string, Tone>;
@@ -1378,6 +1410,43 @@ export function dealStageToneOf(deal: {
 export const dealMemoTone = {
   draft: "warning",
   validated: "success",
+} as const satisfies Record<string, Tone>;
+
+/** A deal memo written by PDS in its circuit (proto « Parcours d'un deal »
+ * v5, `memoSec`): to validate waits for the direction, validated and
+ * confirmed are done, sent and answered run (the counterpart, then a
+ * person checks), a change asked waits for a new version. */
+export const dealMemoCircuitTone = {
+  toValidate: "warning",
+  validated: "success",
+  sent: "info",
+  replyReceived: "info",
+  confirmed: "success",
+  changes: "warning",
+} as const satisfies Record<string, Tone>;
+
+/** A term against the negotiation objective, on its card's head (Sacha
+ * 02/12/2026): within it holds, outside it is to watch. */
+export const objectiveCheckTone = {
+  within: "success",
+  outside: "warning",
+} as const satisfies Record<string, Tone>;
+
+/** A deal's negotiation objective (20261201130101): to validate waits for
+ * the direction, validated holds, sent back waits for its writer with a
+ * reason, replaced is set aside. */
+export const dealObjectiveTone = {
+  pending: "warning",
+  validated: "success",
+  changes_requested: "danger",
+  replaced: "neutral",
+} as const satisfies Record<string, Tone>;
+
+/** A split of the master: the shares close at 100 % (the artist's rest
+ * included), or something is still to fill. */
+export const shareTotalTone = {
+  complete: "success",
+  incomplete: "warning",
 } as const satisfies Record<string, Tone>;
 
 /** A term of the validated deal memo against the contract (BIZ 7): the
@@ -1440,9 +1509,10 @@ export const networkListStateTone = {
   validated: "success",
 } as const satisfies Record<string, Tone>;
 
-/** A person of a list: not replied yet (Ibé's hourglass, waiting for them),
- * replied (his green tick). */
+/** A person of a list (Ibé, 30/11/2026): to contact (nothing done), contacted
+ * (waiting for her answer), replied (his green tick). */
 export const networkListReplyTone = {
-  waiting: "warning",
+  to_contact: "neutral",
+  contacted: "info",
   replied: "success",
 } as const satisfies Record<string, Tone>;

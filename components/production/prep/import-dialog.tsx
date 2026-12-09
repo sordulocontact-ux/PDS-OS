@@ -73,7 +73,6 @@ export function ProductionImportButton({
         open={open}
         onOpenChange={(next) => (next ? setOpen(true) : close())}
         title={t.dialogTitle}
-        description={t.dialogDescription}
         closeLabel={t.close}
         size="wide"
       >

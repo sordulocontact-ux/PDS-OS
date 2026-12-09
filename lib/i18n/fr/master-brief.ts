@@ -22,8 +22,6 @@ export const masterBrief = {
     exchange: "Préparer un échange",
     exchangeBody:
       "Un call avec l'équipe et l'ingénieur ; PO propose ensuite les réponses, avec leurs citations.",
-    reason: (list: string) =>
-      `Il manque ${list} : un échange ira plus vite que des questions séparées.`,
     directInstead: "Commencer directement plutôt",
     started: "Brief démarré",
     exchangeChosen: "Échange à préparer",
@@ -94,6 +92,88 @@ export const masterBrief = {
     deliverables: "Livrables et formats",
     dates: "Dates",
     message: "Message",
+  },
+  // The creative direction writes the direction in the cards (lot 4).
+  answer: {
+    title: (title: string) => `Donner la direction artistique de « ${title} »`,
+    send: (owner: string) => `Envoyer à ${owner}`,
+    sent: (owner: string) =>
+      `Direction envoyée : ${owner} la retrouve sur les cartes du Brief.`,
+    empty: "Écrivez la direction, des références ou des contraintes.",
+    recorded:
+      "Le Brief a été enregistré entre-temps : la direction ne se change plus ici.",
+    tooLong: "2 000 caractères au plus par carte.",
+    failed: "La direction n'a pas pu être envoyée. Réessayez.",
+  },
+  // The Brief's dates on the Planche (BriefDates).
+  dates: {
+    title: "Dates",
+    kind: "Date",
+    names: {
+      mixV1Due: "Mix V1",
+      mixFinalDue: "Mix final",
+      masteringDue: "Mastering",
+      masterFinalDue: "Master final",
+    },
+    moved: (when: string) => `Déplacée à ${when}`,
+    earlier: "Un jour plus tôt",
+    later: "Un jour plus tard",
+    pick: "Choisir le jour",
+    pickRequired: "Choisissez un jour.",
+    apply: "Appliquer",
+    backToProposed: "Revenir à la date proposée",
+    proposedLine: {
+      mixV1Due: "Proposée : 6 jours avant le master final.",
+      mixFinalDue: "Proposée : 3 jours avant le master final.",
+      masteringDue: "Proposée : 1 jour avant le master final.",
+      masterFinalDue: "",
+    },
+  },
+  // The Brief in cards (audit du 04/12/2026, lot 3).
+  cards: {
+    empty: "À donner",
+    edit: (label: string) => `Modifier : ${label}`,
+    change: (label: string, name: string) => `${label} : ${name}. Changer`,
+    save: "Enregistrer",
+    cancel: "Annuler",
+    saved: "Brief modifié",
+    mixes: "Mixe",
+    mixesAndMasters: "Mixe et masterise",
+    masters: "Masterise",
+    validates: "Valide les versions",
+    viaLink: " · lien privé",
+    chooseMix: "Choisir l'ingénieur du mix *",
+    chooseMastering: "Choisir l'ingénieur du mastering *",
+    chooseValidator: "Choisir qui valide les versions",
+    toChoose: (label: string) => `${label} · à choisir`,
+    done: "Fermer",
+    revisions: "Allers-retours inclus",
+    mixRate: "Tarif du mix (interne)",
+    masteringRate: "Tarif du mastering (interne)",
+    writeFormats: "Écrire les formats",
+    writeRevisions: "Dire combien d'allers-retours",
+    writeRate: "Dire le tarif",
+    givesIt: (name: string) => `${name} la donne`,
+    notGiven: (name: string) =>
+      `${name} n'a pas encore donné la direction : écrivez-la à sa place, ou attendez sa réponse.`,
+    writeInstead: "L'écrire à sa place",
+    answerOf: (name: string) => `Réponse de ${name}`,
+    writtenBy: (name: string, day: string) =>
+      `Écrit par ${name} le ${day.slice(8, 10)}/${day.slice(5, 7)}`,
+    write: {
+      direction: "Écrire la direction *",
+      references: "Écrire les références",
+      constraints: "Écrire les contraintes",
+      message: "Écrire un message",
+    },
+    add: "Ajouter",
+    addMenu: "Ajouter au Brief",
+    people: "Personnes",
+    delivery: "Livraison",
+    // The header's « ⋯ » (BriefMenu).
+    more: "Actions du Brief",
+    prepareExchange: "Préparer un échange",
+    exchangeStarted: "Échange à préparer",
   },
   fields: {
     mix: "Ingénieur du mix",

@@ -1,4 +1,5 @@
-import { SheetFacts, SheetHead } from "@/components/ui/side-sheet";
+import { SheetFactBlocks } from "@/components/ui/record-sheet";
+import { SheetHead } from "@/components/ui/side-sheet";
 import type { RowAction } from "@/components/ui/row-actions";
 import { DueDate } from "@/components/ui/due-date";
 import { StatusBadge } from "@/components/ui/status-badge";
@@ -25,9 +26,9 @@ const fr = { financeRecurring };
 const t = financeSheet.spend;
 const amount = (cents: number) => formatAmount(cents, { ht: false });
 
-/** A spend in Finance's side sheet (lot 3): what it is, its amount, its
- * facts, the gestures of its row (« Modifier », « Planifier le
- * remboursement »), then its history. */
+/** A spend in Finance's side sheet (lot 3): what it is, its amount, the
+ * gestures of its row (« Modifier », « Planifier le remboursement »), then
+ * its facts in two blocks, the spend and its follow-up. */
 export function SpendSheet({
   spend,
   envelope,
@@ -70,80 +71,99 @@ export function SpendSheet({
           </>
         }
       />
-      <SheetFacts
-        facts={[
+      <SheetActions actions={actions} />
+      <SheetFactBlocks
+        blocks={[
           {
-            label: t.post,
-            value: post ? (
-              <PostLabel family={spend.family} label={post} />
-            ) : (
-              financeSheet.none
-            ),
-          },
-          ...(part ? [{ label: t.part, value: part }] : []),
-          ...(spend.recurringChargeId
-            ? [
-                {
-                  label: fr.financeRecurring.spend.fact,
-                  value: (
-                    <ViewLink
-                      href={recurringHref(spend.recurringChargeId)}
-                      className="underline underline-offset-4"
-                    >
-                      {fr.financeRecurring.spend.open}
-                    </ViewLink>
-                  ),
-                },
-              ]
-            : []),
-          { label: t.supplier, value: spend.supplier ?? financeSheet.none },
-          { label: t.date, value: sheetDay(spend.spentOn) },
-          ...(spend.dueOn
-            ? [
-                {
-                  label: t.due,
-                  value: (
-                    <DueDate
-                      dueOn={spend.dueOn}
-                      awaited={spendAwaited(spend)}
-                      today={today}
-                      showDate
-                      fallback={sheetDay(spend.dueOn)}
-                    />
-                  ),
-                },
-              ]
-            : []),
-          {
-            label: t.rebill,
-            value: spend.rebillable
-              ? spend.rebillIncomeId
-                ? t.rebillPlanned
-                : t.rebillMissing
-              : financeSheet.no,
-          },
-          {
-            label: t.proof,
-            value: spend.proof?.name ?? (
-              <span className="flex flex-wrap items-center gap-2">
-                {proofExpected(spend) ? (
-                  <StatusBadge tone="warning">{t.proofMissing}</StatusBadge>
+            title: t.blocks.spend,
+            lines: [
+              {
+                icon: "item",
+                label: t.post,
+                value: post ? (
+                  <PostLabel family={spend.family} label={post} />
                 ) : (
-                  <span className="text-[color:var(--text-secondary)]">
-                    {t.proofLater}
-                  </span>
-                )}
-                {proofIn && (
-                  <SpendProof spend={spend} organizationId={proofIn} />
-                )}
-              </span>
-            ),
+                  financeSheet.none
+                ),
+              },
+              part ? { icon: "item", label: t.part, value: part } : null,
+              spend.recurringChargeId
+                ? {
+                    icon: "link",
+                    label: fr.financeRecurring.spend.fact,
+                    value: (
+                      <ViewLink
+                        href={recurringHref(spend.recurringChargeId)}
+                        className="underline underline-offset-4"
+                      >
+                        {fr.financeRecurring.spend.open}
+                      </ViewLink>
+                    ),
+                  }
+                : null,
+              {
+                icon: "contact",
+                label: t.supplier,
+                value: spend.supplier ?? financeSheet.none,
+              },
+              { icon: "date", label: t.date, value: sheetDay(spend.spentOn) },
+              spend.dueOn
+                ? {
+                    icon: "date",
+                    label: t.due,
+                    value: (
+                      <DueDate
+                        dueOn={spend.dueOn}
+                        awaited={spendAwaited(spend)}
+                        today={today}
+                        showDate
+                        fallback={sheetDay(spend.dueOn)}
+                      />
+                    ),
+                  }
+                : null,
+            ],
           },
-          ...(spend.paidByBank ? [{ label: t.status, value: t.bank }] : []),
-          ...(spend.note ? [{ label: t.note, value: spend.note }] : []),
+          {
+            title: t.blocks.follow,
+            lines: [
+              {
+                icon: "amount",
+                label: t.rebill,
+                value: spend.rebillable
+                  ? spend.rebillIncomeId
+                    ? t.rebillPlanned
+                    : t.rebillMissing
+                  : financeSheet.no,
+              },
+              {
+                icon: "attached",
+                label: t.proof,
+                value: spend.proof?.name ?? (
+                  <span className="flex flex-wrap items-center gap-2">
+                    {proofExpected(spend) ? (
+                      <StatusBadge tone="warning">{t.proofMissing}</StatusBadge>
+                    ) : (
+                      <span className="text-[color:var(--text-secondary)]">
+                        {t.proofLater}
+                      </span>
+                    )}
+                    {proofIn && (
+                      <SpendProof spend={spend} organizationId={proofIn} />
+                    )}
+                  </span>
+                ),
+              },
+              spend.paidByBank
+                ? { icon: "status", label: t.status, value: t.bank }
+                : null,
+              spend.note
+                ? { icon: "note", label: t.note, value: spend.note }
+                : null,
+            ],
+          },
         ]}
       />
-      <SheetActions actions={actions} />
     </>
   );
 }

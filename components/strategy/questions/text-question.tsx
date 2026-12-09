@@ -55,8 +55,10 @@ export function TextQuestion({
 }) {
   const router = useRouter();
   const after = useAfterAnswer(afterHref);
-  const [editing, setEditing] = useState(!question.proposed);
-  const [text, setText] = useState(question.value ?? "");
+  // PO's proposal, else what the Cadrage decided (« Priorité principale »).
+  const known = question.proposed ? question.value : question.fromFraming;
+  const [editing, setEditing] = useState(!known);
+  const [text, setText] = useState(question.value ?? known ?? "");
   const [error, setError] = useState<string | null>(null);
   const [tried, setTried] = useState(false);
   const [pending, start] = useTransition();
@@ -95,7 +97,12 @@ export function TextQuestion({
       }
       router.replace(selfHref);
     });
-  const discard = () =>
+  const discard = () => {
+    if (!question.proposed) {
+      setText("");
+      setEditing(true);
+      return;
+    }
     start(async () => {
       setError(null);
       const result = await rejectField(projectId, "strategy", question.key);
@@ -104,21 +111,30 @@ export function TextQuestion({
       setEditing(true);
       router.refresh();
     });
+  };
 
   return (
     <PoQuestion
       eyebrow={eyebrow}
       nav={nav}
       title={t.ask[question.key]}
-      why={question.proposed ? t.whyProposed : t.why}
+      why={
+        question.proposed
+          ? t.whyProposed
+          : question.fromFraming
+            ? t.whyFraming
+            : t.why
+      }
     >
-      {question.proposed && !editing ? (
+      {known && !editing ? (
         <div className="flex flex-col gap-1 rounded-lg bg-[var(--surface-soft)] px-3.5 py-3 modern:px-3">
           <span className="text-caption text-[color:var(--text-secondary)]">
-            {t.proposal}
+            {question.proposed ? t.proposal : t.fromFraming}
           </span>
-          <p className="font-semibold break-words">{question.value}</p>
-          <ProvenanceNote provenance={question.provenance} />
+          <p className="font-semibold break-words">{known}</p>
+          {question.proposed && (
+            <ProvenanceNote provenance={question.provenance} />
+          )}
         </div>
       ) : (
         <TextareaField
@@ -137,14 +153,17 @@ export function TextQuestion({
       {error && <FormMessage kind="error">{error}</FormMessage>}
       {/* The main action first, on the left (C0). */}
       <div className="flex flex-wrap gap-2">
-        {question.proposed && !editing ? (
+        {known && !editing ? (
           <>
             <Button
               disabled={pending}
               aria-busy={pending || undefined}
               onClick={() =>
                 run(
-                  () => confirmField(projectId, "strategy", question.key),
+                  () =>
+                    question.proposed
+                      ? confirmField(projectId, "strategy", question.key)
+                      : saveField(projectId, "strategy", question.key, known),
                   t.confirmed(label),
                 )
               }
@@ -181,12 +200,12 @@ export function TextQuestion({
                 {helping ? t.helping : t.help}
               </Button>
             )}
-            {question.proposed && (
+            {known && (
               <Button
                 variant="ghost"
                 disabled={pending}
                 onClick={() => {
-                  setText(question.value ?? "");
+                  setText(known);
                   setEditing(false);
                 }}
               >

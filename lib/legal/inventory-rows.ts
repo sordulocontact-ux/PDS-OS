@@ -119,6 +119,7 @@ async function readRows(
     projectContacts,
     legalParties,
     project,
+    guests,
   ] = await Promise.all([
     titled
       ? supabase
@@ -204,9 +205,26 @@ async function readRows(
       .select("collective")
       .eq("id", projectId)
       .maybeSingle(),
+    // A collective's guests in play on a son (proto « juridique-par-son »:
+    // a person goes to the sons where they are invited), whether or not
+    // the master credits them yet: a guest placed after the creation is
+    // credited only once confirmed, a master shared with a project of its
+    // own never (audit du 03/12/2026, « Audit Juridique »).
+    titled
+      ? supabase
+          .from("title_participations")
+          .select(
+            "project_titles!title_participations_title!inner(master_id, status), artist:artists!title_participations_artist_same_org(id, name)",
+          )
+          .eq("project_id", projectId)
+          .in("status", ["proposed", "invited", "confirmed"])
+          .neq("project_titles.status", "abandoned")
+          .in("project_titles.master_id", masterIds)
+      : none,
   ]);
   failed("legal parties", legalParties.error);
   failed("project", project.error);
+  failed("guests", guests.error);
 
   const byId = new Map(
     (masters.data ?? []).map((row): [string, InventoryMaster] => [
@@ -222,6 +240,13 @@ async function readRows(
         rightsYear: row.rights_year,
       },
     ]),
+  );
+
+  // Who the masters already credit, by master and artist.
+  const credited = new Set(
+    (performers.data ?? []).flatMap((p) =>
+      p.artist ? [`${p.master_id}:${p.artist.id}`] : [],
+    ),
   );
 
   return {
@@ -240,7 +265,24 @@ async function readRows(
           ]
         : [];
     }),
-    performersOf: performersByTitle(performers.data ?? []),
+    performersOf: performersByTitle([
+      ...(performers.data ?? []),
+      ...(project.data?.collective
+        ? (guests.data ?? []).flatMap((g) =>
+            g.project_titles.master_id &&
+            g.artist &&
+            !credited.has(`${g.project_titles.master_id}:${g.artist.id}`)
+              ? [
+                  {
+                    master_id: g.project_titles.master_id,
+                    role: "featuring",
+                    artist: g.artist,
+                  },
+                ]
+              : [],
+          )
+        : []),
+    ]),
     creditsOf: contributorsByTitle(credits.data ?? []),
     splitsOf: splitsByTitle(splits.data ?? []),
     filedOf: declarationsByTitle(declarations.data ?? []),

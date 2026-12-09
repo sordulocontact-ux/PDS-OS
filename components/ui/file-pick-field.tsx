@@ -1,11 +1,13 @@
 "use client";
 
-import { IconFile } from "nucleo-sharp-essential";
+import { IconFile, IconPaperclip } from "nucleo-sharp-essential";
 import { useId } from "react";
 
 import { FieldError } from "@/components/auth/form-message";
 import { buttonVariants } from "@/components/ui/button";
 import { FileDropZone } from "@/components/ui/file-drop-zone";
+import { FormRow } from "@/components/ui/form-row";
+import { useFormLayout } from "@/components/ui/form-layout";
 import { useFileDrop } from "@/components/ui/use-file-drop";
 import { core } from "@/lib/i18n/fr/core";
 import { cn } from "@/lib/utils";
@@ -17,6 +19,9 @@ const fr = { core };
  * the drop zone, then the file chosen in its place, on one line with
  * « Remplacer » (Sacha 26/11/2026: an empty drop zone above a chosen file
  * reads as « still to drop »). Uploaded when the form is sent, not before.
+ * In a modal (rows), a line of the record's sheet: « Pas encore · Joindre »,
+ * then the file's name and « Remplacer »; a file dropped on the line is
+ * taken too (Sacha 30/11/2026, as the spend's proof).
  */
 export function FilePickField({
   id,
@@ -42,6 +47,22 @@ export function FilePickField({
   onFile: (file: File) => void;
 }) {
   const describedBy = error ? `${id}-error` : undefined;
+  const rows = useFormLayout() === "rows";
+  if (rows) {
+    return (
+      <FormRow label={label} hint={hint} error={error} errorId={`${id}-error`}>
+        <FileLine
+          id={id}
+          name={file?.name ?? null}
+          accept={accept}
+          disabled={disabled}
+          describedBy={describedBy}
+          spoken={file ? chosenLabel(file.name) : undefined}
+          onFile={onFile}
+        />
+      </FormRow>
+    );
+  }
   return (
     <div className="flex flex-col gap-1.5">
       {file ? (
@@ -67,6 +88,73 @@ export function FilePickField({
         />
       )}
       {error && <FieldError id={`${id}-error`}>{error}</FieldError>}
+    </div>
+  );
+}
+
+/** The file of a modal's line: « Pas encore » or its name, then « Joindre »
+ * or « Remplacer »; a file dropped on the line is taken. */
+function FileLine({
+  id,
+  name,
+  accept,
+  disabled = false,
+  describedBy,
+  spoken,
+  onFile,
+}: {
+  id: string;
+  name: string | null;
+  accept?: string;
+  disabled?: boolean;
+  describedBy?: string;
+  spoken?: string;
+  onFile: (file: File) => void;
+}) {
+  const { dragging, handlers } = useFileDrop({
+    disabled,
+    onFiles: (files) => files[0] && onFile(files[0]),
+  });
+  return (
+    <div
+      {...handlers}
+      data-dragging={dragging || undefined}
+      className="flex min-h-10 min-w-0 flex-wrap items-center gap-2 rounded-md transition-colors data-dragging:bg-muted"
+    >
+      {name ? (
+        <span className="min-w-0 truncate text-sm">
+          {spoken && <span className="sr-only">{spoken}</span>}
+          <span aria-hidden={spoken ? true : undefined}>{name}</span>
+        </span>
+      ) : (
+        <span className="text-sm text-[color:var(--text-secondary)]">
+          {fr.core.filePick.none}
+        </span>
+      )}
+      <label
+        htmlFor={id}
+        className={cn(
+          buttonVariants({ variant: "outline", size: "sm" }),
+          "cursor-pointer has-focus-visible:outline-2 has-focus-visible:outline-offset-2 has-focus-visible:outline-[color:var(--focus-ring)]",
+          disabled && "pointer-events-none opacity-60",
+        )}
+      >
+        <IconPaperclip aria-hidden />
+        {name ? fr.core.filePick.replace : fr.core.filePick.join}
+        <input
+          id={id}
+          type="file"
+          accept={accept}
+          disabled={disabled}
+          aria-describedby={describedBy}
+          className="sr-only"
+          onChange={(event) => {
+            const chosen = event.target.files?.[0];
+            event.target.value = "";
+            if (chosen) onFile(chosen);
+          }}
+        />
+      </label>
     </div>
   );
 }

@@ -6,6 +6,9 @@ const plural = (count: number, one: string, many: string) =>
 
 export const financePlanning = {
   title: "Planning",
+  // The month as a grid or as the list of its moves with the balance after
+  // each (Trésorerie's former calendar, Sacha 30/11/2026).
+  views: { label: "Affichage", month: "Calendrier", list: "Liste" },
   grid: (month: string) => `Mouvements de ${month}`,
   list: (month: string) => `Jours de ${month} avec des mouvements`,
   totals: {
@@ -17,7 +20,7 @@ export const financePlanning = {
   more: (count: number) => `+${count}`,
   // Where each move comes from.
   origins: {
-    income: "Facture",
+    income: "Entrée",
     spend: "Dépense",
     paid: "Dépenses payées",
     orchard: "Avance The Orchard",
@@ -29,7 +32,7 @@ export const financePlanning = {
   record: {
     back: "Retour au jour",
     spends: "Voir dans Dépenses",
-    incomes: "Voir dans Factures",
+    incomes: "Voir dans Entrées",
     fundings: "Voir dans Financements",
     recurring: "Voir la charge récurrente",
     missing: "Cette fiche n'est plus dans la liste.",
@@ -37,7 +40,7 @@ export const financePlanning = {
   paidLabel: "Dépenses payées",
   installmentLabel: "Mensualité Pay Later",
   // « Dépense · Prévue », the origin then the state (feminine for a spend
-  // and an invoice).
+  // and an income).
   state: { real: "Réelle", forecast: "Prévue" },
   late: "En retard",
   lateSince: (day: string) => `en retard depuis le ${day}`,
@@ -79,7 +82,7 @@ export const financePlanning = {
       .join(", "),
   sheet: {
     eyebrow: (count: number) =>
-      `Planning · ${plural(count, "mouvement", "mouvements")}`,
+      `Planning · ${count === 0 ? "aucun mouvement" : plural(count, "mouvement", "mouvements")}`,
     before: "Solde avant",
     after: "Solde après",
     // The large figure of the sheet is the balance at the end of the day.
@@ -89,9 +92,38 @@ export const financePlanning = {
     // No move that way that day.
     none: "—",
     moves: "Mouvements",
+    // The block of the day's figures.
+    figures: "Le solde",
     balanceAfter: "Solde après :",
     open: (origin: string) => `Ouvrir · ${origin}`,
     unknown: "—",
+  },
+  // Who writes Finance adds a move on the day opened (Ibé, 30/11/2026).
+  add: {
+    income: "Ajouter une entrée",
+    spend: "Ajouter une dépense",
+  },
+  // A move dragged to another day, or its date changed from its record
+  // (the same action, the keyboard's way).
+  move: {
+    change: "Changer la date",
+    field: "Nouvelle date",
+    done: "Date changée",
+    errors: {
+      invalid: "Cette date n'est pas valide.",
+      past: "Choisissez aujourd'hui ou un jour à venir.",
+      forbidden: "Vous ne pouvez pas changer cette date.",
+      missing: "Ce mouvement n'existe plus.",
+      paid: "Une dépense payée garde le jour où elle est sortie.",
+      recurring:
+        "Cette dépense vient d'une charge récurrente : sa date se change dans la charge.",
+      followsInvoice:
+        "Cette dépense suit sa facture : sa date se change sur la facture.",
+      cancelled: "Cette entrée est annulée.",
+      settled: "Cette entrée est déjà reçue.",
+      beforeInvoice: (day: string) =>
+        `L'échéance ne peut pas précéder la facture, datée du ${day}.`,
+    },
   },
   noStatement:
     "Sans relevé du compte, le planning ne montre que ce qui est déjà entré ou sorti. Le solde se saisit dans Trésorerie.",

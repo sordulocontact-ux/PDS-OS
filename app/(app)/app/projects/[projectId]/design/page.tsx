@@ -1,19 +1,13 @@
-import { notFound, redirect } from "next/navigation";
+import { redirect } from "next/navigation";
 
 import { routes } from "@/lib/auth/redirects";
-import { designJourneyContext } from "@/lib/design/journey-context";
-import { designLanding } from "@/lib/design/journey";
 
-/**
- * The Conception's entry: the step that waits for the person looking (their
- * own, else the first open one). Links kept in notifications and e-mails
- * (`/design`, `/design#deliverable-…`) land here.
- */
-export default async function DesignPage({
+/** An old address of the Marketing (03/12/2026): it leads to the Marketing by action. */
+export default async function Page({
   params,
+  searchParams,
 }: PageProps<"/app/projects/[projectId]/design">) {
-  const { projectId } = await params;
-  const ctx = await designJourneyContext(projectId);
-  if (!ctx) notFound();
-  redirect(routes.projectDesignStep(projectId, designLanding(ctx.steps)));
+  const [{ projectId }, query] = await Promise.all([params, searchParams]);
+  void query;
+  redirect(routes.projectMarketingCreative(projectId));
 }

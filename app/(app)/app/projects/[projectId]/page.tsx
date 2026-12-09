@@ -1,5 +1,6 @@
 import { notFound } from "next/navigation";
 
+import { ProjectDealButton } from "@/components/deals/project-deal-button";
 import { ContractGapsCallout } from "@/components/legal/contract-gaps-notice";
 import { loadContractGaps } from "@/lib/legal/contract-gaps";
 import { FramingDeliverable } from "@/components/overview/framing-deliverable";
@@ -32,6 +33,7 @@ import {
   listProjectCreatives,
 } from "@/lib/projects/creatives";
 import { canEditProject } from "@/lib/projects/edit-access";
+import { handoverTitlesOf } from "@/lib/projects/title-rules";
 import { projectCoverUrls } from "@/lib/projects/covers";
 import { projectKindLabel } from "@/lib/projects/labels";
 import { getProject, listAssignablePeople } from "@/lib/projects/queries";
@@ -109,7 +111,8 @@ export default async function ProjectOverviewPage({
             canManage={canManage}
           />
         }
-        titles={titles}
+        titles={titles.section}
+        handoverTitles={titles.handover}
       />
     );
   }
@@ -151,6 +154,8 @@ export default async function ProjectOverviewPage({
   const brief = framing.find((step) => step.key === "brief");
   // A launched project: only its owner writes (is_project_owner).
   const canEditCover = canEditProject(access, project);
+  // canEditCover: its owner while she pilots projects.
+  const canOpenDeal = can(access, "validate") || canEditCover;
   const t = fr.projectShell.overview;
   const cards =
     launchedAt && flows
@@ -191,6 +196,7 @@ export default async function ProjectOverviewPage({
                 <HandoverFacts
                   project={project}
                   creatives={creatives}
+                  titles={recap ? handoverTitlesOf(recap.titles) : null}
                   head={
                     project.ownerName ? (
                       <BlockFact label={t.owner}>{project.ownerName}</BlockFact>
@@ -199,6 +205,9 @@ export default async function ProjectOverviewPage({
                 />
               </div>
             </ProjectInfoButton>
+            {/* Her project's deal, opened from here (Ibé 30/11/2026): whoever
+                opens deals, and its owner or the direction. */}
+            {canOpenDeal && <ProjectDealButton projectId={project.id} />}
             {/* The whole project's closing (ticket « Suivi & bilan »), apart
                 from the Marketing's: not in the proto, kept reachable here. */}
             {launchedAt && (
@@ -307,11 +316,12 @@ function projectSubtitle(project: ProjectDetail): string {
  * du 18/11/2026, lot 2) shows here, last — the same table and
  * gestures, written by whoever creates projects (same rule as
  * add_project_title and add_title_participation, which enforce it); its
- * main artist is changed in the project's form. Nothing for any other
- * project.
+ * main artist is changed in the project's form. With it, who is invited on
+ * which title, for « Ce qui est transmis » (03/12/2026). Nothing for any
+ * other project.
  */
 async function collectiveTitles(project: ProjectDetail, access: Access) {
-  if (!project.collective) return null;
+  if (!project.collective) return { section: null, handover: null };
   const canManage = can(access, "create_projects");
   const board = await loadTitleRecap(project, access);
   const { masterOptions, artists } = await titleBoardChoices(
@@ -319,7 +329,7 @@ async function collectiveTitles(project: ProjectDetail, access: Access) {
     board.titles,
     canManage,
   );
-  return (
+  const section = (
     <PageSection
       id="titles"
       // Its titles and their artists, edited here before the launch.
@@ -347,6 +357,7 @@ async function collectiveTitles(project: ProjectDetail, access: Access) {
       />
     </PageSection>
   );
+  return { section, handover: handoverTitlesOf(board.titles) };
 }
 
 /** « Projet collectif » on the right of the project's name (lot 1 of

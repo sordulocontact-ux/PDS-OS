@@ -13,10 +13,16 @@ import { Button } from "@/components/ui/button";
 import type { PlanningDay, PlanningMove } from "@/lib/finance/planning";
 import { financePlanning } from "@/lib/i18n/fr/finance-planning";
 
+import {
+  PlanningAdd,
+  type PlanningAdding,
+  type PlanningManage,
+} from "./planning-add";
 import { PlanningDaySheet } from "./planning-day-sheet";
 import { dayName } from "./planning-format";
 import { PlanningGrid } from "./planning-grid";
 import { PlanningList } from "./planning-list";
+import { usePlanningDrag } from "./use-planning-drag";
 
 const t = financePlanning;
 
@@ -25,14 +31,18 @@ const t = financePlanning;
  * moves below (a phone, no sideways scroll). A day opens in Finance's side
  * sheet; ↑ ↓ go to the day with moves before or after. A move of the day
  * opens its own record in the same panel (its spend, its income), with a
- * way back to the day: the Planning is never left.
+ * way back to the day: the Planning is never left. `manage` (who writes
+ * Finance, Ibé 30/11/2026): any day opens, to add an income or a spend on
+ * it; a pill that may move is dragged to another day, or its date changed
+ * from its record.
  */
 export function PlanningBoard({
   monthName,
   cells,
-  days,
+  days: read,
   today,
   data,
+  manage,
 }: {
   // « novembre 2026 », for the screen readers' names.
   monthName: string;
@@ -41,8 +51,11 @@ export function PlanningBoard({
   today: string;
   // What the moves' records are read from.
   data: MoveRecordData;
+  manage?: PlanningManage;
 }) {
-  const active = days.filter((d) => d.moves.length > 0);
+  const drag = usePlanningDrag({ days: read, today, enabled: !!manage });
+  const days = drag.days;
+  const [adding, setAdding] = useState<PlanningAdding | null>(null);
   // The day stays drawn while the sheet closes.
   const [open, setOpen] = useState<{
     day: string;
@@ -51,8 +64,13 @@ export function PlanningBoard({
   } | null>(null);
   // The move whose record the panel shows instead of the day.
   const [record, setRecord] = useState<PlanningMove | null>(null);
+  // ↑ ↓ go through the days with moves, and the empty day opened to add.
+  const active = days.filter(
+    (d) => d.moves.length > 0 || (manage && d.day === open?.day),
+  );
   const index = open ? active.findIndex((d) => d.day === open.day) : -1;
   const shown = index >= 0 ? active[index] : null;
+  const close = () => setOpen((o) => o && { ...o, shown: false });
   const onOpen = (day: string, move: string | null) => {
     setRecord(null);
     setOpen({ day, move, shown: true });
@@ -66,16 +84,18 @@ export function PlanningBoard({
           cells={cells}
           days={days}
           today={today}
+          canAdd={!!manage}
+          drag={drag}
           onOpen={onOpen}
         />
       </div>
       <div className="lg:hidden">
-        {active.length === 0 ? (
+        {days.every((d) => d.moves.length === 0) ? (
           <EmptyNote>{t.empty}</EmptyNote>
         ) : (
           <PlanningList
             label={t.list(monthName)}
-            days={active}
+            days={days.filter((d) => d.moves.length > 0)}
             today={today}
             onOpen={onOpen}
           />
@@ -83,7 +103,7 @@ export function PlanningBoard({
       </div>
       <SideSheet
         open={shown !== null && Boolean(open?.shown)}
-        onClose={() => setOpen((o) => o && { ...o, shown: false })}
+        onClose={close}
         title={record ? record.label : shown ? dayName(shown.day) : ""}
         index={record ? 0 : Math.max(index, 0)}
         total={record ? 1 : active.length}
@@ -102,6 +122,7 @@ export function PlanningBoard({
                 {t.record.back}
               </Button>
               <MoveRecord
+                key={record.key}
                 move={{
                   target: record.target,
                   label: record.label,
@@ -110,6 +131,7 @@ export function PlanningBoard({
                   eyebrow: t.origins[record.origin],
                 }}
                 data={data}
+                changeDate={!!manage && record.movable}
               />
             </>
           ) : (
@@ -117,9 +139,25 @@ export function PlanningBoard({
               day={shown}
               focus={open?.move ?? null}
               onOpenMove={setRecord}
+              onAdd={
+                manage &&
+                ((kind) => {
+                  close();
+                  setAdding({ kind, day: shown.day, open: true });
+                })
+              }
             />
           ))}
       </SideSheet>
+      {manage && (
+        <PlanningAdd
+          adding={adding}
+          today={today}
+          manage={manage}
+          targets={data.targets}
+          onClose={() => setAdding((a) => a && { ...a, open: false })}
+        />
+      )}
     </>
   );
 }

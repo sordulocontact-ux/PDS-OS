@@ -146,7 +146,6 @@ export function PagesStep({
             open
             onOpenChange={(open) => !open && setEditing(null)}
             title={t.editTitle(names[editing.key] ?? editing.key)}
-            description={t.editBody}
             closeLabel={a.cancel}
           >
             <PageEditForm

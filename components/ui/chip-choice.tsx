@@ -4,7 +4,12 @@ import { useId, useState } from "react";
 
 import { FieldError } from "@/components/auth/form-message";
 import { FilterChip } from "@/components/ui/filter-chip";
+import {
+  FieldFrame,
+  useFormLayout,
+} from "@/components/ui/form-layout";
 import { RequiredMark } from "@/components/ui/required-mark";
+import { RowChoice } from "@/components/ui/row-choice";
 import { SegmentedControl } from "@/components/ui/segmented-control";
 
 export type ChipOption<V extends string> = { value: V; label: string };
@@ -42,6 +47,31 @@ export function ChipChoice<V extends string>({
 }) {
   const id = useId();
   const describedBy = error ? `${id}-error` : hint ? `${id}-hint` : undefined;
+
+  // In a modal, a row as the record's sheet (FieldFrame).
+  if (useFormLayout() === "rows") {
+    return (
+      <FieldFrame
+        label={legend}
+        required={required}
+        hint={hint}
+        hintId={`${id}-hint`}
+        error={error}
+        errorId={`${id}-error`}
+      >
+        <input type="hidden" name={name} value={value ?? ""} />
+        <RowChoice
+          label={legend}
+          describedBy={describedBy}
+          options={options}
+          value={value}
+          onChange={onChange}
+          deselectable={deselectable}
+          fill={fill}
+        />
+      </FieldFrame>
+    );
+  }
 
   return (
     <div className="flex flex-col gap-1.5">
@@ -119,17 +149,9 @@ export function ChipMultiChoice<V extends string>({
     onChange?.(next);
   };
 
-  return (
-    <div
-      role="group"
-      aria-labelledby={`${id}-label`}
-      aria-describedby={describedBy}
-      className="flex flex-col gap-1.5"
-    >
-      <span id={`${id}-label`} className="text-sm leading-none font-medium">
-        {legend}
-        {required && <RequiredMark announce />}
-      </span>
+  const rows = useFormLayout() === "rows";
+  const chips = (
+    <>
       <input type="hidden" name={name} value={JSON.stringify(selected)} />
       {options.length === 0 && emptyLabel ? (
         <p className="text-sm text-muted-foreground">{emptyLabel}</p>
@@ -155,6 +177,44 @@ export function ChipMultiChoice<V extends string>({
           )}
         </p>
       )}
+    </>
+  );
+
+  // In a modal, a row as the record's sheet (FieldFrame).
+  if (rows) {
+    return (
+      <FieldFrame
+        label={legend}
+        required={required}
+        hint={hint}
+        hintId={`${id}-hint`}
+        error={error}
+        errorId={`${id}-error`}
+      >
+        <div
+          role="group"
+          aria-label={legend}
+          aria-describedby={describedBy}
+          className="flex flex-col gap-1.5"
+        >
+          {chips}
+        </div>
+      </FieldFrame>
+    );
+  }
+
+  return (
+    <div
+      role="group"
+      aria-labelledby={`${id}-label`}
+      aria-describedby={describedBy}
+      className="flex flex-col gap-1.5"
+    >
+      <span id={`${id}-label`} className="text-sm leading-none font-medium">
+        {legend}
+        {required && <RequiredMark announce />}
+      </span>
+      {chips}
       {error ? (
         <FieldError id={`${id}-error`}>{error}</FieldError>
       ) : hint ? (

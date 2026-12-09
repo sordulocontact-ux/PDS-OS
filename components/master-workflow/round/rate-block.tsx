@@ -32,16 +32,23 @@ const t = fr.masterRound.rate;
 export function RateBlock({
   projectId,
   engineer,
-  rates,
+  rates: all,
   canEdit,
+  only,
 }: {
   projectId: string;
   engineer: string;
   rates: RoundRate[];
   canEdit: boolean;
+  // « proposed »: the rates to accept, at the head of the step; « settled »:
+  // the others, in « Qui fait quoi » (audit Master du 04/12/2026, M-B1).
+  only?: "proposed" | "settled";
 }) {
   const submit = useWriteSubmit(() => undefined, t.accepted);
   const [refusing, setRefusing] = useState<RoundRate["stage"] | null>(null);
+  const rates = only
+    ? all.filter((r) => (r.status === "proposed") === (only === "proposed"))
+    : all;
   if (rates.length === 0) return null;
   return (
     <section className="flex flex-col gap-2" aria-label={t.title}>
@@ -103,14 +110,6 @@ export function RateBlock({
                 {canEdit && r.status === "proposed" && (
                   <span className="flex flex-wrap items-center gap-2">
                     <Button
-                      variant="ghost"
-                      size="sm"
-                      disabled={submit.pending}
-                      onClick={() => setRefusing(r.stage)}
-                    >
-                      {t.refuse}
-                    </Button>
-                    <Button
                       size="sm"
                       disabled={submit.pending}
                       onClick={() =>
@@ -118,6 +117,16 @@ export function RateBlock({
                       }
                     >
                       {t.accept}
+                    </Button>
+                    {/* A secondary in outline (DESIGN « Bouton secondaire »,
+                        M-G13). */}
+                    <Button
+                      variant="outline"
+                      size="sm"
+                      disabled={submit.pending}
+                      onClick={() => setRefusing(r.stage)}
+                    >
+                      {t.refuse}
                     </Button>
                   </span>
                 )}

@@ -26,7 +26,6 @@ export function AddPartButton({
       label={first ? t.parts.cut : t.actions.addPart}
       icon={IconPlus}
       title={t.partForm.addTitle}
-      description=""
     >
       {(close) => (
         <PartForm kind={kind} targetId={targetId} part={null} onDone={close} />

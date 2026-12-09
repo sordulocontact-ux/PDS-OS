@@ -80,7 +80,6 @@ export function DealContractCreate({
       size={size}
       dialogSize={dropped ? "document" : "default"}
       title={t.importTitle}
-      description={t.importDescription}
       closeLabel={dialogs.close}
       load={loadContractOptions}
     >

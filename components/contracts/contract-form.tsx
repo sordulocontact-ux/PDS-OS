@@ -11,7 +11,7 @@ import {
   SIGNED_ON_FIELD,
 } from "@/components/contracts/already-signed-field";
 import { OptionSelect } from "@/components/projects/option-select";
-import { Button } from "@/components/ui/button";
+import { DialogFormActions } from "@/components/ui/dialog-form-actions";
 import { FilePickField } from "@/components/ui/file-pick-field";
 import { saveContract } from "@/lib/contracts/actions";
 import {
@@ -221,22 +221,16 @@ export function ContractForm({
       {/* Beside a document, the column scrolls: its actions stay in view. */}
       <div
         className={cn(
-          "flex flex-col-reverse gap-2 sm:flex-row sm:justify-end",
           existing &&
             "sticky bottom-0 bg-[var(--surface-raised)] py-3 lg:-mb-px",
         )}
       >
-        <Button type="button" variant="ghost" size="lg" onClick={onCancel}>
-          {t.cancel}
-        </Button>
-        <Button
-          type="submit"
-          size="lg"
-          disabled={pending}
-          aria-busy={pending || undefined}
-        >
-          {pending ? t.pending : contract ? t.submitEdit : t.submitCreate}
-        </Button>
+        <DialogFormActions
+          pending={pending}
+          submitLabel={contract ? t.submitEdit : t.submitCreate}
+          pendingLabel={t.pending}
+          onCancel={onCancel}
+        />
       </div>
     </form>
   );

@@ -32,6 +32,7 @@ import type {
   SharedNegotiationCall,
 } from "@/lib/deals/negotiation-call-rules";
 import { formatTermValue, parseTermValue } from "@/lib/deals/term-format";
+import { pdsUnitsOf, type PartiesValue } from "@/lib/deals/term-shares";
 import type { AgreementStatus, DealStage } from "@/lib/deals/types";
 import {
   agreementStateOf,
@@ -683,13 +684,18 @@ export type RecapAccord = {
   rate: string | null;
   // The deal's page, when the reader reads the deal.
   href: string | null;
+  // The date its negotiator answers by, once transmitted (PDS MIC); null:
+  // never transmitted, or the deal is not read.
+  dueOn: string | null;
   canPlanCall: boolean;
   showPlanCall: boolean;
   call: NegotiationCallTarget | null;
 };
 
 /** « Caler le call » on a row (Ibé 18/11, 1:00:28): the artist agreed, no
- * call planned yet, and the reader may plan it. Gone once a call is. */
+ * call planned yet, and the reader may plan it — the deal's negotiator or
+ * the direction, never the project's owner since the PDS MIC process
+ * (project_participation_deal_states, 20261204100101). Gone once a call is. */
 export function showPlanCall(input: {
   status: ParticipationStatus;
   nextCallAt: string | null;
@@ -701,6 +707,11 @@ export function showPlanCall(input: {
 /** The rate as the Excel says it (« 50 % »), from the stored value of the
  * deal's master_split; null when not said or unreadable. */
 export function recapRate(raw: unknown): string | null {
+  // A Part du master names its parties since 02/12/2026: PDS's share; an
+  // older value is a bare percentage (PDS's too).
+  const parties = parseTermValue("parties", raw) as PartiesValue | null;
+  const units = parties ? pdsUnitsOf(parties) : null;
+  if (units !== null) return formatTermValue("percent", { units });
   return formatTermValue("percent", parseTermValue("percent", raw));
 }
 

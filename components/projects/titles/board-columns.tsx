@@ -14,7 +14,7 @@ import type {
   BoardRow,
 } from "@/components/projects/titles/board-rows";
 import {
-  AccordStage,
+  AccordCell,
   ContactStatePill,
   ContractFacts,
   FichePill,
@@ -91,6 +91,7 @@ export function boardColumns({
   title = true,
   notes = false,
   compact = false,
+  today,
 }: {
   recap: Pick<TitleRecap, "dealReach" | "canReadLegal">;
   projectId: string;
@@ -99,6 +100,8 @@ export function boardColumns({
   title?: boolean;
   notes?: boolean;
   compact?: boolean;
+  // Paris's day: a deal's date limit passed (AccordCell).
+  today: string;
 }): BoardColumn[] {
   const c = fr.projectTitles.recap.columns;
   const t = fr.projectTitles;
@@ -162,7 +165,11 @@ export function boardColumns({
       className: W.accord,
       cell: ({ participation: p }) =>
         p?.recap.accord ? (
-          <AccordStage accord={p.recap.accord} artist={p.artist.name} />
+          <AccordCell
+            accord={p.recap.accord}
+            artist={p.artist.name}
+            today={today}
+          />
         ) : (
           <Empty />
         ),

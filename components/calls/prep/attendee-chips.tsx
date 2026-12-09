@@ -2,9 +2,8 @@
 
 import { useRef, useState, type KeyboardEvent } from "react";
 
-import { FieldError } from "@/components/auth/form-message";
 import { CreateContactDialog } from "@/components/network/create-contact-dialog";
-import { Label } from "@/components/ui/label";
+import { FieldFrame } from "@/components/ui/form-layout";
 import { emailParticipant, participantsPayload } from "@/lib/calls/prep/pool";
 import type { PrepPerson } from "@/lib/calls/prep/types";
 import { callPrep } from "@/lib/i18n/fr/call-prep";
@@ -111,10 +110,14 @@ export function AttendeeChips({
   const { attendees, guests } = participantsPayload(value);
 
   return (
-    <div className="flex flex-col gap-1.5">
-      <Label htmlFor={id} required={required}>
-        {t.participants}
-      </Label>
+    <FieldFrame
+      label={t.participants}
+      htmlFor={id}
+      required={required}
+      error={shown}
+      errorId={`${id}-error`}
+      hint={hint}
+    >
       {hiddenNames && (
         <>
           <input
@@ -180,10 +183,6 @@ export function AttendeeChips({
           />
         )}
       </div>
-      {shown && <FieldError id={`${id}-error`}>{shown}</FieldError>}
-      {hint && !shown && (
-        <p className="text-caption text-muted-foreground">{hint}</p>
-      )}
       <ExternalsLine people={value} />
       <CreateContactDialog
         open={creating !== null}
@@ -209,6 +208,6 @@ export function AttendeeChips({
           });
         }}
       />
-    </div>
+    </FieldFrame>
   );
 }

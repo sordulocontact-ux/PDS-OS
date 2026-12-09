@@ -15,7 +15,12 @@ import {
 } from "@/components/catalog/title/credit-rows-field";
 import { TitleDetailsFields } from "@/components/catalog/title/title-details-fields";
 import { useTitleAudioUpload } from "@/components/catalog/title/use-title-audio-upload";
-import { Button, buttonVariants, ButtonRoll } from "@/components/ui/button";
+import { buttonVariants, ButtonRoll } from "@/components/ui/button";
+import { DialogFormActions } from "@/components/ui/dialog-form-actions";
+import { FormHeadTitle } from "@/components/ui/form-head";
+import { FormLayoutProvider, useFormLayout } from "@/components/ui/form-layout";
+import { FormMore } from "@/components/ui/form-more";
+import { FormRows } from "@/components/ui/form-row";
 import { routes } from "@/lib/auth/redirects";
 import { createMaster } from "@/lib/catalog/actions";
 import { updateMaster } from "@/lib/catalog/master-edit-actions";
@@ -29,6 +34,11 @@ import {
 import { catalog } from "@/lib/i18n/fr/catalog";
 
 const fr = { catalog };
+
+// On the page the fields are a column; in a modal, rows as the sheet's.
+function PageColumn({ children }: { children: React.ReactNode }) {
+  return <div className="flex flex-col gap-5">{children}</div>;
+}
 
 // Title form (a "master" in the code). Title and main artist are required;
 // everything else is optional but at hand, for a demo just out of the studio
@@ -63,8 +73,11 @@ export function CreateMasterForm({
   onArtistCreated?: (artist: ArtistOption) => void;
 }) {
   const t = fr.catalog.masterForm;
+  // A modal (a cancel given) is rows even outside a FormDialog (the picker's).
+  const rows = useFormLayout() === "rows" || Boolean(onCancel);
+  const Fields = rows ? FormRows : PageColumn;
   const router = useRouter();
-  const [state, action] = useActionState(
+  const [state, action, pending] = useActionState(
     masterId ? updateMaster : createMaster,
     idleCreateMasterState,
   );
@@ -135,110 +148,135 @@ export function CreateMasterForm({
     );
 
   return (
-    <form
-      action={action}
-      noValidate
-      className="flex flex-col gap-5"
-      onSubmit={(event) => {
-        // Both checked, so every missing value is said at once.
-        const audioOk = audio.check(audioState);
-        const creditsOk = masterId ? true : credits.check();
-        if (!audioOk || !creditsOk) event.preventDefault();
-      }}
-    >
-      <input type="hidden" name="intent" value={intent} />
-      {masterId && <input type="hidden" name="masterId" value={masterId} />}
-      {demo && <input type="hidden" name="demo" value="1" />}
-      {variantOf && (
-        <input type="hidden" name="variantOf" value={variantOf.id} />
-      )}
-      <Field
-        id={`${prefix}title`}
-        name="title"
-        label={t.fields.title}
-        required
-        autoFocus
-        autoComplete="off"
-        maxLength={200}
-        defaultValue={values.title ?? ""}
-        error={errors.title}
-      />
-
-      <ArtistPicker
-        artists={artists}
-        defaultCredits={defaultCredits}
-        onArtistCreated={onArtistCreated}
-        error={errors.credits}
-      />
-
-      {/* At creation: an edit changes the credits on the title's page. */}
-      {!masterId && (
-        <CreditRowsField credits={credits} error={errors.contributors} />
-      )}
-
-      <fieldset className="flex flex-col gap-5 border-t border-border pt-5">
-        {/* At creation only: an edit is about what is already known. */}
-        {!masterId && (
-          <legend className="mb-4 text-sm font-medium text-muted-foreground">
-            {t.optionalLegend}
-          </legend>
+    <FormLayoutProvider layout={rows ? "rows" : "stack"}>
+      <form
+        action={action}
+        noValidate
+        className="flex flex-col gap-5"
+        onSubmit={(event) => {
+          // Both checked, so every missing value is said at once.
+          const audioOk = audio.check(audioState);
+          const creditsOk = masterId ? true : credits.check();
+          if (!audioOk || !creditsOk) event.preventDefault();
+        }}
+      >
+        <input type="hidden" name="intent" value={intent} />
+        {masterId && <input type="hidden" name="masterId" value={masterId} />}
+        {demo && <input type="hidden" name="demo" value="1" />}
+        {variantOf && (
+          <input type="hidden" name="variantOf" value={variantOf.id} />
         )}
-        <TitleDetailsFields
-          prefix={prefix}
-          values={values}
-          variantOf={variantOf?.title}
-          errors={{
-            ...errors,
-            audioState: errors.audioState ?? audio.stateError,
-          }}
-          onAudioStateChange={(state) => {
-            setAudioState(state);
-            audio.clearStateError();
-          }}
-        />
-        {withFile && (
-          <AudioFileField
-            label={t.fields.audioFile}
-            hint={t.fields.audioFileHint}
-            file={audio.file}
-            durationSeconds={audio.durationSeconds}
-            error={audio.fileError}
-            disabled={audio.sending}
-            onChange={audio.choose}
-          />
+        <div className="flex flex-col gap-5">
+          {rows ? (
+            <FormHeadTitle
+              id={`${prefix}title`}
+              name="title"
+              label={t.fields.title}
+              aria-required
+              autoFocus
+              maxLength={200}
+              defaultValue={values.title ?? ""}
+              error={errors.title}
+            />
+          ) : (
+            <Field
+              id={`${prefix}title`}
+              name="title"
+              label={t.fields.title}
+              required
+              autoFocus
+              autoComplete="off"
+              maxLength={200}
+              defaultValue={values.title ?? ""}
+              error={errors.title}
+            />
+          )}
+          <Fields>
+            <ArtistPicker
+              artists={artists}
+              defaultCredits={defaultCredits}
+              onArtistCreated={onArtistCreated}
+              error={errors.credits}
+            />
+            <TitleDetailsFields
+              prefix={prefix}
+              values={values}
+              variantOf={variantOf?.title}
+              errors={{
+                ...errors,
+                audioState: errors.audioState ?? audio.stateError,
+              }}
+              onAudioStateChange={(state) => {
+                setAudioState(state);
+                audio.clearStateError();
+              }}
+            />
+            {withFile && (
+              <AudioFileField
+                label={t.fields.audioFile}
+                hint={t.fields.audioFileHint}
+                file={audio.file}
+                durationSeconds={audio.durationSeconds}
+                error={audio.fileError}
+                disabled={audio.sending}
+                onChange={audio.choose}
+              />
+            )}
+            {/* At creation: an edit changes the credits on the title's page. */}
+            {!masterId && (
+              <FormMore
+                items={[
+                  {
+                    key: "credits",
+                    label: fr.catalog.masterForm.credits.legend,
+                    filled: Boolean(errors.contributors),
+                    content: (
+                      <CreditRowsField
+                        credits={credits}
+                        error={errors.contributors}
+                      />
+                    ),
+                  },
+                ]}
+              />
+            )}
+          </Fields>
+        </div>
+
+        {state.status === "error" && state.formError && (
+          <FormMessage kind="error">{state.formError}</FormMessage>
         )}
-      </fieldset>
 
-      {state.status === "error" && state.formError && (
-        <FormMessage kind="error">{state.formError}</FormMessage>
-      )}
-
-      <div className="flex flex-col-reverse gap-2 sm:flex-row sm:justify-end">
         {onCancel ? (
-          <Button type="button" variant="ghost" size="lg" onClick={onCancel}>
-            {t.cancel}
-          </Button>
+          <DialogFormActions
+            pending={pending}
+            submitLabel={masterId ? fr.catalog.profileForm.submit : t.submit}
+            pendingLabel={
+              masterId
+                ? fr.catalog.profileForm.submitting
+                : audio.sending
+                  ? t.uploading
+                  : t.submitting
+            }
+            onCancel={onCancel}
+          />
         ) : (
-          <Link
-            href={routes.masters}
-            className={buttonVariants({ variant: "ghost", size: "lg" })}
-          >
-            <ButtonRoll>{t.cancel}</ButtonRoll>
-          </Link>
+          <div className="flex flex-col-reverse gap-2 sm:flex-row sm:justify-end">
+            <Link
+              href={routes.masters}
+              className={buttonVariants({ variant: "ghost", size: "lg" })}
+            >
+              <ButtonRoll>{t.cancel}</ButtonRoll>
+            </Link>
+            <SubmitButton
+              pendingLabel={audio.sending ? t.uploading : t.submitting}
+              busy={audio.sending}
+            >
+              {t.submit}
+            </SubmitButton>
+          </div>
         )}
-        {masterId ? (
-          <SubmitButton pendingLabel={fr.catalog.profileForm.submitting}>
-            {fr.catalog.profileForm.submit}
-          </SubmitButton>
-        ) : (
-          <SubmitButton
-            pendingLabel={audio.sending ? t.uploading : t.submitting}
-            busy={audio.sending}
-          >
-            {t.submit}
-          </SubmitButton>
-        )}
-      </div>
-    </form>
+      </form>
+    </FormLayoutProvider>
   );
 }

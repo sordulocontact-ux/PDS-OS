@@ -20,12 +20,10 @@ import { SignedAmount } from "@/components/ui/signed-amount";
 import { TransactionProposal } from "@/components/finance/transaction-proposal";
 import {
   TransactionSheet,
-  txSubtitle,
   txTitle,
 } from "@/components/finance/transaction-sheet";
 import { TableSortProvider } from "@/components/ui/table-sort";
 import { useSheetRow } from "@/components/ui/use-sheet-row";
-import { Button } from "@/components/ui/button";
 import { ConfirmDialog } from "@/components/ui/confirm-dialog";
 import {
   DataTable,
@@ -224,14 +222,27 @@ export function TransactionsTable({
     <TableSortProvider>
       <DataTable framed>
         <DataTableHeader>
-          <DataTableHead hideBelow="sm">{c.date}</DataTableHead>
-          <DataTableHead fill>{c.party}</DataTableHead>
-          <DataTableHead align="end">{c.amount}</DataTableHead>
-          <DataTableHead fill hideBelow="md">
+          <DataTableHead icon="date" hideBelow="sm" className="w-24">
+            {c.date}
+          </DataTableHead>
+          <DataTableHead icon="item" fill>
+            {c.party}
+          </DataTableHead>
+          <DataTableHead icon="kind" hideBelow="lg" className="w-32">
+            {c.reference}
+          </DataTableHead>
+          <DataTableHead icon="amount" align="end" className="w-32">
+            {c.amount}
+          </DataTableHead>
+          <DataTableHead icon="link" fill hideBelow="md">
             {c.match}
           </DataTableHead>
-          <DataTableHead hideBelow="lg">{c.proof}</DataTableHead>
-          <DataTableHead hideBelow="sm">{c.status}</DataTableHead>
+          <DataTableHead icon="attached" hideBelow="lg" className="w-32">
+            {c.proof}
+          </DataTableHead>
+          <DataTableHead icon="status" hideBelow="sm" className="w-40">
+            {c.status}
+          </DataTableHead>
           {canManage && <DataTableActionsHead label={c.actions} />}
         </DataTableHeader>
         <DataTableBody>
@@ -246,19 +257,16 @@ export function TransactionsTable({
             );
             return (
               <DataTableRow key={tx.id}>
-                <DataTableCell hideBelow="sm" className="tabular-nums">
+                <DataTableCell hideBelow="sm" className="w-24 tabular-nums">
                   {formatShortDay(tx.bookedOn, { bare: true })}
                 </DataTableCell>
-                <DataTableCell fill>
+                <DataTableCell fill className="max-w-0">
                   <DataTableMedia
                     title={
                       <DataTableLink href={null} onOpen={() => setSheet(index)}>
                         {txTitle(tx)}
                       </DataTableLink>
                     }
-                    subtitle={[txSubtitle(tx), tx.ignoreReason]
-                      .filter(Boolean)
-                      .join(" · ")}
                   />
                   {/* Narrow screen: the proposal under the transaction, whole. */}
                   {state !== "ignored" && (
@@ -273,7 +281,15 @@ export function TransactionsTable({
                     </div>
                   )}
                 </DataTableCell>
-                <DataTableCell align="end">
+                {/* One fact per column (Sacha 30/11/2026): the reference
+                    apart, no grey line under the operation. */}
+                <DataTableCell
+                  hideBelow="lg"
+                  className="w-32 text-[color:var(--text-secondary)]"
+                >
+                  <span className="truncate">{tx.reference ?? EMPTY_CELL}</span>
+                </DataTableCell>
+                <DataTableCell align="end" className="w-32">
                   <SignedAmount
                     event={{
                       direction: tx.cents > 0 ? "in" : "out",
@@ -281,16 +297,15 @@ export function TransactionsTable({
                     }}
                   />
                 </DataTableCell>
-                <DataTableCell fill hideBelow="md">
+                <DataTableCell fill hideBelow="md" className="max-w-0">
                   <TransactionProposal
                     tx={tx}
                     candidates={candidates}
                     canManage={canManage}
-                    withAccept={false}
                     onAccept={(candidate) => accept(tx, candidate)}
                   />
                 </DataTableCell>
-                <DataTableCell hideBelow="lg">
+                <DataTableCell hideBelow="lg" className="w-32">
                   {proof ? (
                     <IconPaperclip
                       aria-label={t.proofAttached}
@@ -300,23 +315,12 @@ export function TransactionsTable({
                     EMPTY_CELL
                   )}
                 </DataTableCell>
-                <DataTableCell hideBelow="sm">
-                  <span className="flex items-center gap-2">
-                    <StatusBadge tone={toneOf(state, double.has(tx.id), best)}>
-                      {labelOf(state, double.has(tx.id), best)}
-                    </StatusBadge>
-                    {best && canManage && (
-                      <Button
-                        type="button"
-                        size="xs"
-                        className="relative z-10 hidden md:inline-flex"
-                        onClick={() => accept(tx, best.candidate)}
-                      >
-                        {t.accept}
-                      </Button>
-                    )}
-                  </span>
+                <DataTableCell hideBelow="sm" className="w-40">
+                  <StatusBadge tone={toneOf(state, double.has(tx.id), best)}>
+                    {labelOf(state, double.has(tx.id), best)}
+                  </StatusBadge>
                 </DataTableCell>
+
                 {canManage && (
                   <DataTableActionsCell>
                     <RowActions

@@ -1,11 +1,13 @@
 // What a reply says, without the history it quotes: an e-mail client
 // appends the message answered (« Le 8 nov. 2026, Lina a écrit : »,
 // « On … wrote: », Outlook's « De : … Envoyé : … », « > » lines). Cut at
-// the first of those, so the journal keeps their words only. Pure.
+// the first of those, so the journal keeps their words only. Gmail wraps a
+// long « Le … a écrit : » on two lines (« … <lina@…> a\nécrit : »): one
+// line break is allowed in it. Pure.
 
 const QUOTE_HEADERS = [
-  /^\s*Le .{1,200}a écrit\s*:\s*$/im,
-  /^\s*On .{1,200}wrote\s*:\s*$/im,
+  /^[ \t]*Le [^\n]{1,250}(?:\n[^\n]{0,250})?a\s+écrit\s*:\s*$/im,
+  /^[ \t]*On [^\n]{1,250}(?:\n[^\n]{0,250})?wrote\s*:\s*$/im,
   /^\s*-{2,}\s*(Original Message|Message d'origine|Forwarded message|Message transféré)\s*-{2,}\s*$/im,
   /^\s*(De|From)\s*:.*\n\s*(Envoyé|Sent|Date)\s*:/im,
 ];

@@ -115,9 +115,10 @@ function Cell({
 /**
  * One artist of a title, as a fact row (Sacha 27/11/2026, like « Qui fait
  * quoi »): the artist and role (opening the deal when the viewer reads
- * it), the participation's status, the deal's next action and the waivers
- * under them; the contract in the recap's words (opening the contract);
- * the deal's stage and who negotiates it, or « Ouvrir un dossier »; the
+ * it), the deal's next action and the waivers under them; then **one
+ * state** (proto du Juridique validé le 07/12/2026): the deal's stage and
+ * who negotiates it — or « Ouvrir un dossier » — until it is signed, then
+ * the contract in the recap's words (opening the contract); the
  * direction's waivers in « ⋯ ». No contact is shown.
  */
 export function ParticipationRow({
@@ -181,7 +182,7 @@ export function ParticipationRow({
     <div
       className={cn(
         "grid grid-cols-1 items-start gap-x-4 gap-y-2 border-b border-[color:var(--border-hairline)] px-3.5 py-2.75 text-body-sm last:border-b-0",
-        rowGrid(deals, canWaive),
+        rowGrid(false, canWaive),
       )}
     >
       <div className="flex min-w-0 flex-col gap-1">
@@ -209,12 +210,16 @@ export function ParticipationRow({
           <span className={muted}>
             {fr.projectTitles.participations.roles[participation.role]}
           </span>
-          <StatusBadge
-            tone={participationStatusTone[participation.status]}
-            size="sm"
-          >
-            {fr.projectTitles.participations.statuses[participation.status]}
-          </StatusBadge>
+          {/* A participation no longer active says so; an active one has
+              no pill of its own (one state per guest, audit G11). */}
+          {dimmed && (
+            <StatusBadge
+              tone={participationStatusTone[participation.status]}
+              size="sm"
+            >
+              {fr.projectTitles.participations.statuses[participation.status]}
+            </StatusBadge>
+          )}
         </span>
         {next &&
           (next.due ? (
@@ -231,23 +236,10 @@ export function ParticipationRow({
         )}
       </div>
 
-      <Cell icon="contract" label={t.columns.contract}>
-        {pill && contract.kind === "contract" ? (
-          <ViewLink href={routes.contract(contract.id)} className={PILL_LINK}>
-            <StatusBadge tone={pill.tone} size="sm">
-              {pill.words}
-            </StatusBadge>
-          </ViewLink>
-        ) : pill ? (
-          <StatusBadge tone={pill.tone} size="sm">
-            {pill.words}
-          </StatusBadge>
-        ) : (
-          <span className={muted}>{EMPTY_CELL}</span>
-        )}
-      </Cell>
-
-      {deals && (
+      {/* One state per guest (audit du Juridique, G11; proto validé le
+          07/12/2026): the deal's while it is not signed — the contract is not
+          drafted before (§ 3.5 of Ibé's 18/11/2026) —, then the contract's. */}
+      {deals && (!deal || deal.stage !== "signed") && !(pill && !deal) ? (
         <Cell icon="deal" label={t.columns.negotiation}>
           {deal ? (
             <>
@@ -275,6 +267,22 @@ export function ParticipationRow({
             </span>
           )}
           {offerButton}
+        </Cell>
+      ) : (
+        <Cell icon="contract" label={t.columns.contract}>
+          {pill && contract.kind === "contract" ? (
+            <ViewLink href={routes.contract(contract.id)} className={PILL_LINK}>
+              <StatusBadge tone={pill.tone} size="sm">
+                {pill.words}
+              </StatusBadge>
+            </ViewLink>
+          ) : pill ? (
+            <StatusBadge tone={pill.tone} size="sm">
+              {pill.words}
+            </StatusBadge>
+          ) : (
+            <span className={muted}>{EMPTY_CELL}</span>
+          )}
         </Cell>
       )}
 

@@ -12,7 +12,7 @@ import { FormDialog } from "@/components/ui/form-dialog";
 import { useWriteSubmit } from "@/components/ui/use-write-submit";
 import { dismissDealProposal } from "@/lib/deals/call-actions";
 import type { DealCallProposal } from "@/lib/deals/call-queries";
-import { displayTermValue } from "@/lib/deals/term-format";
+import { displayTermValue, termLabel } from "@/lib/deals/term-format";
 import { termOf, type DealTerm } from "@/lib/deals/terms";
 import type { Deal } from "@/lib/deals/types";
 import { dealCalls } from "@/lib/i18n/fr/deal-calls";
@@ -31,7 +31,9 @@ function textOf(deal: Deal, p: DealCallProposal): string {
     return t.next(p.action, p.on ? formatDay(p.on) : null);
   const term = termOf(deal.kind, p.termKey);
   return t.term(
-    fr.deals.terms.labels[p.termKey] ?? p.termKey,
+    term
+      ? termLabel({ key: p.termKey, format: term.format, value: p.value })
+      : p.termKey,
     (term && displayTermValue(term.format, p.value)) ?? "",
     fr.deals.terms.states[p.state],
   );

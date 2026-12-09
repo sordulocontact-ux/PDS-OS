@@ -47,7 +47,6 @@ export function AddTaskButton({
         open={open}
         onOpenChange={setOpen}
         title={t.addTitle}
-        description={t.addDescription}
         closeLabel={fr.dialogs.close}
       >
         <TaskForm

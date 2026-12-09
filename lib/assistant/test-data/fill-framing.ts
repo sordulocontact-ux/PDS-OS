@@ -6,6 +6,7 @@ import {
   FAKE_FRAMING_TEXT,
   FAKE_FRAMING_TEXTS,
   FAKE_NEEDS,
+  FAKE_SUCCESS_MEASURES,
   fakeTargetDate,
 } from "@/lib/assistant/test-data/fake-framing";
 import type { Step } from "@/lib/assistant/test-data/fill-master";
@@ -52,7 +53,11 @@ function fakeValue(q: QuestionState, k: FramingKnowledge): unknown {
     case "money":
       return k.project.budgetCents ?? FAKE_BUDGET_CENTS;
     default:
-      return FAKE_FRAMING_TEXTS[q.key] ?? FAKE_FRAMING_TEXT;
+      // A measurable criterion is stored as the form stores it.
+      return "shape" in QUESTIONS[q.key] &&
+        (QUESTIONS[q.key] as { shape?: string }).shape === "measure"
+        ? { measures: FAKE_SUCCESS_MEASURES }
+        : (FAKE_FRAMING_TEXTS[q.key] ?? FAKE_FRAMING_TEXT);
   }
 }
 

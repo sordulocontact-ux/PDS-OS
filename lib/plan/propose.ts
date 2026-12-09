@@ -180,8 +180,10 @@ export function proposePlan(k: FramingKnowledge): ProposedItem[] {
   workflow("activations", "next", t.why.activations, {
     dependsOn: ["strategy"],
   });
+  // In « Ensuite » (proto « cadrage-simple.html », 04/12/2026: it follows
+  // the master), no longer « À anticiper ».
   if (music)
-    workflow("distribution", "anticipate", t.why.distribution, {
+    workflow("distribution", "next", t.why.distribution, {
       dependsOn: items.some((i) => i.workflow === "master") ? ["master"] : [],
     });
   workflow("review", "anticipate", t.why.review, {

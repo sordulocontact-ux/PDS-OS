@@ -33,6 +33,10 @@ export type FormSubmission = {
   contribution: Record<string, string>;
   corrections: Record<string, { before: string; after: string }>;
   submittedAt: string;
+  // What PDS OS knew of them when the fiche was prepared (its pre-filled
+  // answers, the Réseau's e-mail): the team checks only what is new or
+  // changed (audit du Juridique du 04/12/2026, lot 3).
+  known?: Record<string, string>;
 };
 
 export type FormRow = FormPerson & {
@@ -97,7 +101,7 @@ export async function loadForms(
     supabase
       .from("legal_forms")
       .select(
-        "id, contact_id, status, expires_at, sent_at, sent_by, submitted_at, completed_at, created_at, opened_at, link_sealed, revoked_reason, complement_fields, complement_note, complement_requested_at",
+        "id, contact_id, status, expires_at, sent_at, sent_by, submitted_at, completed_at, created_at, opened_at, link_sealed, revoked_reason, complement_fields, complement_note, complement_requested_at, prefill",
       )
       .eq("project_id", project.id)
       .order("created_at", { ascending: false }),
@@ -173,16 +177,31 @@ export async function loadForms(
   const people_ = formPeople(rows);
   const contactIds = people_.flatMap((p) => (p.contactId ? [p.contactId] : []));
   const { data: addresses } =
-    emailEnabled() && contactIds.length > 0
+    contactIds.length > 0
       ? await supabase
           .from("network_contacts")
-          .select("id, email")
+          .select("id, email, phone")
           .in("id", contactIds)
       : { data: [] };
   const emailOf = new Map(
-    (addresses ?? []).flatMap((c) =>
-      c.email ? [[c.id, c.email] as const] : [],
-    ),
+    emailEnabled()
+      ? (addresses ?? []).flatMap((c) =>
+          c.email ? [[c.id, c.email] as const] : [],
+        )
+      : [],
+  );
+  // What the Réseau knew of them, pre-filled on their page: a fiche
+  // received is checked for what is new or changed only.
+  const reseauOf = new Map(
+    (addresses ?? []).map((c) => [
+      c.id,
+      Object.fromEntries(
+        [
+          ["email", c.email],
+          ["phone", c.phone],
+        ].filter((e): e is [string, string] => Boolean(e[1])),
+      ),
+    ]),
   );
 
   const now = new Date().toISOString();
@@ -246,7 +265,18 @@ export async function loadForms(
       canEmail,
       email,
       revokedReason: form.status === "revoked" ? form.revoked_reason : null,
-      submission: submissionOf.get(form.id) ?? null,
+      submission: ((found) =>
+        found
+          ? {
+              ...found,
+              known: {
+                ...(person.contactId ? reseauOf.get(person.contactId) : {}),
+                ...asText(
+                  (form.prefill as { answers?: unknown } | null)?.answers,
+                ),
+              },
+            }
+          : null)(submissionOf.get(form.id)),
       complement:
         form.status === "action_required" && form.complement_requested_at
           ? {

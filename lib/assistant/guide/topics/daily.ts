@@ -5,7 +5,7 @@ export const dailyTopics: GuideTopic[] = [
     key: "home",
     title: "Accueil",
     summary:
-      "La page d'arrivée : ce qui vous attend maintenant, ce que vous attendez des autres et vos projets.",
+      "La page d'arrivée, en cartes : ce qui vous attend maintenant, vos prochains calls, et les cartes de votre rôle (finance du mois, projets, deals).",
     keywords: [
       "accueil",
       "page d'accueil",
@@ -17,9 +17,10 @@ export const dailyTopics: GuideTopic[] = [
     nav: "/app",
     facts: [
       "L'Accueil dit en tête la prochaine chose à faire pour vous, avec son pourquoi et un bouton qui ouvre le bon geste.",
-      "Sous cette action, « Aussi à vous » liste les actions suivantes.",
-      "« Ce que vous attendez » montre ce qui est en attente de quelqu'un d'autre.",
-      "« Vos projets » liste les projets qui vous concernent, triés par échéance.",
+      "À côté, « Aussi à vous » liste les trois actions suivantes, chacune s'ouvre ; le bas de la carte ouvre Travail.",
+      "« À venir » montre vos prochains calls ; chacun s'ouvre, et le bas de la carte ouvre le Calendrier.",
+      "Les cartes suivantes dépendent de vos droits : la finance du mois (solde, ce qui entre et sort, le retard) si vous lisez la Finance ; vos projets (une carte pour la direction, une par projet sinon) ; vos deals (une carte pour la direction avec ceux à valider, une par deal pour le business manager).",
+      "Pour parler à PO, utilisez sa bulle en bas à droite, présente sur toutes les pages.",
       "Une ligne résume ce qui vous attend, par exemple une validation à faire.",
       "L'Accueil ne s'écrit pas : il reprend les mêmes informations que Travail et les projets. Tout se fait dans le projet concerné.",
     ],
@@ -159,7 +160,7 @@ export const dailyTopics: GuideTopic[] = [
       },
       {
         q: "Où retrouver le compte rendu d'un call ?",
-        a: "Dans la page du call, ouverte depuis Notes ou depuis les Notes du projet (onglet Calls). Un compte rendu manquant se retrouve dans l'onglet « À compléter ».",
+        a: "Dans la page du call, ouverte depuis Notes ou depuis les Notes du projet (onglet Calls). Une fois enregistré, la page a deux onglets : « Résumé » (décisions et actions, chaque décision avec où elle en est dans l'étape, puis les points à trancher et l'ordre du jour) et « Transcription ». Un compte rendu manquant se retrouve dans l'onglet « À compléter ».",
       },
     ],
   },
@@ -275,7 +276,7 @@ export const dailyTopics: GuideTopic[] = [
     where: "En haut de la barre de gauche ; sur téléphone, dans l'en-tête",
     facts: [
       "La barre de gauche range les pages en groupes : Accueil et PO en tête, puis « Mon espace » (Travail, Calendrier, Notes, Mails), « Label » (Projets, Sessions studio, Artistes, Catalogue, Fichiers, Repérage) et « Business » (Réseau, Contrats, Deals, Dépenses, Finance), chacun avec les seules pages que vous pouvez ouvrir ; un clic sur le titre d'un groupe le replie ou le déplie. Puis, à la suite : Équipe (direction), Retours et Paramètres.",
-      "En haut de la barre de gauche, « Rechercher… » (⌘K) trouve une page, un projet, un artiste, un titre, un contact, un contrat, un deal, un call ou une session studio et l'ouvre.",
+      "En haut de la barre de gauche, « Rechercher… » (⌘K) trouve une page, un projet, un artiste, un titre, un contact, un contrat, un deal, un call ou une session studio et l'ouvre. Pour qui a accès à Finance, elle trouve aussi les pages de Finance, les budgets, dépenses, entrées, justificatifs et opérations bancaires, par leur nom ou leur montant (« 1500 »), en premier sur une page de Finance ; une dépense ou une entrée s'ouvre dans sa fiche.",
       "Le « + » en haut de la barre de gauche, à côté du bouton qui la replie (barre repliée : sous la loupe), ouvre un menu pour créer sans changer de page : Nouvelle conversation (avec PO), Écrire un mail, Ajouter une dépense, Nouvelle réunion, Nouvelle note, Nouveau contact, Nouveau deal. Chacun ne voit que ce qu'il a le droit de faire.",
       "La touche N (par défaut, à changer dans Paramètres › Raccourcis clavier), hors d'un champ, ouvre ce menu. Les mêmes actions sont en tête de la recherche ⌘K, sous « Créer » : taper « dépense » propose « Ajouter une dépense ».",
       "Chaque action ouvre le même formulaire que sur sa page, et finit pareil : un contact ou un deal créé ouvre sa fiche, une réunion ouvre sa page.",

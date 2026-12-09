@@ -7,13 +7,14 @@ import type { Tone } from "@/lib/ui/state-tones";
  * Juridique (Sacha 05/11/2026 : « c'est pareil, c'est un document »): the
  * shared `DocumentCard` — name, its state, « Copier le lien » and
  * « Télécharger le PDF » —, what changed since the version before on its
- * info strip, the six dimensions as its body; who made and validated it in
- * small under the card, then the gesture on it (send, decide). Server-safe:
- * the direction's review (client) uses it too.
+ * info strip, the six dimensions as its body, then the gesture on it (send,
+ * decide). No « Créée par … le … · validée par … » under it (Sacha,
+ * 05/11/2026 « on s'en fiche un peu », then 03/12/2026: removed; the
+ * state's pill says it, Activité keeps who and when). Server-safe: the
+ * direction's review (client) uses it too.
  */
 export function BriefDocument({
   title,
-  meta,
   status,
   actions,
   changes,
@@ -21,7 +22,6 @@ export function BriefDocument({
   children,
 }: {
   title: string;
-  meta?: string | null;
   status: { tone: Tone; label: string };
   actions?: React.ReactNode;
   // « Changé depuis la version 1 : … ».
@@ -45,13 +45,6 @@ export function BriefDocument({
       >
         <div className="px-3.5 pt-2.5 pb-1">{children}</div>
       </DocumentCard>
-      {/* Who made and validated it: secondary, under the Brief (Sacha
-          05/11/2026, « on s'en fiche un peu »), not in its head. */}
-      {meta && (
-        <p className="-mt-2 text-caption text-[color:var(--text-secondary)]">
-          {meta}
-        </p>
-      )}
       {footer && <div className="flex flex-col gap-3.5">{footer}</div>}
     </div>
   );

@@ -1,6 +1,9 @@
 "use client";
 
-import { DialogButton } from "@/components/ui/dialog-button";
+import { ModuleMenu } from "@/components/shell/module/module-menu";
+import { IconXmark } from "nucleo-sharp-essential";
+
+import { IconPause } from "@/components/icons";
 import { ReasonForm } from "@/components/ui/reason-form";
 import { setActivationLife } from "@/lib/activations/journey-actions";
 import { activationJourney } from "@/lib/i18n/fr/activation-journey";
@@ -26,46 +29,59 @@ export function LifeButtons({
   canSuspend: boolean;
 }) {
   const ids = { projectId, activationId };
+  // In the header's « ⋯ », beside the title (07/12/2026: it floated alone
+  // under the point), with the step's tools when there are (`ModuleMenu`).
   return (
-    <div className="flex flex-wrap justify-end gap-2">
-      {canSuspend && (
-        <DialogButton
-          label={t.suspend}
-          variant="ghost"
-          title={t.suspendTitle(title)}
-          description={t.suspendEffect}
-        >
-          {(close) => (
-            <ReasonForm
-              label={t.reason}
-              submitLabel={t.suspend}
-              doneMessage=""
-              run={(reason) =>
-                setActivationLife({ ...ids, action: "suspend", reason })
-              }
-              onDone={close}
-            />
-          )}
-        </DialogButton>
-      )}
-      <DialogButton
-        label={t.cancel}
-        variant="ghost"
-        title={t.cancelTitle(title)}
-        description={t.cancelEffect}
-      >
-        {(close) => (
-          <ReasonForm
-            label={t.reason}
-            submitLabel={t.cancel}
-            doneMessage=""
-            run={(reason) =>
-              setActivationLife({ ...ids, action: "cancel", reason })
-            }
-            onDone={close}
-          />
-        )}
-      </DialogButton>
-    </div>
+    <ModuleMenu
+      menuKey="activation-life"
+      order={1}
+      label={t.more(title)}
+      actions={[
+        ...(canSuspend
+          ? [
+              {
+                key: "suspend",
+                label: t.suspend,
+                icon: IconPause,
+                dialog: {
+                  title: t.suspendTitle(title),
+                  description: t.suspendEffect,
+                  body: (close: () => void) => (
+                    <ReasonForm
+                      label={t.reason}
+                      submitLabel={t.suspend}
+                      doneMessage=""
+                      run={(reason) =>
+                        setActivationLife({ ...ids, action: "suspend", reason })
+                      }
+                      onDone={close}
+                    />
+                  ),
+                },
+              },
+            ]
+          : []),
+        {
+          key: "cancel",
+          label: t.cancel,
+          icon: IconXmark,
+          dialog: {
+            title: t.cancelTitle(title),
+            description: t.cancelEffect,
+            body: (close: () => void) => (
+              <ReasonForm
+                label={t.reason}
+                submitLabel={t.cancel}
+                doneMessage=""
+                run={(reason) =>
+                  setActivationLife({ ...ids, action: "cancel", reason })
+                }
+                onDone={close}
+              />
+            ),
+          },
+        },
+      ]}
+    />
   );
 }

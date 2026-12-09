@@ -7,8 +7,7 @@ import { useFramingAction } from "@/components/framing/use-framing-action";
 import { Button } from "@/components/ui/button";
 import { Checkbox } from "@/components/ui/checkbox";
 import { Input } from "@/components/ui/input";
-import { Label } from "@/components/ui/label";
-import { labelClass } from "@/components/ui/option-class";
+import { FormRow, FormRowInput, FormRows } from "@/components/ui/form-row";
 import { dialogs } from "@/lib/i18n/fr/dialogs";
 import { strategy } from "@/lib/i18n/fr/strategy";
 import { strategyDeliverables } from "@/lib/i18n/fr/strategy-deliverables";
@@ -102,11 +101,8 @@ export function DeliverableLotForm({
           </li>
         ))}
       </ul>
-      <div className="grid gap-4 sm:grid-cols-2">
-        <div className="flex flex-col gap-2">
-          <Label htmlFor="lot-assignee" className={labelClass}>
-            {t.assignee}
-          </Label>
+      <FormRows>
+        <FormRow label={t.assignee} htmlFor="lot-assignee">
           <OptionSelect
             id="lot-assignee"
             label={t.assignee}
@@ -114,30 +110,28 @@ export function DeliverableLotForm({
             value={assignee}
             onChange={setAssignee}
           />
-        </div>
-        <div className="flex flex-col gap-2">
-          <Label htmlFor="lot-due" className={labelClass}>
-            {t.dueDate}
-          </Label>
-          <Input
-            id="lot-due"
-            type="date"
-            value={due}
-            onChange={(e) => setDue(e.target.value)}
-            className="w-fit"
-          />
-        </div>
-      </div>
-      <div className="flex flex-wrap justify-end gap-2">
-        <Button type="button" variant="ghost" size="lg" onClick={onDone}>
-          {fr.dialogs.cancel}
-        </Button>
+        </FormRow>
+        <FormRowInput
+          id="lot-due"
+          type="date"
+          label={t.dueDate}
+          value={due}
+          onChange={(e) => setDue(e.target.value)}
+          className="w-fit"
+        />
+      </FormRows>
+      {/* The main button first, on the left (DialogFormActions); disabled
+          while nothing is ticked, which it cannot say. */}
+      <div className="flex flex-col gap-2 sm:flex-row sm:flex-wrap sm:items-center">
         <Button
           type="submit"
           size="lg"
           disabled={pending || chosen.length === 0}
         >
           {pending ? fr.dialogs.saving : t.create(chosen.length)}
+        </Button>
+        <Button type="button" variant="ghost" size="lg" onClick={onDone}>
+          {fr.dialogs.cancel}
         </Button>
       </div>
     </form>

@@ -3,8 +3,8 @@
 import { useActionState, useEffect } from "react";
 
 import { FormMessage } from "@/components/auth/form-message";
-import { SubmitButton } from "@/components/auth/submit-button";
-import { Button } from "@/components/ui/button";
+import { DialogFormActions } from "@/components/ui/dialog-form-actions";
+import { FormRows } from "@/components/ui/form-row";
 import {
   idleMasterFormState,
   type MasterFormState,
@@ -43,7 +43,10 @@ export function MasterForm({
   }) => React.ReactNode;
 }) {
   const t = fr.masterPage.form;
-  const [state, formAction] = useActionState(action, idleMasterFormState);
+  const [state, formAction, pending] = useActionState(
+    action,
+    idleMasterFormState,
+  );
   const values = state.status === "error" ? (state.values ?? {}) : {};
   const errors = state.status === "error" ? (state.fieldErrors ?? {}) : {};
 
@@ -60,20 +63,22 @@ export function MasterForm({
           <input key={name} type="hidden" name={name} value={value} />
         ) : null,
       )}
-      {children({
-        value: (name, saved) =>
-          values[name] ?? defaults?.[name] ?? (saved ?? "").toString(),
-        error: (name) => errors[name],
-      })}
+      <FormRows>
+        {children({
+          value: (name, saved) =>
+            values[name] ?? defaults?.[name] ?? (saved ?? "").toString(),
+          error: (name) => errors[name],
+        })}
+      </FormRows>
       {state.status === "error" && state.formError && (
         <FormMessage kind="error">{state.formError}</FormMessage>
       )}
-      <div className="flex flex-col-reverse gap-2 sm:flex-row sm:justify-end">
-        <Button type="button" variant="ghost" size="lg" onClick={onCancel}>
-          {t.cancel}
-        </Button>
-        <SubmitButton pendingLabel={t.submitting}>{t.submit}</SubmitButton>
-      </div>
+      <DialogFormActions
+        pending={pending}
+        submitLabel={t.submit}
+        pendingLabel={t.submitting}
+        onCancel={onCancel}
+      />
     </form>
   );
 }

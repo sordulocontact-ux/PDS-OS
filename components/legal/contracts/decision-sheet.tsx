@@ -7,7 +7,8 @@ import { DecisionEditor } from "@/components/legal/contracts/decision-editor";
 import { GenerateDialog } from "@/components/legal/contracts/generate-dialog";
 import type { RequestState } from "@/components/legal/contracts/mapping-row";
 import { Button } from "@/components/ui/button";
-import { SheetFacts, SideSheet } from "@/components/ui/side-sheet";
+import { SheetFactBlocks } from "@/components/ui/record-sheet";
+import { SideSheet } from "@/components/ui/side-sheet";
 import { StatusBadge } from "@/components/ui/status-badge";
 import { routes } from "@/lib/auth/redirects";
 import { legalContracts } from "@/lib/i18n/fr/legal-contracts";
@@ -63,37 +64,41 @@ export function DecisionSheet({
       total={rows.length}
       onMove={onMove}
     >
-      <SheetFacts
-        facts={[
-          { label: t.decisions.role, value: rolesOf(row) },
+      <SheetFactBlocks
+        blocks={[
           {
-            label: t.decisions.fiche,
-            value: (
-              <StatusBadge tone={fiche.tone} size="sm">
-                {fiche.label}
-              </StatusBadge>
-            ),
+            title: t.decisions.sheetTitle,
+            lines: [
+              { icon: "role", label: t.decisions.role, value: rolesOf(row) },
+              {
+                icon: "fiche",
+                label: t.decisions.fiche,
+                value: (
+                  <StatusBadge tone={fiche.tone} size="sm">
+                    {fiche.label}
+                  </StatusBadge>
+                ),
+              },
+              row.contract
+                ? {
+                    icon: "decision",
+                    label: t.decisions.legend,
+                    value: "text" in decision ? decision.text : decision.label,
+                  }
+                : null,
+              row.contract && next && typeof next !== "string"
+                ? {
+                    icon: "contract",
+                    label: t.plan.contract,
+                    value: (
+                      <StatusBadge tone={next.tone} size="sm">
+                        {next.label}
+                      </StatusBadge>
+                    ),
+                  }
+                : null,
+            ],
           },
-          ...(row.contract
-            ? [
-                {
-                  label: t.decisions.legend,
-                  value: "text" in decision ? decision.text : decision.label,
-                },
-              ]
-            : []),
-          ...(row.contract && next && typeof next !== "string"
-            ? [
-                {
-                  label: t.plan.contract,
-                  value: (
-                    <StatusBadge tone={next.tone} size="sm">
-                      {next.label}
-                    </StatusBadge>
-                  ),
-                },
-              ]
-            : []),
         ]}
       />
       {row.contract ? (

@@ -3,6 +3,7 @@
 import { Field } from "@/components/auth/field";
 import { FormMessage } from "@/components/auth/form-message";
 import { DialogFormActions } from "@/components/ui/dialog-form-actions";
+import { FormRows } from "@/components/ui/form-row";
 import { useWriteSubmit } from "@/components/ui/use-write-submit";
 import { centsToInput } from "@/lib/budget/types";
 import { productionPreprod } from "@/lib/i18n/fr/production-preprod";
@@ -44,11 +45,7 @@ export function ScheduleEditButton({
   ready: boolean;
 }) {
   return (
-    <DialogButton
-      label={t.editDates}
-      title={t.datesTitle}
-      description={t.datesDescription}
-    >
+    <DialogButton label={t.editDates} title={t.datesTitle}>
       {(close) => (
         <ScheduleForm
           projectId={projectId}
@@ -97,7 +94,7 @@ function ScheduleForm({
   const envelope = own.budgetEnvelopeCents ?? ficheValues.budgetEnvelopeCents;
   return (
     <form
-      className="flex flex-col gap-5"
+      className="flex flex-col gap-6"
       onSubmit={(event) => {
         event.preventDefault();
         const data = new FormData(event.currentTarget);
@@ -115,21 +112,21 @@ function ScheduleForm({
         );
       }}
     >
-      <div className="grid gap-5 sm:grid-cols-2">
+      <FormRows>
         {date("shootDate")}
         {date("deliveryDate")}
         {date("postStart")}
         {date("postEnd")}
-      </div>
-      <Field
-        id="schedule-envelope"
-        name="envelope"
-        label={t.fields.envelope}
-        suffix="€"
-        inputMode="decimal"
-        hint={hint("budgetEnvelopeCents")}
-        defaultValue={envelope === null ? "" : centsToInput(envelope)}
-      />
+        <Field
+          id="schedule-envelope"
+          name="envelope"
+          label={t.fields.envelope}
+          suffix="€"
+          inputMode="decimal"
+          hint={hint("budgetEnvelopeCents")}
+          defaultValue={envelope === null ? "" : centsToInput(envelope)}
+        />
+      </FormRows>
       {ready && <ToneCallout tone="warning">{t.impact}</ToneCallout>}
       <FormMessage kind="error">{error}</FormMessage>
       <DialogFormActions

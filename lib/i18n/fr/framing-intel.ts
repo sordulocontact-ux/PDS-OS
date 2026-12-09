@@ -367,8 +367,6 @@ export const framingIntel = {
     qualified: (status: string) => `Enregistré · ${status}`,
     saveReason: "Enregistrer",
     found: (origins: string) => `Trouvé dans : ${origins}`,
-    unassigned: (roles: string[]) =>
-      `Rôles non attribués : ${roles.join(", ")}.`,
     legacy: (text: string) => `Réponse écrite avant : ${text}`,
     none: "Aucune partie dans les crédits, l'équipe ou le Juridique.",
     relationLabel: "Relation avec PDS",
@@ -378,6 +376,8 @@ export const framingIntel = {
     noteLabel: "Pourquoi",
     noteRequired: "Dites pourquoi aucun document n'est nécessaire.",
     owner: (name: string) => `Responsable du dossier : ${name}`,
+    // In a party's line of the Brief (legal-party-words.ts).
+    ownedBy: (name: string) => `suivi par ${name}`,
     // The grid (titre / situation / contrat proposé / état).
     columns: {
       party: "Artiste · titres",
@@ -426,6 +426,10 @@ export const framingIntel = {
           clauses:
             "Une seule licence : exclusivité, durée, territoire, rémunération, crédits, fichiers livrés, samples.",
         },
+        artist_contract: {
+          title: "Contrat d'artiste",
+          clauses: "Exclusivité, durée, territoire, redevances, avance, crédits.",
+        },
         other: {
           title: "Autre accord",
           clauses: null,
@@ -451,6 +455,7 @@ export const framingIntel = {
         participation: "Intervient sur le titre produit par PDS.",
         instrumental_licence:
           "Concède l'instrumentale qu'il ou elle a composée.",
+        artist_contract: "L'artiste principal du projet signe avec le label.",
         other: "Le dossier reste à qualifier avec le Juridique.",
       },
       proposed: "proposé par PO",
@@ -468,6 +473,13 @@ export const framingIntel = {
         ? `Contrat à choisir : ${name} (${titles.join(", ")})`
         : `Contrat à choisir : ${name}`,
     toQualifyDecision: (name: string) => `À qualifier : ${name}`,
+    // The same, asked in « Les 6 dimensions »: one question per artist
+    // (Ibé, 30/11/2026: « une question par artiste »).
+    ask: (name: string, titles: string[]) =>
+      titles.length
+        ? `Quel contrat avec ${name} (${titles.join(", ")}) ?`
+        : `Quel contrat avec ${name} ?`,
+    askQualify: (name: string) => `Qui est ${name} pour le projet ?`,
     relations: {
       client: "Client",
       provider: "Prestataire",
@@ -657,6 +669,9 @@ export const framingIntel = {
     deferredTitle:
       "Restent ouverts dans le Brief (à définir plus tard, une tâche suit chacun) :",
     lineSources: "Sources des propositions",
+    // The ⓘ of a line proposed by PO: where it comes from, and its words.
+    lineSource: (source: string, quote: string | null) =>
+      quote ? `${source} · « ${quote} »` : source,
     helpEmpty:
       "PO n'a rien trouvé de vérifiable sur ce point : écrivez-le vous-même.",
     helpErrors: {
@@ -688,18 +703,28 @@ export const framingIntel = {
     saidInCall: "Dit pendant un échange",
     deadlines: {
       add: "Ajouter une échéance",
-      kind: "Échéance",
-      label: "Précision",
+      kind: "Type",
+      label: "Nom",
       date: "Date",
+      offsetDays: "Jours avant chaque sortie",
       remove: "Retirer",
+      save: "Enregistrer",
+      close: "Fermer",
       noDate: "date à choisir",
+      // « Avant le ven. 08/01/2027 », « Le mar. 03/03/2027 ».
+      before: (day: string) => `Avant le ${day}`,
+      on: (day: string) => `Le ${day}`,
+      // « J-21 de chaque sortie »: said relative to the releases, no date.
+      offset: (j: string) => `${j} de chaque sortie`,
+      onRelease: "Le jour de chaque sortie",
+      // An « other » deadline whose name PO could not justify.
+      unnamed: "Échéance",
       confidence: "Cette date est",
-      confidences: { firm: "Ferme", estimated: "Estimée" },
-      feeds: (workflows: string) => `Alimente : ${workflows}`,
-      workflows: {
-        master: "Master (date du master final du Brief Mix/Master)",
-        distribution: "Distribution",
-        marketing: "Marketing",
+      confidences: { firm: "Ferme", estimated: "Souple" },
+      required: {
+        label: "Donnez un nom à cette échéance.",
+        date: "Choisissez la date.",
+        offset: "Indiquez le nombre de jours avant chaque sortie.",
       },
     },
     proposedLine: "proposé",

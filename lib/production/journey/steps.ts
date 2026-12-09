@@ -253,7 +253,10 @@ function stepsOf(i: JourneyInput): Def[] {
   const q = i.quote;
   const quote: Def = {
     key: "quote",
-    prereq: [ext ? "call" : "gear"],
+    // External: asked as soon as the company is chosen; the preparation
+    // (PO's points, a production call) goes on beside it in Tournage
+    // (audit du parcours Marketing, 04/12/2026, lot 4).
+    prereq: [ext ? "organisation" : "gear"],
     roles: [
       role("exec", exec, ext ? r.company : r.producer),
       role("coord", producer, r.producer),

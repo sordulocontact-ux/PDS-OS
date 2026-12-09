@@ -6,7 +6,9 @@ import { Field } from "@/components/auth/field";
 import { FormMessage } from "@/components/auth/form-message";
 import { TextareaField } from "@/components/auth/textarea-field";
 import { OptionSelect } from "@/components/projects/option-select";
-import { Button } from "@/components/ui/button";
+import { DialogFormActions } from "@/components/ui/dialog-form-actions";
+import { FormMore } from "@/components/ui/form-more";
+import { FormRows } from "@/components/ui/form-row";
 import { useWriteSubmit } from "@/components/ui/use-write-submit";
 import { addFeedback } from "@/lib/activations/influence/content-actions";
 import { activationInfluence } from "@/lib/i18n/fr/activation-influence";
@@ -68,14 +70,7 @@ export function FeedbackForm({
         );
       }}
     >
-      <div className="grid gap-4 sm:grid-cols-2">
-        <Field
-          name="timecode"
-          label={t.timecode}
-          hint={t.timecodeHint}
-          placeholder="0:42"
-          error={errors.timecode}
-        />
+      <FormRows>
         <OptionSelect
           name="category"
           label={t.category}
@@ -85,24 +80,39 @@ export function FeedbackForm({
           )}
           defaultValue="other"
         />
-      </div>
-      <TextareaField
-        name="comment"
-        label={t.feedbackComment}
-        required
-        rows={3}
-        maxLength={2000}
-        error={errors.comment}
-      />
+        <TextareaField
+          name="comment"
+          label={t.feedbackComment}
+          required
+          rows={3}
+          maxLength={2000}
+          error={errors.comment}
+        />
+        <FormMore
+          items={[
+            {
+              key: "timecode",
+              label: t.timecode,
+              content: (
+                <Field
+                  name="timecode"
+                  label={t.timecode}
+                  hint={t.timecodeHint}
+                  placeholder="0:42"
+                  error={errors.timecode}
+                />
+              ),
+            },
+          ]}
+        />
+      </FormRows>
       {error && <FormMessage kind="error">{error}</FormMessage>}
-      <div className="flex flex-wrap justify-end gap-2">
-        <Button type="button" variant="outline" size="lg" onClick={onDone}>
-          {fr.activations.cancel}
-        </Button>
-        <Button type="submit" size="lg" disabled={pending}>
-          {pending ? fr.activations.saving : t.addFeedback}
-        </Button>
-      </div>
+      <DialogFormActions
+        pending={pending}
+        submitLabel={t.addFeedback}
+        pendingLabel={fr.activations.saving}
+        onCancel={onDone}
+      />
     </form>
   );
 }

@@ -1,15 +1,17 @@
 import { CallFacts } from "@/components/calls/call-facts";
-import { MeetingFacts } from "@/components/calls/meeting/meeting-facts";
 import { MeetingSummaryBlock } from "@/components/calls/meeting/meeting-summary-block";
 import { MeetingSummaryFor } from "@/components/calls/meeting/meeting-summary-for";
 import { PlannedCallInPlace } from "@/components/calls/prep/planned-call-in-place";
-import { CancelExchangeButton } from "@/components/framing/start/cancel-exchange-button";
-import { ContinueWithoutReportButton } from "@/components/framing/start/continue-without-report-button";
-import { summaryDraft } from "@/lib/calls/meeting/draft";
+import { buttonVariants } from "@/components/ui/button";
+import { ViewLink } from "@/components/ui/view-link";
+import { CancelExchangeButton } from "@/components/calls/prep/cancel-exchange-button";
+import { ContinueWithoutReportButton } from "@/components/calls/prep/continue-without-report-button";
+import { summaryDraft, summaryHasContent } from "@/lib/calls/meeting/draft";
 import { loadCallSummaries, loadMeeting } from "@/lib/calls/meeting/queries";
 import type { MeetingLine } from "@/lib/calls/meeting/types";
 import { callWhen } from "@/lib/calls/prep/dates";
 import type { FramingAssessment } from "@/lib/framing/assess";
+import { startFramingWithPo } from "@/lib/framing/actions/start";
 import type { FramingCallInfo } from "@/lib/framing/journey-context";
 import { framingIntel } from "@/lib/i18n/fr/framing-intel";
 import { framingJourney } from "@/lib/i18n/fr/framing-journey";
@@ -19,8 +21,7 @@ const fr = { framingIntel, framingJourney };
 /**
  * What PO filed from the framing exchange, as meeting lines (one per
  * information said, under its dimension): the state is the Cadrage's —
- * confirmed or corrected in « Les 6 dimensions », still to confirm, or set
- * aside. The budget stays internal (never in the participants' summary).
+ * confirmed (the Brief sent), still to confirm, or set aside. The budget stays internal (never in the participants' summary).
  */
 function framingLines(
   assessment: FramingAssessment,
@@ -57,10 +58,10 @@ function framingLines(
 /**
  * The framing exchange in « Démarrer le cadrage », once prepared (proto
  * prepGate « frame », then summaryBlock): the planned call, recorded and
- * processed in the card (PlannedCallInPlace, « Annuler l'échange » beside), with « Départ · Échange de
- * cadrage du … » once recorded; once filed by PO, the meeting and, when
- * everything said is settled in « Les 6 dimensions », the summary to the
- * participants.
+ * processed in the card (PlannedCallInPlace, « Annuler l'échange » beside),
+ * with « Départ · Échange de cadrage du … » once recorded; once filed by
+ * PO, that line and, when everything said is settled by the Brief, the
+ * summary to the participants.
  */
 export async function FramingExchange({
   projectId,
@@ -70,6 +71,7 @@ export async function FramingExchange({
   ownerName,
   validatorName,
   mePersonId,
+  briefHref = null,
 }: {
   projectId: string;
   call: FramingCallInfo;
@@ -78,6 +80,9 @@ export async function FramingExchange({
   ownerName: string | null;
   validatorName: string | null;
   mePersonId: string | null;
+  // The Brief while its author writes it: where « Passer » and « Ouvrir le
+  // Brief » lead once the exchange is held (never a dead end, 04/12/2026).
+  briefHref?: string | null;
 }) {
   const t = fr.framingJourney.start;
   const departure = (
@@ -107,12 +112,18 @@ export async function FramingExchange({
         }
         beside={
           <CancelExchangeButton
-            projectId={projectId}
             callId={call.callId}
+            noun="exchange"
             when={callWhen(call.occurredAt)}
           />
         }
-        fallback={<ContinueWithoutReportButton projectId={projectId} />}
+        // Without the report, the Cadrage goes on directly: its Brief opens,
+        // empty of what the exchange would have pre-filled.
+        fallback={
+          <ContinueWithoutReportButton
+            go={startFramingWithPo.bind(null, projectId)}
+          />
+        }
       />
     );
     // The planned call already says when: no « Départ » before it.
@@ -150,16 +161,25 @@ export async function FramingExchange({
       },
     ],
   };
-  const settled = lines.every((l) => l.state.kind !== "pending");
+  // Offered once the Brief settled what was said, and only when something
+  // of it can be given: a mail never announces a content it does not have
+  // (Sacha 04/12/2026).
+  const settled =
+    lines.every((l) => l.state.kind !== "pending") && summaryHasContent(lines);
   const recipients = meeting.participants.filter(
     (p) => p.key !== `m:${mePersonId}`,
   );
+  // Held, the step is done: « Départ · Échange de cadrage du … » alone
+  // (proto « cadrage-simple.html », 04/12/2026); what was said is in the
+  // Brief, pre-filled, each value with its words — the meeting's lines are
+  // not repeated here. The summary to the participants stays, once the
+  // Brief has settled what was said.
+  const offered = settled || summaries.length > 0;
   return (
     <div className="flex flex-col gap-5">
-      {/* The report's card says when: no « Départ » above it (05/11). */}
-      <MeetingFacts meeting={meeting} />
+      {departure}
       {canEdit ? (
-        (settled || summaries.length > 0) && (
+        offered ? (
           <MeetingSummaryBlock
             callId={call.callId}
             draft={summaryDraft(meeting, ownerName)}
@@ -167,7 +187,17 @@ export async function FramingExchange({
             versions={summaries}
             canSend
             ownerName={ownerName}
+            skipHref={briefHref ?? undefined}
           />
+        ) : (
+          briefHref && (
+            <ViewLink
+              href={briefHref}
+              className={buttonVariants({ className: "self-start" })}
+            >
+              {t.toBrief}
+            </ViewLink>
+          )
         )
       ) : (
         <MeetingSummaryFor

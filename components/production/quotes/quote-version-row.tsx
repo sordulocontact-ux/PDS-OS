@@ -81,12 +81,20 @@ export function QuoteVersionRow({ q }: { q: QuoteVersionView }) {
   );
 }
 
-/** The versions, newest first: the latest open, the others folded. */
-export function QuoteVersionList({ quotes }: { quotes: QuoteVersionView[] }) {
+/** The versions, newest first: the latest open, the others folded;
+ * `folded`: all of them folded (the earlier ones, under the document of the
+ * current one in the step). */
+export function QuoteVersionList({
+  quotes,
+  folded = false,
+}: {
+  quotes: QuoteVersionView[];
+  folded?: boolean;
+}) {
   return (
     <DeliverableVersions
       versions={quotes.map((q) => ({ ...q, id: String(q.number) }))}
-      isCurrent={(_, i) => i === 0}
+      isCurrent={(_, i) => !folded && i === 0}
       render={(q) => <QuoteVersionRow q={q} />}
       earlierTitle={t.earlier}
     />

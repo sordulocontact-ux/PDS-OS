@@ -79,7 +79,7 @@ export function AddPlatform({ projectId }: { projectId: string }) {
         <Button
           type="button"
           size="sm"
-          variant="ghost"
+          variant="outline"
           onClick={() => setOpen(false)}
         >
           {t.cancel}
@@ -130,7 +130,7 @@ export function DetectNow({ projectId }: { projectId: string }) {
     <span className="flex flex-col gap-1">
       <Button
         size="sm"
-        variant="ghost"
+        variant="outline"
         disabled={pending}
         aria-busy={pending || undefined}
         onClick={() =>

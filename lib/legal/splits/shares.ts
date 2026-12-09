@@ -33,16 +33,8 @@ export const isCreatorRole = (role: SplitRole): role is CreatorRole =>
   (CREATOR_ROLES as readonly SplitRole[]).includes(role);
 
 /** 100 % in units. */
-export const FULL = 1_000_000;
-
-/** Units from a typed share (« 33,3334 », « 50 »), or null. */
-export function unitsOf(text: string | number): number | null {
-  const clean = String(text).trim().replace(",", ".").replace(/\s*%$/, "");
-  const m = /^(\d{1,3})(?:\.(\d{1,4}))?$/.exec(clean);
-  if (!m) return null;
-  const units = Number(m[1]) * 10_000 + Number((m[2] ?? "").padEnd(4, "0"));
-  return units > 0 && units <= FULL ? units : null;
-}
+// FULL and unitsOf live in ./units (no import: node's tests run it as is).
+export { FULL, unitsOf } from "./units";
 
 /** « 33.3334 », what the database stores. */
 export const shareOf = (units: number) =>

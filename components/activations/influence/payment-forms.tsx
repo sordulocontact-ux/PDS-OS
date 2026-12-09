@@ -6,10 +6,14 @@ import { Field } from "@/components/auth/field";
 import { FormMessage } from "@/components/auth/form-message";
 import { TextareaField } from "@/components/auth/textarea-field";
 import { OptionSelect } from "@/components/projects/option-select";
-import { Button } from "@/components/ui/button";
+import { DialogFormActions } from "@/components/ui/dialog-form-actions";
 import { DialogButton } from "@/components/ui/dialog-button";
 import { FilePickField } from "@/components/ui/file-pick-field";
+import { FormMore } from "@/components/ui/form-more";
+import { FormRows } from "@/components/ui/form-row";
 import { useWriteSubmit } from "@/components/ui/use-write-submit";
+import { Button } from "@/components/ui/button";
+import { ReasonForm } from "@/components/ui/reason-form";
 import { uploadActivationFile } from "@/lib/activations/files/upload";
 import type { InfluenceData } from "@/lib/activations/influence/queries";
 import {
@@ -89,7 +93,7 @@ function PaymentForm({
         });
       }}
     >
-      <div className="grid gap-4 sm:grid-cols-[1fr_8rem]">
+      <FormRows>
         <Field
           name="amount"
           label={t.amount}
@@ -103,48 +107,64 @@ function PaymentForm({
           }
         />
         <Field
-          name="currency"
-          label={t.currency}
-          defaultValue={payment?.currency ?? "EUR"}
-          maxLength={3}
+          name="beneficiary"
+          label={t.beneficiary}
+          maxLength={200}
+          defaultValue={payment?.beneficiary ?? ""}
         />
-      </div>
-      <Field
-        name="beneficiary"
-        label={t.beneficiary}
-        maxLength={200}
-        defaultValue={payment?.beneficiary ?? ""}
-      />
-      <TextareaField
-        name="documents"
-        label={t.documents}
-        rows={2}
-        maxLength={1000}
-        defaultValue={payment?.documents_requested ?? ""}
-      />
-      <FilePickField
-        id="payment-invoice"
-        label={t.invoice}
-        hint={fr.activations.fileHint}
-        chosenLabel={fr.activations.fileChosen}
-        file={invoice}
-        onFile={setInvoice}
-      />
-      <Field
-        name="dueOn"
-        type="date"
-        label={t.dueOn}
-        defaultValue={payment?.due_on ?? ""}
-      />
+        <Field
+          name="dueOn"
+          type="date"
+          label={t.dueOn}
+          defaultValue={payment?.due_on ?? ""}
+        />
+        <FilePickField
+          id="payment-invoice"
+          label={t.invoice}
+          hint={fr.activations.fileHint}
+          chosenLabel={fr.activations.fileChosen}
+          file={invoice}
+          onFile={setInvoice}
+        />
+        <FormMore
+          items={[
+            {
+              key: "currency",
+              label: t.currency,
+              filled: Boolean(payment && payment.currency !== "EUR"),
+              content: (
+                <Field
+                  name="currency"
+                  label={t.currency}
+                  defaultValue={payment?.currency ?? "EUR"}
+                  maxLength={3}
+                />
+              ),
+            },
+            {
+              key: "documents",
+              label: t.documents,
+              filled: Boolean(payment?.documents_requested),
+              content: (
+                <TextareaField
+                  name="documents"
+                  label={t.documents}
+                  rows={2}
+                  maxLength={1000}
+                  defaultValue={payment?.documents_requested ?? ""}
+                />
+              ),
+            },
+          ]}
+        />
+      </FormRows>
       {error && <FormMessage kind="error">{error}</FormMessage>}
-      <div className="flex flex-wrap justify-end gap-2">
-        <Button type="button" variant="outline" size="lg" onClick={onDone}>
-          {fr.activations.cancel}
-        </Button>
-        <Button type="submit" size="lg" disabled={pending}>
-          {pending ? fr.activations.saving : fr.activationWork.sheet.save}
-        </Button>
-      </div>
+      <DialogFormActions
+        pending={pending}
+        submitLabel={fr.activationWork.sheet.save}
+        pendingLabel={fr.activations.saving}
+        onCancel={onDone}
+      />
     </form>
   );
 }
@@ -152,13 +172,20 @@ function PaymentForm({
 function StatusForm({
   scope,
   payment,
+  statuses = STATUSES,
   onDone,
 }: {
   scope: ActivationScope;
   payment: Payment;
+  // The direction's choices only (PaymentDecisionButton).
+  statuses?: readonly (typeof STATUSES)[number][];
   onDone: () => void;
 }) {
-  const [status, setStatus] = useState(payment.status);
+  const [status, setStatus] = useState<string>(
+    statuses.includes(payment.status as (typeof STATUSES)[number])
+      ? payment.status
+      : statuses[0],
+  );
   const [proof, setProof] = useState<File | null>(null);
   const { pending, error, run } = useWriteSubmit(onDone, t.moved);
   return (
@@ -191,39 +218,39 @@ function StatusForm({
         });
       }}
     >
-      <OptionSelect
-        name="status"
-        label={t.status}
-        required
-        items={Object.fromEntries(STATUSES.map((s) => [s, t.statuses[s]]))}
-        defaultValue={status}
-        onValueChange={setStatus}
-      />
-      {status === "paid_verified" && (
-        <FilePickField
-          id="payment-proof"
-          label={t.proof}
-          hint={fr.activations.fileHint}
-          chosenLabel={fr.activations.fileChosen}
-          file={proof}
-          onFile={setProof}
+      <FormRows>
+        <OptionSelect
+          name="status"
+          label={t.status}
+          required
+          items={Object.fromEntries(statuses.map((s) => [s, t.statuses[s]]))}
+          defaultValue={status}
+          onValueChange={setStatus}
         />
-      )}
-      <Field
-        name="note"
-        label={t.statusNote}
-        maxLength={1000}
-        defaultValue={payment.status_note ?? ""}
-      />
+        {status === "paid_verified" && (
+          <FilePickField
+            id="payment-proof"
+            label={t.proof}
+            hint={fr.activations.fileHint}
+            chosenLabel={fr.activations.fileChosen}
+            file={proof}
+            onFile={setProof}
+          />
+        )}
+        <Field
+          name="note"
+          label={t.statusNote}
+          maxLength={1000}
+          defaultValue={payment.status_note ?? ""}
+        />
+      </FormRows>
       {error && <FormMessage kind="error">{error}</FormMessage>}
-      <div className="flex flex-wrap justify-end gap-2">
-        <Button type="button" variant="outline" size="lg" onClick={onDone}>
-          {fr.activations.cancel}
-        </Button>
-        <Button type="submit" size="lg" disabled={pending}>
-          {pending ? fr.activations.saving : t.move}
-        </Button>
-      </div>
+      <DialogFormActions
+        pending={pending}
+        submitLabel={t.move}
+        pendingLabel={fr.activations.saving}
+        onCancel={onDone}
+      />
     </form>
   );
 }
@@ -243,7 +270,6 @@ export function PaymentButtons({
         label={payment ? t.edit : t.create}
         size="xs"
         title={t.formTitle}
-        description={t.description}
       >
         {(close) => (
           <PaymentForm
@@ -267,6 +293,83 @@ export function PaymentButtons({
           )}
         </DialogButton>
       )}
+    </div>
+  );
+}
+
+/** The direction's decision on a payment (lib/activations/actors.ts): the
+ * « bon à payer » in one click once the invoice is to validate, the
+ * verification (with its proof) once declared paid, or « Contester » with
+ * its reason in a modal (audit du parcours Marketing, 04/12/2026, B4;
+ * the reason asked after the click, never a field at rest). */
+export function PaymentDecisionButton({
+  scope,
+  payment,
+}: {
+  scope: ActivationScope;
+  payment: Payment;
+}) {
+  const verify = payment.status === "paid_declared";
+  const approve = useWriteSubmit(undefined, t.moved);
+  if (!verify && payment.status !== "to_validate") return null;
+  return (
+    <div className="flex flex-wrap gap-2">
+      {verify ? (
+        <DialogButton
+          label={t.verify}
+          size="xs"
+          variant="default"
+          title={t.verify}
+        >
+          {(close) => (
+            <StatusForm
+              scope={scope}
+              payment={payment}
+              statuses={["paid_verified"]}
+              onDone={close}
+            />
+          )}
+        </DialogButton>
+      ) : (
+        <Button
+          size="xs"
+          disabled={approve.pending}
+          aria-busy={approve.pending || undefined}
+          onClick={() =>
+            approve.run(() =>
+              advancePayment({
+                projectId: scope.projectId,
+                paymentId: payment.id,
+                status: "ready_to_pay",
+                note: "",
+                proofFileId: null,
+              }),
+            )
+          }
+        >
+          {t.approve}
+        </Button>
+      )}
+      <DialogButton label={t.dispute} size="xs" title={t.dispute}>
+        {(close) => (
+          <ReasonForm
+            label={t.disputeReason}
+            submitLabel={t.dispute}
+            doneMessage={t.disputed}
+            run={(reason) =>
+              advancePayment({
+                projectId: scope.projectId,
+                paymentId: payment.id,
+                status: "dispute",
+                note: reason,
+                proofFileId: null,
+              })
+            }
+            onDone={close}
+          />
+        )}
+      </DialogButton>
+      {approve.error && <FormMessage kind="error">{approve.error}</FormMessage>}
     </div>
   );
 }

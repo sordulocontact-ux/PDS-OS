@@ -34,9 +34,12 @@ const t = fr.distributionJourney.derogation;
 export function DerogationForm({
   projectId,
   blocking,
+  asked = false,
 }: {
   projectId: string;
   blocking: DerogationScope[];
+  // The owner asked for it (audit du 04/12/2026, D-B2): open at once.
+  asked?: boolean;
 }) {
   const releaseId = useDistributionRelease();
   const [scope, setScope] = useState<DerogationScope[]>(blocking);
@@ -72,7 +75,7 @@ export function DerogationForm({
     );
   };
   return (
-    <VersionCard title={t.title}>
+    <VersionCard title={t.title} defaultOpen={asked}>
       <p className="text-[length:var(--type-body-sm)] leading-[var(--type-body-sm-lh)] text-[color:var(--text-secondary)]">
         {t.body}
       </p>

@@ -23,7 +23,7 @@ import type { WriteResult } from "@/lib/utils/write-result";
  * « Préparer un call » of a deal (BIZ 6): the call form of Calls, its
  * agenda written by the code from the deal (where it stands, the terms not
  * confirmed). Whoever writes the deal plans it (RLS, calls_insert_owner);
- * a deal « à contacter » moves to « Call prévu » by the same gesture
+ * a deal « à contacter » moves to « Contacté » by the same gesture
  * (set_deal_stage, the person's own gesture). Opens the call's page.
  */
 export async function createDealCall(

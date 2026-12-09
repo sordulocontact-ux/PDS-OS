@@ -5,7 +5,9 @@ import { useState } from "react";
 import { Field } from "@/components/auth/field";
 import { FormMessage } from "@/components/auth/form-message";
 import { OptionSelect } from "@/components/projects/option-select";
-import { Button } from "@/components/ui/button";
+import { DialogFormActions } from "@/components/ui/dialog-form-actions";
+import { FormMore } from "@/components/ui/form-more";
+import { FormRows } from "@/components/ui/form-row";
 import { useWriteSubmit } from "@/components/ui/use-write-submit";
 import { stepTools } from "@/lib/i18n/fr/step-tools";
 import { noteStepInformation } from "@/lib/step-tools/actions";
@@ -46,6 +48,7 @@ export function NoteForm({
   steps,
   notes,
   defaults,
+  bare = false,
   onDone,
 }: {
   stepRef: StepRef;
@@ -54,6 +57,8 @@ export function NoteForm({
   // The notes it may contradict (the project's, not discarded).
   notes: StepNote[];
   defaults?: NoteDefaults;
+  // In a modal (StepTools): without its card and title.
+  bare?: boolean;
   onDone: () => void;
 }) {
   const [missing, setMissing] = useState(false);
@@ -88,7 +93,7 @@ export function NoteForm({
   }
 
   return (
-    <ToolCard title={t.noteForm.title}>
+    <ToolCard title={t.noteForm.title} bare={bare}>
       <form
         noValidate
         className="flex flex-col gap-4"
@@ -97,17 +102,17 @@ export function NoteForm({
           submit(event.currentTarget);
         }}
       >
-        <Field
-          name="body"
-          label={t.noteForm.what}
-          required
-          maxLength={1000}
-          autoComplete="off"
-          placeholder={t.noteForm.whatPlaceholder}
-          defaultValue={defaults?.body}
-          error={missing ? t.noteForm.missingWhat : undefined}
-        />
-        <div className="grid gap-4 md:grid-cols-2">
+        <FormRows>
+          <Field
+            name="body"
+            label={t.noteForm.what}
+            required
+            maxLength={1000}
+            autoComplete="off"
+            placeholder={t.noteForm.whatPlaceholder}
+            defaultValue={defaults?.body}
+            error={missing ? t.noteForm.missingWhat : undefined}
+          />
           <OptionSelect
             name="source"
             label={t.noteForm.source}
@@ -124,35 +129,52 @@ export function NoteForm({
             )}
             defaultValue={defaults?.status ?? "to_confirm"}
           />
-          {steps && steps.length > 0 && (
-            <OptionSelect
-              name="step"
-              label={t.noteForm.step}
-              items={Object.fromEntries(steps.map((s) => [s.key, s.label]))}
-              defaultValue={stepChoiceKey(stepRef)}
-            />
-          )}
-          <OptionSelect
-            name="contradicts"
-            label={t.noteForm.contradicts}
-            items={{
-              [NOTHING]: t.noteForm.nothing,
-              ...Object.fromEntries(live.map((n) => [n.id, n.body])),
-            }}
-            defaultValue={NOTHING}
-            onValueChange={setContradicts}
+          <FormMore
+            items={[
+              ...(steps && steps.length > 0
+                ? [
+                    {
+                      key: "step",
+                      label: t.noteForm.step,
+                      content: (
+                        <OptionSelect
+                          name="step"
+                          label={t.noteForm.step}
+                          items={Object.fromEntries(
+                            steps.map((s) => [s.key, s.label]),
+                          )}
+                          defaultValue={stepChoiceKey(stepRef)}
+                        />
+                      ),
+                    },
+                  ]
+                : []),
+              {
+                key: "contradicts",
+                label: t.noteForm.contradicts,
+                content: (
+                  <OptionSelect
+                    name="contradicts"
+                    label={t.noteForm.contradicts}
+                    items={{
+                      [NOTHING]: t.noteForm.nothing,
+                      ...Object.fromEntries(live.map((n) => [n.id, n.body])),
+                    }}
+                    defaultValue={NOTHING}
+                    onValueChange={setContradicts}
+                  />
+                ),
+              },
+            ]}
           />
-        </div>
+        </FormRows>
         {missing && <FormMessage kind="error">{t.missingCount(1)}</FormMessage>}
         {error && <FormMessage kind="error">{error}</FormMessage>}
-        <div className="flex flex-wrap gap-2">
-          <Button type="submit" size="sm" disabled={pending}>
-            {t.noteForm.submit}
-          </Button>
-          <Button type="button" variant="ghost" size="sm" onClick={onDone}>
-            {t.cancel}
-          </Button>
-        </div>
+        <DialogFormActions
+          pending={pending}
+          submitLabel={t.noteForm.submit}
+          onCancel={onDone}
+        />
       </form>
     </ToolCard>
   );

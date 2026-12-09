@@ -6,8 +6,12 @@ import type {
 import { SourceChooser } from "./source-chooser";
 import { SourceImport } from "./source-import";
 import { ReopenedLine } from "./source-received";
+import { masterSource } from "@/lib/i18n/fr/master-source";
+
 import { SourceStart } from "./source-start";
-import { SourceCounts, type SourceListItem } from "./source-title-list";
+import type { SourceListItem } from "./source-title-list";
+
+const fr = { masterSource };
 
 /** The title the step shows: the one in the URL, else the first still to
  * confirm or without a file, else the first whose vocals are awaited, else
@@ -44,41 +48,19 @@ export function sourceGestureFirst(
 }
 
 /**
- * The Source of a title, under « À confirmer : Marée basse · Prêt : Ciel
- * bas » when the project has several (subject 03, maquette « Sources
- * audio »): each title named and leading to its own Source, the one shown
- * marked. No list of titles beside the step, a third way to choose one
- * beside a journey that is already that title's (Sacha, 29/11/2026).
+ * The Source of a title. No line of counts above it any more (« À
+ * confirmer : … · Prêt : … », audit Master du 04/12/2026, M-G6): the title
+ * is chosen in the trail, its one selector.
  */
 export function SourceFrame({
-  view,
-  list,
-  activeId,
   children,
 }: {
-  view: SourceStepView;
-  list: SourceListItem[];
-  activeId: string;
+  view?: SourceStepView;
+  list?: SourceListItem[];
+  activeId?: string;
   children: React.ReactNode;
 }) {
-  // The vocals awaited, read on the step's titles when the page did not
-  // say it (a collective's view holds the title shown only).
-  const items = list.map((item) => ({
-    ...item,
-    awaited: item.awaited ?? view.titles.find((x) => x.id === item.id)?.awaited,
-  }));
-  return (
-    <div className="flex min-w-0 flex-col gap-5">
-      {list.length > 1 && (
-        <SourceCounts
-          projectId={view.projectId}
-          items={items}
-          activeId={activeId}
-        />
-      )}
-      {children}
-    </div>
-  );
+  return <div className="flex min-w-0 flex-col gap-5">{children}</div>;
 }
 
 /** The title as the project names it (a collective's « Titre de Jay (à
@@ -102,14 +84,23 @@ export function SourceLead({
   list: SourceListItem[];
 }) {
   const empty = title.candidates.length === 0 && !title.existingMix;
+  const label = sourceTitleLabel(title, list);
   return (
-    <SourceFrame view={view} list={list} activeId={title.id}>
+    <SourceFrame>
+      {/* The gesture said first, as a title (audit du 04/12/2026, M-B3). */}
+      <h2 className="text-body-lg font-semibold text-balance">
+        {empty
+          ? fr.masterSource.lead.start(label)
+          : title.existingMix
+            ? fr.masterSource.lead.mix(label)
+            : fr.masterSource.lead.confirm(label)}
+      </h2>
       <ReopenedLine view={view} title={title} />
       {empty ? (
         <SourceStart
           projectId={view.projectId}
           masterId={title.id}
-          title={sourceTitleLabel(title, list)}
+          title={label}
           start={title.status.start}
           // A reopened step already says where the title starts again.
           canChoose={view.canConfirm && !title.status.reopened}
@@ -117,6 +108,9 @@ export function SourceLead({
         />
       ) : (
         <SourceChooser
+          // One title's answers never carry over to the next one shown
+          // after a confirmation (played on 05/12/2026).
+          key={title.id}
           projectId={view.projectId}
           title={title}
           mixV1Due={view.mixV1Due}

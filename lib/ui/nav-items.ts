@@ -20,7 +20,12 @@ import {
 } from "nucleo-sharp-essential";
 
 import { IconBriefcase, IconDisc } from "@/components/icons";
-import { routes, type Permission } from "@/lib/auth/redirects";
+import {
+  LABEL_WORK,
+  negotiatesOnly,
+  routes,
+  type Permission,
+} from "@/lib/auth/redirects";
 import { shell } from "@/lib/i18n/fr/shell";
 
 const fr = { shell };
@@ -54,18 +59,17 @@ export type NavItem = {
   disabled?: boolean;
 };
 
-// The Label's pages (the music, from the project to the catalogue) are for
-// whoever works on it: the direction, the project managers, the creative
-// director. The business manager and « business » negotiate: their bar keeps
-// Mon espace and Business (Ibé 30/11/2026: « le plus important, c'est son
-// espace Mes deals »). Comfort only: a project or an artist opened from a
-// deal still shows, its page decides.
-const LABEL_WORK: readonly Permission[] = [
-  "manage_catalog",
-  "pilot_projects",
-  "view_all_projects",
-  "creative_work",
-];
+/** What the sidebar calls an item for these permissions: Deals is « Mes
+ * deals » for whoever negotiates without working on the label (LABEL_WORK:
+ * comfort only: a project or an artist opened from a deal still shows, its
+ * page decides). */
+export const navLabelOf = (
+  item: NavItem,
+  permissions: readonly Permission[],
+): string =>
+  item.href === routes.deals && negotiatesOnly(permissions)
+    ? fr.shell.nav.myDeals
+    : item.label;
 
 export const NAV_ITEMS: readonly NavItem[] = [
   {

@@ -1,7 +1,6 @@
 "use client";
 
 import { useChat } from "@ai-sdk/react";
-import type { FileUIPart } from "ai";
 import { IconPlus } from "nucleo-sharp-essential";
 import { usePathname, useRouter } from "next/navigation";
 import { useEffect, useState } from "react";
@@ -12,12 +11,14 @@ import { AssistantThread } from "@/components/assistant/assistant-thread";
 import { ConversationHeader } from "@/components/assistant/conversation-header";
 import { ConversationHistory } from "@/components/assistant/conversation-history";
 import { ConversationStart } from "@/components/assistant/conversation-start";
-import { questionOf } from "@/components/assistant/question";
+import { questionOf, type Question } from "@/components/assistant/question";
+import { QuestionOrComposer } from "@/components/assistant/question-panel";
 import {
   startSharedChat,
   useConversationChat,
 } from "@/components/assistant/shared-chat";
 import { Button } from "@/components/ui/button";
+import { FadeScroll } from "@/components/ui/fade-scroll";
 import {
   Dialog,
   DialogContent,
@@ -55,7 +56,15 @@ export function AssistantConversation({
   const pathname = usePathname();
   const { origin, setOrigin } = useAssistant();
   const chat = useConversationChat(saved);
-  const { messages, sendMessage, regenerate, status, stop, error } = useChat({
+  const {
+    messages,
+    sendMessage,
+    regenerate,
+    status,
+    stop,
+    error,
+    addToolOutput,
+  } = useChat({
     chat,
   });
   const busy = status === "submitted" || status === "streaming";
@@ -85,8 +94,8 @@ export function AssistantConversation({
       : [{ id: chat.id, title, at: new Date().toISOString() }, ...conversations]
   ).filter((c) => !deleted.includes(c.id));
 
-  function ask(text: string, images: FileUIPart[]) {
-    if (!busy) void sendMessage(questionOf(text, images));
+  function ask(question: Question) {
+    if (!busy) void sendMessage(questionOf(question));
   }
 
   function restart() {
@@ -148,7 +157,7 @@ export function AssistantConversation({
 
         {started ? (
           <>
-            <div className="min-h-0 flex-1 overflow-y-auto px-4 md:px-[var(--page-gutter)]">
+            <FadeScroll className="px-4 md:px-[var(--page-gutter)]">
               <AssistantThread
                 messages={messages}
                 status={status}
@@ -156,17 +165,23 @@ export function AssistantConversation({
                 onRetry={() => void regenerate()}
                 className="mx-auto w-full max-w-3xl pt-2 pb-8"
               />
-            </div>
+            </FadeScroll>
             <div className="px-4 pb-4 md:px-[var(--page-gutter)] md:pb-6">
               <div className="mx-auto flex w-full max-w-3xl flex-col gap-2">
-                <AssistantComposer
-                  onAsk={ask}
-                  onStop={() => void stop()}
+                <QuestionOrComposer
+                  messages={messages}
                   busy={busy}
-                  compact
-                  autoFocus
-                  placeholder={t.conversation.reply}
-                />
+                  addToolOutput={addToolOutput}
+                >
+                  <AssistantComposer
+                    onAsk={ask}
+                    onStop={() => void stop()}
+                    busy={busy}
+                    compact
+                    autoFocus
+                    placeholder={t.conversation.reply}
+                  />
+                </QuestionOrComposer>
                 <p className="text-center text-caption text-muted-foreground">
                   {t.disclaimer}
                 </p>

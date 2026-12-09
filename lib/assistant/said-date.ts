@@ -41,7 +41,10 @@ const NUMBER_WORDS: Record<string, number> = {
   huit: 8,
   neuf: 9,
   dix: 10,
+  douze: 12,
   quinze: 15,
+  vingt: 20,
+  trente: 30,
 };
 
 export type SaidDate = {
@@ -211,4 +214,176 @@ export function resolveSaidDate(quote: string, today: string): SaidDateResult {
   const [rest, time] = split;
   const day = resolveDay(rest, today);
   return typeof day === "string" ? { ok: true, date: day, time } : day;
+}
+
+// --- A date found inside a sentence ------------------------------------------
+// An imposed deadline heard in a call (Sacha, 03/12/2026: « le tournage, il
+// faut qu'il soit fait avant le 8 janvier, au plus tard » showed « date à
+// choisir »). The model only quotes the sentence; the code finds the date in
+// it, completes a missing year only when it is safe, and keeps a date said
+// relative to the releases as such (« J-21 de chaque sortie »), never turned
+// into an invented day.
+
+export type SaidWhen =
+  // A day. `before`: said as a limit (« avant le », « au plus tard »);
+  // `estimated`: said as approximate (« vers le », « normalement »).
+  | { kind: "date"; date: string; before: boolean; estimated: boolean }
+  // Relative to each release: « trois semaines avant sa sortie » → -21.
+  | { kind: "release_offset"; days: number }
+  // Said, but not a day to put in a date field: « fin janvier », or a day
+  // whose year cannot be told safely (« le 4 novembre » said in December).
+  // `words`: as written in the passage.
+  | { kind: "vague"; words: string };
+
+// A day said without its year is completed with its next occurrence after
+// the day it was said, only when that is less than six months away: past
+// that, the year is a guess, the day stays to confirm.
+const SAFE_YEAR_DAYS = 183;
+
+const daysFrom = (from: string, to: string) =>
+  Math.round((utc(to).getTime() - utc(from).getTime()) / 86_400_000);
+
+// Folded one character for one, so a match's index is the same in the
+// original passage (its `words` are copied from there).
+function foldKeep(text: string): string {
+  let out = "";
+  for (const char of text) {
+    const base = char.normalize("NFD").replace(/[̀-ͯ]/g, "").toLowerCase();
+    const one = base.length === char.length ? base : " ".repeat(char.length);
+    out += /[\s  ’',;:!?()«»"]/.test(one) ? " ".repeat(one.length) : one;
+  }
+  return out;
+}
+
+const WD = WEEKDAYS.join("|");
+const MO = MONTHS.join("|");
+const COUNT = `\\d{1,3}|${Object.keys(NUMBER_WORDS).join("|")}`;
+const DAY_RE = new RegExp(
+  `\\b(?:(${WD}) +)?(\\d{1,2})(?:er)? +(${MO})(?: +(\\d{4}))?\\b`,
+  "g",
+);
+const NUMERIC_RE =
+  /\b(?:(\d{4})-(\d{2})-(\d{2})|(\d{1,2})\/(\d{1,2})(?:\/(\d{4}|\d{2}))?|(\d{1,2})\.(\d{1,2})\.(\d{4}))\b/g;
+const IN_RE = new RegExp(`\\bdans +(${COUNT}) +(jours?|semaines?)\\b`, "g");
+const OFFSET_RE = new RegExp(
+  `\\b(${COUNT}) +(jours?|semaines?) +(avant|apres) +(?:[a-z]+ +){0,3}?sorties?\\b`,
+  "g",
+);
+const J_RE = /\bj ?([-+]) ?(\d{1,3})\b/g;
+// « un mois avant la sortie »: a month is not a number of days, said as is.
+const MONTH_OFFSET_RE = new RegExp(
+  `\\b(?:${COUNT}) +mois +(?:avant|apres) +(?:[a-z]+ +){0,3}?sorties?\\b`,
+  "g",
+);
+const PERIOD_RE = new RegExp(
+  `\\b(?:(?:debut|fin|mi|courant|en|vers|avant|d ici) +|mi-)?(?:${MO})(?: +\\d{4})?\\b`,
+  "g",
+);
+const BEFORE_RE =
+  /\b(?:avant|d ici|jusqu au|au plus tard|pour|limite|deadline|maximum|max)\b/;
+const ESTIMATED_RE =
+  /\b(?:vers|environ|a peu pres|autour|normalement|en principe|probablement|idealement|si possible|a priori)\b/;
+
+/**
+ * The first deadline said in a passage, read against `said` (the day it was
+ * said, "2026-12-03"): a full day first, then a day counted from then
+ * (« dans trois semaines »), then a day relative to each release, then a
+ * period. Null when the passage says no date at all (« les sorties se font
+ * son par son »): it is not a deadline.
+ */
+export function findSaidWhen(passage: string, said: string): SaidWhen | null {
+  const text = foldKeep(passage);
+  const words = (index: number, length: number) =>
+    passage
+      .slice(index, index + length)
+      .replace(/\s+/g, " ")
+      .trim();
+  const before = (index: number) =>
+    BEFORE_RE.test(text.slice(Math.max(0, index - 30), index)) ||
+    /\bau plus tard\b/.test(text);
+  const dated = (date: string, index: number): SaidWhen => ({
+    kind: "date",
+    date,
+    before: before(index),
+    estimated: ESTIMATED_RE.test(text),
+  });
+  const withoutYear = (
+    month: number,
+    day: number,
+    index: number,
+    length: number,
+  ): SaidWhen | null => {
+    const date = nextOccurrence(said, month, day);
+    if (!date) return null;
+    return daysFrom(said, date) <= SAFE_YEAR_DAYS
+      ? dated(date, index)
+      : { kind: "vague", words: words(index, length) };
+  };
+
+  for (const m of text.matchAll(DAY_RE)) {
+    const month = MONTHS.indexOf(m[3]) + 1;
+    const day = Number(m[2]);
+    const at = m.index;
+    if (m[4]) {
+      const date = validDate(Number(m[4]), month, day);
+      if (!date) continue;
+      if (m[1] && utc(date).getUTCDay() !== WEEKDAYS.indexOf(m[1]))
+        return { kind: "vague", words: words(at, m[0].length) };
+      return dated(date, at);
+    }
+    const found = withoutYear(month, day, at, m[0].length);
+    if (!found) continue;
+    if (
+      found.kind === "date" &&
+      m[1] &&
+      utc(found.date).getUTCDay() !== WEEKDAYS.indexOf(m[1])
+    )
+      return { kind: "vague", words: words(at, m[0].length) };
+    return found;
+  }
+
+  for (const m of text.matchAll(NUMERIC_RE)) {
+    const at = m.index;
+    if (m[1]) {
+      const date = validDate(Number(m[1]), Number(m[2]), Number(m[3]));
+      if (date) return dated(date, at);
+      continue;
+    }
+    const [day, month, year] = m[4]
+      ? [Number(m[4]), Number(m[5]), m[6]]
+      : [Number(m[7]), Number(m[8]), m[9]];
+    if (year) {
+      const full = year.length === 2 ? 2000 + Number(year) : Number(year);
+      const date = validDate(full, month, day);
+      if (date) return dated(date, at);
+      continue;
+    }
+    const found = withoutYear(month, day, at, m[0].length);
+    if (found) return found;
+  }
+
+  for (const m of text.matchAll(IN_RE)) {
+    const n = count(m[1]);
+    if (n === null) continue;
+    return dated(addDays(said, m[2].startsWith("jour") ? n : n * 7), m.index);
+  }
+
+  for (const m of text.matchAll(OFFSET_RE)) {
+    const n = count(m[1]);
+    if (n === null) continue;
+    const days = m[2].startsWith("jour") ? n : n * 7;
+    if (days > 365) continue;
+    return { kind: "release_offset", days: m[3] === "avant" ? -days : days };
+  }
+  for (const m of text.matchAll(J_RE)) {
+    const n = Number(m[2]);
+    if (n > 365) continue;
+    return { kind: "release_offset", days: m[1] === "-" ? -n : n };
+  }
+
+  for (const m of text.matchAll(MONTH_OFFSET_RE))
+    return { kind: "vague", words: words(m.index, m[0].length) };
+  for (const m of text.matchAll(PERIOD_RE))
+    return { kind: "vague", words: words(m.index, m[0].length) };
+  return null;
 }

@@ -5,7 +5,9 @@ import { useState } from "react";
 import { Field } from "@/components/auth/field";
 import { FormMessage } from "@/components/auth/form-message";
 import { OptionSelect } from "@/components/projects/option-select";
-import { Button } from "@/components/ui/button";
+import { DialogFormActions } from "@/components/ui/dialog-form-actions";
+import { FormMore } from "@/components/ui/form-more";
+import { FormRows } from "@/components/ui/form-row";
 import { useWriteSubmit } from "@/components/ui/use-write-submit";
 import {
   METRIC_SOURCES,
@@ -86,13 +88,13 @@ export function MetricForm({
   return (
     <form
       noValidate
-      className="flex flex-col gap-5"
+      className="flex flex-col gap-4"
       onSubmit={(event) => {
         event.preventDefault();
         submit(event.currentTarget);
       }}
     >
-      <div className="grid gap-4 sm:grid-cols-2">
+      <FormRows>
         <OptionSelect
           name="metric"
           label={t.metric}
@@ -110,8 +112,6 @@ export function MetricForm({
             error={errors.label}
           />
         )}
-      </div>
-      <div className="grid gap-4 sm:grid-cols-2">
         <Field
           name="value"
           label={t.value}
@@ -126,12 +126,6 @@ export function MetricForm({
           items={Object.fromEntries(METRIC_UNITS.map((u) => [u, t.units[u]]))}
           defaultValue={metric === "engagement_rate" ? "percent" : "count"}
         />
-      </div>
-      <div className="grid gap-4 sm:grid-cols-2">
-        <Field name="periodStart" type="date" label={t.periodStart} />
-        <Field name="periodEnd" type="date" label={t.periodEnd} />
-      </div>
-      <div className="grid gap-4 sm:grid-cols-2">
         <OptionSelect
           name="source"
           label={t.source}
@@ -148,20 +142,44 @@ export function MetricForm({
           required
           defaultValue={today}
         />
-      </div>
-      <div className="grid gap-4 sm:grid-cols-2">
-        <Field name="platform" label={t.platform} maxLength={60} />
-        <Field name="method" label={t.method} maxLength={300} />
-      </div>
+        <FormMore
+          items={[
+            {
+              key: "periodStart",
+              label: t.periodStart,
+              content: (
+                <Field name="periodStart" type="date" label={t.periodStart} />
+              ),
+            },
+            {
+              key: "periodEnd",
+              label: t.periodEnd,
+              content: (
+                <Field name="periodEnd" type="date" label={t.periodEnd} />
+              ),
+            },
+            {
+              key: "platform",
+              label: t.platform,
+              content: (
+                <Field name="platform" label={t.platform} maxLength={60} />
+              ),
+            },
+            {
+              key: "method",
+              label: t.method,
+              content: <Field name="method" label={t.method} maxLength={300} />,
+            },
+          ]}
+        />
+      </FormRows>
       {error && <FormMessage kind="error">{error}</FormMessage>}
-      <div className="flex flex-wrap justify-end gap-2">
-        <Button type="button" variant="outline" size="lg" onClick={onDone}>
-          {fr.activations.cancel}
-        </Button>
-        <Button type="submit" size="lg" disabled={pending}>
-          {pending ? fr.activations.saving : t.record}
-        </Button>
-      </div>
+      <DialogFormActions
+        pending={pending}
+        submitLabel={t.record}
+        pendingLabel={fr.activations.saving}
+        onCancel={onDone}
+      />
     </form>
   );
 }

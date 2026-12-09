@@ -2,10 +2,12 @@
 
 import { useState } from "react";
 
-import { Field } from "@/components/auth/field";
 import { TextareaField } from "@/components/auth/textarea-field";
 import { useWriteSubmit } from "@/components/ui/use-write-submit";
-import { Checkbox } from "@/components/ui/checkbox";
+import { ChipMultiChoice } from "@/components/ui/chip-choice";
+import { FormHeadTitle } from "@/components/ui/form-head";
+import { FormMore } from "@/components/ui/form-more";
+import { FormRows } from "@/components/ui/form-row";
 import type { Member } from "@/lib/framing/related";
 import { productionShoot } from "@/lib/i18n/fr/production-shoot";
 import { OptionSelect } from "@/components/framing/option-select";
@@ -14,6 +16,7 @@ import {
   INCIDENT_CATEGORIES,
   INCIDENT_IMPACTS,
   type IncidentCategory,
+  type IncidentImpact,
 } from "@/lib/production/shoot/rules";
 import { saveShootIncident } from "@/lib/production/shoot/incident-actions";
 import type { ShootIncident } from "@/lib/production/shoot/rules";
@@ -68,6 +71,9 @@ export function IncidentForm({
   const [category, setCategory] = useState<IncidentCategory>(
     incident?.category ?? (draft.incident ? null : draft.category) ?? "other",
   );
+  const [impacts, setImpacts] = useState<IncidentImpact[]>(
+    incident?.impacts ?? [],
+  );
   const [missingTitle, setMissingTitle] = useState(false);
   const { pending, error, run } = useWriteSubmit(
     onDone,
@@ -96,114 +102,101 @@ export function IncidentForm({
         blocksClosing: data.has("blocksClosing"),
         blocksPost: data.has("blocksPost"),
         category,
-        impacts: INCIDENT_IMPACTS.filter((i) => data.has(`impact-${i}`)),
+        impacts,
       }),
     );
   }
 
-  const blocks = [
-    {
-      name: "blocksClosing",
-      label: t.fields.blocksClosing,
-      hint: t.fields.blocksClosingHint,
-      checked: incident?.blocksClosing ?? false,
-    },
-    {
-      name: "blocksPost",
-      label: t.fields.blocksPost,
-      hint: t.fields.blocksPostHint,
-      checked: incident?.blocksPost ?? false,
-    },
-  ];
-
   return (
     <form
       noValidate
-      className="flex flex-col gap-5"
+      className="flex flex-col gap-6"
       onSubmit={(event) => {
         event.preventDefault();
         submit(event.currentTarget);
       }}
     >
-      <Field
+      <FormHeadTitle
         id={`${prefix}-title`}
         name="title"
         label={t.fields.title}
         aria-required
-        autoComplete="off"
         maxLength={200}
         placeholder={t.fields.titlePlaceholder}
         defaultValue={incident ? incident.title : draft.title}
-        error={missingTitle ? t.missingTitle : undefined}
+        error={missingTitle ? t.missingTitle : null}
       />
-      <OptionSelect
-        id={`${prefix}-category`}
-        label={t.fields.category}
-        options={Object.fromEntries(
-          INCIDENT_CATEGORIES.map((c) => [c, t.categories[c]]),
-        )}
-        value={category}
-        onChange={(v) => setCategory(v as IncidentCategory)}
-      />
-      <fieldset className="flex flex-col gap-2">
-        <legend className="text-sm font-medium">{t.fields.impacts}</legend>
-        <p className="text-xs text-muted-foreground">{t.fields.impactsHint}</p>
-        <div className="grid gap-2 sm:grid-cols-2">
-          {INCIDENT_IMPACTS.map((i) => (
-            <CheckboxField
-              key={i}
-              name={`impact-${i}`}
-              label={t.impacts[i]}
-              defaultChecked={incident?.impacts.includes(i) ?? false}
-            />
-          ))}
-        </div>
-      </fieldset>
-      <TextareaField
-        id={`${prefix}-impact`}
-        name="impact"
-        label={t.fields.impact}
-        rows={3}
-        maxLength={2000}
-        placeholder={t.fields.impactPlaceholder}
-        defaultValue={incident ? (incident.impact ?? "") : draft.impact}
-      />
-      <HolderSelect
-        id={`${prefix}-holder`}
-        label={t.fields.holder}
-        noneLabel={t.fields.noHolder}
-        current={incident?.holder ?? null}
-        value={holder}
-        onChange={setHolder}
-        members={members}
-        contacts={contacts}
-      />
-      <TextareaField
-        id={`${prefix}-follow-up`}
-        name="followUp"
-        label={t.fields.followUp}
-        rows={2}
-        maxLength={2000}
-        placeholder={t.fields.followUpPlaceholder}
-        defaultValue={incident?.followUp ?? ""}
-      />
-      <fieldset className="flex flex-col gap-3">
-        <legend className="mb-1 text-sm font-medium">{t.fields.blocks}</legend>
-        {blocks.map((b) => (
-          <label key={b.name} className="flex cursor-pointer items-start gap-3">
-            <Checkbox
-              name={b.name}
-              size="md"
-              defaultChecked={b.checked}
-              className="mt-0.5"
-            />
-            <span className="flex flex-col gap-0.5">
-              <span className="text-sm font-medium">{b.label}</span>
-              <span className="text-sm text-muted-foreground">{b.hint}</span>
-            </span>
-          </label>
-        ))}
-      </fieldset>
+      <FormRows>
+        <OptionSelect
+          id={`${prefix}-category`}
+          label={t.fields.category}
+          options={Object.fromEntries(
+            INCIDENT_CATEGORIES.map((c) => [c, t.categories[c]]),
+          )}
+          value={category}
+          onChange={(v) => setCategory(v as IncidentCategory)}
+        />
+        <ChipMultiChoice
+          name="impacts"
+          legend={t.fields.impacts}
+          hint={t.fields.impactsHint}
+          options={INCIDENT_IMPACTS.map((i) => ({
+            value: i,
+            label: t.impacts[i],
+          }))}
+          value={impacts}
+          onChange={setImpacts}
+        />
+        <TextareaField
+          id={`${prefix}-impact`}
+          name="impact"
+          label={t.fields.impact}
+          rows={3}
+          maxLength={2000}
+          placeholder={t.fields.impactPlaceholder}
+          defaultValue={incident ? (incident.impact ?? "") : draft.impact}
+        />
+        <HolderSelect
+          id={`${prefix}-holder`}
+          label={t.fields.holder}
+          noneLabel={t.fields.noHolder}
+          current={incident?.holder ?? null}
+          value={holder}
+          onChange={setHolder}
+          members={members}
+          contacts={contacts}
+        />
+        <CheckboxField
+          name="blocksClosing"
+          label={t.blocksClosing}
+          defaultChecked={incident?.blocksClosing ?? false}
+        />
+        <CheckboxField
+          name="blocksPost"
+          label={t.blocksPost}
+          defaultChecked={incident?.blocksPost ?? false}
+        />
+        <FormMore
+          items={[
+            {
+              key: "followUp",
+              label: t.fields.followUp,
+              filled: Boolean(incident?.followUp),
+              content: (
+                <TextareaField
+                  id={`${prefix}-follow-up`}
+                  name="followUp"
+                  label={t.fields.followUp}
+                  rows={2}
+                  maxLength={2000}
+                  placeholder={t.fields.followUpPlaceholder}
+                  defaultValue={incident?.followUp ?? ""}
+                />
+              ),
+            },
+          ]}
+        />
+      </FormRows>
       <ShootFormActions
         pending={pending}
         error={error}

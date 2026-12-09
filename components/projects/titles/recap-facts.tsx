@@ -1,7 +1,9 @@
 import { EMPTY_CELL } from "@/components/ui/data-table";
 import { StatusBadge } from "@/components/ui/status-badge";
 import { ViewLink } from "@/components/ui/view-link";
+import { NEGOTIATION_CALL_STAGES } from "@/lib/deals/types";
 import { deals } from "@/lib/i18n/fr/deals";
+import { pdsMic } from "@/lib/i18n/fr/pds-mic";
 import { projectTitles } from "@/lib/i18n/fr/project-titles";
 import type { ParticipationStatus } from "@/lib/projects/participation-rules";
 import {
@@ -12,6 +14,8 @@ import {
   type RecapFiche,
 } from "@/lib/projects/recap-rules";
 import type { Tone } from "@/lib/ui/state-tones";
+import { formatShortDay } from "@/lib/utils/day";
+import { cn } from "@/lib/utils";
 import {
   agreementTone,
   dealStageToneOf,
@@ -28,7 +32,7 @@ import {
 // no pill for a state); a link above the row's own link stays clickable
 // (`relative z-10`).
 
-const fr = { deals, projectTitles };
+const fr = { deals, pdsMic, projectTitles };
 
 export const caption =
   "text-[length:var(--type-caption)] leading-[var(--type-caption-lh)] text-[color:var(--text-tertiary)]";
@@ -127,6 +131,53 @@ export function AccordStage({
           : undefined
       }
     />
+  );
+}
+
+/** The date the negotiator answers by (PDS MIC, transmit_participations)
+ * while the deal is still before its accord, or null. `late`: passed. */
+export function accordDue(
+  accord: Pick<RecapAccord, "stage" | "dueOn">,
+  today: string,
+): { day: string; late: boolean } | null {
+  if (!accord.dueOn || !accord.stage) return null;
+  if (!(NEGOTIATION_CALL_STAGES as readonly string[]).includes(accord.stage))
+    return null;
+  return { day: accord.dueOn, late: accord.dueOn < today };
+}
+
+/** The deal's stage, then its date limit short (« 29/11 », in the overdue
+ * tone once passed) while the negotiator has not answered: the Accord
+ * column says the artist went to the business manager and by when. */
+export function AccordCell({
+  accord,
+  artist,
+  today,
+}: {
+  accord: RecapAccord;
+  artist: string;
+  today: string;
+}) {
+  const due = accordDue(accord, today);
+  const stage = <AccordStage accord={accord} artist={artist} />;
+  if (!due) return stage;
+  return (
+    <span className="flex min-w-0 items-center gap-1.5">
+      {stage}
+      <span
+        className={cn(
+          caption,
+          "shrink-0",
+          due.late && "text-[color:var(--tone-danger-fg)]",
+        )}
+      >
+        <span className="sr-only">{fr.pdsMic.transmit.dueLine} </span>
+        {formatShortDay(due.day, { bare: true })}
+        {due.late && (
+          <span className="sr-only">, {fr.pdsMic.schedule.late}</span>
+        )}
+      </span>
+    </span>
   );
 }
 

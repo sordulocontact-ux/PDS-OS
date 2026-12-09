@@ -43,7 +43,8 @@ function stepFacts(ctx: Context): string[] {
   });
 }
 
-/** What the État des lieux still lacks (to confirm or missing), by section. */
+/** What PDS OS still lacks of the project's rights (the former État des
+ * lieux: to confirm or missing), by section. */
 function inventoryFacts(ctx: Context, canSeeSplits: boolean): string[] {
   const { inventory } = ctx;
   const open = inventory.sections.flatMap((section) => {
@@ -104,7 +105,7 @@ function planFacts(ctx: Context): string[] {
 export function legalStatusTool(access: Access, pagePath: string | null) {
   return tool({
     description:
-      "Lit le Juridique d'un projet (celui nommé, sinon celui de la page ouverte) : étapes du parcours et leur état, ce qui manque à l'État des lieux (connu / à confirmer / manquant), répartitions, emprunts et samples et leur autorisation, démarche SACEM par titre, démarches du plan d'action avec responsable et échéance, et ce qui bloque la sortie. À appeler pour « où en est le Juridique ? », « qu'est-ce qui manque côté droits ? », « le sample est-il autorisé ? », « qui s'occupe de la SACEM ? ».",
+      "Lit le Juridique d'un projet (celui nommé, sinon celui de la page ouverte) : étapes du parcours et leur état (Dossier : Questions puis Confirmation, puis Accords — une carte par personne : sa fiche, son accord, son contrat —, Répartition, SACEM, Prêt pour la sortie), ce que PDS OS sait déjà des droits (connu / à confirmer / manquant), répartitions, emprunts et samples et leur autorisation, démarche SACEM par titre, démarches avec responsable et échéance, et ce qui bloque la sortie. À appeler pour « où en est le Juridique ? », « qu'est-ce qui manque côté droits ? », « le sample est-il autorisé ? », « qui s'occupe de la SACEM ? ».",
     inputSchema: z.object({
       project: z
         .string()

@@ -57,6 +57,7 @@ export const legalContracts = {
     organization: "Structure",
     deal: "Deal memo validé",
     document: "Jour où le contrat est préparé",
+    typed: "Écrit dans le contrat",
   } as Record<string, string>,
   // JUR-16: a value that does not apply to the person, as the contract says it.
   notApplicable: "Sans objet",
@@ -101,7 +102,6 @@ export const legalContracts = {
       invalid: "Le format ne convient pas : à corriger à sa source.",
     } as Record<string, string>,
     required: "Obligatoire",
-    optional: "Facultatif ici",
     provider: {
       person: (name: string) => `Fournie par ${name}, dans sa fiche`,
       owner: "Fournie par le chef de projet",
@@ -271,6 +271,7 @@ export const legalContracts = {
     coproduction: "Coproduction",
     participation: "Participation · featuring",
     instrumental_licence: "Licence instrumentale",
+    artist_contract: "Contrat d'artiste",
     other: "Autre accord",
   },
   agreements: {
@@ -343,6 +344,8 @@ export const legalContracts = {
       // A line still to decide, its gesture in view.
       act: "Décider",
       legend: "Décision",
+      // Title of the block of facts in the person's side sheet.
+      sheetTitle: "L'intervenant",
       choices: {
         agreement: "Un accord",
         not_needed: "Pas d'accord nécessaire",

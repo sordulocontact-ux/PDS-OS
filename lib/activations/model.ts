@@ -66,6 +66,11 @@ export const EVIDENCE_KINDS = [
 ] as const;
 export type EvidenceKind = (typeof EVIDENCE_KINDS)[number];
 
+// What a press coverage is (Sacha, 07/12/2026: a publication, not a
+// person): an article, an interview, a radio broadcast, a review.
+export const COVERAGE_TYPES = ["article", "interview", "radio", "review"] as const;
+export type CoverageType = (typeof COVERAGE_TYPES)[number];
+
 export const EVIDENCE_SOURCES = [
   "internal",
   "creator",

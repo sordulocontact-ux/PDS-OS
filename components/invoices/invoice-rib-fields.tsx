@@ -1,7 +1,10 @@
 "use client";
 
 import { Field } from "@/components/auth/field";
+import { useFormLayout } from "@/components/ui/form-layout";
 import { invoices } from "@/lib/i18n/fr/invoices";
+
+import { cn } from "@/lib/utils";
 
 import type { InvoiceDraft, InvoiceErrors } from "./invoice-check";
 
@@ -29,10 +32,19 @@ export function InvoiceRibFields({
   errors: InvoiceErrors;
   onChange: (patch: Partial<InvoiceDraft>) => void;
 }) {
+  const rows = useFormLayout() === "rows";
   return (
-    <div className="flex flex-col gap-3">
-      <h3 className={h3}>{title}</h3>
-      <div className="grid gap-4 sm:grid-cols-[minmax(0,2fr)_minmax(0,1fr)]">
+    <div className={cn("flex flex-col", rows ? "gap-4" : "gap-3")}>
+      {/* In a modal the rows say it: no titled block in the middle. */}
+      {!rows && <h3 className={h3}>{title}</h3>}
+      <div
+        className={cn(
+          "grid",
+          rows
+            ? "grid-cols-1 gap-1"
+            : "gap-4 sm:grid-cols-[minmax(0,2fr)_minmax(0,1fr)]",
+        )}
+      >
         <Field
           name={`iban-${id}`}
           label={t.iban}

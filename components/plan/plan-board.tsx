@@ -1,40 +1,27 @@
 "use client";
 
-import { IconPlus } from "nucleo-sharp-essential";
-import { useRef, useState } from "react";
+import { useState } from "react";
 
 import { FormMessage } from "@/components/auth/form-message";
+import { PlanCard } from "@/components/plan/plan-card";
 import { PlanColumns } from "@/components/plan/plan-columns";
-import { PlanRowEditor } from "@/components/plan/plan-row-editor";
-import { PlanStepCard } from "@/components/plan/plan-step-card";
-import { PlanStepForm } from "@/components/plan/plan-step-form";
 import { Button } from "@/components/ui/button";
-import { DialogButton } from "@/components/ui/dialog-button";
-import { SunkCard } from "@/components/ui/sunk-card";
+import { FilterChip } from "@/components/ui/filter-chip";
 import { useWriteSubmit } from "@/components/ui/use-write-submit";
 import { framingIntel } from "@/lib/i18n/fr/framing-intel";
 import { framingJourney } from "@/lib/i18n/fr/framing-journey";
-import { planSteps } from "@/lib/i18n/fr/plan-steps";
+import { planCards as planCardsText } from "@/lib/i18n/fr/plan-steps";
 import { launchProjectPlan } from "@/lib/plan/actions";
+import { cardStatus, planCards } from "@/lib/plan/cards";
 import {
-  LAUNCHABLE,
-  MARKETING_PARTS,
   PLAN_COLUMNS,
   type PlanColumn,
-  type PlanWorkflow,
   type ProposedItem,
 } from "@/lib/plan/propose";
-import type { PlanStepValues } from "@/lib/plan/step-actions";
 import { stepStatus } from "@/lib/plan/steps";
 import type { WorkflowKey, WorkflowState } from "@/lib/workflow-status/rules";
 
-const fr = { framingIntel, planSteps, framingJourney };
-
-type Draft = ProposedItem & {
-  removed: boolean;
-  order: number;
-  added: boolean;
-};
+const fr = { framingIntel, framingJourney };
 
 export type PlanContext = {
   states: Partial<Record<WorkflowKey, WorkflowState | "restricted">>;
@@ -42,13 +29,13 @@ export type PlanContext = {
 };
 
 /**
- * The plan PO proposes (ticket § 9, PROJ-UX-07; proto « Suite du Cadrage »,
- * Sacha 29/10/2026), in one card: « Proposée par PO à partir du Brief… »,
- * « Ajouter une étape » in its head, the four groups as stops on one line
- * to the target date (PlanColumns),
- * each step with its pilot and due date. Its own
- * « Modifier » opens a step in place; under the plan, what « Lancer le
- * plan » starts, said before the gesture. Nothing is recorded before it.
+ * The plan proposed by code once the Brief is validated (ticket § 9; proto
+ * « cadrage-simple.html » v2, Sacha 04/12/2026): the fil conducteur from
+ * now to the release — Focus, Pendant ce temps, Ensuite —, one card per
+ * workflow and ONE for the Marketing (« Commence par la Stratégie »), a
+ * date only for the master final. A click on a card opens its pilot, one
+ * at a time; nothing is recorded before « Lancer le plan », which starts
+ * every workflow (launch_project_plan).
  */
 export function PlanBoard({
   projectId,
@@ -56,294 +43,135 @@ export function PlanBoard({
   members,
   editable,
   context,
-  title,
-  meta,
 }: {
   projectId: string;
   items: ProposedItem[];
   members: Array<{ personId: string; name: string }>;
   editable: boolean;
   context: PlanContext;
-  title: string;
-  meta: string;
 }) {
   const t = fr.framingIntel.plan;
-  const tj = fr.framingJourney.plan;
-  const ts = fr.planSteps;
   const { pending, run, error } = useWriteSubmit(
     undefined,
     fr.framingJourney.done.planLaunched,
   );
-  const [editing, setEditing] = useState<string | null>(null);
-  const nextAdded = useRef(1);
-  const [drafts, setDrafts] = useState<Draft[]>(() =>
-    items.map((item, index) => ({
-      ...item,
-      removed: false,
-      order: index,
-      added: false,
-    })),
-  );
-  const update = (key: string, change: Partial<Draft>) =>
-    setDrafts((all) =>
-      all.map((d) => (d.key === key ? { ...d, ...change } : d)),
-    );
+  // The pilot chosen per card (a card key), applied to its items.
+  const [pilots, setPilots] = useState<Record<string, string>>({});
+  const [open, setOpen] = useState<string | null>(null);
+  const [picked, setPicked] = useState<string | null>(null);
+  const cards = planCards(items);
   const nameOf = (id: string | null) =>
     members.find((m) => m.personId === id)?.name ?? null;
-  const kept = drafts.filter((d) => !d.removed);
-  const inColumn = (column: PlanColumn) =>
-    kept.filter((d) => d.column === column).sort((a, b) => a.order - b.order);
-  // Swaps a step with its neighbour in the same column.
-  const move = (draft: Draft, offset: -1 | 1) => {
-    const list = inColumn(draft.column);
-    const other = list[list.indexOf(draft) + offset];
-    if (!other) return;
-    update(draft.key, { order: other.order });
-    update(other.key, { order: draft.order });
-  };
-  const valuesOf = (d: Draft): PlanStepValues => ({
-    column: d.column,
-    title: d.added ? d.title : null,
-    ownerPersonId: d.ownerPersonId,
-    executorPersonId: d.executorPersonId,
-    dueDate: d.dueDate,
-    dependsOn: d.dependsOn,
-  });
-  const apply = (key: string, v: PlanStepValues) => {
-    update(key, {
-      column: v.column,
-      ...(v.title ? { title: v.title } : {}),
-      ownerPersonId: v.ownerPersonId ?? null,
-      executorPersonId: v.executorPersonId ?? null,
-      dueDate: v.dueDate ?? null,
-      dependsOn: (v.dependsOn ?? []) as PlanWorkflow[],
-    });
-    return Promise.resolve({ ok: true as const });
-  };
-  const removed = drafts.filter((d) => d.removed);
-  // Every workflow of the plan starts (migration 20261019020101).
-  const starting = kept
-    .filter((d) => d.workflow !== null && LAUNCHABLE.includes(d.workflow))
-    .sort(
-      (a, b) =>
-        PLAN_COLUMNS.indexOf(a.column) - PLAN_COLUMNS.indexOf(b.column) ||
-        a.order - b.order,
-    )
-    .map((d) => d.title);
+  const pilotOf = (card: (typeof cards)[number]) =>
+    pilots[card.key] ?? card.ownerPersonId;
 
   const launch = () =>
     run(() =>
       launchProjectPlan(
         projectId,
-        drafts
-          .filter((d) => !d.added)
-          .map((d) => ({
-            key: d.key,
-            column: d.column,
-            removed: d.removed,
-            ownerPersonId: d.ownerPersonId,
-            executorPersonId: d.executorPersonId,
-            dueDate: d.dueDate,
-            dependsOn: d.dependsOn,
-            order: d.order,
+        cards.flatMap((card) =>
+          card.items.map((item) => ({
+            key: item.key,
+            column: item.column,
+            removed: false,
+            ownerPersonId: pilots[card.key] ?? item.ownerPersonId,
+            executorPersonId: item.executorPersonId,
+            dueDate: item.dueDate,
+            dependsOn: item.dependsOn,
+            order: items.indexOf(item),
           })),
-        drafts
-          .filter((d) => d.added)
-          .map((d) => ({
-            key: d.key,
-            title: d.title,
-            column: d.column,
-            removed: d.removed,
-            ownerPersonId: d.ownerPersonId,
-            executorPersonId: d.executorPersonId,
-            dueDate: d.dueDate,
-            dependsOn: d.dependsOn,
-            order: d.order,
-          })),
+        ),
       ),
     );
 
-  const add = (
-    <DialogButton
-      label={ts.add}
-      icon={IconPlus}
-      variant="ghost"
-      title={ts.addTitle}
-      description={ts.addBody}
-    >
-      {(close) => (
-        <PlanStepForm
-          initial={{
-            column: "meanwhile",
-            title: "",
-            ownerPersonId: null,
-            executorPersonId: null,
-            dueDate: null,
-            dependsOn: [],
-          }}
-          workflow={null}
-          members={members}
-          withTitle
-          submitLabel={ts.add}
-          doneMessage={ts.addedToast}
-          run={(v) => {
-            const key = `added-${nextAdded.current++}`;
-            setDrafts((all) => [
-              ...all,
-              {
-                key,
-                column: v.column,
-                workflow: null,
-                title: v.title ?? "",
-                why: "",
-                dependsOn: (v.dependsOn ?? []) as PlanWorkflow[],
-                specialized: null,
-                ownerPersonId: v.ownerPersonId ?? null,
-                executorPersonId: v.executorPersonId ?? null,
-                dueDate: v.dueDate ?? null,
-                removed: false,
-                order: all.length,
-                added: true,
-              },
-            ]);
-            return Promise.resolve({ ok: true as const });
-          }}
-          onDone={close}
-        />
-      )}
-    </DialogButton>
-  );
-
-  const footer = editable && (
-    <>
-      <FormMessage kind="error">{error}</FormMessage>
-      <div className="flex flex-wrap items-center gap-x-4 gap-y-2">
-        <Button
-          size="lg"
-          disabled={pending}
-          aria-busy={pending || undefined}
-          onClick={launch}
-        >
-          {pending ? t.launching : t.launch}
-        </Button>
-        {starting.length > 0 && (
-          <p className="min-w-0 flex-1 text-caption text-[color:var(--text-secondary)]">
-            {tj.starts(starting.join(", "))}
-          </p>
-        )}
-      </div>
-    </>
-  );
+  const byColumn = Object.fromEntries(
+    PLAN_COLUMNS.map((column) => [
+      column,
+      cards
+        .filter((c) => c.column === column)
+        .map((card) => {
+          const state = cardStatus(
+            card.items.map((i) => stepStatus(i, context.states)),
+          );
+          return (
+            <li key={card.key} className="min-w-0">
+              <PlanCard
+                title={card.title}
+                sub={card.sub}
+                // Before the launch, « Non démarré » says nothing.
+                status={state === "not_started" ? null : state}
+                pilot={nameOf(pilotOf(card))}
+                dueDate={card.dueDate}
+                open={open === card.key}
+                onOpen={
+                  editable
+                    ? () => {
+                        setOpen(card.key);
+                        setPicked(pilotOf(card));
+                      }
+                    : undefined
+                }
+                below={
+                  <div className="flex flex-col gap-2">
+                    <span className="text-body-sm font-semibold">
+                      {planCardsText.pilot}
+                    </span>
+                    <div
+                      role="group"
+                      aria-label={planCardsText.pilot}
+                      className="flex flex-wrap gap-1.5"
+                    >
+                      {members.map((m) => (
+                        <FilterChip
+                          key={m.personId}
+                          pressed={picked === m.personId}
+                          onClick={() => setPicked(m.personId)}
+                        >
+                          {m.name}
+                        </FilterChip>
+                      ))}
+                    </div>
+                    <div className="flex justify-end">
+                      <Button
+                        size="sm"
+                        onClick={() => {
+                          if (picked)
+                            setPilots((all) => ({
+                              ...all,
+                              [card.key]: picked,
+                            }));
+                          setOpen(null);
+                        }}
+                      >
+                        {planCardsText.save}
+                      </Button>
+                    </div>
+                  </div>
+                }
+              />
+            </li>
+          );
+        }),
+    ]),
+  ) as Record<PlanColumn, React.ReactNode[]>;
 
   return (
-    <SunkCard
-      id="project-plan"
-      title={title}
-      meta={meta}
-      actions={editable && add}
-      footer={footer}
-    >
-      <PlanColumns
-        targetDate={context.targetDate}
-        cards={
-          Object.fromEntries(
-            PLAN_COLUMNS.map((column) => [
-              column,
-              inColumn(column).map((d, index, list) => {
-                const note = d.workflow === null && !d.added;
-                const open = editing === d.key;
-                return (
-                  <PlanStepCard
-                    key={d.key}
-                    stepKey={d.key}
-                    title={d.title}
-                    group={
-                      d.workflow && MARKETING_PARTS.includes(d.workflow)
-                        ? tj.group
-                        : null
-                    }
-                    why={d.why || null}
-                    specialized={d.specialized}
-                    // Before the launch, « Non démarré » says nothing.
-                    status={
-                      stepStatus(d, context.states) === "not_started"
-                        ? null
-                        : stepStatus(d, context.states)
-                    }
-                    pilot={nameOf(d.ownerPersonId)}
-                    dueDate={d.dueDate}
-                    muted={note}
-                    actions={
-                      editable &&
-                      !open && (
-                        <Button
-                          size="sm"
-                          variant="ghost"
-                          aria-label={tj.modifyStep(d.title)}
-                          onClick={() => setEditing(d.key)}
-                        >
-                          {fr.framingIntel.guide.modify}
-                        </Button>
-                      )
-                    }
-                    below={
-                      open && (
-                        <PlanRowEditor
-                          title={d.title}
-                          column={d.column}
-                          ownerPersonId={d.ownerPersonId}
-                          workflow={d.workflow}
-                          values={valuesOf(d)}
-                          withTitle={d.added}
-                          members={members}
-                          first={index === 0}
-                          last={index === list.length - 1}
-                          note={note}
-                          onChange={(change) => update(d.key, change)}
-                          onApply={(v) => apply(d.key, v)}
-                          onMove={(offset) => move(d, offset)}
-                          onRemove={() => {
-                            update(d.key, { removed: true });
-                            setEditing(null);
-                          }}
-                          onClose={() => setEditing(null)}
-                        />
-                      )
-                    }
-                  />
-                );
-              }),
-            ]),
-          ) as Record<PlanColumn, React.ReactNode[]>
-        }
-      />
-
-      {removed.length > 0 && (
-        <section
-          aria-labelledby="plan-removed"
-          className="flex flex-col gap-2 border-t border-[color:var(--border-hairline)] pt-3.5 modern:pt-3"
-        >
-          <h4 id="plan-removed" className="font-semibold">
-            {t.removedTitle}
-          </h4>
-          <ul className="flex flex-wrap gap-2">
-            {removed.map((d) => (
-              <li key={d.key} className="flex items-center gap-2 text-body-md">
-                <span className="text-muted-foreground line-through decoration-1">
-                  {d.title}
-                </span>
-                <Button
-                  size="xs"
-                  variant="ghost"
-                  onClick={() => update(d.key, { removed: false })}
-                >
-                  {t.restore}
-                </Button>
-              </li>
-            ))}
-          </ul>
-        </section>
+    <div className="flex max-w-[51.25rem] min-w-0 flex-col gap-6">
+      <PlanColumns targetDate={context.targetDate} cards={byColumn} />
+      {editable && (
+        <div className="flex flex-col gap-2">
+          <FormMessage kind="error">{error}</FormMessage>
+          <div>
+            <Button
+              disabled={pending}
+              aria-busy={pending || undefined}
+              onClick={launch}
+            >
+              {pending ? t.launching : t.launch}
+            </Button>
+          </div>
+        </div>
       )}
-    </SunkCard>
+    </div>
   );
 }

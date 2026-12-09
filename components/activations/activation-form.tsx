@@ -7,10 +7,12 @@ import { Field } from "@/components/auth/field";
 import { FormMessage } from "@/components/auth/form-message";
 import { TextareaField } from "@/components/auth/textarea-field";
 import { OptionSelect } from "@/components/projects/option-select";
-import { Button } from "@/components/ui/button";
+import { DialogFormActions } from "@/components/ui/dialog-form-actions";
 import { CheckboxField } from "@/components/ui/checkbox-field";
 import { ChipChoice } from "@/components/ui/chip-choice";
-import { ChoiceCards } from "@/components/ui/choice-cards";
+import { FormHeadTitle } from "@/components/ui/form-head";
+import { FormMore } from "@/components/ui/form-more";
+import { FormRows } from "@/components/ui/form-row";
 import { useWriteSubmit } from "@/components/ui/use-write-submit";
 import { createActivation, updateActivation } from "@/lib/activations/actions";
 import {
@@ -127,79 +129,64 @@ export function ActivationForm({
   return (
     <form
       noValidate
-      className="flex flex-col gap-5"
+      className="flex flex-col gap-4"
       onSubmit={(event) => {
         event.preventDefault();
         submit(event.currentTarget);
       }}
     >
-      {!activation && (
-        <OptionSelect
-          name="kind"
-          label={t.create.kind}
-          required
-          items={Object.fromEntries(
-            ACTIVATION_KINDS.map((k) => [k, t.kinds[k]]),
-          )}
-          defaultValue={kind}
-          onValueChange={(v) => setKind(v as ActivationKind)}
-        />
-      )}
-      {withMode && (
-        <ChoiceCards
-          name="mode"
-          legend={t.create.mode}
-          required
-          value={mode}
-          onChange={setMode}
-          choices={ACTIVATION_MODES.map((m) => ({
-            value: m,
-            label: t.modes[m],
-            hint: t.modeHints[m],
-          }))}
-        />
-      )}
-      {errors.mode && <FormMessage kind="error">{errors.mode}</FormMessage>}
-      <Field
+      <FormHeadTitle
         name="title"
         label={t.create.titleField}
-        required
         maxLength={200}
         placeholder={t.create.titlePlaceholder}
         defaultValue={activation?.title ?? source?.label ?? ""}
         error={errors.title}
       />
-      <TextareaField
-        name="objective"
-        label={t.create.objective}
-        maxLength={2000}
-        rows={2}
-        defaultValue={activation?.objective ?? ""}
-      />
-      {activation && (
-        <TextareaField
-          name="description"
-          label={t.identity.description}
-          maxLength={4000}
-          rows={3}
-          defaultValue={activation.description ?? ""}
+      <FormRows>
+        {!activation && (
+          <OptionSelect
+            name="kind"
+            label={t.create.kind}
+            required
+            items={Object.fromEntries(
+              ACTIVATION_KINDS.map((k) => [k, t.kinds[k]]),
+            )}
+            defaultValue={kind}
+            onValueChange={(v) => setKind(v as ActivationKind)}
+          />
+        )}
+        {withMode && (
+          <ChipChoice
+            name="mode"
+            legend={t.create.mode}
+            required
+            value={mode}
+            onChange={setMode}
+            options={ACTIVATION_MODES.map((m) => ({
+              value: m,
+              label: t.modes[m],
+            }))}
+            error={errors.mode}
+          />
+        )}
+        <MemberSelect
+          name="owner"
+          label={t.create.owner}
+          members={members}
+          noneLabel={t.create.ownerNone}
+          defaultValue={activation ? activation.ownerPersonId : defaultOwnerId}
         />
-      )}
-      <MemberSelect
-        name="owner"
-        label={t.create.owner}
-        members={members}
-        noneLabel={t.create.ownerNone}
-        defaultValue={activation ? activation.ownerPersonId : defaultOwnerId}
-      />
-      <ChipChoice
-        name="priority"
-        legend={t.create.priority}
-        value={priority}
-        onChange={(v) => setPriority(v ?? "normal")}
-        options={PRIORITIES.map((p) => ({ value: p, label: t.priorities[p] }))}
-      />
-      <div className="grid gap-4 sm:grid-cols-2">
+        <ChipChoice
+          name="priority"
+          legend={t.create.priority}
+          value={priority}
+          onChange={(v) => setPriority(v ?? "normal")}
+          options={PRIORITIES.map((p) => ({
+            value: p,
+            label: t.priorities[p],
+          }))}
+        />
         <Field
           name="startsOn"
           type="date"
@@ -212,30 +199,64 @@ export function ActivationForm({
           label={t.create.due}
           defaultValue={activation?.dueOn ?? ""}
         />
-      </div>
-      {activation && (
-        <div className="flex flex-col gap-3">
-          <CheckboxField
-            label={t.identity.evidenceExpected}
-            checked={evidence}
-            onChange={setEvidence}
-          />
-          <CheckboxField
-            label={t.identity.metricsExpected}
-            checked={metrics}
-            onChange={setMetrics}
-          />
-        </div>
-      )}
+        {activation && (
+          <>
+            <CheckboxField
+              label={t.identity.evidenceExpected}
+              checked={evidence}
+              onChange={setEvidence}
+            />
+            <CheckboxField
+              label={t.identity.metricsExpected}
+              checked={metrics}
+              onChange={setMetrics}
+            />
+          </>
+        )}
+        <FormMore
+          items={[
+            {
+              key: "objective",
+              label: t.create.objective,
+              filled: Boolean(activation?.objective),
+              content: (
+                <TextareaField
+                  name="objective"
+                  label={t.create.objective}
+                  maxLength={2000}
+                  rows={2}
+                  defaultValue={activation?.objective ?? ""}
+                />
+              ),
+            },
+            ...(activation
+              ? [
+                  {
+                    key: "description",
+                    label: t.identity.description,
+                    filled: Boolean(activation.description),
+                    content: (
+                      <TextareaField
+                        name="description"
+                        label={t.identity.description}
+                        maxLength={4000}
+                        rows={3}
+                        defaultValue={activation.description ?? ""}
+                      />
+                    ),
+                  },
+                ]
+              : []),
+          ]}
+        />
+      </FormRows>
       {error && <FormMessage kind="error">{error}</FormMessage>}
-      <div className="flex flex-wrap justify-end gap-2">
-        <Button type="button" variant="outline" size="lg" onClick={onDone}>
-          {t.cancel}
-        </Button>
-        <Button type="submit" size="lg" disabled={pending}>
-          {pending ? t.saving : activation ? t.identity.edit : t.create.submit}
-        </Button>
-      </div>
+      <DialogFormActions
+        pending={pending}
+        submitLabel={activation ? t.identity.edit : t.create.submit}
+        pendingLabel={t.saving}
+        onCancel={onDone}
+      />
     </form>
   );
 }

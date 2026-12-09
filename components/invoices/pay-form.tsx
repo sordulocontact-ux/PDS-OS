@@ -5,7 +5,10 @@ import { useRef, useState } from "react";
 import { Field } from "@/components/auth/field";
 import { FormMessage } from "@/components/auth/form-message";
 import { Button } from "@/components/ui/button";
+import { DialogFormActions } from "@/components/ui/dialog-form-actions";
 import { FilePickField } from "@/components/ui/file-pick-field";
+import { useFormLayout } from "@/components/ui/form-layout";
+import { FormRows } from "@/components/ui/form-row";
 import { useWriteSubmit } from "@/components/ui/use-write-submit";
 import { todayInParis } from "@/lib/insights/dates";
 import { invoices } from "@/lib/i18n/fr/invoices";
@@ -35,13 +38,17 @@ export function PayForm({
   projectId,
   invoiceId,
   receivedOn,
+  onCancel,
 }: {
   projectId: string;
   invoiceId: string;
   // "YYYY-MM-DD": no transfer before the invoice arrived.
   receivedOn: string;
+  // In a modal: its « Annuler ».
+  onCancel?: () => void;
 }) {
-  const root = useRef<HTMLDivElement>(null);
+  const root = useRef<HTMLFormElement>(null);
+  const rows = useFormLayout() === "rows";
   const [paidOn, setPaidOn] = useState("");
   const [proof, setProof] = useState<File | null>(null);
   const [tried, setTried] = useState(false);
@@ -84,33 +91,51 @@ export function PayForm({
   }
 
   return (
-    <div ref={root} className="flex flex-col gap-4">
-      <div className="max-w-60">
-        <Field
-          name={`paid-on-${invoiceId}`}
-          type="date"
-          label={t.paidOn}
-          aria-required
-          max={today}
-          min={receivedOn}
-          value={paidOn}
-          error={tried ? dateError : undefined}
-          onChange={(e) => setPaidOn(e.target.value)}
+    <form
+      ref={root}
+      noValidate
+      className="flex flex-col gap-4"
+      onSubmit={(e) => {
+        e.preventDefault();
+        send();
+      }}
+    >
+      <FormRows>
+        <div className={rows ? undefined : "max-w-60"}>
+          <Field
+            name={`paid-on-${invoiceId}`}
+            type="date"
+            label={t.paidOn}
+            aria-required
+            max={today}
+            min={receivedOn}
+            value={paidOn}
+            error={tried ? dateError : undefined}
+            onChange={(e) => setPaidOn(e.target.value)}
+          />
+        </div>
+        <FilePickField
+          id={`payment-proof-${invoiceId}`}
+          label={`${t.proof} *`}
+          hint={t.proofHint}
+          chosenLabel={t.proofChosen}
+          file={proof}
+          error={tried ? proofError : null}
+          onFile={setProof}
         />
-      </div>
-      <FilePickField
-        id={`payment-proof-${invoiceId}`}
-        label={`${t.proof} *`}
-        hint={t.proofHint}
-        chosenLabel={t.proofChosen}
-        file={proof}
-        error={tried ? proofError : null}
-        onFile={setProof}
-      />
+      </FormRows>
       {submit.error && <FormMessage kind="error">{submit.error}</FormMessage>}
-      <Button className="self-start" disabled={submit.pending} onClick={send}>
-        {t.pay}
-      </Button>
-    </div>
+      {onCancel ? (
+        <DialogFormActions
+          pending={submit.pending}
+          submitLabel={t.pay}
+          onCancel={onCancel}
+        />
+      ) : (
+        <Button className="self-start" type="submit" disabled={submit.pending}>
+          {t.pay}
+        </Button>
+      )}
+    </form>
   );
 }

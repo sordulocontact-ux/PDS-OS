@@ -11,3 +11,4 @@ Ce que les retours de Sacha ont appris, pour ne pas refaire la même erreur. Ce 
 | Fiche | En une ligne | Règle |
 | --- | --- | --- |
 | `regarder-l-ecran.md` | Voir chaque état rendu et rejouer le parcours autour à chaque modification | `DESIGN.md` § 0 |
+| `une-information-une-fois.md` | Dire chaque information une seule fois, d'un seul calcul, sans phrase qui l'explique | `DESIGN.md` § 4, « Texte à l'écran » |

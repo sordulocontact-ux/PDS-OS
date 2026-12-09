@@ -62,6 +62,12 @@ export function ContractInvoice({
       : null;
   if (!state) return null;
   const direction = view.direction ?? t.team.direction;
+  // Still awaited and read: the panel's one line says it (« Facture de X ·
+  // Attendue »), never a heading and a badge that say it again.
+  if (data.invoice && !data.invoice.receivedAt)
+    return (
+      <InvoicePanel projectId={projectId} invoice={data.invoice} view={view} />
+    );
   return (
     <section className="flex flex-col gap-3">
       <div className="flex flex-wrap items-center gap-2">

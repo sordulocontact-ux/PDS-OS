@@ -1,30 +1,21 @@
-import { IntakeWorkspace } from "@/components/legal/intake/intake-workspace";
-import { LegalStepFrame } from "@/components/legal/legal-step-frame";
-import { legalJourneyContext } from "@/lib/legal/journey-context";
+import { Suspense } from "react";
 
-/** Cadrage juridique: one question at a time, grouped in four themes, then
- * the answers. */
-export async function FramingStep({
-  projectId,
-  question,
-}: {
-  projectId: string;
-  // `?question=<key>:<title|project>`: that question opens first.
-  question: string | null;
-}) {
-  const { intake, confirmation } = await legalJourneyContext(projectId);
+import { LegalStepFrame } from "@/components/legal/legal-step-frame";
+import { SonsQuestionsLoaded } from "@/components/legal/sons/sons-loaded";
+import { SonsLoading } from "@/components/legal/sons/sons-loading";
+
+/** The Dossier's questions: « Questions sur les sons » of a collective,
+ * « Questions » of a project of its own (one model since 04/12/2026, Sacha:
+ * « aligne le simple sur le collectif »): each son or title with a card per
+ * person (proto « Cartes »), the project's questions in lines, its cards
+ * read behind their placeholder. No question asked by PO: the AI only in
+ * « Dicter ou coller ». */
+export function FramingStep({ projectId }: { projectId: string }) {
   return (
     <LegalStepFrame projectId={projectId} stepKey="framing">
-      <IntakeWorkspace
-        // « Corriger » from the dossier reopens its question: a new
-        // workspace for it.
-        key={question ?? "intake"}
-        projectId={projectId}
-        questions={intake.questions}
-        notAsked={intake.notAsked}
-        rules={confirmation.rules}
-        initialQuestion={question}
-      />
+      <Suspense fallback={<SonsLoading />}>
+        <SonsQuestionsLoaded projectId={projectId} />
+      </Suspense>
     </LegalStepFrame>
   );
 }

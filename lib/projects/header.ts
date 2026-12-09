@@ -11,7 +11,6 @@ import {
 } from "@/lib/projects/edit-access";
 import { getProject } from "@/lib/projects/queries";
 import { distributionSteps } from "@/lib/ui/distribution-steps";
-import { marketingSteps } from "@/lib/ui/marketing-steps";
 import { masterSteps } from "@/lib/ui/master-steps";
 import type { ModuleFact } from "@/lib/ui/module-frame";
 import type { SubModuleStep } from "@/lib/ui/project-sections";
@@ -56,9 +55,6 @@ export const projectHeaderData = trackedCache(
     ]);
     if (!project) return null;
     const flows = await loadWorkflowStates(project.id);
-    const marketing = flows?.states.marketing;
-    const marketingState =
-      marketing && marketing !== "restricted" ? marketing : null;
     const budget = canSeeProjectBudget(access, project);
     const t = fr.moduleFrame.facts;
     const release = flows?.details.releaseDate ?? project.dueDate;
@@ -94,18 +90,9 @@ export const projectHeaderData = trackedCache(
         workflows: flows?.workflows,
         collective: project.collective,
       },
-      subModules: marketingSteps(project.id, {
-        strategyLaunched:
-          (marketingState?.status ?? "not_started") !== "not_started",
-        validatedStages: [
-          ...project.stages
-            .filter((stage) => stage.state === "validated")
-            .map((stage) => stage.key),
-          // The Conception is done once every sheet is transferred.
-          ...(marketingState?.done.includes("conception") ? ["design"] : []),
-        ],
-        marketingClosed: marketingState?.done.includes("review") ?? false,
-      }),
+      // No pills under the Marketing any more: one page, then one page per
+      // object (Marketing par action, 03/12/2026).
+      subModules: [],
       facts,
       steps: [...masterSteps(project.id), ...distributionSteps(project.id)].map(
         (step) => ({ href: step.href, title: step.label }),

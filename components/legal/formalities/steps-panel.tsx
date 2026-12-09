@@ -50,7 +50,6 @@ export function StepsPanel({
           size="default"
           variant="outline"
           title={t.partial}
-          description={t.partialReason}
         >
           {(close) => (
             <ReasonForm
@@ -74,7 +73,6 @@ export function StepsPanel({
           // The next step: the primary button (Sacha, 10/11/2026).
           variant="default"
           title={t.submit}
-          description={t.submitBody}
         >
           {(close) => (
             <DepositForm
@@ -107,7 +105,6 @@ export function StepsPanel({
           // The next step: the primary button (Sacha, 10/11/2026).
           variant="default"
           title={t.answer}
-          description={t.answerBody}
         >
           {(close) => (
             <SacemAnswerForm

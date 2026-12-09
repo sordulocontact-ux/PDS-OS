@@ -26,9 +26,11 @@ export const isDistributionStep = (value: string): value is DistributionStep =>
   (DISTRIBUTION_STEPS as readonly string[]).includes(value);
 
 // Each step's address (« online » kept: insights and the activity link it).
+// The Préparation and the Paramètres live in the Dossier since the audit
+// du 04/12/2026 (lot 7): their steps lead there; their old pages redirect.
 const SLUG: Record<DistributionStep, string> = {
-  prep: "preparation",
-  params: "params",
+  prep: "dossier",
+  params: "dossier",
   dossier: "dossier",
   deposit: "deposit",
   orchard: "orchard",

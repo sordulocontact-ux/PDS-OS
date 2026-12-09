@@ -134,7 +134,6 @@ export function ReceiptGestures({
         open={dialog === "check"}
         onOpenChange={(next) => !next && close()}
         title={t.check.title}
-        description={t.check.description}
         closeLabel={dialogs.close}
       >
         <ReceiptCheckForm proof={proof} onDone={close} />

@@ -12,7 +12,7 @@ pour le Deal, aucune étape de négociation dans son statut, prévenir avant de 
 `budget_lines`, `network_contacts`, `calls`. Ce qu'il a ajouté côté collectifs : section
 « Côté Business » plus bas.
 
-## Les 10 décisions validées
+## Les décisions validées
 
 1. **Drapeau `projects.collective`**, indépendant du type et du format. « PDS Mic » reste une
    donnée (`content_formats`). Les anciens PDS Mic ne sont pas convertis.
@@ -35,6 +35,12 @@ pour le Deal, aucune étape de négociation dans son statut, prévenir avant de 
     Une participation n'enlève jamais un crédit. **Exception** : titre aussi dans un projet non
     collectif → aucun crédit automatique, avertissement « Crédits à vérifier au Catalogue : ce
     titre est aussi dans le projet [nom] » (sur la participation et dans la carte Titres).
+11. **Invité choisi sur son son** (03/12/2026, retour d'Ibé du 17/11 sur « PDSMIC 3 », proto
+    `docs/protos/juridique-par-son.html` « Proposition ») : à la création, chaque titre choisi est une carte
+    avec « + Invité » ; l'invité y devient une participation de ce titre. « Invité sans son » est le seul
+    chemin vers un titre « à nommer ». Les collectifs créés avant se réparent dans Titres : « Déplacer sur
+    un son » déplace la participation elle-même (même id) et abandonne le titre à nommer resté vide et
+    sans master (`20261203141101`, `20261203141201`).
 
 ## État des lots
 
@@ -441,6 +447,8 @@ reconstruite après une remise à zéro faite par erreur (voir `lot-15.md`). Dé
 - Au Juridique d'un collectif, un invité et un contributeur de même nom sont une seule personne.
 - Le contrat d'un invité n'est rédigé qu'après l'accord validé (« En attente de l'accord »).
 - Le même artiste sur deux titres est permis, avec confirmation ; jamais d'homonyme au Catalogue.
+- Un invité se choisit sur son son ; un titre « à nommer » n'est créé que pour un invité sans son. Une
+  participation se déplace (même id), ne se recrée jamais.
 - L'artiste principal n'est jamais invité du projet (participation ni refusée ni retirée), dans un
   sens comme dans l'autre.
 - Garder verts `project-types` et `visible-project-ids` ; régénérer les types Supabase. Tests sur

@@ -7,6 +7,7 @@ import type {
   BlockerCategory,
   CheckMethod,
   CheckResult,
+  CoverageType,
   EvidenceKind,
   EvidenceSource,
   LaunchGap,
@@ -77,6 +78,8 @@ export type EvidenceRecord = {
   targetId: string | null;
   agencyRowId: string | null;
   kind: EvidenceKind;
+  // A press coverage's type (Sacha, 07/12/2026): article, interview…
+  coverageType: CoverageType | null;
   platform: string | null;
   url: string | null;
   fileId: string | null;

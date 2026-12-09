@@ -5,10 +5,11 @@ import { useState } from "react";
 import { OptionSelect } from "@/components/framing/option-select";
 import { labelClass } from "@/components/ui/option-class";
 import { Button } from "@/components/ui/button";
-import { Checkbox } from "@/components/ui/checkbox";
 import { FilterChip } from "@/components/ui/filter-chip";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
+import { SegmentedControl } from "@/components/ui/segmented-control";
+import { core } from "@/lib/i18n/fr/core";
 import { strategyKpis } from "@/lib/i18n/fr/strategy-kpis";
 import type { ObjectiveInput } from "@/lib/strategy/actions/objectives";
 import {
@@ -198,14 +199,18 @@ export function ObjectiveForm({
         </div>
       )}
       {quantitative && measurable && (
-        <label className="flex items-start gap-3 text-body-md sm:col-span-3">
-          <Checkbox
-            className="mt-1"
-            checked={measured}
-            onChange={(e) => setMeasured(e.target.checked)}
+        <div className="flex flex-wrap items-center gap-3 sm:col-span-3">
+          <span className="text-body-md">{t.source}</span>
+          <SegmentedControl
+            aria-label={t.source}
+            options={[
+              { value: "no", label: core.forms.yesNo.no },
+              { value: "yes", label: core.forms.yesNo.yes },
+            ]}
+            value={measured ? "yes" : "no"}
+            onChange={(value) => setMeasured(value === "yes")}
           />
-          <span>{t.source}</span>
-        </label>
+        </div>
       )}
       {quantitative && kpiTracking(metric, "manual") === "to_connect" && (
         <p className="text-caption text-muted-foreground sm:col-span-3">

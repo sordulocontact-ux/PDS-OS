@@ -4,13 +4,18 @@ import { randomUUID } from "node:crypto";
 
 import { contractOfAddress } from "@/lib/email/contract-address";
 import { dealOfAddress } from "@/lib/email/deal-memo-address";
+import { loadMemoReplies } from "@/lib/email/deal-memo-replies";
 import {
   inboxEnabled,
   withInbox,
   type InboxEnvelope,
   type InboxMessage,
 } from "@/lib/email/inbox";
-import { dealsBySender, filedMemoIds } from "@/lib/email/deal-memo-senders";
+import {
+  contactsOf,
+  dealsBySender,
+  filedMemoIds,
+} from "@/lib/email/deal-memo-senders";
 import { clearanceOfAddress } from "@/lib/email/reply-address";
 import { getServerEnv } from "@/lib/env";
 import { isProofsAddress } from "@/lib/finance/proof-address";
@@ -62,9 +67,13 @@ type OpenDeal = {
  *    subject or the text names, when only one does.
  * Only a message with a PDF joined is a memo; anything else stays in po@.
  * What the memo says is never read here (Ibé is to send an example).
+ * Before all that, the counterpart's answer to a memo PDS sent (lot L5,
+ * lib/email/deal-memo-replies.ts) is filed as an answer, read by PO, and is
+ * never a new memo, even with the memo's PDF sent back.
  */
 export async function fileEmailedDealMemos(): Promise<{
   filed: number;
+  replies: number;
 } | null> {
   if (!inboxEnabled()) return null;
   const supabase = createAdminClient();
@@ -76,11 +85,15 @@ export async function fileEmailedDealMemos(): Promise<{
 
   return withInbox(async (inbox) => {
     const envelopes = await inbox.recent(DAYS, MAX_MESSAGES);
-    const known = await filedMemoIds(
-      supabase,
-      envelopes.map((e) => e.messageId),
-    );
+    const ids = envelopes.map((e) => e.messageId);
+    const [known, replies] = await Promise.all([
+      filedMemoIds(supabase, ids),
+      loadMemoReplies(supabase, [...deals.keys()], contactsOf(bySender), ids),
+    ]);
+    // Without them, no memo is filed: an answer could pass for one.
+    if (!replies) return null;
     let filed = 0;
+    let answered = 0;
     for (const e of envelopes) {
       if (known.has(e.messageId) || !e.from || e.from === po) continue;
       // Another box's message (an authorisation's reply, a proof, a
@@ -92,6 +105,15 @@ export async function fileEmailedDealMemos(): Promise<{
         )
       )
         continue;
+      const reply = replies.route(e);
+      if (reply) {
+        if (
+          reply.kind === "reply" &&
+          (await replies.file(inbox, e, reply.memo))
+        )
+          answered += 1;
+        continue;
+      }
       const tagged = e.to
         .map(dealOfAddress)
         .find((id): id is string => Boolean(id && deals.has(id)));
@@ -110,7 +132,7 @@ export async function fileEmailedDealMemos(): Promise<{
       const deal = id ? deals.get(id) : null;
       if (deal && (await file(supabase, deal, e, message))) filed += 1;
     }
-    return { filed };
+    return { filed, replies: answered };
   });
 }
 

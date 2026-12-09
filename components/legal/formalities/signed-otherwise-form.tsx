@@ -6,6 +6,7 @@ import { Field } from "@/components/auth/field";
 import { FormMessage } from "@/components/auth/form-message";
 import { DialogFormActions } from "@/components/ui/dialog-form-actions";
 import { FilePickField } from "@/components/ui/file-pick-field";
+import { FormRows } from "@/components/ui/form-row";
 import { useWriteSubmit } from "@/components/ui/use-write-submit";
 import { todayInParis } from "@/lib/contracts/types";
 import { legalFormalities } from "@/lib/i18n/fr/legal-formalities";
@@ -58,27 +59,27 @@ export function SignedOtherwiseForm({
         });
       }}
     >
-      <Field
-        name={`${signatureId}-signed-on`}
-        type="date"
-        label={r.signedOn}
-        hint={r.signedOnHint}
-        aria-required
-        max={today}
-        value={on}
-        error={dayError}
-        onChange={(event) => setOn(event.target.value)}
-        className="h-10 w-fit"
-      />
-      <FilePickField
-        id={`${signatureId}-scan`}
-        label={r.scan}
-        hint={p.proofHint}
-        chosenLabel={p.proofChosen}
-        file={file}
-        error={fileError}
-        onFile={setFile}
-      />
+      <FormRows>
+        <Field
+          name={`${signatureId}-signed-on`}
+          type="date"
+          label={r.signedOn}
+          aria-required
+          max={today}
+          value={on}
+          error={dayError}
+          onChange={(event) => setOn(event.target.value)}
+        />
+        <FilePickField
+          id={`${signatureId}-scan`}
+          label={r.scan}
+          hint={p.proofHint}
+          chosenLabel={p.proofChosen}
+          file={file}
+          error={fileError}
+          onFile={setFile}
+        />
+      </FormRows>
       <FormMessage kind="error">{submit.error}</FormMessage>
       <DialogFormActions
         pending={submit.pending}

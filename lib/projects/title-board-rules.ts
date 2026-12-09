@@ -241,6 +241,9 @@ export type ParticipationDeal = {
   nextAction: string | null;
   nextActionOn: string | null;
   followUpOn: string | null;
+  // The date its negotiator answers by, once transmitted (PDS MIC,
+  // transmit_participations); null: never transmitted.
+  dueOn: string | null;
 };
 
 /** The deal shown for a participation: the live one (one at most,

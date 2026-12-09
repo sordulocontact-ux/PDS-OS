@@ -65,7 +65,7 @@ export function ShootReportSection({
       <div className="flex flex-col gap-6">
         <ToneCallout tone="neutral">{t.notInspected}</ToneCallout>
         <FactList
-          emptyLabel={s.state.notFilled}
+          hideEmpty
           facts={[
             { label: t.facts.state, value: s.state.labels[shoot.state] },
             {

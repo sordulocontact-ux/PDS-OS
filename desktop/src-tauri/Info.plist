@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<plist version="1.0">
+<dict>
+	<!-- Fusionné par Tauri dans l'Info.plist de l'app. -->
+	<key>NSMicrophoneUsageDescription</key>
+	<string>PDS OS enregistre votre micro pendant les réunions que vous choisissez d'enregistrer, et pendant vos dictées.</string>
+	<key>NSAudioCaptureUsageDescription</key>
+	<string>PDS OS enregistre le son de l'ordinateur (la voix des autres participants) pendant les réunions que vous choisissez d'enregistrer.</string>
+	<key>NSAppleEventsUsageDescription</key>
+	<string>PDS OS lit le titre de l'onglet de votre navigateur quand il utilise le micro, pour reconnaître une réunion Google Meet.</string>
+</dict>
+</plist>

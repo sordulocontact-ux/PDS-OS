@@ -118,7 +118,6 @@ export function IncidentActions({
         open={dialog === "edit"}
         onOpenChange={(open) => !open && close()}
         title={t.editTitle}
-        description={t.editDescription}
         closeLabel={fr.productionShoot.close}
       >
         <IncidentForm

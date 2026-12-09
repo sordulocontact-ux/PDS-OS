@@ -3,6 +3,7 @@
 import { IconMagnifier } from "nucleo-sharp-essential";
 import { useState } from "react";
 
+import { Field } from "@/components/auth/field";
 import { FormMessage } from "@/components/auth/form-message";
 import { SimilarResults } from "@/components/design/references/similar-results";
 import type { TargetOption } from "@/components/design/references/target-picker";
@@ -10,8 +11,7 @@ import { useSimilarSearch } from "@/components/design/references/use-similar-sea
 import { Button } from "@/components/ui/button";
 import { FilterChip } from "@/components/ui/filter-chip";
 import { FormDialog } from "@/components/ui/form-dialog";
-import { Input } from "@/components/ui/input";
-import { Label } from "@/components/ui/label";
+import { FormRows } from "@/components/ui/form-row";
 import { ProcessingSteps } from "@/components/ui/processing-steps";
 import { ToneCallout } from "@/components/ui/tone-callout";
 import { DIRECTION_TARGET } from "@/lib/design/reference-rules";
@@ -36,7 +36,6 @@ type Props = {
 export function SimilarReferencesDialog(props: Props) {
   const t = fr.conceptionRefs.similar;
   const [open, setOpen] = useState(false);
-  const names = t.and(props.setup.sources.map((s) => t.sources[s]));
   return (
     <>
       <Button variant="outline" onClick={() => setOpen(true)}>
@@ -47,7 +46,6 @@ export function SimilarReferencesDialog(props: Props) {
         open={open}
         onOpenChange={setOpen}
         title={t.title}
-        description={names ? t.description(names) : t.notConfigured}
         closeLabel={t.close}
         size="wide"
       >
@@ -129,7 +127,7 @@ function SimilarSearchBody({
     return (
       <>
         <ToneCallout tone="warning">{t.notConfigured}</ToneCallout>
-        <div className="flex justify-end">{cancel}</div>
+        <div className="flex">{cancel}</div>
       </>
     );
   // Nothing to start from: no image to read, no Are.na link to paste.
@@ -137,7 +135,7 @@ function SimilarSearchBody({
 
   return (
     <form
-      className="flex flex-col gap-6"
+      className="flex flex-col gap-5"
       onSubmit={(e) => {
         e.preventDefault();
         void run(base, link);
@@ -167,38 +165,34 @@ function SimilarSearchBody({
       )}
 
       {arenaLink && (
-        <div className="flex flex-col gap-1.5">
+        <FormRows>
           {!reads && (
             <p className="text-sm text-muted-foreground">{t.rebound}</p>
           )}
-          <Label htmlFor="similar-arena-link">{t.linkLabel}</Label>
-          <Input
+          <Field
             id="similar-arena-link"
+            name="arenaLink"
+            label={t.linkLabel}
             type="url"
             inputMode="url"
             maxLength={500}
             value={link}
             onChange={(e) => setLink(e.target.value)}
             placeholder={t.linkPlaceholder}
-            aria-describedby="similar-arena-link-hint"
           />
-          <p
-            id="similar-arena-link-hint"
-            className="text-sm text-muted-foreground"
-          >
-            {t.linkHint}
-          </p>
-        </div>
+        </FormRows>
       )}
 
       {state.error && <FormMessage kind="error">{state.error}</FormMessage>}
-      <div className="flex flex-col-reverse gap-2 sm:flex-row sm:justify-end">
-        {cancel}
+      {/* The main button first, on the left (DialogFormActions); absent
+          while there is nothing to start from, which it cannot say. */}
+      <div className="flex flex-col gap-2 sm:flex-row sm:flex-wrap sm:items-center">
         {startable && (
           <Button type="submit" size="lg">
             {t.search}
           </Button>
         )}
+        {cancel}
       </div>
     </form>
   );

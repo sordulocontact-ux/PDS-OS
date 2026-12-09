@@ -32,6 +32,7 @@ responsive, installable en PWA. Utilisateurs cibles en V1 : 3 à 5 personnes, en
 | Finance, nouveau style d'après Midday : thème `.finance-scope`, lots et état | `docs/FINANCE-V2.md` |
 | **Étendre le style de Finance à toute l'app** (tokens cibles, densité, patterns, plan de migration) | `docs/STYLE-FINANCE-PARTOUT.md` |
 | Comptes rendus des réunions avec Ibé (bugs, retours, décisions, calendrier) | `docs/reunions/` |
+| **App Mac** (`desktop/`, Tauri) : réunion détectée et enregistrée sans partage d'écran, dictée ⌥ Espace partout | `docs/APP-MAC.md` |
 | **Retours design de Sacha et bonnes pratiques** (matière d’un futur skill) : y noter chaque retour, les relire avant de toucher un écran | `docs/bonnes-pratiques/` |
 
 ---
@@ -154,7 +155,7 @@ catégorie : `lib/ui/category-hues.ts`. **Style de Finance partout depuis le 16/
 cartes 8, boutons et champs 6. **Nouveau style validé par Ibé le 24/11/2026** : on ne code plus pour l'ancien (`classic:`,
 `useDesignStyle()`), qui reste derrière Réglages › Style de l'interface jusqu'au nettoyage (§ 13). Icônes : Nucleo Sharp (`nucleo-sharp-essential`) + `components/icons/`,
 **jamais Lucide**. **Modales** : `Dialog` (`FormDialog`, `ConfirmDialog`), en panneau à droite en nouveau style,
-« verre » centré en classique ; détail d'une ligne en `SideSheet`. **Boutons** : un secondaire est en contour
+« verre » centré en classique ; détail d'une ligne en `SideSheet` ; un panneau qui accompagne un espace de travail qu'on continue d'utiliser = `PageAside`, cadre ancré à droite **sans ombre ni voile** (Sacha 04/12/2026). **Boutons** : un secondaire est en contour
 (`outline`) ; un bouton texte sans contour (`ghost`) seulement à côté d'un secondaire en contour, jamais une
 rangée de `ghost` seuls (Sacha, 06-07/11/2026, `docs/DESIGN.md` « Bouton secondaire »).
 
@@ -169,7 +170,9 @@ qu'un composant commun, une variante, un token ou une icône change. Les briques
   action de plus = une entrée de `lib/shell/quick-actions.ts`, `docs/ARCHITECTURE.md` § 3), `useKeyShortcut` (**toute** écoute d'un raccourci clavier, choisi par chacun dans
   Paramètres, qui peut aussi s'en créer vers une action ou une page : `lib/shortcuts/targets.ts`) et `ShortcutKeys` (**toute** touche affichée). **Paramètres** : une page par sujet, `SettingsFrame` +
   `SettingsRow` (`lib/ui/settings-sections.ts`).
-- **Formulaires** : `Field`, `TextareaField`, `SubmitButton`, `FormMessage`, `FieldError`
+- **Formulaires** (une modale : **libellé au-dessus**, chaque champ sur toute la largeur, `FormDialog` pose
+  le mode modale « rows » : `FieldFrame` → `FormRow`, Sacha 01/12/2026 ; nom en tête `FormHeadTitle`, champs rares derrière « + » `FormMore`, `docs/DESIGN.md`) :
+  `FormRows` / `FormRow`, `Field`, `TextareaField`, `SubmitButton`, `FormMessage`, `FieldError`
   (`components/auth/`), `RequiredMark`, `FormDialog`, `DialogFormActions`, `ReasonForm`,
   `FormSection`, `CheckboxField`, `Checkbox`, `ChoiceCards`, `ChipChoice`, `OptionSelect`,
   `PersonPickerField` (**toute** désignation d'une personne), `SearchPicker`, `FilePickField`,
@@ -229,6 +232,7 @@ pnpm preprod:reset  # pré-prod : migrations + supabase/preprod/seed.sql (docs/P
 pnpm db:types:preprod  # types depuis la base de pré-prod (dev sans Docker, docs/PREPROD.md § 6)
 pnpm email:templates  # régénère les e-mails Supabase Auth (supabase/templates) depuis lib/email/layout.ts, puis les recoller dans Supabase
 pnpm eval:po        # questions tests de PO contre l'app qui tourne (EVAL_EMAIL/EVAL_PASSWORD, docs/ASSISTANT.md § 5)
+pnpm desktop:dev    # app Mac sur localhost:3000 ; desktop:build = PDS OS.app sur la prod (PDS_OS_URL), docs/APP-MAC.md
 # Production : Vercel déploie le code, JAMAIS les migrations. Après toute migration,
 # vérifier puis pousser (avec accord), URL = ligne « EN LIGNE — SUPABASE_DB_URL » de .env.local :
 supabase migration list --db-url "$PROD_DB_URL"              # lecture seule
@@ -269,7 +273,9 @@ partout :
   `aiQuotaMessage(error)` avant son erreur générique.
 - **PO écrit avec validation humaine** (`docs/ASSISTANT.md`) : les outils `propose_*`
   (`lib/assistant/propose/`) renvoient un brouillon qui ouvre le **vrai formulaire** pré-rempli,
-  l'humain enregistre. Chiffres, dates, e-mails recopiés et vérifiés par le code
+  l'humain enregistre. Seule exception (Sacha, 07/12/2026) : budgets et dépenses demandés, complets et sans doute,
+  enregistrés aussitôt (`settleProposals`, rien en double : `saveDraft` regarde avant), les doutes validés un par un. Une question de
+  PO = `ask_user`, panneau à la place de l'input (`QuestionPanel`). Chiffres, dates, e-mails recopiés et vérifiés par le code
   (`verbatim.ts`, `said-date.ts`). Jamais de décision (valider, transmettre, signer) ni de clause
   écrite par PO. **Un nouveau formulaire = un `initial`/`defaults` et `stay`** pour être ouvert
   par PO. Données de test (hors prod) : `fill_page_test_data`, `create_test_data`.
@@ -300,9 +306,10 @@ partout :
   calculé à chaque lecture par `loadWorkflowStates` (`lib/workflow-status/`), jamais stocké. Branche
   `feat/projet-complet` : un parcours par workflow (`lib/journey/<zone>.ts`, réunis par
   `loadProjectJourneys`), source unique de « Maintenant », Travail, Validations et pastilles ; patron
-  d'écran `JourneyLayout` : `JourneySpine` toute la hauteur à gauche, `ProjectHeader head={step}` (h1 =
-  titre de l'étape) puis `StepPanel` sans carte, pas de `NowCard` dans un module (10/11/2026,
-  `docs/ARCHITECTURE.md` § 3 ter). Le geste du lecteur passe en tête (`StepPanel lead`, `#a-vous`, sans
+  d'écran `JourneyLayout frieze` : comme un deal, `ProjectHeader` (h1 = titre de l'étape ou nom de l'objet),
+  la frise des points (`JourneyStepsFrieze`, points regroupés au-delà de ~6 : `LegalPointsFrame`), puis le point
+  ouvert seul, pleine largeur, sans carte ; plus de colonne « Parcours » (04/12/2026, `docs/ARCHITECTURE.md`
+  § 3 ter ; le Cadrage aussi depuis le 04/12), pas de `NowCard` dans un module. Le geste du lecteur passe en tête (`StepPanel lead`, `#a-vous`, sans
   ligne « À vous · … ») et tout lien vers une action suit `actionHref(step)`, jamais `step.href` seul.
 - **Textes** : `lib/i18n/fr/<domaine>.ts`. Côté client, importer le domaine lu et faire un `fr` local (`const fr = { calls };`), jamais tout `@/lib/i18n/fr` (921 Ko, règle ESLint, § 3 bis). `cn()` : `lib/utils/index.ts`.
 - **Conflits au pull** (26/11/2026) : la doc (`CLAUDE.md`, `AGENTS.md`, `docs/**/*.md`) ne bloque jamais, `.gitattributes` `merge=union` garde les lignes des deux côtés (relire le fichier : une ligne changée des deux côtés reste en double, surtout après un `pull --rebase`) ; un conflit dans le code, après un pull fait par Claude, est signalé par le hook local `.claude/hooks/pull-conflicts.sh` qui lance `/fusion`.
@@ -323,20 +330,20 @@ partout :
 | Sessions studio (état calculé, page, compte rendu guidé, rushs en liens) et Maquettes (`demo_status`, « Passer au catalogue des masters ») | `lib/sessions/`, `components/sessions/`, `lib/catalog/demo-*` | 2 sexies bis |
 | Projets (création par type, brouillons, liste, pochette : `lib/projects/covers.ts`, `set_project_cover`) | `lib/projects/`, `components/projects/` | 2 septies bis, 2 octies, 8 ter |
 | Calls et Notes (Notes `/app/notes` et Notes du projet, `lib/calls/door.ts` : comptes rendus des calls et notes écrites ; planification dans le Calendrier ; enregistrement, compte rendu) | `lib/calls/`, `components/calls/`, `lib/notes/`, `components/notes/` | 4, 4 bis, Notes (§ 8) |
-| Cadrage (relecture guidée, Brief, dictée) | `lib/framing/`, `lib/voice/` | 6 |
+| Cadrage (Démarrer → Brief de cadrage = le formulaire, en cartes de faits sur une Planche, échéances sur l'axe des jours, modèle `lib/framing/brief-form.ts` / présentation `BriefCards` → Plan du projet ; 04/12/2026) | `lib/framing/`, `components/framing/brief/`, `lib/plan/` | 6, 6 ter |
 | Stratégie | `lib/strategy/` | 6 bis |
 | Plan du projet, Vue d'ensemble | `lib/project-plan/`, `components/overview/` | 6 ter |
 | Accueil, PO, Travail, Calendrier | `lib/assistant/`, `lib/work/`, `lib/calendar/` | 8 |
 | Pages d'un projet, Budget | `lib/project-work/`, `components/budget/` | 8 ter |
 | Retours (`/app/feedback`, Notion) | `lib/feedback/` | 8 quater |
 | Mails (`/app/mail` : boîte de po@ copiée par le cron, chacun les siens, la direction tout par `read_mailbox`, écrire / répondre, outil `mailbox` de PO ; « Mon Gmail » lu en direct, privé) | `lib/mailbox/`, `components/mailbox/` | 8 quindecies |
-| Réseau, Contrats, bibliothèque | `lib/network/`, `components/contracts/` | 8 quinquies |
-| Finance (`/app/finance`, 10 sections (ticket « Cockpit Finance » d'Ibé du 13/11) : vue d'ensemble, trésorerie, rapprochement, justificatifs, dépenses, budgets, factures, financements, alertes, exports ; nouveau style d'après Midday : `docs/FINANCE-V2.md` ; `read_finance` / `manage_finance` : direction et « la Finance » = poste business (plus le business manager depuis le 01/12, Ibé) ; moteurs calculés, jamais stockés ; charges récurrentes : chaque échéance devient une dépense par pg_cron, les suivantes en prévision, `lib/finance/recurring*.ts`) | `lib/finance/` (justificatifs : `proof*.ts`), `components/finance/` (`receipts/`) | 8 ter ter |
+| Réseau (s'ouvre sur ses dossiers, bouton Dossiers / Tableau pour changer de vue, 09/12 : listes puis catégories par métier ; plusieurs personnes d'une liste se déplacent ou se retirent ensemble ; une liste se suit, À contacter → Contacté → A répondu, et se contacte par un mail séparé à chacun, 04/12), Contrats, bibliothèque | `lib/network/`, `components/network/folders/`, `components/contracts/` | 8 quinquies |
+| Finance (`/app/finance`, 10 sections (ticket « Cockpit Finance » d'Ibé du 13/11, Trésorerie fondue dans la Vue d'ensemble le 30/11, son calendrier = Planning › Liste) : vue d'ensemble, planning (clic pour ajouter, glisser pour déplacer), rapprochement, justificatifs, dépenses, entrées (ex-Factures, 02/12), budgets (tout dans un budget : plus de hors budget nouveau, 02/12), financements, alertes, exports ; nouveau style d'après Midday : `docs/FINANCE-V2.md` ; `read_finance` / `manage_finance` : direction et « la Finance » = poste business (plus le business manager depuis le 01/12, Ibé) ; moteurs calculés, jamais stockés ; charges récurrentes : chaque échéance devient une dépense par pg_cron, les suivantes en prévision, `lib/finance/recurring*.ts`) | `lib/finance/` (justificatifs : `proof*.ts`), `components/finance/` (`receipts/`) | 8 ter ter |
 | Business : deals (`/app/deals`, étapes, termes, relances, calls d'un deal, deal memo et contrat, contacts privés, onglet « Business » de la fiche artiste ; postes `business_manager`, `business`) | `lib/deals/`, `components/deals/` | 8 quaterdecies |
-| Juridique (État des lieux, Plan, fiches, contrats, répartitions, emprunts, SACEM) | `lib/legal/` | 8 sexies |
+| Juridique (un seul Dossier, simple et collectif, 04/12 : Questions → Confirmation en cartes ; puis « Accords », une carte par personne à `/legal/accords/<ref>` (05/12, `lib/legal/person-cards.ts`), son détail en onglet sous la rangée (`CardTabs`, 07/12), répartitions, SACEM, Prêt pour la sortie) | `lib/legal/`, `components/legal/sons/`, `components/legal/frieze/` | 8 sexies |
 | Master (Source, Brief, Mixage, Mastering, Master final, lien `/m/…`) | `lib/master-workflow/` | 8 septies |
 | Distribution (The Orchard, dépôt manuel) | `lib/distribution/` | 8 octies |
-| Marketing : Production, Conception, Activations, Suivi & bilan | `lib/design/`, `lib/activations/`, `lib/marketing/` | 8 nonies à 8 terdecies |
+| Marketing par action (03/12 : une page `/marketing`, Stratégie, une page par action `?etape=`, Direction créative, Bilan ; couche `lib/marketing/actions/`, anciennes adresses redirigées ; 04/12 : **la Planche**, rétroplanning sur un axe en J-n, un seul composant pour le Brief de sortie et la page Marketing, `components/marketing/planche/`, `lib/marketing/planche/`) ; pièces : Production, Conception, Activations, Suivi & bilan | `lib/marketing/actions/`, `lib/marketing/strategy/`, `lib/design/`, `lib/activations/`, `lib/marketing/` | 8 nonies bis, 8 nonies à 8 terdecies |
 | Labo IA (`/labo` local), Repérage (`/app/labo`, captures TikTok et liens, raccourci iPhone : `docs/RACCOURCI-REPERAGE.md`) | `lib/labo/`, `lib/catalog/` | 10, 10 bis |
 
 ---

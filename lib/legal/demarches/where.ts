@@ -4,27 +4,31 @@
 // /formalities), still named by notifications, tasks and other modules,
 // open the démarche they were about. Pure, client-safe.
 
+import { routes } from "@/lib/auth/redirects";
 import type { Demarche } from "@/lib/legal/demarches/build";
 import type { LegalBranchPage } from "@/lib/ui/legal-steps";
 import { legalStepHref, type LegalDemarcheKind } from "@/lib/ui/legal-steps";
 import type { JourneyStep } from "@/lib/ui/journey";
 
 /** /legal: the step that awaits the viewer, else the current one, else the
- * État des lieux; `?question=` and `?state=` keep their step. */
+ * last one (all done: « Prêt pour la sortie »); `?question=` of the former
+ * Cadrage juridique and `?state=` of the former État des lieux open the
+ * Dossier's questions (since 04/12/2026, where what PDS OS knows is
+ * pre-filled). */
 export function entryHref(
   projectId: string,
   steps: JourneyStep[],
   query: Record<string, string | string[] | undefined>,
 ): string {
-  if (typeof query.question === "string")
-    return `${legalStepHref(projectId, "framing")}?question=${encodeURIComponent(query.question)}`;
-  if (typeof query.state === "string")
-    return `${legalStepHref(projectId, "inventory")}?state=${encodeURIComponent(query.state)}`;
+  if (typeof query.question === "string" || typeof query.state === "string")
+    return legalStepHref(projectId, "framing");
   const target =
     steps.find((s) => s.actor?.viewer) ??
     steps.find((s) => s.status === "current" && s.actor) ??
     steps.find((s) => s.status === "current");
-  return target?.href ?? legalStepHref(projectId, "inventory");
+  return (
+    target?.href ?? steps.at(-1)?.href ?? legalStepHref(projectId, "framing")
+  );
 }
 
 const KINDS_OF: Record<LegalBranchPage | "tracking", LegalDemarcheKind[]> = {
@@ -79,5 +83,5 @@ export function demarcheTarget(
       (d) => d.step.status === "current" || d.step.status === "waiting",
     ) ??
     theirs[0];
-  return target?.step.href ?? legalStepHref(projectId, "plan");
+  return target?.step.href ?? routes.projectLegal(projectId);
 }

@@ -32,7 +32,6 @@ export function ConfirmStrategyDimension({
     <DimensionConfirm
       label={t.confirmAll(lines.length)}
       pendingLabel={t.confirming}
-      hint={t.confirmAllHint(lines.length)}
       pending={pending}
       onConfirm={() =>
         run(() => confirmStrategyDimension(projectId, dimension, lines))

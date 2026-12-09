@@ -34,4 +34,11 @@ export type ModuleCrumb = {
  * the value reads as plain text (« Néons · Mona Lys · Single »). Dates are
  * said in full by the caller (`formatDay`).
  */
-export type ModuleFact = { key: string; label?: string; value: string };
+export type ModuleFact = {
+  key: string;
+  label?: string;
+  value: string;
+  // A date passed while it still matters (a PDS MIC's deadline): the value
+  // in the overdue tone, these words read by a screen reader after it.
+  alert?: string;
+};

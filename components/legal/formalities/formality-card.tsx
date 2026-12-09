@@ -7,6 +7,9 @@ import { OpenFormalityButton } from "@/components/legal/formalities/open-formali
 import { SignaturesSection } from "@/components/legal/formalities/signatures-section";
 import { StepsPanel } from "@/components/legal/formalities/steps-panel";
 import { DocumentCard } from "@/components/ui/document-card";
+import { Fold } from "@/components/ui/fold";
+import { FILLING } from "@/lib/legal/formalities/editable";
+import { bulletinSummary } from "@/lib/legal/formalities/summary";
 import { StatusBadge } from "@/components/ui/status-badge";
 import { ToneCallout } from "@/components/ui/tone-callout";
 import { legalDocuments } from "@/lib/i18n/fr/legal-documents";
@@ -16,6 +19,9 @@ import { formalityTone } from "@/lib/ui/state-tones";
 import { formatInstant } from "@/lib/utils/instant";
 
 const fr = { legalDocuments, legalFormalities };
+
+// Generated and waiting for its signatures or its deposit: read open.
+const READ_OPEN = ["document_ready", "signatures_pending", "ready_to_submit"];
 
 /** One title's SACEM 725, a document (Sacha, 09/11/2026: « pour la SACEM
  * c'est un peu un document ») — one `DocumentCard` per title: in its head
@@ -28,13 +34,16 @@ export function FormalityCard({
   projectId,
   projectTitle,
   title,
+  direction,
 }: {
   projectId: string;
   projectTitle: string;
   title: TitleFormality;
+  direction: string;
 }) {
   const t = fr.legalFormalities;
   const f = title.formality;
+  const editing = Boolean(f && FILLING.includes(f.status));
   return (
     <div className="flex flex-col gap-6">
       <DocumentCard
@@ -45,7 +54,7 @@ export function FormalityCard({
         // Folded, a bulletin still says where it stands; folded on arrival
         // (Sacha, 10/11/2026), its signatures and next step read under it.
         collapsible
-        defaultOpen={false}
+        defaultOpen={Boolean(f) && (editing || READ_OPEN.includes(f!.status))}
         action={
           f ? (
             <span className="flex flex-wrap items-center gap-2">
@@ -100,9 +109,28 @@ export function FormalityCard({
                 {t.page.partialDone(f.partialReason)}
               </ToneCallout>
             )}
-            {/* The values in place, no fold: the signatures are under the
-                card now (Sacha, 10/11/2026). */}
-            <DossierForm projectId={projectId} title={title} />
+            {/* Being filled: the dossier, « À décider » first. Generated:
+                the bulletin read as a document, the dossier behind « Modifier
+                le bulletin », which warns that the signatures will no longer
+                count (audit du Juridique du 04/12/2026, lot 5). */}
+            {editing ? (
+              <DossierForm projectId={projectId} title={title} />
+            ) : (
+              <>
+                <div className="flex flex-col gap-3 text-body-md leading-relaxed">
+                  {bulletinSummary(f.values).map((line) => (
+                    <p key={line.label}>
+                      <b className="font-semibold">{line.label}</b> {line.text}
+                    </p>
+                  ))}
+                </div>
+                <Fold summary={t.summary.edit}>
+                  <div className="pt-3">
+                    <DossierForm projectId={projectId} title={title} />
+                  </div>
+                </Fold>
+              </>
+            )}
           </div>
         )}
       </DocumentCard>
@@ -112,6 +140,7 @@ export function FormalityCard({
             projectId={projectId}
             projectTitle={projectTitle}
             f={f}
+            direction={direction}
           />
           <StepsPanel projectId={projectId} f={f} />
         </>

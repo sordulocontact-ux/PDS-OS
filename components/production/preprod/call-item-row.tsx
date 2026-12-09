@@ -157,7 +157,6 @@ export function CallItemRow({
             }
             edit={{
               title: t.editTitle,
-              description: t.formDescription,
               form: (close) => (
                 <CallItemForm
                   projectId={projectId}

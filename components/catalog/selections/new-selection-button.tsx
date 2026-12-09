@@ -4,12 +4,13 @@ import { IconPlus } from "nucleo-sharp-essential";
 import { useRouter } from "next/navigation";
 import { useState } from "react";
 
-import { Field } from "@/components/auth/field";
 import { FormMessage } from "@/components/auth/form-message";
 import { ArtistChoiceField } from "@/components/catalog/selections/artist-choice-field";
 import { Button } from "@/components/ui/button";
 import { DialogFormActions } from "@/components/ui/dialog-form-actions";
 import { FormDialog } from "@/components/ui/form-dialog";
+import { FormHeadTitle } from "@/components/ui/form-head";
+import { FormRows } from "@/components/ui/form-row";
 import { useWriteSubmit } from "@/components/ui/use-write-submit";
 import { routes } from "@/lib/auth/redirects";
 import { createArtistSelection } from "@/lib/catalog/selection-actions";
@@ -34,7 +35,6 @@ export function NewSelectionButton({ artists }: { artists: ArtistOption[] }) {
         open={open}
         onOpenChange={setOpen}
         title={t.title}
-        description={t.description}
         closeLabel={fr.dialogs.close}
       >
         {open && (
@@ -81,7 +81,7 @@ function NewSelectionForm({
         });
       }}
     >
-      <Field
+      <FormHeadTitle
         id="selection-name"
         // Back to normal as soon as it is filled (docs/DESIGN.md).
         onChange={(event) =>
@@ -89,18 +89,20 @@ function NewSelectionForm({
         }
         name="name"
         label={t.name}
-        required
+        aria-required
         placeholder={t.namePlaceholder}
         maxLength={120}
         autoFocus
         autoComplete="off"
         error={missing ? t.nameRequired : undefined}
       />
-      <ArtistChoiceField
-        artists={artists}
-        value={chosen}
-        onChange={setChosen}
-      />
+      <FormRows>
+        <ArtistChoiceField
+          artists={artists}
+          value={chosen}
+          onChange={setChosen}
+        />
+      </FormRows>
       {error && <FormMessage kind="error">{error}</FormMessage>}
       <DialogFormActions
         pending={pending}

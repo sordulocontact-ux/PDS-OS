@@ -55,14 +55,12 @@ export function BriefOutDoc({
   version,
   out,
   status,
-  meta,
   pdf,
   alerts = [],
 }: {
   version: number;
   out: BriefOut;
   status: { tone: Tone; label: string };
-  meta?: string | null;
   // A version stored: its PDF, drawn from what was sent.
   pdf: { href: string; fileName: string } | null;
   // Critical alerts of an older version, read before deciding.
@@ -113,7 +111,6 @@ export function BriefOutDoc({
       {warning(t.openPoints, out.openPoints)}
       <BriefDocument
         title={t.title(version)}
-        meta={meta}
         status={status}
         actions={pdf && <BriefOutPdf {...pdf} />}
       >

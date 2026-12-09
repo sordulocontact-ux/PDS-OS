@@ -7,6 +7,17 @@ import type { SheetInvoice } from "@/lib/invoices/sheet-types";
 import type { NetworkFiche } from "@/lib/network/fiche";
 import type { SheetItem, SheetLink } from "@/lib/ui/record-sheet";
 
+/** The last time someone contacted the person, in a list the viewer reads
+ * (« Dernier contact »): who (`by` null when nobody recorded it), when, and
+ * in which list. */
+export type ContactLastContact = {
+  at: string;
+  you: boolean;
+  by: string | null;
+  listId: string;
+  listName: string;
+};
+
 export type ContactSheetData = {
   // When the contact entered the Réseau ("YYYY-MM-DD", Paris).
   since: string;
@@ -20,6 +31,8 @@ export type ContactSheetData = {
   // (loadNetworkFiche), as on its page; may it be sent by e-mail.
   fiche: NetworkFiche | null;
   canEmailFiche: boolean;
+  // « Dernier contact »: absent when no list the viewer reads has one.
+  lastContact: ContactLastContact | null;
   // « Avec PDS »: its calls, what its projects await from it.
   calls: {
     lastOn: string | null;

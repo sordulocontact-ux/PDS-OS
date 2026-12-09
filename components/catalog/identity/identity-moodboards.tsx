@@ -187,7 +187,6 @@ export function IdentityMoodboards({
         open={creating}
         onOpenChange={setCreating}
         title={t.form.createTitle}
-        description={t.form.createBody}
         closeLabel={t.confirm.close}
       >
         <MoodboardForm
@@ -200,7 +199,6 @@ export function IdentityMoodboards({
         open={importing}
         onOpenChange={setImporting}
         title={t.figma.title}
-        description={t.figma.body}
         closeLabel={t.confirm.close}
       >
         <FigmaImportForm

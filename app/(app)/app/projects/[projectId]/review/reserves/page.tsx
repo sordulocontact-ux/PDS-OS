@@ -1,17 +1,13 @@
-import { ReservesStep } from "@/components/marketing/review/journey/reserves-step";
-import { ReviewStepFrame } from "@/components/marketing/review/journey/review-step-frame";
-import { reviewJourneyContext } from "@/lib/marketing/review/context";
+import { redirect } from "next/navigation";
 
-/** Marketing › Suivi & bilan › Réserves (proto `bi2`). */
-export default async function ReviewReservesPage({
+import { routes } from "@/lib/auth/redirects";
+
+/** An old address of the Marketing (03/12/2026): it leads to the Marketing by action. */
+export default async function Page({
   params,
   searchParams,
 }: PageProps<"/app/projects/[projectId]/review/reserves">) {
   const [{ projectId }, query] = await Promise.all([params, searchParams]);
-  const ctx = await reviewJourneyContext(projectId);
-  return (
-    <ReviewStepFrame projectId={projectId} stepKey="reserves" query={query}>
-      <ReservesStep ctx={ctx} />
-    </ReviewStepFrame>
-  );
+  void query;
+  redirect(routes.projectMarketingBilan(projectId, "reserves"));
 }

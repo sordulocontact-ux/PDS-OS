@@ -49,7 +49,6 @@ export function PlanShowButton({
       variant={variant}
       size="default"
       title={t.form.title}
-      description={t.form.description}
     >
       {(close) => <ShowForm show={null} formats={formats} onDone={close} />}
     </DialogButton>
@@ -73,7 +72,6 @@ export function OrchardContractButton({
       icon={IconSliders}
       variant="outline"
       title={t.form.title}
-      description={t.form.description}
     >
       {(close) => <OrchardContractForm settings={settings} onDone={close} />}
     </DialogButton>
@@ -113,23 +111,17 @@ export function FundingActions({
       ? [action("draw", f.payLater.draw, IconCalendarDays)]
       : []),
   ];
-  const dialog: Record<
-    Gesture,
-    { title: string; description: string; form: React.ReactNode }
-  > = {
+  const dialog: Record<Gesture, { title: string; form: React.ReactNode }> = {
     format: {
       title: f.formats.form.title,
-      description: f.formats.form.description,
       form: <ShowFormatForm onDone={close} />,
     },
     line: {
       title: f.payLater.lineForm.title,
-      description: f.payLater.lineForm.description,
       form: <CreditLineForm onDone={close} />,
     },
     draw: {
       title: f.payLater.drawForm.title,
-      description: f.payLater.drawForm.description,
       form: <DrawForm lines={lines} spends={spends} onDone={close} />,
     },
   };
@@ -142,7 +134,6 @@ export function FundingActions({
           open
           onOpenChange={(next) => !next && close()}
           title={dialog[open].title}
-          description={dialog[open].description}
           closeLabel={fr.dialogs.close}
         >
           {dialog[open].form}

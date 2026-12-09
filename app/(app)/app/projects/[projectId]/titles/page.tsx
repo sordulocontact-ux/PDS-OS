@@ -2,6 +2,8 @@ import { notFound } from "next/navigation";
 import { Suspense } from "react";
 
 import { ParticipationsModal } from "@/components/legal/participations/participations-modal";
+import { dealScheduleLate } from "@/components/projects/deal-schedule-late";
+import { DealScheduleLine } from "@/components/projects/deal-schedule-line";
 
 import { TitlesBoard } from "@/components/projects/titles/titles-board";
 import {
@@ -9,9 +11,12 @@ import {
   TitlesViewsSwitch,
 } from "@/components/projects/titles/titles-head";
 import { can } from "@/lib/auth/access";
+import { todayInParis } from "@/lib/contracts/types";
+import { loadDealNegotiators } from "@/lib/deals/project-schedules";
 import { requireApproved } from "@/lib/auth/dal";
 import { routes } from "@/lib/auth/redirects";
 import { fr } from "@/lib/i18n/fr";
+import { loadProjectDealSchedule } from "@/lib/projects/deal-schedule-queries";
 import { canEditProject } from "@/lib/projects/edit-access";
 import { requireLaunchedProject } from "@/lib/projects/queries";
 import { loadTitleRecap } from "@/lib/projects/recap";
@@ -48,12 +53,19 @@ export default async function ProjectTitlesPage({
   if (!project.collective) notFound();
   // A launched project: only its owner writes (is_project_owner).
   const canManage = canEditProject(access, project);
-  const [board, flows, deposits] = await Promise.all([
+  // « Transmettre au business manager » (PDS MIC): its owner and the
+  // direction (transmit_participations decides again).
+  const canTransmit = canManage || can(access, "validate");
+  const [board, flows, deposits, schedule, negotiators] = await Promise.all([
     loadTitleRecap(project, access),
     loadWorkflowStates(project.id),
     // Each title's release deposit (lot 15).
     loadTitleDeposits(project.id),
+    // The shoot and the deals' deadlines (PDS MIC, 04/12/2026).
+    loadProjectDealSchedule(project.id),
+    canTransmit ? loadDealNegotiators() : Promise.resolve([]),
   ]);
+  const today = todayInParis(new Date());
   const { masterOptions, artists } = await titleBoardChoices(
     project,
     board.titles,
@@ -79,6 +91,27 @@ export default async function ProjectTitlesPage({
         )}
       <TitlesBoard
         views={<TitlesViewsSwitch projectId={project.id} current="artists" />}
+        aside={
+          schedule && (
+            <DealScheduleLine
+              projectId={project.id}
+              initial={schedule}
+              schedule={schedule.schedule}
+              canEdit={schedule.canEdit}
+              late={dealScheduleLate(schedule.schedule, board, today)}
+            />
+          )
+        }
+        today={today}
+        transmit={
+          canTransmit && negotiators.length > 0
+            ? {
+                negotiators,
+                dueOn: schedule?.schedule?.dealsDueOn ?? null,
+                today,
+              }
+            : null
+        }
         projectId={project.id}
         recap={board}
         canManage={canManage}

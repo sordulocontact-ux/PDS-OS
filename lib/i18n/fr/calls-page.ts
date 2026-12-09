@@ -119,17 +119,16 @@ export const callPage = {
     closedWhy:
       "Le compte rendu est figé ; une correction en fait une nouvelle version.",
   },
-  report: {
-    title: "Compte rendu",
-    description:
-      "Les phrases sont citées telles quelles. Ce qui fait foi, ce sont les décisions confirmées dans l'étape.",
-    empty: "Rien n'a été relevé dans ce call.",
+  // The open questions of the report: decisions and actions are already in
+  // « Décisions et actions », never listed twice (Sacha 04/12/2026).
+  openPoints: {
+    title: "Points à trancher",
   },
-  transcript: {
-    title: "Transcription",
-    // Without timings, the transcript reads as one text.
-    fold: (n: number) =>
-      n > 0 ? `Extraits minutés (${n})` : "Lire la transcription",
+  // A recorded call reads in two tabs, as a Notion meeting note.
+  tabs: {
+    label: "Contenu du call",
+    summary: "Résumé",
+    transcript: "Transcription",
   },
   participants: "Participants",
   recording: "Enregistrement",

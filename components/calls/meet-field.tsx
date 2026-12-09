@@ -1,15 +1,15 @@
 "use client";
 
 import { Field } from "@/components/auth/field";
-import { Checkbox } from "@/components/ui/checkbox";
+import { CheckboxField } from "@/components/ui/checkbox-field";
 import { calls } from "@/lib/i18n/fr/calls";
 
 const fr = { calls };
 
 /**
  * The call's video link. With Google Calendar connected, a Meet link is
- * created by default and Google sends the invitations; unticked, or without
- * Google, a link of another tool is pasted.
+ * created by default and Google sends the invitations (a yes / no row);
+ * set to no, or without Google, a link of another tool is pasted.
  */
 export function MeetField({
   idPrefix,
@@ -31,30 +31,13 @@ export function MeetField({
   const useGoogle = available && google;
 
   return (
-    <fieldset className="flex flex-col gap-3">
-      {/* Without Google, the link field alone, under its own label. */}
+    <>
       {available && (
-        <legend className="mb-1.5 text-sm font-medium">{t.meetTitle}</legend>
-      )}
-      {available && (
-        <label
-          htmlFor={`${idPrefix}-google`}
-          className="flex cursor-pointer items-start gap-3"
-        >
-          <Checkbox
-            id={`${idPrefix}-google`}
-            size="md"
-            checked={google}
-            onChange={(e) => onGoogleChange(e.target.checked)}
-            className="mt-0.5"
-          />
-          <span className="flex flex-col gap-0.5">
-            <span className="text-sm font-medium">{t.meetGoogle}</span>
-            <span className="text-xs text-muted-foreground">
-              {t.meetGoogleHint}
-            </span>
-          </span>
-        </label>
+        <CheckboxField
+          label={t.meetGoogle}
+          checked={google}
+          onChange={onGoogleChange}
+        />
       )}
       <input type="hidden" name="meet" value={useGoogle ? "google" : "link"} />
       {!useGoogle && (
@@ -67,11 +50,10 @@ export function MeetField({
           maxLength={500}
           autoComplete="off"
           placeholder={fr.calls.create.linkPlaceholder}
-          hint={available ? t.meetOtherHint : t.meetUnavailable}
           defaultValue={defaultUrl}
           error={error}
         />
       )}
-    </fieldset>
+    </>
   );
 }

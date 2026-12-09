@@ -3,6 +3,7 @@
 import { useState } from "react";
 
 import { Field } from "@/components/auth/field";
+import { FormMore } from "@/components/ui/form-more";
 import { OptionSelect } from "@/components/projects/option-select";
 import {
   creditRolesOf,
@@ -186,14 +187,25 @@ function ContributorFields({
         }
         error={errors.roles}
       />
-      <Field
-        name="detail"
-        label={t.fields.detail}
-        hint={t.fields.detailHint}
-        autoComplete="off"
-        maxLength={200}
-        defaultValue={defaultDetail}
-        error={errors.detail}
+      <FormMore
+        items={[
+          {
+            key: "detail",
+            label: t.fields.detail,
+            filled: Boolean(defaultDetail || errors.detail),
+            content: (
+              <Field
+                name="detail"
+                label={t.fields.detail}
+                placeholder={t.fields.detailHint}
+                autoComplete="off"
+                maxLength={200}
+                defaultValue={defaultDetail}
+                error={errors.detail}
+              />
+            ),
+          },
+        ]}
       />
     </>
   );

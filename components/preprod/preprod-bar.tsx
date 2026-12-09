@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { useTransition } from "react";
+import { useEffect, useTransition } from "react";
 
 import {
   DropdownMenu,
@@ -43,6 +43,16 @@ export function PreprodBar({
   const pathname = usePathname();
   const [pending, startTransition] = useTransition();
   const current = accounts.find((account) => account.key === currentKey);
+
+  // A list's selection bar floats at the same place: it rises above this one
+  // while it is shown (SelectionBar reads --preprod-bar-clearance).
+  useEffect(() => {
+    const root = document.documentElement;
+    root.style.setProperty("--preprod-bar-clearance", "3rem");
+    return () => {
+      root.style.removeProperty("--preprod-bar-clearance");
+    };
+  }, []);
 
   return (
     <div

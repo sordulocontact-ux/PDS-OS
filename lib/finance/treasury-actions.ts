@@ -2,7 +2,12 @@
 
 import { z } from "zod";
 
-import { INCOME_KINDS, VAT_RATES } from "@/lib/finance/money-in";
+import {
+  INCOME_KINDS,
+  isIncomeKind,
+  VAT_RATES,
+  type Income,
+} from "@/lib/finance/money-in";
 import {
   cents,
   failure,
@@ -115,6 +120,8 @@ const incomeInput = (organizationId: string) =>
       dealId: optionalId,
       ownerId: optionalId,
       expectedOn: z.iso.date(),
+      // « Déjà reçue » (a new income only): the day its whole amount came in.
+      receivedOn: optionalDay,
       invoiceNumber: optionalText(100),
       invoicedOn: optionalDay,
       dueOn: optionalDay,
@@ -131,13 +138,15 @@ const incomeInput = (organizationId: string) =>
 export type IncomeInput = z.input<ReturnType<typeof incomeInput>>;
 
 /** Enters an income, or changes one (the amount never under what it
- * received). */
+ * received). A new income already received (`receivedOn`) is entered, then
+ * its receipt of the whole amount on that day: two writes of the session,
+ * the income staying if the receipt is refused (the result then says so). */
 export async function saveIncome(input: IncomeInput): Promise<WriteResult> {
   const organizationId = await organization();
   if (!organizationId) return { ok: false, error: t.invalid };
   const p = incomeInput(organizationId).safeParse(input);
   if (!p.success) return { ok: false, error: t.invalid };
-  const { id, sourceLineId, ...v } = p.data;
+  const { id, sourceLineId, receivedOn, ...v } = p.data;
   const row = {
     label: v.label,
     kind: v.kind,
@@ -161,17 +170,115 @@ export async function saveIncome(input: IncomeInput): Promise<WriteResult> {
     note: v.note,
   };
   const supabase = await createClient();
-  const { error } = id
-    ? await supabase.from("finance_incomes").update(row).eq("id", id)
-    : await supabase.from("finance_incomes").insert({
-        ...row,
-        organization_id: organizationId,
-        source_line_id: sourceLineId ?? null,
-      });
+  if (id) {
+    const { error } = await supabase
+      .from("finance_incomes")
+      .update(row)
+      .eq("id", id);
+    if (error) return failure(error, "saveIncome");
+    refresh();
+    return { ok: true, done: treasury.incomeForm.done.changed };
+  }
+  const { data: created, error } = await supabase
+    .from("finance_incomes")
+    .insert({
+      ...row,
+      organization_id: organizationId,
+      source_line_id: sourceLineId ?? null,
+    })
+    .select("id")
+    .single();
   if (error) return failure(error, "saveIncome");
-  refresh();
   const done = treasury.incomeForm.done;
-  return { ok: true, done: id ? done.changed : done.created };
+  if (!receivedOn) {
+    refresh();
+    return { ok: true, done: done.created };
+  }
+  const { error: receiptError } = await supabase
+    .from("finance_receipts")
+    .insert({
+      organization_id: organizationId,
+      income_id: created.id,
+      amount_cents: v.amount,
+      received_on: receivedOn,
+    });
+  refresh();
+  if (receiptError) {
+    // Never silent: the income exists, only its receipt is to be redone.
+    failure(receiptError, "saveIncome (receipt)");
+    return { ok: true, notice: done.receiptFailed };
+  }
+  return { ok: true, done: done.createdReceived };
+}
+
+/** What the income's form (IncomeForm) starts from: the income without what
+ * only its sheet reads (receipts, credit notes, reminders). */
+export type IncomeFormSource = Pick<
+  Income,
+  | "id"
+  | "label"
+  | "kind"
+  | "cents"
+  | "contactId"
+  | "payer"
+  | "projectId"
+  | "artistId"
+  | "dealId"
+  | "ownerId"
+  | "vatBp"
+  | "expectedOn"
+  | "invoiceNumber"
+  | "invoicedOn"
+  | "dueOn"
+  | "sentOn"
+  | "file"
+  | "note"
+>;
+
+/** An expected income to enter the invoice of, read with the user's session
+ * (RLS: read_finance): the invoice dropped in « Ajouter une entrée » matched
+ * it (« Saisir la facture sur cette entrée »). Null when it is not visible. */
+export async function loadIncomeToInvoice(
+  incomeId: string,
+): Promise<IncomeFormSource | null> {
+  if (!z.uuid().safeParse(incomeId).success) return null;
+  const supabase = await createClient();
+  const { data, error } = await supabase
+    .from("finance_incomes")
+    .select(
+      "id, label, kind, amount_cents, contact_id, payer_name, project_id, artist_id, deal_id, owner_person_id, vat_bp, expected_on, invoice_number, invoiced_on, due_on, sent_on, file_path, file_name, note, contact:network_contacts!finance_incomes_contact_same_org(name)",
+    )
+    .eq("id", incomeId)
+    .is("cancelled_at", null)
+    .maybeSingle();
+  if (error) {
+    console.error("loadIncomeToInvoice:", error.message);
+    return null;
+  }
+  if (!data) return null;
+  return {
+    id: data.id,
+    label: data.label,
+    kind: isIncomeKind(data.kind) ? data.kind : "other",
+    cents: Number(data.amount_cents),
+    contactId: data.contact_id,
+    payer: data.contact?.name ?? data.payer_name,
+    projectId: data.project_id,
+    artistId: data.artist_id,
+    dealId: data.deal_id,
+    ownerId: data.owner_person_id,
+    vatBp: data.vat_bp,
+    expectedOn: data.expected_on,
+    invoiceNumber: data.invoice_number,
+    invoicedOn: data.invoiced_on,
+    dueOn: data.due_on,
+    sentOn: data.sent_on,
+    file:
+      data.file_path && data.file_name
+        ? { path: data.file_path, name: data.file_name, url: null }
+        : null,
+    note: data.note,
+  };
 }
 
 const receiptInput = z.object({

@@ -138,7 +138,9 @@ export async function AgencyReports({
                       ))}
                     </ul>
                   )}
-                  {canWrite && r.status !== "validated" && (
+                  {/* The direction decides it too: the journey gives it
+                      the report (audit du parcours Marketing, B4). */}
+                  {(canWrite || canValidate) && r.status !== "validated" && (
                     <ReportDecisionButtons
                       projectId={projectId}
                       activationId={a.id}

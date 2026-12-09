@@ -1,46 +1,34 @@
+import { CancelExchangeButton } from "@/components/calls/prep/cancel-exchange-button";
 import { PlannedCallInPlace } from "@/components/calls/prep/planned-call-in-place";
 import { BriefExchanges } from "@/components/master-workflow/brief-exchanges";
 import { BriefQuestions } from "@/components/master-workflow/brief-questions";
-import { DocumentCard } from "@/components/ui/document-card";
-import { FactRow, FactRows } from "@/components/ui/fact-row";
+import { NextLine } from "@/components/master-workflow/shared/next-line";
 import { Fold } from "@/components/ui/fold";
-import { PdfExportButton } from "@/components/ui/pdf-export-button";
-import { StatusBadge } from "@/components/ui/status-badge";
 import { ToneCallout } from "@/components/ui/tone-callout";
 import { StepSection } from "@/components/shell/journey/step-section";
-import { StepWaiting } from "@/components/shell/journey/step-waiting";
+import { callWhen } from "@/lib/calls/prep/dates";
 import type { CallPrepDefaults } from "@/lib/calls/prep/types";
 import { masterBrief } from "@/lib/i18n/fr/master-brief";
-import {
-  BRIEF_ANCHORS,
-  briefDecisions,
-} from "@/lib/master-workflow/brief-decisions";
-import { briefStateOf } from "@/lib/master-workflow/brief-rules";
+import { BRIEF_ANCHORS } from "@/lib/master-workflow/brief-decisions";
 import type { BriefStepView } from "@/lib/master-workflow/brief-step";
 import type { BriefTitle } from "@/lib/master-workflow/brief-types";
-import { questionStateOf } from "@/lib/master-workflow/question-types";
-import { briefQuestionTone } from "@/lib/ui/state-tones";
+import type { JourneyStep } from "@/lib/ui/journey";
 import { formatShortDay } from "@/lib/utils/day";
 
-import { BriefConditions } from "./brief-conditions";
 import { BriefPeople, type BriefFactsProps } from "./brief-people";
-import { BriefContent } from "./brief-content";
-import { BriefDecisions } from "./brief-decisions";
 import { BriefExchange } from "./brief-exchange";
 import { BRIEF_FIELDS } from "./brief-fields";
+import { BriefMenu } from "./brief-menu";
 import { BriefRecord, type BriefMissingField } from "./brief-record";
 import { BriefTriedProvider } from "./brief-tried";
-import { BriefStart } from "./brief-start";
 import { BriefTitles } from "./brief-titles";
+import { BriefCards } from "./cards/brief-cards";
+import { BriefDates } from "./cards/brief-dates";
+import type { DirectionAsk } from "./cards/brief-direction";
 
 const fr = { masterBrief };
 
 const t = fr.masterBrief;
-const STATE_TONE = {
-  incomplete: "warning",
-  draft: "neutral",
-  ready: "success",
-} as const;
 
 // The field of each thing the Brief lacks (briefMissing's words).
 const MISSING_FIELD: Record<string, string> = {
@@ -49,88 +37,79 @@ const MISSING_FIELD: Record<string, string> = {
   [t.missing.direction]: BRIEF_FIELDS.direction,
 };
 
-const NAMES = new Intl.ListFormat("fr-FR", {
-  style: "long",
-  type: "conjunction",
-});
-
 /**
- * The Brief step (proto `master-v2.html`): how to start it, the exchange
- * or the question to the creative director, then the Brief as a document —
- * what is left to decide at its head (PDS MIC 3, 04), its state, each fact
- * with its source, changed in place — and « Enregistrer le Brief ». A
- * collective's artistic direction is said once for every title, each
- * title's own apart (BriefTitles). For the person asked a question, the
- * question goes first (QuestionList, the step's lead) and the rest folds
- * under « Le Brief en cours » (lot 4 of Ibé's feedback).
+ * The Brief step in cards (audit Master et Distribution du 04/12/2026, lot
+ * 3; same form as the Brief de sortie and the Brief de cadrage): it opens
+ * directly, pre-filled. For the owner, the gesture first (« Compléter le
+ * Brief » or « Enregistrer le Brief »), « Préparer un échange » beside it;
+ * then Personnes (cards, « Même ingénieur » as Oui / Non), Direction
+ * artistique (« Nadia Benali la donne » once, or its cards), Livraison
+ * (cards, the optional behind « + Ajouter »), the four dates on the
+ * Planche, and « Enregistrer le Brief » at the bottom. No grid « libellé |
+ * valeur », no « À décider » list, no « Questions à l'équipe » section.
+ * Recorded and unchanged: what follows (NextLine). For the person asked the
+ * direction, her gesture heads the page (the page's lead) and the Brief
+ * folds under « Le Brief en cours ».
  */
 export function BriefStep({
   step,
   exchange,
-  ownerName,
   projectTitle,
   titles = null,
   lead = false,
+  steps = [],
+  release = null,
+  releaseName,
 }: {
   step: BriefStepView;
-  // A collective's titles with their own artistic direction; null for any
-  // other project.
   titles?: BriefTitle[] | null;
-  // The viewer's open questions are shown at the head of the step.
   lead?: boolean;
-  // The common call form's defaults, for the owner.
   exchange: CallPrepDefaults | null;
-  ownerName: string | null;
+  // Kept for the callers; who is awaited is the journey's (StepPanel).
+  ownerName?: string | null;
   projectTitle: string;
+  // The journey (NextLine once recorded).
+  steps?: JourneyStep[];
+  // The release the dates count from (ISO), and its name on the Planche.
+  release?: string | null;
+  releaseName: string;
 }) {
   const { view } = step;
   const canEdit = view.canEdit;
-  const asked = step.questions.questions.length > 0;
-  const choosing =
-    canEdit &&
-    !step.recordedAt &&
-    !step.startMode &&
-    !asked &&
-    view.exchanges.length === 0;
-  const state = briefStateOf(
-    step.missing,
-    step.recordedAt !== null,
-    step.dirty,
-  );
-  const decisions = canEdit
-    ? briefDecisions({
-        brief: view.brief,
-        questions: step.questions,
-        dates: step.dates,
-      })
-    : [];
-  // What « Enregistrer le Brief » refuses, each with its field.
+  const recorded = step.recordedAt !== null;
+  const editing = canEdit && (!recorded || step.dirty);
   const missing: BriefMissingField[] = step.missing.flatMap((label) =>
     MISSING_FIELD[label] ? [{ field: MISSING_FIELD[label], label }] : [],
   );
-  // The newest exchange not processed yet is recorded and processed in the
-  // step (PlannedCallInPlace, Sacha 07/11/2026); the others are listed.
   const current = view.exchanges.find((e) => e.status !== "ready") ?? null;
   const done = view.exchanges.filter((e) => e !== current);
-  // Who PO asks the artistic direction (the creative directors, whoever
-  // validates: _master_ask_direction), and where that question stands.
-  const directionAsk = step.questions.toAsk.find(
-    (q) => q.dimension === "direction",
-  );
-  const creatives = directionAsk
-    ? NAMES.format(directionAsk.people.map((p) => p.name))
-    : null;
-  const directionQuestion =
+  // The direction asked to the creative direction (one question at most
+  // matters: the open one, else the last answered).
+  const question =
     step.questions.questions.find(
       (q) => q.dimension === "direction" && !q.answeredAt,
     ) ??
     step.questions.questions.find(
-      (q) => q.dimension === "direction" && !q.appliedAt,
-    );
-  // The questions left once the viewer's open ones went to the head.
-  const others = lead
-    ? step.questions.questions.filter((q) => !isOpenForViewer(q))
-    : step.questions.questions;
+      (q) => q.dimension === "direction" && q.answeredAt,
+    ) ??
+    null;
+  const ask: DirectionAsk | null = question
+    ? {
+        questionId: question.id,
+        person: question.askedTo.name,
+        answered:
+          question.answeredAt && question.answerText
+            ? { text: question.answerText, at: question.answeredAt }
+            : question.answeredAt
+              ? { text: "", at: question.answeredAt }
+              : null,
+        applied: question.appliedAt !== null,
+      }
+    : null;
+  // The other questions (the deliverables asked), still listed.
+  const others = step.questions.questions.filter(
+    (q) => q.dimension !== "direction" && !(lead && q.isMine && !q.answeredAt),
+  );
   const facts: BriefFactsProps = {
     projectId: view.projectId,
     canEdit,
@@ -148,83 +127,48 @@ export function BriefStep({
     usualRevisions: step.usualRevisions,
     usualRates: view.usualRates,
   };
-  // The people first, as soon as the Master opens (Ibé, 02/11/2026).
-  const people = (
-    <StepSection
-      id={BRIEF_ANCHORS.people}
-      className="scroll-mt-24"
-      title={t.sections.people}
-    >
-      <BriefPeople {...facts} />
-    </StepSection>
+  // « Préparer un échange » and « Télécharger le PDF » live in the header's
+  // « ⋯ » alone (Sacha, 09/12/2026); the PDF once the Brief is recorded.
+  const menu = canEdit && (
+    <BriefMenu
+      projectId={view.projectId}
+      canPrepare={
+        editing && view.exchanges.length === 0 && step.startMode !== "exchange"
+      }
+      pdf={
+        recorded
+          ? {
+              href: `/api/projects/${view.projectId}/master-brief`,
+              fileName: t.pdf.fileName(projectTitle),
+            }
+          : null
+      }
+    />
   );
+  const head =
+    canEdit && !editing ? <NextLine steps={steps} after="brief" /> : null;
   const body = (
     <>
-      {choosing && (
-        <>
-          <FactRows>
-            <FactRow
-              label={t.prefilled.label}
-              value={t.prefilled.value}
-              source={t.prefilled.source}
-            />
-          </FactRows>
-          {people}
-          <BriefStart
-            projectId={view.projectId}
-            creatives={creatives}
-            missing={step.missing}
-          />
-        </>
-      )}
-      {!choosing &&
-        !canEdit &&
-        !step.recordedAt &&
-        ownerName &&
-        !step.questions.questions.some((q) => q.isMine && !q.answeredAt) && (
-          <StepWaiting who={ownerName} todo={t.ownerTodo} />
-        )}
-
-      {!choosing && <BriefDecisions items={decisions} />}
-
-      {!choosing && (
-        <DocumentCard
-          name={t.pdf.fileName(projectTitle)}
-          line={
-            step.recordedAt
-              ? `${t.document.saved(formatShortDay(step.recordedAt), step.recordedBy)}${step.dirty ? ` · ${t.document.dirty}` : ""}`
-              : t.document.notSaved
-          }
-          action={
-            <div className="flex flex-wrap items-center gap-2">
-              <StatusBadge tone={STATE_TONE[state]} size="sm">
-                {t.document.states[state]}
-              </StatusBadge>
-              {step.saved && (
-                <PdfExportButton
-                  href={`/api/projects/${view.projectId}/master-brief`}
-                  fileName={t.pdf.fileName(projectTitle)}
-                  label={t.pdf.export}
-                  pendingLabel={t.pdf.exporting}
-                  failedLabel={t.pdf.failed}
-                  variant="outline"
-                  size="sm"
-                />
-              )}
-            </div>
-          }
-        />
-      )}
-
-      {!choosing && people}
-
+      {head}
       {step.startMode === "exchange" &&
         view.exchanges.length === 0 &&
         exchange && (
           <BriefExchange projectId={view.projectId} defaults={exchange} />
         )}
       {current && (
-        <PlannedCallInPlace callId={current.callId} noun="exchange" />
+        <PlannedCallInPlace
+          callId={current.callId}
+          noun="exchange"
+          beside={
+            canEdit && (
+              <CancelExchangeButton
+                callId={current.callId}
+                noun="exchange"
+                when={callWhen(current.occurredAt)}
+              />
+            )
+          }
+        />
       )}
       {done.length > 0 && (
         <BriefExchanges
@@ -233,74 +177,70 @@ export function BriefStep({
           canEdit={canEdit}
         />
       )}
-      {asked && others.length > 0 && (
+      {others.length > 0 && (
         <BriefQuestions
           projectId={view.projectId}
           view={{ ...step.questions, questions: others }}
         />
       )}
-
-      {!choosing && (
-        <>
-          {step.sentAt && (
-            <ToneCallout tone="info">
-              {t.document.sent(formatShortDay(step.sentAt))}
-            </ToneCallout>
-          )}
-          <StepSection title={t.sections.conditions}>
-            <BriefConditions {...facts} />
-          </StepSection>
-          <BriefContent
-            projectId={view.projectId}
-            canEdit={canEdit}
-            brief={view.brief}
-            dates={step.dates}
-            masterFinalFromFraming={step.masterFinalFromFraming}
-            distributionFormats={view.distributionFormats}
-            directionState={
-              directionQuestion
-                ? {
-                    tone: briefQuestionTone[questionStateOf(directionQuestion)],
-                    label: directionQuestion.answeredAt
-                      ? t.directionAnswered(directionQuestion.askedTo.name)
-                      : t.directionAsked(directionQuestion.askedTo.name),
-                  }
-                : null
-            }
-            changedBy={step.changedBy}
-            titles={
-              titles && titles.length > 0 ? (
-                <BriefTitles
-                  // A server element handed to a client one: keyed
-                  // (React's « unique key » warning, audit of 29/11).
-                  key="titles"
-                  projectId={view.projectId}
-                  titles={titles}
-                  common={{
-                    direction: view.brief.direction,
-                    references: view.brief.references,
-                    constraints: view.brief.constraints,
-                  }}
-                  canEdit={canEdit}
-                />
-              ) : undefined
-            }
-          />
-          {canEdit && (
-            <BriefRecord
+      {step.sentAt && (
+        <ToneCallout tone="info">
+          {t.document.sent(formatShortDay(step.sentAt))}
+        </ToneCallout>
+      )}
+      <StepSection
+        id={BRIEF_ANCHORS.people}
+        className="scroll-mt-24"
+        title={t.cards.people}
+      >
+        <BriefPeople {...facts} />
+      </StepSection>
+      <BriefCards
+        facts={facts}
+        ask={ask}
+        distributionFormats={view.distributionFormats}
+        titles={
+          titles && titles.length > 0 ? (
+            <BriefTitles
+              key="titles"
               projectId={view.projectId}
-              recorded={step.recordedAt !== null}
-              dirty={step.dirty}
-              missing={missing}
+              titles={titles}
+              common={{
+                direction: view.brief.direction,
+                references: view.brief.references,
+                constraints: view.brief.constraints,
+              }}
+              canEdit={canEdit}
             />
-          )}
-        </>
+          ) : undefined
+        }
+      />
+      {/* The Planche names itself « Dates » (its title, beside Planning /
+          Liste): no section title above it. */}
+      <div id={BRIEF_ANCHORS.dates} className="mt-3.5 scroll-mt-24">
+        <BriefDates
+          projectId={view.projectId}
+          dates={step.dates}
+          release={release}
+          releaseName={releaseName}
+          canEdit={canEdit}
+          error={null}
+        />
+      </div>
+      {editing && (
+        <BriefRecord
+          projectId={view.projectId}
+          recorded={recorded}
+          dirty={step.dirty}
+          missing={missing}
+        />
       )}
     </>
   );
   return (
     <BriefTriedProvider>
       <div className="flex flex-col gap-3.5">
+        {menu}
         {lead ? <Fold summary={t.lead.more}>{body}</Fold> : body}
       </div>
     </BriefTriedProvider>

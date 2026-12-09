@@ -99,7 +99,6 @@ export function DealCallButton({
             googleMeet={data.googleMeet}
             submitLabel={t.submit}
             pendingLabel={t.pending}
-            cancelLabel={fr.dealCalls.prepare.cancel}
             onCancel={close}
             onSaved={(_id, meetFailed) => {
               if (meetFailed) toast.warning(t.meetFailed);

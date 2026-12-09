@@ -10,12 +10,12 @@ import { createClient } from "@/lib/supabase/server";
 import type { JourneyActor, JourneyStep } from "@/lib/ui/journey";
 import { formatShortDay } from "@/lib/utils/day";
 
-const KEYS = ["start", "dimensions", "brief", "plan"] as const;
+const KEYS = ["start", "brief", "plan"] as const;
 type Key = (typeof KEYS)[number];
 
 /**
- * The Cadrage's four steps (proto « Projet complet »: Démarrer le cadrage,
- * Les 6 dimensions, Brief de cadrage, Plan du projet) read from the states
+ * The Cadrage's three steps (proto « cadrage-simple.html », 04/12/2026:
+ * Démarrer, Brief de cadrage, Plan du projet) read from the states
  * the app already keeps — the framing stage, its pending validation, the
  * launched plan — until the Cadrage's own journey is plugged into
  * lib/journey/ (zone Cadrage). Who acts: the project's owner, the validator
@@ -44,7 +44,6 @@ export async function framingFallback(
   const t = fr.projectShell.framing;
   const done: Record<Key, boolean> = {
     start: state !== "not_started",
-    dimensions: state === "awaiting_validation" || state === "validated",
     brief: state === "validated",
     plan: launchedAt !== null,
   };
@@ -64,7 +63,7 @@ export async function framingFallback(
   const validator = pending?.data;
   const actorOf = (key: Key): JourneyActor | null => {
     if (key !== "brief") return owner(t.todo[key]);
-    if (!validator) return null;
+    if (!validator) return owner(t.todo.send);
     const v = validator.validator;
     return {
       name: v ? personName(v.first_name, v.last_name) : "—",
@@ -75,14 +74,12 @@ export async function framingFallback(
     };
   };
   const href: Record<Key, string> = {
-    start: routes.projectFraming(project.id),
-    dimensions: routes.projectFraming(project.id),
+    start: routes.projectFramingStep(project.id, "start"),
     brief: routes.projectFramingBrief(project.id),
     plan: routes.projectPlan(project.id),
   };
   const summary: Record<Key, string | null> = {
     start: t.summary.start,
-    dimensions: null,
     brief: t.summary.brief,
     plan: launchedAt
       ? t.summary.plan(formatShortDay(launchedAt, { bare: true }))

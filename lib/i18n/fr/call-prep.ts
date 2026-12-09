@@ -120,16 +120,46 @@ export const callPrep = {
     copied: "Lien copié",
     participants: "Participants",
     agenda: "Ordre du jour",
-    note: {
-      exchange:
-        "L'échange s'enregistre dans PDS OS. À la fin, PO propose ce qui a été dit, point par point, avec la phrase exacte.",
-      call: "Le call s'enregistre dans PDS OS. À la fin, PO propose ce qui a été dit, point par point, avec la phrase exacte.",
-    },
     record: {
       exchange: "Enregistrer l'échange",
       call: "Enregistrer le call",
     },
     waiting: (name: string, what: string) => `En attente de ${name} : ${what}`,
+    // « Annuler l'échange » beside « Enregistrer… » while nothing is
+    // recorded, in every module (Sacha 28/10 for the Cadrage, 04/12/2026
+    // for all: « je ne pouvais pas annuler pour commencer direct »).
+    cancel: {
+      label: {
+        exchange: "Annuler l'échange",
+        call: "Annuler le call",
+      },
+      title: {
+        exchange: "Annuler l'échange ?",
+        call: "Annuler le call ?",
+      },
+      body: (noun: "exchange" | "call", when: string) =>
+        `${noun === "exchange" ? "L'échange" : "Le call"} du ${when} est supprimé, avec son invitation. Vous revenez au choix de départ.`,
+      keep: {
+        exchange: "Garder l'échange",
+        call: "Garder le call",
+      },
+      pending: "Annulation…",
+      done: {
+        exchange: "Échange annulé",
+        call: "Call annulé",
+      },
+      googleFailed:
+        "Annulé, mais Google n'a pas pu retirer l'invitation : prévenez les participants.",
+      errors: {
+        recorded: "Il a déjà été enregistré : il ne peut plus être annulé.",
+        forbidden: "Seul le responsable peut l'annuler.",
+        generic: "L'annulation n'a pas abouti. Réessayez.",
+      },
+    },
+    // Beside « Réessayer » when the transcription or the report failed, in
+    // every module (Ibé 02/12 for the Cadrage, Sacha 04/12/2026 for all):
+    // the module goes on, the transcript stays in Notes.
+    continueWithoutReport: "Continuer sans le compte rendu",
   },
   // What each module computes for its call (titles, facts, notes).
   kinds: {

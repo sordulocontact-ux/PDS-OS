@@ -131,7 +131,9 @@ export function PublicPackageView({ data }: { data: Open }) {
                     : [],
               ),
             ),
-          ]}
+            // Nothing given: left out, never « Non renseigné » (audit
+            // Master du 04/12/2026, M-G10).
+          ].filter((fact) => fact.value !== null && fact.value !== "")}
         />
       </details>
       <p className="text-caption text-[color:var(--text-secondary)]">

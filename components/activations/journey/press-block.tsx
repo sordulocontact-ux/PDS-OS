@@ -1,12 +1,12 @@
-import { EvidenceSection } from "@/components/activations/evidence/evidence-section";
 import { MessagesSection } from "@/components/activations/messages/messages-section";
+import { CoverageSection } from "@/components/activations/press/coverage-section";
 import { PrepareDraftsButton } from "@/components/activations/press/prepare-drafts-button";
 import { PressTarget } from "@/components/activations/press/press-target";
 import { AddTargetButton } from "@/components/activations/targets/add-target-button";
 import { StatCards } from "@/components/ui/stat-cards";
+import { FactCard, FactCards } from "@/components/ui/fact-card";
 import { VersionCard } from "@/components/ui/version-card";
 import type { ActivationFiche } from "@/lib/activations/fiche";
-import { loadActivationFiles } from "@/lib/activations/files/queries";
 import { loadMessages } from "@/lib/activations/messages/queries";
 import { loadPressKit } from "@/lib/activations/press-kit";
 import { loadOpportunities } from "@/lib/activations/press/queries";
@@ -35,9 +35,14 @@ const tp = fr.activationPress;
 export async function PressBlock({
   fiche,
   access,
+  part,
 }: {
   fiche: ActivationFiche;
   access: Access;
+  // In a point of its action (lot 6): « Préparer » = the media, the framing
+  // and the press kit; « Lancer » = the common template and one card of
+  // sends per media; « Mesurer » = the coverage and « Bilan RP ».
+  part?: "prepare" | "launch" | "measure";
 }) {
   const {
     activation: a,
@@ -47,12 +52,11 @@ export async function PressBlock({
     canWrite,
     canValidate,
   } = fiche;
-  const [targets, messages, opportunities, kit, files] = await Promise.all([
+  const [targets, messages, opportunities, kit] = await Promise.all([
     loadTargets(a.id),
     loadMessages(a.id),
     loadOpportunities(a.id),
     loadPressKit(project.id),
-    loadActivationFiles(a.id),
   ]);
   const open = a.status !== "closed" && a.status !== "cancelled";
   const template = messages.filter(
@@ -76,13 +80,9 @@ export async function PressBlock({
   const verified = liveCoverage.filter(
     (e) => e.checks[0]?.result === "verified",
   );
-  const scope = {
-    organizationId: access.organizationId ?? "",
-    projectId: project.id,
-    activationId: a.id,
-  };
   const ofTarget = (id: string) =>
     messages.filter((m) => m.targetId === id).at(-1);
+  const show = (p: "prepare" | "launch" | "measure") => !part || part === p;
   const lines = new Map(
     a.actions
       .filter((x) => x.anchor?.startsWith("media-"))
@@ -93,13 +93,32 @@ export async function PressBlock({
       id="module"
       className="flex scroll-mt-5 flex-col gap-3 border-t border-[color:var(--border-hairline)] pt-4"
     >
-      <div className="flex flex-wrap items-center justify-between gap-2">
-        <h3 className="font-semibold">{t.internal}</h3>
-        {canWrite && open && (
-          <AddTargetButton projectId={project.id} activationId={a.id} press />
-        )}
-      </div>
-      <PressFraming fiche={fiche} />
+      {show("prepare") && (
+        <>
+          <div className="flex flex-wrap items-center justify-between gap-2">
+            <h3 className="font-semibold">
+              {part ? t.media(targets.length) : t.internal}
+            </h3>
+            {canWrite && open && (
+              <AddTargetButton projectId={project.id} activationId={a.id} press />
+            )}
+          </div>
+          {part === "prepare" && targets.length > 0 && (
+            <FactCards>
+              {targets.map((x) => (
+                <FactCard
+                  key={x.id}
+                  label={x.journalistName ?? tp.targets.targeted}
+                  value={x.contactName}
+                />
+              ))}
+            </FactCards>
+          )}
+          <PressFraming fiche={fiche} />
+        </>
+      )}
+      {show("launch") && (
+      <>
       <div id="template" className="scroll-mt-5">
         <MessagesSection
           projectId={project.id}
@@ -115,6 +134,7 @@ export async function PressBlock({
           pressKitId={kit.approved?.id ?? null}
           members={members}
           canWrite={canWrite}
+          canValidate={canValidate}
           today={todayInParis()}
           title={t.template}
           addAction={
@@ -130,7 +150,9 @@ export async function PressBlock({
           }
         />
       </div>
-      <h4 className="pt-2 font-semibold">{t.media(targets.length)}</h4>
+      {!part && (
+        <h4 className="pt-2 font-semibold">{t.media(targets.length)}</h4>
+      )}
       {targets.map((x) => {
         const last = ofTarget(x.id);
         const line = lines.get(`media-${x.id}`);
@@ -161,16 +183,22 @@ export async function PressBlock({
           </VersionCard>
         );
       })}
-      <div id="coverage" className="scroll-mt-5">
-        <EvidenceSection
-          scope={scope}
-          evidences={coverage}
-          files={files}
-          members={members}
-          canWrite={false}
+      </>
+      )}
+      {show("measure") && (
+      <>
+      <div id="coverage" className="flex scroll-mt-5 flex-col gap-3">
+        <h4 className="font-semibold">{t.coverage}</h4>
+        {/* A publication per card (Sacha, 07/12/2026); a withdrawn one
+            stays in the base, out of sight. */}
+        <CoverageSection
+          projectId={project.id}
+          activationId={a.id}
+          coverage={liveCoverage}
+          targets={targets}
+          canWrite={canWrite && open}
           canVerify={canValidate}
-          defaultKind="coverage"
-          title={t.coverage}
+          today={todayInParis()}
         />
       </div>
       <h4 className="pt-2 font-semibold">{t.report}</h4>
@@ -216,6 +244,8 @@ export async function PressBlock({
           },
         ]}
       />
+      </>
+      )}
     </section>
   );
 }

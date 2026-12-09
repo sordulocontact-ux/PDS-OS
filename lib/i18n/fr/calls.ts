@@ -142,6 +142,8 @@ export const calls = {
     title: "Lien de visio",
     description:
       "Le lien de la visio (Meet, Zoom, Teams…). Laissez vide pour le retirer.",
+    // Under the field of « Lien de visio ».
+    emptyHint: "Laissez vide pour retirer le lien.",
     save: "Enregistrer",
     saving: "Enregistrement…",
     cancel: "Annuler",
@@ -180,18 +182,16 @@ export const calls = {
     title: "Enregistrer depuis l'application",
     listen: "Réécouter l'enregistrement",
     reminder: "Prévenez les participants avant de lancer l'enregistrement.",
-    sourceLabel: "Que faut-il enregistrer ?",
+    // The other way, in outline beside the main button (Sacha 02/12/2026).
     sources: {
       tab: {
-        label: "Un call en visio (Meet, Zoom…)",
-        hint: "Choisissez l'onglet du call, puis cochez « Partager aussi l'audio de l'onglet ». Votre micro est ajouté automatiquement. Un casque évite l'écho.",
+        button: "Call en visio",
+        hint: "Choisissez l'onglet du call et cochez « Partager aussi l'audio de l'onglet ».",
       },
-      mic: {
-        label: "Une réunion sur place ou un appel en haut-parleur",
-        hint: "Seul le micro de cet appareil est enregistré.",
-      },
+      mic: { button: "Réunion sur place" },
     },
-    tabUnavailable: "Disponible sur ordinateur, dans Chrome ou Edge.",
+    tabUnavailable:
+      "L'onglet d'un call se partage dans Chrome ou Edge, sur ordinateur : ici, seul le micro est enregistré.",
     start: "Commencer l'enregistrement",
     requesting: "Autorisation en cours…",
     recording: "Enregistrement en cours",
@@ -322,8 +322,6 @@ export const calls = {
   // Decisions and next actions of the report; an action becomes a task.
   outcomes: {
     title: "Décisions et actions",
-    description:
-      "Ce qui a été décidé, et les actions dites pendant l'échange, chacune avec sa phrase.",
     decisionsTitle: "Décisions",
     decisionsEmpty: "Aucune décision relevée dans ce call.",
     actionsTitle: "Actions",
@@ -431,8 +429,10 @@ export const calls = {
       "L'enregistrement n'a pas pu être relu depuis le stockage. Réessayez, ou déposez-le à nouveau.",
     audio_too_large:
       "Fichier refusé par le service de transcription : le palier gratuit est limité à 25 Mo (100 Mo avec le palier payant). Compressez l'audio ou passez au palier payant.",
+    // Said without the provider's words (Sacha 04/12/2026: « quota du
+    // fournisseur » tells the user nothing).
     provider_quota:
-      "Quota du fournisseur atteint. Réessayez dans quelques minutes.",
+      "Le service d'IA est saturé pour l'instant. Réessayez dans quelques minutes.",
     // The member's daily limit of requests to PO (lib/ai/quota.ts).
     ai_quota:
       "Limite du jour de requêtes à PO atteinte : le compteur repart à zéro à minuit ; le directeur général peut l'augmenter dans Équipe.",

@@ -66,6 +66,19 @@
   --surface-pressed: var(--po-grey-150);
   --surface-inverse: var(--po-ink-900);
   --surface-inverse-raised: var(--po-ink-700);
+  /* Fenêtres flottantes de l'app Mac (pastilles d'enregistrement et de
+     dictée, docs/APP-MAC.md) : sombres dans les deux thèmes, comme celles de
+     macOS et de Notion, donc jamais redéfinies par :root.dark. Le rouge
+     d'Arrêter est celui d'un enregistrement, le seul rouge de ces fenêtres. */
+  /* Gris très sombre plutôt que noir, filet à peine visible (Sacha 04/12/2026 :
+     le noir et le contour blanc étaient « beaucoup trop contrastés »). */
+  --surface-floating: #262626;
+  --surface-floating-raised: rgb(255 255 255 / 0.08);
+  --surface-floating-hover: rgb(255 255 255 / 0.14);
+  --border-floating: rgb(255 255 255 / 0.06);
+  --control-record-bg: rgb(229 72 60 / 0.3);
+  --control-record-hover: rgb(229 72 60 / 0.42);
+  --control-record-fg: #ff8a7f;
   /* DESIGN.md § 4 : fond de l'application autour de la barre latérale, et
      fond teinté de la saisie de PO. */
   --surface-app: var(--po-grey-25);
@@ -354,6 +367,10 @@
   /* Présentation (docs/DESIGN.md § 4) : vue une fois, elle peut prendre son temps. */
   --duration-onboarding-step: 260ms;
   --duration-onboarding-rise: 420ms;
+  /* Bulle de PO (docs/DESIGN.md § 4) : lâchée, elle rejoint son bord avec un
+     léger rebond. */
+  --duration-spring: 420ms;
+  --ease-spring: cubic-bezier(0.34, 1.36, 0.64, 1);
   --transition-control:
     background-color var(--duration-fast) var(--ease-standard),
     border-color var(--duration-fast) var(--ease-standard),
@@ -597,6 +614,303 @@
   --popover: var(--surface-raised);
 }
 
+/* Rangée de cartes et détail (CardTabs, components/ui/card-tabs.tsx).
+   Rien d'ouvert (`data-tabs="grid"`) : la grille de cartes complètes.
+   Une carte ouverte (`column`, Sacha 09/12/2026, proto « Colonne ») : les
+   cartes se rangent en colonne étroite collante à gauche, en cartes compactes
+   (PersonCard), le détail à côté ; la carte choisie a le fond du détail et s'y
+   raccorde comme un onglet couché : son bord droit s'ouvre, un pont traverse
+   l'écart, coins rentrants arrondis au rayon des cartes en haut et en bas (un
+   cercle au fond de la page découpe la courbe, son filet prolonge ceux de la
+   carte et du détail). Sous 42rem (téléphone) : une rangée de cartes
+   compactes qui défile à l'horizontale, collante en haut, le détail dessous,
+   la carte choisie raccordée par le bas (l'onglet du 07/12). Une carte seule,
+   qui ne se referme pas (`tab`) : elle reste entière, onglet du détail dessous.
+   Fond opaque (un pont translucide doublerait le filet du détail) ; ce qui
+   est posé dans le détail est un cran plus clair en sombre (« Cadre dans des
+   cadres »). */
+.card-tabs {
+  --tab-gap: 0.75rem;
+  --tab-r: var(--radius-xl);
+  --tab-line: var(--border-hairline);
+  --tab-bg: color-mix(in srgb, var(--surface-page) 95%, var(--text-primary));
+  --tab-item: var(--surface-raised);
+  /* Le fond sur lequel la rangée est posée (celui que découpe la courbe). */
+  --tab-page: var(--surface-app);
+  /* La colonne, et où elle colle sous le haut de la fenêtre. */
+  --tab-col: 16.25rem;
+  --tab-stick: 1.25rem;
+  position: relative;
+  min-width: 0;
+}
+:root.dark .card-tabs {
+  --tab-item: color-mix(in srgb, var(--surface-page) 90%, var(--text-primary));
+}
+/* Ouverte : le filet au cran au-dessus ; en sombre, la carte choisie et le
+   détail un cran plus clairs que les cartes, pour se repérer. */
+.card-tabs:not([data-tabs="grid"]) {
+  --tab-line: var(--border-default);
+}
+:root.dark .card-tabs:not([data-tabs="grid"]) {
+  --tab-bg: color-mix(in srgb, var(--surface-page) 90%, var(--text-primary));
+  --tab-item: color-mix(in srgb, var(--surface-page) 85%, var(--text-primary));
+}
+.card-tabs-list {
+  position: relative;
+  min-width: 0;
+}
+.card-tabs:is([data-tabs="grid"], [data-tabs="tab"]) > .card-tabs-list {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: var(--tab-gap);
+}
+@container (min-width: 28rem) {
+  .card-tabs:is([data-tabs="grid"], [data-tabs="tab"]) > .card-tabs-list {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+@container (min-width: 42rem) {
+  .card-tabs:is([data-tabs="grid"], [data-tabs="tab"]) > .card-tabs-list {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+}
+@container (min-width: 56rem) {
+  .card-tabs:is([data-tabs="grid"], [data-tabs="tab"]) > .card-tabs-list {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+  }
+}
+
+/* --- Onglet par le bas : la rangée du téléphone, une carte seule -------- */
+.card-tabs:is([data-tabs="tab"], [data-tabs="column"]) > .card-tabs-list {
+  z-index: 1;
+  /* L'écart sous les cartes, où passe le pont ; le dernier pixel recouvre le
+     filet haut du détail. */
+  padding-bottom: var(--tab-gap);
+  margin-bottom: -1px;
+}
+.card-tabs[data-tabs="column"] > .card-tabs-list {
+  position: sticky;
+  top: 0;
+  display: flex;
+  gap: 0.375rem;
+  overflow-x: auto;
+  overscroll-behavior-x: contain;
+  scrollbar-width: none;
+  padding-top: 0.5rem;
+  background: var(--tab-page);
+}
+.card-tabs[data-tabs="column"] > .card-tabs-list::-webkit-scrollbar {
+  display: none;
+}
+.card-tabs[data-tabs="column"] > .card-tabs-list > * {
+  flex: 0 0 13rem;
+}
+.card-tabs:not([data-tabs="grid"]) [data-tab-open] {
+  position: relative;
+  z-index: 1;
+  background: var(--tab-bg);
+  border-color: var(--tab-line);
+  border-bottom-color: transparent;
+  border-bottom-left-radius: 0;
+  border-bottom-right-radius: 0;
+}
+/* Le pont : du bas de la carte au filet haut du détail. */
+.card-tabs:not([data-tabs="grid"]) [data-tab-open]::after {
+  content: "";
+  position: absolute;
+  left: -1px;
+  right: -1px;
+  bottom: calc(var(--tab-gap) * -1 - 1px);
+  height: calc(var(--tab-gap) + 1px);
+  background: var(--tab-bg);
+  border: 1px solid var(--tab-line);
+  border-top: 0;
+  border-bottom: 0;
+  pointer-events: none;
+}
+/* Coin rentrant : un carré au fond du détail, un cercle au fond de la page y
+   découpe la courbe ; son filet prolonge ceux de la carte et du détail. */
+.card-tabs [data-tab-corner] {
+  position: absolute;
+  z-index: 2;
+  bottom: calc(var(--tab-gap) * -1 - 1px);
+  width: var(--tab-r);
+  height: var(--tab-r);
+  overflow: hidden;
+  background: var(--tab-bg);
+  pointer-events: none;
+}
+.card-tabs-ghost [data-tab-corner] {
+  bottom: -1px;
+}
+.card-tabs [data-tab-corner]::before {
+  content: "";
+  position: absolute;
+  top: calc(var(--tab-r) * -1);
+  width: calc(var(--tab-r) * 2);
+  height: calc(var(--tab-r) * 2);
+  box-sizing: border-box;
+  border: 1px solid var(--tab-line);
+  border-radius: 50%;
+  background: var(--tab-page);
+  background-clip: padding-box;
+}
+.card-tabs [data-tab-corner="l"] {
+  left: calc(var(--tab-r) * -1);
+}
+.card-tabs [data-tab-corner="l"]::before {
+  left: calc(var(--tab-r) * -1);
+}
+.card-tabs [data-tab-corner="r"] {
+  right: calc(var(--tab-r) * -1);
+}
+.card-tabs [data-tab-corner="r"]::before {
+  right: calc(var(--tab-r) * -1);
+}
+/* Collé au bord du détail : le bord de la carte prolonge le sien, droit. */
+.card-tabs :is([data-tab-open], .card-tabs-ghost)[data-edge-l] > [data-tab-corner="l"],
+.card-tabs :is([data-tab-open], .card-tabs-ghost)[data-edge-r] > [data-tab-corner="r"] {
+  display: none;
+}
+.card-tabs [data-tab-detail] {
+  --card: var(--tab-item);
+  --surface-raised: var(--tab-item);
+  position: relative;
+  min-width: 0;
+  border: 1px solid var(--tab-line);
+  border-radius: var(--tab-r);
+  background: var(--tab-bg);
+}
+.card-tabs [data-tab-detail]:has(> [data-tab-close]) {
+  --tab-close-room: 2.5rem;
+}
+.card-tabs [data-tab-detail][data-edge-l] {
+  border-top-left-radius: 0;
+}
+.card-tabs [data-tab-detail][data-edge-r] {
+  border-top-right-radius: 0;
+}
+/* Pleine largeur (une carte seule sur téléphone) : carte et détail ne font
+   qu'un bloc, un filet les sépare. */
+.card-tabs [data-tab-detail][data-edge-l][data-edge-r]::before {
+  content: "";
+  position: absolute;
+  top: 0;
+  left: 1rem;
+  right: 1rem;
+  border-top: 1px solid var(--border-default);
+}
+
+/* --- Colonne : la carte choisie raccordée par la droite ----------------- */
+@container (min-width: 42rem) {
+  .card-tabs[data-tabs="column"] {
+    display: grid;
+    grid-template-columns: var(--tab-col) minmax(0, 1fr);
+    align-items: stretch;
+  }
+  .card-tabs[data-tabs="column"] > .card-tabs-list {
+    top: var(--tab-stick);
+    align-self: start;
+    flex-direction: column;
+    max-height: calc(100dvh - 2 * var(--tab-stick));
+    /* Défile seule quand elle dépasse (`data-overflow`, CardTabs) : sinon
+       rien ne rogne les coins de la carte choisie. */
+    overflow: visible;
+    overscroll-behavior-y: contain;
+    padding: 0 var(--tab-gap) 0 0;
+    margin: 0 -1px 0 0;
+    background: none;
+  }
+  .card-tabs[data-tabs="column"] > .card-tabs-list[data-overflow] {
+    overflow-x: hidden;
+    overflow-y: auto;
+  }
+  .card-tabs[data-tabs="column"] > .card-tabs-list > * {
+    flex: none;
+  }
+  .card-tabs[data-tabs="column"] [data-tab-open] {
+    border-bottom-color: var(--tab-line);
+    border-right-color: transparent;
+    border-radius: var(--tab-r) 0 0 var(--tab-r);
+  }
+  .card-tabs[data-tabs="column"] [data-tab-open]::after {
+    top: -1px;
+    bottom: -1px;
+    left: auto;
+    right: calc(var(--tab-gap) * -1 - 1px);
+    width: calc(var(--tab-gap) + 1px);
+    height: auto;
+    border: 1px solid var(--tab-line);
+    border-left: 0;
+    border-right: 0;
+  }
+  .card-tabs[data-tabs="column"] [data-tab-corner] {
+    left: auto;
+    right: calc(var(--tab-gap) * -1 - 1px);
+  }
+  .card-tabs[data-tabs="column"] .card-tabs-ghost [data-tab-corner] {
+    right: -1px;
+  }
+  .card-tabs[data-tabs="column"] [data-tab-corner="l"] {
+    top: calc(var(--tab-r) * -1);
+    bottom: auto;
+  }
+  .card-tabs[data-tabs="column"] [data-tab-corner="r"] {
+    top: auto;
+    bottom: calc(var(--tab-r) * -1);
+  }
+  .card-tabs[data-tabs="column"] [data-tab-corner]::before {
+    left: calc(var(--tab-r) * -1);
+    right: auto;
+  }
+  .card-tabs[data-tabs="column"] [data-tab-corner="r"]::before {
+    top: 0;
+  }
+  .card-tabs[data-tabs="column"] :is([data-tab-open], .card-tabs-ghost)[data-edge-t] > [data-tab-corner="l"],
+  .card-tabs[data-tabs="column"] :is([data-tab-open], .card-tabs-ghost)[data-edge-b] > [data-tab-corner="r"] {
+    display: none;
+  }
+  .card-tabs[data-tabs="column"] [data-tab-detail][data-edge-t] {
+    border-top-left-radius: 0;
+  }
+  .card-tabs[data-tabs="column"] [data-tab-detail][data-edge-b] {
+    border-bottom-left-radius: 0;
+  }
+}
+
+/* Pendant le fondu : la carte choisie se dessine comme les autres, les
+   fantômes (CardTabs) portent le fond de l'onglet ; le texte reste dessus. */
+.card-tabs.is-fading [data-tab-open] {
+  background: var(--card);
+  border-color: var(--border-hairline);
+  border-radius: var(--tab-r);
+  z-index: auto;
+}
+.card-tabs.is-fading [data-tab-open]::after,
+.card-tabs.is-fading [data-tab-open] > [data-tab-corner] {
+  display: none;
+}
+.card-tabs.is-fading [data-tab-card] > :not([data-tab-corner]) {
+  position: relative;
+  z-index: 3;
+}
+.card-tabs-ghost {
+  position: absolute;
+  z-index: 2;
+  pointer-events: none;
+  background: var(--tab-bg);
+  border: 1px solid var(--tab-line);
+  border-bottom-color: transparent;
+  border-radius: var(--tab-r) var(--tab-r) 0 0;
+}
+@container (min-width: 42rem) {
+  .card-tabs[data-tabs="column"] .card-tabs-ghost {
+    border-bottom-color: var(--tab-line);
+    border-right-color: transparent;
+    border-radius: var(--tab-r) 0 0 var(--tab-r);
+  }
+}
+
 /* ==========================================================================
    3 — UTILITAIRES TAILWIND
    ========================================================================== */
@@ -764,13 +1078,16 @@
   --radius-2xl: 8px;
   --radius-3xl: 12px;
   --radius-4xl: 12px;
+  /* La pastille d'enregistrement de l'app Mac : ronde sur une ligne (42 px),
+     carte arrondie quand elle s'agrandit. */
+  --radius-floating: 21px;
   --radius-pill: 999px;
 
   --ease-standard: cubic-bezier(0.2, 0, 0.2, 1);
-  /* Ce qui entre ou sort : une sortie franche, rapide puis posée (la courbe
-     d'Accordee, 29/11/2026). L'ancienne, cubic-bezier(0, 0, 0.2, 1), trop
-     molle, laissait les menus et les modales arriver mous. */
-  --ease-out: cubic-bezier(0.16, 1, 0.3, 1);
+  /* Ce qui entre ou sort. Remise le 30/11/2026 (Sacha) : « Accordee » voulait
+     dire les endroits animés, pas sa courbe ; celle d'Accordee,
+     cubic-bezier(0.16, 1, 0.3, 1), avait changé le mouvement des boutons. */
+  --ease-out: cubic-bezier(0, 0, 0.2, 1);
 
   /* The bar of a pending navigation (components/ui/navigation-progress.tsx):
      shown only past 150 ms, so a fast click never flashes it. */
@@ -849,6 +1166,16 @@
     font-size: var(--type-body-md);
     line-height: var(--type-body-md-lh);
     font-weight: var(--fw-body);
+  }
+
+  /* The Mac app's floating windows (app/desktop/): only their card shows. */
+  html:has([data-desktop-surface]),
+  html:has([data-desktop-surface]) body {
+    background: transparent;
+  }
+  /* The Next dev badge has no place in a floating window. */
+  html:has([data-desktop-surface]) nextjs-portal {
+    display: none;
   }
 
   /* -2 % on every element (DESIGN.md § 2), not on body alone: an inherited em
@@ -1181,7 +1508,11 @@ button[data-busy]::before {
   position: fixed;
   z-index: 100;
   right: max(1rem, env(safe-area-inset-right));
-  bottom: max(1rem, env(safe-area-inset-bottom));
+  /* Au-dessus de la bulle de PO quand elle est dessous (assistant-launcher). */
+  bottom: calc(
+    max(1rem, env(safe-area-inset-bottom)) + var(--po-bubble-clearance, 0px)
+  );
+  transition: bottom var(--duration-slide) var(--ease-standard);
   width: min(var(--toast-width), calc(100vw - 2rem));
 }
 .toaster-list {
@@ -1631,4 +1962,133 @@ details[open]::details-content {
   details::details-content {
     transition: none !important;
   }
+}
+
+/* Bulle de PO (docs/DESIGN.md § 4, « Bulle de PO ») : le cadre se déplace,
+   le bouton apparaît et s'enfonce. */
+.po-bubble {
+  transform: translate3d(var(--po-x), var(--po-y), 0);
+  transition: transform var(--duration-spring) var(--ease-spring);
+}
+.po-bubble[data-dragging] {
+  transition: none;
+}
+.po-bubble-button {
+  animation: po-bubble-in var(--duration-spring) var(--ease-spring) both;
+  transition: scale var(--duration-fast) var(--ease-out);
+}
+.po-bubble-button:active {
+  scale: 0.94;
+}
+/* Tenue, elle se soulève. */
+.po-bubble[data-dragging] .po-bubble-button {
+  scale: 1.06;
+}
+@keyframes po-bubble-in {
+  from {
+    opacity: 0;
+    scale: 0.6;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .po-bubble,
+  .po-bubble-button {
+    transition: none;
+    animation: none;
+  }
+}
+
+/* The Mac app's main window (desktop/src-tauri/src/windows.rs sets the
+   attribute): no logo in the navigation, the window and the Dock carry it;
+   no Next dev badge over the account menu. Outside the layers: in @layer
+   base, the link's `flex` utility won. */
+html[data-desktop-app] [data-app-brand],
+html[data-desktop-app] nextjs-portal {
+  display: none;
+}
+
+/* The sidebar's head is the window's title bar (Notion, Teams, Outlook): a
+   band as tall as a page's title band (56 px), edge to edge, closed by the
+   same rule at the same height (the sidebar's 8 px padding taken back). On
+   its centre line (28 px): the window's three buttons (14 px, they end at
+   76 px; TRAFFIC_LIGHTS in desktop/src-tauri/src/windows.rs), « replier »
+   pinned 8 px after them, open or collapsed, so it never moves; then the
+   app's name and « + » at the size of a title bar. */
+html[data-desktop-app] [data-sidebar-head] {
+  box-sizing: border-box;
+  height: 56px;
+  margin: -8px -8px 0;
+  /* 76 + 8 + 28 (« replier ») + 8. */
+  padding: 0 8px 0 120px;
+  justify-content: flex-start;
+  border-bottom: 1px solid var(--border-hairline);
+}
+/* Collapsed (68 px, also by itself in a project, Finance and Paramètres), the
+   rail stays and so does its band; the window's buttons (to 76 px) and
+   « déplier » overflow it on the band's line, so the rail's own border
+   starts under the band: no line through them. */
+html[data-desktop-app] [data-sidebar-head][data-collapsed] {
+  padding: 0;
+}
+html[data-desktop-app] aside[data-nav-collapsed] {
+  border-right-color: transparent;
+}
+html[data-desktop-app] aside[data-nav-collapsed]::after {
+  content: "";
+  position: absolute;
+  top: 56px;
+  right: 0;
+  bottom: 0;
+  width: 1px;
+  background: var(--nav-border);
+}
+html[data-desktop-app]
+  [data-sidebar-head][data-collapsed]
+  > :not([data-sidebar-actions]) {
+  display: none;
+}
+/* With a section's own column (Paramètres, Finance, a project) beside the
+   collapsed rail: its head band (56 px too) continues the title band, its
+   title moved past « déplier » (which ends at 112 px; the column starts at
+   68). */
+html[data-desktop-app]
+  body:has(aside[data-nav-collapsed])
+  nav[data-context-sidebar]
+  > :first-child {
+  padding-left: 52px;
+}
+html[data-desktop-app] [data-sidebar-toggle] {
+  position: fixed;
+  top: 14px;
+  left: 84px;
+  z-index: 50;
+}
+/* « déplier » lives in the rail: the rail goes above the page's sticky top
+   band (z-20), or the band covered it. */
+html[data-desktop-app] aside {
+  z-index: 30;
+}
+/* Beside the collapsed rail with no section column (Travail, Calendrier…),
+   the page's top band starts at 68 px: its content starts after « déplier »
+   (112 px) instead of under it. */
+html[data-desktop-app]
+  body:has(aside[data-nav-collapsed]):not(:has(nav[data-context-sidebar]))
+  [data-section-topbar] {
+  padding-left: 52px;
+}
+html[data-desktop-app] [data-desktop-title] {
+  display: block;
+  font-size: var(--type-body-sm);
+  font-weight: var(--fw-semibold);
+}
+html[data-desktop-app] [data-sidebar-actions] {
+  gap: 2px;
+}
+html[data-desktop-app] [data-sidebar-actions] button {
+  width: 28px;
+  height: 28px;
+}
+html[data-desktop-app] [data-sidebar-actions] svg {
+  width: 16px;
+  height: 16px;
 }

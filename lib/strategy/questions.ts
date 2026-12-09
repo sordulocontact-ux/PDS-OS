@@ -62,6 +62,10 @@ export type StrategyQuestion =
       proposed: boolean;
       // PO may draft it from the Brief and the calls.
       canHelp: boolean;
+      // What the Cadrage already decided for it (« Priorité principale »
+      // for the Positionnement, audit Marketing du 03/12/2026): offered to
+      // confirm, never asked again.
+      fromFraming: string | null;
     }
   | {
       kind: "lever";
@@ -78,6 +82,8 @@ export type StrategyQuestion =
 export type QuestionInput = {
   fields: FieldState[];
   dimensions: DimensionView[];
+  // The Cadrage's « Priorité principale », confirmed there.
+  framingPriority?: string | null;
 };
 
 const filled = (f: FieldState | undefined) =>
@@ -95,7 +101,13 @@ export function strategyQuestions(input: QuestionInput): StrategyQuestion[] {
   );
   const texts: StrategyQuestion[] = QUESTION_FIELDS.filter(
     (key) => !complete.has(DIMENSION_OF[key]) && !filled(byKey.get(key)),
-  ).map((key) => textQuestion(key, byKey.get(key)));
+  ).map((key) =>
+    textQuestion(
+      key,
+      byKey.get(key),
+      key === "positioning" ? (input.framingPriority ?? null) : null,
+    ),
+  );
   const levers: StrategyQuestion[] = (
     input.dimensions.find((d) => d.key === "levers")?.levers ?? []
   ).flatMap((l) =>
@@ -119,6 +131,7 @@ export function strategyQuestions(input: QuestionInput): StrategyQuestion[] {
 function textQuestion(
   key: QuestionField,
   field: FieldState | undefined,
+  fromFraming: string | null = null,
 ): StrategyQuestion {
   return {
     kind: "text",
@@ -128,6 +141,7 @@ function textQuestion(
     provenance: field?.provenance ?? null,
     proposed: field?.status === "proposed",
     canHelp: isDraftField(key),
+    fromFraming: field?.value?.trim() ? null : fromFraming,
   };
 }
 

@@ -5,7 +5,7 @@ import { useState } from "react";
 import { FormMessage } from "@/components/auth/form-message";
 import { TextareaField } from "@/components/auth/textarea-field";
 import { OptionSelect } from "@/components/projects/option-select";
-import { Button } from "@/components/ui/button";
+import { DialogFormActions } from "@/components/ui/dialog-form-actions";
 import { ChoiceCards } from "@/components/ui/choice-cards";
 import { DialogButton } from "@/components/ui/dialog-button";
 import { useWriteSubmit } from "@/components/ui/use-write-submit";
@@ -30,10 +30,12 @@ const t = fr.activations.evidence;
 function CheckForm({
   projectId,
   evidenceId,
+  linkless,
   onDone,
 }: {
   projectId: string;
   evidenceId: string;
+  linkless: boolean;
   onDone: () => void;
 }) {
   const [result, setResult] = useState<CheckResult>("verified");
@@ -69,7 +71,9 @@ function CheckForm({
         label={t.method}
         required
         items={Object.fromEntries(CHECK_METHODS.map((m) => [m, t.methods[m]]))}
-        defaultValue="link_opened"
+        // Without a link nor a file, only a method described checks it
+        // (verification_needs_method): proposed at once.
+        defaultValue={linkless ? "other" : "link_opened"}
       />
       <TextareaField
         name="note"
@@ -79,14 +83,12 @@ function CheckForm({
         error={noteMissing ? fr.activations.errors.methodRequired : undefined}
       />
       {error && <FormMessage kind="error">{error}</FormMessage>}
-      <div className="flex flex-wrap justify-end gap-2">
-        <Button type="button" variant="outline" size="lg" onClick={onDone}>
-          {fr.activations.cancel}
-        </Button>
-        <Button type="submit" size="lg" disabled={pending}>
-          {pending ? fr.activations.saving : t.check}
-        </Button>
-      </div>
+      <DialogFormActions
+        pending={pending}
+        submitLabel={t.check}
+        pendingLabel={fr.activations.saving}
+        onCancel={onDone}
+      />
     </form>
   );
 }
@@ -97,25 +99,24 @@ export function EvidenceActions({
   evidenceId,
   canVerify,
   canWithdraw,
+  linkless = false,
 }: {
   projectId: string;
   evidenceId: string;
   canVerify: boolean;
   canWithdraw: boolean;
+  // The proof has neither a link nor a file (a radio interview).
+  linkless?: boolean;
 }) {
   return (
     <div className="flex flex-wrap gap-2">
       {canVerify && (
-        <DialogButton
-          label={t.check}
-          size="xs"
-          title={t.checkTitle}
-          description={t.checkDescription}
-        >
+        <DialogButton label={t.check} size="xs" title={t.checkTitle}>
           {(close) => (
             <CheckForm
               projectId={projectId}
               evidenceId={evidenceId}
+              linkless={linkless}
               onDone={close}
             />
           )}
@@ -127,7 +128,6 @@ export function EvidenceActions({
           size="xs"
           variant="ghost"
           title={t.withdrawTitle}
-          description={t.withdrawDescription}
         >
           {(close) => (
             <ReasonForm

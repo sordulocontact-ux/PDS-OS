@@ -12,6 +12,7 @@ import type {
   TitleRecap,
 } from "@/lib/projects/recap-rules";
 import type { SharedNegotiationCall } from "@/lib/deals/negotiation-call-rules";
+import { NEGOTIATION_CALL_STAGES } from "@/lib/deals/types";
 import { contractGap } from "@/lib/projects/title-board-rules";
 import { creditModeOf, masterNameOf } from "@/lib/projects/title-rules";
 import type { Tone } from "@/lib/ui/state-tones";
@@ -146,6 +147,21 @@ export const isActiveRow = (row: BoardRow) =>
   isActiveParticipation(row.participation.status) &&
   row.title.status !== "abandoned";
 
+/** « Transmettre au business manager » may take the row (PDS MIC, Ibé
+ * 02/12/2026): an artist in play whose negotiation has not started on the
+ * business side — no live deal, or one still before its accord and never
+ * transmitted (a transmitted one says its date in Accord). A deal the
+ * reader does not see is left to the database (transmit_participations). */
+export function transmittable(row: BoardRow): boolean {
+  if (!isActiveRow(row)) return false;
+  const deal = row.participation?.deal ?? null;
+  if (!deal || deal.stage === "abandoned") return true;
+  return (
+    deal.dueOn === null &&
+    (NEGOTIATION_CALL_STAGES as readonly string[]).includes(deal.stage)
+  );
+}
+
 /**
  * An artist's alerts, in words: credits to check (confirmed on a title a
  * simple project shares, décision 10), contract not signed for whoever does
@@ -174,20 +190,37 @@ export function rowAlerts(
   };
 }
 
+/** Where an artist is already invited, for « Ajouter un artiste »: the
+ * other title's label, the participation there, and whether it may move
+ * here (its title still to be named, 03/12/2026: « Déplacer sur ce
+ * titre »). */
+export type InvitedElsewhere = {
+  label: string;
+  participationId: string;
+  movable: boolean;
+};
+export type InvitedOn = Record<string, InvitedElsewhere[]>;
+
 /** Décision 4.1: where each artist is already invited (a participation in
  * play, on a title not abandoned), by title, for « Ajouter un artiste »:
- * the other titles' labels. */
-export function invitedOnOf(
-  recap: TitleRecap,
-): (titleId: string) => Record<string, string[]> {
-  const invited = new Map<string, Array<{ titleId: string; label: string }>>();
+ * the other titles. */
+export function invitedOnOf(recap: TitleRecap): (titleId: string) => InvitedOn {
+  const invited = new Map<
+    string,
+    Array<InvitedElsewhere & { titleId: string }>
+  >();
   for (const title of recap.titles) {
     if (title.status === "abandoned") continue;
     for (const p of title.participations)
       if (isActiveParticipation(p.status))
         invited.set(p.artist.id, [
           ...(invited.get(p.artist.id) ?? []),
-          { titleId: title.id, label: title.recap.label },
+          {
+            titleId: title.id,
+            label: title.recap.label,
+            participationId: p.id,
+            movable: isUnnamed(title),
+          },
         ]);
   }
   return (titleId) =>
@@ -197,9 +230,54 @@ export function invitedOnOf(
           ([artistId, list]) =>
             [
               artistId,
-              list.filter((i) => i.titleId !== titleId).map((i) => i.label),
+              list
+                .filter((i) => i.titleId !== titleId)
+                .map(({ label, participationId, movable }) => ({
+                  label,
+                  participationId,
+                  movable,
+                })),
             ] as const,
         )
-        .filter(([, labels]) => labels.length > 0),
+        .filter(([, list]) => list.length > 0),
     );
+}
+
+/** A son a guest may move onto (« Déplacer sur un son »). */
+export type MoveTarget = { id: string; label: string };
+
+/**
+ * « Déplacer sur un son » (03/12/2026): a guest in play on a title still
+ * to be named moves onto a named title of the project, not abandoned,
+ * where they are not yet (move_title_participation decides again). None:
+ * the gesture is not offered. `alone`: no other guest in play on its title,
+ * which is then abandoned.
+ */
+export function moveTargetsOf(recap: TitleRecap) {
+  return (row: BoardRow): { targets: MoveTarget[]; alone: boolean } => {
+    const p = row.participation;
+    if (
+      !p ||
+      !isActiveParticipation(p.status) ||
+      row.title.status === "abandoned" ||
+      !isUnnamed(row.title)
+    )
+      return { targets: [], alone: false };
+    return {
+      targets: recap.titles
+        .filter(
+          (title) =>
+            title.id !== row.title.id &&
+            title.status !== "abandoned" &&
+            !isUnnamed(title) &&
+            !title.participations.some((o) => o.artist.id === p.artist.id),
+        )
+        .map((title) => ({ id: title.id, label: title.recap.label })),
+      alone:
+        row.title.master === null &&
+        !row.title.participations.some(
+          (o) => o.id !== p.id && isActiveParticipation(o.status),
+        ),
+    };
+  };
 }

@@ -1,11 +1,14 @@
 import "server-only";
 
-import type {
-  DealContract,
-  DealMemo,
-  MemoCheck,
-  MemoFile,
-  MemoTerm,
+import { loadMemoReplyMails } from "@/lib/deals/memo-reply-queries";
+import {
+  MEMO_SENT_CHANNELS,
+  type DealContract,
+  type DealMemo,
+  type MemoCheck,
+  type MemoFile,
+  type MemoSentChannel,
+  type MemoTerm,
 } from "@/lib/deals/memos";
 import { parseTermValue } from "@/lib/deals/term-format";
 import { termOf, TERM_STATES, type TermState } from "@/lib/deals/terms";
@@ -15,6 +18,10 @@ import { createClient } from "@/lib/supabase/server";
 
 // Read with the user's session (BIZ 7): whoever reads the deal reads its
 // memos, its contract (read_deal_contract) and the checks.
+
+const isChannel = (v: unknown): v is MemoSentChannel =>
+  typeof v === "string" &&
+  (MEMO_SENT_CHANNELS as readonly string[]).includes(v);
 
 const isState = (v: unknown): v is TermState =>
   typeof v === "string" && (TERM_STATES as readonly string[]).includes(v);
@@ -39,7 +46,7 @@ function termsOf(kind: DealKind, raw: unknown): MemoTerm[] {
 }
 
 const MEMO_COLUMNS =
-  "id, number, status, source, terms, stage, created_at, validated_at, email_from, email_subject, email_text, received_at, submitted_at, changes_reason, changes_at, correction_sent_at, correction_sent_to, sent_at, sent_to, author:people!deal_memos_created_by_fkey(first_name, last_name), validator:people!deal_memos_validated_by_fkey(first_name, last_name), submitter:people!deal_memos_submitted_by_fkey(first_name, last_name), changer:people!deal_memos_changes_by_fkey(first_name, last_name), sender:people!deal_memos_sent_by_fkey(first_name, last_name)";
+  "id, number, status, source, terms, stage, created_at, validated_at, email_from, email_subject, email_text, received_at, submitted_at, changes_reason, changes_at, reopened_at, correction_sent_at, correction_sent_to, sent_at, sent_to, sent_channel, sent_on, recipient_name, reminders_on, reminder_count, reminded_at, reminders_done_at, reply_kind, reply_text, reply_source, reply_at, author:people!deal_memos_created_by_fkey(first_name, last_name), validator:people!deal_memos_validated_by_fkey(first_name, last_name), submitter:people!deal_memos_submitted_by_fkey(first_name, last_name), changer:people!deal_memos_changes_by_fkey(first_name, last_name), reopener:people!deal_memos_reopened_by_fkey(first_name, last_name), sender:people!deal_memos_sent_by_fkey(first_name, last_name), replier:people!deal_memos_reply_by_fkey(first_name, last_name)";
 
 // A link to open a received PDF lives an hour (the page is read again long
 // before).
@@ -92,12 +99,19 @@ export async function loadDealMemos(
     .order("number", { ascending: false });
   if (error) console.error("loadDealMemos:", error.message);
   const rows = data ?? [];
-  const files = withFiles
-    ? await memoFiles(
-        supabase,
-        rows.filter((m) => m.source !== "pds").map((m) => m.id),
-      )
-    : new Map<string, MemoFile[]>();
+  const [files, replyMails] = await Promise.all([
+    withFiles
+      ? memoFiles(
+          supabase,
+          rows.filter((m) => m.source !== "pds").map((m) => m.id),
+        )
+      : new Map<string, MemoFile[]>(),
+    // The counterpart's answers by e-mail to the memos PDS sent.
+    loadMemoReplyMails(
+      supabase,
+      rows.filter((m) => m.source === "pds" && m.sent_at).map((m) => m.id),
+    ),
+  ]);
   return rows.map((m) => ({
     id: m.id,
     number: m.number,
@@ -126,12 +140,38 @@ export async function loadDealMemos(
       m.changes_at && m.changes_reason
         ? { reason: m.changes_reason, by: nameOf(m.changer), at: m.changes_at }
         : null,
+    reopened: m.reopened_at
+      ? { by: nameOf(m.reopener), at: m.reopened_at }
+      : null,
     correction: m.correction_sent_at
       ? { at: m.correction_sent_at, to: m.correction_sent_to }
       : null,
     sent: m.sent_at
       ? { by: nameOf(m.sender), at: m.sent_at, to: m.sent_to }
       : null,
+    sentChannel: isChannel(m.sent_channel) ? m.sent_channel : null,
+    sentOn: m.sent_on,
+    recipientName: m.recipient_name,
+    reminders: {
+      on: m.reminders_on,
+      count: m.reminder_count,
+      lastAt: m.reminded_at,
+      doneAt: m.reminders_done_at,
+    },
+    reply:
+      m.reply_at && m.reply_kind
+        ? {
+            kind:
+              m.reply_kind === "changes_requested"
+                ? "changes_requested"
+                : "confirmed",
+            text: m.reply_text,
+            source: m.reply_source === "mail" ? "mail" : "manual",
+            by: nameOf(m.replier),
+            at: m.reply_at,
+          }
+        : null,
+    replyMails: replyMails.get(m.id) ?? [],
   }));
 }
 

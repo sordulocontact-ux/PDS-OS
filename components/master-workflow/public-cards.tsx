@@ -90,6 +90,22 @@ export function masterPortalCards({
   const allApproved =
     titles.length > 0 &&
     titles.every((x) => latestOf(x.masterId)?.decision === "approved");
+  const versionsCard: PortalCardItem = {
+    id: "ps-versions",
+    title: r.portal.versions[role],
+    state: allApproved ? "done" : toDeposit ? "todo" : "waiting",
+    action: taken && toDeposit ? { label: r.portal.deposit, due: null } : null,
+    lead: taken && toDeposit,
+    order: 3,
+    workflow: "master",
+    body: (
+      <PublicDeliveries
+        token={linkKey}
+        data={data}
+        expects={(id) => expects(id)}
+      />
+    ),
+  };
   return [
     ...(invoices
       ? invoicePortalCards({
@@ -99,7 +115,9 @@ export function masterPortalCards({
           person: data.package.engineer,
         })
       : []),
-    ...(deliverablesCard ? [deliverablesCard] : []),
+    // « Autres livrables » after the package and the versions, never
+    // before them (audit du 04/12/2026, M-G10): last of its group.
+    ...(deliverablesCard ? [{ ...deliverablesCard, order: 0 }] : []),
     {
       id: "ps-package",
       title: r.portal.package,
@@ -135,28 +153,8 @@ export function masterPortalCards({
       workflow: "master",
       body: <EngineerThread token={linkKey} messages={thread} />,
     },
-    {
-      id: "ps-versions",
-      title: r.portal.versions[role],
-      state: !taken
-        ? "waiting"
-        : allApproved
-          ? "done"
-          : toDeposit
-            ? "todo"
-            : "waiting",
-      action:
-        taken && toDeposit ? { label: r.portal.deposit, due: null } : null,
-      lead: taken && toDeposit,
-      order: 3,
-      workflow: "master",
-      body: (
-        <PublicDeliveries
-          token={linkKey}
-          data={data}
-          expects={(id) => expects(id)}
-        />
-      ),
-    },
+    // The versions once the package is taken charge of: before, the page
+    // asks one thing, « Prendre en charge le dossier » (proto, M-G10).
+    ...(taken ? [versionsCard] : []),
   ];
 }

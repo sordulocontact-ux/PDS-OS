@@ -1,7 +1,9 @@
+import type { OverviewRow } from "@/components/finance/overview-list";
 import { LinkRows, type LinkRow } from "@/components/ui/link-rows";
 import { routes } from "@/lib/auth/redirects";
 import type { Alert } from "@/lib/finance/alerts";
 import { ENVELOPE_SLUG } from "@/lib/finance/envelope-slugs";
+import { awaitedOn } from "@/lib/finance/money-in";
 import { spendTtc } from "@/lib/finance/spends";
 import { financeAlerts } from "@/lib/i18n/fr/finance-alerts";
 import { formatShortDay } from "@/lib/utils/day";
@@ -22,7 +24,7 @@ function rowOf(alert: Alert, index: number): LinkRow {
     case "below_reserve":
       return {
         key,
-        href: routes.financeTreasury,
+        href: routes.finance,
         main: t.belowReserve,
         sub: t.belowReserveSub(day(alert.day), amount(alert.cents)),
       };
@@ -118,4 +120,34 @@ function rowOf(alert: Alert, index: number): LinkRow {
 /** Alerts as rows (Finance › Alertes, grouped by severity). */
 export function AlertsList({ alerts }: { alerts: Alert[] }) {
   return <LinkRows rows={alerts.map(rowOf)} />;
+}
+
+/** Its day and its amount, the overview's two facts of an alert (none when
+ * the alert has none, or when its name already says it). */
+function factsOf(alert: Alert): { day: string | null; cents: number | null } {
+  switch (alert.kind) {
+    case "below_reserve":
+      return { day: alert.day, cents: alert.cents };
+    case "late_income":
+      return { day: awaitedOn(alert.income), cents: alert.cents };
+    case "to_pay":
+      return { day: alert.day, cents: spendTtc(alert.spend) };
+    case "rebill":
+    case "off_budget":
+      return { day: null, cents: spendTtc(alert.spend) };
+    case "to_reconcile":
+      return { day: alert.oldest, cents: null };
+    case "shift":
+      return { day: alert.to, cents: alert.gainCents };
+    default:
+      return { day: null, cents: null };
+  }
+}
+
+/** An alert as a row of the overview's « À surveiller » (Sacha's Figma,
+ * 30/11/2026): its name, its day in red, its amount; it opens where it is
+ * acted on, as on the Alertes page. */
+export function alertLine(alert: Alert, index: number): OverviewRow {
+  const row = rowOf(alert, index);
+  return { key: row.key, label: row.main, href: row.href, ...factsOf(alert) };
 }

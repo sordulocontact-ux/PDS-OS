@@ -73,7 +73,6 @@ export function DeclarationForm({
           <Field
             name="thirdParty"
             label={t.fields.thirdParty}
-            hint={t.fields.thirdPartyHint}
             autoComplete="off"
             maxLength={200}
             defaultValue={value("thirdParty", declaration?.thirdParty)}

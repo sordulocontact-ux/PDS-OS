@@ -110,7 +110,28 @@ export const activationPress = {
     noAnswer:
       "Les réponses se préparent avec l'artiste ; aucune n'est écrite ici.",
   },
+  // A coverage is a publication, not a person (Sacha, 07/12/2026).
   coverage: {
     title: "Retombées",
+    slotLabel: "Retombée",
+    add: "Ajouter une retombée",
+    addEmpty: "Aucune retombée",
+    media: "Média",
+    type: "Type",
+    date: "Date",
+    link: "Lien",
+    types: {
+      article: "Article",
+      interview: "Interview",
+      radio: "Passage radio",
+      review: "Chronique",
+    },
+    line: (type: string, day: string) => `${type} · ${day}`,
+    declared: "Déclarée",
+    verified: "Vérifiée",
+    open: "Ouvrir",
+    added: "Retombée ajoutée.",
+    missing: "Dites le média, le type et la date.",
+    urlInvalid: "Le lien doit commencer par https://",
   },
 };

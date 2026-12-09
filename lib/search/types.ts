@@ -12,7 +12,21 @@ export const SEARCH_GROUPS = [
   "session",
 ] as const;
 
-export type SearchGroup = (typeof SEARCH_GROUPS)[number];
+/** Finance's records (budgets, spends, incomes, proofs, bank operations),
+ * found by the same ⌘K for who reads Finance (Sacha 30/11/2026: one search,
+ * not a second one in Finance's column), filtered on the client from the
+ * index Finance already reads (`readFinancePulse`). */
+export const FINANCE_SEARCH_GROUPS = [
+  "envelope",
+  "spend",
+  "income",
+  "proof",
+  "transaction",
+] as const;
+
+export type FinanceSearchGroup = (typeof FINANCE_SEARCH_GROUPS)[number];
+
+export type SearchGroup = (typeof SEARCH_GROUPS)[number] | FinanceSearchGroup;
 
 export type SearchHit = {
   id: string;

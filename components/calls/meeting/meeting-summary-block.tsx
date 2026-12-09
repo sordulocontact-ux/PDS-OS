@@ -5,12 +5,13 @@ import { useState } from "react";
 
 import { FieldError, FormMessage } from "@/components/auth/form-message";
 import { AttendeeChipList } from "@/components/calls/prep/attendee-chip";
-import { Button } from "@/components/ui/button";
+import { Button, buttonVariants } from "@/components/ui/button";
 import { DocumentCard } from "@/components/ui/document-card";
 import { FactRow, FactRows } from "@/components/ui/fact-row";
 import { Label } from "@/components/ui/label";
 import { StatusBadge } from "@/components/ui/status-badge";
 import { Textarea } from "@/components/ui/textarea";
+import { ViewLink } from "@/components/ui/view-link";
 import { useWriteSubmit } from "@/components/ui/use-write-submit";
 import { sendMeetingSummary } from "@/lib/calls/meeting/actions";
 import type { SummaryVersion } from "@/lib/calls/meeting/types";
@@ -31,7 +32,10 @@ const fr = { meeting };
  * the message drafted by code from what was confirmed, read and corrected,
  * then « Envoyer aux participants » under it. Sent:
  * the last version, « Corriger et renvoyer » = the next one, from its text.
- * Someone else than the owner reads who is expected to send it.
+ * Someone else than the owner reads who is expected to send it. `skipHref`:
+ * « Passer » beside « Envoyer aux participants » — sending is never required
+ * (Sacha 04/12/2026: « je voudrais aussi pouvoir skip cette partie »): it
+ * opens the module's next screen, nothing is sent.
  */
 export function MeetingSummaryBlock({
   callId,
@@ -40,6 +44,7 @@ export function MeetingSummaryBlock({
   versions,
   canSend,
   ownerName,
+  skipHref,
 }: {
   callId: string;
   draft: string;
@@ -49,6 +54,7 @@ export function MeetingSummaryBlock({
   versions: SummaryVersion[];
   canSend: boolean;
   ownerName: string | null;
+  skipHref?: string;
 }) {
   const t = fr.meeting.summary;
   const last = versions[0] ?? null;
@@ -136,6 +142,14 @@ export function MeetingSummaryBlock({
           >
             {pending ? t.sending : t.send}
           </Button>
+          {!last && skipHref && (
+            <ViewLink
+              href={skipHref}
+              className={buttonVariants({ variant: "outline" })}
+            >
+              {t.skip}
+            </ViewLink>
+          )}
           {last && (
             <Button
               type="button"

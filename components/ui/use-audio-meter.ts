@@ -9,8 +9,9 @@ import { useCallback, useRef } from "react";
  * level (0 to 1) and writes the transforms directly, without a React render.
  */
 
-/** Height of a bar in silence, as a share of the meter: a row of dots. */
-export const AUDIO_METER_REST = 0.04;
+/** Least height of a bar in silence, as a share of the meter; a bar is never
+ * lower than it is wide, so silence reads as a row of dots. */
+const AUDIO_METER_REST = 0.04;
 
 /** One new bar every this many milliseconds: the scrolling speed. */
 const SLICE_MS = 55;
@@ -31,6 +32,7 @@ export function useAudioMeter() {
     sliceAt: 0,
     lastPush: 0,
     pitch: 0,
+    rest: AUDIO_METER_REST,
     row: null as HTMLSpanElement | null,
     reducedMotion: false,
   });
@@ -50,6 +52,10 @@ export function useAudioMeter() {
       s.sliceAt = now;
       const [a, b] = [bars[0], bars[1]] as HTMLElement[];
       s.pitch = a && b ? b.offsetLeft - a.offsetLeft : 0;
+      s.rest =
+        a && a.offsetHeight > 0
+          ? Math.max(AUDIO_METER_REST, a.offsetWidth / a.offsetHeight)
+          : AUDIO_METER_REST;
       s.reducedMotion = window.matchMedia(
         "(prefers-reduced-motion: reduce)",
       ).matches;
@@ -67,8 +73,7 @@ export function useAudioMeter() {
       // Catch up after a slow frame without drifting.
       s.sliceAt = Math.max(s.sliceAt + SLICE_MS, now - SLICE_MS);
       for (let i = 0; i < bars.length; i++) {
-        const height =
-          AUDIO_METER_REST + (1 - AUDIO_METER_REST) * (s.samples[i] ?? 0);
+        const height = s.rest + (1 - s.rest) * (s.samples[i] ?? 0);
         // `scale`, not `transform`: the resting class (Tailwind 4 `scale-y-*`)
         // sets `scale`, and the two would multiply.
         (bars[i] as HTMLElement).style.scale = `1 ${height}`;

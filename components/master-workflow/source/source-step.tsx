@@ -1,6 +1,5 @@
 import { IconDisc } from "@/components/icons";
 import { DocumentCard } from "@/components/ui/document-card";
-import { FactRow, FactRows } from "@/components/ui/fact-row";
 import { ToneCallout } from "@/components/ui/tone-callout";
 import { catalog } from "@/lib/i18n/fr/catalog";
 import { masterSource } from "@/lib/i18n/fr/master-source";
@@ -14,7 +13,6 @@ import { masterReceived } from "@/lib/i18n/fr/master-received";
 
 import { AudioFileActions } from "./audio-file-actions";
 import { AudioFileCard } from "@/components/master-workflow/shared/audio-file-card";
-import { MissingStemsRow } from "@/components/master-workflow/round/stems-row";
 import { ReplaceSourceButton } from "./newer-source";
 import { SourceChooser } from "./source-chooser";
 import { SourceImport } from "./source-import";
@@ -24,6 +22,9 @@ import {
   sourceGestureFirst,
   sourceTitleLabel,
 } from "./source-lead";
+import { NextLine } from "@/components/master-workflow/shared/next-line";
+import type { JourneyStep } from "@/lib/ui/journey";
+
 import { ReceivedSource, ReopenedLine } from "./source-received";
 import { SourceStart } from "./source-start";
 import type { SourceListItem } from "./source-title-list";
@@ -43,10 +44,13 @@ export function SourceStep({
   view,
   titleId,
   list,
+  steps = [],
 }: {
   view: SourceStepView;
   titleId: string | null;
   list: SourceListItem[];
+  // The title's journey: what follows a confirmed source (NextLine).
+  steps?: JourneyStep[];
 }) {
   const title = pickSourceTitle(view, titleId);
   if (!title) return <ToneCallout tone="info">{t.noTitle}</ToneCallout>;
@@ -55,15 +59,12 @@ export function SourceStep({
   // A master final received: its Source was done outside, the titles'
   // counts say nothing about it (Sacha, 29/11/2026).
   return (
-    <SourceFrame
-      view={view}
-      list={shown.received ? [] : list}
-      activeId={shown.id}
-    >
+    <SourceFrame>
       <TitleSource
         view={view}
         title={shown}
         label={sourceTitleLabel(shown, list)}
+        steps={steps}
       />
     </SourceFrame>
   );
@@ -73,10 +74,12 @@ function TitleSource({
   view,
   title,
   label,
+  steps,
 }: {
   view: SourceStepView;
   title: SourceTitle;
   label: string;
+  steps: JourneyStep[];
 }) {
   if (title.received)
     return <ReceivedSource view={view} title={title} file={title.received} />;
@@ -158,6 +161,10 @@ function TitleSource({
           )}
         </section>
       )}
+      {/* Done, final vocals: what follows, once (M-B3). */}
+      {current && !title.awaited && !title.newer && (
+        <NextLine steps={steps} after="source" />
+      )}
       {current && <CurrentSource view={view} title={title} current={current} />}
 
       {/* Who else waits, the final vocals included, is said once, by the
@@ -202,30 +209,14 @@ function CurrentSource({
     formatShortDay(current.confirmedAt),
     working,
   );
-  // The separated tracks the mix asks for, said where the source is
-  // confirmed, not discovered at the sending (audit du 29/11/2026, 16).
-  // Until the package left (the mix link's engineer) and never for a mix
-  // declared final.
-  const stemsMissing =
-    title.stems.count === 0 && !title.declared && view.engineer === null;
-  const plan = (current.plan || stemsMissing) && (
-    <FactRows>
-      {current.plan && (
-        <FactRow
-          label={t.plan.chosen}
-          value={current.plan === "wait" ? t.plan.wait : t.plan.anticipate}
-          source={t.plan.decidedBy(current.confirmedBy)}
-        />
-      )}
-      {stemsMissing && (
-        <MissingStemsRow
-          organizationId={view.organizationId}
-          masterId={title.id}
-          title={title.title}
-        />
-      )}
-    </FactRows>
-  );
+  // What was decided on the vocals, in the card's line; the separated
+  // tracks are asked where they block, in the Mixage's package (audit
+  // Master du 04/12/2026: said here and there).
+  const plan = current.plan ? (
+    <p className="text-body-sm text-[color:var(--text-secondary)]">
+      {current.plan === "wait" ? t.plan.waitDone : t.plan.anticipateDone}
+    </p>
+  ) : null;
   if (!current.version)
     return (
       <>
@@ -239,15 +230,17 @@ function CurrentSource({
         file={current.version}
         badge={{ tone: "success", label: fr.masterReceived.state.confirmed }}
         line={line}
-      >
-        {view.organizationId && (
-          <AudioFileActions
-            organizationId={view.organizationId}
-            masterId={title.id}
-            file={current.version}
-          />
-        )}
-      </AudioFileCard>
+
+        menu={
+          view.organizationId && (
+            <AudioFileActions
+              organizationId={view.organizationId}
+              masterId={title.id}
+              file={current.version}
+            />
+          )
+        }
+      />
       {plan}
     </>
   );

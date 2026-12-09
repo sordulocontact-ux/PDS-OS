@@ -7,22 +7,16 @@ import {
   PlatformRow,
   type PlatformLine,
 } from "@/components/distribution/platforms/platform-row";
-import {
-  PrepareNextLink,
-  prepareNextOf,
-} from "@/components/distribution/dossier/prepare-next-link";
 import { buttonVariants, ButtonRoll } from "@/components/ui/button";
-import { FactRow, FactRows } from "@/components/ui/fact-row";
+import { FactSourceHint } from "@/components/ui/fact-source-hint";
 import { ToneCallout } from "@/components/ui/tone-callout";
 import { ViewLink } from "@/components/ui/view-link";
-import { isOpen } from "@/lib/distribution/anomalies";
 import type { DistributionContext } from "@/lib/distribution/journey-context";
 import { platformLabel } from "@/lib/distribution/platforms";
 import { distribution } from "@/lib/i18n/fr/distribution";
 import { distributionJourney } from "@/lib/i18n/fr/distribution-journey";
 import {
   distributionStepHref,
-  distributionViewHref,
 } from "@/lib/ui/distribution-steps";
 import { formatShortDay, formatShortInstant } from "@/lib/utils/day";
 
@@ -32,10 +26,10 @@ const t = fr.distributionJourney.platforms;
 const p = fr.distribution.platforms;
 
 /**
- * « Plateformes » (proto `platformsView`): the public availability, then
- * each platform's link — the detection's proposed with its source, never a
- * verification — and what a person saw by opening it; the anomalies they
- * opened.
+ * « Plateformes » (audit du 04/12/2026, lot 8): the public availability in
+ * a line, then one card per platform — the link the detection proposed or
+ * a person pasted, never a verification — and what a person saw by opening
+ * it; the anomalies they opened.
  */
 export function PlatformsStep({ ctx }: { ctx: DistributionContext }) {
   const view = ctx.platforms;
@@ -74,7 +68,7 @@ export function PlatformsStep({ ctx }: { ctx: DistributionContext }) {
         : null,
       seen:
         x.verification === "verified" && x.observedOn
-          ? t.seenLine(formatShortDay(x.observedOn), x.territory)
+          ? t.seenLine(formatShortDay(x.observedOn, { bare: true }), x.territory)
           : null,
       proof: x.proof
         ? { label: t.proofLabel(x.proof.name), href: x.proof.href }
@@ -91,121 +85,62 @@ export function PlatformsStep({ ctx }: { ctx: DistributionContext }) {
       .sort((a, b) =>
         (b.verified?.at ?? "").localeCompare(a.verified?.at ?? ""),
       )[0]?.territory ?? "";
-  const anomalies = ctx.anomalies.filter((a) => a.platform);
-  const prepare = closed ? null : prepareNextOf(ctx);
   const done = step?.status === "done";
   return (
     <div className="flex flex-col gap-4">
-      <FactRows>
-        <FactRow
-          label={t.availability}
-          value={
-            <b className="font-semibold">
-              {p.availabilityStates[view.availability.state]}
-            </b>
-          }
-          source={t.summary(
-            view.availability.verified,
-            declared
-              ? t.declaredBy(
-                  formatShortInstant(declared.declaredAt),
-                  declared.declaredBy,
-                  Boolean(declared.proof || declared.proofUrl),
-                )
-              : null,
-          )}
-          state={{
-            tone: view.availability.verified === 5 ? "success" : "neutral",
-            label: t.count(view.availability.verified),
-          }}
-          side={
-            mine && view.canEdit && !declared ? (
-              <DeclareAvailability projectId={ctx.project.id} />
-            ) : null
-          }
-        />
-      </FactRows>
-      {step?.status === "waiting" && (
-        <ToneCallout
-          tone="warning"
-          as="div"
-          contentClassName="flex flex-col gap-2"
-        >
-          <span>{t.waitingDetection(ctx.paramsData.releaseDay)}</span>
-          {mine && <DetectNow projectId={ctx.project.id} />}
-        </ToneCallout>
-      )}
-      <div className="flex flex-wrap items-center justify-between gap-2">
-        <h3 className="text-[length:var(--type-body-md)] font-semibold">
-          {t.list}
-        </h3>
-        {mine && view.canEdit && <AddPlatform projectId={ctx.project.id} />}
-      </div>
-      <div className="flex flex-col overflow-hidden rounded-xl border border-[color:var(--border-hairline)] bg-card">
-        {lines.map((line) => (
-          <PlatformRow
-            key={line.platform}
-            projectId={ctx.project.id}
-            line={line}
-            canAct={mine}
-            organizationId={view.organizationId}
-            territory={territory}
-            members={ctx.closure.members}
-            ownerPersonId={ctx.project.ownerPersonId}
+      {/* « Disponibilité publique » as a line (no « libellé | valeur »
+          grid): its state, how many are verified; who declared it in ⓘ. */}
+      <div className="flex flex-wrap items-center justify-between gap-3 rounded-xl border border-[color:var(--border-hairline)] bg-card px-4 py-3">
+        <span className="flex flex-wrap items-center gap-x-2 gap-y-0.5">
+          <span>{t.availability}</span>
+          <span className="text-[color:var(--text-secondary)]">
+            {p.availabilityStates[view.availability.state]} · {t.count(view.availability.verified)}
+          </span>
+          <FactSourceHint
+            label={t.summary(
+              view.availability.verified,
+              declared
+                ? t.declaredBy(
+                    formatShortInstant(declared.declaredAt),
+                    declared.declaredBy,
+                    Boolean(declared.proof || declared.proofUrl),
+                  )
+                : null,
+            )}
           />
-        ))}
+        </span>
+        {mine && view.canEdit && !declared && <DeclareAvailability projectId={ctx.project.id} />}
       </div>
-      {anomalies.length > 0 && (
-        <>
-          <div className="flex flex-wrap items-center justify-between gap-2">
-            <h3 className="text-[length:var(--type-body-md)] font-semibold">
-              {t.anomalies}
-            </h3>
-            <ViewLink
-              href={distributionViewHref(
-                ctx.project.id,
-                "anomalies",
-                ctx.releaseId,
-              )}
-              className={buttonVariants({ variant: "link", size: "sm" })}
-            >
-              <ButtonRoll>{t.allAnomalies}</ButtonRoll>
-            </ViewLink>
-          </div>
-          <FactRows>
-            {anomalies.map((a) => (
-              <FactRow
-                key={a.id}
-                label={`${fr.distribution.anomalies.kinds[a.kind]} · ${platformLabel({ platform: a.platform ?? "", label: null })}`}
-                value={`« ${a.description} »`}
-                source={[
-                  fr.distribution.anomalies.correctIn(
-                    fr.distribution.anomalies.modules[a.module],
-                  ),
-                  a.action
-                    ? t.anomalyAction(
-                        a.action,
-                        a.ownerName,
-                        a.dueOn ? formatShortDay(a.dueOn) : null,
-                      )
-                    : null,
-                ]
-                  .filter(Boolean)
-                  .join(" · ")}
-                state={{
-                  tone: isOpen(a) ? "danger" : "neutral",
-                  label: fr.distribution.anomalies.states[a.state],
-                }}
-                side={
-                  prepare && isOpen(a) ? (
-                    <PrepareNextLink next={prepare} />
-                  ) : null
-                }
-              />
-            ))}
-          </FactRows>
-        </>
+      {/* The detection only helps: a person pastes the links (D-B4). */}
+      {step?.status === "waiting" && (
+        <div className="flex flex-wrap items-center justify-between gap-3 text-body-sm text-[color:var(--text-secondary)]">
+          <span>{t.detectionLine(ctx.paramsData.releaseDay)}</span>
+          {mine && <DetectNow projectId={ctx.project.id} />}
+        </div>
       )}
+      <div className="@container">
+        <div className="grid grid-cols-1 gap-3 @md:grid-cols-2">
+          {lines.map((line) => (
+            <PlatformRow
+              key={line.platform}
+              projectId={ctx.project.id}
+              line={line}
+              canAct={mine}
+              organizationId={view.organizationId}
+              territory={territory}
+              members={ctx.closure.members}
+              ownerPersonId={ctx.project.ownerPersonId}
+            />
+          ))}
+          {mine && view.canEdit && (
+            <div className="flex min-h-28 items-center justify-center rounded-xl border-[1.5px] border-dashed border-[color:var(--border-default)] p-4">
+              <AddPlatform projectId={ctx.project.id} />
+            </div>
+          )}
+        </div>
+      </div>
+      {/* The anomalies they opened are in the « Anomalies » frame of the
+          head (anomalies-aside.tsx), with the module where each is fixed. */}
       {closed ? (
         <ToneCallout
           tone="warning"

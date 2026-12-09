@@ -2,8 +2,8 @@
 
 import { useEffect, useRef } from "react";
 
-import { Field } from "@/components/auth/field";
-import { FieldError, FormMessage } from "@/components/auth/form-message";
+import { FormMessage } from "@/components/auth/form-message";
+import { SpendFormHead } from "@/components/budget/spend-form-head";
 import { SupplierField } from "@/components/budget/supplier-field";
 import { VatField } from "@/components/budget/vat-field";
 import {
@@ -13,15 +13,15 @@ import {
   useRecurringForm,
   type RecurringInitial,
 } from "@/components/finance/recurring/use-recurring-form";
-import { CheckboxField } from "@/components/ui/checkbox-field";
-import { ChipChoice } from "@/components/ui/chip-choice";
+import { OptionSelect } from "@/components/framing/option-select";
 import { DialogFormActions } from "@/components/ui/dialog-form-actions";
-import { Label } from "@/components/ui/label";
+import { FormRow, FormRowInput, FormRows } from "@/components/ui/form-row";
 import { SearchSelect } from "@/components/ui/search-select";
+import { SegmentedControl } from "@/components/ui/segmented-control";
 import { useWriteSubmit } from "@/components/ui/use-write-submit";
 import type { SpendDraft } from "@/lib/budget/spend-draft";
 import {
-  RECURRING_FREQUENCIES,
+  isRecurringFrequency,
   type RecurringCharge,
 } from "@/lib/finance/recurring";
 import {
@@ -39,8 +39,9 @@ const fr = { financeRecurring };
 
 /**
  * The one form of a recurring charge, to create it or change it (Ibé,
- * 17/11/2026): label, amount HT and VAT, budget (a cost center or « Hors
- * budget »), supplier, frequency, first due day, last day, and whether it
+ * 17/11/2026): label, amount HT and VAT, budget (a cost center; « Hors
+ * budget » only shown for a charge already there, to range it in a budget:
+ * Ibé, 30/11/2026), supplier, frequency, first due day, last day, and whether it
  * is debited on its own. Missing fields turn red at the first try only.
  * `initial`: a new charge already filled; `charge`: the one changed;
  * `draft` / `onDraft`: the fields shared with a one-off spend, taken over
@@ -70,7 +71,11 @@ export function RecurringForm({
   const root = useRef<HTMLFormElement>(null);
   const submit = useWriteSubmit(onDone, done.created);
   const { v, set, cents, shown, missing, tried, setTried, toInput } =
-    useRecurringForm(charge, draft ? initialOfDraft(draft, initial) : initial);
+    useRecurringForm(
+      charge,
+      draft ? initialOfDraft(draft, initial) : initial,
+      budgets.length,
+    );
 
   useEffect(() => {
     onDraft?.(
@@ -93,9 +98,12 @@ export function RecurringForm({
     v.supplierName,
   ]);
 
+  // « Hors budget » stays an option only for a charge already off budget,
+  // shown so that its budget can be chosen; a new one never goes there.
+  const wasOffBudget = charge?.target.kind === "off_budget";
   const envelopes = {
-    "": t.envelopePlaceholder,
-    [OFF]: t.offBudget,
+    "": budgets.length === 0 ? t.envelopeEmpty : t.envelopePlaceholder,
+    ...(wasOffBudget ? { [OFF]: t.offBudget } : {}),
     ...Object.fromEntries(
       [...budgets]
         .sort((a, b) => a.name.localeCompare(b.name, "fr"))
@@ -125,88 +133,43 @@ export function RecurringForm({
   }
 
   return (
-    <form ref={root} noValidate onSubmit={send} className="flex flex-col gap-5">
-      <div className="grid gap-5 sm:grid-cols-2">
-        <Field
-          name="amount"
-          label={t.amount}
-          aria-required
-          inputMode="decimal"
-          autoComplete="off"
-          value={v.amount}
-          error={shown.amount}
-          onChange={(e) => set({ amount: e.target.value })}
-        />
-        <VatField
-          id="recurring-vat"
-          value={v.vat}
-          amountCents={cents}
-          onChange={(vat) => set({ vat })}
-        />
-      </div>
-      <Field
-        name="label"
-        label={t.label}
-        aria-required
-        maxLength={200}
-        autoComplete="off"
-        value={v.label}
-        error={shown.label}
-        onChange={(e) => set({ label: e.target.value })}
+    <form ref={root} noValidate onSubmit={send} className="flex flex-col gap-6">
+      {/* As a one-off spend's form and the charge's sheet (Sacha
+          30/11/2026): what it is and its amount on top, its facts in rows. */}
+      <SpendFormHead
+        label={v.label}
+        amount={v.amount}
+        labelError={shown.label}
+        amountError={shown.amount}
+        onLabel={(label) => set({ label })}
+        onAmount={(amount) => set({ amount })}
       />
-      <div className="grid gap-1.5">
-        <Label htmlFor="recurring-envelope" required>
-          {t.envelope}
-        </Label>
-        <SearchSelect
-          id="recurring-envelope"
-          label={t.envelope}
-          required
-          options={envelopes}
-          value={v.envelope}
-          onChange={(envelope) => set({ envelope })}
-          searchPlaceholder={t.envelopeSearch}
-          emptyLabel={t.envelopeNone}
-          invalid={Boolean(shown.envelope)}
-          describedBy={shown.envelope ? "recurring-envelope-error" : undefined}
-          fill
-        />
-        {shown.envelope && (
-          <FieldError id="recurring-envelope-error">
-            {shown.envelope}
-          </FieldError>
-        )}
-      </div>
-      <SupplierField
-        contactId={v.supplierContactId}
-        name={v.supplierName}
-        onChange={({ contactId, name }) =>
-          set({ supplierContactId: contactId, supplierName: name })
-        }
-      />
-      <ChipChoice
-        name="frequency"
-        legend={t.frequency}
-        required
-        fill
-        options={RECURRING_FREQUENCIES.map((value) => ({
-          value,
-          label: fr.financeRecurring.frequencies[value],
-        }))}
-        value={v.frequency}
-        onChange={(frequency) => frequency && set({ frequency })}
-      />
-      <div className="grid gap-5 sm:grid-cols-2">
-        <Field
+      <FormRows>
+        <FormRow label={t.frequency} htmlFor="recurring-frequency" required>
+          <OptionSelect
+            id="recurring-frequency"
+            required
+            fill
+            label={t.frequency}
+            options={fr.financeRecurring.frequencies}
+            value={v.frequency}
+            onChange={(frequency) =>
+              isRecurringFrequency(frequency) && set({ frequency })
+            }
+          />
+        </FormRow>
+        <FormRowInput
+          id="firstOn"
           name="firstOn"
           type="date"
           label={t.firstOn}
-          aria-required
+          required
           value={v.firstOn}
           error={shown.firstOn}
           onChange={(e) => set({ firstOn: e.target.value })}
         />
-        <Field
+        <FormRowInput
+          id="endsOn"
           name="endsOn"
           type="date"
           label={t.endsOn}
@@ -214,13 +177,64 @@ export function RecurringForm({
           error={shown.endsOn}
           onChange={(e) => set({ endsOn: e.target.value })}
         />
-      </div>
-      <CheckboxField
-        name="autopaid"
-        label={t.autopaid}
-        checked={v.autopaid}
-        onChange={(autopaid) => set({ autopaid })}
-      />
+        <FormRow
+          label={t.envelope}
+          htmlFor="recurring-envelope"
+          required
+          error={shown.envelope}
+          errorId="recurring-envelope-error"
+          hint={
+            v.envelope === OFF ? (
+              <span className="text-[color:var(--tone-warning-fg)]">
+                {t.offBudgetHint}
+              </span>
+            ) : undefined
+          }
+        >
+          <SearchSelect
+            id="recurring-envelope"
+            label={t.envelope}
+            required
+            options={envelopes}
+            value={v.envelope}
+            onChange={(envelope) => set({ envelope })}
+            searchPlaceholder={t.envelopeSearch}
+            emptyLabel={t.envelopeNone}
+            invalid={Boolean(shown.envelope)}
+            describedBy={
+              shown.envelope ? "recurring-envelope-error" : undefined
+            }
+            fill
+          />
+        </FormRow>
+        <VatField
+          id="recurring-vat"
+          value={v.vat}
+          amountCents={cents}
+          onChange={(vat) => set({ vat })}
+        />
+        <SupplierField
+          contactId={v.supplierContactId}
+          name={v.supplierName}
+          onChange={({ contactId, name }) =>
+            set({ supplierContactId: contactId, supplierName: name })
+          }
+        />
+        <FormRow label={fr.financeRecurring.sheet.payment}>
+          <SegmentedControl
+            aria-label={fr.financeRecurring.sheet.payment}
+            className="self-start"
+            options={[
+              { value: "manual", label: t.paymentChoices.manual },
+              { value: "auto", label: t.paymentChoices.auto },
+            ]}
+            value={v.autopaid ? "auto" : "manual"}
+            onChange={(choice) =>
+              choice && set({ autopaid: choice === "auto" })
+            }
+          />
+        </FormRow>
+      </FormRows>
       {tried && missing > 0 && (
         <FormMessage kind="error">{t.missingCount(missing)}</FormMessage>
       )}

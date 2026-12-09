@@ -8,6 +8,9 @@ import { FormMessage } from "@/components/auth/form-message";
 import { OptionSelect } from "@/components/projects/option-select";
 import { DialogFormActions } from "@/components/ui/dialog-form-actions";
 import { FilePickField } from "@/components/ui/file-pick-field";
+import { FormMore } from "@/components/ui/form-more";
+import { FormRows } from "@/components/ui/form-row";
+import { ChipChoice } from "@/components/ui/chip-choice";
 import { MAX_MASTER_FILE_BYTES } from "@/lib/catalog/file-rules";
 import {
   WORK_STATUSES,
@@ -125,52 +128,44 @@ export function WorkFileForm({
       }}
     >
       {error && <FormMessage kind="error">{error}</FormMessage>}
-      {mode === "file" && !item && (
-        <>
-          <FilePickField
-            id="work-file"
-            label={t.fields.file}
-            hint={t.limit}
-            chosenLabel={(name) => name}
-            file={file}
-            error={tried ? fileError : null}
-            onFile={setFile}
-          />
-          <Field
-            name="description"
-            label={t.fields.description}
-            hint={t.fields.descriptionHint}
-            maxLength={200}
-            value={description}
-            onChange={(e) => setDescription(e.target.value)}
-          />
-        </>
-      )}
-      {mode === "link" && (
-        <>
-          <Field
-            name="label"
-            label={t.fields.label}
-            aria-required
-            maxLength={200}
-            value={label}
-            error={tried ? (labelError ?? undefined) : undefined}
-            onChange={(e) => setLabel(e.target.value)}
-          />
-          <Field
-            name="url"
-            type="url"
-            label={t.fields.url}
-            hint={t.fields.urlHint}
-            aria-required
-            maxLength={2000}
-            value={url}
-            error={tried ? (urlError ?? undefined) : undefined}
-            onChange={(e) => setUrl(e.target.value)}
-          />
-        </>
-      )}
-      <div className="grid gap-3 sm:grid-cols-2">
+      <FormRows>
+        {mode === "file" && !item && (
+          <>
+            <FilePickField
+              id="work-file"
+              label={t.fields.file}
+              hint={t.limit}
+              chosenLabel={(name) => name}
+              file={file}
+              error={tried ? fileError : null}
+              onFile={setFile}
+            />
+          </>
+        )}
+        {mode === "link" && (
+          <>
+            <Field
+              name="label"
+              label={t.fields.label}
+              aria-required
+              maxLength={200}
+              value={label}
+              error={tried ? (labelError ?? undefined) : undefined}
+              onChange={(e) => setLabel(e.target.value)}
+            />
+            <Field
+              name="url"
+              type="url"
+              label={t.fields.url}
+              hint={t.fields.urlHint}
+              aria-required
+              maxLength={2000}
+              value={url}
+              error={tried ? (urlError ?? undefined) : undefined}
+              onChange={(e) => setUrl(e.target.value)}
+            />
+          </>
+        )}
         <OptionSelect
           name="sessionId"
           label={t.fields.session}
@@ -181,14 +176,38 @@ export function WorkFileForm({
           defaultValue={sessionId}
           onValueChange={setSessionId}
         />
-        <OptionSelect
+        <ChipChoice
           name="status"
-          label={t.fields.status}
-          items={{ [NONE]: t.noStatus, ...t.statuses }}
-          defaultValue={status}
-          onValueChange={setStatus}
+          legend={t.fields.status}
+          options={WORK_STATUSES.map((s) => ({
+            value: s,
+            label: t.statuses[s],
+          }))}
+          value={workStatus}
+          onChange={(next) => setStatus(next ?? NONE)}
+          deselectable
         />
-      </div>
+        {mode === "file" && !item && (
+          <FormMore
+            items={[
+              {
+                key: "description",
+                label: t.fields.description,
+                content: (
+                  <Field
+                    name="description"
+                    label={t.fields.description}
+                    placeholder={t.fields.descriptionHint}
+                    maxLength={200}
+                    value={description}
+                    onChange={(e) => setDescription(e.target.value)}
+                  />
+                ),
+              },
+            ]}
+          />
+        )}
+      </FormRows>
       <DialogFormActions
         onCancel={onDone}
         submitLabel={t.save}

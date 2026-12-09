@@ -18,7 +18,7 @@ export const productionChecklist = {
   add: {
     open: "Ajouter une tâche",
     title: "Tâche",
-    who: "Qui la fait",
+    who: "Qui",
     nobody: "Personne pour l'instant",
     due: "Échéance",
     submit: "Ajouter",

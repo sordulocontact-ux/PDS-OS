@@ -18,13 +18,7 @@ import {
   namedMembers,
   ownedLaunchedProject,
 } from "@/lib/assistant/propose/targets";
-import {
-  parseSaidBudgetStatus,
-  parseSaidEuros,
-} from "@/lib/assistant/verbatim";
-import { centsToEuros } from "@/lib/assistant/drafts";
 import { routes } from "@/lib/auth/redirects";
-import { BUDGET_FAMILIES } from "@/lib/budget/types";
 import { fr } from "@/lib/i18n/fr";
 
 const project = z
@@ -112,98 +106,6 @@ export function proposeTaskTool({
         changes,
         warnings,
         source: { label: target.title, href: routes.projectWork(target.id) },
-      });
-    },
-  });
-}
-
-/**
- * propose_budget_line: a new spend of a launched project (its owner only).
- * Amount and state come from the user's words, read by code; existing lines
- * are never read (the budget stays out of PO's answers).
- */
-export function proposeBudgetLineTool({
-  access,
-  verbatim,
-  pagePath,
-}: ProposeContext) {
-  return tool({
-    description:
-      "Prépare une nouvelle ligne de dépense dans le budget d'un projet lancé : libellé, montant, état (prévu, engagé, payé), poste (transport, hébergement, restauration, livraison de repas, per diem, studio, prestations, photo et vidéo…), note. Seul le chef de projet responsable peut en créer. N'enregistre RIEN : l'utilisateur relit le formulaire pré-rempli et enregistre lui-même.",
-    inputSchema: z.object({
-      project,
-      label: z.string().min(1).max(200).describe("Ce que paie la dépense"),
-      amount: said("Montant en euros"),
-      status: said(
-        "État de la dépense dans les mots de l'utilisateur (« déjà payé », « engagé »)",
-      ),
-      family: z
-        .enum(BUDGET_FAMILIES)
-        .optional()
-        .describe("Poste de la dépense, seulement s'il est clair"),
-      note: z.string().max(1000).optional(),
-    }),
-    execute: async (input) => {
-      const t = fr.assistantRecords;
-      const labels = fr.budget.form;
-      const warnings: string[] = [];
-      const target = await ownedLaunchedProject(
-        access,
-        input.project,
-        pagePath,
-        warnings,
-      );
-      if (isRefusal(target)) return target;
-
-      const amountQuote = verbatim.quote(input.amount);
-      const cents = amountQuote ? parseSaidEuros(amountQuote) : null;
-      if (input.amount && cents === null)
-        warnings.push(fr.assistant.drafts.notSaid(labels.amount));
-      const statusQuote = verbatim.quote(input.status);
-      const status = statusQuote ? parseSaidBudgetStatus(statusQuote) : null;
-      if (input.status && !status)
-        warnings.push(fr.assistant.drafts.notSaid(labels.status));
-
-      const changes: DraftChange[] = [];
-      change(changes, t.labels.project, null, target.title);
-      change(changes, labels.label, null, input.label.trim());
-      change(
-        changes,
-        labels.amount,
-        null,
-        cents !== null ? `${centsToEuros(cents)} €` : null,
-      );
-      change(
-        changes,
-        labels.status,
-        null,
-        status ? fr.budget.statuses[status] : null,
-      );
-      change(
-        changes,
-        labels.family,
-        null,
-        input.family ? fr.budget.families[input.family] : null,
-      );
-      change(changes, labels.note, null, input.note?.trim());
-
-      return proposalResult({
-        draft: {
-          kind: "budgetLine",
-          projectId: target.id,
-          projectTitle: target.title,
-          values: {
-            label: input.label.trim(),
-            amount: centsToEuros(cents),
-            status,
-            family: input.family ?? null,
-            note: input.note?.trim() ?? "",
-          },
-        },
-        title: t.titles.createBudgetLine(input.label.trim()),
-        changes,
-        warnings,
-        source: { label: target.title, href: routes.projectBudget(target.id) },
       });
     },
   });

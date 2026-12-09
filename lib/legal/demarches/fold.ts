@@ -4,9 +4,12 @@
 // view; the ones that wait for another step (locked) fold under « Plus tard
 // · N », the finished ones under « Faites · N », the struck out ones (an
 // abandoned title's) under « Abandonnées · N », after the open ones
-// and before the Sortie. The Dossier, a title's own steps and « Prêt pour la
-// sortie » never fold. Only the spine's view: Travail, the home and the
-// steps' prerequisites read the journey as it is. Pure, client-safe.
+// and before the Sortie. The Dossier folds once its four steps are done
+// (« Dossier · fait », retour d'Ibé du 30/11/2026: « les étapes validées en
+// haut du dossier, les replier »), unfolded while one of them is open; a
+// title's own steps and « Prêt pour la sortie » never fold. Only the
+// spine's view: Travail, the home and the steps' prerequisites read the
+// journey as it is. Pure, client-safe.
 
 import { legalDemarches } from "@/lib/i18n/fr/legal-demarches";
 import { isLocked, type JourneyStep } from "@/lib/ui/journey";
@@ -20,10 +23,20 @@ export const LEGAL_DONE_GROUP = "legal-done";
 // Struck out (an abandoned title's): apart from the done ones, never read as
 // done (audit du 29/11/2026).
 export const LEGAL_STRUCK_GROUP = "legal-struck";
+export const LEGAL_DOSSIER_GROUP = "legal-dossier";
 export const LEGAL_FOLDS = [
+  LEGAL_DOSSIER_GROUP,
   LEGAL_LATER_GROUP,
   LEGAL_DONE_GROUP,
   LEGAL_STRUCK_GROUP,
+];
+
+// The Dossier's steps (lib/legal/journey.ts).
+const DOSSIER_KEYS: readonly string[] = [
+  "inventory",
+  "framing",
+  "confirmation",
+  "plan",
 ];
 
 // A démarche's step: its kind (`person:`, `split:`…) or a person's fiche.
@@ -32,6 +45,23 @@ const isDemarche = (step: JourneyStep) =>
   PREFIXES.includes(step.key.slice(0, step.key.indexOf(":")));
 
 export function foldDemarches(steps: JourneyStep[]): JourneyStep[] {
+  return foldDossier(foldOpenDemarches(steps));
+}
+
+/** The Dossier under one fold once every step of it is done. */
+function foldDossier(steps: JourneyStep[]): JourneyStep[] {
+  const dossier = steps.filter((s) => DOSSIER_KEYS.includes(s.key));
+  if (dossier.length === 0 || dossier.some((s) => s.status !== "done"))
+    return steps;
+  const label = fr.legalDemarches.groups.dossierDone;
+  return steps.map((s) =>
+    DOSSIER_KEYS.includes(s.key)
+      ? { ...s, group: label, groupKey: LEGAL_DOSSIER_GROUP }
+      : s,
+  );
+}
+
+function foldOpenDemarches(steps: JourneyStep[]): JourneyStep[] {
   const later = steps.filter((s) => isDemarche(s) && isLocked(s.status));
   const done = steps.filter((s) => isDemarche(s) && s.status === "done");
   const struck = steps.filter((s) => isDemarche(s) && s.status === "obsolete");

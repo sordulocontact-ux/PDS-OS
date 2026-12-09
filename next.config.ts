@@ -31,6 +31,7 @@ const nextConfig: NextConfig = {
         "/api/projects/[projectId]/framing-brief",
         "/api/projects/[projectId]/strategy-documents/[documentId]",
         "/api/projects/[projectId]/marketing-reports/[reportId]",
+        "/api/projects/[projectId]/marketing-plan",
         "/api/contracts/[contractId]/document",
         // The contract a person downloads from their page (/c/).
         "/c/[token]/contrat/[contractId]",

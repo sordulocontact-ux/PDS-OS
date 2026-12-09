@@ -18,7 +18,9 @@
 // adapter shares the Auteur category and an arranger the Compositeur one,
 // with the share the dossier gives them within it.
 
-import { FULL, unitsOf } from "@/lib/legal/splits/shares";
+// Relative, to an import-free module: scripts/sharing-rule.test.mjs runs
+// this file in node as is.
+import { FULL, unitsOf } from "../splits/units";
 
 export type Category = "author" | "composer" | "publisher";
 type Fractions = Partial<Record<Category, [number, number]>>;

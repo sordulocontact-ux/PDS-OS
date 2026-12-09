@@ -16,7 +16,7 @@ import { cn } from "@/lib/utils";
  * the search left the top band for the navigation): drawn as a navigation
  * entry, « Rechercher… » and ⌘K; the magnifier alone, its label in a
  * tooltip, when the sidebar is collapsed to icons. The app's search
- * (AppSearch) and Finance's (FinanceSearch).
+ * (AppSearch), which also searches Finance.
  */
 export function SearchTrigger({
   label,

@@ -84,7 +84,7 @@ export function ShootFilesSection({
           })}
         </ul>
         <FactList
-          emptyLabel={fr.productionShoot.state.notFilled}
+          hideEmpty
           facts={[
             {
               label: t.location,

@@ -6,9 +6,9 @@ import { Field } from "@/components/auth/field";
 import { FormMessage } from "@/components/auth/form-message";
 import { ConfirmButton } from "@/components/ui/confirm-button";
 import { DialogFormActions } from "@/components/ui/dialog-form-actions";
-import { FormSection } from "@/components/ui/form-section";
-import { Label } from "@/components/ui/label";
-import { SearchSelect } from "@/components/ui/search-select";
+import { SearchSelectRow } from "@/components/finance/search-select-row";
+import { FormMore } from "@/components/ui/form-more";
+import { FormRows } from "@/components/ui/form-row";
 import { useWriteSubmit } from "@/components/ui/use-write-submit";
 import { addReminder, removeReminder } from "@/lib/finance/invoice-actions";
 import {
@@ -127,9 +127,9 @@ export function ReminderForm({
         ref={root}
         noValidate
         onSubmit={send}
-        className="flex flex-col gap-5"
+        className="flex flex-col gap-6"
       >
-        <div className="grid gap-5 sm:grid-cols-2">
+        <FormRows>
           <Field
             name="reminder-on"
             type="date"
@@ -139,52 +139,52 @@ export function ReminderForm({
             error={tried ? error : undefined}
             onChange={(e) => setRemindedOn(e.target.value)}
           />
-          <div className="grid gap-1.5">
-            <Label htmlFor="reminder-channel">{t.channel}</Label>
-            <SearchSelect
-              id="reminder-channel"
-              label={t.channel}
-              options={Object.fromEntries(
-                REMINDER_CHANNELS.map((c) => [
-                  c,
-                  fr.clientInvoices.channels[c],
-                ]),
-              )}
-              value={channel}
-              onChange={(v) => isReminderChannel(v) && setChannel(v)}
-              searchPlaceholder={fr.treasury.incomeForm.search}
-              emptyLabel={fr.treasury.incomeForm.noMatch}
-              fill
-            />
-          </div>
-        </div>
-        <Field
-          name="reminder-note"
-          label={t.note}
-          maxLength={500}
-          autoComplete="off"
-          value={note}
-          onChange={(e) => setNote(e.target.value)}
-        />
-        <FormSection title={t.nextTitle}>
-          <div className="grid gap-5 sm:grid-cols-2">
-            <Field
-              name="reminder-next"
-              label={t.nextAction}
-              maxLength={300}
-              autoComplete="off"
-              value={nextAction}
-              onChange={(e) => setNextAction(e.target.value)}
-            />
-            <Field
-              name="reminder-next-on"
-              type="date"
-              label={t.nextActionOn}
-              value={nextActionOn}
-              onChange={(e) => setNextActionOn(e.target.value)}
-            />
-          </div>
-        </FormSection>
+          <SearchSelectRow
+            id="reminder-channel"
+            label={t.channel}
+            options={Object.fromEntries(
+              REMINDER_CHANNELS.map((c) => [c, fr.clientInvoices.channels[c]]),
+            )}
+            value={channel}
+            onChange={(v) => isReminderChannel(v) && setChannel(v)}
+          />
+          <Field
+            name="reminder-note"
+            label={t.note}
+            maxLength={500}
+            autoComplete="off"
+            value={note}
+            onChange={(e) => setNote(e.target.value)}
+          />
+          <FormMore
+            items={[
+              {
+                key: "next",
+                label: t.nextTitle,
+                filled: Boolean(nextAction || nextActionOn),
+                content: (
+                  <>
+                    <Field
+                      name="reminder-next"
+                      label={t.nextAction}
+                      maxLength={300}
+                      autoComplete="off"
+                      value={nextAction}
+                      onChange={(e) => setNextAction(e.target.value)}
+                    />
+                    <Field
+                      name="reminder-next-on"
+                      type="date"
+                      label={t.nextActionOn}
+                      value={nextActionOn}
+                      onChange={(e) => setNextActionOn(e.target.value)}
+                    />
+                  </>
+                ),
+              },
+            ]}
+          />
+        </FormRows>
         {submit.error && <FormMessage kind="error">{submit.error}</FormMessage>}
         <DialogFormActions
           pending={submit.pending}

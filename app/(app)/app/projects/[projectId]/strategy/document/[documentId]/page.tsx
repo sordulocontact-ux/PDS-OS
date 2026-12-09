@@ -25,12 +25,13 @@ export default async function StrategyDocumentPage({
     .maybeSingle();
   if (!doc) notFound();
   redirect(
+    // The Plan de sortie is now an export: its stored versions as PDFs.
     doc.kind === "release_plan"
-      ? `${routes.projectStrategyReleasePlan(projectId, 8)}&v=${doc.version}`
+      ? routes.projectStrategyDocumentPdf(projectId, documentId)
       : doc.kind === "press_kit"
         ? `${routes.projectStrategyPressKit(projectId, 8)}&v=${doc.version}`
         : doc.kind === "brief"
-          ? routes.projectStrategyBriefVersion(projectId, doc.version)
+          ? routes.projectMarketingStrategy(projectId, "brief")
           : routes.projectStrategy(projectId),
   );
 }

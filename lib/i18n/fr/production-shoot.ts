@@ -390,7 +390,7 @@ export const productionShoot = {
     dialogDescription:
       "La tâche rejoint le Travail du projet ; la personne choisie est prévenue.",
     taskTitle: "Tâche",
-    assignee: "Personne",
+    assignee: "Qui",
     assigneePlaceholder: "Choisir",
     due: "Échéance",
     missingAssignee: "Choisissez qui s'en charge.",

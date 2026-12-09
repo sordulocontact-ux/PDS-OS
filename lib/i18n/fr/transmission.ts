@@ -30,6 +30,10 @@ export const transmission = {
       budget: "Budget prévisionnel",
       priority: "Priorité",
       titles: "Titres rattachés",
+      // A collective's title and its guests (03/12/2026): « avec Aya Nour ».
+      guestsOn: (names: string[]) =>
+        `avec ${new Intl.ListFormat("fr-FR", { type: "conjunction" }).format(names)}`,
+      noGuest: "sans invité",
       creatives: "Direction créative",
       context: "Contexte initial",
       none: "Pas encore renseigné",

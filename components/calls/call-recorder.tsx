@@ -13,6 +13,7 @@ import {
   type RecorderSource,
 } from "@/components/calls/recorder-media";
 import { RecorderStart } from "@/components/calls/recorder-start";
+import { useInDesktopApp } from "@/components/desktop/use-in-desktop-app";
 import { RecordingLive } from "@/components/calls/recording-live";
 import { RecordingRecovery } from "@/components/calls/recording-recovery";
 import { RecordingReview } from "@/components/calls/recording-review";
@@ -67,8 +68,12 @@ export function CallRecorder({
     () => isRecordingSupported("tab"),
     () => true,
   );
-  const [chosen, setChosen] = useState<RecorderSource>("tab");
-  const source: RecorderSource = tabSupported ? chosen : "mic";
+  // The Mac app records Meet and Zoom by itself (docs/APP-MAC.md): here,
+  // only a meeting in the room, the microphone alone (Sacha 02/12/2026).
+  const desktop = useInDesktopApp();
+  // Resuming a take that kept no source: the usual way.
+  const source: RecorderSource =
+    tabSupported && !desktop && videoCall ? "tab" : "mic";
   const [sending, setSending] = useState<"saving" | "sending" | null>(null);
   const [sendError, setSendError] = useState<CallErrorCode | null>(null);
   const saver = useRecordingSaver({ callId, organizationId, saved });
@@ -163,8 +168,6 @@ export function CallRecorder({
     <div className="grid gap-4">
       {(rec.status === "idle" || rec.status === "requesting") && (
         <RecorderStart
-          source={source}
-          onSourceChange={setChosen}
           tabSupported={tabSupported}
           videoCall={videoCall}
           tabFailed={
@@ -178,8 +181,9 @@ export function CallRecorder({
               ? { text: problemText, tone: rec.error ? "danger" : "warning" }
               : null
           }
-          onStart={() => void rec.start(source)}
+          onStart={(from) => void rec.start(from)}
           compact={compact}
+          inDesktopApp={desktop}
         />
       )}
       {live && (

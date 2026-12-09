@@ -59,7 +59,14 @@ export type BoardPanel =
   | { kind: "split"; split: TitleSplit }
   | { kind: "clearance"; clearance: Clearance }
   // `thirdParty`: who declares it, when a named third party does.
-  | { kind: "sacem"; title: TitleFormality; thirdParty?: string | null }
+  | {
+      kind: "sacem";
+      title: TitleFormality;
+      thirdParty?: string | null;
+      // The title's SACEM as it applies (the project's rule or its own
+      // exception): read and changed in its step (B3, 04/12/2026).
+      sacem?: TitleSacem | null;
+    }
   | { kind: "link"; href: string }
   // A person's or a title's steps (BoardRow.steps), in order.
   | { kind: "steps" };
@@ -573,6 +580,7 @@ export function planBoard(input: {
               decided?.handledBy === "third_party"
                 ? (decided.thirdParty ?? null)
                 : null,
+            sacem: decided ?? null,
           }
         : { kind: "link", href: item.sourceHref ?? "" },
       action:

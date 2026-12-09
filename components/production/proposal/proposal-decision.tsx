@@ -33,6 +33,7 @@ export function ProposalDecision({
     <section className="flex flex-col gap-3">
       <h3 className="font-semibold">{t.title(number, t.slots[side])}</h3>
       <DecisionPanel
+        reasonInDialog
         id={`proposal-${versionId}`}
         title={null}
         commentLabel={t.comment}

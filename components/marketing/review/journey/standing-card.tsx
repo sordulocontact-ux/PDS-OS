@@ -52,11 +52,6 @@ export function StandingCard({
         >
           {t.title}
         </h2>
-        {!standing.empty && (
-          <span className="text-[length:var(--type-micro)] leading-[var(--type-micro-lh)] text-[color:var(--text-tertiary)]">
-            {t.computed}
-          </span>
-        )}
       </div>
       {standing.empty ? (
         <p className="text-[length:var(--type-body-sm)] leading-[var(--type-body-sm-lh)] text-[color:var(--text-secondary)]">

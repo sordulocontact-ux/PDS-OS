@@ -6,9 +6,10 @@ import { getAccess } from "@/lib/auth/dal";
 import { createClient } from "@/lib/supabase/server";
 
 /**
- * Shows an image joined to a question to PO, read with the viewer's session:
- * the bucket's policies give one's own images only, anyone else gets 404.
- * The address names a file that never changes (a uuid): kept by the browser.
+ * Shows an image joined to a question to PO, or downloads a table, read with
+ * the viewer's session: the bucket's policies give one's own files only,
+ * anyone else gets 404. The address names a file that never changes (a
+ * uuid): kept by the browser.
  */
 export async function GET(
   _request: Request,
@@ -27,11 +28,17 @@ export async function GET(
     .download(path);
   if (error || !data) return new Response(null, { status: 404 });
 
+  const type = data.type || "application/octet-stream";
   return new Response(data, {
     headers: {
-      "Content-Type": data.type || "application/octet-stream",
+      "Content-Type": type,
       "Cache-Control": "private, max-age=31536000, immutable",
       "X-Content-Type-Options": "nosniff",
+      // A table is saved, never shown by the browser (its name comes from
+      // the link's `download`).
+      ...(type.startsWith("image/")
+        ? {}
+        : { "Content-Disposition": "attachment" }),
     },
   });
 }

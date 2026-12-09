@@ -5,6 +5,7 @@ import { simpleParser } from "mailparser";
 
 import { entryOf, type InboxEntry } from "@/lib/email/inbox-entries";
 import { replyText } from "@/lib/email/reply-text";
+import { messageIdKey, messageIdsIn } from "@/lib/email/thread";
 import { getServerEnv } from "@/lib/env";
 
 /**
@@ -28,6 +29,10 @@ export type InboxEnvelope = {
   to: string[];
   subject: string;
   date: Date | null;
+  // The thread it answers: In-Reply-To and References, as keys
+  // (lib/email/thread.ts), the answer to a deal memo found by them.
+  inReplyTo: string | null;
+  references: string[];
 };
 
 export type InboxMessage = {
@@ -126,7 +131,7 @@ export async function withInbox<T>(
         const envelopes: InboxEnvelope[] = [];
         for await (const m of client.fetch(
           last,
-          { uid: true, envelope: true },
+          { uid: true, envelope: true, headers: ["references"] },
           { uid: true },
         )) {
           const e = m.envelope;
@@ -140,6 +145,8 @@ export async function withInbox<T>(
               .filter((a): a is string => Boolean(a)),
             subject: e.subject ?? "",
             date: e.date ?? null,
+            inReplyTo: messageIdKey(e.inReplyTo),
+            references: messageIdsIn(m.headers?.toString("utf8")),
           });
         }
         return envelopes;

@@ -1,6 +1,7 @@
-// The Cadrage as a journey of four steps (proto « Projet complet »,
-// FR_STEPS / frDone / frActors / frSummary; ticket « Cadrage intelligent »):
-// Démarrer le cadrage, Les 6 dimensions, Brief de cadrage, Plan du projet.
+// The Cadrage as a journey of three steps (proto « cadrage-simple.html »
+// v2, Sacha 04/12/2026): Démarrer, Brief de cadrage (the one form, sent in
+// one gesture and validated on its page), Plan du projet. « Les 6
+// dimensions » left the screen on 04/12/2026 (their rows stay in base).
 // Statuses, actors and summaries are computed here from what the project
 // records (rule 6), never stored. Client-safe.
 
@@ -18,7 +19,7 @@ import { formatShortDay } from "@/lib/utils/day";
 
 const fr = { framingJourney: frFramingJourney };
 
-export const FRAMING_STEPS = ["start", "dimensions", "brief", "plan"] as const;
+export const FRAMING_STEPS = ["start", "brief", "plan"] as const;
 export type FramingStepKey = (typeof FRAMING_STEPS)[number];
 export const isFramingStep = (v: unknown): v is FramingStepKey =>
   FRAMING_STEPS.includes(v as FramingStepKey);
@@ -33,14 +34,6 @@ export type FramingJourneyInput = {
   startedDirect: boolean;
   // Framing stage state (project_stages).
   stage: string;
-  // open: the questions of the box; verify: PO's proposals checked in the
-  // list (lib/framing/verify.ts).
-  dimensions: {
-    open: number;
-    verify: number;
-    ready: boolean;
-    confirmed: number;
-  };
   // The latest version of the Brief.
   brief: { version: number; state: string } | null;
   // `toLaunch`: what the launched plan still has to launch, by name.
@@ -49,7 +42,7 @@ export type FramingJourneyInput = {
 
 const t = fr.framingJourney;
 
-/** The four steps, for the person looking (owner / validator flags). */
+/** The three steps, for the person looking (owner / validator flags). */
 export function framingJourney(i: FramingJourneyInput): JourneyStep[] {
   const href = (key: FramingStepKey) =>
     routes.projectFramingStep(i.projectId, key);
@@ -78,7 +71,7 @@ export function framingJourney(i: FramingJourneyInput): JourneyStep[] {
     validator: null,
     roles: exec,
     prereq: [],
-    next: ["dimensions"],
+    next: ["brief"],
     actor: startDone
       ? null
       : owned(i.call ? exchangeTodo(i.call, t.todo.holdOn) : t.todo.start),
@@ -89,55 +82,21 @@ export function framingJourney(i: FramingJourneyInput): JourneyStep[] {
       : null,
   };
 
-  // 2. Les 6 dimensions: frozen while the Brief is read, reopened only
-  // where the direction asked.
-  const changes = i.brief?.state === "changes_requested";
-  const dimsStatus: JourneyStatus = !startDone
-    ? "blocked"
-    : beyond
-      ? "done"
-      : i.dimensions.ready
-        ? changes
-          ? "rework"
-          : "done"
-        : "current";
-  const dimensions: JourneyStep = {
-    key: "dimensions",
-    href: href("dimensions"),
-    title: t.steps.dimensions.title,
-    why: t.steps.dimensions.why,
-    status: dimsStatus,
-    owner: null,
-    validator: null,
-    roles: exec,
-    prereq: ["start"],
-    next: ["brief"],
-    actor:
-      dimsStatus === "current" && i.dimensions.open + i.dimensions.verify > 0
-        ? owned(t.todo.answer(i.dimensions.open, i.dimensions.verify))
-        : null,
-    summary:
-      dimsStatus === "done"
-        ? t.summary.confirmed(i.dimensions.confirmed)
-        : null,
-  };
-
-  // 3. Brief de cadrage, validated by the direction in the step. Its
-  // versions stay readable once there is one (§ 7: never hidden).
+  // 2. Brief de cadrage: the form, sent in one gesture, validated by the
+  // direction on its page. Its versions stay readable (§ 7: never hidden).
   const v = i.brief;
-  const readyForBrief = startDone && i.dimensions.ready;
+  const changes = v?.state === "changes_requested";
   let briefStatus: JourneyStatus;
   let briefActor: JourneyStep["actor"] = null;
   if (validated) briefStatus = "done";
-  else if (v?.state === "sent") {
+  else if (v?.state === "sent" || frozen) {
     briefStatus = "waiting";
     briefActor = i.validator
       ? { ...i.validator, todo: t.todo.validate, kind: "validate" }
       : null;
-  } else if (v || readyForBrief) {
-    // One gesture: the version is made and sent (Sacha 28/10/2026).
-    briefStatus = "current";
-    briefActor = readyForBrief ? owned(t.todo.send) : null;
+  } else if (startDone) {
+    briefStatus = changes ? "rework" : "current";
+    briefActor = owned(changes ? t.todo.resend : t.todo.send);
   } else briefStatus = "blocked";
   const brief: JourneyStep = {
     key: "brief",
@@ -159,13 +118,13 @@ export function framingJourney(i: FramingJourneyInput): JourneyStep[] {
           ]
         : []),
     ],
-    prereq: ["dimensions"],
+    prereq: ["start"],
     next: ["plan"],
     actor: briefActor,
     summary: validated && v ? t.summary.validated(v.version) : null,
   };
 
-  // 4. Plan du projet: « Lancer le plan » starts every workflow. Launched,
+  // 3. Plan du projet: « Lancer le plan » starts every workflow. Launched,
   // a workflow still to launch (left out, or waiting in it) keeps it open
   // as the owner's gesture (audit des parcours du 29/11/2026).
   const toLaunch = i.plan?.toLaunch ?? [];
@@ -204,7 +163,7 @@ export function framingJourney(i: FramingJourneyInput): JourneyStep[] {
   };
 
   // A locked step leads to the open step that holds it.
-  return linkLockedSteps([start, dimensions, brief, plan]);
+  return linkLockedSteps([start, brief, plan]);
 }
 
 /** The step a person lands on: their own open step, else the first open. */

@@ -1,15 +1,13 @@
 import { redirect } from "next/navigation";
 
-import { reviewEntry } from "@/lib/journey/landing";
-import { reviewJourneyContext } from "@/lib/marketing/review/context";
+import { routes } from "@/lib/auth/redirects";
 
-// The Suivi & bilan's entry (proto « Projet complet »): the step that waits
-// for the person looking, else the one in progress, else the closing. The
-// former dashboard is « Où on en est », on every step.
-export default async function MarketingReviewPage({
+/** An old address of the Marketing (03/12/2026): it leads to the Marketing by action. */
+export default async function Page({
   params,
+  searchParams,
 }: PageProps<"/app/projects/[projectId]/review">) {
-  const { projectId } = await params;
-  const { steps } = await reviewJourneyContext(projectId);
-  redirect(reviewEntry(projectId, steps));
+  const [{ projectId }, query] = await Promise.all([params, searchParams]);
+  void query;
+  redirect(routes.projectMarketingBilan(projectId));
 }

@@ -1,6 +1,7 @@
 import type { ComponentType, ReactNode } from "react";
 
 import { Fold } from "@/components/ui/fold";
+import { columnIcons, type ColumnIcon } from "@/lib/ui/column-icons";
 import { cn } from "@/lib/utils";
 
 // The pieces of a record's side sheet (docs/STYLE-FINANCE-PARTOUT.md
@@ -70,6 +71,65 @@ export function SheetLines({
   className?: string;
 }) {
   return <div className={cn("flex flex-col gap-2", className)}>{children}</div>;
+}
+
+export type SheetFact = {
+  // The icon of what the line holds, the one of the same column in tables.
+  icon: ColumnIcon;
+  label: string;
+  value: ReactNode;
+};
+
+/**
+ * The titled blocks of facts of a record's sheet (Finance, Legal), each
+ * line « icon · label · value » drawn by `SheetLine`, no hairline between
+ * two lines (Sacha, 02/12/2026, after Midday). A line given `false` or
+ * `null` is left out, a block without line too, and a block left with a
+ * single line joins the block before it (the next one when first): never a
+ * titled block of one line.
+ */
+export function SheetFactBlocks({
+  blocks,
+}: {
+  blocks: {
+    title: string;
+    lines: (SheetFact | false | null | undefined)[];
+  }[];
+}) {
+  const filled = blocks
+    .map(({ title, lines }) => ({
+      title,
+      lines: lines.filter((line): line is SheetFact => Boolean(line)),
+    }))
+    .filter((block) => block.lines.length > 0);
+  const joined: typeof filled = [];
+  for (const block of filled) {
+    const before = joined[joined.length - 1];
+    if (block.lines.length === 1 && before) before.lines.push(...block.lines);
+    else joined.push(block);
+  }
+  if (joined.length > 1 && joined[0].lines.length === 1) {
+    const [first, second] = joined;
+    joined.splice(0, 2, {
+      title: second.title,
+      lines: [...first.lines, ...second.lines],
+    });
+  }
+  return (
+    <>
+      {joined.map(({ title, lines }) => (
+        <SheetBlock key={title} title={title}>
+          <SheetLines>
+            {lines.map(({ icon, label, value }) => (
+              <SheetLine key={label} icon={columnIcons[icon]} label={label}>
+                {value}
+              </SheetLine>
+            ))}
+          </SheetLines>
+        </SheetBlock>
+      ))}
+    </>
+  );
 }
 
 /**

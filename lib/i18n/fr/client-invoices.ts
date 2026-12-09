@@ -11,6 +11,16 @@ export const clientInvoices = {
     deal: "Deal",
     owner: "Responsable",
     ownerHint: "Celui qui suit l'encaissement et relance.",
+    // The income's form as its sheet (Sacha 30/11/2026).
+    target: "Pour",
+    targetPlaceholder: "Aucun",
+    targetKinds: { project: "Projet", artist: "Artiste", deal: "Deal" },
+    amountUnit: "€ TTC",
+    invoiceMore: "Facture",
+    noteMore: "Note",
+    fileNone: "Pas encore",
+    fileJoin: "Joindre la facture",
+    fileReplace: "Remplacer",
     sentOn: "Envoyée le",
     file: "PDF de la facture",
     fileHint:
@@ -30,12 +40,39 @@ export const clientInvoices = {
     // An expected income with no invoice yet: its form, at « Facture »
     // (UX test of 15/11/2026).
     addInvoice: "Saisir la facture",
-    addInvoiceDescription: (label: string) =>
-      `Le numéro, les dates et le PDF de la facture de « ${label} ».`,
+    addInvoiceDescription: (label: string) => `Facture de « ${label} »`,
     markSent: "Marquer envoyée",
     remind: "Noter une relance",
     credit: "Émettre un avoir",
     openFile: "Ouvrir la facture",
+  },
+
+  // The invoice first, read beside its form (ticket « Facture à gauche »,
+  // 02/12/2026): « Ajouter une entrée » and « Saisir la facture ».
+  document: {
+    drop: "Déposez la facture",
+    hint: "PDF, PNG ou JPEG : le formulaire se remplit d'après lui.",
+    skipNew: "Saisir sans facture",
+    skipInvoice: "Saisir sans fichier",
+    reading: "Lecture de la facture…",
+    show: "Voir la facture",
+    hide: "Masquer la facture",
+    replace: "Remplacer",
+    replacing: "Lecture…",
+    // What the invoice does not say, said where the form is.
+    planned: (amount: string) => `Prévu ${amount}`,
+    plannedOn: (day: string) => `Prévue le ${day}`,
+    // The invoice dropped is an expected income's.
+    match: (label: string, amount: string, day: string) =>
+      `Correspond à « ${label} » (${amount}, attendue le ${day})`,
+    useMatch: "Saisir la facture sur cette entrée",
+    matching: "Ouverture…",
+    matchFailed: "Cette entrée n'a pas pu être ouverte. Réessayez.",
+    // The invoice of an income, seen large from its sheet or its table.
+    view: {
+      preview: (name: string) => `Voir la facture ${name}`,
+      open: (number: string) => `Ouvrir la facture ${number}`,
+    },
   },
 
   // The follow-up of a late invoice (« Relances » of the ticket).
@@ -63,8 +100,7 @@ export const clientInvoices = {
 
   reminderForm: {
     title: "Noter une relance",
-    description: (label: string) =>
-      `La relance faite pour « ${label} », et la suite. Rien n'est envoyé au client d'ici.`,
+    description: (label: string) => `Relance de « ${label} »`,
     earlier: "Relances déjà faites",
     remove: "Retirer",
     removeTitle: "Retirer cette relance ?",
@@ -87,7 +123,7 @@ export const clientInvoices = {
   creditForm: {
     title: "Émettre un avoir",
     description: (label: string, number: string) =>
-      `Corrige la facture ${number} de « ${label} » pour une part non encaissée.`,
+      `Facture ${number} de « ${label} »`,
     earlier: "Avoirs déjà émis",
     number: "Numéro de l'avoir",
     issuedOn: "Date d'émission",
@@ -96,6 +132,7 @@ export const clientInvoices = {
       `Au plus ${amount}, ce qui reste à encaisser.`,
     reason: "Motif",
     file: "PDF de l'avoir",
+    fileJoin: "Joindre l'avoir",
     fileHint: "L'avoir émis par votre outil de facturation ou le comptable.",
     save: "Émettre l'avoir",
     saving: "Enregistrement…",

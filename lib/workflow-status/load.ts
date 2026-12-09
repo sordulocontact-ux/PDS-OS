@@ -484,7 +484,7 @@ const keptMasterFacts = byProjectVersion("wf-master", async (projectId) => {
 });
 // The Juridique keeps every title (abandoned ones too) until it is read by
 // participation (lot 11).
-const keptLegalFacts = byProjectVersion("wf-legal", async (projectId) => {
+const keptLegalFacts = byProjectVersion("wf-legal-4", async (projectId) => {
   const project = await getProject(projectId);
   return project ? legalFacts(project) : null;
 });

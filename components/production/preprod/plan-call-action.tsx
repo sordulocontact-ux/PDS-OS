@@ -7,6 +7,7 @@ import { FormMessage } from "@/components/auth/form-message";
 import { HolderSelect } from "@/components/production/holder-select";
 import { Button } from "@/components/ui/button";
 import { DialogFormActions } from "@/components/ui/dialog-form-actions";
+import { FormRows } from "@/components/ui/form-row";
 import { FormDialog } from "@/components/ui/form-dialog";
 import { useWriteSubmit } from "@/components/ui/use-write-submit";
 import type { Member } from "@/lib/framing/related";
@@ -74,37 +75,37 @@ export function PlanCallActionButton({
         open={open}
         onOpenChange={setOpen}
         title={t.title}
-        description={t.description}
         closeLabel={fr.productionPost.close}
       >
         <form
           noValidate
-          className="flex flex-col gap-5"
+          className="flex flex-col gap-6"
           onSubmit={(event) => {
             event.preventDefault();
             submit(event.currentTarget);
           }}
         >
-          <HolderSelect
-            id={`plan-${itemId}-holder`}
-            label={t.holder}
-            noneLabel={t.holderNone}
-            hint={t.holderHint}
-            required
-            error={missing.has("holder") ? t.missingHolder : undefined}
-            value={holder}
-            members={members}
-            contacts={contacts}
-            onChange={setHolder}
-          />
-          <Field
-            id={`plan-${itemId}-due`}
-            name="dueDate"
-            type="date"
-            label={t.due}
-            required
-            error={missing.has("due") ? t.missingDue : undefined}
-          />
+          <FormRows>
+            <HolderSelect
+              id={`plan-${itemId}-holder`}
+              label={t.holder}
+              noneLabel={t.holderNone}
+              required
+              error={missing.has("holder") ? t.missingHolder : undefined}
+              value={holder}
+              members={members}
+              contacts={contacts}
+              onChange={setHolder}
+            />
+            <Field
+              id={`plan-${itemId}-due`}
+              name="dueDate"
+              type="date"
+              label={t.due}
+              required
+              error={missing.has("due") ? t.missingDue : undefined}
+            />
+          </FormRows>
           <FormMessage kind="error">{error}</FormMessage>
           <DialogFormActions
             pending={pending}

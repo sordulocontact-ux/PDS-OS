@@ -1,6 +1,5 @@
 import { VersionCard } from "@/components/ui/version-card";
 import { StepSection } from "@/components/shell/journey/step-section";
-import { masterInHouse } from "@/lib/i18n/fr/master-inhouse";
 import { masterJourney } from "@/lib/i18n/fr/master-journey";
 import { masterRound } from "@/lib/i18n/fr/master-round";
 import type { RoundStepView } from "@/lib/master-workflow/round-step";
@@ -9,7 +8,7 @@ import { PendingVersion } from "./pending-version";
 import { RoundVersionCard } from "./round-version-card";
 import { ReopenMenu } from "./version-decision";
 
-const fr = { masterJourney, masterRound, masterInHouse };
+const fr = { masterJourney, masterRound };
 
 const t = fr.masterRound;
 
@@ -23,10 +22,9 @@ type Props = {
 };
 
 /**
- * « Mix · n versions » (proto): per title, the latest and the validated
- * versions open, the older ones folded; under the latest, the feedback, the
- * decision or who is awaited, and once validated « Rouvrir le mix » for the
- * owner.
+ * « Mix · n versions » (proto): per title, the latest version open, the
+ * older ones folded; each one card, its feedback and its decision inside,
+ * and once validated « Rouvrir le mix » at its foot for the owner.
  */
 export function RoundVersions({
   round,
@@ -37,14 +35,9 @@ export function RoundVersions({
   const label = fr.masterJourney.versionLabel[round.stage];
   const titles = round.versions.titles.filter((x) => x.versions.length > 0);
   const several = round.versions.titles.length > 1;
-  if (titles.length === 0)
-    return (
-      <p className="text-[length:var(--type-body-sm)] text-[color:var(--text-secondary)]">
-        {round.inHouse
-          ? fr.masterInHouse.noVersion(engineer)
-          : t.versions.none(engineer)}
-      </p>
-    );
+  // No version yet: who deposits it is said once, by the step's waiting
+  // line (or under the owner's gestures); a closed link has its own card.
+  if (titles.length === 0) return null;
   return (
     <div className="flex flex-col gap-5">
       {titles.map((title) => {
@@ -59,7 +52,7 @@ export function RoundVersions({
         const pending = latest.decision === null && !extra?.reopenedAt;
         const card = (
           v: (typeof older)[number],
-          menu: React.ReactNode = null,
+          foot: React.ReactNode = null,
         ) => (
           <RoundVersionCard
             key={v.id}
@@ -67,18 +60,26 @@ export function RoundVersions({
             version={v}
             previous={previousOf(v)}
             engineer={engineer}
-            menu={menu}
+            foot={foot}
           />
         );
-        // The validated version says who validated it; reopening it is in
-        // its « ⋯ » (Ibé, 04/11/2026: only the essential once validated).
+        // The validated version says who validated it, and « Rouvrir le
+        // mix » under it, at the foot of its card (M-G9).
+        // A master came back on this mix: why it stays closed, before any
+        // reason is asked (proto: « refus dit avant le motif »).
         const reopen =
           viewerIsOwner && approved?.id === latest.id ? (
-            <ReopenMenu
-              projectId={round.view.projectId}
-              versionId={latest.id}
-              stage={round.stage}
-            />
+            round.stage === "mix" && round.mastered.includes(title.masterId) ? (
+              <p className="text-[length:var(--type-body-sm)] text-[color:var(--text-secondary)]">
+                {t.reopen.errors.started}
+              </p>
+            ) : (
+              <ReopenMenu
+                projectId={round.view.projectId}
+                versionId={latest.id}
+                stage={round.stage}
+              />
+            )
           ) : null;
         return (
           <StepSection

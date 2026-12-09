@@ -23,7 +23,7 @@ export default async function FramingPage({
   const q = first(sp.q);
   if (step === "brief") redirect(routes.projectFramingStep(projectId, "brief"));
   if (step && q) redirect(routes.projectFramingQuestion(projectId, step, q));
-  if (step) redirect(routes.projectFramingStep(projectId, "dimensions"));
+  if (step) redirect(routes.projectFramingStep(projectId, "brief"));
   const ctx = await framingJourneyContext(projectId);
   if (!ctx) notFound();
   redirect(routes.projectFramingStep(projectId, framingLanding(ctx.steps)));

@@ -6,8 +6,10 @@ import { Field } from "@/components/auth/field";
 import { FormMessage } from "@/components/auth/form-message";
 import { TextareaField } from "@/components/auth/textarea-field";
 import { OptionSelect } from "@/components/projects/option-select";
-import { Button } from "@/components/ui/button";
+import { DialogFormActions } from "@/components/ui/dialog-form-actions";
 import { FilePickField } from "@/components/ui/file-pick-field";
+import { FormMore } from "@/components/ui/form-more";
+import { FormRows } from "@/components/ui/form-row";
 import { useWriteSubmit } from "@/components/ui/use-write-submit";
 import { uploadActivationFile } from "@/lib/activations/files/upload";
 import {
@@ -96,13 +98,13 @@ export function EvidenceForm({
   return (
     <form
       noValidate
-      className="flex flex-col gap-5"
+      className="flex flex-col gap-4"
       onSubmit={(event) => {
         event.preventDefault();
         submit(event.currentTarget);
       }}
     >
-      <div className="grid gap-4 sm:grid-cols-2">
+      <FormRows>
         <OptionSelect
           name="kind"
           label={t.kind}
@@ -119,44 +121,56 @@ export function EvidenceForm({
           )}
           defaultValue={defaultSource}
         />
-      </div>
-      <Field
-        name="url"
-        type="url"
-        label={t.url}
-        placeholder="https://"
-        maxLength={2000}
-        error={errors.url}
-      />
-      <FilePickField
-        id="evidence-file"
-        label={t.file}
-        hint={fr.activations.fileHint}
-        chosenLabel={fr.activations.fileChosen}
-        file={file}
-        onFile={setFile}
-      />
-      <div className="grid gap-4 sm:grid-cols-2">
-        <Field name="platform" label={t.platform} maxLength={60} />
-        <Field name="declaredOn" type="date" label={t.declaredOn} />
-      </div>
-      <TextareaField
-        name="note"
-        label={t.note}
-        placeholder={t.notePlaceholder}
-        rows={2}
-        maxLength={2000}
-        error={errors.something}
-      />
+        <Field
+          name="url"
+          type="url"
+          label={t.url}
+          placeholder="https://"
+          maxLength={2000}
+          error={errors.url}
+        />
+        <FilePickField
+          id="evidence-file"
+          label={t.file}
+          hint={fr.activations.fileHint}
+          chosenLabel={fr.activations.fileChosen}
+          file={file}
+          onFile={setFile}
+        />
+        <TextareaField
+          name="note"
+          label={t.note}
+          placeholder={t.notePlaceholder}
+          rows={2}
+          maxLength={2000}
+          error={errors.something}
+        />
+        <FormMore
+          items={[
+            {
+              key: "platform",
+              label: t.platform,
+              content: (
+                <Field name="platform" label={t.platform} maxLength={60} />
+              ),
+            },
+            {
+              key: "declaredOn",
+              label: t.declaredOn,
+              content: (
+                <Field name="declaredOn" type="date" label={t.declaredOn} />
+              ),
+            },
+          ]}
+        />
+      </FormRows>
       {error && <FormMessage kind="error">{error}</FormMessage>}
-      <div className="flex flex-wrap justify-end gap-2">
-        <Button type="button" variant="outline" size="lg" onClick={onDone}>
-          {fr.activations.cancel}
-        </Button>
-        <Button type="submit" size="lg" disabled={pending}>
-          {pending ? fr.activations.saving : t.declare}
-        </Button>
-      </div>
+      <DialogFormActions
+        pending={pending}
+        submitLabel={t.declare}
+        pendingLabel={fr.activations.saving}
+        onCancel={onDone}
+      />
     </form>
   );
 }

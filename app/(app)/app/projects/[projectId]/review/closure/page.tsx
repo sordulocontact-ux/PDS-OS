@@ -1,21 +1,13 @@
-import { ClosureStep } from "@/components/marketing/review/journey/closure-step";
-import { ReviewStepFrame } from "@/components/marketing/review/journey/review-step-frame";
-import { reviewJourneyContext } from "@/lib/marketing/review/context";
+import { redirect } from "next/navigation";
 
-/**
- * Marketing › Suivi & bilan › Clôture du Marketing (proto `bi3`): asked by
- * the responsible, decided by the direction, reopened with a reason. The
- * whole project's closing is apart (/closure, from the Vue d'ensemble).
- */
-export default async function ReviewClosurePage({
+import { routes } from "@/lib/auth/redirects";
+
+/** An old address of the Marketing (03/12/2026): it leads to the Marketing by action. */
+export default async function Page({
   params,
   searchParams,
 }: PageProps<"/app/projects/[projectId]/review/closure">) {
   const [{ projectId }, query] = await Promise.all([params, searchParams]);
-  const ctx = await reviewJourneyContext(projectId);
-  return (
-    <ReviewStepFrame projectId={projectId} stepKey="closure" query={query}>
-      <ClosureStep ctx={ctx} />
-    </ReviewStepFrame>
-  );
+  void query;
+  redirect(routes.projectMarketingBilan(projectId, "cloture"));
 }

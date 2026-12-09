@@ -16,6 +16,8 @@ const fr = { productionQuotes, productionLink };
 
 const t = fr.productionLink.quote;
 const e = fr.productionQuotes.errors;
+// Same words as « Ajouter un devis » (AddQuoteButton).
+const q = fr.productionQuotes.fields;
 
 /** « Déposer le devis Vn » (proto quoteDeposit, on the company's link):
  * the total, the PDF, the amount planned for the places (compared later to
@@ -76,33 +78,33 @@ export function LinkQuoteForm({
       <div className="grid gap-4 sm:grid-cols-2">
         <Field
           name="amount"
-          label={t.amount}
+          label={q.amount}
           required
           inputMode="decimal"
           suffix="€"
           error={errors.amount}
         />
         <Field
-          name="url"
-          label={t.file}
-          hint={t.fileHint}
-          required
-          type="url"
-          inputMode="url"
-          placeholder="https://"
-          error={errors.url}
-        />
-        <Field
           name="loc"
-          label={t.loc}
+          label={q.loc}
           hint={locHint}
           required
           inputMode="decimal"
           suffix="€"
           error={errors.loc}
         />
+        <Field
+          name="url"
+          label={q.url}
+          hint={q.urlHint}
+          required
+          type="url"
+          inputMode="url"
+          placeholder="https://"
+          error={errors.url}
+        />
       </div>
-      <TextareaField name="note" label={t.note} rows={2} maxLength={1000} />
+      <TextareaField name="note" label={q.note} rows={2} maxLength={1000} />
       {error && <FormMessage kind="error">{error}</FormMessage>}
       <div>
         <Button

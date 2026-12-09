@@ -68,6 +68,8 @@ export function BoardTable({
   artist,
   menu,
   abandonedHead,
+  select = null,
+  selectAll,
 }: {
   live: BoardRow[];
   abandoned: BoardRow[];
@@ -77,11 +79,26 @@ export function BoardTable({
   // « ⋯ » of a row; null: nobody may act here (no empty column).
   menu: ((row: BoardRow) => ReactNode) | null;
   abandonedHead: ReactNode;
+  // A row's checkbox before its name (« Transmettre au business manager »),
+  // in the sticky Artiste cell so that it stays in sight; null: no
+  // selection.
+  select?: ((row: BoardRow) => ReactNode) | null;
+  // The « tick every row » box, before Artiste's head.
+  selectAll?: ReactNode;
 }) {
   const t = fr.projectTitles;
   const row = (r: BoardRow) => (
     <TableRow key={r.id} className={ROW}>
-      <DataTableCell className={ARTIST}>{artist(r)}</DataTableCell>
+      <DataTableCell className={ARTIST}>
+        {select ? (
+          <span className="flex min-w-0 items-center">
+            {select(r)}
+            {artist(r)}
+          </span>
+        ) : (
+          artist(r)
+        )}
+      </DataTableCell>
       {columns.map((column) => (
         <DataTableCell key={column.key} className={column.className}>
           {column.cell(r)}
@@ -97,7 +114,11 @@ export function BoardTable({
   return (
     <ScrollingTable fadeEnd={menu === null}>
       <DataTableHeader>
-        <DataTableHead icon="artist" className={cn(ARTIST, STICKY_HEAD)}>
+        <DataTableHead
+          icon="artist"
+          lead={selectAll}
+          className={cn(ARTIST, STICKY_HEAD)}
+        >
           {t.recap.columns.artist}
         </DataTableHead>
         {columns.map((column) => (

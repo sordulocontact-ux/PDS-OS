@@ -25,6 +25,15 @@ export type TemplateRequest = {
   createdAt: string;
   // The direction's refusal, signed.
   refusal: { by: string; reason: string } | null;
+  // What a new version starts from (« Envoyer une nouvelle version du
+  // modèle »): never typed again (Verre clair, 07/12/2026).
+  draft: {
+    type: string;
+    roles: string[];
+    usage: string;
+    body: string;
+    language: string | null;
+  };
 };
 
 export async function loadTemplateRequests(
@@ -34,7 +43,7 @@ export async function loadTemplateRequests(
   const { data, error } = await supabase
     .from("contract_templates")
     .select(
-      "id, series_id, name, status, roles, fields, source_name, requested_key, requested_for, created_by, created_at, retired_reason, retired_by",
+      "id, series_id, name, status, type, roles, usage, body, language, fields, source_name, requested_key, requested_for, created_by, created_at, retired_reason, retired_by",
     )
     .eq("requested_project_id", projectId)
     .order("created_at", { ascending: false })
@@ -81,6 +90,13 @@ export async function loadTemplateRequests(
             reason: r.retired_reason,
           }
         : null,
+    draft: {
+      type: r.type,
+      roles: r.roles,
+      usage: r.usage ?? "",
+      body: r.body,
+      language: r.language ?? null,
+    },
   }));
 }
 

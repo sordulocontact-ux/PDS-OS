@@ -45,6 +45,10 @@ export const masterReceived = {
     importedOn: "Importé le",
     replace: "Remplacer",
     delete: "Supprimer",
+    // The card's « ⋯ » (AudioFileActions).
+    menu: (name: string) => `Actions sur ${name}`,
+    replaceFile: "Remplacer le fichier",
+    deleteFile: "Supprimer le fichier",
     deleteTitle: (name: string) => `Supprimer ${name} ?`,
     deleteBody: "Le fichier quitte le Catalogue du titre.",
     deleting: "Suppression…",

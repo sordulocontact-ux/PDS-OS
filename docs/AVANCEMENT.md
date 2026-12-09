@@ -3668,3 +3668,995 @@ Conception 14, Marketing / Cadrage 15 ; proto « Blocages des parcours »).
   dans le formulaire). pgTAP `network-contact-live` 7/7. **Reste** : archiver le contact BOBYTO en trop en prod
   (`29c3f1b6…`, sans fiche de projet) et révoquer son lien de fiche ; « Mona Lys » en double dans la base locale.
 
+## App Mac : réunion détectée, enregistrement sans partage d'écran, dictée partout (01/12/2026, branche `pre-prod`)
+
+- Décision d'Ibé du 30/11 (Mac seulement pour l'instant, Sacha 01/12) ; détail et reste à faire : `docs/APP-MAC.md`.
+- `desktop/` : app Tauri 2 qui ouvre PDS OS en ligne ; capture Core Audio, mix, MP3 et détection des appels repris de
+  Sordulo OS (30 tests Rust au vert) ; carte flottante « Réunion détectée » (`/desktop/recorder`) et pastille de dictée
+  (`/desktop/dictation`, ⌥ Espace maintenu, collage par ⌘V).
+- Enregistrement envoyé par les prises et parties de 20 s de l'enregistreur du navigateur (MP3 accepté, migration
+  `20261201120101`, appliquée en local seulement) ; dictée par `/api/voice/transcribe` (`postDictation`, partagé avec la
+  dictée du site).
+- Vérifié : compilation, IPC des pages distantes, carte ajustée à sa taille. **Pas encore vérifié** (fenêtre de l'app non
+  connectée, pas de capture d'écran possible depuis le terminal) : un vrai appel enregistré de bout en bout et une dictée
+  collée dans une autre app.
+- Icônes de Sacha (Figma « PDS OS » › LOGO, noire et blanche) installées : onglet selon le thème du navigateur
+  (`public/icons/`, `metadata.icons`), `favicon.ico`, `apple-icon.png`, `public/icon-192.png`, `desktop/app-icon.png`.
+
+
+## Bulle de PO déplaçable (01/12/2026, branche `pre-prod`, réunion du 30/11 avec Ibé)
+
+Ibé : « une bulle en bas à droite, comme si c'était PO, tu cliques pour lui parler » ; le « + » reste. Sacha : déplaçable.
+
+- `AssistantLauncher` (bulle + conversation), `PoBubble`, `useBubblePlace` (`components/assistant/`) : bouton rond noir à
+  étincelle sur toute page sauf celle de PO ; glissé libre, lâché vers le bord gauche ou droit le plus proche, hauteur
+  libre, élan du lancer (plafonné), rebond `--ease-spring` ; place gardée dans le navigateur.
+- Un clic ouvre la conversation en `Popover` non modal ancré à la bulle (la page reste utilisable, Échap ou croix
+  ferment) ; la conversation reprend à la réouverture (`launcher-conversation.tsx`), le « + » en commence une autre.
+  **Remplace la fenêtre centrée d'Espace Espace**, qui ouvre maintenant la bulle sur une nouvelle conversation en écoutant.
+- Toasts relevés au-dessus de la bulle quand elle est dessous (`--po-bubble-clearance`). Tokens `--duration-spring`,
+  `--ease-spring` (`pnpm ds:tokens`). Guide de PO (`topics/po.ts`), `docs/ASSISTANT.md` § 2 bis, `docs/DESIGN.md`
+  « Bulle de PO », `docs/COMPOSANTS.md` à jour.
+- Vérifié dans le navigateur (dev) : ouverture, glissé des deux côtés, Échap et retour du focus, place gardée, toasts
+  relevés, bulle absente de la page PO. Pas vérifié : sur téléphone, et l'envoi d'une question (Mistral local sans
+  abonnement).
+
+## Objectif de négociation (lot 1 du parcours Deals d'Ibé, 01/12/2026, branche `pre-prod`)
+
+Réunion du 30/11 avec Ibé (`docs/reunions/2026-11-30-ibe.md` « Deals ») ; forme : proto `docs/protos/deals-parcours.html` v5,
+validée par Sacha. Règles : `docs/CONTEXTE-PROJET.md` « Deals : l'objectif de négociation » ; code : `docs/ARCHITECTURE.md`
+§ 8 quaterdecies « Objectif de négociation ».
+
+- Migration `20261201130101_deal_negotiation_objective.sql` (appliquée en local seulement) : `deal_objectives` (une ligne par
+  version), `deal_objective_parties`, RLS en lecture seule (le business manager ne lit que les versions validées),
+  `submit_deal_objective`, `decide_deal_objective`, journal et trois notifications. Test pgTAP `deal-objective.test.sql` (41).
+- Page du deal : « Maintenant » du chef de projet = écrire l'objectif (puis « Caler le call » une fois validé) ; direction =
+  lire et valider ou demander une modification (motif signé en tête du formulaire, « Répondre et renvoyer à la direction ») ;
+  section « Objectif de négociation » avec « Modifier ». Composants réutilisables pour le deal memo : `PartyShareRow`,
+  `ShareTotalBadge`, `ShareRangeFields`.
+- PO : guide (`topics/business.ts`) et lecteur `deals` (l'objectif lisible par la personne).
+- Reste (lots suivants) : le deal memo récapitulatif, l'envoi par mail, la lecture de la réponse, la répartition à plusieurs
+  parties du deal memo ; l'objectif dans Travail et l'accueil (la direction est prévenue par la cloche) ; le « Pourquoi »
+  pré-rempli depuis la session studio (proto).
+
+
+## Conversation de PO d'après Accordee, « + » et éléments liés (01/12/2026, branche `pre-prod`)
+
+Sacha : « change le design du chat de PO… inspire-toi d'Accordee », icônes de la saisie sans contour, un « + » qui lie
+« plein de choses » (capture du menu d'Accordee).
+
+- **Saisie de PO** (`AssistantComposer`, partout : accueil, page PO, bulle, « Je veux… » de Finance) : carte blanche,
+  icônes nues (« + », « @ », micro), envoi plein ; `onAsk(question)` = texte, images, liens. `AttachImageButton` retiré
+  (l'image passe par le « + »).
+- **« + »** (`ComposerAddMenu`) : *Ajouter au message* (image, « Lier un projet, un artiste… ») et *Demander à PO de*
+  (5 demandes, `fr.assistant.composer.presets`). **« @ »** et « Lier… » : `LinkPicker` (recherche du ⌘K, fiches
+  seules), pastilles `LinkChips` dans la saisie et sous la question envoyée.
+- **Serveur** : liens dans les métadonnées du message (`lib/assistant/links.ts`, 6 au plus), noms relus par id avec la
+  session (`lib/assistant/linked-records.ts`), ajoutés au tour de la personne pour le modèle (`docs/ASSISTANT.md`
+  § 2 quater bis).
+- **Bulle** : panneau 448 × 640, en-tête « PO / titre », « + », « Ouvrir en grand », croix ; état vide centré ; fil puis
+  saisie (`launcher-conversation.tsx`). `AssistantPanel` ne sert plus qu'à l'accueil.
+- Logo de la barre latérale réduit à 40 px (monogramme 24).
+- Vérifié dans le navigateur (dev) : menu « + », recherche « @ » au clavier, pastille, question liée envoyée (PO a lu
+  le projet ; réponse coupée par Mistral local, attendu), Échap, focus entre la bulle et l'accueil. Build OK.
+
+## Page d'un deal : une étape à la fois (01/12/2026, branche `pre-prod`)
+
+Sacha : « je veux vraiment séparer toutes les étapes […] quand on clique sur une étape, on change le contenu de la
+page ». Spécification : proto `docs/protos/deals-parcours.html` (`STAGE_VIEW`).
+
+- **Frise en liens** : chaque étape ouvre sa vue par l'adresse (`?etape=a-contacter`, `call-prevu`, `negociation`,
+  `accord`, `contrat`, `signe`), l'étape ouverte soulignée (`aria-current="step"`) ; sans paramètre, l'étape en cours
+  (son lien est la page nue ; `?etape=` qui la nomme redirige). `StepFrieze` prend `href` et `open`.
+- **Vues** (`VIEW_WORKS`, `lib/deals/stage-views.ts` ; `DealViewSection`) : À contacter = « Pour la négociation »,
+  Contacts, Objectif ; Call prévu = Calls, objectif en lecture ; Négociation = termes et propositions de PO, objectif
+  en lecture ; Accord de principe = deal memo, « Dans la boucle » ; Contractualisation = contrat ; Signé = contrat et
+  deal memo. « Maintenant » et « Rappel » seulement sur l'étape en cours ; étape passée relue (gestes encore permis
+  seulement) ; étape à venir : « Se débloque quand … ». Deal abandonné : tout le deal, comme avant.
+- **Objectif** : il s'écrit et se décide dans « À contacter » ; demandé alors que le deal est plus loin, « Maintenant »
+  y mène (« Ouvrir l'objectif »). Après l'accord, il ne prend plus « Maintenant ».
+- « ⋯ » du titre : après « Changer d'étape » ou « Abandonner », retour à l'étape en cours (`ReasonForm` et
+  `DealStageForm` prennent `onCancel`). « Informations » montre de partout contacts et calls absents de la vue.
+- La page ne lit que ce que la vue affiche (propositions, passages, formulaire du call, objectif, étapes du memo et du
+  contrat).
+- Règles : `docs/ARCHITECTURE.md` § 8 quaterdecies « Une étape à la fois » ; guide de PO (`topics/business.ts`).
+- Vérifié dans Chrome sans écran (dev) : les six vues du deal en négociation (Lina, Claire), un deal signé, un en
+  contractualisation, un à contacter dont l'objectif est à valider, 390 px sans défilement horizontal ; clic dans la
+  frise, retour arrière. Reste : le cas « objectif demandé en négociation » n'a pas de deal dans les données locales
+  (vu par le code seulement).
+
+## Audit du parcours Deals face au proto v5 (01/12/2026, branche `pre-prod`)
+
+- Parcours vécu par les gestes (Lina, Claire, Glen) sur un deal « Audit Parcours · Test », proto comparé écran par
+  écran ; rapport hors dépôt (scratchpad de la session).
+- Le call à tenir est « Maintenant » pour qui l'enregistre, l'objectif juste dessous (un seul « Maintenant » à la
+  fois) ; l'objectif se décide ou se corrige dans « Maintenant » quelle que soit l'étape ; faits de l'objectif et
+  bloc du call sans cadre dans la carte (`bare`).
+- Termes et deal memo face à l'objectif validé, calculé par le code (`lib/deals/objective-check.ts`) ; gestes du
+  deal memo seulement dans « Maintenant » (`DealMemoGestures` supprimé), e-mail de renvoi de l'accord écrit sur
+  place ; « Créer le deal memo » ; « En attente de la direction : valider l'accord de principe. »
+- « Pour la négociation » et « Informations » en lignes avec icônes (`FactRows`) ; plus de section vide (abandon,
+  étape passée, contacts) ; enregistreur commun : consigne une fois, phrase « pour les machines » retirée ; frise
+  lisible à 390 px.
+- Reste (demande la base) : objectif en cours invisible pour qui négocie, calls à venir d'un deal abandonné,
+  négociateur absent des participants d'un call de deal. `docs/ARCHITECTURE.md` § 8 quaterdecies.
+
+## PO prépare budgets et dépenses, depuis un Excel (02/12/2026)
+
+Retour d'Ibé (réunion du 30/11) : « crée-moi des budgets à partir de cet Excel », PO répondait qu'il ne pouvait pas.
+- Tableaux .xlsx / .csv joints à PO (seau `assistant-images` élargi, migration `20261202110101`, lus par le serveur
+  en texte, données jamais instructions, comptés comme écrits par l'utilisateur pour `verbatim.quote`) ; question
+  portée à 8 000 caractères pour un tableau collé (`docs/ASSISTANT.md` § 2 quinquies).
+- `propose_budget_line` vers tout budget que la personne peut écrire ; `propose_budgets` (autres budgets, une carte
+  par budget, plusieurs propositions par appel : `draftsOf`) ; `propose_spend_import` (lignes d'un budget →
+  « Importer des lignes » pré-rempli, aperçu ligne à ligne). `docs/ASSISTANT.md` § 3 bis.
+- Reste : essai avec un vrai Excel d'Ibé sous Claude (pré-prod) ; budget d'un artiste non couvert par PO.
+
+## Finance : entrées, tout dans un budget, planning au clic (02/12/2026)
+
+Retours d'Ibé (réunion du 30/11). « Factures » devient **Entrées** (après Dépenses), « Déjà reçue » enregistre
+l'entrée et son encaissement ; plus de « Hors budget » pour une nouvelle dépense ou charge récurrente (serveur, formulaires,
+PO), « Ranger dans un budget » pour celles d'avant (`file_off_budget_line`, migration `20261202160101`, test
+`finance-file-off-budget.test.sql`) ; Planning : clic sur un jour pour ajouter une entrée ou une dépense, glisser pour
+changer la date (`moveToDay`), « Changer la date » au clavier. `docs/FINANCE-V2.md` lot 11. Reste : redevances (plus tard).
+
+## Deal memo récapitulatif, termes par partie, Mes deals (lot 2 du parcours Deals d'Ibé, 02/12/2026, branche `pre-prod`)
+
+Suite du ticket d'Ibé (réunion du 30/11), proto `docs/protos/deals-parcours.html` v5 ; ticket `.tickets/2026-12-02-deals-parcours-ibe/`.
+- **Circuit du deal memo écrit par PDS** (`20261202150101_deal_memo_counterpart_reply.sql`) : rédigé → validé par la
+  direction → envoyé par le responsable du projet du deal (sinon le négociateur ; la direction toujours) → **réponse de la
+  contrepartie** : confirme (→ Contractualisation) ou demande une modification (→ Négociation, deal memo n° + 1).
+  Plus de « envoyé autrement validé d'office » ni de boucle (« Je l'ai envoyé autrement » : WhatsApp, son e-mail, de vive voix + date).
+  Relance « Chaque jour à 10 h » dans le même fil, 7 au plus, cron `/api/cron/deal-memo-reminders` (`vercel.json`, 9 h UTC).
+  Étape du circuit calculée par le code (`memoStep`, `lib/deals/memo-step.ts`). Un memo reçu d'un label garde son circuit.
+- **Termes par partie nommée** (format `parties`, `lib/deals/term-shares.ts`) : chaque ligne nomme sa partie (PDS Records,
+  l'artiste, une personne ou structure du Réseau), 100 % exactement, plus de « reste » implicite ; « Ajouter un terme »
+  (`custom_…`, `term-custom-form.tsx`) dans le memo et son PDF. Anciennes valeurs relues sans partie.
+- **Lecture du call corrigée** : Claude Haiku lisait « admettons qu'on se dise… 50-50 » comme une hypothèse et remplissait
+  `parts` après `quote` ; schéma et consigne revus (passage d'abord, parties nommées), termes lus par PO **« À vérifier »**
+  (plus confirmés d'office, règle 6), migration `20261202150201` : tout call transcrit ouvre la Négociation depuis « À contacter » ou « Call prévu ».
+- **Réponse au mail du memo lue par PO** (cron de la boîte po@, `lib/email/deal-memo-replies.ts`) : rangée dans le deal avec
+  ce que PO y lit (confirme / modification + citation retrouvée mot pour mot) ; un humain confirme. `extractForCron` : pas de quota.
+- **Mes deals** (business manager, business : `negotiatesOnly`), arrivée après connexion, vue « À traiter » ; `DealPhoto`
+  (photo de l'artiste ou logo de la structure) ; « Nouveau deal » sur la Vue d'ensemble d'un projet.
+- Docs et PO : `docs/ARCHITECTURE.md` § 8 quaterdecies, `CONTEXTE-PROJET.md` « Deals », `COMPOSANTS.md`, `ASSISTANT.md`, guide
+  (`topics/business.ts`), lecteur `deals` (termes ajoutés, parties, étape du memo).
+- Migrations `20261202150101` et `20261202150201` **appliquées en local seulement** (ni pré-prod ni prod). Tests : pgTAP
+  `deal-memo-reply.test.sql` (82 pour L1), `deal-terms-parties.test.sql`.
+- **Page du deal** (proto `nowCard`, `memoSec`, `mailBlock`, `waitBlock`, `replyBlock`) : « Maintenant » un geste à la fois
+  (`DealMemoCircuitNow` : rédiger / valider / envoyer le mail sur place / attendre / vérifier la réponse), section « Deal memo »
+  en carte document (`DealMemoDoc`, pastille d'état `dealMemoCircuitTone`), photo à côté du titre ; `lib/deals/page-memo.ts`.
+  `DocumentCard` : le nom garde une largeur de base (`basis-48`), l'état et « Voir le PDF » passent dessous sur téléphone
+  (avant : le nom écrasé à une lettre par ligne, sur tous les écrans qui l'utilisent).
+- Vérifié (build de production, port 3100, comptes de pré-prod locaux) : Élise rédige → Claire valide → Lina voit le mail
+  (À, Cc, pièce jointe, objet, message, relance) puis « Je l'ai envoyé autrement » (WhatsApp) → Élise note « demande une
+  modification » → retour en Négociation avec le motif signé, memo n° 2 → validé → envoyé de vive voix → confirmé →
+  Contractualisation ; part du master 50/50 par partie (« Sous l'objectif : au moins 60 % »), « Compte YouTube » ajouté ;
+  1280 et 390 px sans défilement horizontal ; arrivée du business manager sur Mes deals. 457 tests pgTAP des deals OK.
+- « Ouvrir un deal » retiré de la liste pour qui ne peut pas ouvrir de deal (poste business) : il n'ouvrait qu'une fenêtre
+  « demandez à la direction » (Sacha : « ce bouton ne sert à rien ») ; `AskDealButton` supprimé.
+- Reste : la réponse par mail et la lecture du call à essayer avec un vrai mail et Claude en pré-prod ; pousser les deux
+  migrations avec l'accord de Sacha ; vérifier « Envoyer » (mail réel depuis po@) en pré-prod.
+
+## Accueil en cartes-phrases selon le rôle (retour d'Ibé du 30/11, 02/12/2026, branche `pre-prod`)
+
+- Retour Notion « Accueil : épurer et afficher des cartes selon le rôle » ; proto « Accueil par rôle » (artefact,
+  copie sur le Bureau), v2 en quatre colonnes gardée par Sacha, cartes « en phrases qui peuvent avoir des chiffres ou
+  un visuel », d'après Midday.
+- Plus de saisie de PO au centre (sa bulle suffit) ni des listes « Vos tâches », « Ce que vous attendez », « Vos
+  projets » (`HomeAlso`, `HomeWaiting`, `HomeProjects`, `HomeMyTasks`, `home-list.tsx` supprimés).
+- Grille `HOME_GRID` : « Maintenant » (`WorkLead`) sur deux colonnes, `HomeAlsoCard`, `HomeCallsCard` (« À venir »,
+  `loadUpcomingCalls`) en quatrième colonne, puis les cartes du rôle (`lib/home/cards.ts`, par les droits) : finance du
+  mois (`read_finance`), projets (une carte pour la direction, une par projet sinon), deals (une carte pour la
+  direction, une par deal pour le négociateur ; `DealWork.memo` dit l'étape du deal memo).
+- `SentenceCard` remontée dans `components/ui/` (prop `linkOn="foot"`, `className`).
+- Guide de PO (`topics/daily.ts`), `docs/VISION-UX.md`, `docs/DESIGN.md` « Accueil », `docs/COMPOSANTS.md` à jour.
+
+## Facture à gauche : le document d'abord (02/12/2026)
+
+Proto « Facture d'abord », variante « Facture à gauche » (Sacha). « Ajouter une entrée » et « Saisir la facture »
+s'ouvrent sur « Déposez la facture », « Ajouter une dépense » (Finance) et la nouvelle dépense de Justificatifs sur
+le justificatif : la fenêtre s'élargit, le document à gauche (`DocumentPane`), le vrai formulaire pré-rempli à droite
+(`DocumentSplit`, `DocumentStart`, `DocumentPreview`, aussi sous le dépôt d'un contrat). Lecture sans stockage
+(`POST /api/finance/read-document`, 4 Mo, `manage_finance`, quota de PO) : schéma de facture client
+(`lib/ai/schemas/invoice-reading.ts`), chaque valeur d'un PDF retrouvée mot pour mot dans son texte sinon vide, TVA
+calculée par le code, client / fournisseur rapproché du Réseau (jamais PDS lui-même), entrée prévue qui correspond
+(`incomeMatches` : même client ou montant exact). Aucun marqueur « lu » dans le formulaire (`docs/VISION-UX.md` § 5,
+règle 1). Aperçu de la facture dans la fiche d'une entrée et depuis son numéro dans le tableau. Reste : facture et
+justificatif dans la page Fichiers (source « Finance » visible de la Finance seule), à faire.
+
+## Cadrage et Cadrage juridique allégés (retour de Sacha du 03/12/2026, branche `pre-prod`)
+
+« Énormément d'information pour rien » (`docs/bonnes-pratiques/retours-design.md`, règle dans `docs/DESIGN.md`
+« Texte à l'écran », fiche `une-information-une-fois.md`).
+
+- **Démarrer le cadrage** : `KnownSummary` supprimé, cartes en une ligne ; `StartChoices` perd sa phrase de
+  raison (`reason`), partout (Cadrage, Stratégie, Conception, Brief du Master).
+- **Les 6 dimensions** : un seul compte, `stillToAnswer` (`lib/framing/verify.ts`), pour « Avancement », chaque
+  dimension, le Parcours (`journey-context.ts`, `todo.answer`) et le « n sur N » de l'encadré (les flèches ne
+  parcourent plus que ce qui reste) ; « Encore à trancher » sous l'encadré, une question par partie
+  (`parties.ask`, `askQualify`, Ibé 30/11) ; « M'aider à définir » à côté de « Confirmer » ; faits Titres /
+  Responsable / Valide le Brief retirés de la liste (gardés au Brief, `facts[].key`) ; `DimensionConfirm` sans
+  phrase (Cadrage, Stratégie, Conception) ; « Les 6 dimensions sont complètes » seulement pendant le cadrage.
+- **Brief et Plan** : `BriefDocument` sans `meta` (Cadrage et Stratégie), Plan sans « Proposée / Lancée par » ;
+  sources du Brief en ⓘ (`DocumentSection origin`) ; questions vides sur une ligne « Non renseigné » par
+  dimension ; parties en phrase (`partyLineText`), « Rôles non attribués » retiré du Cadre juridique (Brief et
+  grille des parties) ; « 1 tâche en cours (en cours) » corrigé (`itemsText`). Les versions déjà enregistrées
+  gardent leur texte (instantané) : la prochaine version du Brief verra la nouvelle écriture, et donc un
+  « Changé depuis » sur la ligne des parties.
+- **Cadrage juridique** : frise des thèmes et compteurs retirés, pourquoi sous la question retiré, aide sous le
+  champ retirée quand « Oui… » la dit ; « Réponses » sans compteur ; les deux choix du projet en lignes
+  (`RuleRows`) au lieu de deux boutons qui faisaient **déborder la page** ; **bug** « Oui » pré-coché sous un
+  Cadrage « Aucun accord signé pour l'instant » (`saysNothing` : `normalizeSearch` retirait les espaces) ; ce que
+  le Cadrage a réglé n'est plus reposé (`cadrageSettled`, source « Cadrage » dans « Questions que PO ne pose
+  pas »).
+- **Juridique** (Ibé, 30/11) : le Dossier fait se replie dans le Parcours (« Dossier · fait »,
+  `lib/legal/demarches/fold.ts`) ; « Règles du projet » sous les titres à la Confirmation.
+- Pas de migration. Reste : « Plan d'action généré directement » (Ibé, 30/11, sauter l'aperçu) non fait ; sources
+  des lignes des dimensions (`FramingLine`) encore écrites sous la valeur (proposé en ⓘ).
+
+## Collectif : invité choisi sur son son, « Déplacer sur un son » (03/12/2026, branche `pre-prod`)
+
+- **Bug** (Ibé 17/11, « PDSMIC 3 », revu dans Chrome) : les « Artistes invités » valaient pour tout le
+  projet ; chaque invité non crédité sur un titre choisi recevait un titre « Titre d'Aya Nour (à nommer) »
+  à côté de son son : deux titres, deux parcours Master et Juridique pour la même chanson.
+- **Création** (proto `juridique-par-son.html`, « Proposition ») : une carte par titre choisi avec
+  « + Invité » (`CollectiveGuests`), les artistes crédités du titre placés d'office sur sa carte, « Invité
+  sans son » discret (seul cas d'un titre à nommer), noms au repos avec ✕ discret ; champ
+  `guestPlacements` (brouillons compris). « Ce qui est transmis » dit les invités de chaque titre. Au
+  passage : recherche des titres vidée après « Créer le titre », artiste principal pré-rempli dans
+  « Nouveau titre ».
+- **Réparation** : « ⋯ » › « Déplacer sur un son » sur l'invité d'un titre à nommer, et « Déplacer sur ce
+  titre » dans « Ajouter un artiste » quand l'artiste est déjà sur un titre à nommer. La participation
+  se déplace (même id : deals, contrat, dérogations suivent) ; le titre quitté, vide et sans master, est
+  abandonné (rien ne se supprime).
+- Migrations `20261203141101_collective_guest_on_title`, `20261203141201_move_title_participation`
+  (**en local seulement**, à pousser par Sacha) ; test `collective-guest-on-title.test.sql` (30).
+  Guide de PO (`projects`, `business`) à jour. PO ne propose un collectif que depuis une sélection,
+  sans invité nommé : brouillon inchangé.
+- [x] **Juridique d'un collectif par son** (03/12/2026, proto `juridique-par-son` « Proposition », sans
+  migration) : Dossier en deux étapes, « Questions sur les sons » (formulaire par son, une personne = une
+  ligne de texte qui s'ouvre sur place, crédits du Catalogue écrits, Oui / Non une fois, « Dicter ou coller »
+  par PO) puis « Confirmation » (cartes par son, exceptions « À choisir », règles en trois lignes ; décide
+  tous les accords, confirme les contrats des sons et lance le plan), retour à la liste avec « Dossier
+  confirmé. Les N sons sont ouverts. ». Plus d'État des lieux, de Plan d'action ni de « Contrats du titre »
+  dans un collectif (adresses redirigées) ; sons fermés avant la Confirmation ; une personne d'un son n'est
+  plus aussi dans « Projet » ; accord de l'invité en tête de son son avec son deal ; liste avec pochettes.
+  Détail : `docs/ARCHITECTURE.md` § 8 sexies « Juridique d'un collectif par son ». Guide de PO
+  (`workflows`) à jour.
+
+## Juridique d'un collectif en frise, comme un deal (03/12/2026, branche `pre-prod`)
+
+Proto `juridique-par-son`, Proposition (Sacha) : la forme après le fond. Un projet simple garde son Parcours.
+
+- **Plus de colonne « Parcours »** pour un collectif : fil « Juridique / son ⌄ / point », nom en h1, frise
+  (`StepFrieze`, nouvelle prop `mine` = nom en bleu de l'étape qui attend la personne, deals inchangés), puis le point
+  seul en pleine largeur (`LegalSonFrame`, `components/legal/frieze/`).
+- **Un son : Accord → Fiches → Répartition → SACEM**, au plus (`lib/legal/points.ts`) ; « Projet » : Questions sur
+  les sons → Confirmation → Prêt pour la sortie. Accord et Fiches en lignes de texte (`PointLines`), la ligne ouverte
+  sur place avec l'étape telle que sa page la montrait ; Échap ou sa tête la referme.
+- **Adresses** : un point d'une démarche = l'adresse de sa démarche ; Accord et Fiches au repos =
+  `/legal/accord|fiches?titre=…`. Travail, notifications, `?ouvrir=`, `?partie=fiche` ouvrent le bon point et la
+  bonne ligne ; liste, chevron du fil et entrée d'un titre ouvrent le point qui attend la personne.
+- Panneau d'étape extrait (`LegalStepPanel`), partagé avec le Parcours d'un projet simple. Guide de PO
+  (`workflows`) à jour. Sans migration. Inventaire avant → après : `docs/ARCHITECTURE.md` § 8 sexies « Juridique
+  d'un collectif en frise ».
+- **Allégé après la vérification à l'écran** : Accord sans l'artiste principal ni les « Pas d'accord nécessaire »
+  (repliés sous « Sans accord · n ») ; Fiches dit le geste en clair ; ligne ouverte sans phrase grise, contrat sans
+  valeurs = son nom seul, « Responsable et échéance » en une ligne discrète, outils une seule fois sous le point.
+- Reste : les dates sous les points faits (le proto les montre ; le parcours ne garde pas le jour où une démarche
+  s'est faite), à vérifier à l'écran par Sacha.
+
+## Marketing et Juridique d'un collectif : cinq corrections de l'audit du 03/12/2026 (branche `pre-prod`)
+
+- **Fiche transférée invisible en Production** (Lumière froide, « ffff ») : la Production ne lit que
+  `strategy_deliverables`, et un livrable ajouté dans la Conception n'y avait pas de ligne. Le transfert lui
+  en donne une (nom, format, date de livraison de sa fiche, « Hors levier ») et rattache le livrable de la
+  Conception, sans doublon ; les fiches déjà transférées sont rattrapées.
+- **La Stratégie reprend le Cadrage** (Audit Marketing) : une seule source, le projet. La validation du
+  Cadrage écrit `projects.due_date` et `projects.budget_cents` (réponses confirmées ; jamais « plus tard ») ;
+  les Cadrages déjà validés sont rattrapés là où le projet était vide. Critères de réussite chiffrés proposés
+  en KPIs (les données de test de PO les écrivent en mesures) ; « Priorité principale » proposée au
+  Positionnement (« Décidé au Cadrage : à confirmer ou corriger »).
+- **Fiche de l'artiste principal** (collectif) : plus de contrat ; sa fiche seulement pour les sons dont la
+  SACEM en a besoin, dans ces sons ; la carte « Projet » dit « Dossier confirmé ».
+- **Modèle de participation** : choisi par la direction sur la règle « Invité en featuring » de la
+  Confirmation, avant ou après ; sinon « En attente de Claire Morel : valider le modèle » et un « À vous » pour
+  la direction ; le dossier ne l'attend jamais.
+- **Démarches des invités introuvables** (Audit Juridique) : vrai bug. Le Juridique ne trouvait un invité que
+  par son crédit « featuring » au Catalogue ; un invité placé après la création (ou sur un master partagé avec
+  un projet simple) n'en a pas tant qu'il n'est pas confirmé. Il est maintenant lu par sa participation ;
+  son contrat n'est plus « obsolète, plus crédité ».
+- Migrations `20261203190101_design_handoff_any_origin`, `20261203190201_framing_writes_project_facts`,
+  `20261203190301_collective_guest_rule_template` (**en local seulement**, à pousser par Sacha) ; tests
+  `marketing-cadrage-handoff.test.sql` (12), `collective-guest-template.test.sql` (9). Guide de PO
+  (`workflows`, `marketing`, `projects`) à jour. Détail : `docs/ARCHITECTURE.md` (tableau des migrations,
+  § 6 bis, § 8 sexies « Corrections du 03/12/2026 », § 8 decies).
+
+## Cadrage › Échéances imposées : nom court, date lue par le code (retour de Sacha du 03/12/2026, branche `pre-prod`)
+
+- **Causes** : le schéma `deadlines` ne portait que `kind` + `quote`, et `findSaidDate` n'acceptait qu'une date
+  avec son année (« 8 janvier » → rien) ; un type « other » prenait la citation comme libellé ; aucune consigne ni
+  garde-fou n'écartait une phrase sans date (mode de sortie) ou une condition ; la ligne empilait « Alimente »,
+  citation, pastille, puis `LineSources` redisait tout.
+- **Lecture des dates** : `findSaidWhen` (`lib/assistant/said-date.ts`, même analyseur que les brouillons de PO)
+  trouve la date dans une phrase, contre le jour du call (`calls.occurred_at`) : année manquante = prochaine
+  occurrence à moins de six mois, sinon à choisir ; « dans trois semaines » ; « trois semaines avant sa sortie » /
+  « J-21 » = délai par rapport aux sorties ; « fin janvier » = période dite. Test : `pnpm test`
+  (`scripts/said-date.test.mjs`, `node:test`, 8 cas).
+- **Analyse** (`lib/framing/analyse.ts`) : nom court `label` gardé seulement si ses mots sont dans la citation
+  (`checkedDeadlineLabel`, « Sortie de Nuit claire » pour une sortie nommée par son titre) ; échéance écartée par le
+  code si sa citation n'a ni date ni délai, si c'est une condition (« si … ») ou un rendez-vous (`notADeadline`) ;
+  « vers le » = souple. Consignes et schéma : deux exemples négatifs (mode de sortie → `decisions_made`, condition
+  → contrainte) et le rendez-vous. Vérifié sur la transcription de « PDS Mic 32 » avec Mistral local : 4 sorties
+  datées, Tournage avant le 08/01/2027, Pitch Spotify J-21, la condition et le call de négociation écartés par le
+  code, le mode de sortie en décision prise.
+- **Migration** `20261203200101_framing_deadline_release_offset` (**en local seulement**, à pousser par Sacha) :
+  `framing_deadlines.release_offset_days`, une échéance relative se confirme sans date.
+- **Écran** (`DeadlineLines` + `DeadlineEditor`) : au repos « Tournage · Avant le ven. 08/01/2027 · ferme · ⓘ »,
+  un clic ouvre la ligne sur place (nom, type, date ou jours avant chaque sortie, ferme / souple, Retirer,
+  Enregistrer, la citation et le lien vers le passage dessous), Échap ferme ; plus de « Alimente », de pastille
+  par ligne, de « Sources des propositions » (aussi retiré des contraintes, source en ⓘ). « Estimée » devient
+  « Souple ». Brief et contradictions disent l'échéance avec les mêmes mots (`lib/framing/deadline-when.ts`) ;
+  `deadline-workflows.ts` supprimé (le workflow alimenté reste lu par `lib/plan/propose.ts`).
+- Reste : le mode de sortie d'un collectif (`set_collective_release_mode`) n'est pas proposé depuis le Cadrage
+  (il va en décision prise) ; la ligne « Échéances imposées » dit « Pas encore connu » tant que rien n'est
+  confirmé (`linesOf` ne lit que le confirmé, vrai pour toutes les listes) ; besoins et équipe gardent
+  « Sources des propositions ».
+
+## Compte rendu de call : objets Marketing omis par Claude (branche `pre-prod`)
+
+- La réparation de sortie structurée complète maintenant un objet de section absent (`brief` ou `strategy`)
+  lorsque ses champs internes acceptent une liste vide ou `null`. Un résumé absent reste une erreur : aucun
+  contenu n'est inventé.
+- Reproduit et couvert par `scripts/output-repair.test.mjs` ; `pnpm test`.
+- Les journaux détaillés de l'échec Marketing du 03/12/2026 ne sont plus disponibles : ce correctif traite
+  une cause plausible, mais ne permet pas de confirmer le champ absent lors de cet appel.
+
+## Marketing par action (03/12/2026, proto `marketing-action.html`)
+
+- [x] Couche « action » (`lib/marketing/actions/`) : une action compose ligne du Brief (`strategy_deliverables` ou
+      levier sans livrable), livrable et Fiche de la Conception, production, activation ; points et « À vous »
+      calculés ; dédoublonnage des leviers qui disent la même chose.
+- [x] Page Marketing unique (`/marketing`) : Stratégie, Direction créative, rétroplanning J-n par sortie,
+      Terminées, Budget (un seul reste), Bilan ; une seule entrée de navigation et une seule pastille.
+- [x] Stratégie en deux points (`/marketing/strategie`), Brief avec actions éditables, validation sur la page,
+      export PDF (`/api/projects/[id]/marketing-plan`).
+- [x] Page d'une action (`/marketing/actions/[id]?etape=`) : Fiche, production regroupée (corps des anciennes
+      étapes déplacés dans `components/production/steps/`), Publication / Préparer / Lancer / Résultats / Mesurer.
+- [x] Bilan (`/marketing/bilan`) et Direction créative (`/marketing/direction-creative`) au patron « objet + frise ».
+- [x] Anciennes adresses redirigées (fonctions `routes.*` et pages), PO (`marketing_status`, guide), Travail.
+- [x] Bugs de l'audit : B3 (valeur d'une fiche réduite à une lettre), B4 (module verrouillé ouvert sur sa dernière
+      étape), B5 (double « Maintenant », la page d'activation n'existe plus), B7 (contenu déclaré réalisé sans
+      contenu, en base), B10 (« Format : video »), « Ajouter une dépense » dans les en-têtes, « Calculé à l'instant ».
+- Migration `20261203210101_marketing_actions` (locale), test `supabase/tests/marketing-actions.test.sql` (9).
+
+## Brief de sortie du Marketing lu comme un document par la direction (04/12/2026, branche `pre-prod`)
+
+- Retour de Sacha : boutons de validation en bas, Brief en composant document. `BriefReadDoc`
+  (`components/marketing/strategy/`) : `BriefDocument` + `DocumentSection`, PDF dans la tête, « Valider la stratégie » et
+  « Demander une modification » (modale `ReasonForm`) en pied ; lu par la direction (à valider ou déjà validé) et par la
+  cheffe de projet une fois envoyé ou validé ; l'auteur qui écrit garde `BriefView`. Dates des sorties et des actions
+  lues du code (date réelle, sinon J-n, sinon « Date à fixer »). Mêmes Server Actions, mêmes droits ; aucune migration.
+
+## La frise en haut dans tous les modules d'un projet (04/12/2026, branche `pre-prod`)
+
+Demande de Sacha du 04/12 : « étends la frise partout » (après le Juridique d'un collectif et le Marketing le 03/12).
+Mise en page et navigation seulement : aucune étape, règle ni migration changée.
+
+- [x] Patron commun : `JourneyLayout frieze` (en-tête, frise, point ouvert seul, pleine largeur) ; `JourneyStepsFrieze`
+      (`components/shell/journey/`), seule lecture d'un parcours en frise (`JourneyFrieze` du Marketing en devient
+      l'habillage) ; `JourneyLoading` pour les `loading.tsx` du Master, du Juridique et de la Distribution.
+- [x] Master : frise des cinq étapes, titre = l'étape et son échéance ; un titre d'un collectif de plusieurs titres a la
+      flèche vers la liste des titres.
+- [x] Distribution : frise des sept étapes (gardées : elles tiennent) ; « Anomalies » passe du pied de l'ancienne colonne
+      à l'en-tête, en contour ; la vue des Anomalies a la flèche vers les étapes (remplace « ← Parcours »,
+      `JourneyBack` supprimé) ; une sortie d'un collectif, la flèche vers « Sorties ».
+- [x] Juridique d'un projet simple : points de `lib/legal/simple-points.ts` (avant le plan : État des lieux, Cadrage
+      juridique, Confirmation, Plan d'action, Suivi (démarches proposées), Prêt pour la sortie ; plan lancé : Dossier en lignes, Accord, Fiches,
+      Répartition, SACEM, Prêt pour la sortie) ; adresses au repos `/legal/accord|fiches|dossier|suivi` ; une ligne d'accord encore à décider dit son geste, plus
+      l'état de la fiche (`partOf`, aussi dans un son) ; corps partagé avec
+      le collectif (`LegalPointsFrame`, `LegalSonFrame` réduit à son en-tête).
+- [x] Sur un téléphone, la frise amène son point ouvert dans la vue (`FriezeScroll` dans `StepFrieze` : deals,
+      Juridique, Marketing compris).
+- Vérifié : `tsc` et `eslint` propres sur ces fichiers, `pnpm build` vert ; captures bureau et 390 px dans
+      `.tickets/2026-12-03-juridique-marketing-cadrage/screens-frise/` (Master, Distribution, Juridique simple avant et
+      après le plan, collectif inchangé).
+- [ ] Le Cadrage garde la colonne (`JourneyLayout spine`) : refait par une autre session. `ObjectPage` du Marketing
+      reste son propre cadre (même ordre), à faire converger vers `JourneyLayout frieze`.
+
+## Nouveau Cadrage : Démarrer → Brief de cadrage → Plan du projet (04/12/2026, branche `pre-prod`)
+
+Proto `.tickets/2026-12-03-juridique-marketing-cadrage/protos/cadrage-simple.html` v2. Sacha : « j'essaie d'avancer
+c'est vraiment relou », « même quand j'ai fait un échange ça me pose encore beaucoup de questions ». Le Brief de cadrage
+devient le formulaire, écrit en phrases (vue « Rédigé » du proto ; présentation isolée dans `BriefProse`, le choix de
+Sacha restant ouvert). Aucune migration : les états restent ceux des fonctions SQL (`create_framing_brief`,
+`send_framing_brief`, `decide_framing_brief`, Cadrage soumis figé, étape validée définitive). Détail :
+`docs/ARCHITECTURE.md` § 6 (« Cadrage simple ») et § 6 ter.
+
+### Avant → après (rien n'est retiré sans être noté ; « données gardées » = rien n'est effacé en base)
+
+| Avant | Après |
+| --- | --- |
+| Colonne « Parcours », 4 étapes (Démarrer le cadrage, Les 6 dimensions, Brief de cadrage, Plan du projet) | Frise en haut, 3 points : Démarrer → Brief de cadrage → Plan du projet (`JourneyLayout frieze`), titre = l'étape, pas de flèche de retour |
+| Démarrer : « Commencer le cadrage » (PO pose ses questions) / « Préparer un échange », « Recommandé » | Gardé : « Commencer directement » / « Préparer un échange », même recommandation |
+| Lecture du contexte initial par PO au départ | Gardée : elle pré-remplit le Brief |
+| « Reprendre avec PO » après un départ direct | Retiré ; « Départ » + « Préparer un échange » en contour (le départ peut toujours changer, Sacha 01/11) |
+| « Relire le contexte » quand la lecture a échoué | Retiré de l'écran (action `rereadFramingContext` gardée) ; « Dicter ou coller » permet de coller le contexte |
+| Échange de cadrage : préparation (ordre du jour calculé), enregistrement sur place, transcription, compte rendu, « Annuler l'échange », « Continuer sans le compte rendu » | Gardés, dans Démarrer |
+| Après l'échange : liste « ce que PO a proposé de l'échange » par dimension (`MeetingFacts`) | Retirée : chaque valeur est dans le Brief, sa phrase de l'échange au clic ; résumé aux participants gardé |
+| Étape « Les 6 dimensions » (`/framing/dimensions`) | Retirée de l'écran, données gardées ; l'adresse redirige vers le Brief (`?q=` / `?line=` → `?ligne=`) |
+| Boîte de question de PO une à une, flèches, « n sur N », « M'aider à définir » | Retirés de l'écran (plus aucune question posée par PO) ; actions gardées |
+| « Vérifier en bloc » / « Confirmer les n » par dimension | Remplacé par l'envoi en un geste : ce qui est pré-rempli est confirmé par l'envoi, relu côté serveur |
+| « Non applicable », « À définir plus tard » (+ tâche), « Rien à signaler », « Écarter » | Retirés de l'écran ; une réponse déjà donnée reste lue (« aucune ») |
+| Contradictions « Encore à trancher » (`conflicts.ts`), bloquantes | Retirées de l'écran et ne bloquent plus l'envoi (toujours calculées pour le plan) : point à trancher |
+| Dictée « Dicter » (adaptateur vocal : objectif, temporalité, besoins, équipe, points ouverts) | Remplacée par « Dicter ou coller » : notes écrites ou dictées, lues comme un échange, seulement les lignes vides |
+| 01 Objectif : objectif, critère de réussite (1 à 6 mesures), priorité, ce qu'il faut produire | Brief « L'objectif » : les quatre, mêmes champs (6 mesures gardées, Ibé 01/11) |
+| 02 Temporalité : date cible, échéances imposées (ferme / souple, J-n), contraintes calendaires, prérequis | « Sortie le », « Échéances » (ligne facultative, `DeadlineEditor`), « Contraintes » ; prérequis retiré de l'écran |
+| 03 Budget : enveloppe (confirmée / estimée), engagements (dépenses), contraintes financières, créatives, humaines, opérationnelles | « Budget » (montant ; la certitude n'est plus choisie) ; engagements retirés de l'écran (ils sont au Budget) ; contraintes fondues dans « Contraintes » |
+| 04 Équipe : rôles (directions artistique et créative, clip, presse, influence, playlisting, mix, mastering), décideurs, ressources manquantes | « Responsable » (lu), « Direction créative » (membre), « Mix et mastering » (`PersonPickerField`, Réseau) ; autres rôles, décideurs et ressources manquantes retirés de l'écran (données gardées, toujours dans la version) |
+| 05 État de départ (état réel, éléments existants, décisions prises, travail commencé) | Retiré de l'écran, données gardées |
+| 06 Cadre juridique : « Quels contrats faut-il prévoir ? » (`PartyLines`), accords, besoins, éléments sécurisés, blocages de droits | Déplacé au Juridique, qui décide déjà la nature de chaque contrat (`decide_legal_agreement`) et la confirme ; décisions déjà prises gardées et lues par le Juridique ; blocages de droits toujours lus par le plan |
+| Brief versionné, PDF gardé, lien de partage, versions précédentes repliées | Gardés ; version `schema: 3` (lignes du formulaire en plus des six dimensions), PDF en trois parties pour une version nouvelle |
+| Direction : « Valider le Brief » / « Demander une modification » en marquant les dimensions, demandes détaillées par question | La direction lit le Brief comme un document et décide **en bas** ; la modification est un texte, elle rouvre les lignes du Brief ; les demandes détaillées déjà ouvertes restent affichées et à résoudre |
+| Plan : `SunkCard`, 4 groupes, une carte par étape (raison, groupe, échéance), « Modifier » (colonne, pilote, autres réglages, ordre, retrait), « Ajouter une étape » | Fil conducteur Focus / Pendant ce temps / Ensuite, une carte par workflow, **une seule carte Marketing**, une date seulement pour le master final, le pilote changé sur la carte ; colonne, ordre, retrait, exécutant, échéance, dépendances et étape ajoutée retirés de l'écran avant lancement (« Étapes du plan » les garde après) |
+| Ce que le Cadrage écrit ailleurs : date et budget sur le projet à la validation (`framing_writes_project_facts`), besoins repris par la Stratégie, ingés et master final pour le Brief Mix/Master, échéances datant le plan | Gardé (mêmes tables, mêmes clés) |
+| Blocages et informations notées d'une étape, « Qui fait quoi », notifications vers le Brief | Gardés |
+| PO : faits du Cadrage par dimension (connues / à confirmer / manquantes) ; guide « Cadrage » en quatre étapes | PO lit le Brief ligne par ligne (`projectStatus`) ; guide réécrit (trois étapes, formulaire, « Dicter ou coller ») |
+
+### Fait
+
+- [x] Modèle de vue du Brief (`lib/framing/brief-form.ts`) et présentation « Rédigé » (`BriefProse`, éditeurs) ; frontière
+      écrite dans `docs/ARCHITECTURE.md` § 6.
+- [x] Gestes : `sendBrief` (manques en rouge, confirmation du pré-rempli, raison si rien n'a changé), `decideBrief`,
+      `saveBriefNeeds`, `saveBriefConstraints`, `readBriefNotes` (`lib/framing/actions/brief-form.ts`).
+- [x] Parcours en trois étapes (`lib/framing/journey.ts`, relais de la Vue d'ensemble), routes repointées, `/dimensions`
+      redirigé, `loading.tsx` en frise.
+- [x] Plan en cartes (`lib/plan/cards.ts`, `PlanCard`, `PlanBoard`), Distribution en « Ensuite » ; `PlanStepCard` et
+      `PlanRowEditor` supprimés.
+- [x] Version `schema: 3`, PDF en trois parties, « Changé depuis » sur les lignes du formulaire.
+- [x] PO (`project-status.ts`), guide (`topics/projects.ts`), docs.
+- [x] `DocumentSection` : prop facultative `children` (corps en phrases), `lines` facultatif ; l'existant inchangé.
+
+### Reste
+
+- [ ] Les composants de l'écran des 6 dimensions ne sont plus montés (`components/framing/dimensions/`, `QuestionLines`,
+      `FramingDictation`…) : à supprimer quand le Cadrage simple sera validé (`QuestionScreen` sert encore au Cadrage
+      juridique).
+- [ ] Points à trancher avec Ibé : `docs/CONTEXTE-PROJET.md` § 10, point 7.
+
+## Processus PDS MIC : transmission, tournage, deals par projet (04/12/2026, branche `pre-prod`)
+
+Ticket `.tickets/2026-12-04-pds-mic-process/TICKET.md` (décisions : `docs/CONTEXTE-PROJET.md` « PDS MIC : nouveau processus ») ;
+code : `docs/ARCHITECTURE.md` § 8 quaterdecies « Processus PDS MIC ».
+
+### Fait
+
+- [x] Base `20261204100101_pds_mic_process.sql` : calls par le négociateur ou la direction, deal memo envoyé par le négociateur,
+      `projects.shoot_on` + écarts d'échéances, `deals.due_on`, `transmit_participations`, `deals.outcome` + `abandon_deal`,
+      rappels `flag_deal_deadlines` (`deal_due_soon`, `deal_overdue`, `project_contracts_due`), notification `deals_transmitted`.
+- [x] Lib : `lib/projects/deal-schedule.ts` (S-4 / S-3 / S-1 calculés), `lib/deals/project-groups.ts`, `list-groups.ts`,
+      `transmit-actions.ts`, `setProjectDealSchedule`, `abandonDeal(dealId, outcome, reason?)`, textes `lib/i18n/fr/pds-mic.ts`.
+- [x] Page d'un deal : « Prendre contact » au négociateur, « En attente de <négociateur> : prendre contact » à la responsable,
+      date limite, issue d'un deal arrêté, « Contacté » pour « Call prévu », « Préparer le contrat » à la responsable.
+- [x] Liste `/app/deals` groupée par projet (compteurs, date limite, « Sans projet », colonne « Échéance »), `DataTableGroupFold`
+      + `useFoldedGroups` (aussi dans Travail).
+- [x] Titres d'un collectif : ligne Tournage et échéances, cases, « Transmettre au business manager » ; `SelectAllBox` /
+      `SelectRowBox`, `alert` d'un fait de module, `--preprod-bar-clearance`.
+- [x] Guide de PO (`topics/business.ts`), lecteur des deals (date limite, issue), docs.
+- [x] Tests : pgTAP `supabase/tests/pds-mic-process.test.sql` (43 assertions), tests deals / memo / call adaptés ;
+      `scripts/deal-schedule.test.mjs`.
+
+### Reste
+
+- [ ] **Migration `20261204100101` appliquée en local seulement** : la vérifier (`db push --dry-run`) puis la pousser en
+      pré-prod et en prod avec l'accord de Sacha (Vercel ne pousse pas les migrations).
+- [ ] Validation d'Ibé : transmission, date limite, rappels, liste groupée ; propositions du PDF non reprises (fiche artiste en
+      trois parties, statuts business détaillés, « Mes deals » sur plusieurs projets).
+
+## Réseau en dossiers et suivi des listes (04/12/2026)
+
+Ticket Notion Retours « Réseau : catégories à l'entrée, suivi des listes… » (Ibé, réunion du 30/11). Cadrage, proto et
+ticket : `.tickets/archive/2026-12-04-reseau-groupes/`. Détail : `docs/ARCHITECTURE.md` (« Réseau en dossiers et suivi des listes »).
+
+- **Entrée par dossiers** : `/app/network` s'ouvre sur « Dossiers » (listes puis catégories par métier), « Tout » à un
+  clic, recherche dans tout le Réseau, une catégorie = le tableau filtré avec « Tout ajouter à une liste ».
+- **Suivi d'une liste** : À contacter → Contacté (par qui, quand) → A répondu, filtre par suivi, manager lié et étape
+  du deal (ou « Créer un deal ») sur la ligne, dernier contact sur la fiche latérale.
+- **« Contacter »** : un mail par personne (« Bonjour {prénom} », aperçu, choix d'écrire au manager, personnes sans
+  adresse marquées à la main) ; une réponse reçue dans la boîte de PO passe la personne en « A répondu ».
+- **PO** lit les listes et en prépare une (`network_lists`, `propose_network_list`) ; guide mis à jour.
+- Vérifié : `network-lists.test.sql` 57/57, typecheck, lint, build, parcours joué dans un Chrome sans interface sur
+  la stack locale (Dossiers, catégorie, liste, suivi, fenêtre « Contacter », 390 px). **Aucun mail réel envoyé** et la
+  réponse par le cron n'a pas été jouée de bout en bout.
+- Écarté par Sacha : glisser une liste dans le « À » d'un mail ou les invités d'une réunion.
+- [ ] **Migration `20261204120101` appliquée en local seulement** : à pousser en pré-prod puis en prod avec l'accord de
+      Sacha (`db push --dry-run` d'abord).
+- [ ] Reste : réponses automatiques d'absence comptées comme une réponse ; « Coordonnées privées » plutôt que « Aucune
+      coordonnée » pour un contact privé ; même entrée par dossiers pour Contrats et Fichiers (ticket Contrats) ;
+      photo de profil (B3 du même ticket).
+
+## La Planche du Marketing : Brief de sortie et page Marketing (04/12/2026, branche `pre-prod`)
+
+Proto `docs/protos/briefs-moins-algo.html`, intention « Planche 3 », validée par Sacha le 04/12 (« tout est bon […] tu
+peux coder ça pour le marketing ») ; étendue à la page Marketing le même jour (« tu ne mets pas le rétroplanning en
+frise ? ») ; panneau en cadre ancré sans ombre (« je voudrais juste une nouvelle frame à droite qui s'ouvre »).
+Règles : `docs/DESIGN.md` (« La Planche », « Cadre ancré à droite », § 1 « Icônes de la Planche ») ; code :
+`docs/ARCHITECTURE.md` § 8 nonies bis ; points à trancher : `docs/CONTEXTE-PROJET.md` § 10 point 8.
+
+### Avant → après
+
+| Avant | Après |
+| --- | --- |
+| Brief : bloc « La sortie » en lignes « libellé \| valeur » (Sortie le / dates d'un collectif, Enveloppe, Objectif, KPIs, Priorité), ⓘ par ligne | Une carte par fait, icône avant le libellé, ⓘ dans la carte ; un collectif : les dates sont sur les voies de la planche |
+| « Reste de l'enveloppe » en pied de la liste des actions | Sous l'enveloppe, dans sa carte, avec sa barre (même calcul `restOf`, partagé avec le Budget) |
+| Positionnement et Public : lignes « À écrire », champ ouvert sur la ligne | Emplacements en pointillé avec icône, écrits dans la carte (Entrée / Échap), carte une fois écrite, citation de l'échange dessous |
+| Narratif en ligne (s'il existe) | Carte Narratif (s'il existe) |
+| Actions : liste triée « J-n · nom · budget », groupée par sortie | Planche : axe en J-n, une voie par sortie, cartes à leur jour, « À dater » ; trois échelles, pincement, clavier |
+| Ligne d'action ouverte sur place (nom, Pour, date en champ date, type « contenu / sans contenu » à la création, budget, Retirer) | Panneau à droite (cadre ancré) : type parmi huit en vignettes, nom pré-rempli par le type, Pour, J-n ‹ › + raccourcis + date en clair, budget, Supprimer avec « Annuler » ; la carte suit en direct |
+| « + Action » ajoutait une ligne vide | « + Action » : le type en grandes vignettes, la carte apparaît en pointillé et suit le panneau ; rien d'écrit avant « Enregistrer » |
+| Changer une date : ouvrir la ligne, champ date | Glisser (accroche au jour, « J-12 · mar. 24/11 », autre voie = autre « Pour », vers / depuis « À dater »), flèches (Maj = semaine) ou panneau ; écrit tout de suite, « Annuler » |
+| Proposition de PO : ⓘ avec sa citation, « Garder » / « Annuler » sur la ligne | Carte marquée d'un point d'attention ; panneau « Garder » / « Retirer », citation sous le formulaire ; ne se glisse pas |
+| Besoins du Cadrage repris en lignes d'actions | Dans « À dater » ; glissés sur la frise, gardés comme actions à ce jour ; repris à l'envoi sinon (inchangé) |
+| Manques en rouge sur la ligne à l'envoi, focus sur le premier | Pointillé rouge et raison dans l'emplacement, message sous la planche pour les actions, **compte à côté du bouton**, focus sur le premier ; bouton jamais désactivé (inchangé) |
+| Envoi, renvoi, demande de modification (motif en tête), PDF | Inchangés ; contenu envoyé avec le type de chaque action |
+| Direction : `BriefDocument` avec des `DocumentSection` en lignes, boutons en bas | `BriefDocument` (état en pastille, PDF dans la tête) avec **les mêmes cartes et la même planche en lecture** dedans (zoom, rien ne bouge), boutons en bas, motif en modale (inchangés) |
+| Brief validé : le même document | Le même document, pastille « Validé » |
+| Type d'une action lu de ses mots | Type choisi gardé (`action_type`), lu des mots à défaut ; type d'une action commencée affiché, non modifiable |
+| Retirer une action laissait son estimation comptée dans le reste | L'estimation prévue part avec elle (« Annuler » la remet) |
+| Page Marketing : une ligne par action (date, J-n, nom, état), un bloc par sortie, « Aujourd'hui · … » en ligne, « Terminées » replié | La même planche, pour suivre : la carte dit l'état (« À vous · … » en bleu), un clic l'ouvre, « Aujourd'hui » dans chaque voie, terminées atténuées avec une coche à leur place ; plus de bloc « Terminées » ni de blocs par sortie |
+| Page Marketing avant validation : « Le rétroplanning se remplit à la validation de la Stratégie. » | Inchangé |
+| Chargement : lignes génériques | `loading.tsx` à la forme de la planche (Brief et page Marketing) |
+
+### Fait
+
+- Composants : `components/marketing/planche/` (`PlancheBoard`, `BoardCard`, `BoardLaneRow` / `BoardAxis`, `BoardTray`,
+  `BoardZoom`, `ActionPanel`, `PlancheLoading`, `useBoardZoom`, `useBoardDrag`, icônes de type), `components/shell/page-aside.tsx`
+  (`PageAside`, `PageAsideHost`), Brief (`BriefFacts`, `BriefTextCard`, `BriefPlanche`, `useBriefPlanche`), page Marketing
+  (`MarketingPlanView`). Communs étendus par props facultatives : `FactCard` / `FactSlot` (`icon`, `error`, `id`),
+  `ChoiceCards` (`size="sm"`, `columns={4}`), `ObjectPage` (hôte du cadre). Icônes dessinées : `IconCompass`,
+  `IconMobile`, `IconNewspaper`, `IconZoomLarge` / `Normal` / `Close`.
+- Logique pure testée : `lib/marketing/planche/` (`scale`, `stack`, `types`), `scripts/planche.test.mjs` (11 tests).
+- Migration locale `20261205100101_marketing_action_type` + `supabase/tests/marketing-action-type.test.sql` (6/6).
+- PO : le type de chaque action dans `marketing` (lecture) ; guide (`strategy`, `marketing`) réécrit.
+- Proto copié dans `docs/protos/` avec son test (`docs/protos/tests/briefs-moins-algo.cjs`).
+- Joué sur la stack locale : Brief vide, manques, faits remplis, création par type en direct, quatre actions, glisser
+  (pendant / après), vers « À dater » + « Annuler », clavier, trois échelles, pincement Ctrl + molette, panneau (sans
+  ombre ni voile, focus), envoi, demande de modification (motif obligatoire), renvoi, validation, Brief validé ; page
+  Marketing d'un single, d'un collectif, de Nadia (sans Budget), avant validation, 390 px, clic sur une carte.
+  Captures : `.tickets/2026-12-03-juridique-marketing-cadrage/screens-planche/`.
+
+### Reste
+
+- [ ] **Migration `20261205100101` appliquée en local seulement** : à pousser en pré-prod puis en prod avec l'accord de
+      Sacha (`db push --dry-run` d'abord).
+- [ ] Ressenti du glisser et du pincement à juger sur un vrai Mac (headless seulement) ; deux doigts sur téléphone non essayés.
+- [ ] Points à trancher : `docs/CONTEXTE-PROJET.md` § 10 point 8 (date après validation, J+n, « Pour » d'une action commencée).
+- [ ] L'export PDF garde sa forme de document (lignes) : la planche n'y est pas dessinée.
+
+### Corrections après relecture (04/12/2026)
+
+- Vue large de la page Marketing : la carte réduite contient toujours icône, J-n entier et point (96 px ; 84 dans le Brief).
+- Vue normale de la page Marketing : l'état se lit en entier (carte 200 px × 60, deux lignes au plus, nom coupé avant
+  lui et entier au survol), sur la frise et dans « À dater » ; « Aujourd'hui » dans la tête de la voie, hors graduations
+  et cartes.
+- **Sous 640 px, la page Marketing est une liste par dates** (`BoardList`, mêmes cartes et modèle ; groupée par sortie,
+  « Aujourd'hui » à sa place, « À dater » en fin) ; le Brief garde la planche. Écart écrit dans `docs/DESIGN.md`.
+- Collectif joué en écriture sur « PDS Mic 29 » (dates des deux sorties rendues différentes en SQL local : 12/02 et
+  12/03/2027) : création sur la bonne voie (J-14 · 29/01), glisser vers l'autre voie (J-14 · ven. 26/02, toast « pour
+  « Dernier tram » »), « Pour » changé dans le panneau (la carte change de voie en direct), envoi, validation.
+- Clés en double après la validation : c'était `ResultBanner` (`components/shell/module/result-banner.tsx`), qui gardait
+  les étapes débloquées par leur seul nom (« Fiche », « Préparer » de plusieurs actions) ; `ResultUnlocked.key`
+  (identité de l'étape, `lib/journey/outcome.ts`) sert de clé. Les cartes de la page Marketing ont pour clé type de pièce
+  + id.
+- Défilement automatique quand on glisse contre un bord du cadre (deux côtés, 12 px par image au plus, accroche au jour
+  suivie) ; Échap pendant un glisser le laisse tomber.
+- Vu en passant, non corrigé (comportement d'avant) : deux leviers qui disent la même chose (« Relations presse » et
+  « Relations presse / médias ») ne font qu'une action une fois la Stratégie validée (`sameThing`, `compose.ts`).
+- Reste : un toast (« Déplacée à … ») se pose 8 s sur le bas du panneau ouvert, au-dessus de ses boutons.
+
+## Le Dossier du Juridique d'un collectif en cartes (04/12/2026, branche `pre-prod`)
+
+Sacha, 04/12/2026 : « pour le juridique je veux des cards sauf pour les questions sur le projet qui seront des
+lignes » (proto `briefs-moins-algo.html`, intention Cartes, module Juridique). Écrans : « Projet » › Questions sur
+les sons, puis Confirmation. **Forme seulement, sans migration** : mêmes Server Actions, droits et fonctions SQL.
+Détail : `docs/ARCHITECTURE.md` § 8 sexies « Dossier d'un collectif en cartes », règle : `docs/DESIGN.md` « Dossier en
+cartes ». Captures : `.tickets/2026-12-03-juridique-marketing-cadrage/screens-juridique-cartes/` (`avant/`, `apres/`,
+`proto/`).
+
+### Avant → après (rien n'est retiré)
+
+| Avant (03/12) | Après (04/12) |
+| --- | --- |
+| Un son = un cadre « disque + nom », « + Personne » en tête | Un son = pochette du Catalogue, titre, « feat. … » ; « Ajouter une personne » = carte pointillée en fin de son |
+| Une personne = une ligne « nom · rôles » | Une personne = une carte (initiales, nom, rôles) ; sans rôle : pointillé « Rôle à choisir » |
+| Ligne ouverte : rôles en puces, « Retirer de ce son », « Enregistrer », Échap | Carte ouverte sur toute la rangée, mêmes contrôles, Échap rend le focus à la carte |
+| Personne ajoutée : `PersonPickerField` du Réseau, rôles du Réseau pré-cochés | Identique, dans la carte ouverte |
+| Invité en lecture seule (featuring lu depuis sa participation) | Identique (carte sans bouton) |
+| Artiste principal sans « Retirer » | Identique |
+| Citation de « Dicter ou coller » sous la ligne | Sous les rôles, sur la carte ; « Dicter ou coller » inchangé (seule entrée par l'IA) |
+| Oui / Non en lignes, segments au bout | Lignes « Le projet » ; questions en forme interrogative ; répondue = texte qui se rouvre au clic ; « Oui » garde ses précisions (œuvre reprise : son, élément, œuvre, auteur ; éditeur ; accord : avec qui, type) ouvertes dessous |
+| Lecture seule d'un « Oui » : les champs restaient affichés | Ce qu'il nomme écrit sous la réponse (« Éditions Néon ») |
+| Ce que le Cadrage a réglé n'est pas reposé | Identique (`intakeQuestions`) |
+| Manques : rouge sur la ligne, compteur, focus, premier manque ouvert | Rouge sur la carte (pointillé + raison) ou la ligne, compteur, focus ; la carte n'est plus ouverte d'office ; « Enregistrer » d'une carte ne rougit qu'elle |
+| Confirmation : une ligne par personne, « À choisir » en liste déroulante pointillée | Une carte par personne (rôle, accord prévu en gras) ; exception = pointillé « Choisir l'accord » qui s'ouvre sur les accords en puces, « Annuler » / « Enregistrer » |
+| « Pas d'accord nécessaire » + champ motif | Motif obligatoire (zone de texte), refusé vide ou « déjà payé » ; le motif d'une décision déjà prise se lit sous l'accord |
+| Règles du projet : trois lignes libellé \| valeur | Trois cartes de faits (artiste principal, invité en featuring + modèle, SACEM) |
+| Modèle de participation choisi par la direction sur la règle ; sinon « En attente de … » | Identique, sur la carte de la règle (deux colonnes pendant le choix) |
+| Fiche de l'artiste principal demandée seulement si la SACEM en a besoin, dans le son | Inchangé (hors de ces écrans) |
+| Cadenas : Confirmation verrouillée tant que les questions sont ouvertes | Inchangé (frise et cadre) |
+| Après « Confirmer le dossier » : liste des sons, « Dossier confirmé. Les N sons sont ouverts. » | Identique, vu à l'écran |
+| Chargement : frise + lignes génériques | Frise, puis squelette aux formes des cartes (`SonsLoading`, `Suspense`) |
+
+### Fait
+
+- Composants (`components/legal/sons/`) : `PersonCard`, `SonGroup` / `SonCardGrid`, `SonPersonCard`,
+  `PersonRolesEditor`, `YesNoLine`, `AgreementCard`, `AgreementEditor`, `ProjectRules`, `SonsLoading`, `sons-loaded`,
+  `sons-merge`, `focus` ; retirés : `PersonLine`, `AgreementSlot`, `SonFrame`.
+- `lib/legal/confirmation/sons.ts` : `coverUrl`, `guests`, motif d'un « Pas d'accord » décidé ; `sons-queries.ts` :
+  `loadSonCovers`. Textes : `lib/i18n/fr/legal-collective.ts`. Guide de PO : `lib/assistant/guide/topics/workflows.ts`.
+- Joué à l'écran (Lina, « PDS Mic 32 ») : manques en rouge, ajout de Karl Mixe (Réseau) avec Mixage, Oui / Non,
+  « Oui » éditeur avec précision, passage à la Confirmation, manque « Choisissez l'accord de Karl Mixe. », « Pas
+  d'accord » sans motif refusé, « Autre accord », confirmation, retour à la liste avec le bandeau. « PDS Mic 29 » :
+  personne sans rôle en rouge (clair) ; Claire : choix du modèle sur la carte de la règle. Bureau et 390 px, sombre et
+  clair.
+
+### Reste
+
+- [ ] Point à trancher avec Ibé : `docs/CONTEXTE-PROJET.md` (le proto montre « Envoyer à Claire Morel / Valider le
+      dossier », non codé).
+- [ ] Le Juridique d'un projet simple (Cadrage juridique, Confirmation) garde sa forme.
+- [ ] Non joué : « Dicter ou coller » (appel au modèle), « Retirer de ce son » d'un crédit enregistré, emprunt « Oui »
+      avec ses quatre champs, dix sons (le projet le plus chargé, « Assurance 30 », en a six).
+
+### Planning / Liste et zoom par l'axe (04/12/2026)
+
+Retour de Sacha : « pour le rétroplanning je ne veux plus des boutons pour réduire/agrandir, à la place je veux un bouton
+planning ou liste pour lister les actions, je voudrais aussi pouvoir zoomer dézoomer en cliquant sur ou entre les dates
+et glisser d'un côté ou de l'autre ». Un seul composant, donc le Brief, la page Marketing et le document de la direction.
+
+| Avant | Après |
+| --- | --- |
+| Trois boutons d'échelle en barres (vue large, normale, rapprochée) | Choix « Planning / Liste », gardé dans l'adresse (`?vue=`) |
+| Liste seulement sur la page Marketing sous 640 px | Liste choisissable partout (bureau et téléphone), une ligne par action en texte ; mêmes gestes sauf le glisser |
+| Zoom : boutons, pincement, + / − / 0 | Appuyer sur l'axe des dates et glisser (droite = agrandir), jour appuyé fixe, double-clic = vue d'ouverture ; pincement et clavier restent |
+| « Ajuster » dès que la frise dépassait | « Ajuster » seulement hors de la vue d'ouverture |
+| « Déplacée à … · Annuler » en toast, parfois sur les boutons du panneau | À côté du titre de la planche |
+
+
+### Juridique d'un projet simple : un seul Dossier, en cartes (04/12/2026)
+
+Sacha, devant le Cadrage juridique d'un projet simple : « juridique il y a encore des questions type IA ? » ; à la
+proposition d'aligner le simple sur le collectif : « ok lance ». Un seul modèle de Juridique : Questions →
+Confirmation, en cartes, puis les démarches. Aucune migration. Détail : `docs/ARCHITECTURE.md` § 8 sexies ; demandes
+d'Ibé changées et décisions prises seul : `docs/CONTEXTE-PROJET.md` § 10 point 10.
+
+| Avant (projet simple) | Après | Où |
+| --- | --- | --- |
+| Frise : État des lieux → Cadrage juridique → Confirmation → Plan d'action → Suivi → Prêt pour la sortie | Questions → Confirmation → Prêt pour la sortie ; une fois confirmé : Dossier → Accord → Fiches → Répartition → SACEM → Prêt | `lib/legal/journey.ts`, `simple-points.ts` |
+| État des lieux : faits connus / à confirmer / manquants, en lignes, chacun modifiable sur place | Retiré de l'écran. Connus : pré-remplis dans les Questions (artiste principal, featuring, crédits, ingés son du Cadrage et des sessions). À confirmer : les liens au Réseau dans Fiches (« Relier à sa fiche du Réseau », « Ajouter au Réseau »). Manquants : contrôles de « Prêt pour la sortie ». Modifier ISRC, ISWC, ℗, splits, déclarations : fiche du titre au Catalogue. Données gardées, lues par PO | `sons-queries.ts`, `sons-bases.ts` |
+| « Ajouter un intervenant » non crédité (studio, avocat…) | Retiré de l'écran (point à trancher) ; les intervenants déjà ajoutés gardent leur fiche et paraissent à la Confirmation sous « Projet » s'ils ont un accord à décider | — |
+| Cadrage juridique : PO pose une question à la fois, interprète la réponse (« Ce que PO a compris »), « Modifier ma réponse », « Réponses » | Formulaire : une carte par personne de chaque titre (rôles à cocher, « Ajouter une personne » du Réseau, « Retirer de ce titre ») ; questions du projet en lignes Oui / Non (« Le titre reprend-il une œuvre existante ? », « Le titre a-t-il un éditeur ? », « Un accord existe-t-il déjà pour ce projet ? »), réponse en texte qui se rouvre, précisions sous un « Oui » ; IA seulement dans « Dicter ou coller » | `components/legal/sons/` |
+| « Questions que PO ne pose pas » (réglées par le Cadrage ou les données) | Toujours non posées et plus affichées ; ce que le Cadrage a dit d'une question ouverte s'affiche sous elle | `YesNoLine note` |
+| Réponses déjà données au Cadrage juridique | Reprises dans le formulaire (Oui / Non, éditeur, emprunt, accord) ; un second emprunt ou un autre éditeur n'est jamais réécrit | `answersOf`, `sons-answers.ts` |
+| Confirmation : « À décider », tableau par titre (Tous / À décider / À suivre / Clairs), Règles du projet à choisir, SACEM par titre, « Voir les réponses sources » | Une carte par personne avec l'accord prévu ; seules les exceptions se choisissent (« Pas d'accord nécessaire » demande pourquoi) ; Règles du projet en cartes (Invité en featuring s'il y en a, SACEM), appliquées par défaut | `SonsConfirmationView` |
+| L'artiste principal : une démarche seulement s'il était crédité | Une carte comme les autres ; hors Réseau, « À ajouter au Réseau » avec le bouton ; à la confirmation, il entre au dossier juridique (interprète) et a sa démarche de contrat | `sons-prepare-actions.ts`, `proposal.ts` |
+| Plan d'action : « Contrats des intervenants » (Contrats à prévoir), démarches à garder / attribuer / dater, « Lancer le plan d'action » | La Confirmation décide les accords et lance le plan (toutes les démarches, responsable du projet, échéances calculées) ; responsable et échéance se changent dans chaque démarche | `confirmSonsDossier` |
+| Plan lancé : priorité, lots, vues Par actions / Par artistes / Par titres | Les points de la frise (Accord, Fiches, Répartition, SACEM) ; « Ajouter au plan » dans l'étape de la démarche | — |
+| Décision de la direction sur un modèle demandé (Plan d'action) | Sur la page Confirmation (l'adresse du Plan y mène) | `ConfirmationStep` |
+| « Suivi » (démarches proposées, verrouillées) | Retiré : les démarches n'apparaissent qu'une fois le dossier confirmé ; `/legal/suivi` ouvre la démarche qui attend | `legalRouteOf` |
+| Vue d'ensemble : chevrons « État des lieux », « Plan d'action », raison « N questions de PO », « Plan d'action à lancer » | « Dossier », « Démarches », « N questions à répondre », « Dossier à confirmer » | `lib/workflow-status/rules.ts`, `shell.ts` |
+
+**Cas de reprise des projets en cours (données locales, vérifiés à l'écran et en base)**
+
+- *Au milieu de l'ancien Cadrage juridique, sans réponse* (« Audit Marketing ») : `/legal` et `/legal/inventory`
+  ouvrent les Questions, les personnes pré-remplies, la question restante avec les mots du Cadrage
+  (`apres/s08`, `r01`, `r02`, `s01`).
+- *Cadrage juridique à moitié répondu* (« Marée basse ») : les réponses reprises (« Non » à l'emprunt et à l'accord),
+  seule la question de l'éditeur reste à répondre (`apres/s03`) ; `?question=` mène aux Questions (`s10`).
+- *Dossier confirmé, plan pas lancé* (« Ciel ouvert ») : la Confirmation se rouvre en cartes (Mona Lys, artiste
+  principale, et Karim Haddou à choisir) ; confirmé à l'écran : plan lancé avec le contrat de Mona Lys, pas de contrat
+  pour Karim (« Pas d'accord nécessaire » et son motif), dossier toujours confirmé (`t01`, `t02`, base vérifiée).
+- *Plan lancé* (« Lumière froide ») : frise Dossier (Questions, Confirmation en lignes) → Accord → Fiches → SACEM →
+  Prêt ; ses six démarches inchangées (Bastien Coll signé, accord d'Inès Robin à décider, autorisation sécurisée) ;
+  rien de recréé ; `/legal/plan` mène à la démarche qui attend, `/legal/suivi` aussi (`s04` à `s07`, `s09`). Son
+  artiste principale n'a pas de démarche d'accord (elle n'était pas créditée) : point à trancher (g).
+- *Collectifs* (« Audit Juridique », « PDS Mic 32 », « PDS Mic 29 ») : inchangés (« Questions sur les sons », « Un son
+  reprend-il… », PDS « Pas d'accord, artiste du label ») (`u01` à `u05`).
+
+**Joué à l'écran** sur deux projets simples neufs créés par les vrais gestes (script SQL rejouant les fonctions de
+l'app comme Claire et Lina) : « Orage lent » (Mona Lys + Aya Nour en featuring + Inès Dorval) : Questions
+pré-remplies, manques en rouge, ajout de Karim Haddou depuis le Réseau, « Enregistrer » sans rôle refusé, Mixage, un
+« Oui » éditeur sans précision refusé puis rempli, passage à la Confirmation, trois accords manquants en rouge,
+« Pas d'accord » sans motif refusé, confirmation, frise des points. Le premier passage a révélé que l'accord de
+l'artiste principale manquait au plan (lecture de l'inventaire mémorisée dans l'action) : corrigé par
+`prepareSonsDossier` (requête à part) ; sur « Orage lent », son contrat se propose depuis par « Ajouter son contrat au
+plan ». « Brume douce » (Lou Ardent, hors Réseau, + Inès Dorval) : « Oui » accord sans type refusé, artiste hors
+Réseau en rouge à la confirmation, « Ajouter au Réseau » depuis la carte, carte à choisir, confirmation, contrat de
+Lou Ardent dans le plan et dans Accord (`q01` à `q11`). Bureau et 390 px, sombre et clair.
+
+### Reste
+
+- [ ] Points à trancher avec Ibé : `docs/CONTEXTE-PROJET.md` § 10 point 10 (dont la nature « Contrat d'artiste »,
+      l'artiste principal des dossiers déjà confirmés, « Ajouter un intervenant » non crédité).
+- [ ] Non joué : « Dicter ou coller » (appel au modèle), « Retirer de ce titre » d'un crédit enregistré, un emprunt
+      « Oui » avec ses quatre champs sur un projet simple, la décision d'un modèle par la direction sur la
+      Confirmation (aucun modèle demandé en local).
+- [ ] Textes devenus inutiles dans `lib/i18n/fr/legal.ts` (Cadrage juridique, Plan d'action) et prompts de
+      `lib/ai/instructions/legal-intake.ts` non purgés ; `lib/legal/steps-done.ts`, `demarches/fold.ts`,
+      `splits/compare.ts` étaient déjà sans usage avant ce lot (laissés).
+
+
+## Parcours Marketing après le Brief de sortie, lots 1 à 4 (05/12/2026, branche `pre-prod`)
+
+Audit `.tickets/2026-12-04-marketing-parcours/` (proto `marketing-parcours.html`, intention « Planche »), décisions de
+Sacha du 05/12 (`.tickets/2026-12-04-audit-parcours/CODER.md`). Suivi détaillé : `SUIVI.md` du même dossier.
+
+- [x] **Lot 1, les impasses** : la Fiche se désigne dès le Brief de sortie validé (la désignation ouvre la Conception) ;
+      « Écrit aussi les fiches des contenus · Oui / Non » à la désignation de la responsable créative
+      (`assign_design_creative`, trigger pour les fiches créées ensuite) ; le module d'une campagne reste atteignable en
+      « Mesurer » ; la direction valide un message presse soumis, donne le bon à payer, vérifie un paiement, décide le
+      bilan d'agence (`20261206100201`).
+- [x] **Changement commun** : « Signaler un blocage » et « Noter une information » dans le « ⋯ » de l'en-tête, pour
+      tous les modules (`StepTools` porté dans `ModuleHeader`).
+- [x] **Lot 2, la Fiche en cartes** : six cartes, Sous-titres en Oui / Non, le rare derrière « + Ajouter », manques en
+      rouge seulement à l'envoi, document validé en bas ; **la validation vaut transfert en Production**
+      (`20261206100301`) ; dates de tournage et de montage retirées de la Fiche.
+- [x] **Lot 3, la frise d'un contenu en six points** : Fiche, Devis, Tournage, Montage, Diffusion, Résultats (pochette :
+      Fiche, Versions, Publication, Résultats) ; une ligne par démarche ouverte sur place ; anciennes adresses
+      Préparation / Livraison redirigées.
+- [x] **Dater ou déplacer une action après la validation de la Stratégie** (`move_marketing_action`,
+      `20261206100401`) : glisser, flèches, panneau ancré à droite sur la page Marketing.
+- [x] **Lot 4, le Devis** : « Comment organiser la préproduction ? » retirée ; le devis d'une société ne dépend plus que
+      de « Qui produit ? » (la préparation devient la première ligne du Tournage) ; la société en carte de son lien
+      `/p/` (envoyer, renvoyer, ouvert ou non) et « Déposer le devis à sa place ».
+- [ ] Lots 5 (Direction créative en deux points), 6 (campagnes en cartes), 7 (Bilan en trois points) : à faire.
+- [ ] Migrations `20261206100101` à `20261206100401` à pousser en pré-prod puis en prod avec l'accord de Sacha.
+
+| Avant | Après |
+| --- | --- |
+| Fiche : nom de la cheffe de projet en rouge, sans bouton, tant que la Conception n'est pas démarrée | « Qui écrit la fiche * » dès le Brief validé ; l'attente se dit en gris |
+| Responsable désigné fiche par fiche | Une fois (« Écrit aussi les fiches · Oui ») ; « Changer qui écrit la fiche » dans le « ⋯ » de la fiche |
+| Fiche en 15 lignes « libellé \| valeur », 14 « Modifier », « À faire » en rouge, « Non renseigné » | 6 cartes + Sous-titres en ligne, rare derrière « + Ajouter », rouge seulement après « Envoyer » |
+| Dates de tournage et de postproduction dans la Fiche | Retirées de l'écran (colonnes gardées, la Production les lit encore) |
+| « Refuser » une fiche | Retiré de l'écran (une modification demandée avec motif suffit) ; gardé ailleurs |
+| « Transférer en Production » après validation | Automatique à la validation ; gardé pour une fiche validée avant |
+| Frise d'un clip en 8 points | 6 points ; Préparation fondue dans Tournage, Livraison dans Montage ; chaque étape = une ligne |
+| « Comment organiser la préproduction ? » (PO, call, import) dans le Devis | Retirée ; mode gardé pour les productions déjà lancées ; préparation = ligne du Tournage |
+| Attente du devis : « En attente du devis de … » | Carte du lien privé de la société, « Envoyer le lien », « Déposer le devis à sa place » |
+| Campagne en « Mesurer » : module inaccessible | Module affiché dans les trois points |
+| « À vous » sans bouton pour la direction (messages, bon à payer, bilan d'agence) | Les boutons de décision, autorisés en base |
+| Deux boutons texte « Signaler un blocage » / « Noter une information » au pied de chaque étape | « ⋯ » de l'en-tête, formulaires en fenêtre |
+| Planche de la page Marketing figée après validation | La cheffe de projet date et déplace (glisser, flèches, panneau) |
+
+Tests : `marketing-parcours-impasses` (14), `marketing-fiche-transfer` (5), `marketing-move-action` (5).
+
+## Calls et Notes : retour à la version actuelle (08/12/2026, branche `pre-prod`)
+
+Sacha : « pour les calls on garde la version actuelle, elle est beaucoup plus simple à lire ». Revenus à l'état d'avant
+le 05/12 : la page d'un call avec « Maintenant » et sa colonne latérale, « Rejoindre » puis « Commencer
+l'enregistrement », le compte rendu et ses actions « Créer la tâche », le résumé en fenêtre, la clôture une fois tout
+fait ; « Nouveau call » des Notes en fenêtre ; le formulaire de call des modules avec « Voir le récapitulatif ». Gardés :
+les sorties d'un échange des modules du 04/12 (« Annuler l'échange », « Continuer sans le compte rendu ») et le retrait
+des astérisques du modèle dans les décisions et l'e-mail du résumé (vraie correction). Migrations
+`20261206140101_call_ways_out` et `20261206140201_call_objective` gardées en local (inoffensives, plus utilisées à l'écran,
+non poussées). Détail : `.tickets/2026-12-04-audit-parcours/calls-sessions-plan/SUIVI.md`, « Retour à l'actuel des calls,
+08/12 ». Le chantier du 05/12 ci-dessous n'est donc plus dans l'app.
+
+## Plan du projet et Sessions studio : retour à la version actuelle (07/12/2026, branche `pre-prod`)
+
+Sacha a comparé l'actuel et la proposition du 05/12 : « pour le Plan du projet et les Sessions studio je préfère la
+version actuelle ». Revenus : le Plan (verrouillé avec son bandeau, fil en quatre groupes, pastilles du pilote avant le
+lancement, cartes lancées sans geste, « Étapes du plan » repliées en tableau, écart au Brief en une phrase) et les
+Sessions (onglets, page avec « Préparation » / « Informations », compte rendu en fenêtre, titres et liens en tableaux,
+bandeau des contrats). Les calls et les Notes gardent la version du 05/12. Migration `20261206140301_plan_drift_checked`
+retirée (jamais poussée ; annulée dans la base locale). Détail et inventaire (a / b / c) :
+`.tickets/2026-12-04-audit-parcours/calls-sessions-plan/SUIVI.md`, « Retour à l'actuel du 07/12 ». Reste : le
+groupement des lignes du tableau des sessions, après validation de son proto.
+
+## Calls, sessions studio, Plan du projet : sorties, frise, cartes (05/12/2026, branche `pre-prod`)
+
+Audit `.tickets/2026-12-04-audit-parcours/calls-sessions-plan/` (suivi détaillé, captures et cas de reprise :
+`SUIVI.md`, `screens-code/`). Rien de commité. Migrations locales `20261206140101_call_ways_out`,
+`20261206140201_call_objective` (tests `call-ways-out.test.sql` 13/13), à pousser avec l'accord de Sacha.
+**Plan du projet et Sessions studio revenus à la version actuelle le 07/12** (Sacha : « je préfère la version
+actuelle ») : leurs lignes sont retirées du tableau, la migration `20261206140301_plan_drift_checked` aussi ; proposition
+sauvegardée dans `proposition-plan-sessions.patch` et `proposition-plan-sessions/`.
+
+| Avant | Après |
+| --- | --- |
+| Échec du compte rendu : « Réessayer » seul | Selon l'erreur : « Réessayer » ou « Déposer un autre fichier », et toujours « Continuer sans le compte rendu » (vers la clôture) |
+| Call passé jamais enregistré : déposer, rien d'autre | Déposer, ou « Continuer sans enregistrement » |
+| Une action non transformée en tâche bloquait la clôture ; résumé sans « Passer » | « Pas une tâche » (réversible), « Passer » le résumé, « Clôturer le call » toujours possible |
+| Astérisques dans les décisions et l'e-mail | Retirés (`withoutMarkdownMarks`) |
+| Page d'un call : « Maintenant », colonne latérale, pastille d'état | Frise Préparer → Enregistrer → Compte rendu → Clôture (`?etape=`), le point seul ; préparation en cartes, compte rendu en document, points à suivre en cartes « Qui ? Pour quand ? », clôture avec l'e-mail tel qu'il partira |
+| « Rejoindre » + « Commencer l'enregistrement » ; « Arrêter » puis « Envoyer » | « Rejoindre et enregistrer » ; « Arrêter et envoyer » (un enregistrement presque muet reste relu avant envoi) |
+| « Modifier le call » dans l'en-tête | Dans la carte « Quand » de Préparer (objectif modifiable) ; « Annuler le call » ajouté |
+| « Nouveau call » des Notes : fenêtre sans objectif ni ordre du jour | Panneau ancré, « + Objectif », « + Ordre du jour », le call en pointillé dans la liste (`calls.objective`) |
+
+### Reste
+- [ ] Le formulaire des modules (`CallPrepForm`) n'est pas fondu dans le formulaire unique : deux options dans `SUIVI.md`.
+- [ ] Lot 4 (traitement côté serveur et notification) non fait : impossible de façon fiable avec la stack actuelle.
+- [ ] Jamais vus : enregistrement en cours / en pause / interrompu.
+
+## Juridique après le Dossier, lots 1 et 2 : bugs, puis « Accords » en cartes (05/12/2026, branche `pre-prod`)
+
+Audit `.tickets/2026-12-04-audit-parcours/juridique/` (suivi : `SUIVI.md`). Rien de commité.
+
+- **Lot 1, bugs** : B1 « Prêt pour la sortie » dit « À décider » pour un accord pas décidé (plus la pastille de la
+  fiche) ; B2 la répartition et la SACEM d'un titre n'attendent que les fiches de ses créateurs (dépendance
+  `fiches:<master>`, migration `20261206160101` qui recalcule les plans lancés, test pgTAP `legal-title-fiches`) ;
+  B3 règle SACEM du projet appliquée aux dossiers confirmés (même migration), décision et « Changer pour ce titre »
+  dans l'étape SACEM (`SacemTitleForm`) ; B4 les raccourcis du cadenas passent à la ligne à 390 px ; B5 une
+  répartition verrouillée se lit sans éditeur ni bouton ; B6 « confirme ou conteste » au singulier ; B7 plus de
+  « facultatif ».
+- **Lot 2, « Accords »** : un point au lieu d'« Accord » et « Fiches », une carte par personne (`PointCards`,
+  `lib/legal/person-cards.ts`, `PersonCardBody`), anciennes adresses redirigées, liste des sons qui dit le geste et
+  sa personne, guide de PO mis à jour.
+
+| Avant | Après |
+| --- | --- |
+| Points « Accord » et « Fiches », une ligne par étape (une personne sur deux ou trois lignes) | Point « Accords », une carte par personne, un état ; ouverte : accord, fiche, contrat |
+| « Décider l'accord » en valeur bleue et en bouton | Une seule fois, dans la section « Accord » de la carte |
+| « Ajouter son contrat au plan » en ligne séparée | Bouton de la section « Accord » (code `add_legal_plan_items` gardé) |
+| Contrat pas encore généré : carte document vide | Une ligne : « Le contrat se prépare dès que sa fiche est validée » (ou qu'un modèle est choisi, ou l'accord du deal) |
+| Changer un accord décidé : ancien Plan d'action (redirigé) | « Changer l'accord » sur la carte, même formulaire |
+| « Sans accord · n » : « justifié » seul | Le motif sur la carte |
+| Liste des sons : « À vous · Accord » | « À vous · Vérifier la fiche de Mona Lys » |
+| SACEM : « Décider pour ce titre » vers une page disparue | Décidée sur place ; règle du projet appliquée ; « Changer pour ce titre » |
+
+### Reste
+
+- [x] Lot 3 en partie (05/12) : contrat lu comme un document (valeurs dans le texte, ⓘ de source), décision de la
+      direction et envoi au pied du document, contre-signature en un dépôt, vérification en une case (grille dans
+      l'ⓘ), signé replié, « ⋯ » de la carte (« Changer l'accord », responsable et échéance), rémunération corrigeable
+      sans fiche, frise du Juridique qui tient à 390 px (`StepFrieze fit`), fiche reçue en cartes ; parcours joué de
+      la fiche à « Signé » (Karim Haddou, « Assurance 30 »).
+- [ ] Reste du lot 3 (nature « Contrat d'artiste », artiste principal des dossiers confirmés avant le 04/12,
+      « Ajouter un intervenant », modèle validé sur la carte) et lots 4 à 6 : voir `SUIVI.md`.
+
+## Aucune impasse après un échange, mail honnête, Brief de cadrage en Planche (04/12/2026, branche `pre-prod`)
+
+Trois retours de Sacha du 04/12 (`docs/bonnes-pratiques/retours-design.md`). Rien de commité.
+
+**1. Échanges : deux sorties partout.** Composants communs `CancelExchangeButton` et `ContinueWithoutReportButton`
+(`components/calls/prep/`, ceux du Cadrage supprimés), action `cancelPlannedExchange` (`lib/calls/prep/cancel-actions.ts`),
+SQL `cancel_planned_exchange` (migration locale `20261205150101`, pgTAP `cancel-planned-exchange.test.sql` 10/10).
+Cadrage, Stratégie, Direction créative, Production : annuler + continuer ; Brief du Master : annuler (un échec n'y bloque
+rien) ; deal : annuler (un échec ne bloque pas le deal). Message `provider_quota` sans « fournisseur ».
+
+**2. Après le call.** `summaryDraft` n'annonce que ce qu'il contient ; `summaryHasContent` conditionne le résumé
+(Cadrage, Stratégie, Direction créative, Production, page d'un call) ; « Passer » à côté de « Envoyer aux participants »
+(`MeetingSummaryBlock skipHref`) et « Ouvrir le Brief de cadrage » / « de sortie » quand rien n'est à envoyer.
+
+**3. Brief de cadrage en Planche.** `BriefCards`, `BriefCard`, `BriefPeople`, `BriefDeadlines` (+ `use-deadline-planche.ts`,
+`lib/framing/deadline-planche.ts`), `brief-measures-editor.tsx` ; `brief-prose.tsx` et `DeadlinesEditor` supprimés ;
+`loading.tsx` aux formes des cartes. La Planche remonte dans `components/ui/planche/` et `lib/ui/planche/` (props `title`,
+`kinds`, `trayDrop`, `item.note`), le propre du Marketing reste dans `components/marketing/planche/`. `FactCard` : `prose`,
+`error`, `id`, `className` ; `FactSlot className` ; `DeadlineEditor` : `onDraft`, `bare` ; `JourneyLoading children`.
+
+Avant → après des lignes du Brief :
+
+| Ligne du modèle | Rédigé (avant) | Planche (après) |
+| --- | --- | --- |
+| Projet | « X, single de Y, » dans une phrase | carte (icône disque), lecture seule |
+| Titres | phrase « Titres : … » | carte, si plusieurs titres |
+| Sortie le | mot cliquable | carte, ou emplacement « + Choisir la date de sortie » |
+| Budget | mot cliquable | carte, ou emplacement « + Donner le budget » |
+| Contraintes | « Contraintes : aucune » | carte (texte long en graisse normale), sinon « + Contraintes » |
+| Échéances | phrase de toutes les échéances | Planche : une carte par échéance sur l'axe, « + Échéance », panneau à droite ; vide : « + Échéances » |
+| Objectif | mot cliquable | carte, ou emplacement « + Écrire l'objectif » |
+| Critère de réussite | mot cliquable | carte, ou emplacement ; en phrase : rouge « cible chiffrée » à l'envoi |
+| Priorité | mot cliquable | carte, ou emplacement « + Dire ce qui prime » |
+| Ce qu'il faut produire | « Il faut … » | carte, ou emplacement « + Choisir ce qu'il faut produire » |
+| Responsable | nom dans une phrase | carte de personne, lecture seule |
+| Direction créative | nom dans une phrase | carte de personne, ou emplacement « + Choisir qui porte la création » |
+| Mix et mastering | « Mix et mastering : à choisir » | carte de personnes (deux rôles si deux personnes), sinon « + Mix et mastering » |
+
+**Joué et vu à l'écran** (`.tickets/2026-12-03-juridique-marketing-cadrage/screens-cadrage-cartes/`) : avant / après du
+Brief (Mirage, bureau, 390 px, sombre et clair), Brief vide et manques en rouge (« Test », 6 manques), carte ouverte,
+panneau « Nouvelle échéance » avec la carte en création, Claire sur « PDS Mic 32 » (valeurs longues, échéances J-21, J-7,
+J sur l'axe) et « PDSMIC12 » (gestes en bas) ; Stratégie de « Minuit pile » : annulation d'un échange prévu, puis échec
+« saturé » avec « Réessayer » + « Continuer sans le compte rendu » → Brief de sortie ; Cadrage de « Test » après un
+échange : résumé « Voici ce qui en a été retenu. » + « Passer », puis sans contenu « Ouvrir le Brief de cadrage » ;
+Brief de sortie et page Marketing de « Velours » inchangés après le déplacement de la Planche. Données de test retirées.
+
+### Reste
+
+- [ ] Non joué : glisser une échéance à la souris, « Dicter ou coller », un vrai enregistrement (échecs simulés en base),
+      l'envoi réel d'un résumé (le SMTP local est le vrai Gmail de po@ : aucun mail envoyé pendant les tests).
+- [ ] Migration `20261205150101_cancel_planned_exchange` à pousser en pré-prod puis en prod avec l'accord de Sacha.
+
+
+## Master et Distribution : le proto codé (05/12/2026)
+
+Lots 1 à 4 faits, 5 à 7 en partie, 8 à peine commencé (détail, cas de reprise et reste :
+`.tickets/2026-12-04-audit-parcours/master-distribution/SUIVI.md`).
+
+| Avant | Après |
+| --- | --- |
+| Mixage envoyé : trois gestes sans ordre | « n choses à faire » en tête : dossier fermé, question, tarif (`StepTodos`) |
+| « En attente de Lina » vu par le DG au Brief | L'attente du parcours (Nadia) |
+| « demandez-la » (dérogation) sans bouton | « Demander une dérogation à … » (blocage signalé à la direction) |
+| Champs du refus affichés à côté de « Valider la V1 » | « Valider » puis « Demander une modification » (fenêtre) |
+| Lien `/m/` fermé sans sortie | « Demander un nouveau lien à … » |
+| « D'où part » enregistré au clic | Gardé au dépôt du fichier |
+| Frise débordante à 390 px | Seul le point ouvert nommé (`StepFrieze compact`) |
+| Source : quatre blocs, pas de geste | Geste en titre, voix en Oui / Non, suite dite |
+| Brief en grilles, choix de départ, « À décider », « Questions à l'équipe » | Cartes, Planche des dates, « + Ajouter » ; ouvert directement |
+| « Lire ma réponse » (PO) puis « Ajouter au Brief » | La direction créative écrit dans les cartes (`answer_master_direction`) |
+| Dossier du mixeur en grille, dérogation jaune avant l'envoi | Document ; dérogation demandée après « Envoyer » |
+| Tarif, lien, fil repliés sous « Détails » | Panneau ancré « Tarif, lien et échanges » |
+| Master final : Origine, Repris par, bandeau vert, budget | Carte du master (ISRC), livrables en cartes |
+| Distribution : frise de 7 étapes, entrée sur la Préparation | 4 points, entrée sur le geste |
+| Contrôles en blocs de quatre lignes | Une ligne d'état, ⓘ, « Marquer conformes les n contrôles cohérents » |
+
+Migration locale `20261206120101_master_direction_in_cards` (à pousser en pré-prod puis en prod avec l'accord de Sacha).
+
+## Marketing : cinq retours de Sacha sur le proto (07/12/2026, branche `pre-prod`)
+
+| Avant | Après |
+| --- | --- |
+| Devis : deux cases à cocher avant « Soumettre à … » | Devis lu comme un document (écart au budget, dépassement signalé sans bloquer), « Envoyer à Claire Morel » / « Demander une révision » |
+| « Programmer la publication » laissait croire que l'app programme ; plateformes déduites du format | « C'est programmé » (déclaration) ; plateformes choisies dans la Fiche, relues à la publication avec le fichier livré et « Télécharger » |
+| Retombée = une ligne de preuve rattachée à une personne | Retombée = une parution (média, type, date, lien), Déclarée / Vérifiée |
+| Playlists : viser des playlists éditoriales, « Suivre les réponses » | Un pitch par plateforme déposé et déclaré (délais), curateurs à la sortie, playlists obtenues notées, « Clore sans playlist » |
+| Objectifs du Bilan en tableau de colonnes | Bloc « Résultats » (`ResultRows`), budget engagé en dernière ligne |
+| « Lancer l'activation » semblait ne rien faire | Le point suivant s'ouvre après le geste (`useOpenPoint`) |
+
+Migrations locales `20261207100101` à `20261207100601` ; tests `production-journey` (mis à jour), `marketing-sheet-platforms`,
+`marketing-press-coverage`, `marketing-pitch`. Détail et cas joués : `.tickets/2026-12-04-marketing-parcours/SUIVI.md`.
+
+## Juridique : le proto validé, codé (07/12/2026, branche `pre-prod`)
+
+Sacha a validé le proto du Juridique (page « Accords » refaite, animation « Fondu » choisie) et demandé « code le
+Juridique ». Suite des lots 1 à 5 (05-06/12) ; détail, cas joués et captures :
+`.tickets/2026-12-04-audit-parcours/juridique/SUIVI.md` (« Reprise du 07/12 »), `screens-code/accords/`, `lot6/`.
+
+| Avant | Après |
+| --- | --- |
+| Carte ouverte sur toute la ligne, croix pour fermer, sections « Accord / Fiche / Contrat » avec libellés et filets | La rangée ne bouge pas ; la carte devient l'onglet du détail ouvert dessous (`CardTabs`, coins rentrants, Fondu) ; le détail ne redit rien de la carte, lignes-phrases puis objet, décision en bas |
+| Contrat déplié à toutes les étapes ; « En attente de la direction » redit sous le document | Replié une fois validé ; l'attente dite par la carte seule |
+| Modèle refusé : le motif seul, aucun geste | « À vous · Envoyer une nouvelle version du modèle » |
+| Accord sans modèle : « Compléter ce qui manque » sans geste | « Choisir le modèle du contrat » |
+| « Modifier le bulletin » : les cinq sections entières | « À décider » puis « Ce que PDS OS a rempli » replié |
+| Prêt pour la sortie : bandeau, trois tuiles, contrôles « libellé, pastille, Source » | Verdict en une ligne, blocages en cartes (« Corriger dans … », dérogation en contour), « À suivre » / « Fait » en lignes, politique dans « ⋯ » |
+| Participations : trois pastilles par invité | Un état (deal, puis contrat) |
+| Page `/c/` rangée par workflow | « Ce que PDS attend de vous » d'abord |
+| Échanges d'un emprunt à l'écran | Retirés de l'écran (gardés en base) |
+
+Aucune migration. Vues gardées : `legal-context-4`, `legal-4`, `wf-legal-4`, `journeys-11`.
+
+## Sessions studio : « Toutes » d'abord et « Grouper » (08/12/2026)
+
+- La liste des Sessions studio (menu, onglet d'un artiste, section d'un projet) s'ouvre sur « Toutes » ; l'ordre des
+  onglets et leurs compteurs ne changent pas, `?vue=` choisi est respecté.
+- « Grouper » dans la ligne d'outils : Aucun (par défaut), État, Mois (`?grouper=etat|mois`) ; en-têtes repliables dans le
+  même tableau (`useGroupedRows`, `UrlGroupBy`), tri et recherche dans chaque groupe. Aucune migration.
+
+## Réseau : listes à plusieurs et vue Dossiers en bouton (09/12/2026)
+
+Demande de Sacha du 09/12. Migration locale `20261209100101_network_list_move_people.sql` (à pousser en pré-prod et en
+prod avec accord) ; test `network-lists` (66).
+
+- Pile d'avatars des tuiles (`AvatarStack`) : fond opaque en thème sombre, initiales entières.
+- « Nouvelle liste » : les personnes se choisissent dans le formulaire (`ListPeoplePicker`).
+- Page d'une liste : cases à cocher, barre « Déplacer » (autre liste ou nouvelle, le suivi suit la personne) et
+  « Retirer de la liste » (confirmé).
+- PO : `propose_network_list_people` (ajouter, retirer, déplacer), guide mis à jour.
+- La vue « Dossiers » n'est plus un onglet : bouton à deux icônes Dossiers / Tableau ; les onglets Tout / Personnes /
+  Organisations n'apparaissent que sur le tableau.
+
+## Deals : moins de bandeaux, en-tête de projet sur les colonnes, colonne « Projet » (09/12/2026)
+
+Demande de Sacha du 09/12 (« il n'y a pas trop d'info ? », proto `docs/protos/deals-groupes.html`, version « Les deux »
+retenue, avec le projet dans une colonne). Aucune migration.
+
+- Un projet d'au moins deux deals garde son en-tête (`splitDealRowGroups`) ; les deals seuls dans leur projet et ceux
+  sans projet suivent sous « Autres deals ».
+- En-tête posé sur les colonnes (`DataTableGroupRow` sans `columns`, `DataTableGroupCell`) : « n accords sur n » et sa
+  jauge sous « Étape », « Accords avant le … » sous « Échéance », « n arrêtés » après le nom.
+- Colonne « Projet » (lien vers le projet si le lecteur le voit, « — » sans projet), présente tant qu'une ligne est hors
+  d'un en-tête ; sous `lg` le projet revient sous le nom.
+- Un deal seul dans son projet reprend dans « Échéance » la date des accords du projet quand il n'a pas la sienne.
+- Un nom de deal très long est coupé (320 px) au lieu de faire défiler le tableau. Guide de PO mis à jour.

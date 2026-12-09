@@ -17,6 +17,7 @@ export function DesignDecision({
   commentLabel,
   commentHint,
   commentRequired,
+  reasonInDialog = false,
 }: {
   id: string;
   projectId: string;
@@ -25,19 +26,23 @@ export function DesignDecision({
   labels: {
     approve: string;
     changes: string;
-    refuse: string;
+    // Without: no « Refuser » (the Fiche: a request with its reason is
+    // enough, audit du parcours Marketing, 04/12/2026).
+    refuse?: string;
     approved: string;
     changed: string;
-    refused: string;
+    refused?: string;
   };
   commentLabel: string;
   commentHint: string;
   commentRequired: string;
+  // The buttons alone at rest, the reason asked in a modal (the Fiche).
+  reasonInDialog?: boolean;
 }) {
   const done = {
     approve: labels.approved,
     request_changes: labels.changed,
-    refuse: labels.refused,
+    refuse: labels.refused ?? "",
   } as const;
   return (
     <DecisionPanel
@@ -46,6 +51,7 @@ export function DesignDecision({
       commentLabel={commentLabel}
       commentHint={commentHint}
       commentRequired={commentRequired}
+      reasonInDialog={reasonInDialog}
       outcomes={[
         { kind: "approve", label: labels.approve, done: labels.approved },
         {
@@ -53,7 +59,15 @@ export function DesignDecision({
           label: labels.changes,
           done: labels.changed,
         },
-        { kind: "refuse", label: labels.refuse, done: labels.refused },
+        ...(labels.refuse
+          ? [
+              {
+                kind: "refuse" as const,
+                label: labels.refuse,
+                done: labels.refused,
+              },
+            ]
+          : []),
       ]}
       onDecide={(kind, comment) =>
         kind === "approve" || kind === "request_changes" || kind === "refuse"

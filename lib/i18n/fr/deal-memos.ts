@@ -29,6 +29,8 @@ export const dealMemos = {
     validate: "Valider le deal memo",
     validateButton: "Valider",
     write: "Rédiger le deal memo",
+    // Its button, not the heading again: the memo is made from the terms.
+    writeButton: "Créer le deal memo",
     waiting: (who: string) => `En attente du deal memo de ${who}`,
     correct: (who: string) => `Demander la correction à ${who}`,
     resend: (who: string) => `Renvoyer l'accord validé à ${who}`,
@@ -91,9 +93,6 @@ export const dealMemos = {
   },
   send: {
     button: "Renvoyer l'accord validé",
-    title: "Renvoyer l'accord validé",
-    description:
-      "Le deal memo validé part en pièce jointe ; les contacts dans la boucle le reçoivent en copie.",
     subject: (deal: string, received: string | null) =>
       received ? `Re: ${received}` : `Deal memo validé · ${deal}`,
     message:
@@ -150,7 +149,6 @@ export const dealMemos = {
   },
   create: "Nouveau deal memo",
   created: "Deal memo créé",
-  validate: "Valider le deal memo",
   validated: "Deal memo validé",
   name: (n: number) => `Deal memo n°${n}`,
   statuses: { draft: "Brouillon", validated: "Validé" },
@@ -285,6 +283,229 @@ export const dealMemos = {
       who ? `${who}, ${day}` : day,
     saved: "Vérification enregistrée",
   },
+  // The memo written by PDS, sent to the counterpart and answered by her
+  // (proto docs/protos/deals-parcours.html v5, 20261202150101).
+  circuit: {
+    // The deal's page (proto `nowCard`, `memoSec`, `waitBlock`,
+    // `replyBlock`): « Maintenant » and the section « Deal memo ».
+    page: {
+      write: "Rédiger le deal memo",
+      rewrite: "Rédiger la nouvelle version du deal memo",
+      validate: (n: number) => `Valider le deal memo n° ${n}`,
+      validateButton: "Valider le deal memo",
+      send: (who: string | null) =>
+        who ? `Envoyer le deal memo à ${who}` : "Envoyer le deal memo",
+      reply: (who: string) => `Vérifier la réponse de ${who}`,
+      // What PO read in the call, before the first memo.
+      poRead: (n: number) =>
+        n === 1
+          ? "PO a lu 1 terme dans le call : vérifiez-le, puis envoyez le deal memo à la direction."
+          : `PO a lu ${n} termes dans le call : vérifiez-les, puis envoyez le deal memo à la direction.`,
+      termsToCheck: (n: number) =>
+        n === 1
+          ? "Vérifiez d'abord le terme lu par PO : confirmez, modifiez ou écartez."
+          : `Vérifiez d'abord les ${n} termes lus par PO : confirmez, modifiez ou écartez.`,
+      waitFor: (who: string, act: string) => `En attente de ${who} : ${act}.`,
+      direction: "la direction",
+      theDirection: "La direction",
+      theirSide: "l'autre partie",
+      // A request for changes signed (ReturnCallout `outcome`).
+      motif: {
+        direction: "demander des modifications",
+        counterpart: "demander une modification",
+      },
+      docName: (n: number, deal: string) => `Deal memo n° ${n} · ${deal}`,
+      writtenBy: (who: string | null, day: string) =>
+        who ? `Rédigé par ${who} · ${day}` : `Rédigé le ${day}`,
+      viewPdf: "Voir le PDF",
+      viewPdfNamed: (name: string) => `Voir le PDF ${name}`,
+      messageMissing: "Écrivez le message.",
+      // « Ven. 11/12/2026 à 09:42 ».
+      at: "à",
+      // The answer awaited after a memo sent another way than by e-mail.
+      waitOther: "répondre au deal memo",
+      // « Je l'ai envoyé autrement », said back.
+      sentWay: {
+        whatsapp: (day: string) => `Envoyé par WhatsApp le ${day}`,
+        their_email: (day: string) => `Envoyé par son e-mail le ${day}`,
+        in_person: (day: string) => `Dit de vive voix le ${day}`,
+      },
+      // After a gesture, where it was made (ResultBanner).
+      results: {
+        toDirection: (n: number) => `Deal memo n° ${n} envoyé à la direction`,
+        validated: "Deal memo validé",
+        changes: (who: string | null) =>
+          who
+            ? `Deal memo renvoyé à ${who} avec votre motif`
+            : "Deal memo renvoyé avec votre motif",
+        mailed: (who: string, copy: string | null) =>
+          copy
+            ? `Deal memo envoyé à ${who}, ${copy} en copie`
+            : `Deal memo envoyé à ${who}`,
+        other: (how: string) => `Envoi noté (${how})`,
+        noteReply: (who: string) =>
+          `noter la réponse de ${who} quand elle arrive`,
+        confirmed: (who: string) => `Accord confirmé par ${who}`,
+        reopened: (who: string) =>
+          `Le deal memo revient en négociation avec la demande de ${who}`,
+        noted: (who: string | null) =>
+          who
+            ? `Réponse notée : le deal memo revient à ${who}`
+            : "Réponse notée : le deal memo revient en négociation",
+        fixed: "Réponse corrigée : le deal memo revient en négociation",
+      },
+    },
+    // Who does what, after « En attente de <nom> : » (the proto's STEPS).
+    acts: {
+      recap: "rédiger le deal memo",
+      recapAgain: "rédiger la nouvelle version du deal memo",
+      memo: "valider le deal memo",
+      send: (who: string) => `envoyer le deal memo à ${who}`,
+      wait: "répondre au mail du deal memo",
+      reply: (who: string) => `vérifier la réponse de ${who}`,
+      ctr: "préparer le contrat",
+    },
+    toDirection: "Envoyer le deal memo à la direction",
+    toDirectionDone: "Deal memo envoyé à la direction pour validation",
+    validatedDirect: "Deal memo validé",
+    // « ⋯ » of the memo's card (Sacha 02/12/2026).
+    menu: {
+      label: (name: string) => `Actions pour « ${name} »`,
+      view: "Voir",
+      download: "Télécharger",
+      edit: "Modifier",
+      editTitle: "Modifier le deal memo ?",
+      editBody:
+        "Il revient en négociation : modifiez les termes, puis renvoyez-le à la direction, qui le validera de nouveau.",
+      editConfirm: "Modifier le deal memo",
+      editPending: "Réouverture…",
+      // The direction sends it from here (Sacha 02/12/2026), « Maintenant »
+      // staying its sender's.
+      send: "Envoyer",
+      edited:
+        "Deal memo rouvert : modifiez les termes, puis renvoyez-le à la direction",
+    },
+    statuses: {
+      toValidate: "À valider",
+      // Just the state on the card (Sacha 02/12/2026: « mets juste validé »).
+      validated: "Validé",
+      confirmed: "Confirmé",
+      validatedBy: (who: string) => `Validé par ${who}`,
+      sentTo: (who: string) => `Envoyé à ${who}`,
+      sentOtherwise: (how: string) => `Envoyé autrement (${how})`,
+      replyReceived: "Réponse reçue",
+      confirmedBy: (who: string) => `Confirmé par ${who}`,
+      changesBy: (who: string) => `Modification demandée par ${who}`,
+      // Reopened by « Modifier » (20261202170101): no reason signed.
+      reopenedBy: (who: string) => `Modifié par ${who}`,
+    },
+    // A request for changes signed by whoever made it.
+    motif: (who: string, text: string) => `${who} : « ${text} »`,
+    // The mail to the counterpart (mailBlock).
+    mail: {
+      to: "À",
+      cc: "Cc",
+      attachment: "Pièce jointe",
+      subject: "Objet",
+      message: "Message",
+      reminders: "Relance",
+      daily: "Chaque jour à 10 h",
+      send: "Envoyer",
+      sending: "Envoi…",
+      done: "Deal memo envoyé",
+      defaultSubject: (deal: string) =>
+        `${deal} : récapitulatif de notre accord`,
+      defaultMessage: (p: {
+        firstName: string | null;
+        negotiator: string | null;
+        callDay: string | null;
+        deal: string;
+      }) =>
+        [
+          p.firstName ? `Bonjour ${p.firstName},` : "Bonjour,",
+          "",
+          `Voici le récapitulatif de ce que ${p.negotiator ? `vous avez convenu avec ${p.negotiator}` : "nous avons convenu"}${p.callDay ? ` au téléphone le ${p.callDay}` : ""}, au sujet de « ${p.deal} ».`,
+          "",
+          "Pouvez-vous nous confirmer, en répondant à ce mail, que c'est bien ce qui a été convenu ? Le contrat suivra.",
+        ].join("\n"),
+      // « À », written or kept (Sacha 02/12/2026).
+      toMissing: "Indiquez l'adresse du destinataire.",
+      toInvalid: "Cette adresse e-mail n'est pas valide.",
+      // After the sending, to an address the deal did not know.
+      keep: {
+        title: (email: string) => `Enregistrer ${email} dans le deal ?`,
+        update: (name: string) =>
+          `Elle devient l'adresse de ${name} dans le Réseau.`,
+        create:
+          "Un contact du Réseau est créé avec cette adresse et ajouté au deal.",
+        name: "Nom",
+        nameMissing: "Indiquez son nom.",
+        submit: "Enregistrer",
+        pending: "Enregistrement…",
+        decline: "Non merci",
+        done: (name: string) => `Adresse de ${name} enregistrée`,
+        created: (name: string) => `${name} ajouté au deal`,
+        failed: "L'adresse n'a pas pu être enregistrée. Réessayez.",
+      },
+      sentOn: (day: string, time: string) => `Envoyé le ${day} à ${time}`,
+      inCopy: (who: string) => `${who} en copie`,
+      dailyOn: "relance chaque jour à 10 h",
+    },
+    // « Je l'ai envoyé autrement » (fiche « other »).
+    other: {
+      button: "Je l'ai envoyé autrement",
+      title: "Je l'ai envoyé autrement",
+      submit: "Enregistrer l'envoi",
+      by: "Par",
+      on: "Le",
+      channels: {
+        whatsapp: "WhatsApp",
+        their_email: "Son e-mail",
+        in_person: "De vive voix",
+      },
+      sentBy: (how: string, day: string) => `Envoyé par ${how} le ${day}`,
+      channelRequired: "Dites par où vous l'avez envoyé.",
+      dayRequired: "Dites quand vous l'avez envoyé.",
+      done: "Envoi enregistré",
+    },
+    // « Relancer » and the reminder mail, in the same thread.
+    remind: {
+      button: "Relancer",
+      done: (who: string) => `${who} relancé`,
+      subject: (subject: string) =>
+        /^re\s*:/i.test(subject) ? subject : `Re: ${subject}`,
+      message: (day: string) =>
+        `Bonjour,\n\nJe me permets de revenir vers vous au sujet du récapitulatif de notre accord envoyé le ${day}. Pouvez-vous nous confirmer, en répondant à ce mail, que c'est bien ce qui a été convenu ?\n\nMerci,`,
+      failed: "La relance n'est pas partie. Réessayez.",
+    },
+    // « Noter sa réponse » (fiche « reply »), « Confirmer : … » after PO's
+    // reading of a mail.
+    reply: {
+      button: "Noter sa réponse",
+      title: "Noter sa réponse",
+      fixTitle: "Corriger ce que PO a lu",
+      submit: "Enregistrer sa réponse",
+      kinds: {
+        confirmed: "Confirme l'accord",
+        changes_requested: "Demande une modification",
+      },
+      reason: "Ce qui doit changer",
+      kindRequired: "Choisissez sa réponse.",
+      done: "Réponse enregistrée",
+      read: {
+        confirmed: (who: string) => `${who} confirme l'accord`,
+        changes_requested: (who: string) => `${who} demande une modification`,
+      },
+      from: "De",
+      confirm: {
+        confirmed: "Confirmer : l'accord est confirmé",
+        changes_requested: "Confirmer : rouvrir la négociation",
+      },
+      notThat: "Ce n'est pas ça",
+      confirmedDone: "Accord confirmé",
+      changesDone: (who: string) => `Modification demandée par ${who}`,
+    },
+  },
   errors: {
     memo_not_found: "Ce deal memo est introuvable.",
     memo_validated: "Ce deal memo est déjà validé.",
@@ -315,5 +536,30 @@ export const dealMemos = {
     invalid_loop: "Choisissez une personne.",
     member_cannot_read_deal: "Ce membre ne lit pas ce deal.",
     contact_not_found: "Ce contact est introuvable dans le Réseau.",
+    // The circuit of the memo written by PDS (20261202150101).
+    memo_not_now:
+      "Le deal memo s'envoie à la direction pendant la négociation, après le call.",
+    terms_to_check:
+      "Vérifiez d'abord les termes lus par PO : confirmez, modifiez ou écartez.",
+    memo_no_terms: "Écrivez au moins un terme avant d'envoyer le deal memo.",
+    memo_not_sendable:
+      "Le deal memo part une fois validé par la direction, à l'accord de principe.",
+    sent_channel_required: "Dites par où vous l'avez envoyé.",
+    sent_on_required: "Dites quand vous l'avez envoyé.",
+    sent_on_future: "Cette date n'est pas encore passée.",
+    sent_on_before_validation:
+      "Cette date est avant la validation du deal memo.",
+    sent_to_required: "Écrivez l'adresse du destinataire.",
+    reminders_need_mail: "La relance suit un envoi par e-mail.",
+    memo_not_waiting: "Ce deal memo n'attend plus de réponse.",
+    memo_not_mailed:
+      "Ce deal memo n'est pas parti par e-mail : rien à relancer.",
+    reply_kind_required: "Choisissez sa réponse.",
+    invalid_source: "Cette réponse est introuvable.",
+    no_reply_mail: "Aucune réponse n'est arrivée par e-mail.",
+    // « Modifier » a memo written by PDS (20261202170101).
+    memo_reopened:
+      "Ce deal memo est déjà rouvert : renvoyez sa nouvelle version à la direction.",
+    memo_not_reopenable: "Ce deal memo ne se modifie plus à cette étape.",
   } as Record<string, string>,
 } as const;

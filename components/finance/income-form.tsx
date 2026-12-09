@@ -8,20 +8,30 @@ import { TextareaField } from "@/components/auth/textarea-field";
 import { PersonPickerField } from "@/components/network/person-picker-field";
 import { usePickerLoad } from "@/components/network/use-picker-load";
 import { DialogFormActions } from "@/components/ui/dialog-form-actions";
+import { IncomeFormHead } from "@/components/finance/income-form-head";
+import { IncomeReceivedFields } from "@/components/finance/income-received-fields";
+import { IncomeTargetField } from "@/components/finance/income-target-field";
+import {
+  incomeDocumentGaps,
+  type IncomeDocument,
+} from "@/components/finance/income-document-prefill";
 import { InvoiceSection } from "@/components/finance/invoice-section";
+import { SearchSelectRow } from "@/components/finance/search-select-row";
 import { TargetSelect } from "@/components/finance/target-select";
-import { Label } from "@/components/ui/label";
-import { SearchSelect } from "@/components/ui/search-select";
+import { FormMore } from "@/components/ui/form-more";
+import { FormRows } from "@/components/ui/form-row";
 import { useWriteSubmit } from "@/components/ui/use-write-submit";
 import {
   htCents,
   INCOME_KINDS,
   isIncomeKind,
   VAT_RATES,
-  type Income,
   type IncomeKind,
 } from "@/lib/finance/money-in";
-import { saveIncome } from "@/lib/finance/treasury-actions";
+import {
+  saveIncome,
+  type IncomeFormSource,
+} from "@/lib/finance/treasury-actions";
 import type { FinanceTarget } from "@/lib/finance/treasury-queries";
 import { uploadFinanceFile } from "@/lib/finance/upload-file";
 import { clientInvoices } from "@/lib/i18n/fr/client-invoices";
@@ -42,6 +52,10 @@ export type IncomePrefill = {
   expectedOn: string;
   sourceLineId: string;
 };
+
+// What the opener already knows of a new income (the Planning's clicked day):
+// only the awaited day for now.
+export type IncomeInitial = { expectedOn?: string };
 
 // Who usually pays the label: listed first, the rest of the Réseau after.
 const PAYER_ROLES = [
@@ -70,14 +84,21 @@ export function IncomeForm({
   organizationId,
   ownerId,
   prefill,
+  initial,
   atInvoice = false,
+  document,
   onDone,
 }: {
-  income: Income | null;
+  income: IncomeFormSource | null;
+  // The invoice dropped and read beside the form (IncomeDocumentFlow): its
+  // values start the fields, its file is joined on « Enregistrer ».
+  document?: IncomeDocument;
   // « Saisir la facture »: opened at its invoice number.
   atInvoice?: boolean;
   // A new income already filled: the rebilling of a spend (lot 3).
   prefill?: IncomePrefill;
+  // A new income opened on a day (the Planning): fills « Attendue le ».
+  initial?: IncomeInitial;
   targets: FinanceTarget[];
   organizationId: string;
   // The person entering it: the owner of a new income by default.
@@ -87,29 +108,40 @@ export function IncomeForm({
   const t = fr.treasury.incomeForm;
   const f = fr.clientInvoices.fields;
   const root = useRef<HTMLFormElement>(null);
+  const doc = document?.values;
+  const hasDocument = Boolean(document);
   useEffect(() => {
-    if (!atInvoice) return;
+    if (!atInvoice || hasDocument) return;
     const field = root.current?.querySelector<HTMLElement>(
       'input[name="income-invoice-number"]',
     );
     field?.scrollIntoView({ block: "center" });
     field?.focus();
-  }, [atInvoice]);
+  }, [atInvoice, hasDocument]);
   const submit = useWriteSubmit(onDone, "");
   const loadPayers = usePickerLoad(() => listNetworkForRole(PAYER_ROLES));
-  const [label, setLabel] = useState(income?.label ?? prefill?.label ?? "");
+  const [label, setLabel] = useState(
+    doc?.label ?? income?.label ?? prefill?.label ?? "",
+  );
   const [kind, setKind] = useState<IncomeKind>(
     income?.kind ?? prefill?.kind ?? "service",
   );
   const [amount, setAmount] = useState(
-    income
-      ? amountInput(income.cents)
-      : prefill
-        ? amountInput(prefill.cents)
-        : "",
+    doc?.amount ??
+      (income
+        ? amountInput(income.cents)
+        : prefill
+          ? amountInput(prefill.cents)
+          : ""),
   );
-  const [contactId, setContactId] = useState(income?.contactId ?? "");
-  const [payerName, setPayerName] = useState(income?.payer ?? "");
+  // The client as the form started: the picker reads it at mount only and
+  // does not tell a name it matched itself (`onPick`), so both are set here.
+  const [startPayer] = useState(() => ({
+    ref: doc?.contactId || income?.contactId || null,
+    name: doc?.payerName ?? income?.payer ?? "",
+  }));
+  const [contactId, setContactId] = useState(startPayer.ref ?? "");
+  const [payerName, setPayerName] = useState(startPayer.name);
   const [projectId, setProjectId] = useState(
     income?.projectId ?? prefill?.projectId ?? "",
   );
@@ -121,19 +153,29 @@ export function IncomeForm({
     income ? (income.ownerId ?? "") : (ownerId ?? ""),
   );
   const [vat, setVat] = useState(
-    income ? (income.vatBp === null ? "" : String(income.vatBp)) : "2000",
+    doc?.vat ??
+      (income ? (income.vatBp === null ? "" : String(income.vatBp)) : "2000"),
   );
   const [sentOn, setSentOn] = useState(income?.sentOn ?? "");
-  const [file, setFile] = useState<File | null>(null);
+  const [file, setFile] = useState<File | null>(document?.file ?? null);
   const [keptFile, setKeptFile] = useState(income?.file ?? null);
   const [expectedOn, setExpectedOn] = useState(
-    income?.expectedOn ?? prefill?.expectedOn ?? todayInParis(),
+    doc?.expectedOn ??
+      income?.expectedOn ??
+      initial?.expectedOn ??
+      prefill?.expectedOn ??
+      todayInParis(),
   );
+  // « Déjà reçue »: a new income only, entered with its receipt.
+  const [received, setReceived] = useState(false);
+  const [receivedOn, setReceivedOn] = useState("");
   const [invoiceNumber, setInvoiceNumber] = useState(
-    income?.invoiceNumber ?? "",
+    doc?.invoiceNumber ?? income?.invoiceNumber ?? "",
   );
-  const [invoicedOn, setInvoicedOn] = useState(income?.invoicedOn ?? "");
-  const [dueOn, setDueOn] = useState(income?.dueOn ?? "");
+  const [invoicedOn, setInvoicedOn] = useState(
+    doc?.invoicedOn ?? income?.invoicedOn ?? "",
+  );
+  const [dueOn, setDueOn] = useState(doc?.dueOn ?? income?.dueOn ?? "");
   const [note, setNote] = useState(income?.note ?? "");
   const [tried, setTried] = useState(false);
 
@@ -141,6 +183,7 @@ export function IncomeForm({
     label: label.trim() ? undefined : t.errors.label,
     amount: positive(amount) ? undefined : t.errors.amount,
     expectedOn: expectedOn ? undefined : t.errors.expectedOn,
+    receivedOn: received && !receivedOn ? t.errors.receivedOn : undefined,
     invoicedOn:
       invoiceNumber.trim() && !invoicedOn ? t.errors.invoicedOn : undefined,
     invoiceNumber:
@@ -157,6 +200,12 @@ export function IncomeForm({
   const typed = parseEurosToCents(amount);
   const ht =
     typed && typed > 0 && vatBp ? htCents({ cents: typed, vatBp }) : null;
+  // What the invoice says against what was planned (« Prévu 8 000 € »).
+  const gaps = incomeDocumentGaps(document?.planned ?? null, typed, expectedOn);
+  const amountHint =
+    [ht !== null ? f.ht(formatAmount(ht, { ht: false })) : null, gaps.amount]
+      .filter(Boolean)
+      .join(" · ") || undefined;
 
   function send(event: FormEvent<HTMLFormElement>) {
     // A contact added from the picker submits its own form (a modal),
@@ -191,6 +240,7 @@ export function IncomeForm({
         dealId,
         ownerId: owner,
         expectedOn,
+        receivedOn: !income && received ? receivedOn : undefined,
         invoiceNumber,
         invoicedOn,
         dueOn,
@@ -208,153 +258,150 @@ export function IncomeForm({
   const shown = (key: keyof typeof errors) => (tried ? errors[key] : undefined);
 
   return (
-    <form ref={root} noValidate onSubmit={send} className="flex flex-col gap-5">
-      <Field
-        name="income-label"
-        label={t.label}
-        required
-        maxLength={200}
-        autoComplete="off"
-        value={label}
-        error={shown("label")}
-        onChange={(e) => setLabel(e.target.value)}
+    <form ref={root} noValidate onSubmit={send} className="flex flex-col gap-6">
+      {/* As the income's sheet (Sacha 30/11/2026): what it is and the amount
+          awaited on top, large; its facts in rows under, in the sheet's
+          order; the invoice and the note wait behind « + ». */}
+      <IncomeFormHead
+        label={label}
+        amount={amount}
+        ht={amountHint}
+        labelError={shown("label")}
+        amountError={shown("amount")}
+        onLabel={setLabel}
+        onAmount={setAmount}
       />
-      <div className="grid gap-5 sm:grid-cols-2">
-        <Field
-          name="income-amount"
-          label={t.amount}
-          suffix="€"
-          required
-          inputMode="decimal"
-          autoComplete="off"
-          hint={ht !== null ? f.ht(formatAmount(ht, { ht: false })) : undefined}
-          value={amount}
-          error={shown("amount")}
-          onChange={(e) => setAmount(e.target.value)}
+      <FormRows>
+        <IncomeTargetField
+          targets={targets}
+          value={{ projectId, artistId, dealId }}
+          onChange={(next) => {
+            setProjectId(next.projectId);
+            setArtistId(next.artistId);
+            setDealId(next.dealId);
+          }}
         />
-        <div className="grid gap-1.5">
-          <Label htmlFor="income-vat">{f.vat}</Label>
-          <SearchSelect
-            id="income-vat"
-            label={f.vat}
-            options={{
-              ...Object.fromEntries(
-                VAT_RATES.map((bp) => [String(bp), f.vatRate(bp)]),
-              ),
-              "": f.vatUnknown,
-            }}
-            value={vat}
-            onChange={setVat}
-            searchPlaceholder={t.search}
-            emptyLabel={t.noMatch}
-            fill
-          />
-        </div>
-      </div>
-      <div className="grid gap-5 sm:grid-cols-2">
-        <div className="grid gap-1.5">
-          <Label htmlFor="income-kind">{t.kind}</Label>
-          <SearchSelect
-            id="income-kind"
-            label={t.kind}
-            options={Object.fromEntries(
-              INCOME_KINDS.map((k) => [k, fr.treasury.kinds[k]]),
-            )}
-            value={kind}
-            onChange={(value) => isIncomeKind(value) && setKind(value)}
-            searchPlaceholder={t.search}
-            emptyLabel={t.noMatch}
-            fill
-          />
-        </div>
+        <PersonPickerField
+          refName="contactId"
+          nameName="payerName"
+          legend={t.payer}
+          load={loadPayers}
+          defaultRef={startPayer.ref}
+          defaultName={startPayer.ref ? null : startPayer.name || null}
+          createRoles={["company"]}
+          createKind="organization"
+          refOfContact={(id) => id}
+          onPick={(option, name) => {
+            setContactId(option?.id ?? "");
+            setPayerName(name);
+          }}
+        />
         <Field
           name="income-expected-on"
           type="date"
           label={t.expectedOn}
           required
+          hint={gaps.expectedOn}
           value={expectedOn}
           error={shown("expectedOn")}
           onChange={(e) => setExpectedOn(e.target.value)}
         />
-      </div>
-      <PersonPickerField
-        refName="contactId"
-        nameName="payerName"
-        legend={t.payer}
-        load={loadPayers}
-        defaultRef={income?.contactId ?? null}
-        defaultName={income && !income.contactId ? income.payer : null}
-        createRoles={["company"]}
-        createKind="organization"
-        refOfContact={(id) => id}
-        onPick={(option, name) => {
-          setContactId(option?.id ?? "");
-          setPayerName(name);
-        }}
-      />
-      <div className="grid gap-5 sm:grid-cols-3">
-        <TargetSelect
-          id="income-project"
-          label={t.project}
-          kind="project"
-          targets={targets}
-          value={projectId}
-          onChange={setProjectId}
+        {!income && (
+          <IncomeReceivedFields
+            received={received}
+            receivedOn={receivedOn}
+            expectedOn={expectedOn}
+            error={shown("receivedOn")}
+            onReceived={setReceived}
+            onReceivedOn={setReceivedOn}
+          />
+        )}
+        <SearchSelectRow
+          id="income-kind"
+          label={t.kind}
+          options={Object.fromEntries(
+            INCOME_KINDS.map((k) => [k, fr.treasury.kinds[k]]),
+          )}
+          value={kind}
+          onChange={(value) => isIncomeKind(value) && setKind(value)}
+        />
+        <SearchSelectRow
+          id="income-vat"
+          label={f.vat}
+          options={{
+            ...Object.fromEntries(
+              VAT_RATES.map((bp) => [String(bp), f.vatRate(bp)]),
+            ),
+            "": f.vatUnknown,
+          }}
+          value={vat}
+          onChange={setVat}
         />
         <TargetSelect
-          id="income-artist"
-          label={t.artist}
-          kind="artist"
+          id="income-owner"
+          label={f.owner}
+          kind="member"
           targets={targets}
-          value={artistId}
-          onChange={setArtistId}
+          value={owner}
+          onChange={setOwner}
         />
-        <TargetSelect
-          id="income-deal"
-          label={f.deal}
-          kind="deal"
-          targets={targets}
-          value={dealId}
-          onChange={setDealId}
+        <FormMore
+          items={[
+            {
+              key: "invoice",
+              label: f.invoiceMore,
+              filled: Boolean(
+                atInvoice ||
+                hasDocument ||
+                invoiceNumber ||
+                invoicedOn ||
+                dueOn ||
+                sentOn ||
+                keptFile,
+              ),
+              content: (
+                <InvoiceSection
+                  value={{ invoiceNumber, invoicedOn, dueOn, sentOn }}
+                  errors={{
+                    invoiceNumber: shown("invoiceNumber"),
+                    invoicedOn: shown("invoicedOn"),
+                    dueOn: shown("dueOn"),
+                    sentOn: shown("sentOn"),
+                  }}
+                  onChange={(patch) => {
+                    if (patch.invoiceNumber !== undefined)
+                      setInvoiceNumber(patch.invoiceNumber);
+                    if (patch.invoicedOn !== undefined)
+                      setInvoicedOn(patch.invoicedOn);
+                    if (patch.dueOn !== undefined) setDueOn(patch.dueOn);
+                    if (patch.sentOn !== undefined) setSentOn(patch.sentOn);
+                  }}
+                  keptFile={keptFile}
+                  file={file}
+                  hideFile={hasDocument}
+                  onFile={setFile}
+                  onRemoveKept={() => setKeptFile(null)}
+                />
+              ),
+            },
+            {
+              key: "note",
+              label: f.noteMore,
+              filled: Boolean(note),
+              content: (
+                <TextareaField
+                  name="income-note"
+                  label={t.note}
+                  maxLength={1000}
+                  rows={2}
+                  value={note}
+                  onChange={(e) => setNote(e.target.value)}
+                />
+              ),
+            },
+          ]}
         />
-      </div>
-      <TargetSelect
-        id="income-owner"
-        label={f.owner}
-        hint={f.ownerHint}
-        kind="member"
-        targets={targets}
-        value={owner}
-        onChange={setOwner}
-      />
-      <InvoiceSection
-        value={{ invoiceNumber, invoicedOn, dueOn, sentOn }}
-        errors={{
-          invoiceNumber: shown("invoiceNumber"),
-          invoicedOn: shown("invoicedOn"),
-          dueOn: shown("dueOn"),
-          sentOn: shown("sentOn"),
-        }}
-        onChange={(patch) => {
-          if (patch.invoiceNumber !== undefined)
-            setInvoiceNumber(patch.invoiceNumber);
-          if (patch.invoicedOn !== undefined) setInvoicedOn(patch.invoicedOn);
-          if (patch.dueOn !== undefined) setDueOn(patch.dueOn);
-          if (patch.sentOn !== undefined) setSentOn(patch.sentOn);
-        }}
-        keptFile={keptFile}
-        file={file}
-        onFile={setFile}
-        onRemoveKept={() => setKeptFile(null)}
-      />
-      <TextareaField
-        name="income-note"
-        label={t.note}
-        maxLength={1000}
-        rows={2}
-        value={note}
-        onChange={(e) => setNote(e.target.value)}
-      />
+      </FormRows>
       {tried && missing > 0 && (
         <FormMessage kind="error">{t.errors.missing(missing)}</FormMessage>
       )}

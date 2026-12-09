@@ -68,7 +68,8 @@ function placeholderOf(q: QuestionState, artist: string): string {
 /**
  * One question of the Cadrage intelligent, one at a time (ticket § 4): the
  * dimension, the question adapted to what is known, and the ways to answer
- * — confirm, modify, « M'aider à définir », « Écrire moi-même ». A list
+ * — confirm, modify, « M'aider à définir » (beside « Confirmer », Sacha
+ * 03/12/2026), « Écrire moi-même ». A list
  * question brings its own lines (`children`) and keeps the common answers
  * (« Non applicable », « Rien à signaler », « Passer »…), folded under
  * « Autre réponse » (Sacha 29/10/2026). In the box every question of PO
@@ -396,17 +397,6 @@ export function QuestionScreen({
       )}
 
       {isField &&
-        editable &&
-        missingWrite &&
-        def.poHelp &&
-        suggestions.length === 0 && (
-          <div>
-            <Button size="sm" variant="outline" disabled={busy} onClick={help}>
-              {helping ? t.helping : t.help}
-            </Button>
-          </div>
-        )}
-      {isField &&
         suggestions.length > 0 &&
         question.status !== "known" &&
         (mode === "view" || missingWrite) && (
@@ -451,6 +441,20 @@ export function QuestionScreen({
             question={question}
             picked={picked}
             artist={artist}
+            // « M'aider à définir » beside « Confirmer », not on a row of
+            // its own above the field (Sacha, 03/12/2026).
+            help={
+              missingWrite && def.poHelp && suggestions.length === 0 ? (
+                <Button
+                  type="button"
+                  variant="outline"
+                  disabled={busy}
+                  onClick={help}
+                >
+                  {helping ? t.helping : t.help}
+                </Button>
+              ) : null
+            }
             onCancel={
               question.status === "missing" && !picked
                 ? undefined
@@ -553,6 +557,7 @@ function AnswerForm({
   question,
   picked,
   artist,
+  help = null,
   onCancel,
   onDone,
 }: {
@@ -561,6 +566,8 @@ function AnswerForm({
   // A PO suggestion to start from, saved with its source if kept or edited.
   picked: string | null;
   artist: string;
+  // « M'aider à définir », beside « Confirmer ».
+  help?: React.ReactNode;
   onCancel?: () => void;
   onDone: () => void;
 }) {
@@ -647,6 +654,7 @@ function AnswerForm({
         <Button type="submit" disabled={pending || value.trim() === ""}>
           {t.confirm}
         </Button>
+        {help}
         {onCancel && (
           <Button
             type="button"

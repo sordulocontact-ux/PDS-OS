@@ -2,9 +2,7 @@
 
 import { useState } from "react";
 
-import { FormMessage } from "@/components/auth/form-message";
 import { useLegalAction } from "@/components/legal/use-legal-action";
-import { Button } from "@/components/ui/button";
 import { ToneCallout } from "@/components/ui/tone-callout";
 import { downloadPdf } from "@/components/ui/pdf-export-button";
 import { routes } from "@/lib/auth/redirects";
@@ -12,26 +10,24 @@ import { legalDocuments } from "@/lib/i18n/fr/legal-documents";
 import { legalFormalities } from "@/lib/i18n/fr/legal-formalities";
 import { saveFormalityValues } from "@/lib/legal/formalities/actions";
 import { EDITABLE } from "@/lib/legal/formalities/editable";
-import {
-  FORMALITY_SECTIONS,
-  SACEM_725_FIELDS,
-} from "@/lib/legal/formalities/definition";
-import { fieldStates, type Entry } from "@/lib/legal/formalities/field-states";
-import {
-  readCreators,
-  readPublishers,
-} from "@/lib/legal/formalities/participants";
+import { SACEM_725_FIELDS } from "@/lib/legal/formalities/definition";
+import { fieldStates } from "@/lib/legal/formalities/field-states";
 import { generateFormality } from "@/lib/legal/formalities/step-actions";
 import type { TitleFormality } from "@/lib/legal/formalities/types";
-import { cn } from "@/lib/utils";
 import { fileNamePart } from "@/lib/utils/file-name-part";
 
+import { initialEntries, missedIn } from "./dossier-entries";
+import { DossierFooter } from "./dossier-footer";
 import { DossierSection } from "./dossier-section";
-import { FutureSigners } from "./signatures-list";
+import { DossierSections } from "./dossier-sections";
 import { useDossierAutosave } from "./use-dossier-autosave";
 import { useDossierErrors } from "./use-dossier-errors";
 
 const fr = { legalDocuments, legalFormalities };
+
+// The decisions the bulletin always asks of a person (audit, lot 5).
+const DECISIONS = ["genre", "dep_dr", "first_exploitation"];
+const PEOPLE = ["creators", "publishers", "phono_split"];
 
 // Saved as it is filled while no version was generated (Sacha, 10/11/2026).
 const AUTOSAVED = ["collecting_data", "ready_to_generate"];
@@ -63,36 +59,8 @@ export function DossierForm({
   const f = title.formality!;
   // A dossier saved before 09/11/2026 (one quality and one Phono share per
   // creator) is read as participants and shares by category.
-  const [initial] = useState(() => {
-    const read = (key: string, value: unknown) =>
-      key === "creators"
-        ? readCreators(value)
-        : key === "publishers"
-          ? readPublishers(value)
-          : value;
-    const entries: Record<string, Entry> = Object.fromEntries(
-      SACEM_725_FIELDS.map((field) => {
-        const stored = f.values[field.key];
-        const sourced = title.prefill[field.key];
-        if (stored)
-          return [
-            field.key,
-            {
-              value: read(field.key, stored.value),
-              typed: stored.source === "Saisi",
-            },
-          ];
-        if (sourced)
-          return [
-            field.key,
-            { value: read(field.key, sourced.value), typed: false },
-          ];
-        return [field.key, { value: null, typed: true }];
-      }),
-    );
-    return { entries };
-  });
-  const [entries, setEntries] = useState(initial.entries);
+  const [initial] = useState(() => initialEntries(title));
+  const [entries, setEntries] = useState(initial);
   const [refused, setRefused] = useState<string | null>(null);
   const { pending, run } = useLegalAction();
   const autosave = useDossierAutosave({
@@ -145,6 +113,37 @@ export function DossierForm({
         !i.key.startsWith("borrowing:") &&
         !onAField(i.key),
     );
+  // « À décider » (audit du Juridique du 04/12/2026, lot 5): the four
+  // decisions the bulletin always asks (genre, DEP/DR, first exploitation)
+  // and whatever is missing or only proposed when the page opens — kept
+  // while it is filled (nothing jumps away); the rest, what PDS OS filled
+  // from confirmed sources, folded but readable, by its five sections.
+  const [toDecide] = useState(
+    () =>
+      new Set(
+        SACEM_725_FIELDS.map((x) => x.key).filter(
+          (key) =>
+            DECISIONS.includes(key) ||
+            // Who created what and their shares, unless a split confirmed
+            // by all gave them.
+            (PEOPLE.includes(key) && !title.prefill.phono_from_split) ||
+            items.some((i) => i.key === key && i.state === "missing"),
+        ),
+      ),
+  );
+  const filledKeys = new Set(
+    SACEM_725_FIELDS.map((x) => x.key).filter((k) => !toDecide.has(k)),
+  );
+  // What PDS OS took from its sources, still to confirm by a person: one
+  // gesture for them all, the fold readable before (« jamais repris sans
+  // votre accord » kept, lot 5).
+  const takenToConfirm = items.filter(
+    (i) =>
+      i.state === "proposed" &&
+      i.confirmable &&
+      filledKeys.has(i.key) &&
+      editable(i.key),
+  );
   const toConfirm = items.filter((i) => i.state === "proposed").length;
   const toFill = items.filter((i) => i.state === "missing").length;
   const save = async () => {
@@ -170,82 +169,70 @@ export function DossierForm({
       {generated.includes(f.status) && (
         <ToneCallout tone="warning">{t.page.editWarning(signed)}</ToneCallout>
       )}
-      {FORMALITY_SECTIONS.map((section) => (
-        <DossierSection
-          key={section}
-          projectId={projectId}
-          section={section}
-          title={title}
-          errors={errors}
-          editable={editable}
-          stateOf={stateOf}
-          others={othersOf(section)}
-          fromSplit={
-            Boolean(title.prefill.phono_from_split) && !entries.creators?.typed
-          }
-          text={text}
-          obj={obj}
-          set={set}
-        />
-      ))}
+      <DossierSections
+        // Filled, or modified once generated (it reopens « À décider »,
+        // audit du 04/12/2026 § 6): the decisions first, the rest folded.
+        twoSteps={EDITABLE.includes(f.status)}
+        section={(section, keys, bare = false) => (
+          <DossierSection
+            key={section}
+            projectId={projectId}
+            section={section}
+            title={title}
+            errors={errors}
+            editable={editable}
+            stateOf={stateOf}
+            others={keys && !bare ? [] : othersOf(section)}
+            fromSplit={
+              Boolean(title.prefill.phono_from_split) &&
+              !entries.creators?.typed
+            }
+            text={text}
+            obj={obj}
+            set={set}
+            keys={keys}
+            bare={bare}
+          />
+        )}
+        toDecide={toDecide}
+        filled={filledKeys}
+        taken={takenToConfirm.length}
+        onConfirmTaken={() =>
+          takenToConfirm.forEach((i) => set(i.key, obj(i.key, null)))
+        }
+        // A miss in the folded part, once tried, opens it.
+        restMissed={missedIn(errors, filledKeys)}
+      />
       {EDITABLE.includes(f.status) && (
-        <div className="flex flex-col gap-3 border-t border-[color:var(--border-hairline)] pt-6">
-          {/* Read again just before generating, where it serves (Sacha,
-              10/11/2026), not at the head of a dossier still being filled. */}
-          {f.signatures.length === 0 && <FutureSigners f={f} />}
-          {refused && <FormMessage kind="error">{refused}</FormMessage>}
-          <div className="flex flex-wrap gap-2">
-            <Button
-              disabled={pending}
-              aria-busy={pending || undefined}
-              onClick={() => {
-                attempt();
-                if (toFill + toConfirm > 0)
-                  return setRefused(b.notYet(toFill, toConfirm));
-                run(
-                  async () => {
-                    const saved = await save();
-                    if (!saved.ok) return saved;
-                    return generateFormality(projectId, f.id);
-                  },
-                  undefined,
-                  t.transitions.generated,
-                );
-              }}
-            >
-              {pending ? t.page.validating : b.generate}
-            </Button>
-            <Button
-              variant="outline"
-              disabled={pending}
-              onClick={() =>
-                run(save, () => {
-                  void downloadPdf(
-                    routes.formalityDraftPdf(f.id),
-                    b.draftName(fileNamePart(title.title, "Titre")),
-                    b.pdfFailed,
-                  );
-                })
-              }
-            >
-              {b.draft}
-            </Button>
-          </div>
-          <p className="text-caption text-muted-foreground">{b.draftNote}</p>
-          {autosave.state !== "idle" && (
-            <p
-              role="status"
-              className={cn(
-                "text-caption",
-                autosave.state === "failed"
-                  ? "text-[color:var(--tone-danger-fg)]"
-                  : "text-muted-foreground",
-              )}
-            >
-              {t.page.autosave[autosave.state]}
-            </p>
-          )}
-        </div>
+        <DossierFooter
+          f={f}
+          refused={refused}
+          pending={pending}
+          autosave={autosave.state}
+          onGenerate={() => {
+            attempt();
+            if (toFill + toConfirm > 0)
+              return setRefused(b.notYet(toFill, toConfirm));
+            run(
+              async () => {
+                const saved = await save();
+                if (!saved.ok) return saved;
+                return generateFormality(projectId, f.id);
+              },
+              undefined,
+              t.transitions.generated,
+            );
+          }}
+          onDraft={() =>
+            run(save, () => {
+              void downloadPdf(
+                routes.formalityDraftPdf(f.id),
+                b.draftName(fileNamePart(title.title, "Titre")),
+                b.pdfFailed,
+              );
+            })
+          }
+        />
       )}
     </div>
   );

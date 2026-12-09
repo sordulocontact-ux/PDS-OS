@@ -2,6 +2,10 @@
 
 import { useState, type ReactNode } from "react";
 
+import {
+  TransmitSelection,
+  type TransmitSetup,
+} from "@/components/deals/transmit-selection";
 import { IconDisc } from "@/components/icons";
 import { ArtistName } from "@/components/projects/titles/board-artist-cell";
 import { BoardCards } from "@/components/projects/titles/board-cards";
@@ -14,12 +18,18 @@ import {
   boardRowsOf,
   creditOf,
   invitedOnOf,
+  moveTargetsOf,
   rowAlerts,
+  transmittable,
   variedRoles,
   type BoardContext,
   type BoardLinks,
   type BoardRow,
 } from "@/components/projects/titles/board-rows";
+import {
+  BoardSelectAll,
+  BoardSelectBox,
+} from "@/components/projects/titles/board-select";
 import { BoardTable } from "@/components/projects/titles/board-table";
 import { TitleArtistSheet } from "@/components/projects/titles/title-artist-sheet";
 import {
@@ -68,6 +78,8 @@ export function TitlesBoard({
   notes = true,
   today = todayInParis(new Date()),
   views,
+  aside,
+  transmit = null,
 }: {
   projectId: string;
   recap: TitleRecap;
@@ -84,6 +96,11 @@ export function TitlesBoard({
   // « Par titre / Par artiste » (TitlesViewsSwitch): the filter button
   // sits beside them, on one line (Sacha 27/11/2026).
   views?: ReactNode;
+  // At the end of that line: the PDS MIC's shoot and deadlines.
+  aside?: ReactNode;
+  // « Transmettre au business manager » (PDS MIC): the artists in play are
+  // ticked; null: not offered to the reader.
+  transmit?: TransmitSetup | null;
 }) {
   const t = fr.projectTitles.board;
   const [filter, setFilter] = useState<ContactState[]>([]);
@@ -99,6 +116,7 @@ export function TitlesBoard({
   const head = (
     <TitlesFilter
       views={views}
+      aside={aside}
       recap={recap}
       filter={filter}
       onFilter={setFilter}
@@ -132,8 +150,11 @@ export function TitlesBoard({
     links,
     roles: variedRoles(recap),
     notes,
+    today,
   });
   const invitedOn = invitedOnOf(recap);
+  // « Déplacer sur un son », for a guest on a title « à nommer ».
+  const moveOf = moveTargetsOf(recap);
   // « ⋯ » for whoever writes the titles or may « Caler le call » on a row
   // (none for a reader: no empty column on the right).
   const withMenu =
@@ -155,6 +176,7 @@ export function TitlesBoard({
           onTitleDialog={(dialog) =>
             setTitleDialog({ titleId: row.title.id, dialog })
           }
+          move={canManage ? moveOf(row) : null}
         />
       )
     : null;
@@ -166,7 +188,27 @@ export function TitlesBoard({
       </span>
     </>
   );
-  const parts = { live, abandoned, columns, artist, menu, abandonedHead };
+  // « Transmettre au business manager »: a checkbox before each name,
+  // once one artist at least may go (no empty column of boxes otherwise).
+  const selecting =
+    transmit !== null &&
+    recap.titles.some((title) =>
+      title.participations.some((participation) =>
+        transmittable({ id: participation.id, title, participation }),
+      ),
+    );
+  const select = selecting
+    ? (row: BoardRow) => <BoardSelectBox row={row} />
+    : null;
+  const parts = {
+    live,
+    abandoned,
+    columns,
+    artist,
+    menu,
+    abandonedHead,
+    select,
+  };
   const dialogTitle = titleDialog
     ? recap.titles.find((title) => title.id === titleDialog.titleId)
     : undefined;
@@ -175,7 +217,7 @@ export function TitlesBoard({
   // 23/11/2026): both written, the board's width shows one (container
   // query), so that nothing jumps at load. One sort for the table and the
   // sheet: ↑ ↓ follow the rows as shown.
-  return (
+  const board = (
     <div className="flex flex-col gap-[var(--stack-loose)]">
       {head}
       <div className="@container/board">
@@ -184,7 +226,10 @@ export function TitlesBoard({
         ) : (
           <TableSortProvider>
             <div className="hidden @min-[40rem]/board:block">
-              <BoardTable {...parts} />
+              <BoardTable
+                {...parts}
+                selectAll={selecting ? <BoardSelectAll /> : undefined}
+              />
             </div>
             <div className="@min-[40rem]/board:hidden">
               <BoardCards {...parts} />
@@ -197,6 +242,7 @@ export function TitlesBoard({
               ctx={ctx}
               artists={artists}
               invitedOn={invitedOn}
+              moveOf={canManage ? moveOf : undefined}
               masterOptions={masterOptions}
             />
           </TableSortProvider>
@@ -219,5 +265,12 @@ export function TitlesBoard({
         />
       )}
     </div>
+  );
+  return transmit ? (
+    <TransmitSelection projectId={projectId} setup={transmit}>
+      {board}
+    </TransmitSelection>
+  ) : (
+    board
   );
 }

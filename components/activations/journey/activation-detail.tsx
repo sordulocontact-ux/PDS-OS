@@ -1,3 +1,5 @@
+import type { ReactNode } from "react";
+
 import { MetricsSection } from "@/components/activations/metrics/metrics-section";
 import {
   ResultBanner,
@@ -49,11 +51,21 @@ export async function ActivationDetail({
   access,
   people,
   briefVersion,
+  part,
+  ownModule,
 }: {
   fiche: ActivationFiche;
   access: Access;
   people: ActivationPeople;
   briefVersion: number | null;
+  // A point that brings its own module and gestures (the playlists, Sacha
+  // 07/12/2026): in place of the module, the trunk's gestures and the
+  // snapshots; « Informations » and « ⋯ » stay.
+  ownModule?: ReactNode;
+  // Inside a point of its action's page (Marketing par action, 03/12/2026):
+  // no card, no frieze of its own (the action's says it); each point shows
+  // its module, « Mesurer » its snapshots too.
+  part?: "prepare" | "launch" | "measure";
 }) {
   const { activation: a, board, project, canWrite, canValidate } = fiche;
   const projectId = project.id;
@@ -113,18 +125,26 @@ export async function ActivationDetail({
     // 10/11/2026): the card opens on why it exists.
     <section
       aria-label={a.title}
-      className="flex min-w-0 flex-col gap-4 rounded-2xl border border-[color:var(--border-hairline)] bg-card p-5 md:p-6"
+      className={
+        part
+          ? "flex min-w-0 flex-col gap-4"
+          : "flex min-w-0 flex-col gap-4 rounded-2xl border border-[color:var(--border-hairline)] bg-card p-5 md:p-6"
+      }
     >
       <StepResultProvider>
-        <p className="text-[length:var(--type-body-sm)] leading-[var(--type-body-sm-lh)] text-[color:var(--text-secondary)]">
-          {t.why[a.kind]}
-        </p>
-        <PhaseStrip
-          phases={t.phases}
-          current={Math.min(phase, t.phases.length)}
-          label={t.phaseAria(phaseLabel(a))}
-          big
-        />
+        {!part && (
+          <>
+            <p className="text-[length:var(--type-body-sm)] leading-[var(--type-body-sm-lh)] text-[color:var(--text-secondary)]">
+              {t.why[a.kind]}
+            </p>
+            <PhaseStrip
+              phases={t.phases}
+              current={Math.min(phase, t.phases.length)}
+              label={t.phaseAria(phaseLabel(a))}
+              big
+            />
+          </>
+        )}
         <ResultBanner />
         {gated ? (
           <>
@@ -156,21 +176,32 @@ export async function ActivationDetail({
                 {t.detail.blocked(a.statusReason)}
               </ToneCallout>
             )}
-            {a.status === "to_prepare" && (
+            {!part && a.status === "to_prepare" && (
               <p className="text-[length:var(--type-body-sm)] text-[color:var(--text-secondary)]">
                 {missing.length > 0
                   ? t.detail.toLaunchMissing(missing.join(t.detail.and))
                   : t.detail.toLaunchReady}
               </p>
             )}
-            {now}
-            <ActivationModule
-              fiche={fiche}
-              access={access}
-              people={people}
-              briefVersion={briefVersion}
-            />
-            {(metrics.length > 0 ||
+            {/* In a point of its action, no « Maintenant » box (VISION-UX
+                § 4): the viewer's trunk gesture comes at the foot of the
+                point, after what it prepares (lot 6, 06/12/2026). */}
+            {!part && now}
+            {/* In « Mesurer » too: its creators, media, coverage and
+                payments stay at hand once the campaign is launched (audit
+                du parcours Marketing, 04/12/2026, B3). */}
+            {ownModule ?? (
+              <ActivationModule
+                fiche={fiche}
+                access={access}
+                people={people}
+                briefVersion={briefVersion}
+                part={part}
+              />
+            )}
+            {!ownModule &&
+              (part === "measure" || !part) &&
+              (metrics.length > 0 ||
               a.status === "done_declared" ||
               readable.length > 0) && (
               <MetricsSection
@@ -192,6 +223,15 @@ export async function ActivationDetail({
           // Its own open blocker holds it: unfolded, « Lever » at hand.
           open={gated && a.openBlockerCount > 0}
         />
+        {part && !gated && !ownModule && trunk?.who.viewer && (
+          <TrunkNow
+            projectId={projectId}
+            activation={a}
+            people={people}
+            evidences={board.data.evidences}
+            pressSent={pressSent}
+          />
+        )}
         {open && canWrite && (
           <LifeButtons
             projectId={projectId}

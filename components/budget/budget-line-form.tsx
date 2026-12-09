@@ -2,9 +2,7 @@
 
 import { useEffect, useRef, useState } from "react";
 
-import { Field } from "@/components/auth/field";
 import { FormMessage } from "@/components/auth/form-message";
-import { TextareaField } from "@/components/auth/textarea-field";
 import {
   BudgetClassificationFields,
   NONE,
@@ -16,12 +14,15 @@ import {
   BudgetSpendDetails,
   type SpendDetails,
 } from "@/components/budget/budget-spend-details";
+import { SpendFormHead } from "@/components/budget/spend-form-head";
 import { BudgetStatusDateFields } from "@/components/budget/budget-status-date-fields";
 import {
   BudgetTargetField,
   targetKey,
 } from "@/components/budget/budget-target-field";
 import { DialogFormActions } from "@/components/ui/dialog-form-actions";
+import { FormRow, FormRowInput, FormRows } from "@/components/ui/form-row";
+import { Textarea } from "@/components/ui/textarea";
 import { useWriteSubmit } from "@/components/ui/use-write-submit";
 import { saveBudgetLine } from "@/lib/budget/actions";
 import {
@@ -44,9 +45,11 @@ import { todayInParis } from "@/lib/insights/dates";
 const fr = { budget };
 
 /**
- * The one form of a spend, on a project or an artist (BUD 1): the proof
- * first (a photo, never required), the amount, what it is, its poste
- * (suggested from the label, MKT-S1-15), its state and its day, then the
+ * The one form of a spend, on a project or an artist (BUD 1), laid out as
+ * the spend's sheet (Sacha 30/11/2026: creating it looks like opening it):
+ * what it is and its amount HT on top, large; then a row per fact, its
+ * budget, poste (suggested from the label, MKT-S1-15), state and day, VAT,
+ * due day, supplier, rebilling, proof (never required) and note, then the
  * lever and deliverable of a project. `initial`: a new line already filled
  * (PO, quick entry). `draft` / `onDraft`: what a new spend shares with a
  * recurring charge, taken over and handed back as it is typed (« Ajouter
@@ -66,6 +69,8 @@ export function BudgetLineForm({
   organizationId = null,
   preferredTargetKey = "",
   storedProof,
+  initialFile,
+  documentAside = false,
   asFinance = false,
   onDone,
   onCancel = onDone,
@@ -87,6 +92,12 @@ export function BudgetLineForm({
   // A file already kept in finance-files (a proof of Finance › Justificatifs,
   // « Créer la dépense »): a Finance spend's proof when no other is chosen.
   storedProof?: { path: string; name: string };
+  // The document dropped before the form (« Facture à gauche »): the proof
+  // the spend is saved with, sent where a proof joined by hand goes.
+  initialFile?: File;
+  // The document is shown beside the form: its row is not repeated here, its
+  // own « Remplacer » changes it.
+  documentAside?: boolean;
   // A project's spend written as the Finance, not by its owner (24/11/2026):
   // its proof goes to finance-files, the project's Files being the owner's.
   asFinance?: boolean;
@@ -118,18 +129,24 @@ export function BudgetLineForm({
       ? line.vatBp === null
         ? ""
         : String(line.vatBp)
-      : (draft?.vat ?? "2000"),
+      : (draft?.vat ?? initial?.vat ?? "2000"),
     supplierContactId:
-      line?.supplierContactId ?? draft?.supplierContactId ?? "",
+      line?.supplierContactId ??
+      draft?.supplierContactId ??
+      initial?.supplierContactId ??
+      "",
     supplierName: line?.supplierContactId
       ? ""
-      : (line?.supplierName ?? draft?.supplierName ?? ""),
-    dueOn: line?.dueOn ?? "",
+      : (line?.supplierName ??
+        draft?.supplierName ??
+        initial?.supplierName ??
+        ""),
+    dueOn: line?.dueOn ?? initial?.dueOn ?? "",
     rebillable: line?.rebillable ?? false,
     validatorId: line?.validatorId ?? "",
   });
   const [partId, setPartId] = useState<string | undefined>(undefined);
-  const [proof, setProof] = useState<File | null>(null);
+  const [proof, setProof] = useState<File | null>(initialFile ?? null);
   const [chosen, setChosen] = useState(draft?.targetKey || preferredTargetKey);
   const target =
     fixedTarget ?? targets.find((o) => targetKey(o) === chosen) ?? null;
@@ -221,109 +238,101 @@ export function BudgetLineForm({
     });
   }
 
-  const partField = (
-    <BudgetPartField
-      target={target}
-      lineId={line?.id}
-      value={partId}
-      onChange={setPartId}
-    />
-  );
-
   return (
-    <form ref={root} noValidate onSubmit={send} className="flex flex-col gap-5">
-      {organizationId && (
-        <BudgetProofField
-          target={target}
-          line={line}
-          file={proof}
-          onFile={setProof}
-        />
-      )}
-      <Field
-        name="amount"
-        label={t.amount}
-        aria-required
-        inputMode="decimal"
-        autoComplete="off"
-        readOnly={followsInvoice}
-        value={v.amount}
-        error={shown.amount}
-        hint={followsInvoice ? t.followsInvoice : undefined}
-        onChange={(e) => setV({ ...v, amount: e.target.value })}
-      />
-      {/* Right under the amount when the budget is known (UX test of
-          23/11/2026: lost at the bottom, taken for « Sous-poste »). */}
-      {fixedTarget && partField}
-      <Field
-        name="label"
-        label={t.label}
-        aria-required
-        maxLength={200}
-        value={v.label}
-        error={shown.label}
-        onChange={(e) => setV({ ...v, label: e.target.value })}
-      />
-      <BudgetClassificationFields
+    <form ref={root} noValidate onSubmit={send} className="flex flex-col gap-6">
+      {/* As the spend's sheet (Sacha 30/11/2026): what it is and its
+          amount on top, large; its facts in rows under, in the sheet's
+          order. */}
+      <SpendFormHead
         label={v.label}
-        value={classification}
-        onChange={setClassification}
-        levers={onProject ? levers : []}
-        deliverables={onProject ? deliverables : []}
-        detailError={Boolean(shown.detail)}
-        afterFamily={
-          <>
-            <Field
-              name="subpost"
-              label={t.subpost}
-              maxLength={120}
-              autoComplete="off"
-              value={v.subpost}
-              onChange={(e) => setV({ ...v, subpost: e.target.value })}
-            />
-            {/* « projet ou artiste » right after the poste (BUD 4). */}
-            {!fixedTarget && (
-              <BudgetTargetField
-                targets={targets}
-                value={chosen}
-                partId={partId}
-                error={shown.target}
-                onChange={(key, part) => {
-                  // A sub-budget chosen in the list (Finance, 24/11/2026);
-                  // the same budget alone again: no sub-budget (« Aucun »).
-                  // Another budget: its field reads its sub-budgets anew.
-                  setPartId(
-                    part ??
-                      (key === chosen && partId !== undefined ? "" : undefined),
-                  );
-                  setChosen(key);
-                }}
+        amount={v.amount}
+        labelError={shown.label}
+        amountError={shown.amount}
+        amountReadOnly={followsInvoice}
+        amountHint={followsInvoice ? t.followsInvoice : undefined}
+        onLabel={(label) => setV({ ...v, label })}
+        onAmount={(amount) => setV({ ...v, amount })}
+      />
+      <FormRows>
+        {/* « Pour » first when it is chosen here (BUD 4), its sub-budget
+            right under it (UX test of 23/11/2026). */}
+        {!fixedTarget && (
+          <BudgetTargetField
+            targets={targets}
+            value={chosen}
+            partId={partId}
+            error={shown.target}
+            onChange={(key, part) => {
+              // A sub-budget chosen in the list (Finance, 24/11/2026); the
+              // same budget alone again: no sub-budget (« Aucun »). Another
+              // budget: its field reads its sub-budgets anew.
+              setPartId(
+                part ??
+                  (key === chosen && partId !== undefined ? "" : undefined),
+              );
+              setChosen(key);
+            }}
+          />
+        )}
+        <BudgetPartField
+          target={target}
+          lineId={line?.id}
+          value={partId}
+          onChange={setPartId}
+        />
+        <BudgetClassificationFields
+          label={v.label}
+          value={classification}
+          onChange={setClassification}
+          levers={onProject ? levers : []}
+          deliverables={onProject ? deliverables : []}
+          detailError={Boolean(shown.detail)}
+          afterFamily={
+            <>
+              <FormRowInput
+                id="subpost"
+                name="subpost"
+                label={t.subpost}
+                maxLength={120}
+                autoComplete="off"
+                value={v.subpost}
+                onChange={(e) => setV({ ...v, subpost: e.target.value })}
               />
-            )}
-            {!fixedTarget && partField}
-            <BudgetStatusDateFields
-              status={v.status}
-              spentOn={v.spentOn}
-              spentOnError={shown.spentOn}
-              statusLocked={followsInvoice}
-              onStatus={(status) => setV({ ...v, status })}
-              onSpentOn={(spentOn) => setV({ ...v, spentOn })}
-            />
-          </>
-        }
-      />
-      <BudgetSpendDetails
-        value={details}
-        amountCents={parseEurosToCents(v.amount) ?? null}
-        onChange={setDetails}
-      />
-      <TextareaField
-        name="note"
-        label={t.note}
-        maxLength={1000}
-        value={v.note}
-        onChange={(e) => setV({ ...v, note: e.target.value })}
-      />
+              <BudgetStatusDateFields
+                status={v.status}
+                spentOn={v.spentOn}
+                spentOnError={shown.spentOn}
+                statusLocked={followsInvoice}
+                onStatus={(status) => setV({ ...v, status })}
+                onSpentOn={(spentOn) => setV({ ...v, spentOn })}
+              />
+            </>
+          }
+        />
+        <BudgetSpendDetails
+          value={details}
+          amountCents={parseEurosToCents(v.amount) ?? null}
+          onChange={setDetails}
+        />
+        {organizationId && !documentAside && (
+          <BudgetProofField
+            target={target}
+            line={line}
+            file={proof}
+            onFile={setProof}
+          />
+        )}
+        <FormRow label={t.note} htmlFor="note">
+          <Textarea
+            id="note"
+            name="note"
+            maxLength={1000}
+            rows={2}
+            value={v.note}
+            onChange={(e) => setV({ ...v, note: e.target.value })}
+          />
+        </FormRow>
+      </FormRows>
       {tried && missing > 0 && (
         <FormMessage kind="error">{t.missingCount(missing)}</FormMessage>
       )}

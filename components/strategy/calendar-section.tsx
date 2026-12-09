@@ -144,7 +144,6 @@ export function CalendarSection({
           open={open !== null}
           onOpenChange={(next) => !next && close()}
           title={editing ? c.dialog.editTitle : c.dialog.addTitle}
-          description={c.dialog.description}
           closeLabel={c.dialog.close}
           size="wide"
         >

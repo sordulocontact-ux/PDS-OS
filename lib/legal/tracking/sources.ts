@@ -9,6 +9,7 @@ import { contractStateOf } from "@/lib/contracts/types";
 import { contracts } from "@/lib/i18n/fr/contracts";
 import { legal } from "@/lib/i18n/fr/legal";
 import { legalDemarches } from "@/lib/i18n/fr/legal-demarches";
+import { featuredArtists, featuredKey } from "@/lib/legal/forms/people";
 import type { InventoryRows } from "@/lib/legal/inventory-rows";
 import type { InventoryContributor } from "@/lib/legal/people-facts";
 import type { PlanItemStatus } from "@/lib/legal/plan/proposal";
@@ -75,6 +76,21 @@ export function sourceContext(input: {
     const key = normalizeSearch(c.name);
     contactOf.set(key, contactOf.get(key) ?? c.contactId);
   }
+  // A featured artist is a person of the plan too (proposePlan's key): a
+  // guest credited only as an artist, or invited on a son of a collective,
+  // is never « plus crédité » (audit du 03/12/2026).
+  for (const artist of featuredArtists(input.rows)) {
+    const key = featuredKey(artist);
+    if (!contactOf.has(key)) contactOf.set(key, artist.contact?.id ?? null);
+  }
+  // A performer of the legal file (a project of its own's main artist,
+  // contracted since 04/12/2026, proposePlan's key) is a person of the
+  // plan as long as they stay in it.
+  for (const contact of input.rows.projectContacts)
+    if (contact.role === "performer") {
+      const key = `contact:${contact.contactId}`;
+      if (!contactOf.has(key)) contactOf.set(key, contact.contactId);
+    }
   return {
     ...input,
     abandonedMasters: input.abandonedMasters ?? new Set(),

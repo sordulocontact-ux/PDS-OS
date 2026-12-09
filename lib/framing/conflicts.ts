@@ -6,6 +6,7 @@
 
 import type { QuestionState } from "@/lib/framing/assess";
 import { formatBriefDate } from "@/lib/framing/assess";
+import { deadlineName } from "@/lib/framing/deadline-when";
 import type { Dimension, QuestionKey } from "@/lib/framing/dimensions";
 import type { FramingKnowledge } from "@/lib/framing/knowledge";
 import type { LegalPartyBoard } from "@/lib/framing/legal-parties";
@@ -42,17 +43,14 @@ export function framingConflicts(
     for (const d of k.deadlines) {
       if (d.review_status !== "confirmed" || !d.due_date) continue;
       const kind = d.kind as (typeof BEFORE_RELEASE)[number] | "release";
-      const label =
-        d.kind === "other" && d.label
-          ? d.label
-          : (fr.framingIntel.deadlineKinds as Record<string, string>)[d.kind];
+      const label = deadlineName(d);
       if (BEFORE_RELEASE.includes(kind as never) && d.due_date > target.date)
         out.push({
           key: `deadline-after:${d.id}`,
           dimension: "timing",
           question: "deadlines",
           text: t.afterTarget(
-            label ?? d.kind,
+            label,
             formatBriefDate(d.due_date),
             formatBriefDate(target.date),
           ),

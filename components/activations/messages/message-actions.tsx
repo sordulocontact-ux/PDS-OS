@@ -42,6 +42,7 @@ export function MessageActions({
   email,
   canEmail = false,
   today,
+  decideOnly = false,
 }: {
   projectId: string;
   activationId: string;
@@ -53,6 +54,8 @@ export function MessageActions({
   // PDS OS can e-mail this message itself (SMTP set, address in the Réseau).
   canEmail?: boolean;
   today: string;
+  // The direction: « Valider » and « Demander des modifications » only.
+  decideOnly?: boolean;
 }) {
   const [pending, startTransition] = useTransition();
   const mail = useWriteSubmit(undefined, "");
@@ -72,6 +75,7 @@ export function MessageActions({
   const text = [m.subject, m.body].filter(Boolean).join("\n\n");
   const validated = m.status === "validated";
   const more: RowAction[] = [];
+  if (decideOnly && m.status !== "to_validate") return null;
   if (validated && email && m.channel === "email")
     more.push({
       key: "mailto",
@@ -79,7 +83,7 @@ export function MessageActions({
       icon: IconEnvelopeOpen,
       href: mailtoHref(email, m.subject ?? "", m.body),
     });
-  if (m.status !== "sent_declared" && m.status !== "cancelled")
+  if (!decideOnly && m.status !== "sent_declared" && m.status !== "cancelled")
     more.push({
       key: "cancel",
       label: t.cancel,
@@ -100,7 +104,6 @@ export function MessageActions({
             iconOnly
             iconSize="icon-sm"
             title={t.addTitle}
-            description={t.addDescription}
             wide
           >
             {(close) => (
@@ -142,7 +145,6 @@ export function MessageActions({
           label={t.requestChanges}
           size="xs"
           title={t.requestChanges}
-          description={t.addDescription}
         >
           {(close) => (
             <ReasonForm
@@ -185,7 +187,6 @@ export function MessageActions({
             size="xs"
             variant={canEmail ? "outline" : "default"}
             title={t.declareTitle}
-            description={t.declareDescription}
           >
             {(close) => (
               <DeclareSentForm

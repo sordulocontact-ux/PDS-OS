@@ -1,44 +1,48 @@
-import { AssistantPanel } from "@/components/assistant/assistant-panel";
 import { PageContainer } from "@/components/shell/page-container";
 import { Skeleton } from "@/components/ui/skeleton";
 import { shell } from "@/lib/i18n/fr/shell";
 
 const fr = { shell };
 
-// Frame of the home page (Figma "Desktop - 11", spacing of the proto
-// `docs/protos/accueil.html`: 40 px between blocks): centred greeting, then
-// one column holding the assistant and the feed. Shared by the page and its
-// loading state, so PO can be typed into before the feed has arrived.
+// Frame of the home page (Ibé 30/11/2026: « épurer à fond »; Sacha 02/12, the
+// greeting of Midday and of Finance's overview): « Bonjour » and the first
+// name, quieter, on the left, what waits under it, then the cards. PO is no
+// longer typed into here: his bubble, bottom right, opens him on every page.
+// Shared by the page and its loading state.
 export function HomeFrame({
-  title,
+  firstName,
+  loading = false,
   subtitle,
   children,
 }: {
-  // Null while the viewer is not known yet: a placeholder line instead.
-  title: string | null;
+  firstName?: string | null;
+  // The viewer is not known yet: a placeholder line instead.
+  loading?: boolean;
   // What waits for the viewer (HomeSummary); the app's line until then.
   subtitle?: React.ReactNode;
   children: React.ReactNode;
 }) {
   return (
-    <PageContainer className="items-center gap-10 py-10 md:py-24 modern:gap-8">
-      <header className="flex flex-col items-center gap-3 text-center">
-        {title ? (
-          <h1 className="font-display text-display-xl text-foreground">
-            {title}
-          </h1>
-        ) : (
+    <PageContainer className="gap-6">
+      <header className="flex flex-col gap-1">
+        {loading ? (
           <Skeleton className="h-13 w-72 max-w-full" />
+        ) : (
+          <h1 className="text-display-xl text-balance text-foreground">
+            {fr.shell.home.hello}
+            {firstName && (
+              <span className="text-[color:var(--text-tertiary)]">
+                {" "}
+                {firstName}
+              </span>
+            )}
+          </h1>
         )}
-        <p className="text-body-xl text-[color:var(--text-secondary)]">
+        <p className="text-body-md text-[color:var(--text-secondary)]">
           {subtitle ?? fr.shell.home.body}
         </p>
       </header>
-
-      <div className="flex w-full max-w-4xl flex-col gap-10 modern:gap-8">
-        <AssistantPanel />
-        {children}
-      </div>
+      {children}
     </PageContainer>
   );
 }

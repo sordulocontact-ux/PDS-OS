@@ -31,7 +31,14 @@ export function ContextSidebar({
   const entriesRef = useRef<HTMLDivElement>(null);
   useScrollFade(entriesRef, "y");
   return (
-    <nav aria-label={label} aria-busy={busy || undefined} className={frame}>
+    // `data-context-sidebar`: in the Mac app the window's title row runs
+    // above it and the page (globals.css).
+    <nav
+      aria-label={label}
+      aria-busy={busy || undefined}
+      data-context-sidebar
+      className={frame}
+    >
       {/* The head's rule runs the column's whole width, at the height of a
           page's top band (Finance's search, 56 px): the two rules meet on one
           line (Sacha 15/11/2026). It overflows the column's padding. */}

@@ -33,6 +33,7 @@ export const reconcile = {
     actions: "Actions",
     date: "Date",
     party: "Opération",
+    reference: "Référence",
     match: "Rattachement",
     proof: "Justificatif",
     status: "Statut",

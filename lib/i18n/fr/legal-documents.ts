@@ -16,6 +16,11 @@ export const legalDocuments = {
     importedBy: (file: string | null, by: string, person: string) =>
       `${file ? `${file} · ` : ""}importé par ${by} pour ${person}`,
     view: "Voir le modèle",
+    // On the card of the person who waits for it (audit, lot 3).
+    toValidateState: "À valider",
+    askedBy: "Demandé par",
+    askedFor: (person: string) => `Pour ${person}`,
+    fills: "Ce qu'il remplit",
     appliesTo: "S'applique à",
     appliesToSource: "Il sera proposé seul pour ces rôles",
     fieldSource: "Repéré par PO dans le modèle : rempli à chaque contrat",
@@ -25,10 +30,9 @@ export const legalDocuments = {
     refuse: "Refuser le modèle",
     refused: "Modèle refusé",
     refuseVerb: "refuser le modèle",
+    // « Envoyer une nouvelle version du modèle »: the form's title.
+    newVersion: "Nouvelle version du modèle",
     refuseWhy: "Ce qui ne va pas",
-    refusePlaceholder: "La clause de durée doit être limitée à 10 ans.",
-    refuseHint: (owner: string) =>
-      `Revient signé à ${owner}, dans les contrats à prévoir.`,
     refuseMissing: "Dites ce qui ne va pas : c'est ce qui reviendra.",
     // The one who made it, in « Contrats à prévoir ».
     pending: (name: string, direction: string) =>
@@ -45,11 +49,34 @@ export const legalDocuments = {
   contract: {
     fileName: (person: string, project: string, version: number) =>
       `Contrat_${person}_${project}_v${version}.pdf`,
+    // The document's head in the Juridique (proto validé le 07/12/2026,
+    // `C_TAG`): its nature and version, its state in clear words.
+    head: {
+      name: (nature: string, version: number) => `${nature} · v${version}`,
+      fallback: "Contrat",
+      toComplete: "À compléter",
+      toGenerate: "Prêt à générer",
+      draft: "Brouillon",
+      changes: "Modification demandée",
+      review: "À valider",
+      validated: (by: string | null) => (by ? `Validé par ${by}` : "Validé"),
+      sent: (on: string | null) => (on ? `Envoyé le ${on}` : "Envoyé"),
+      deposited: (first: string, on: string | null) =>
+        `Signé par ${first}${on ? ` le ${on}` : ""}`,
+      countersigned: "Signé des deux parties",
+      signed: (on: string | null) => (on ? `Signé le ${on}` : "Signé"),
+      ended: "Terminé",
+    },
     // Before generation (the same card, Sacha 06/11/2026).
+    // No value known yet (the fiche awaited): the file's name alone, the
+    // lock says what it waits for (Sacha, 03/12/2026: « 0 valeurs
+    // remplies » under « Prêt à générer »).
     toGenerate: (blocking: number, total: number) =>
-      blocking > 0
-        ? `À générer · ${plural(blocking, "valeur bloque", "valeurs bloquent")} sur ${total} · il se génère dès que tout est là`
-        : `Prêt à générer · ${total} valeurs remplies, chacune avec sa source`,
+      total === 0
+        ? null
+        : blocking > 0
+          ? `À générer · ${plural(blocking, "valeur bloque", "valeurs bloquent")} sur ${total} · il se génère dès que tout est là`
+          : `Prêt à générer · ${total} valeurs remplies, chacune avec sa source`,
     generated: (blocking: number, total: number) =>
       `Généré depuis les valeurs ci-dessous · ${plural(blocking, "bloquante", "bloquantes")} sur ${total} · chaque valeur se corrige à sa source`,
     pdf: "Télécharger le PDF",
@@ -72,17 +99,14 @@ export const legalDocuments = {
     decide:
       "Vous décidez sur ce document, tel qu'il partira. Une valeur fausse se corrige à sa source ; un texte à changer, c'est une clause.",
     returnVerb: "demander des modifications",
-    changesLabel:
-      "Ce qu'il faut changer (une clause, ou une valeur à corriger à sa source)",
-    returnHint: (owner: string) =>
-      `Revient signé en tête de l'étape de ${owner}.`,
+    // Asked in the modal after « Demander une modification » (proto
+    // validé le 07/12/2026), never at rest under the document.
+    changesLabel: "Ce qu'il faut changer",
     approved: "Document validé",
     changesSent: "Modifications demandées",
     resubmit: "Répondre et transmettre à nouveau",
     // « Modifier une clause » in the step.
     revise: "Modifier une clause",
-    reviseHint:
-      "Crée une nouvelle version du document. Déjà signé pour PDS : la direction signera la nouvelle version.",
     clause: "Clause",
     newText: "Nouvelle rédaction",
     newTextHint:
@@ -99,8 +123,9 @@ export const legalDocuments = {
       `Bulletin_725_${title}_v${version}.pdf`,
     draftName: (title: string) => `Bulletin_725_${title}_BROUILLON.pdf`,
     draftMark: "BROUILLON — ne pas signer",
-    generatedOn: (day: string, signed: number, total: number) =>
-      `Généré le ${day} · signatures : ${signed} sur ${total}`,
+    // The signatures are each signer's card (une information une fois,
+    // audit du Juridique, lot 5).
+    generatedOn: (day: string) => `Généré le ${day}`,
     download: "Télécharger",
     pdfPending: "Préparation du PDF…",
     pdfFailed: "Le PDF n'a pas pu être préparé.",

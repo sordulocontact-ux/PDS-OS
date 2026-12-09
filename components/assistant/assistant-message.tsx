@@ -5,11 +5,18 @@ import { AnswerActions } from "@/components/assistant/answer-actions";
 import { AnswerChart } from "@/components/assistant/answer-chart";
 import { AnswerFile } from "@/components/assistant/answer-file";
 import { AnswerText } from "@/components/assistant/answer-text";
+import { SheetChips } from "@/components/assistant/composer-images";
+import { DraftBatchCard } from "@/components/assistant/draft-batch-card";
 import { DraftCard } from "@/components/assistant/draft-card";
+import { LinkChips } from "@/components/assistant/link-chips";
+import { WrittenCard } from "@/components/assistant/written-card";
 import { evidenceOf } from "@/components/assistant/tool-output";
 import { ImageGallery } from "@/components/ui/image-gallery";
+import { answeredQuestions, isAskUserPart } from "@/lib/assistant/ask-user";
 import { displayOf } from "@/lib/assistant/display";
-import { proposalOf } from "@/lib/assistant/drafts";
+import { splitBatch } from "@/lib/assistant/draft-batch";
+import { draftsOf, writtenOf } from "@/lib/assistant/drafts";
+import { linksOf } from "@/lib/assistant/links";
 import { assistant } from "@/lib/i18n/fr/assistant";
 
 const fr = { assistant };
@@ -63,6 +70,18 @@ export function AssistantMessage({
     const images = message.parts.flatMap((p) =>
       p.type === "file" && p.mediaType.startsWith("image/") ? [p.url] : [],
     );
+    // Tables (.xlsx, .csv): a chip each, downloading the file.
+    const sheets = message.parts.flatMap((p) =>
+      p.type === "file" && !p.mediaType.startsWith("image/")
+        ? [
+            {
+              key: p.url,
+              name: p.filename || t.sheets.fallbackName,
+              href: p.url,
+            },
+          ]
+        : [],
+    );
     return (
       <div className="ml-auto grid max-w-[85%] justify-items-end gap-2">
         <span className="sr-only">{t.you} : </span>
@@ -78,17 +97,25 @@ export function AssistantMessage({
             labels={t.images.viewer}
           />
         )}
+        <SheetChips sheets={sheets} className="justify-end" />
         {text && (
           <div className="rounded-2xl bg-muted px-4 py-2 text-sm whitespace-pre-wrap">
             {text}
           </div>
         )}
+        {/* The records it linked (« + » and « @ »), each opening its page. */}
+        <LinkChips links={linksOf(message.metadata)} className="justify-end" />
       </div>
     );
   }
 
   const { steps, answer } = answerParts(message.parts);
-  const tools = message.parts.filter(isToolPart);
+  // A question of PO is shown in the composer's place (QuestionPanel), then
+  // with its answer here; never as a lookup.
+  const tools = message.parts
+    .filter(isToolPart)
+    .filter((p) => !isAskUserPart(p));
+  const asked = answeredQuestions(message.parts);
   const running = live
     ? tools.filter(
         (p) => p.state !== "output-available" && p.state !== "output-error",
@@ -96,12 +123,17 @@ export function AssistantMessage({
     : [];
   const done = tools.filter((p) => p.state === "output-available");
   // Drafts show as cards; their facts would only repeat the card.
-  const drafts = done.flatMap((p) => {
-    const proposal = proposalOf(p.output);
-    return proposal ? [{ toolCallId: p.toolCallId, proposal }] : [];
-  });
+  const drafts = done.flatMap((p) => draftsOf(p.toolCallId, p.output));
+  // Several budgets or spends: one at a time, a click each (Sacha, 07/12/2026).
+  const { batch, single } = splitBatch(drafts);
+  // What PO saved at once (budgets, spends): one card for the answer.
+  const written = done.flatMap((p) => writtenOf(p.output));
   const evidence = done
-    .filter((p) => !proposalOf(p.output))
+    .filter(
+      (p) =>
+        draftsOf(p.toolCallId, p.output).length === 0 &&
+        writtenOf(p.output).length === 0,
+    )
     .map((p) => evidenceOf(p.output));
   const facts = evidence.flatMap((e) => e.facts);
   const links = [
@@ -154,6 +186,11 @@ export function AssistantMessage({
           {t.tools[p.type.replace(/^tool-/, "")] ?? t.thinking}
         </p>
       ))}
+      {asked.map((q) => (
+        <p key={q.toolCallId} className="text-caption text-muted-foreground">
+          {q.question} <span className="text-foreground">{q.answer}</span>
+        </p>
+      ))}
       {answer && <AnswerText text={answer} links={links} />}
       {displays.map(({ toolCallId, display }) =>
         display.kind === "file" ? (
@@ -162,7 +199,9 @@ export function AssistantMessage({
           <AnswerChart key={toolCallId} chart={display} />
         ),
       )}
-      {drafts.map((d) => (
+      {written.length > 0 && <WrittenCard records={written} />}
+      {batch.length > 0 && <DraftBatchCard items={batch} />}
+      {single.map((d) => (
         <DraftCard key={d.toolCallId} {...d} />
       ))}
       {!live && <AnswerActions text={answer} sources={sources} />}

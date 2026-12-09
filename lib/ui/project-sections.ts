@@ -1,6 +1,4 @@
 import { routes } from "@/lib/auth/redirects";
-import { DESIGN_STEPS } from "@/lib/design/journey";
-import { conception } from "@/lib/i18n/fr/conception";
 import { legalClearance } from "@/lib/i18n/fr/legal-clearance";
 import { legalContracts } from "@/lib/i18n/fr/legal-contracts";
 import { legalFormalities } from "@/lib/i18n/fr/legal-formalities";
@@ -11,7 +9,6 @@ import { shell } from "@/lib/i18n/fr/shell";
 
 const fr = {
   shell,
-  conception,
   projectReview,
   legalClearance,
   legalContracts,
@@ -154,14 +151,15 @@ export function projectSections(
     {
       key: "marketing",
       label: t.marketing,
-      href: routes.projectStrategy(projectId),
+      href: routes.projectMarketing(projectId),
       match: (p) =>
         [
-          routes.projectStrategy(projectId),
-          routes.projectDesign(projectId),
-          routes.projectProduction(projectId),
-          routes.projectActivations(projectId),
-          routes.projectReview(projectId),
+          routes.projectMarketing(projectId),
+          `/app/projects/${projectId}/strategy`,
+          `/app/projects/${projectId}/design`,
+          `/app/projects/${projectId}/production`,
+          `/app/projects/${projectId}/activations`,
+          `/app/projects/${projectId}/review`,
         ].some((href) => below(href)(p)),
       group: "workflows",
     },
@@ -266,10 +264,6 @@ export function projectTrail(
     label: fr.shell.project.legalSteps.tracking,
     href: routes.projectLegalStep(projectId, "tracking"),
   };
-  const conception = {
-    label: fr.conception.title,
-    href: routes.projectDesign(projectId),
-  };
   const subPages: Record<string, ProjectCrumb[]> = {
     // Vue d'ensemble › Clôture du projet, apart from the Marketing closing.
     [routes.projectClosure(projectId)]: [{ label: fr.projectReview.title }],
@@ -281,25 +275,7 @@ export function projectTrail(
     [`${legal}/splits`]: [plan, { label: fr.legalSplits.page.title }],
     [`${legal}/clearances`]: [plan, { label: fr.legalClearance.page.title }],
     [`${legal}/formalities`]: [plan, { label: fr.legalFormalities.page.title }],
-    // Marketing › Conception (proto « Projet complet »): the open step ends
-    // the trail (ProjectHeader `steps`), « Conception » before it.
-    [routes.projectDesign(projectId)]: [{ label: fr.conception.title }],
-    ...Object.fromEntries(
-      DESIGN_STEPS.map((step) => [
-        routes.projectDesignStep(projectId, step),
-        [conception],
-      ]),
-    ),
   };
-  // One Fiche Livrable: its own page below the list.
-  const sheets = routes.projectDesignSheets(projectId);
-  if (pathname.startsWith(`${sheets}/`))
-    return [
-      home,
-      conception,
-      { label: fr.conception.tabs.sheets, href: sheets },
-      { label: fr.conception.sheetTitle },
-    ];
   const below = subPages[pathname];
   return below ? [home, ...below] : [{ label: section.label }];
 }

@@ -11,9 +11,9 @@ export const assistantReadFinance = {
   hidden:
     "La Finance se lit par la direction et la Finance (business managers, poste Business) : ce n'est pas votre cas. Le budget d'un projet se lit par son responsable, dans l'onglet Budget du projet.",
   sources: {
-    treasury: "Finance · Trésorerie",
-    late: "Finance · Factures en retard",
-    incomes: "Finance · Factures",
+    treasury: "Finance · Vue d'ensemble",
+    late: "Finance · Entrées en retard",
+    incomes: "Finance · Entrées",
     toPay: "Finance · Dépenses à payer",
     budgets: "Finance · Budgets",
     noProof: "Finance · Dépenses sans justificatif",
@@ -21,7 +21,7 @@ export const assistantReadFinance = {
   },
   treasury: {
     noStatement:
-      "Aucun relevé de compte n'est saisi : le solde et la prévision ne se calculent pas sans lui (Finance › Trésorerie, « Mettre à jour le solde »).",
+      "Aucun relevé de compte n'est saisi : le solde et la prévision ne se calculent pas sans lui (Finance › Vue d'ensemble, « Mettre à jour le solde »).",
     today: (amount: string, asOf: string) =>
       `Solde du compte aujourd'hui : ${amount} (dernier relevé du ${asOf}, plus les encaissements et moins les dépenses payées depuis).`,
     at: (days: number, amount: string) =>

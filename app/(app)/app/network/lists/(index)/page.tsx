@@ -21,7 +21,7 @@ import {
 import { viewHref } from "@/lib/ui/view-href";
 
 export const metadata = {
-  title: `${fr.network.lists.title} · ${fr.app.name}`,
+  title: `${fr.network.folders.lists.pageTitle} · ${fr.app.name}`,
 };
 
 const inView = (list: NetworkListItem, view: NetworkListView) =>
@@ -46,7 +46,7 @@ export default async function NetworkListsPage({
 
   return (
     <SectionFrame
-      title={t.title}
+      title={fr.network.folders.lists.pageTitle}
       list={false}
       parent={{ label: fr.shell.nav.network, href: routes.network }}
       action={shown.length > 0 ? newButton : null}

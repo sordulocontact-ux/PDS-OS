@@ -27,6 +27,7 @@ export function ProviderLinkButton({
   holder,
   link,
   renew = false,
+  label,
 }: {
   projectId: string;
   sheetId: string;
@@ -35,6 +36,8 @@ export function ProviderLinkButton({
   // « Nouveau lien » of « Liens privés » (RolesPanel): the button alone,
   // the panel says when the link was made and opened.
   renew?: boolean;
+  // The gesture's words where the context says them (« Envoyer le lien »).
+  label?: string;
 }) {
   const showLinks = useShowLinks();
   const [pending, setPending] = useState(false);
@@ -80,7 +83,11 @@ export function ProviderLinkButton({
         aria-busy={pending || undefined}
         onClick={create}
       >
-        {renew && link ? fr.roles.links.renew : link ? t.linkAgain : t.link}
+        {renew && link
+          ? fr.roles.links.renew
+          : link
+            ? t.linkAgain
+            : (label ?? t.link)}
       </Button>
       {link && !renew && (
         <span className="text-xs text-muted-foreground">

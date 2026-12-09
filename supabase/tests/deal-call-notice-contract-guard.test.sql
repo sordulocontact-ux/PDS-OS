@@ -87,8 +87,9 @@ insert into ids select 'd1', public.create_deal(
   p_participation_id => pg_temp.id_of('p1'), p_assignee_person_id => pg_temp.id_of('glen_person'));
 reset role;
 
--- 1. The project's owner plans the call: Glen is told ------------------------------------------
-select pg_temp.act_as(pg_temp.id_of('owner'));
+-- 1. The direction plans the call: Glen is told (the project's owner no longer plans it,
+--    PDS MIC 02/12/2026, 20261204100101) ---------------------------------------------------------
+select pg_temp.act_as(pg_temp.id_of('director'));
 insert into ids select 'k1', public.plan_deal_negotiation_call(
   'Call · Nadia', pg_temp.at(1), pg_temp.at(1) + interval '30 minutes',
   p_deal_id => pg_temp.id_of('d1'));
@@ -96,9 +97,9 @@ reset role;
 select is(pg_temp.notices('glen_person'), 1, 'the negotiator is told a call is planned for him');
 select is((select (actor_person_id, project_id, subject_id) from public.notifications
             where recipient_person_id = pg_temp.id_of('glen_person') and kind = 'deal_call_planned'),
-  (pg_temp.id_of('owner_person'), pg_temp.id_of('c1'), pg_temp.id_of('k1')),
+  (pg_temp.id_of('director_person'), pg_temp.id_of('c1'), pg_temp.id_of('k1')),
   'by whom, on the deal''s project, the call as its subject');
-select is(pg_temp.notices('owner_person'), 0, 'never its author');
+select is(pg_temp.notices('director_person'), 0, 'never its author');
 
 select pg_temp.act_as(pg_temp.id_of('glen'));
 select is((select count(*)::int from public.notifications where kind = 'deal_call_planned'), 1,
@@ -121,8 +122,8 @@ reset role;
 select is(pg_temp.notices('glen_person'), 2, 'a call prepared by the direction is told too');
 select is(pg_temp.notices('director_person'), 0, 'the direction is not told of its own call');
 
--- 4. On a participation without deal: the deal given and the call planned ---------------------
-select pg_temp.act_as(pg_temp.id_of('owner'));
+-- 4. On a participation without deal: the deal given and the call planned (the direction) ----
+select pg_temp.act_as(pg_temp.id_of('director'));
 insert into ids select 'k2', public.plan_deal_negotiation_call(
   'Call · Lou', pg_temp.at(3), pg_temp.at(4),
   p_participation_id => pg_temp.id_of('p2'), p_assignee_person_id => pg_temp.id_of('glen_person'));

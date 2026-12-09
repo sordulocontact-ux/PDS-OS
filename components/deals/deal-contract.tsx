@@ -266,7 +266,6 @@ export function DealContract({
         open={open}
         onOpenChange={setOpen}
         title={t.linkTitle}
-        description={t.linkDescription}
         closeLabel={fr.dialogs.close}
       >
         {open && (

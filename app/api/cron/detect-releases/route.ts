@@ -47,6 +47,11 @@ export async function GET(request: Request) {
   const followUps = await supabase.rpc("flag_due_deal_follow_ups");
   if (followUps.error)
     console.error("cron deal follow-ups:", followUps.error.message);
+  // The PDS MIC's deadlines (20261204100101): a deal's date in two days or
+  // past, the contracts not all signed from S-1; once a day each.
+  const deadlines = await supabase.rpc("flag_deal_deadlines");
+  if (deadlines.error)
+    console.error("cron deal deadlines:", deadlines.error.message);
 
   const { data: releases, error } = await supabase
     .from("releases")

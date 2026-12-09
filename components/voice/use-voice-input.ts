@@ -8,6 +8,7 @@ import {
   type Recording,
 } from "@/components/calls/use-recorder";
 import { useAudioMeter } from "@/components/ui/use-audio-meter";
+import { postDictation } from "@/lib/voice/client";
 import {
   MAX_DICTATION_SECONDS,
   type VoiceErrorCode,
@@ -21,8 +22,6 @@ import {
 
 export type VoiceInputPhase =
   "idle" | "requesting" | "recording" | "transcribing";
-
-type Answer = { ok: true; text: string } | { ok: false; error: VoiceErrorCode };
 
 export function useVoiceInput(onText: (text: string) => void) {
   const meter = useAudioMeter();
@@ -39,19 +38,11 @@ export function useVoiceInput(onText: (text: string) => void) {
 
   async function send(recording: Recording) {
     setTranscribing(true);
-    const body = new FormData();
-    body.set(
-      "audio",
+    const answer = await postDictation(
       new File([recording.blob], `dictee.${recording.ext}`, {
         type: recording.mime,
       }),
     );
-    const answer: Answer = await fetch("/api/voice/transcribe", {
-      method: "POST",
-      body,
-    })
-      .then((response) => response.json())
-      .catch(() => ({ ok: false, error: "provider_error" }));
     if (!mounted.current) return;
     setTranscribing(false);
     if (answer.ok) onText(answer.text);

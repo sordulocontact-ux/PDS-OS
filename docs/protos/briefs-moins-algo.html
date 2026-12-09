@@ -1,0 +1,1561 @@
+<title>Briefs moins algorithmiques</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Google+Sans+Flex:wght@400..700&family=Geist+Mono:wght@400;500&display=swap">
+<style>
+/* PDS OS, style de Finance partout : tokens de app/globals.css, Google Sans Flex 15 px en 450, 550 pour ce qui ressort,
+   cartes 8, boutons et champs 6. Coquille : rail global, navigation du projet, barre du fil d'Ariane, frise d'étapes. */
+:root{
+  --surface-app:#fbfbfb;--surface-page:#ffffff;--surface-raised:#ffffff;--surface-soft:#f4f4f4;--surface-sunken:#ececec;
+  --surface-inverse:#000000;--text-primary:#000000;--text-secondary:#5e5e5e;--text-tertiary:#767676;--text-muted:#afafaf;--text-on-dark:#ffffff;
+  --border-hairline:#ececec;--border-default:#d4d4d4;--border-field:#dcdcdc;--border-hover:#afafaf;
+  --selection:#155dfc;--selection-bg:rgb(21 93 252 / .07);
+  --tone-neutral-bg:#ececec;--tone-neutral-fg:#111111;--tone-info-bg:#e2eefc;--tone-info-fg:#0b3d8c;
+  --tone-warning-bg:#fcefd2;--tone-warning-fg:#6e4300;--tone-success-bg:#daf3e2;--tone-success-fg:#0d5226;--tone-success-dot:#16a34a;
+  --tone-danger-bg:#fce1df;--tone-danger-fg:#9a1b1b;--error:#d92d20;--meter-track:#e2e2e2;--meter-fill:#16a34a;
+  --shadow:0 12px 40px rgb(0 0 0 / .14);
+  --glass:rgb(18 18 18 / .92);--glass-fg:#ffffff;--glass-2:#b5b5b5;--glass-on:#ffffff;--glass-on-fg:#000000;--glass-line:rgb(255 255 255 / .14);
+  --sans:"Google Sans Flex",ui-sans-serif,system-ui,-apple-system,"Segoe UI",sans-serif;
+  --mono:"Geist Mono",ui-monospace,"SF Mono",Menlo,monospace;
+  --r-card:8px;--r-ctl:6px;color-scheme:light;
+}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){
+  --surface-app:#0a0a0a;--surface-page:#0f0f0f;--surface-raised:#161616;--surface-soft:rgb(255 255 255 / .05);--surface-sunken:rgb(255 255 255 / .08);
+  --surface-inverse:#ededed;--text-primary:#ededed;--text-secondary:#a8a8a8;--text-tertiary:#8f8f8f;--text-muted:#5e5e5e;--text-on-dark:#0f0f0f;
+  --border-hairline:rgb(255 255 255 / .08);--border-default:rgb(255 255 255 / .12);--border-field:rgb(255 255 255 / .14);--border-hover:rgb(255 255 255 / .28);
+  --selection:#3b7bff;--selection-bg:rgb(59 123 255 / .16);
+  --tone-neutral-bg:#262626;--tone-neutral-fg:#d4d4d4;--tone-info-bg:#12233d;--tone-info-fg:#9ec5ff;
+  --tone-warning-bg:#33260c;--tone-warning-fg:#f5c869;--tone-success-bg:#0f2e1c;--tone-success-fg:#7fdca0;--tone-success-dot:#22c55e;
+  --tone-danger-bg:#3a1616;--tone-danger-fg:#ff9b94;--error:#ff6b61;--meter-track:rgb(255 255 255 / .1);--meter-fill:#22c55e;
+  --shadow:0 12px 40px rgb(0 0 0 / .55);
+  --glass:rgb(38 38 38 / .94);--glass-on:#ededed;--glass-on-fg:#0f0f0f;color-scheme:dark}}
+:root[data-theme="dark"]{
+  --surface-app:#0a0a0a;--surface-page:#0f0f0f;--surface-raised:#161616;--surface-soft:rgb(255 255 255 / .05);--surface-sunken:rgb(255 255 255 / .08);
+  --surface-inverse:#ededed;--text-primary:#ededed;--text-secondary:#a8a8a8;--text-tertiary:#8f8f8f;--text-muted:#5e5e5e;--text-on-dark:#0f0f0f;
+  --border-hairline:rgb(255 255 255 / .08);--border-default:rgb(255 255 255 / .12);--border-field:rgb(255 255 255 / .14);--border-hover:rgb(255 255 255 / .28);
+  --selection:#3b7bff;--selection-bg:rgb(59 123 255 / .16);
+  --tone-neutral-bg:#262626;--tone-neutral-fg:#d4d4d4;--tone-info-bg:#12233d;--tone-info-fg:#9ec5ff;
+  --tone-warning-bg:#33260c;--tone-warning-fg:#f5c869;--tone-success-bg:#0f2e1c;--tone-success-fg:#7fdca0;--tone-success-dot:#22c55e;
+  --tone-danger-bg:#3a1616;--tone-danger-fg:#ff9b94;--error:#ff6b61;--meter-track:rgb(255 255 255 / .1);--meter-fill:#22c55e;
+  --shadow:0 12px 40px rgb(0 0 0 / .55);
+  --glass:rgb(38 38 38 / .94);--glass-on:#ededed;--glass-on-fg:#0f0f0f;color-scheme:dark}
+
+*{box-sizing:border-box}
+html,body{min-height:100%;margin:0}
+body{background:var(--surface-page);color:var(--text-primary);font-family:var(--sans);font-weight:450;font-size:15px;line-height:22px;letter-spacing:-.01em;-webkit-font-smoothing:antialiased}
+button,input,textarea{font:inherit;color:inherit;letter-spacing:inherit}
+h1,h2,h3,p{margin:0;font-weight:inherit}
+h1,h2,h3{text-wrap:balance}
+p{text-wrap:pretty}
+:focus-visible{outline:2px solid var(--selection);outline-offset:2px}
+svg{flex-shrink:0}
+.f2{color:var(--text-secondary)}.f3{color:var(--text-tertiary)}.sm{font-size:14px;line-height:20px}.cap{font-size:13px;line-height:18px}.b{font-weight:550}
+.num{font-variant-numeric:tabular-nums}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+
+/* Coquille */
+.shell{display:flex;min-height:100dvh}
+.rail{position:sticky;top:0;height:100dvh;width:56px;flex-shrink:0;border-right:1px solid var(--border-hairline);background:var(--surface-app);display:flex;flex-direction:column;align-items:center;gap:4px;padding:12px 0}
+.rail .brand{width:30px;height:30px;border-radius:50%;background:var(--surface-inverse);color:var(--text-on-dark);display:grid;place-items:center;font-weight:650;font-size:13px;margin-bottom:10px}
+.rail button{width:36px;height:36px;border:0;border-radius:var(--r-ctl);background:none;color:var(--text-tertiary);display:grid;place-items:center;cursor:default}
+.rail button.on{background:var(--surface-sunken);color:var(--text-primary)}
+.rail .me{margin-top:auto;width:30px;height:30px;border-radius:50%;background:var(--surface-sunken);color:var(--text-secondary);font-size:11px;font-weight:600;display:grid;place-items:center}
+.pnav{position:sticky;top:0;height:100dvh;width:200px;flex-shrink:0;border-right:1px solid var(--border-hairline);background:var(--surface-app);padding:12px 8px;display:flex;flex-direction:column;gap:2px;overflow-y:auto}
+.pnav .proj{display:flex;align-items:center;justify-content:space-between;height:36px;padding:0 8px;font-weight:550}
+.pnav .grp{font-size:12px;color:var(--text-tertiary);padding:12px 8px 4px}
+.pnav button{display:flex;align-items:center;gap:8px;height:34px;padding:0 8px;border:0;border-radius:var(--r-ctl);background:none;color:var(--text-secondary);text-align:left;width:100%;cursor:pointer}
+.pnav button[aria-disabled="true"]{cursor:default;opacity:.55}
+.pnav button[aria-current="page"]{background:var(--surface-sunken);color:var(--text-primary);font-weight:550;opacity:1}
+.pnav .dot{width:6px;height:6px;border-radius:50%;background:var(--text-muted)}
+.pnav .dot.ok{background:var(--tone-success-dot)}.pnav .dot.on{background:var(--selection)}
+.cnt{margin-left:auto;min-width:18px;height:18px;padding:0 5px;border-radius:999px;background:var(--selection);color:#fff;font-size:11px;font-weight:600;display:grid;place-items:center}
+.main{flex:1;min-width:0;display:flex;flex-direction:column}
+.top{position:sticky;top:env(safe-area-inset-top,0px);z-index:5;height:52px;display:flex;align-items:center;gap:8px;border-bottom:1px solid var(--border-hairline);background:var(--surface-page);padding-left:max(24px,env(safe-area-inset-left,0px));padding-right:max(24px,env(safe-area-inset-right,0px))}
+.crumbs{display:flex;align-items:center;gap:6px;min-width:0;overflow:hidden;white-space:nowrap;color:var(--text-secondary)}
+.crumbs .cur{color:var(--text-primary)}
+.crumbs .sep{color:var(--text-muted)}
+.mbtn{display:none}
+.content{padding-block:28px 380px;padding-left:max(24px,env(safe-area-inset-left,0px));padding-right:max(24px,env(safe-area-inset-right,0px));width:100%;max-width:1180px}
+
+/* Boutons, champs, pastilles */
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;height:36px;padding:0 14px;border-radius:var(--r-ctl);border:1px solid var(--surface-inverse);background:var(--surface-inverse);color:var(--text-on-dark);cursor:pointer;white-space:nowrap;font-weight:550;transition:transform .12s cubic-bezier(.23,1,.32,1)}
+.btn.o{background:var(--surface-page);color:var(--text-primary);border-color:var(--border-default)}
+.btn.s{height:32px;padding:0 12px;font-size:14px}
+.btn:active{transform:scale(.97)}
+@media (hover:hover) and (pointer:fine){.btn.o:hover{border-color:var(--border-hover)}.pnav button:not([aria-disabled="true"]):hover{color:var(--text-primary)}}
+.row{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.row.end{justify-content:flex-end}
+.chip{display:inline-flex;align-items:center;gap:6px;min-height:32px;padding:0 12px;border-radius:999px;border:1px solid var(--border-default);background:var(--surface-page);white-space:nowrap;cursor:pointer;color:var(--text-secondary)}
+.chip[aria-pressed="true"]{border-color:var(--text-primary);background:var(--surface-sunken);color:var(--text-primary);font-weight:550}
+.chips{display:flex;gap:6px;flex-wrap:wrap}
+.fl{display:flex;flex-direction:column;gap:6px;min-width:0}
+.lbl{font-size:14px;line-height:20px;font-weight:550}
+.tx-in{width:100%;height:38px;padding:0 10px;border:1px solid var(--border-field);border-radius:var(--r-ctl);background:var(--surface-page);color:var(--text-primary)}
+.tx-in.short{max-width:220px}
+.ta{width:100%;min-height:76px;padding:9px 10px;border:1px solid var(--border-field);border-radius:var(--r-ctl);background:var(--surface-page);color:var(--text-primary);resize:vertical;line-height:22px}
+.tx-in.bad,.ta.bad{border-color:var(--error)}
+.err{color:var(--error);font-size:13px;line-height:18px}
+.fmsg{color:var(--error);font-size:14px;line-height:20px}
+.suf{display:flex;align-items:center;gap:8px}
+.seg{display:inline-flex;border:1px solid var(--border-default);border-radius:var(--r-ctl);overflow:hidden;flex-shrink:0}
+.seg button{height:32px;padding:0 14px;border:0;background:none;cursor:pointer;color:var(--text-secondary)}
+.seg button+button{border-left:1px solid var(--border-default)}
+.seg button[aria-pressed="true"]{background:var(--surface-sunken);color:var(--text-primary);font-weight:550}
+.seg.bad{border-color:var(--error)}
+.info{display:inline-grid;place-items:center;width:16px;height:16px;margin-left:6px;color:var(--text-tertiary);vertical-align:-3px;cursor:help}
+.ed{display:flex;flex-direction:column;gap:14px;width:100%}
+.menu{position:absolute;z-index:30;top:calc(100% + 4px);right:0;min-width:280px;border:1px solid var(--border-default);border-radius:var(--r-card);background:var(--surface-raised);box-shadow:var(--shadow);padding:4px;display:flex;flex-direction:column}
+.menu .mi{display:flex;flex-direction:column;gap:1px;padding:8px 10px}
+.pick{position:relative}
+
+/* Page, frise, bandeaux */
+.obj{display:flex;flex-direction:column;gap:24px;max-width:880px}
+.obj .head{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}
+.obj h1{font-size:24px;line-height:30px;font-weight:550;letter-spacing:-.02em}
+.view{display:flex;flex-direction:column;gap:28px;min-width:0;border-radius:var(--r-card)}
+.frz{display:flex;list-style:none;margin:-6px;padding:6px;overflow-x:auto}
+.frz li{position:relative;flex:1;min-width:110px;display:flex;flex-direction:column}
+.frz li::before{content:"";position:absolute;top:9px;left:20px;right:0;height:2px;background:var(--border-hairline)}
+.frz li:last-child::before{display:none}
+.frz li.done::before{background:var(--text-primary)}
+.frz button{display:flex;flex-direction:column;align-items:flex-start;gap:6px;border:0;background:none;padding:0 0 6px;text-align:left;cursor:pointer;color:inherit;border-radius:4px}
+.frz button[disabled]{cursor:default}
+.frz .pt{position:relative;z-index:1;width:20px;height:20px;border-radius:50%;border:1.5px solid var(--border-default);background:var(--surface-page);display:grid;place-items:center}
+.frz li.done .pt{background:var(--text-primary);border-color:var(--text-primary);color:var(--surface-page)}
+.frz li.cur .pt{border-color:var(--selection);box-shadow:0 0 0 4px var(--selection-bg)}
+.frz li.cur .pt::after{content:"";width:8px;height:8px;border-radius:50%;background:var(--selection)}
+.frz .nm{font-size:13px;line-height:18px;color:var(--text-secondary);padding-right:8px}
+.frz li.cur .nm{font-weight:550;color:var(--selection)}
+.result{display:flex;align-items:flex-start;gap:8px;padding:12px 14px;border-radius:var(--r-card);background:var(--tone-success-bg);color:var(--tone-success-fg)}
+.result svg{margin-top:5px}
+.note{padding:12px 14px;border-radius:var(--r-card);background:var(--tone-warning-bg);color:var(--tone-warning-fg)}
+.waiting{color:var(--selection)}
+.lockline{display:flex;align-items:center;gap:8px;padding:12px 14px;border-radius:var(--r-card);background:var(--surface-soft);color:var(--text-secondary)}
+.sec{display:flex;flex-direction:column;gap:12px}
+.sec>h2,.sh2 h2{font-size:16px;line-height:24px;font-weight:550}
+.sh2{display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap}
+.sendrow{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+.decide{display:flex;flex-direction:column;gap:12px;padding-top:20px;border-top:1px solid var(--border-hairline)}
+.halo{animation:halo 1.6s ease-out}
+@keyframes halo{0%,40%{box-shadow:0 0 0 3px var(--selection)}100%{box-shadow:0 0 0 3px transparent}}
+@media (prefers-reduced-motion:reduce){.halo{animation:none}}
+
+/* ——— Intention « Lignes » : l'écran d'aujourd'hui ——— */
+.lines{border:1px solid var(--border-hairline);border-radius:var(--r-card);display:flex;flex-direction:column;background:var(--surface-raised)}
+.line{display:grid;grid-template-columns:minmax(120px,176px) minmax(0,1fr) auto;gap:4px 16px;padding:11px 16px;border:0;border-bottom:1px solid var(--border-hairline);background:none;text-align:left;width:100%;align-items:baseline;color:inherit}
+.line:last-child{border-bottom:0}
+.line .k{color:var(--text-secondary)}
+.line .todo{color:var(--text-tertiary)}
+button.line{cursor:pointer}
+.line.open{display:flex;flex-direction:column;align-items:stretch;background:var(--surface-soft)}
+.line.tot{background:var(--surface-soft)}
+.line.gl{display:block;padding:8px 16px;font-size:13px;line-height:18px;color:var(--text-secondary);background:var(--surface-soft)}
+.line.arow{grid-template-columns:48px minmax(0,1fr) auto}
+.line .j{color:var(--text-tertiary)}
+.scard{border:1px solid var(--border-hairline);border-radius:var(--r-card);background:var(--surface-raised)}
+.scard .sh{display:flex;align-items:center;gap:8px;font-weight:550;padding:12px 16px;justify-content:space-between}
+.scard .sh>span{display:flex;align-items:center;gap:8px}
+.scard .sh svg{color:var(--text-tertiary)}
+.prow{display:flex;align-items:center;justify-content:space-between;gap:6px 12px;padding:12px 16px;border:0;border-top:1px solid var(--border-hairline);background:none;width:100%;text-align:left;color:inherit;flex-wrap:wrap}
+button.prow{cursor:pointer}
+.prow .r{color:var(--text-secondary);text-align:right;margin-left:auto}
+.prow.open{background:var(--surface-soft);flex-direction:column;align-items:stretch}
+.slot{display:inline-flex;align-items:center;gap:6px;height:32px;padding:0 10px;border:1px dashed var(--border-hover);border-radius:var(--r-ctl);background:none;color:var(--selection);cursor:pointer;white-space:nowrap}
+.slot.bad{border-color:var(--error);color:var(--error)}
+@media (hover:hover) and (pointer:fine){button.line:hover,button.prow:hover{background:var(--surface-soft)}.slot:hover{border-color:var(--selection)}}
+
+/* ——— Intention « Rédigé » : des phrases, chaque valeur est un morceau cliquable ——— */
+.redige{position:relative;display:flex;flex-direction:column;gap:26px;max-width:700px}
+.redige p{font-size:17px;line-height:32px}
+.redige h2{font-size:13px;line-height:18px;font-weight:550;color:var(--text-tertiary)}
+.tok{padding:1px 2px;margin:0 -2px;border:0;background:none;font:inherit;color:inherit;text-decoration:underline;text-decoration-color:var(--border-hover);text-decoration-thickness:1px;text-underline-offset:6px;cursor:pointer;border-radius:3px;-webkit-box-decoration-break:clone;box-decoration-break:clone;text-align:left}
+.tok.hole{color:var(--selection);text-decoration-style:dashed;text-decoration-color:var(--selection)}
+.tok.bad{color:var(--error);text-decoration-color:var(--error)}
+.tok.on{background:var(--surface-sunken)}
+.tok.add{color:var(--text-tertiary);text-decoration-style:dashed}
+.pop{position:absolute;z-index:20;width:min(420px,100%);background:var(--surface-raised);border:1px solid var(--border-default);border-radius:var(--r-card);box-shadow:var(--shadow);padding:14px}
+.psrc{display:flex;gap:6px;align-items:flex-start;font-size:13px;line-height:18px;color:var(--text-tertiary)}
+@media (hover:hover) and (pointer:fine){.tok:hover{background:var(--surface-soft)}}
+
+/* ——— Intention « Document » : une page, des zones hachurées à remplir sur place ——— */
+.page{max-width:720px;display:flex;flex-direction:column;gap:30px}
+.dtitle{display:flex;flex-direction:column;gap:4px}
+.dtitle h2{font-size:28px;line-height:34px;font-weight:550;letter-spacing:-.02em}
+.meta{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:14px 24px;padding:18px 0;border-top:1px solid var(--border-hairline);border-bottom:1px solid var(--border-hairline)}
+.mt{display:flex;flex-direction:column;gap:2px;border:0;background:none;padding:0;text-align:left;color:inherit;font:inherit}
+button.mt{cursor:pointer}
+.mt .k{font-size:13px;line-height:18px;color:var(--text-tertiary)}
+.mt .v{font-size:17px;line-height:24px;font-weight:550}
+.dsec{display:flex;flex-direction:column;gap:10px}
+.dsec>h3{font-size:13px;line-height:18px;font-weight:550;color:var(--text-tertiary);display:flex;align-items:center;gap:10px}
+.dpara{font-size:17px;line-height:28px;border:0;background:none;padding:2px 0;text-align:left;color:inherit;font:inherit;font-size:17px;line-height:28px;width:100%;border-radius:4px}
+button.dpara{cursor:pointer}
+.dsub{color:var(--text-secondary)}
+.hatch{display:flex;align-items:center;gap:8px;width:100%;min-height:46px;padding:0 14px;border:0;border-radius:var(--r-ctl);background:repeating-linear-gradient(-45deg,var(--border-default) 0 1px,transparent 1px 8px);color:var(--text-secondary);cursor:pointer;text-align:left;font:inherit}
+.hatch.bad{color:var(--error);box-shadow:inset 0 0 0 1px var(--error)}
+.hatch.in{display:inline-flex;width:auto;min-height:30px;padding:0 10px}
+.dlist{display:flex;flex-direction:column}
+.dli{display:flex;align-items:baseline;gap:10px;width:100%;padding:7px 0;border:0;background:none;text-align:left;color:inherit;font:inherit;font-size:16px;line-height:24px}
+button.dli{cursor:pointer}
+.dli .j{width:52px;flex-shrink:0;color:var(--text-tertiary);font-size:14px}
+.dli .lead{flex:1;border-bottom:1px dotted var(--border-hover);transform:translateY(-5px);min-width:16px}
+.dli .amt{color:var(--text-secondary)}
+.dli .dash{color:var(--text-tertiary)}
+.dtot{display:flex;flex-direction:column;align-items:flex-end;gap:2px;padding-top:12px;border-top:1px solid var(--border-hairline)}
+.dtot .big{font-size:26px;line-height:32px;font-weight:550;letter-spacing:-.02em}
+.dopen{padding:14px;border-radius:var(--r-card);background:var(--surface-soft)}
+@media (hover:hover) and (pointer:fine){button.dpara:hover,button.dli:hover,button.mt:hover{background:var(--surface-soft)}.hatch:hover{color:var(--text-primary)}}
+
+/* ——— Intention « Cartes » : un fait par carte, un emplacement en pointillé pour ce qui manque ——— */
+.fgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(200px,1fr));gap:12px}
+.fc{display:flex;flex-direction:column;gap:6px;min-height:104px;padding:14px 16px;border:1px solid var(--border-hairline);border-radius:var(--r-card);background:var(--surface-raised);text-align:left;color:inherit;font:inherit;width:100%;min-width:0}
+button.fc{cursor:pointer}
+.fc.wide{grid-column:span 2}
+.fc.full,.fc.open{grid-column:1 / -1}
+.fc .k{font-size:13px;line-height:18px;color:var(--text-tertiary)}
+.fc .v{font-size:17px;line-height:24px;font-weight:550}
+.fc .v.long{font-size:15px;line-height:22px}
+.fc .n{margin-top:auto;font-size:13px;line-height:18px;color:var(--text-tertiary)}
+.fc.slot2{border-style:dashed;border-color:var(--border-hover);background:none}
+.fc.slot2 .add{margin-top:auto;color:var(--selection);display:flex;align-items:center;gap:6px}
+.fc.slot2.bad{border-color:var(--error)}
+.fc.slot2.bad .add{color:var(--error)}
+.fc.open{background:var(--surface-soft);cursor:default}
+.who{display:flex;align-items:center;gap:10px;min-width:0}
+.av{width:34px;height:34px;border-radius:50%;background:var(--surface-sunken);color:var(--text-secondary);font-size:12px;font-weight:600;display:grid;place-items:center;flex-shrink:0}
+.sonh{display:flex;align-items:center;gap:12px}
+.sonh .t{display:flex;flex-direction:column}
+.sonh h2{font-size:16px;line-height:24px;font-weight:550}
+.cov{border-radius:4px;flex-shrink:0;position:relative;overflow:hidden}
+.cov::after{content:"";position:absolute;inset:0;background:radial-gradient(circle at 30% 25%,rgb(255 255 255 / .25),transparent 60%)}
+.meter{height:4px;border-radius:2px;background:var(--meter-track);overflow:hidden}
+.meter i{display:block;height:100%;background:var(--meter-fill)}
+@media (hover:hover) and (pointer:fine){button.fc:hover{border-color:var(--border-hover)}button.fc.slot2:hover{border-color:var(--selection)}}
+
+/* ——— Intention « Pas à pas » : une question à la fois, le résumé se construit à côté ——— */
+.wiz{display:grid;grid-template-columns:minmax(0,1fr) 300px;gap:32px;align-items:start}
+.qpane{display:flex;flex-direction:column;gap:20px;min-width:0;max-width:560px}
+.qstep{font-size:13px;line-height:18px;color:var(--text-tertiary);display:flex;align-items:center;gap:10px}
+.qbar{display:flex;gap:4px;flex:1;max-width:220px}
+.qbar i{flex:1;height:3px;border-radius:2px;background:var(--border-hairline)}
+.qbar i.on{background:var(--text-primary)}
+.qpane h2{font-size:22px;line-height:30px;font-weight:550;letter-spacing:-.02em}
+.qpane .ta{min-height:120px;font-size:16px;line-height:24px}
+.qsub{color:var(--text-secondary);margin-top:-12px}
+.big2{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.bigc{display:flex;flex-direction:column;gap:4px;min-height:64px;justify-content:center;text-align:left;padding:14px 16px;border:1px solid var(--border-default);border-radius:var(--r-card);background:var(--surface-page);cursor:pointer;color:inherit;font:inherit}
+.bigc[aria-pressed="true"]{border-color:var(--selection);background:var(--selection-bg)}
+.bigc .b{font-size:16px}
+.sum{position:sticky;top:76px;display:flex;flex-direction:column;gap:14px;padding:16px;border:1px solid var(--border-hairline);border-radius:var(--r-card);background:var(--surface-app)}
+.sum h3{font-size:14px;font-weight:550}
+.si{display:flex;flex-direction:column;gap:1px;padding:6px 8px;margin:0 -8px;border-radius:var(--r-ctl);border:0;background:none;text-align:left;color:inherit;font:inherit;width:calc(100% + 16px)}
+.si .k{font-size:12px;line-height:16px;color:var(--text-tertiary)}
+.si .v{font-size:14px;line-height:20px}
+.si.now{background:var(--selection-bg)}
+.si.now .v{color:var(--selection)}
+.si .v.empty{color:var(--text-muted)}
+.plist{display:flex;flex-direction:column;border-top:1px solid var(--border-hairline)}
+.pli{display:flex;align-items:center;gap:10px;width:100%;padding:10px 0;border:0;border-bottom:1px solid var(--border-hairline);background:none;text-align:left;color:inherit;font:inherit}
+button.pli{cursor:pointer}
+.pli .r{margin-left:auto;color:var(--text-secondary);text-align:right}
+.pli.open{display:block;padding:14px;background:var(--surface-soft);border-radius:var(--r-card);border-bottom:0;margin:6px 0}
+@media (hover:hover) and (pointer:fine){.bigc:hover{border-color:var(--border-hover)}.bigc[aria-pressed="true"]:hover{border-color:var(--selection)}button.si:hover,button.pli:hover{background:var(--surface-soft)}}
+
+/* ——— Intention « Planche » : le rétroplanning, les sons en pochettes ——— */
+.notes{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.board{overflow-x:auto;overscroll-behavior-x:contain;border:1px solid var(--border-hairline);border-radius:var(--r-card);background:var(--surface-raised)}
+.bin{position:relative;padding:8px 0 4px}
+.lane{position:relative;border-bottom:1px solid var(--border-hairline)}
+.lane:last-of-type{border-bottom:0}
+.lane .lh{position:sticky;left:0;z-index:2;display:inline-flex;align-items:baseline;gap:8px;padding:10px 16px 0;background:linear-gradient(90deg,var(--surface-raised) 85%,transparent)}
+.lane .track{position:relative}
+.grid-l{position:absolute;top:0;bottom:0;width:1px;background:var(--border-hairline)}
+.grid-l.j0{background:var(--selection);opacity:.5}
+.blk{position:absolute;display:flex;flex-direction:column;justify-content:center;gap:0;width:148px;height:50px;padding:0 10px;border:1px solid var(--border-default);border-left:3px solid var(--text-primary);border-radius:var(--r-ctl);background:var(--surface-page);text-align:left;color:inherit;font:inherit;cursor:pointer;overflow:hidden}
+.blk .t{font-weight:550;font-size:13px;line-height:18px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.blk .s{font-size:12px;line-height:16px;color:var(--text-tertiary);white-space:nowrap}
+.blk.on{border-color:var(--selection);box-shadow:0 0 0 3px var(--selection-bg)}
+div.blk{cursor:default}
+.axis{position:relative;height:40px;border-top:1px solid var(--border-hairline)}
+.tick{position:absolute;top:6px;transform:translateX(-50%);display:flex;flex-direction:column;align-items:center;font-size:12px;line-height:15px;color:var(--text-tertiary);white-space:nowrap}
+.tick .b{color:var(--text-secondary)}
+.tray{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.tray .slot{color:var(--text-secondary)}
+.tiles{display:grid;grid-template-columns:repeat(auto-fill,minmax(240px,1fr));gap:16px}
+.tile{display:flex;flex-direction:column;gap:12px;padding:12px;border:1px solid var(--border-hairline);border-radius:var(--r-card);background:var(--surface-raised);min-width:0}
+.tile .cov{width:100%;aspect-ratio:1;border-radius:6px}
+.tile .cov .nm{position:absolute;left:12px;bottom:10px;z-index:1;color:#fff;font-weight:600;font-size:18px;line-height:22px;text-shadow:0 1px 8px rgb(0 0 0 / .35)}
+.pins{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px 8px}
+.pin{display:flex;flex-direction:column;align-items:center;gap:4px;border:0;background:none;padding:4px 2px;text-align:center;color:inherit;font:inherit;border-radius:var(--r-ctl);min-width:0}
+button.pin{cursor:pointer}
+.pin .av{width:44px;height:44px;font-size:13px}
+.pin .nm{font-size:13px;line-height:17px;font-weight:550;max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.pin .rl{font-size:12px;line-height:16px;color:var(--text-tertiary);max-width:100%}
+.pin.miss .av{background:none;border:1.5px dashed var(--selection);color:var(--selection)}
+.pin.miss .rl{color:var(--selection)}
+.pin.bad .av{border-color:var(--error);color:var(--error)}
+.pin.bad .rl{color:var(--error)}
+.pin.add .av{background:none;border:1.5px dashed var(--border-hover);color:var(--text-tertiary)}
+.pin.on{background:var(--surface-soft)}
+.tile .ed{padding-top:12px;border-top:1px solid var(--border-hairline)}
+.qrow{display:flex;flex-direction:column;border:1px solid var(--border-hairline);border-radius:var(--r-card);background:var(--surface-raised)}
+.qrow>div{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:10px 16px;border-bottom:1px solid var(--border-hairline);flex-wrap:wrap}
+.qrow>div:last-child{border-bottom:0}
+@media (hover:hover) and (pointer:fine){button.blk:hover{border-color:var(--border-hover)}button.pin:hover{background:var(--surface-soft)}}
+
+/* ——— Intention « Planche 2 » : icône du type, glisser sur la frise, panneau à droite ——— */
+.blk2{position:absolute;display:flex;align-items:center;gap:8px;width:156px;height:48px;padding:0 10px 0 8px;border:1px solid var(--border-default);border-radius:var(--r-ctl);background:var(--surface-page);text-align:left;color:inherit;font:inherit;overflow:hidden;cursor:grab;-webkit-user-select:none;user-select:none;transition:box-shadow .15s ease,border-color .15s ease}
+.blk2.static{position:relative}
+div.blk2{cursor:default}
+.blk2 .ic{width:24px;height:24px;border-radius:4px;background:var(--surface-sunken);color:var(--text-secondary);display:grid;place-items:center;flex-shrink:0}
+.blk2 .tx{display:flex;flex-direction:column;min-width:0}
+.blk2 .t{font-weight:550;font-size:13px;line-height:18px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.blk2 .s{font-size:12px;line-height:16px;color:var(--text-tertiary);white-space:nowrap;font-variant-numeric:tabular-nums}
+.blk2.on{border-color:var(--selection);box-shadow:0 0 0 3px var(--selection-bg)}
+.blk2.lifted{opacity:.35}
+.blk2.ghost{position:fixed;z-index:70;pointer-events:none;cursor:grabbing;box-shadow:var(--shadow);border-color:var(--border-hover);transform:scale(1.03)}
+.blk2.ghost .s{color:var(--selection)}
+.guide{position:absolute;top:0;bottom:0;width:2px;margin-left:-1px;background:var(--selection);pointer-events:none;z-index:1}
+body.dragging,body.dragging *{cursor:grabbing!important;-webkit-user-select:none;user-select:none}
+.tray2{display:flex;align-items:center;gap:8px;flex-wrap:wrap;min-height:64px;padding:8px 12px;border:1px dashed var(--border-hover);border-radius:var(--r-card)}
+.tray2.over{border-color:var(--selection);background:var(--selection-bg)}
+.tray2 .lbl2{font-size:14px;color:var(--text-secondary);margin-right:4px}
+.boardrow{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}
+.sheet{position:fixed;z-index:55;top:0;right:0;bottom:0;width:min(380px,100%);display:flex;flex-direction:column;background:var(--surface-raised);border-left:1px solid var(--border-default);box-shadow:var(--shadow);padding-top:env(safe-area-inset-top,0px);padding-right:env(safe-area-inset-right,0px)}
+.sheet .shh{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:16px 20px;border-bottom:1px solid var(--border-hairline)}
+.sheet .shh h2{font-size:18px;line-height:24px;font-weight:550;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.sheet .shb{flex:1;overflow-y:auto;overscroll-behavior:contain;padding:20px;display:flex;flex-direction:column;gap:20px}
+.sheet .shf{display:flex;justify-content:flex-end;gap:8px;padding:14px 20px calc(14px + env(safe-area-inset-bottom,0px));border-top:1px solid var(--border-hairline)}
+.icb{width:32px;height:32px;border:1px solid var(--border-default);border-radius:var(--r-ctl);background:var(--surface-page);display:grid;place-items:center;color:var(--text-secondary);cursor:pointer;flex-shrink:0}
+.types{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px}
+.types.big{grid-template-columns:repeat(2,minmax(0,1fr))}
+.ty{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px;min-height:68px;padding:8px 4px;border:1px solid var(--border-default);border-radius:var(--r-card);background:var(--surface-page);cursor:pointer;color:var(--text-secondary);font:inherit;font-size:12px;line-height:15px;text-align:center}
+.types.big .ty{flex-direction:row;justify-content:flex-start;gap:10px;min-height:56px;padding:0 14px;font-size:14px;color:var(--text-primary)}
+.ty[aria-pressed="true"]{border-color:var(--selection);background:var(--selection-bg);color:var(--text-primary)}
+.ty .ic{color:var(--text-secondary)}
+.jstep{display:flex;align-items:center;gap:8px}
+.jstep .val{min-width:64px;text-align:center;font-weight:550;font-variant-numeric:tabular-nums}
+.snack{display:flex;align-items:center;gap:12px}
+.snack button{border:0;background:none;color:inherit;font:inherit;font-weight:600;text-decoration:underline;text-underline-offset:3px;cursor:pointer;padding:0}
+@media (hover:hover) and (pointer:fine){button.blk2:hover{border-color:var(--border-hover)}.ty:hover{border-color:var(--border-hover)}.icb:hover{color:var(--text-primary)}}
+/* Le panneau pousse la page au lieu de la cacher : la planche reste entière et utilisable à côté. */
+@media (min-width:861px){body.has-sheet .main{padding-right:380px}}
+@media (max-width:860px){
+  .sheet{top:auto;left:0;width:auto;max-height:86dvh;border-left:0;border-top:1px solid var(--border-default);border-radius:12px 12px 0 0;padding-right:0}
+  .blk2{cursor:pointer}
+}
+@media (prefers-reduced-motion:reduce){.blk2{transition:none}.blk2.ghost{transform:none}}
+
+/* ——— Intention « Planche 3 » : icônes des faits, icônes de la frise sans fond, zoom ——— */
+.fc .k.ki{display:flex;align-items:center;gap:6px}
+.fc .k.ki svg{color:var(--text-secondary)}
+.blk2.p3{gap:6px;padding:0 10px 0 8px}
+.blk2.p3 .ic{width:16px;height:16px;background:none;border-radius:0}
+.blk2.p3.noic{padding:0 10px;overflow:visible}
+.blk2.p3.noic::before{content:"";position:absolute;top:-6px;left:50%;width:2px;height:5px;margin-left:-1px;background:var(--text-tertiary)}
+.blk2.p3.noic.static::before{display:none}
+.blk2.m-compact{height:36px;overflow:visible}
+.blk2.m-compact .t{font-size:12px;line-height:16px}
+.blk2.m-close .s{font-size:12px}
+.blk2[data-tip]:hover::after,.blk2[data-tip]:focus-visible::after{content:attr(data-tip);position:absolute;left:0;bottom:calc(100% + 6px);z-index:6;padding:4px 8px;border-radius:4px;background:var(--surface-inverse);color:var(--text-on-dark);font-size:12px;line-height:16px;font-weight:500;white-space:nowrap;pointer-events:none}
+.board3{touch-action:pan-x pan-y}
+.board3 .lane .lh{display:flex;width:max-content}
+.axis.tall{height:52px}
+.tick .wd{font-size:11px;line-height:14px;color:var(--text-muted)}
+.zoom{display:flex;align-items:center;gap:8px}
+.zseg button{height:32px;padding:0 8px;display:grid;place-items:center}
+::view-transition-group(*){animation-duration:.2s;animation-timing-function:cubic-bezier(.23,1,.32,1)}
+::view-transition-old(root),::view-transition-new(root){animation-duration:.12s}
+
+/* Barre du proto (seule partie qui n'est pas le produit) */
+.pbar{position:fixed;z-index:50;left:50%;transform:translateX(-50%);bottom:calc(14px + env(safe-area-inset-bottom,0px));width:min(860px,calc(100% - 24px));background:var(--glass);color:var(--glass-fg);border-radius:14px;padding:10px 12px;display:flex;flex-direction:column;gap:8px;box-shadow:0 10px 30px rgb(0 0 0 / .3);backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px)}
+.pbar .r1{display:flex;align-items:center;gap:6px;flex-wrap:wrap}
+.pbar .nm{font-size:13px;color:var(--glass-2);margin-right:2px}
+.pbar button{height:30px;padding:0 10px;border-radius:8px;border:1px solid var(--glass-line);background:none;color:var(--glass-fg);cursor:pointer;font-size:13px;white-space:nowrap}
+.pbar button[aria-pressed="true"]{background:var(--glass-on);color:var(--glass-on-fg);border-color:var(--glass-on)}
+.pbar .rec{font-size:10px;opacity:.75;margin-left:4px}
+.pbar .vsep{width:1px;height:18px;background:var(--glass-line);margin:0 4px}
+.pbar .sp{flex:1}
+.pbar .ln{font-size:13px;line-height:18px;color:var(--glass-2)}
+.pbar .pm{position:relative}
+.pbar .pmenu{position:absolute;bottom:calc(100% + 8px);right:0;min-width:270px;background:var(--glass);border-radius:10px;padding:4px;display:flex;flex-direction:column;box-shadow:0 10px 30px rgb(0 0 0 / .35)}
+.pbar .pmenu button{border:0;text-align:left;height:auto;padding:8px 10px;border-radius:6px;display:flex;flex-direction:column;align-items:flex-start;gap:1px}
+.pbar .pmenu button small{color:var(--glass-2);font-size:12px}
+.toast{position:fixed;z-index:60;left:50%;transform:translateX(-50%);bottom:calc(150px + env(safe-area-inset-bottom,0px));background:var(--surface-inverse);color:var(--text-on-dark);padding:10px 14px;border-radius:var(--r-card);font-size:14px;box-shadow:var(--shadow);max-width:calc(100% - 32px)}
+
+@media (max-width:860px){
+  .rail{display:none}
+  .pnav{position:fixed;left:0;top:0;z-index:40;transform:translateX(-100%);transition:transform .2s cubic-bezier(.23,1,.32,1);padding-top:calc(12px + env(safe-area-inset-top,0px))}
+  .pnav.open{transform:none;box-shadow:var(--shadow)}
+  .mbtn{display:grid;place-items:center;width:34px;height:34px;border:0;background:none;color:var(--text-primary);flex-shrink:0;cursor:pointer}
+  .top{padding-left:max(12px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px))}
+  .content{padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px));padding-bottom:420px}
+  .line,.line.arow{grid-template-columns:minmax(0,1fr) auto}
+  .line .k{grid-column:1 / -1}
+  .line.arow .j{grid-column:auto}
+  .wiz{grid-template-columns:minmax(0,1fr)}
+  .sum{position:static}
+  .notes{grid-template-columns:minmax(0,1fr)}
+  .fc.wide{grid-column:1 / -1}
+  .fgrid{grid-template-columns:repeat(auto-fill,minmax(150px,1fr))}
+  .tile .cov{aspect-ratio:auto;height:120px}
+  .big2{grid-template-columns:minmax(0,1fr)}
+  .redige p{font-size:16px;line-height:30px}
+  .pbar .ln{display:none}
+  .pbar{padding:8px 10px;gap:6px}
+  .pbar button{height:28px;padding:0 8px}
+  .toast{bottom:calc(190px + env(safe-area-inset-bottom,0px))}
+}
+@media (prefers-reduced-motion:reduce){.btn,.pnav{transition:none}.btn:active{transform:none}}
+</style>
+
+<div id="app"></div>
+
+<script>
+// ——— Données ———
+// Néons, le single de Mona Lys (sortie le Sam. 05/12/2026) et PDS Mic 5, collectif de PDS sorti son par son puis en compilation.
+const P = { cp:{ name:"Lina Haddad", role:"Cheffe de projet", ini:"LH" }, dg:{ name:"Claire Morel", role:"Directrice générale", ini:"CM" } };
+const DAYS = ["Dim.","Lun.","Mar.","Mer.","Jeu.","Ven.","Sam."];
+const pad = n => String(n).padStart(2, "0");
+const dOf = t => new Date(2026, 11, 5 + t);
+const fmt = t => { const d = dOf(t); return `${DAYS[d.getDay()]} ${pad(d.getDate())}/${pad(d.getMonth() + 1)}/${d.getFullYear()}`; };
+const dd = t => { const d = dOf(t); return `${pad(d.getDate())}/${pad(d.getMonth() + 1)}`; };
+const jl = j => j === 0 ? "J" : j < 0 ? "J" + j : "J+" + j;
+const eur = n => Math.round(n).toLocaleString("fr-FR").replace(/\s/g, " ") + " € HT";
+const low = s => s ? s.charAt(0).toLowerCase() + s.slice(1) : s;
+const cap1 = s => s ? s.charAt(0).toUpperCase() + s.slice(1) : s;
+const noDot = s => String(s).replace(/[.\s]+$/, "");
+const esc = s => String(s == null ? "" : s).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/"/g, "&quot;");
+const listFr = a => a.length < 2 ? a.join("") : a.slice(0, -1).join(", ") + " et " + a[a.length - 1];
+const de = n => (/^[AEIOUYÉ]/.test(n) ? "d'" : "de ") + n;
+
+const PROJ = {
+  neons:{ name:"Néons", label:"Néons (single)", artist:"Mona Lys", relSrc:"Brief de cadrage › Temporalité",
+    rels:[{ id:"neons", name:"Néons", d:0 }],
+    env:25000, obj:"Installer Mona Lys comme une voix de la pop urbaine de l'hiver", kpi:"500 000 écoutes en 8 semaines et 3 playlists éditoriales", prio:"Le clip disponible dès le jour J",
+    ech:{ pos:"Une nuit en ville, douce et un peu triste, sous les néons", pub:"Les 18-30 ans qui écoutent de la pop urbaine, sur TikTok et Instagram" },
+    acts:() => [{ id:"a1", type:"playlist", name:"Pitch aux playlists", rel:"neons", j:-28, budget:0 }, { id:"a2", type:"contenu", name:"Capsule", rel:"neons", j:-7, budget:600 },
+      { id:"a3", type:"clip", name:"Clip", rel:"neons", j:0, budget:18000 }, { id:"a4", type:"contenu", name:"Contenus réseaux", rel:"neons", j:null, budget:null }],
+    actsSent:() => [{ id:"a1", type:"playlist", name:"Pitch aux playlists", rel:"neons", j:-28, budget:0 }, { id:"a5", type:"presse", name:"Relations presse", rel:"neons", j:-14, budget:1200 },
+      { id:"a2", type:"contenu", name:"Capsule", rel:"neons", j:-7, budget:600 }, { id:"a4", type:"contenu", name:"Contenus réseaux", rel:"neons", j:-3, budget:1500 }, { id:"a3", type:"clip", name:"Clip", rel:"neons", j:0, budget:18000 }] },
+  mic:{ name:"PDS Mic 5", label:"PDS Mic 5 (collectif)", artist:"PDS", relSrc:"Sorties",
+    rels:[{ id:"lf", name:"Lignes de fuite", d:41 }, { id:"dt", name:"Dernier tram", d:69 }, { id:"cc", name:"Ciel de craie", d:97 }, { id:"comp", name:"Compilation", d:125 }],
+    env:30000, obj:"Faire connaître les trois voix invitées de PDS", kpi:"1 million d'écoutes cumulées en 3 mois", prio:"Un clip par son, le jour de sa sortie",
+    ech:{ pos:"Trois voix invitées sur une même nuit de PDS", pub:"Les 18-25 ans, rap et pop urbaine, TikTok d'abord" },
+    acts:() => [...["lf","dt","cc"].flatMap((r, i) => [{ id:r + "c", type:"contenu", name:"Capsule", rel:r, j:-7, budget:500 }, { id:r + "k", type:"clip", name:"Clip", rel:r, j:0, budget:6000 }]),
+      { id:"cp1", type:"visuel", name:"Pochette", rel:"comp", j:null, budget:1500 }],
+    actsSent:() => [...["lf","dt","cc"].flatMap(r => [{ id:r + "p", type:"playlist", name:"Pitch aux playlists", rel:r, j:-28, budget:0 }, { id:r + "c", type:"contenu", name:"Capsule", rel:r, j:-7, budget:500 }, { id:r + "k", type:"clip", name:"Clip", rel:r, j:0, budget:6000 }]),
+      { id:"cp2", type:"presse", name:"Relations presse", rel:"comp", j:-14, budget:1500 }, { id:"cp1", type:"visuel", name:"Pochette", rel:"comp", j:-21, budget:1500 }],
+    // Semaine chargée : cinq actions entre J-9 et J-5 sur « Dernier tram ».
+    actsBusy:() => [...["lf","cc"].flatMap(r => [{ id:r + "p", type:"playlist", name:"Pitch aux playlists", rel:r, j:-28, budget:0 }, { id:r + "c", type:"contenu", name:"Capsule", rel:r, j:-7, budget:500 }, { id:r + "k", type:"clip", name:"Clip", rel:r, j:0, budget:6000 }]),
+      { id:"dtp", type:"playlist", name:"Pitch aux playlists", rel:"dt", j:-28, budget:0 }, { id:"dtt", type:"clip", name:"Teaser", rel:"dt", j:-9, budget:800 },
+      { id:"dtc", type:"contenu", name:"Capsule", rel:"dt", j:-7, budget:500 }, { id:"dtr", type:"presse", name:"Pitch radio", rel:"dt", j:-6, budget:400 },
+      { id:"dtl", type:"event", name:"Live TikTok", rel:"dt", j:-5, budget:300 }, { id:"dtv", type:"visuel", name:"Visuels verticaux", rel:"dt", j:-5, budget:600 },
+      { id:"dtk", type:"clip", name:"Clip", rel:"dt", j:0, budget:6000 }, { id:"cp1", type:"visuel", name:"Pochette", rel:"comp", j:null, budget:1500 }] }
+};
+const FM = {
+  env:{ label:"Enveloppe", type:"money", src:"Brief de cadrage › Budget" },
+  obj:{ label:"Objectif", type:"text", src:"Brief de cadrage › Objectif" },
+  kpi:{ label:"KPIs", type:"text", src:"Brief de cadrage › Objectif" },
+  prio:{ label:"Priorité", type:"text", src:"Brief de cadrage › Objectif" },
+  pos:{ label:"Positionnement", type:"area", req:1, err:"Écrivez le positionnement.", q:() => `Comment présenter ${PJ().name} ?`, slot:"Écrire le positionnement" },
+  pub:{ label:"Public", type:"area", req:1, err:"Dites à qui s'adresse la sortie.", q:() => "À qui s'adresse la sortie ?", slot:"Écrire le public" }
+};
+const JOPTS = [-35, -28, -21, -14, -7, -3, 0, 7];
+
+// Juridique de PDS Mic 5 : les sons, qui y a participé, les questions du projet, les accords.
+const SONS = [{ id:"lf", name:"Lignes de fuite", feat:"aya", hue:[218, 268] }, { id:"dt", name:"Dernier tram", feat:"malo", hue:[18, 340] }, { id:"cc", name:"Ciel de craie", feat:"nora", hue:[168, 205] }];
+const NAME = { pds:"PDS", aya:"Aya Nour", malo:"Malo Rive", nora:"Nora Vale", karl:"Karl Mixe", sami:"Sami Kader", lea:"Léa Clavier", joss:"Joss Barelle", leo:"Léo Cas" };
+const NET = ["karl", "sami", "lea", "joss", "leo"];
+const ROLES = [["composer","Composition","a composé"],["lyricist","Paroles","a écrit les paroles"],["arranger","Arrangement","a arrangé"],["producer","Réalisation","a réalisé"],
+  ["rec","Enregistrement","a enregistré"],["mix","Mixage","a mixé"],["master","Mastering","a masterisé"],["musician","Instrument","a joué"],["featuring","Featuring","chante en featuring"]];
+const NATS = [["participation","Participation","signe une participation"],["licence","Licence du master","cède une licence du master"],["coproduction","Coproduction","coproduit le master"],
+  ["instrumental","Licence instrumentale","cède une licence instrumentale"],["other","Autre accord","signe un autre accord"],["none","Pas d'accord nécessaire","n'a pas besoin d'accord"]];
+const QS = [
+  { k:"reprise", label:"Un son reprend une œuvre existante", q:"Un son reprend-il une œuvre existante ?", yes:"Un son reprend une œuvre existante.", no:"Aucun son ne reprend une œuvre existante." },
+  { k:"publisher", label:"Les sons ont un éditeur", q:"Les sons ont-ils un éditeur ?", yes:"Les sons ont un éditeur.", no:"Les sons n'ont pas d'éditeur." },
+  { k:"agree", label:"Un accord existe déjà pour ce projet", q:"Un accord existe-t-il déjà pour ce projet ?", yes:"Un accord existe déjà pour ce projet.", no:"Aucun accord n'existe encore pour ce projet." }
+];
+const people0 = () => ({
+  lf:[{ w:"pds", r:["composer","lyricist"] }, { w:"aya", r:["featuring"], g:1 }, { w:"karl", r:["mix"] }],
+  dt:[{ w:"pds", r:["composer","lyricist"] }, { w:"malo", r:["featuring"], g:1 }, { w:"sami", r:[] }],
+  cc:[{ w:"pds", r:["composer","lyricist"] }, { w:"nora", r:["featuring"], g:1 }, { w:"lea", r:["master"] }]
+});
+
+const INTS = [["lignes","Lignes"],["redige","Rédigé"],["doc","Document"],["cartes","Cartes"],["pas","Pas à pas"],["planche","Planche"],["planche2","Planche 2"],["planche3","Planche 3"]];
+const RECO = { mkt:"planche3", jur:"cartes" };
+const DESC = {
+  lignes:{ mkt:"Aujourd'hui : un libellé et sa valeur par ligne, dans des cadres. Tout a le même poids ; on lit une base de données.", jur:"Aujourd'hui : une ligne par personne, le rôle ou l'accord à droite. Tout a le même poids ; on lit un tableur." },
+  redige:{ mkt:"Le Brief s'écrit en phrases : chaque valeur se corrige dans le texte, un trou se voit dans la phrase. Se lit mal en diagonale ; beaucoup d'actions font une longue phrase.", jur:"Chaque son se lit en une phrase (« Karl Mixe a mixé ») ; l'accord à choisir est un trou dans la phrase. Au-delà de cinq personnes par son, la phrase s'allonge." },
+  doc:{ mkt:"Une page comme le PDF : les faits en tête, des paragraphes, des zones hachurées qu'on remplit sur place. Proche de ce que Claire lit ; moins de repères pour retrouver un champ.", jur:"Le dossier comme une page : un chapitre par son, des zones hachurées à remplir. Se lit comme un document ; ressemble encore à une liste." },
+  cartes:{ mkt:"Une carte par fait, un emplacement en pointillé pour ce qui manque, une carte par action. Déjà dans l'app (FactCard, FactSlot) ; prend plus de hauteur.", jur:"Une carte par personne sous la pochette du son, un emplacement en pointillé pour chaque accord à choisir. Déjà dans l'app (FactCard, FactSlot) ; prend plus de hauteur." },
+  pas:{ mkt:"Une question à la fois, le Brief se construit à côté ; ce que le Cadrage sait n'est pas redemandé. Rassurant pour écrire, plus lent pour corriger ; Claire relit un document.", jur:"Un son par écran, puis une question, puis un accord à la fois. Clair pour un premier dossier ; long dès dix sons." },
+  planche3:{ mkt:"Planche 2, avec une icône sur chaque fait et sur les actions sans fond. La frise se zoome : trois niveaux en haut à droite, le pincement du pavé tactile, + / − au clavier. En vue large, une action se réduit à son icône et à son J-n.", jur:"Comme Planche : les sons en pochettes, les personnes posées dessus, l'accord sous chacune." },
+  planche2:{ mkt:"La planche, avec l'icône du type sur chaque action. On glisse une action sur la frise ou vers « À dater » ; un clic ouvre son panneau à droite. Le glisser se double du clavier et du panneau ; sur téléphone, seulement le panneau.", jur:"Comme Planche : les sons en pochettes, les personnes posées dessus, l'accord sous chacune." },
+  planche:{ mkt:"Les faits en cartes, les actions posées sur le rétroplanning en J-n, sortie par sortie. Le temps se voit ; plus long à coder, défile dans son cadre sur téléphone.", jur:"Les sons en pochettes, les personnes posées dessus, l'accord sous chacune. Très visuel ; peu de place pour le détail des rôles." }
+};
+
+// Icônes (trait fin, style Nucleo)
+const I = {
+  check:'<svg width="12" height="12" viewBox="0 0 12 12" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M2.5 6.2 5 8.6l4.5-5"/></svg>',
+  lock:'<svg width="12" height="12" viewBox="0 0 12 12" fill="none" stroke="currentColor" stroke-width="1.3"><rect x="2.5" y="5.5" width="7" height="5" rx="1"/><path d="M4 5.5V4a2 2 0 0 1 4 0v1.5"/></svg>',
+  updown:'<svg width="12" height="12" viewBox="0 0 12 12" fill="none" stroke="currentColor" stroke-width="1.3"><path d="m3.5 4.5 2.5-2.5 2.5 2.5M3.5 7.5 6 10l2.5-2.5"/></svg>',
+  plus:'<svg width="14" height="14" viewBox="0 0 14 14" fill="none" stroke="currentColor" stroke-width="1.4"><path d="M7 2.5v9M2.5 7h9"/></svg>',
+  info:'<svg width="14" height="14" viewBox="0 0 14 14" fill="none" stroke="currentColor" stroke-width="1.2"><circle cx="7" cy="7" r="5.5"/><path d="M7 6.3V10M7 4.2v.1"/></svg>',
+  disc:'<svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.3"><circle cx="8" cy="8" r="6"/><circle cx="8" cy="8" r="1.6"/></svg>',
+  dl:'<svg width="14" height="14" viewBox="0 0 14 14" fill="none" stroke="currentColor" stroke-width="1.4"><path d="M7 2v7M4 6.5 7 9.5l3-3M2.5 12h9"/></svg>',
+  menu:'<svg width="18" height="18" viewBox="0 0 18 18" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M3 5h12M3 9h12M3 13h12"/></svg>',
+  home:'<svg width="18" height="18" viewBox="0 0 18 18" fill="none" stroke="currentColor" stroke-width="1.4"><path d="M3 8 9 3l6 5v7H3z"/></svg>',
+  spark:'<svg width="18" height="18" viewBox="0 0 18 18" fill="none" stroke="currentColor" stroke-width="1.4"><path d="M9 2.5 10.6 7.4 15.5 9l-4.9 1.6L9 15.5l-1.6-4.9L2.5 9l4.9-1.6z"/></svg>',
+  brief:'<svg width="18" height="18" viewBox="0 0 18 18" fill="none" stroke="currentColor" stroke-width="1.4"><rect x="2.5" y="5" width="13" height="9.5" rx="1.5"/><path d="M6.5 5V3.5h5V5"/></svg>',
+  cal:'<svg width="18" height="18" viewBox="0 0 18 18" fill="none" stroke="currentColor" stroke-width="1.4"><rect x="2.5" y="3.5" width="13" height="12" rx="1.5"/><path d="M2.5 7.5h13M6 2v3M12 2v3"/></svg>',
+  folder:'<svg width="18" height="18" viewBox="0 0 18 18" fill="none" stroke="currentColor" stroke-width="1.4"><path d="M2.5 5.5v8.5h13V7H9L7.5 5z"/></svg>',
+  people:'<svg width="18" height="18" viewBox="0 0 18 18" fill="none" stroke="currentColor" stroke-width="1.4"><circle cx="7" cy="6.5" r="2.5"/><path d="M2.5 15c.5-2.5 2.3-4 4.5-4s4 1.5 4.5 4M12 4.5a2.3 2.3 0 0 1 0 4.5M13.5 11c1.2.5 1.9 1.8 2 4"/></svg>'
+};
+
+// ————— État : seulement ce que les gens ont fait —————
+let S;
+const MOMENTS = {
+  mWrite:{ label:"Brief de sortie à écrire", role:"cp", mod:"mkt" },
+  mSent:{ label:"Brief envoyé : Claire valide", role:"dg", mod:"mkt" },
+  mBusy:{ label:"PDS Mic 5 : semaine chargée", role:"cp", mod:"mkt" },
+  jQ:{ label:"Questions sur les sons", role:"cp", mod:"jur" },
+  jC:{ label:"Confirmation à faire", role:"cp", mod:"jur" },
+  jSent:{ label:"Dossier envoyé : Claire valide", role:"dg", mod:"jur" }
+};
+function freshM(proj, sent){
+  const pj = PROJ[proj];
+  return { B:{ env:pj.env, obj:pj.obj, kpi:pj.kpi, prio:pj.prio, pos:sent ? pj.ech.pos : "", pub:sent ? pj.ech.pub : "" },
+    A:sent ? pj.actsSent() : pj.acts(), src:{ env:FM.env.src, obj:FM.obj.src, kpi:FM.kpi.src, prio:FM.prio.src }, st:sent ? "sent" : "draft", tried:false, note:null, n:0 };
+}
+function freshJ(stage){
+  const j = { P:people0(), Q:{ reprise:null, publisher:null, agree:null }, C:{}, st:"q", triedQ:false, triedC:false, note:null, back:false };
+  if (stage === "q") return j;
+  j.P.dt[2].r = ["arranger"]; j.Q = { reprise:false, publisher:false, agree:false }; j.st = "c";
+  if (stage === "c") return j;
+  j.C = { "lf:karl":{ n:"other" }, "dt:sami":{ n:"instrumental" }, "cc:lea":{ n:"none", why:"Mastering payé à la prestation, sans droits sur le master." } }; j.st = "sent";
+  return j;
+}
+function moment(m, keep){
+  const mo = MOMENTS[m], prev = S || {};
+  S = { mod:mo.mod, int:keep ? prev.int : (prev.int || "lignes"), proj:mo.mod === "jur" ? (prev.proj || "neons") : (prev.proj || "neons"), role:mo.role, moment:m,
+    m:prev.m || freshM(prev.proj || "neons", false), j:prev.j || freshJ("q"),
+    open:null, edit:{}, eErr:{}, pi:{ m:0, jq:0, jc:0 }, pErr:null, alt:false, reason:"", altErr:false, menu:null, drawer:false, flash:null, toast:null, focus:null, haloOn:false, sheet:null, snack:null, z:{ px:null, min:null, scroll:0 }, ic3:prev.ic3 !== false };
+  if (m === "mBusy"){ S.proj = "mic"; S.m = freshM("mic", false); S.m.B.pos = PROJ.mic.ech.pos; S.m.B.pub = PROJ.mic.ech.pub; S.m.A = PROJ.mic.actsBusy(); }
+  else if (mo.mod === "mkt") S.m = freshM(S.proj, m === "mSent"); else S.j = freshJ(m === "jQ" ? "q" : m === "jC" ? "c" : "sent");
+}
+const PJ = () => PROJ[S.proj];
+const rel = id => PJ().rels.find(r => r.id === id);
+const coll = () => PJ().rels.length > 1;
+const spent = () => S.m.A.reduce((s, a) => s + (a.budget || 0), 0);
+const reste = () => S.m.B.env - spent();
+const sortA = list => [...list].sort((a, b) => (a.j == null ? 999 : a.j) - (b.j == null ? 999 : b.j));
+const groups = () => PJ().rels.map(r => ({ r, acts:sortA(S.m.A.filter(a => a.rel === r.id)) })).filter(g => g.acts.length || !coll() || true);
+const mMiss = () => { const e = {}; if (!S.m.B.pos.trim()) e.pos = FM.pos.err; if (!S.m.B.pub.trim()) e.pub = FM.pub.err; if (!S.m.A.length) e.acts = "Ajoutez au moins une action."; return e; };
+const mErr = k => S.m.tried ? mMiss()[k] : null;
+const whenTxt = a => a.j == null ? "Date à fixer" : `${jl(a.j)} · ${fmt(rel(a.rel).d + a.j)}`;
+const budTxt = a => a.budget ? eur(a.budget) : a.budget === 0 ? "Sans budget" : "Budget à estimer";
+const relWord = () => coll() ? "Les sorties" : "La sortie";
+
+// Juridique, calculé à chaque rendu
+const roleL = r => ROLES.find(x => x[0] === r)[1];
+const rolesTxt = rs => rs.map(roleL).join(", ");
+const verbs = rs => listFr(rs.map((r, i) => { const v = ROLES.find(x => x[0] === r)[2]; return i && v.startsWith("a ") ? v.slice(2) : v; }));
+const ini = w => w === "pds" ? "PDS" : NAME[w].split(" ").map(x => x[0]).join("");
+const sonOf = id => SONS.find(s => s.id === id);
+const isSlot = p => p.w !== "pds" && !p.g;
+const slots = () => SONS.flatMap(s => S.j.P[s.id].filter(isSlot).map(p => ({ son:s, p, key:s.id + ":" + p.w })));
+const natL = n => NATS.find(x => x[0] === n)[1];
+const natV = n => NATS.find(x => x[0] === n)[2];
+const qMiss = () => { const e = {}; SONS.forEach(s => S.j.P[s.id].forEach(p => { if (!p.r.length) e["p:" + s.id + ":" + p.w] = "Rôle à choisir"; })); QS.forEach(q => { if (S.j.Q[q.k] == null) e["q:" + q.k] = "Répondez pour continuer."; }); return e; };
+const cMiss = () => { const e = {}; slots().forEach(x => { const c = S.j.C[x.key]; if (!c || !c.n) e["c:" + x.key] = `Choisissez l'accord de ${NAME[x.p.w]}.`; else if (c.n === "none" && !(c.why || "").trim()) e["c:" + x.key] = `Dites pourquoi ${NAME[x.p.w]} n'a pas besoin d'accord.`; }); return e; };
+const qErr = k => S.j.triedQ ? qMiss()[k] : null;
+const cErr = k => S.j.triedC ? cMiss()[k] : null;
+const agreeOf = (s, p) => p.w === "pds" ? "Pas d'accord, artiste du label" : p.g ? "Participation" : S.j.C[s.id + ":" + p.w] && S.j.C[s.id + ":" + p.w].n ? natL(S.j.C[s.id + ":" + p.w].n) : null;
+const rules = () => [["PDS","Pas d'accord, artiste du label"],["Invité en featuring","Participation · Contrat d'artiste invité · v1"],["SACEM", S.j.Q.publisher ? "Déclarée par l'éditeur" : "Déclarée par PDS"]];
+const missMsg = n => `${n} ${n > 1 ? "réponses manquent : elles sont indiquées" : "réponse manque : elle est indiquée"} en rouge.`;
+const coverStyle = s => `background:linear-gradient(135deg,hsl(${s.hue[0]} 70% 46%),hsl(${s.hue[1]} 62% 30%))`;
+const cover = (s, px) => `<span class="cov" style="${coverStyle(s)};width:${px}px;height:${px}px" aria-hidden="true"></span>`;
+
+// Qui voit quoi
+function mView(){ const st = S.m.st; if (st === "draft") return S.role === "cp" ? "edit" : "wait"; if (st === "sent") return S.role === "dg" ? "decide" : "read"; return "read"; }
+function jView(){
+  const st = S.j.st;
+  if (st === "q") return S.role === "cp" ? "q" : "wait";
+  if (st === "c") return S.role === "cp" ? (S.j.back ? "q" : "c") : "wait";
+  if (st === "sent") return S.role === "dg" ? "decide" : "read";
+  return "read";
+}
+
+// ————— Éditeurs : les mêmes partout, posés dans la ligne, la phrase, la page, la carte ou l'écran —————
+const chip = (label, on, act) => `<button type="button" class="chip" aria-pressed="${!!on}" data-act="${act}">${label}</button>`;
+const btnRow = (left, save = "Enregistrer") => `<div class="row end">${left}<button type="button" class="btn s" data-act="save">${save}</button></div>`;
+const bCancel = `<button type="button" class="btn o s" data-act="close">Annuler</button>`;
+function editor(key, o = {}){
+  const [ns, a, b] = key.split(":");
+  if (ns === "m") return a === "act" ? edAct(b) : edField(a, o);
+  if (ns === "p") return edPerson(a, b);
+  if (ns === "add") return edAdd(a);
+  if (ns === "c") return edSlot(a, b, o);
+  if (ns === "q") return edQ(a);
+  return "";
+}
+function edField(k, o){
+  const f = FM[k], v = S.edit.v == null ? "" : S.edit.v, src = S.m.src[k];
+  const lab = o.noLabel ? "" : `<label class="lbl" for="e-v">${f.label}${f.req ? "*" : ""}</label>`;
+  const field = f.type === "area" ? `<textarea class="ta" id="e-v" data-bind="v">${esc(v)}</textarea>`
+    : f.type === "money" ? `<span class="suf"><input class="tx-in short num" id="e-v" type="number" min="0" step="500" data-bind="v" value="${esc(v)}"><span class="f2">€ HT</span></span>`
+    : `<input class="tx-in" id="e-v" data-bind="v" value="${esc(v)}">`;
+  return `<div class="ed"><div class="fl">${lab}${field}${src ? `<span class="psrc">${I.info}<span>${esc(src)}</span></span>` : ""}</div>${btnRow(bCancel)}</div>`;
+}
+function edAct(id){
+  const e = S.edit, er = S.eErr, isNew = id === "new";
+  const relF = coll() ? `<div class="fl"><span class="lbl">Pour</span><div class="chips">${PJ().rels.map(r => chip(r.name, e.rel === r.id, "pick:rel:" + r.id)).join("")}</div></div>` : "";
+  const day = e.j != null ? `<span class="cap f3">${fmt(rel(e.rel).d + e.j)}</span>` : "";
+  return `<div class="ed"><div class="fl"><label class="lbl" for="e-name">Action*</label><input class="tx-in ${er.name ? "bad" : ""}" id="e-name" data-bind="name" value="${esc(e.name)}">${er.name ? `<span class="err">${er.name}</span>` : ""}</div>${relF}
+    <div class="fl"><span class="lbl">Date</span><div class="chips">${JOPTS.map(j => chip(jl(j), e.j === j, "pick:j:" + j)).join("")}${chip("Date à fixer", e.j == null, "pick:j:none")}</div>${day}</div>
+    <div class="fl"><label class="lbl" for="e-budget">Budget estimé (€ HT)</label><input class="tx-in short num" id="e-budget" type="number" min="0" step="100" data-bind="budget" value="${esc(e.budget)}"></div>
+    ${btnRow(isNew ? bCancel : `<button type="button" class="btn o s" data-act="remove">Retirer</button>`)}</div>`;
+}
+function edPerson(son, w){
+  const e = S.edit, er = S.eErr;
+  return `<div class="ed"><div class="fl"><span class="lbl">Rôles de ${NAME[w]}</span><div class="chips">${ROLES.filter(r => r[0] !== "featuring").map(r => chip(r[1], e.r.includes(r[0]), "tog:r:" + r[0])).join("")}</div>${er.r ? `<span class="err">${er.r}</span>` : ""}</div>
+    ${btnRow(`<button type="button" class="btn o s" data-act="remove">Retirer de ce son</button>`)}</div>`;
+}
+function edAdd(son){
+  const e = S.edit, er = S.eErr, inSon = S.j.P[son].map(p => p.w);
+  return `<div class="ed"><div class="fl"><span class="lbl">Personne*</span><div class="chips">${NET.filter(w => !inSon.includes(w)).map(w => chip(NAME[w], e.w === w, "pick:w:" + w)).join("")}</div>${er.w ? `<span class="err">${er.w}</span>` : ""}</div>
+    <div class="fl"><span class="lbl">Rôles*</span><div class="chips">${ROLES.filter(r => r[0] !== "featuring").map(r => chip(r[1], e.r.includes(r[0]), "tog:r:" + r[0])).join("")}</div>${er.r ? `<span class="err">${er.r}</span>` : ""}</div>
+    ${btnRow(bCancel)}</div>`;
+}
+function edSlot(son, w, o){
+  const e = S.edit, er = S.eErr;
+  const lab = o.noLabel ? "" : `<span class="lbl">Accord de ${NAME[w]}</span>`;
+  const why = e.n === "none" ? `<div class="fl"><label class="lbl" for="e-why">Pourquoi aucun accord ?*</label><textarea class="ta ${er.why ? "bad" : ""}" id="e-why" data-bind="why">${esc(e.why || "")}</textarea>${er.why ? `<span class="err">${er.why}</span>` : ""}</div>` : "";
+  return `<div class="ed"><div class="fl">${lab}<div class="chips">${NATS.map(n => chip(n[1], e.n === n[0], "pick:n:" + n[0])).join("")}</div>${er.n ? `<span class="err">${er.n}</span>` : ""}</div>${why}${btnRow(bCancel)}</div>`;
+}
+function edQ(k){
+  const q = QS.find(x => x.k === k), v = S.j.Q[k];
+  return `<div class="ed"><span class="lbl">${q.q}</span><div class="row">${chip("Oui", v === true, "ans:" + k + ":1")}${chip("Non", v === false, "ans:" + k + ":0")}</div></div>`;
+}
+const yesNo = (k, bad) => `<span class="seg ${bad ? "bad" : ""}" role="group" aria-label="${QS.find(q => q.k === k).label}"><button type="button" aria-pressed="${S.j.Q[k] === true}" data-act="ans:${k}:1">Oui</button><button type="button" aria-pressed="${S.j.Q[k] === false}" data-act="ans:${k}:0">Non</button></span>`;
+
+// ————— Fin de chaque vue : envoyer, ou décider —————
+function sendRow(kind){
+  const miss = kind === "m" ? (S.m.tried ? Object.keys(mMiss()).length : 0) : kind === "q" ? (S.j.triedQ ? Object.keys(qMiss()).length : 0) : (S.j.triedC ? Object.keys(cMiss()).length : 0);
+  const label = kind === "m" ? (S.m.note ? "Renvoyer à Claire Morel" : "Envoyer à Claire Morel") : kind === "q" ? (S.j.back ? "Enregistrer" : "Passer à la confirmation") : (S.j.note ? "Renvoyer à Claire Morel" : "Envoyer à Claire Morel");
+  const msg = miss ? (kind === "c" ? `${miss} ${miss > 1 ? "accords restent" : "accord reste"} à choisir.` : missMsg(miss)) : "";
+  const pdf = kind === "m" ? `<button type="button" class="btn o" data-act="pdf">${I.dl} Exporter en PDF</button>` : "";
+  return `<div class="sendrow"><button type="button" class="btn" data-act="send:${kind}">${label}</button>${pdf}${msg ? `<span class="fmsg" role="alert">${msg}</span>` : ""}</div>`;
+}
+function decision(){
+  const ok = S.mod === "mkt" ? "Valider la stratégie" : "Valider le dossier";
+  if (S.alt) return `<div class="decide"><div class="fl"><label class="lbl" for="why">Ce qu'il faut modifier*</label><textarea class="ta ${S.altErr ? "bad" : ""}" id="why" data-bind="reason">${esc(S.reason)}</textarea>${S.altErr ? `<span class="err">Dites ce qu'il faut modifier.</span>` : ""}</div>
+    <div class="row"><button type="button" class="btn" data-act="altgo">Envoyer la demande</button><button type="button" class="btn o" data-act="altno">Annuler</button></div></div>`;
+  return `<div class="decide"><div class="row"><button type="button" class="btn" data-act="validate">${ok}</button><button type="button" class="btn o" data-act="alt">Demander une modification</button></div></div>`;
+}
+
+// ————— Vues partagées : faits connus —————
+const info = src => src ? `<span class="info" title="${esc(src)}" aria-label="Source : ${esc(src)}">${I.info}</span>` : "";
+const relFacts = () => PJ().rels.map(r => [coll() ? r.name : "Sortie le", fmt(r.d)]);
+const mText = k => k === "env" ? eur(S.m.B.env) : S.m.B[k];
+
+// ===================== Intention « Lignes » (aujourd'hui) =====================
+const L = {
+  line(k, edit){
+    const f = FM[k], v = S.m.B[k], err = mErr(k), label = f.label + (edit && f.req ? "*" : "");
+    if (!edit) return `<div class="line"><span class="k">${f.label}</span><span>${v ? esc(mText(k)) + info(S.m.src[k]) : "—"}</span></div>`;
+    if (S.open === "m:" + k) return `<div class="line open">${editor("m:" + k)}</div>`;
+    const val = v !== "" && v != null ? esc(mText(k)) + info(S.m.src[k]) : err ? `<span class="err">${err}</span>` : `<span class="todo">À écrire</span>`;
+    return `<button type="button" class="line" data-act="open:m:${k}"><span class="k">${label}</span><span>${val}</span></button>`;
+  },
+  act(a, edit){
+    if (edit && S.open === "m:act:" + a.id) return `<div class="line open">${editor("m:act:" + a.id)}</div>`;
+    const inner = `<span class="j num">${a.j == null ? "–" : jl(a.j)}</span><span class="b">${esc(a.name)}</span><span class="f2 num sm">${a.budget ? eur(a.budget) : ""}</span>`;
+    return edit ? `<button type="button" class="line arow" data-act="open:m:act:${a.id}">${inner}</button>` : `<div class="line arow">${inner}</div>`;
+  },
+  actsBlock(edit){
+    const rows = groups().map(g => (coll() ? `<div class="line gl">${g.r.name} · ${fmt(g.r.d)}</div>` : "") + g.acts.map(a => L.act(a, edit)).join("")).join("");
+    const add = edit && S.open === "m:act:new" ? `<div class="line open">${editor("m:act:new")}</div>` : "";
+    const err = mErr("acts") ? `<div class="line"><span class="err">${mErr("acts")}</span></div>` : "";
+    return `<div class="sec"><div class="sh2"><h2>Actions</h2>${edit ? `<button type="button" class="btn o s" data-act="open:m:act:new">${I.plus} Action</button>` : ""}</div>
+      <div class="lines">${rows}${add}${err}<div class="line tot"><span class="k">Reste de l'enveloppe</span><span></span><span class="b num">${eur(reste())}</span></div></div></div>`;
+  },
+  m(edit){
+    const rels = relFacts().map(([k, v]) => `<div class="line"><span class="k">${k}</span><span>${v}${info(PJ().relSrc)}</span></div>`).join("");
+    return `<div class="sec"><h2>${relWord()}</h2><div class="lines">${rels}${["env","obj","kpi","prio"].map(k => L.line(k, edit)).join("")}</div></div>
+      <div class="sec"><h2>Positionnement</h2><div class="lines">${L.line("pos", edit)}${L.line("pub", edit)}</div></div>${L.actsBlock(edit)}`;
+  },
+  mEdit(){ return L.m(true) + sendRow("m"); },
+  mRead(){ return L.m(false); },
+  person(s, p, edit){
+    const key = `p:${s.id}:${p.w}`, err = qErr(key);
+    if (edit && S.open === key) return `<div class="prow open">${editor(key)}</div>`;
+    const r = p.r.length ? `<span class="r">${rolesTxt(p.r)}</span>` : `<span class="r ${err ? "err" : "f3"}">Rôle à choisir</span>`;
+    const inner = `<span class="b">${NAME[p.w]}</span>${r}`;
+    return edit && !p.g ? `<button type="button" class="prow" data-act="open:${key}">${inner}</button>` : `<div class="prow">${inner}</div>`;
+  },
+  jQ(){
+    const sons = SONS.map(s => `<div class="scard"><div class="sh"><span>${I.disc}${s.name}</span><button type="button" class="btn o s" data-act="open:add:${s.id}">${I.plus} Personne</button></div>
+      ${S.j.P[s.id].map(p => L.person(s, p, true)).join("")}${S.open === "add:" + s.id ? `<div class="prow open">${editor("add:" + s.id)}</div>` : ""}</div>`).join("");
+    const qs = `<div class="lines">${QS.map(q => `<div class="line" style="grid-template-columns:minmax(0,1fr) auto"><span>${q.label}</span>${yesNo(q.k, qErr("q:" + q.k))}</div>`).join("")}</div>`;
+    return sons + qs + sendRow("q");
+  },
+  jC(){
+    const sons = SONS.map(s => `<div class="scard"><div class="sh"><span>${I.disc}${s.name}</span></div>${S.j.P[s.id].filter(p => p.w !== "pds").map(p => {
+      const key = `c:${s.id}:${p.w}`, a = agreeOf(s, p), err = cErr(key), who = `<span><span class="b">${NAME[p.w]}</span><span class="f2">, ${rolesTxt(p.r).toLowerCase()}</span></span>`;
+      if (S.open === key) return `<div class="prow open">${who}${editor(key, { noLabel:1 })}</div>`;
+      if (p.g) return `<div class="prow">${who}<span class="r">${a}</span></div>`;
+      return `<div class="prow">${who}<button type="button" class="${a ? "btn o s" : "slot" + (err ? " bad" : "")}" data-act="open:${key}">${a || "À choisir"}</button>${err ? `<span class="err" style="flex-basis:100%;text-align:right">${err}</span>` : ""}</div>`;
+    }).join("")}</div>`).join("");
+    return sons + `<div class="sec"><h2>Règles du projet</h2><div class="lines">${rules().map(([k, v]) => `<div class="line"><span class="k">${k}</span><span>${v}</span></div>`).join("")}</div></div>` + sendRow("c");
+  },
+  jRead(){
+    const sons = SONS.map(s => `<div class="scard"><div class="sh"><span>${I.disc}${s.name}</span></div>${S.j.P[s.id].filter(p => p.w !== "pds").map(p => `<div class="prow"><span><span class="b">${NAME[p.w]}</span><span class="f2">, ${rolesTxt(p.r).toLowerCase()}</span></span><span class="r">${agreeOf(s, p) || "—"}</span></div>`).join("")}</div>`).join("");
+    return sons + `<div class="sec"><h2>Règles du projet</h2><div class="lines">${rules().map(([k, v]) => `<div class="line"><span class="k">${k}</span><span>${v}</span></div>`).join("")}${QS.map(q => `<div class="line"><span class="k">${q.label}</span><span>${S.j.Q[q.k] ? "Oui" : "Non"}</span></div>`).join("")}</div></div>`;
+  }
+};
+
+// ===================== Intention « Rédigé » =====================
+// Un morceau de phrase : la valeur soulignée, ou un trou visible ; il ouvre sa fenêtre sur place.
+// Un <span role="button"> et non un <button> : un bouton ne se coupe pas en fin de ligne, le morceau de phrase doit pouvoir le faire.
+function T(key, text, cls = ""){ return `<span role="button" tabindex="0" class="tok ${cls} ${S.open === key ? "on" : ""}" id="t-${key.replace(/:/g, "-")}" data-act="open:${key}" aria-haspopup="dialog" aria-expanded="${S.open === key}">${text}</span>`; }
+function tokM(k, edit){
+  const f = FM[k], v = S.m.B[k];
+  const txt = k === "env" ? eur(v) : v ? low(noDot(v)) : "";
+  if (!edit) return esc(txt || "—");
+  if (txt) return T("m:" + k, esc(txt));
+  return T("m:" + k, "[à écrire]", mErr(k) ? "bad" : "hole");
+}
+const actPhrase = a => a.j == null ? "à une date à fixer" : a.j === 0 ? "le jour J" : a.j < 0 ? `à ${jl(a.j)}` : `à ${jl(a.j)}`;
+const R = {
+  pop(){
+    if (!S.open || S.int !== "redige") return "";
+    return `<div class="pop" id="pop" role="dialog" aria-label="Modifier">${editor(S.open)}</div>`;
+  },
+  wrap(blocks){ return `<div class="redige" id="redige">${blocks.map(([h, t]) => `<div class="fl">${h ? `<h2>${h}</h2>` : ""}<p>${t}</p></div>`).join("")}${R.pop()}</div>`; },
+  m(edit){
+    const pj = PJ();
+    const sortie = coll()
+      ? `${pj.name} sort en ${pj.rels.length} temps : ${listFr(pj.rels.map(r => `« ${r.name} » le ${low(fmt(r.d))}`))}. L'enveloppe marketing est de ${tokM("env", edit)}.`
+      : `${pj.name}, le single de ${pj.artist}, sort le ${low(fmt(0))}. L'enveloppe marketing est de ${tokM("env", edit)}.`;
+    const obj = `L'objectif : ${tokM("obj", edit)}. On le mesurera à ${tokM("kpi", edit)}. La priorité : ${tokM("prio", edit)}.`;
+    const pos = `${pj.name} se présente comme ${tokM("pos", edit)}. La sortie s'adresse à ${tokM("pub", edit)}.`;
+    const actTok = a => edit ? T("m:act:" + a.id, `${esc(low(a.name))} ${actPhrase(a)}`) : `${esc(low(a.name))} ${actPhrase(a)}`;
+    const plan = groups().filter(g => g.acts.length).map(g => `${coll() ? `Pour « ${g.r.name} » : ` : "Le plan : "}${listFr(g.acts.map(actTok))}.`).join(" ");
+    const add = edit ? ` ${T("m:act:new", "+ une action", mErr("acts") ? "bad" : "add")}` : "";
+    const budget = `Une fois les actions payées, il reste ${eur(reste())}.`;
+    return R.wrap([[relWord(), sortie], ["L'objectif", obj], ["Le positionnement", pos], ["Les actions", (plan || (edit ? "" : "Aucune action.")) + add + `<br>` + budget]]);
+  },
+  mEdit(){ return R.m(true) + sendRow("m"); },
+  mRead(){ return R.m(false); },
+  sonQ(s, edit){
+    const parts = S.j.P[s.id].map(p => {
+      const key = `p:${s.id}:${p.w}`, txt = p.r.length ? `${NAME[p.w]} ${verbs(p.r)}` : `${NAME[p.w]} [son rôle]`;
+      if (!edit || p.g) return txt;
+      return T(key, txt, p.r.length ? "" : qErr(key) ? "bad" : "hole");
+    });
+    return `Sur « ${s.name} », ${listFr(parts)}.${edit ? " " + T("add:" + s.id, "+ quelqu'un d'autre", "add") : ""}`;
+  },
+  qs(edit){
+    return QS.map(q => { const v = S.j.Q[q.k]; if (!edit) return v ? q.yes : q.no; return v == null ? T("q:" + q.k, q.q, qErr("q:" + q.k) ? "bad" : "hole") : T("q:" + q.k, v ? q.yes : q.no); }).join(edit ? "<br>" : " ");
+  },
+  sonC(s, edit){
+    const parts = S.j.P[s.id].filter(p => p.w !== "pds").map(p => {
+      const key = `c:${s.id}:${p.w}`, c = S.j.C[key.slice(2)];
+      if (p.g) return `${NAME[p.w]} signe une participation`;
+      const txt = c && c.n ? `${NAME[p.w]} ${natV(c.n)}${c.n === "none" && c.why ? ` (${low(noDot(c.why))})` : ""}` : `${NAME[p.w]} [quel accord ?]`;
+      if (!edit) return txt;
+      return T(key, txt, c && c.n ? "" : cErr(key) ? "bad" : "hole");
+    });
+    return `Sur « ${s.name} », ${listFr(parts)}.`;
+  },
+  rulesP(){ return `PDS, artiste du label, n'a pas d'accord. Chaque invité signe une participation, sur le modèle « Contrat d'artiste invité » (v1). La SACEM est ${S.j.Q.publisher ? "déclarée par l'éditeur" : "déclarée par PDS"}.`; },
+  jQ(){ return R.wrap([["Les sons", ""], ...SONS.map(s => ["", R.sonQ(s, true)]), ["Le projet", R.qs(true)]].filter(b => b[1])) + sendRow("q"); },
+  jC(){ return R.wrap([...SONS.map(s => ["", R.sonC(s, true)]), ["Règles du projet", R.rulesP()]]) + sendRow("c"); },
+  jRead(){ return R.wrap([...SONS.map(s => ["", `${R.sonQ(s, false)} ${R.sonC(s, false).replace(/^Sur « [^»]+ », /, "Côté accords, ")}`]), ["Le projet", `${R.qs(false)} ${R.rulesP()}`]]); }
+};
+
+// ===================== Intention « Document » =====================
+const D = {
+  meta(edit){
+    const rels = relFacts().map(([k, v]) => `<div class="mt"><span class="k">${k}</span><span class="v num">${v}</span></div>`).join("");
+    const env = edit && S.open !== "m:env" ? `<button type="button" class="mt" data-act="open:m:env"><span class="k">Enveloppe</span><span class="v num">${eur(S.m.B.env)}</span></button>` : `<div class="mt"><span class="k">Enveloppe</span><span class="v num">${eur(S.m.B.env)}</span></div>`;
+    return `<div class="meta">${rels}${env}</div>${edit && S.open === "m:env" ? `<div class="dopen">${editor("m:env")}</div>` : ""}`;
+  },
+  para(k, edit, sub){
+    const f = FM[k], v = S.m.B[k], err = mErr(k);
+    if (edit && S.open === "m:" + k) return `<div class="dopen">${editor("m:" + k, { noLabel:1 })}</div>`;
+    if (!v) return edit ? `<button type="button" class="hatch ${err ? "bad" : ""}" data-act="open:m:${k}">${I.plus} ${err || f.slot}</button>` : `<p class="dpara f3">—</p>`;
+    const txt = (sub ? `<span class="dsub">${sub} </span>` : "") + esc(noDot(v)) + ".";
+    return edit ? `<button type="button" class="dpara" data-act="open:m:${k}">${txt}</button>` : `<p class="dpara">${txt}</p>`;
+  },
+  acts(edit){
+    const li = a => {
+      if (edit && S.open === "m:act:" + a.id) return `<div class="dopen">${editor("m:act:" + a.id)}</div>`;
+      const inner = `<span class="j num">${a.j == null ? "—" : jl(a.j)}</span><span>${esc(a.name)}</span><span class="lead"></span><span class="amt num">${a.budget ? eur(a.budget) : a.budget === 0 ? "0 €" : "—"}</span>`;
+      return edit ? `<button type="button" class="dli" data-act="open:m:act:${a.id}">${inner}</button>` : `<div class="dli">${inner}</div>`;
+    };
+    const gs = groups().map(g => (coll() ? `<p class="cap f3" style="padding-top:8px">${g.r.name} · ${fmt(g.r.d)}</p>` : "") + g.acts.map(li).join("")).join("");
+    const add = !edit ? "" : S.open === "m:act:new" ? `<div class="dopen">${editor("m:act:new")}</div>` : `<button type="button" class="hatch in ${mErr("acts") ? "bad" : ""}" data-act="open:m:act:new" style="margin-top:8px">${I.plus} ${mErr("acts") || "Action"}</button>`;
+    return `<div class="dsec"><h3>Les actions</h3><div class="dlist">${gs}</div>${add}
+      <div class="dtot"><span class="cap f3">Reste de l'enveloppe</span><span class="big num">${eur(reste())}</span><span class="cap f3 num">${eur(spent())} engagés sur ${eur(S.m.B.env)}</span></div></div>`;
+  },
+  m(edit){
+    const pj = PJ();
+    const objP = edit && S.open && ["m:obj","m:kpi","m:prio"].includes(S.open) ? `<div class="dopen">${editor(S.open)}</div>` : "";
+    const objs = ["obj","kpi","prio"].filter(k => S.open !== "m:" + k).map(k => D.para(k, edit, k === "kpi" ? "Mesuré à :" : k === "prio" ? "Priorité :" : "")).join("");
+    return `<div class="page"><div class="dtitle"><h2>Brief de sortie</h2><span class="f2">${pj.name} · ${pj.artist}</span></div>${D.meta(edit)}
+      <div class="dsec"><h3>L'objectif</h3>${objs}${objP}</div>
+      <div class="dsec"><h3>Le positionnement</h3>${D.para("pos", edit)}</div>
+      <div class="dsec"><h3>Le public</h3>${D.para("pub", edit)}</div>${D.acts(edit)}</div>`;
+  },
+  mEdit(){ return D.m(true) + sendRow("m"); },
+  mRead(){ return D.m(false); },
+  jPage(body){ return `<div class="page"><div class="dtitle"><h2>Dossier juridique</h2><span class="f2">PDS Mic 5 · ${SONS.length} sons</span></div>${body}</div>`; },
+  jQ(){
+    const sons = SONS.map(s => `<div class="dsec"><h3>${cover(s, 22)}${s.name}</h3><div class="dlist">${S.j.P[s.id].map(p => {
+      const key = `p:${s.id}:${p.w}`, err = qErr(key);
+      if (S.open === key) return `<div class="dopen">${editor(key)}</div>`;
+      const role = p.r.length ? `<span class="amt">${rolesTxt(p.r).toLowerCase()}</span>` : `<span class="hatch in ${err ? "bad" : ""}">Rôle à choisir</span>`;
+      const inner = `<span>${NAME[p.w]}</span><span class="lead"></span>${role}`;
+      return p.g ? `<div class="dli">${inner}</div>` : `<button type="button" class="dli" data-act="open:${key}">${inner}</button>`;
+    }).join("")}</div>${S.open === "add:" + s.id ? `<div class="dopen">${editor("add:" + s.id)}</div>` : `<button type="button" class="hatch in" data-act="open:add:${s.id}">${I.plus} Une personne</button>`}</div>`).join("");
+    const qs = `<div class="dsec"><h3>Le projet</h3>${QS.map(q => { const v = S.j.Q[q.k], err = qErr("q:" + q.k);
+      if (S.open === "q:" + q.k) return `<div class="dopen">${editor("q:" + q.k)}</div>`;
+      return v == null ? `<div class="hatch ${err ? "bad" : ""}" style="cursor:default;justify-content:space-between;flex-wrap:wrap;padding:8px 14px"><span>${q.q}</span>${yesNo(q.k, err)}</div>` : `<button type="button" class="dpara" data-act="open:q:${q.k}">${v ? q.yes : q.no}</button>`; }).join("")}</div>`;
+    return D.jPage(sons + qs) + sendRow("q");
+  },
+  jC(){
+    const sons = SONS.map(s => `<div class="dsec"><h3>${cover(s, 22)}${s.name}</h3><div class="dlist">${S.j.P[s.id].filter(p => p.w !== "pds").map(p => {
+      const key = `c:${s.id}:${p.w}`, a = agreeOf(s, p), err = cErr(key);
+      if (S.open === key) return `<div class="dopen"><p class="b" style="margin-bottom:10px">${NAME[p.w]}, ${rolesTxt(p.r).toLowerCase()}</p>${editor(key, { noLabel:1 })}</div>`;
+      const right = a ? `<span class="amt">${a}</span>` : `<span class="hatch in ${err ? "bad" : ""}">${err ? "Accord à choisir" : "Choisir l'accord"}</span>`;
+      const inner = `<span>${NAME[p.w]}<span class="f3">, ${rolesTxt(p.r).toLowerCase()}</span></span><span class="lead"></span>${right}`;
+      return p.g ? `<div class="dli">${inner}</div>` : `<button type="button" class="dli" data-act="open:${key}">${inner}</button>`;
+    }).join("")}</div></div>`).join("");
+    return D.jPage(sons + `<div class="dsec"><h3>Règles du projet</h3><p class="dpara">${R.rulesP()}</p></div>`) + sendRow("c");
+  },
+  jRead(){
+    const sons = SONS.map(s => `<div class="dsec"><h3>${cover(s, 22)}${s.name}</h3><div class="dlist">${S.j.P[s.id].filter(p => p.w !== "pds").map(p => `<div class="dli"><span>${NAME[p.w]}<span class="f3">, ${rolesTxt(p.r).toLowerCase()}</span></span><span class="lead"></span><span class="amt">${agreeOf(s, p) || "—"}</span></div>`).join("")}</div></div>`).join("");
+    return D.jPage(sons + `<div class="dsec"><h3>Le projet</h3><p class="dpara">${R.qs(false)}</p></div><div class="dsec"><h3>Règles du projet</h3><p class="dpara">${R.rulesP()}</p></div>`);
+  }
+};
+
+// ===================== Intention « Cartes » =====================
+const C = {
+  card(k, edit, cls = ""){
+    const f = FM[k], v = S.m.B[k], err = mErr(k), key = "m:" + k;
+    if (edit && S.open === key) return `<div class="fc open">${editor(key)}</div>`;
+    if (v === "" || v == null) return edit ? `<button type="button" class="fc slot2 ${cls} ${err ? "bad" : ""}" data-act="open:${key}"><span class="k">${f.label}*</span><span class="add">${I.plus} ${err || f.slot}</span></button>` : "";
+    const val = k === "env" ? eur(v) : esc(v);
+    const n = k === "env" ? `<span class="n num">Reste ${eur(reste())}</span><span class="meter" aria-hidden="true"><i style="width:${Math.min(100, Math.max(0, spent() / v * 100))}%"></i></span>` : S.m.src[k] && S.m.src[k].startsWith("Modifié") ? `<span class="n">${esc(S.m.src[k])}</span>` : "";
+    const inner = `<span class="k">${f.label}</span><span class="v ${String(val).length > 60 ? "long" : ""}">${val}</span>${n}`;
+    return edit ? `<button type="button" class="fc ${cls}" data-act="open:${key}">${inner}</button>` : `<div class="fc ${cls}">${inner}</div>`;
+  },
+  actCard(a, edit){
+    const key = "m:act:" + a.id;
+    if (edit && S.open === key) return `<div class="fc open">${editor(key)}</div>`;
+    const inner = `<span class="k num">${whenTxt(a)}</span><span class="v">${esc(a.name)}</span><span class="n num">${budTxt(a)}</span>`;
+    return edit ? `<button type="button" class="fc" data-act="open:${key}">${inner}</button>` : `<div class="fc">${inner}</div>`;
+  },
+  facts(edit){
+    const rels = relFacts().map(([k, v]) => `<div class="fc"><span class="k">${k}</span><span class="v num">${v}</span></div>`).join("");
+    return `<div class="sec"><h2>${relWord()}</h2><div class="fgrid">${rels}${C.card("env", edit)}${C.card("obj", edit, "wide")}${C.card("kpi", edit)}${C.card("prio", edit)}</div></div>`;
+  },
+  m(edit){
+    const acts = groups().map(g => `${coll() ? `<p class="sm f2">${g.r.name} · ${fmt(g.r.d)}</p>` : ""}<div class="fgrid">${g.acts.map(a => C.actCard(a, edit)).join("")}${edit && g.r.id === (S.open === "m:act:new" ? S.edit.rel : null) ? `<div class="fc open">${editor("m:act:new")}</div>` : ""}${edit && S.open !== "m:act:new" ? `<button type="button" class="fc slot2 ${mErr("acts") ? "bad" : ""}" data-act="open:m:act:new:${g.r.id}"><span class="k">Action</span><span class="add">${I.plus} ${mErr("acts") || "Ajouter une action"}</span></button>` : ""}</div>`).join("");
+    return `${C.facts(edit)}<div class="sec"><h2>Positionnement</h2><div class="fgrid">${C.card("pos", edit, "wide")}${C.card("pub", edit, "wide")}</div></div>
+      <div class="sec"><h2>Actions</h2>${acts}</div>`;
+  },
+  mEdit(){ return C.m(true) + sendRow("m"); },
+  mRead(){ return C.m(false); },
+  sonHead(s){ return `<div class="sonh">${cover(s, 44)}<span class="t"><h2>${s.name}</h2><span class="sm f2">feat. ${NAME[s.feat]}</span></span></div>`; },
+  pCard(s, p, edit){
+    const key = `p:${s.id}:${p.w}`, err = qErr(key);
+    if (edit && S.open === key) return `<div class="fc open"><div class="who"><span class="av">${ini(p.w)}</span><span class="b">${NAME[p.w]}</span></div>${editor(key)}</div>`;
+    const inner = `<div class="who"><span class="av">${ini(p.w)}</span><span class="b">${NAME[p.w]}</span></div><span class="n" style="color:${p.r.length ? "var(--text-secondary)" : err ? "var(--error)" : "var(--selection)"}">${p.r.length ? rolesTxt(p.r) : "Rôle à choisir"}</span>`;
+    if (!edit || p.g) return `<div class="fc">${inner}</div>`;
+    return `<button type="button" class="fc ${p.r.length ? "" : "slot2"} ${err ? "bad" : ""}" data-act="open:${key}">${inner}</button>`;
+  },
+  jQ(){
+    const sons = SONS.map(s => `<div class="sec">${C.sonHead(s)}<div class="fgrid">${S.j.P[s.id].map(p => C.pCard(s, p, true)).join("")}
+      ${S.open === "add:" + s.id ? `<div class="fc open">${editor("add:" + s.id)}</div>` : `<button type="button" class="fc slot2" data-act="open:add:${s.id}"><span class="k">Personne</span><span class="add">${I.plus} Ajouter une personne</span></button>`}</div></div>`).join("");
+    const qs = `<div class="sec"><h2>Le projet</h2><div class="fgrid">${QS.map(q => { const v = S.j.Q[q.k], err = qErr("q:" + q.k);
+      return `<div class="fc ${v == null ? "slot2" : ""} ${err ? "bad" : ""}"><span class="k">${q.q}</span>${v == null ? "" : `<span class="v">${v ? "Oui" : "Non"}</span>`}<span class="n" style="margin-top:auto">${yesNo(q.k, err)}</span></div>`; }).join("")}</div></div>`;
+    return sons + qs + sendRow("q");
+  },
+  jC(edit = true){
+    const sons = SONS.map(s => `<div class="sec">${C.sonHead(s)}<div class="fgrid">${S.j.P[s.id].filter(p => p.w !== "pds").map(p => {
+      const key = `c:${s.id}:${p.w}`, a = agreeOf(s, p), err = cErr(key);
+      const who = `<div class="who"><span class="av">${ini(p.w)}</span><span class="fl" style="gap:0"><span class="b">${NAME[p.w]}</span><span class="cap f3">${rolesTxt(p.r)}</span></span></div>`;
+      if (edit && S.open === key) return `<div class="fc open">${who}${editor(key, { noLabel:1 })}</div>`;
+      const c0 = S.j.C[s.id + ":" + p.w], why = c0 && c0.n === "none" && c0.why ? `<span class="n">${esc(c0.why)}</span>` : "";
+      if (p.g || !edit) return `<div class="fc">${who}<span class="v" style="margin-top:auto">${a || "—"}</span>${why}</div>`;
+      return a ? `<button type="button" class="fc" data-act="open:${key}">${who}<span class="v" style="margin-top:auto">${a}</span></button>`
+        : `<button type="button" class="fc slot2 ${err ? "bad" : ""}" data-act="open:${key}">${who}<span class="add">${I.plus} ${err ? "Accord à choisir" : "Choisir l'accord"}</span></button>`;
+    }).join("")}</div></div>`).join("");
+    const rl = `<div class="sec"><h2>Règles du projet</h2><div class="fgrid">${rules().map(([k, v]) => `<div class="fc"><span class="k">${k}</span><span class="v">${v.split(" · ")[0]}</span>${v.includes(" · ") ? `<span class="n">${v.split(" · ").slice(1).join(" · ")}</span>` : ""}</div>`).join("")}</div></div>`;
+    return sons + rl + (edit ? sendRow("c") : "");
+  },
+  jRead(){
+    return C.jC(false) + `<div class="sec"><h2>Le projet</h2><div class="fgrid">${QS.map(q => `<div class="fc"><span class="k">${q.label}</span><span class="v">${S.j.Q[q.k] ? "Oui" : "Non"}</span></div>`).join("")}</div></div>`;
+  }
+};
+
+// ===================== Intention « Pas à pas » =====================
+const W = {
+  head(i, n){ return `<div class="qstep"><span class="num">Question ${i + 1} sur ${n}</span><span class="qbar" aria-hidden="true">${Array.from({ length:n }, (_, k) => `<i class="${k <= i ? "on" : ""}"></i>`).join("")}</span></div>`; },
+  nav(i, last){ return `<div class="row">${i ? `<button type="button" class="btn o" data-act="pprev">Retour</button>` : ""}<button type="button" class="btn" data-act="pnext">${last || "Continuer"}</button>${S.pErr ? `<span class="fmsg" role="alert">${S.pErr}</span>` : ""}</div>`; },
+  // Marketing : ce que le Cadrage sait n'est pas redemandé ; on écrit le reste.
+  mSteps(){ return ["pos", "pub", "acts", "end"]; },
+  mSum(cur){
+    const si = (k, v, key, now) => `<${key ? `button type="button" data-act="${key}"` : "div"} class="si ${now ? "now" : ""}"><span class="k">${k}</span><span class="v ${v ? "" : "empty"}">${v ? esc(v) : "À écrire"}</span></${key ? "button" : "div"}>`;
+    const editing = S.open && ["m:env","m:obj","m:kpi","m:prio"].includes(S.open) ? `<div class="pli open">${editor(S.open)}</div>` : "";
+    const facts = relFacts().map(([k, v]) => si(k, v)).join("") + ["env","obj","kpi","prio"].map(k => S.open === "m:" + k ? editing : si(FM[k].label, mText(k), "open:m:" + k)).join("");
+    const acts = S.m.A.length ? sortA(S.m.A).map(a => `${a.j == null ? "—" : jl(a.j)} · ${a.name}${coll() ? ` (${rel(a.rel).name})` : ""}`).join("\n") : "";
+    return `<aside class="sum" aria-label="Brief de sortie"><h3>Brief de sortie</h3>${facts}${si("Positionnement", S.m.B.pos, null, cur === "pos")}${si("Public", S.m.B.pub, null, cur === "pub")}
+      <div class="si ${cur === "acts" ? "now" : ""}"><span class="k">Actions</span><span class="v ${acts ? "" : "empty"}" style="white-space:pre-line">${acts ? esc(acts) : "À écrire"}</span></div>
+      <div class="si"><span class="k">Reste de l'enveloppe</span><span class="v num">${eur(reste())}</span></div></aside>`;
+  },
+  mEdit(){
+    const st = W.mSteps(), i = Math.min(S.pi.m, st.length - 1), cur = st[i], n = st.length - 1;
+    if (cur === "end") return `<div class="qpane" style="max-width:none"><h2>Tout est juste ?</h2></div>${D.m(false)}<div class="row">${`<button type="button" class="btn o" data-act="pprev">Retour</button>`}</div>${sendRow("m")}`;
+    let body = "";
+    if (cur === "pos" || cur === "pub") body = `<h2><label for="w-${cur}">${FM[cur].q()}</label></h2><textarea class="ta ${S.pErr ? "bad" : ""}" id="w-${cur}" data-bind="m:${cur}">${esc(S.m.B[cur])}</textarea>`;
+    else {
+      const rows = sortA(S.m.A).map(a => S.open === "m:act:" + a.id ? `<div class="pli open">${editor("m:act:" + a.id)}</div>`
+        : `<button type="button" class="pli" data-act="open:m:act:${a.id}"><span class="j num f3" style="width:48px">${a.j == null ? "—" : jl(a.j)}</span><span class="b">${esc(a.name)}</span><span class="r sm num">${coll() ? rel(a.rel).name + " · " : ""}${a.budget ? eur(a.budget) : ""}</span></button>`).join("");
+      body = `<h2>Quelles actions, et quand ?</h2><div class="plist">${rows}${S.open === "m:act:new" ? `<div class="pli open">${editor("m:act:new")}</div>` : ""}</div><div><button type="button" class="btn o s" data-act="open:m:act:new">${I.plus} Action</button></div>`;
+    }
+    return `<div class="wiz"><div class="qpane">${W.head(i, n)}${body}${W.nav(i)}</div>${W.mSum(cur)}</div>`;
+  },
+  mRead(){ return D.m(false); },
+  // Juridique : un son par écran, puis une question par écran.
+  qSteps(){ return [...SONS.map(s => "son:" + s.id), ...QS.map(q => "q:" + q.k), "end"]; },
+  jSum(mode, cur){
+    return `<aside class="sum" aria-label="Dossier"><h3>Dossier juridique</h3>${SONS.map(s => `<div class="si ${cur === "son:" + s.id ? "now" : ""}"><span class="k" style="display:flex;align-items:center;gap:6px">${cover(s, 14)}${s.name}</span><span class="v">${S.j.P[s.id].filter(p => mode === "q" || p.w !== "pds").map(p => mode === "q" ? `${NAME[p.w]} <span class="f3">${p.r.length ? rolesTxt(p.r).toLowerCase() : "…"}</span>` : `${NAME[p.w]} <span class="f3">${agreeOf(s, p) ? low(agreeOf(s, p)) : "…"}</span>`).join("<br>")}</span></div>`).join("")}
+      ${mode === "q" ? QS.map(q => `<div class="si ${cur === "q:" + q.k ? "now" : ""}"><span class="k">${q.label}</span><span class="v ${S.j.Q[q.k] == null ? "empty" : ""}">${S.j.Q[q.k] == null ? "…" : S.j.Q[q.k] ? "Oui" : "Non"}</span></div>`).join("") : ""}</aside>`;
+  },
+  jQ(){
+    const st = W.qSteps(), i = Math.min(S.pi.jq, st.length - 1), cur = st[i], n = st.length - 1;
+    if (cur === "end") return `<div class="qpane" style="max-width:none"><h2>Tout est juste ?</h2></div>${C.jQ().replace(sendRow("q"), "")}<div class="row"><button type="button" class="btn o" data-act="pprev">Retour</button></div>${sendRow("q")}`;
+    let body;
+    if (cur.startsWith("son:")){
+      const s = sonOf(cur.slice(4));
+      body = `<div class="sonh">${cover(s, 56)}<h2>Qui a participé à « ${s.name} » ?</h2></div><div class="plist">${S.j.P[s.id].map(p => {
+        const key = `p:${s.id}:${p.w}`;
+        if (S.open === key) return `<div class="pli open"><p class="b" style="margin-bottom:10px">${NAME[p.w]}</p>${editor(key)}</div>`;
+        const inner = `<span class="av">${ini(p.w)}</span><span class="b">${NAME[p.w]}</span><span class="r ${p.r.length ? "" : S.pErr ? "err" : "waiting"}">${p.r.length ? rolesTxt(p.r) : "Rôle à choisir"}</span>`;
+        return p.g ? `<div class="pli">${inner}</div>` : `<button type="button" class="pli" data-act="open:${key}">${inner}</button>`;
+      }).join("")}${S.open === "add:" + s.id ? `<div class="pli open">${editor("add:" + s.id)}</div>` : ""}</div><div><button type="button" class="btn o s" data-act="open:add:${s.id}">${I.plus} Personne</button></div>`;
+    } else {
+      const q = QS.find(x => x.k === cur.slice(2)), v = S.j.Q[q.k];
+      body = `<h2>${q.q}</h2><div class="big2"><button type="button" class="bigc" aria-pressed="${v === false}" data-act="ansgo:${q.k}:0"><span class="b">Non</span></button><button type="button" class="bigc" aria-pressed="${v === true}" data-act="ansgo:${q.k}:1"><span class="b">Oui</span></button></div>`;
+    }
+    return `<div class="wiz"><div class="qpane">${W.head(i, n)}${body}${W.nav(i)}</div>${W.jSum("q", cur)}</div>`;
+  },
+  jC(){
+    const sl = slots(), n = sl.length, i = Math.min(S.pi.jc, n);
+    if (i >= n) return `<div class="qpane" style="max-width:none"><h2>Tout est juste ?</h2></div>${C.jC(false)}<div class="row"><button type="button" class="btn o" data-act="pprev">Retour</button></div>${sendRow("c")}`;
+    const x = sl[i], c = S.j.C[x.key] || {};
+    const cards = NATS.map(nt => `<button type="button" class="bigc" aria-pressed="${c.n === nt[0]}" data-act="natgo:${x.key}:${nt[0]}"><span class="b">${nt[1]}</span></button>`).join("");
+    const why = c.n === "none" ? `<div class="fl"><label class="lbl" for="w-why">Pourquoi aucun accord ?*</label><textarea class="ta ${S.pErr ? "bad" : ""}" id="w-why" data-bind="why:${x.key}">${esc(c.why || "")}</textarea></div>` : "";
+    return `<div class="wiz"><div class="qpane"><div class="qstep"><span class="num">Accord ${i + 1} sur ${n}</span><span class="qbar" aria-hidden="true">${sl.map((_, k) => `<i class="${k <= i ? "on" : ""}"></i>`).join("")}</span></div>
+      <div class="sonh">${cover(x.son, 56)}<span class="t"><h2>Quel accord pour ${NAME[x.p.w]} ?</h2><span class="f2">${rolesTxt(x.p.r)} sur « ${x.son.name} »</span></span></div>
+      <div class="big2">${cards}</div>${why}${W.nav(i)}</div>${W.jSum("c")}</div>`;
+  },
+  jRead(){ return D.jRead(); }
+};
+
+// ===================== Intention « Planche » =====================
+const BW = 148;
+const Pl = {
+  board(edit){
+    const all = S.m.A.filter(a => a.j != null).map(a => a.j);
+    const min = Math.min(-35, ...all) - 3, max = Math.max(7, ...all) + 4, vw = innerWidth, avail = Math.min(880, vw - (vw > 860 ? 304 : 32)) - 34;
+    const DAYPX = Math.max(16, avail / (max - min)), W0 = Math.round((max - min) * DAYPX + 32), x = j => Math.round(16 + (j - min) * DAYPX);
+    const ticks = []; for (let j = Math.ceil(min / 7) * 7; j <= max; j += 7) ticks.push(j);
+    const lanes = PJ().rels.map(r => {
+      const acts = sortA(S.m.A.filter(a => a.rel === r.id && a.j != null)), rows = [];
+      const placed = acts.map(a => { let k = rows.findIndex(end => x(a.j) - BW / 2 >= end + 6); if (k < 0){ rows.push(0); k = rows.length - 1; } rows[k] = x(a.j) + BW / 2; return { a, k }; });
+      const h = Math.max(1, rows.length) * 58 + 12;
+      const blks = placed.map(({ a, k }) => { const on = S.open === "m:act:" + a.id, st = `left:${x(a.j) - BW / 2}px;top:${6 + k * 58}px`;
+        const inner = `<span class="t">${esc(a.name)}</span><span class="s num">${jl(a.j)} · ${dd(r.d + a.j)}</span>`;
+        return edit ? `<button type="button" class="blk ${on ? "on" : ""}" style="${st}" data-act="open:m:act:${a.id}" aria-label="${esc(a.name)}, ${jl(a.j)}">${inner}</button>` : `<div class="blk" style="${st}">${inner}</div>`; }).join("");
+      const lines = ticks.map(j => `<span class="grid-l ${j === 0 ? "j0" : ""}" style="left:${x(j)}px"></span>`).join("");
+      return `<div class="lane"><span class="lh"><span class="b">${r.name}</span><span class="sm f3">${fmt(r.d)}</span></span><div class="track" style="height:${h}px">${lines}${blks}</div></div>`;
+    }).join("");
+    const axis = `<div class="axis">${ticks.map(j => `<span class="tick" style="left:${x(j)}px"><span class="${j === 0 ? "b" : ""}">${jl(j)}</span></span>`).join("")}</div>`;
+    return `<div class="board" tabindex="0" aria-label="Rétroplanning"><div class="bin" style="width:${W0}px">${lanes}${axis}</div></div>`;
+  },
+  m(edit){
+    const undated = S.m.A.filter(a => a.j == null);
+    const tray = edit ? `<div class="tray">${undated.length ? `<span class="sm f2">À dater</span>` : ""}${undated.map(a => `<button type="button" class="slot" data-act="open:m:act:${a.id}">${esc(a.name)}${coll() ? ` · ${rel(a.rel).name}` : ""}</button>`).join("")}<button type="button" class="btn o s" data-act="open:m:act:new">${I.plus} Action</button>${mErr("acts") ? `<span class="err">${mErr("acts")}</span>` : ""}</div>`
+      : undated.length ? `<p class="sm f2">À dater : ${undated.map(a => esc(a.name)).join(", ")}</p>` : "";
+    const opened = edit && S.open && S.open.startsWith("m:act:") ? `<div class="fc open">${editor(S.open)}</div>` : "";
+    const topOpen = edit && S.open && ["m:env","m:obj","m:pos","m:pub"].includes(S.open);
+    const facts = `<div class="fgrid">${relFacts().slice(0, coll() ? 0 : 1).map(([k, v]) => `<div class="fc"><span class="k">${k}</span><span class="v num">${v}</span></div>`).join("")}${C.card("env", edit)}${C.card("obj", edit, "wide")}</div>`;
+    return `${facts}<div class="notes">${C.card("pos", edit)}${C.card("pub", edit)}</div>
+      <div class="sec"><h2>Rétroplanning</h2>${Pl.board(edit)}${tray}${opened}</div>`;
+  },
+  mEdit(){ return Pl.m(true) + sendRow("m"); },
+  mRead(){ return Pl.m(false); },
+  tile(s, mode, edit){
+    const ppl = S.j.P[s.id].filter(p => mode === "q" || true);
+    const pins = ppl.map(p => {
+      const kq = `p:${s.id}:${p.w}`, kc = `c:${s.id}:${p.w}`;
+      let rl, cls = "", act = null;
+      if (mode === "q"){ rl = p.r.length ? rolesTxt(p.r) : "Rôle à choisir"; if (!p.r.length) cls = qErr(kq) ? "miss bad" : "miss"; if (edit && !p.g) act = "open:" + kq; if (S.open === kq) cls += " on"; }
+      else { const a = agreeOf(s, p); rl = p.w === "pds" ? "Artiste du label" : a || "À choisir"; if (!a && p.w !== "pds") cls = cErr(kc) ? "miss bad" : "miss"; if (edit && isSlot(p)) act = "open:" + kc; if (S.open === kc) cls += " on"; }
+      const inner = `<span class="av">${ini(p.w)}</span><span class="nm">${NAME[p.w]}</span><span class="rl">${rl}</span>`;
+      return act ? `<button type="button" class="pin ${cls}" data-act="${act}">${inner}</button>` : `<div class="pin ${cls}">${inner}</div>`;
+    }).join("");
+    const add = mode === "q" && edit ? `<button type="button" class="pin add" data-act="open:add:${s.id}" aria-label="Ajouter une personne sur « ${s.name} »"><span class="av">${I.plus}</span><span class="nm f3">Ajouter</span></button>` : "";
+    const ed = edit && S.open && (S.open.startsWith(`p:${s.id}:`) || S.open === "add:" + s.id || S.open.startsWith(`c:${s.id}:`)) ? editor(S.open) : "";
+    return `<div class="tile"><span class="cov" style="${coverStyle(s)}"><span class="nm">${s.name}</span></span><div class="pins">${pins}${add}</div>${ed}</div>`;
+  },
+  jQ(){ return `<div class="tiles">${SONS.map(s => Pl.tile(s, "q", true)).join("")}</div><div class="qrow">${QS.map(q => `<div><span>${q.q}</span>${yesNo(q.k, qErr("q:" + q.k))}</div>`).join("")}</div>` + sendRow("q"); },
+  jC(){ return `<div class="tiles">${SONS.map(s => Pl.tile(s, "c", true)).join("")}</div><div class="sec"><h2>Règles du projet</h2><p>${R.rulesP()}</p></div>` + sendRow("c"); },
+  jRead(){ return `<div class="tiles">${SONS.map(s => Pl.tile(s, "c", false)).join("")}</div><div class="sec"><h2>Le projet</h2><p>${R.qs(false)} ${R.rulesP()}</p></div>`; }
+};
+// ===================== Intention « Planche 2 » : l'icône dit le type, on glisse sur la frise, on modifie dans un panneau =====================
+// Un jeu fixe de types ; l'icône dit le type, le nom reste écrit. Pas de couleur par type : la couleur reste à ce qui demande quelque chose.
+const TSVG = d => `<svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.3" stroke-linecap="square" stroke-linejoin="miter" aria-hidden="true">${d}</svg>`;
+const TYPES = [
+  ["clip", "Clip, vidéo", "Clip", TSVG('<rect x="2" y="3" width="12" height="10"/><path d="M6.5 6v4l3.5-2z"/>')],
+  ["contenu", "Contenus réseaux", "Contenus réseaux", TSVG('<rect x="4.5" y="1.5" width="7" height="13"/><path d="M7 12h2"/>')],
+  ["playlist", "Playlisting", "Pitch aux playlists", TSVG('<path d="M2 4h8M2 7.5h8M2 11h5M12.5 3v7"/><rect x="10" y="10" width="2.5" height="2.5"/>')],
+  ["presse", "Presse", "Relations presse", TSVG('<path d="M2.5 3h9v10.5h-9zM11.5 6h2v7.5h-2M4.5 5.5h5M4.5 8h5M4.5 10.5h3"/>')],
+  ["influence", "Influence", "Campagne d'influence", TSVG('<circle cx="6" cy="5" r="2.5"/><path d="M1.5 14c.4-2.8 2.2-4.5 4.5-4.5s4.1 1.7 4.5 4.5M12.5 2v4M10.5 4h4"/>')],
+  ["visuel", "Pochette, visuel", "Pochette", TSVG('<rect x="2" y="2.5" width="12" height="11"/><path d="m2 11 3.5-3.5 3 3L11 8l3 3M10 5.5h1"/>')],
+  ["event", "Événement", "Live", TSVG('<path d="M2 4.5h12v2.2a1.5 1.5 0 0 0 0 2.6v2.2H2V9.3a1.5 1.5 0 0 0 0-2.6zM10 4.5v7"/>')],
+  ["autre", "Autre", "", TSVG('<rect x="2.5" y="2.5" width="4.5" height="4.5"/><rect x="9" y="2.5" width="4.5" height="4.5"/><rect x="2.5" y="9" width="4.5" height="4.5"/><rect x="9" y="9" width="4.5" height="4.5"/>')]
+];
+const typeOf = t => TYPES.find(x => x[0] === t) || TYPES[TYPES.length - 1];
+const dshort = t => { const d = dOf(t); return `${low(DAYS[d.getDay()])} ${dd(t)}`; };
+const P2J = [-28, -21, -14, -7, -3, 0, 7];
+let BG = { min:-38, max:11, DAYPX:20, an:20, w:156 };
+const bx = j => Math.round(16 + (j - BG.min) * BG.DAYPX);
+const ANCHOR = 20, BW2 = 156;
+const isBoard2 = () => S.int === "planche2" || S.int === "planche3";
+const editP2 = () => isBoard2() && S.mod === "mkt" && mView() === "edit";
+const Pl2 = {
+  card(a, edit, inTray){
+    const r = rel(a.rel), sub = a.j == null ? "À dater" : `${jl(a.j)} · ${dd(r.d + a.j)}`, on = S.sheet && S.sheet.aid === a.id;
+    const inner = `<span class="ic">${typeOf(a.type)[3]}</span><span class="tx"><span class="t">${esc(a.name)}</span><span class="s">${sub}</span></span>`;
+    const pos = inTray ? "" : ` style="left:${bx(a.j) - ANCHOR}px;top:${a._row * 56 + 6}px"`;
+    const label = `${esc(a.name)}, ${typeOf(a.type)[1]}, ${a.j == null ? "à dater" : jl(a.j) + ", " + fmt(r.d + a.j)}`;
+    return edit ? `<button type="button" class="blk2 ${inTray ? "static" : ""} ${on ? "on" : ""}" id="blk-${a.id}" data-aid="${a.id}" data-act="sheet:${a.id}"${pos} aria-label="${label}" aria-keyshortcuts="ArrowLeft ArrowRight">${inner}</button>`
+      : `<div class="blk2 ${inTray ? "static" : ""}"${pos} aria-label="${label}">${inner}</div>`;
+  },
+  board(edit){
+    const all = S.m.A.filter(a => a.j != null).map(a => a.j), vw = innerWidth;
+    BG.min = Math.min(-35, ...all) - 3; BG.max = Math.max(7, ...all) + 7;
+    const side = S.sheet && vw > 860 ? 380 : 0, avail = Math.min(880, vw - side - (vw > 860 ? 304 : 32)) - 34;
+    BG.DAYPX = Math.max(side ? 12 : 16, avail / (BG.max - BG.min)); BG.an = ANCHOR; BG.w = BW2;
+    const W0 = Math.round((BG.max - BG.min) * BG.DAYPX + 32), ticks = [];
+    for (let j = Math.ceil(BG.min / 7) * 7; j <= BG.max; j += 7) ticks.push(j);
+    const lanes = PJ().rels.map(r => {
+      const acts = sortA(S.m.A.filter(a => a.rel === r.id && a.j != null)), rows = [];
+      acts.forEach(a => { const L0 = bx(a.j) - ANCHOR; let k = rows.findIndex(end => L0 >= end + 6); if (k < 0){ rows.push(0); k = rows.length - 1; } rows[k] = L0 + BW2; a._row = k; });
+      const lines = ticks.map(j => `<span class="grid-l ${j === 0 ? "j0" : ""}" style="left:${bx(j)}px"></span>`).join("");
+      return `<div class="lane lane2" data-rel="${r.id}"><span class="lh"><span class="b">${r.name}</span><span class="sm f3">${fmt(r.d)}</span></span><div class="track" style="height:${Math.max(1, rows.length) * 56 + 12}px">${lines}${acts.map(a => Pl2.card(a, edit)).join("")}</div></div>`;
+    }).join("");
+    const axis = `<div class="axis">${ticks.map(j => `<span class="tick" style="left:${bx(j)}px"><span class="${j === 0 ? "b" : ""}">${jl(j)}</span></span>`).join("")}</div>`;
+    return `<div class="board" id="board2" aria-label="Rétroplanning"><div class="bin" style="width:${W0}px">${lanes}${axis}</div></div>`;
+  },
+  m(edit){
+    const undated = S.m.A.filter(a => a.j == null);
+    const tray = edit ? `<div class="tray2" id="tray2" aria-label="À dater"><span class="lbl2">À dater</span>${undated.map(a => Pl2.card(a, true, true)).join("")}</div>`
+      : undated.length ? `<p class="sm f2">À dater : ${undated.map(a => esc(a.name)).join(", ")}</p>` : "";
+    const facts = `<div class="fgrid">${relFacts().slice(0, coll() ? 0 : 1).map(([k, v]) => `<div class="fc"><span class="k">${k}</span><span class="v num">${v}</span></div>`).join("")}${C.card("env", edit)}${C.card("obj", edit, "wide")}</div>`;
+    const head = `<div class="boardrow"><h2 class="b" style="font-size:16px;line-height:24px">Rétroplanning</h2>${edit ? `<button type="button" class="btn o s" data-act="shnew">${I.plus} Action</button>` : ""}</div>`;
+    const err = mErr("acts") ? `<span class="err">${mErr("acts")}</span>` : "";
+    return `${facts}<div class="notes">${C.card("pos", edit)}${C.card("pub", edit)}</div><div class="sec">${head}${Pl2.board(edit)}${tray}${err}</div>`;
+  },
+  mEdit(){ return Pl2.m(true) + sendRow("m"); },
+  mRead(){ return Pl2.m(false); },
+  jQ(){ return Pl.jQ(); }, jC(){ return Pl.jC(); }, jRead(){ return Pl.jRead(); }
+};
+
+// Le panneau d'une action (fiche latérale) : ce qui s'y change se voit tout de suite sur la planche ; le nom se vérifie à l'enregistrement.
+function sheetHTML(){
+  const sh = S.sheet; if (!sh || !editP2()) return "";
+  const close = `<button type="button" class="icb" data-act="shclose" aria-label="Fermer"><svg width="12" height="12" viewBox="0 0 12 12" fill="none" stroke="currentColor" stroke-width="1.4"><path d="m3 3 6 6M9 3 3 9"/></svg></button>`;
+  if (sh.step === "type") return `<aside class="sheet" role="dialog" aria-label="Nouvelle action"><div class="shh"><h2>Nouvelle action</h2>${close}</div>
+    <div class="shb"><div class="types big" role="group" aria-label="Type">${TYPES.map(t => `<button type="button" class="ty" data-act="shtype:${t[0]}"><span class="ic">${t[3]}</span>${t[1]}</button>`).join("")}</div></div>
+    <div class="shf"><button type="button" class="btn o" data-act="shclose">Annuler</button></div></aside>`;
+  const a = sh.d, r = rel(a.rel);
+  const types = `<div class="fl"><span class="lbl">Type</span><div class="types" role="group" aria-label="Type">${TYPES.map(t => `<button type="button" class="ty" aria-pressed="${a.type === t[0]}" data-act="shset:type:${t[0]}"><span class="ic">${t[3]}</span>${t[1]}</button>`).join("")}</div></div>`;
+  const name = `<div class="fl"><label class="lbl" for="sh-name">Nom*</label><input class="tx-in ${sh.err ? "bad" : ""}" id="sh-name" data-bind="sh:name" value="${esc(sh.name)}">${sh.err ? `<span class="err">Nommez l'action.</span>` : ""}</div>`;
+  const pour = coll() ? `<div class="fl"><span class="lbl">Pour</span><div class="chips">${PJ().rels.map(x => chip(x.name, a.rel === x.id, "shset:rel:" + x.id)).join("")}</div></div>` : "";
+  const date = `<div class="fl"><span class="lbl">Date</span>${a.j == null ? `<span class="f2">À dater</span>` : `<div class="jstep"><button type="button" class="icb" data-act="shstep:-1" aria-label="Un jour plus tôt">‹</button><span class="val" id="sh-jval">${jl(a.j)}</span><button type="button" class="icb" data-act="shstep:1" aria-label="Un jour plus tard">›</button><span class="f2">${fmt(r.d + a.j)}</span></div>`}
+    <div class="chips">${P2J.map(j => chip(jl(j), a.j === j, "shset:j:" + j)).join("")}${chip("À dater", a.j == null, "shset:j:none")}</div></div>`;
+  const bud = `<div class="fl"><label class="lbl" for="sh-budget">Budget estimé (€ HT)</label><input class="tx-in short num" id="sh-budget" type="number" min="0" step="100" data-bind="sh:budget" value="${a.budget == null ? "" : a.budget}"></div>`;
+  const left = sh.isNew ? `<button type="button" class="btn o" data-act="shclose">Annuler</button>` : `<button type="button" class="btn o" data-act="shdel">Supprimer</button>`;
+  return `<aside class="sheet" role="dialog" aria-label="${esc(sh.name || "Nouvelle action")}"><div class="shh"><h2>${esc(sh.name || "Nouvelle action")}</h2>${close}</div>
+    <div class="shb">${types}${name}${pour}${date}${bud}</div><div class="shf">${left}<button type="button" class="btn" data-act="shsave">Enregistrer</button></div></aside>`;
+}
+function openSheet(aid){
+  const a = S.m.A.find(x => x.id === aid); if (!a) return;
+  S.sheet = { aid, isNew:false, step:"form", d:a, name:a.name, orig:a.name, err:false }; S.focus = "sh-name";
+}
+function closeSheet(){
+  const sh = S.sheet; if (!sh) return;
+  if (!sh.isNew && sh.name.trim()) sh.d.name = sh.name.trim();
+  S.focus = !sh.isNew ? "blk-" + sh.aid : null; S.sheet = null;
+}
+function snack(text, undo){ S.snack = { text, undo }; clearTimeout(toastT); toastT = setTimeout(() => { S.snack = null; render(); }, 6000); }
+const movedText = a => a.j == null ? "Placée dans « À dater »" : `Déplacée à ${jl(a.j)}`;
+
+// Glisser une action : la carte suit le pointeur et s'accroche au jour ; un repère montre le jour visé ; au lâcher, « Annuler » est proposé.
+// Souris et stylet seulement : sur un écran tactile la planche défile, on passe par le panneau.
+let DR = null, swallowClick = false;
+document.addEventListener("pointerdown", e => {
+  const el = e.target.closest && e.target.closest(".blk2[data-aid]");
+  if (!el || e.pointerType === "touch" || e.button !== 0 || !editP2()) return;
+  const r = el.getBoundingClientRect();
+  DR = { el, aid:el.dataset.aid, sx:e.clientX, sy:e.clientY, ox:e.clientX - r.left, oy:e.clientY - r.top, w:r.width, h:r.height, on:false, target:null };
+});
+document.addEventListener("pointermove", e => {
+  if (!DR) return;
+  if (!DR.on){ if (Math.hypot(e.clientX - DR.sx, e.clientY - DR.sy) < 5) return; dragStart(); }
+  dragMove(e);
+});
+document.addEventListener("pointerup", () => { if (!DR) return; const was = DR.on; if (was) dragEnd(); DR = null; if (was){ swallowClick = true; setTimeout(() => { swallowClick = false; }, 0); } });
+function dragStart(){
+  DR.on = true;
+  const g = DR.el.cloneNode(true); g.removeAttribute("id"); g.classList.remove("on", "static"); g.classList.add("ghost");
+  g.style.left = (DR.sx - DR.ox) + "px"; g.style.top = (DR.sy - DR.oy) + "px"; g.style.width = DR.w + "px";
+  document.body.appendChild(g); DR.ghost = g; DR.label = g.querySelector(".s"); DR.label0 = DR.label.textContent;
+  DR.el.classList.add("lifted"); document.body.classList.add("dragging");
+}
+function dragMove(e){
+  const a = S.m.A.find(x => x.id === DR.aid), tray = document.getElementById("tray2"), board = document.getElementById("board2");
+  const inside = (el, pad = 0) => { if (!el) return false; const r = el.getBoundingClientRect(); return e.clientX >= r.left - pad && e.clientX <= r.right + pad && e.clientY >= r.top - pad && e.clientY <= r.bottom + pad; };
+  let target = null, left = e.clientX - DR.ox, top = e.clientY - DR.oy;
+  if (inside(tray, 8)) target = { tray:true };
+  else if (inside(board)){
+    const lane = [...document.querySelectorAll(".lane2")].find(l => { const r = l.getBoundingClientRect(); return e.clientY >= r.top && e.clientY < r.bottom; });
+    if (lane){
+      const tr = lane.querySelector(".track").getBoundingClientRect();
+      let j = Math.round((left + BG.an - tr.left - 16) / BG.DAYPX + BG.min);
+      j = Math.max(BG.min + 1, Math.min(BG.max - 1, j));
+      target = { rel:lane.dataset.rel, j, track:lane.querySelector(".track") };
+      left = tr.left + bx(j) - BG.an;
+    }
+  }
+  DR.target = target; DR.ghost.style.left = left + "px"; DR.ghost.style.top = top + "px";
+  if (tray) tray.classList.toggle("over", !!(target && target.tray));
+  if (!DR.guide){ DR.guide = document.createElement("span"); DR.guide.className = "guide"; }
+  if (target && target.track){ if (DR.guide.parentNode !== target.track) target.track.appendChild(DR.guide); DR.guide.style.left = bx(target.j) + "px"; }
+  else if (DR.guide.parentNode) DR.guide.remove();
+  DR.label.textContent = !target ? DR.label0 : target.tray ? "À dater" : `${jl(target.j)} · ${dshort(rel(target.rel).d + target.j)}`;
+}
+function dragEnd(){
+  DR.ghost.remove(); if (DR.guide) DR.guide.remove(); document.body.classList.remove("dragging");
+  const a = S.m.A.find(x => x.id === DR.aid), t = DR.target, prev = { aid:a.id, j:a.j, rel:a.rel };
+  if (t && t.tray) a.j = null; else if (t){ a.j = t.j; a.rel = t.rel; }
+  if (t && (a.j !== prev.j || a.rel !== prev.rel)) snack(movedText(a) + (a.rel !== prev.rel ? ` pour « ${rel(a.rel).name} »` : ""), prev);
+  render();
+}
+
+// ===================== Intention « Planche 3 » : icônes sur les faits, icônes de la frise sans fond, zoom de la frise =====================
+const FIC = {
+  sortie:TSVG('<rect x="2" y="3" width="12" height="11"/><path d="M2 6.5h12M5 1.5v3M11 1.5v3"/>'),
+  env:TSVG('<path d="M2 4.5h10.5v9H2zM2 4.5l8.5-2.5v2.5"/><path d="M10 8.5h2.5v2H10z"/>'),
+  obj:TSVG('<circle cx="8" cy="8" r="6"/><circle cx="8" cy="8" r="3"/><path d="M8 7.5v1"/>'),
+  pos:TSVG('<circle cx="8" cy="8" r="6"/><path d="m10.5 5.5-1.5 3.5-3.5 1.5 1.5-3.5z"/>'),
+  pub:TSVG('<circle cx="6" cy="5.5" r="2.3"/><path d="M1.5 14c.4-2.6 2.2-4.2 4.5-4.2s4.1 1.6 4.5 4.2M11 3.4a2.2 2.2 0 0 1 0 4.3M12.5 9.9c1.2.5 1.9 1.9 2 4.1"/>')
+};
+// Une icône à côté du libellé de chaque fait, sans fond ni couleur ; elle reste sur l'emplacement vide.
+const withIcon = (html, ic) => html.replace('<span class="k">', `<span class="k ki">${ic}`);
+// Trois niveaux, dessinés en paires de barres verticales : serrées = vue large, espacées = vue rapprochée.
+const ZBARS = gap => { let d = "", x = 2; for (let i = 0; i < 12 && x < 19; i++){ d += `M${x} 3v10`; x += i % 2 ? gap : 1.6; } return `<svg width="22" height="16" viewBox="0 0 22 16" fill="none" stroke="currentColor" stroke-width="1.1" aria-hidden="true"><path d="${d}"/></svg>`; };
+const ZLEVELS = [["large", "Vue large", 2.4], ["normal", "Vue normale", 4.2], ["close", "Vue rapprochée", 7]];
+const ZMIN = 5, ZMAX = 64;
+const zLevelPx = (k, fit) => k === "large" ? 8 : k === "close" ? 44 : Math.max(14, Math.min(24, fit));
+const P3W = { compact:[64, 76], normal:[140, 124], close:[196, 180] };
+const reduced = () => matchMedia("(prefers-reduced-motion: reduce)").matches;
+function geom3(){
+  const all = S.m.A.filter(a => a.j != null).map(a => a.j), vw = innerWidth, side = S.sheet && editP2() && vw > 860 ? 380 : 0;
+  const dMin = Math.min(-35, ...all) - 3, dMax = Math.max(7, ...all) + 5;
+  const inner = Math.min(880, vw - side - (vw > 860 ? 304 : 32)) - 2 - 32;
+  const fit = inner / (dMax - dMin);
+  const px = Math.max(ZMIN, Math.min(ZMAX, S.z.px == null ? zLevelPx("normal", fit) : S.z.px));
+  const vis = inner / px; let min = dMin, max = dMax;
+  if (vis > dMax - dMin){ const m = S.z.min == null ? dMin - (vis - (dMax - dMin)) * .55 : S.z.min; min = Math.max(dMax - vis, Math.min(dMin, m)); max = min + vis; }
+  const mode = px < 11 ? "compact" : px >= 30 ? "close" : "normal", ic = S.ic3 !== false, w = P3W[mode][ic ? 0 : 1];
+  BG = { min, max, DAYPX:px, fit, inner, mode, w, an:ic ? 16 : Math.round(w / 2), rowH:mode === "compact" ? 44 : 56 };
+}
+const zLevelNow = () => { const px = BG.DAYPX; return ZLEVELS.find(([k]) => Math.abs(zLevelPx(k, BG.fit) - px) < .6); };
+const Pl3 = {
+  card(a, edit, inTray){
+    const r = rel(a.rel), mode = inTray ? "normal" : BG.mode, ic = S.ic3 !== false, on = S.sheet && S.sheet.aid === a.id;
+    const sub = a.j == null ? "À dater" : mode === "close" ? `${jl(a.j)} · ${dshort(r.d + a.j)}` : mode === "compact" ? jl(a.j) : `${jl(a.j)} · ${dd(r.d + a.j)}`;
+    const showName = !(mode === "compact" && ic);
+    const inner = `${ic ? `<span class="ic">${typeOf(a.type)[3]}</span>` : ""}<span class="tx">${showName ? `<span class="t">${esc(a.name)}</span>` : ""}<span class="s">${sub}</span></span>`;
+    const w = inTray ? P3W.normal[ic ? 0 : 1] : BG.w;
+    const pos = inTray ? ` style="width:${w}px"` : ` style="left:${bx(a.j) - BG.an}px;top:${a._row * BG.rowH + 6}px;width:${w}px;view-transition-name:c-${a.id}"`;
+    const label = `${esc(a.name)}, ${typeOf(a.type)[1]}, ${a.j == null ? "à dater" : jl(a.j) + ", " + fmt(r.d + a.j)}`;
+    const cls = `blk2 p3 m-${mode} ${ic ? "" : "noic"} ${inTray ? "static" : ""} ${on ? "on" : ""}`;
+    const tip = mode === "compact" && ic ? ` data-tip="${esc(a.name)}"` : "";
+    return edit ? `<button type="button" class="${cls}" id="blk-${a.id}" data-aid="${a.id}" data-act="sheet:${a.id}"${pos}${tip} aria-label="${label}" aria-keyshortcuts="ArrowLeft ArrowRight">${inner}</button>`
+      : `<div class="${cls}"${pos}${tip} tabindex="0" aria-label="${label}">${inner}</div>`;
+  },
+  board(edit){
+    geom3();
+    const W0 = Math.round((BG.max - BG.min) * BG.DAYPX + 32), step = BG.mode === "compact" ? 14 : BG.mode === "close" ? 1 : 7, ticks = [];
+    for (let j = Math.ceil(BG.min / step) * step; j <= BG.max; j += step) ticks.push(j);
+    if (!ticks.includes(0)) ticks.push(0);
+    const single = !coll();
+    const lanes = PJ().rels.map(r => {
+      const acts = sortA(S.m.A.filter(a => a.rel === r.id && a.j != null)), rows = [];
+      acts.forEach(a => { const L0 = bx(a.j) - BG.an; let k = rows.findIndex(end => L0 >= end + 6); if (k < 0){ rows.push(0); k = rows.length - 1; } rows[k] = L0 + BG.w; a._row = k; });
+      const lines = ticks.map(j => `<span class="grid-l ${j === 0 ? "j0" : ""}" style="left:${bx(j)}px"></span>`).join("");
+      return `<div class="lane lane2" data-rel="${r.id}"><span class="lh"><span class="b">${r.name}</span><span class="sm f3">${fmt(r.d)}</span></span><div class="track" style="height:${Math.max(1, rows.length) * BG.rowH + 12}px">${lines}${acts.map(a => Pl3.card(a, edit)).join("")}</div></div>`;
+    }).join("");
+    const lab = j => BG.mode === "close" && single ? `<span class="${j === 0 ? "b" : ""}">${jl(j)}</span><span class="wd">${low(DAYS[dOf(j).getDay()]).replace(".", "")}</span>` : `<span class="${j === 0 ? "b" : ""}">${jl(j)}</span>`;
+    const axis = `<div class="axis ${BG.mode === "close" && single ? "tall" : ""}">${ticks.map(j => `<span class="tick" style="left:${bx(j)}px">${lab(j)}</span>`).join("")}</div>`;
+    return `<div class="board board3" id="board2" tabindex="0" aria-label="Rétroplanning" aria-keyshortcuts="+ - 0"><div class="bin" style="width:${W0}px">${lanes}${axis}</div></div>`;
+  },
+  zoom(){
+    const cur = zLevelNow(), fitOver = BG.DAYPX > BG.fit + .5;
+    return `<div class="zoom">${fitOver ? `<button type="button" class="btn o s" data-act="zoomfit">Ajuster</button>` : ""}<span class="seg zseg" role="group" aria-label="Échelle de la frise">${ZLEVELS.map(([k, l, g]) => `<button type="button" aria-pressed="${!!cur && cur[0] === k}" data-act="zoom:${k}" aria-label="${l}" title="${l}">${ZBARS(g)}</button>`).join("")}</span></div>`;
+  },
+  m(edit){
+    const undated = S.m.A.filter(a => a.j == null);
+    const board = Pl3.board(edit);
+    const tray = edit ? `<div class="tray2" id="tray2" aria-label="À dater"><span class="lbl2">À dater</span>${undated.map(a => Pl3.card(a, true, true)).join("")}</div>`
+      : undated.length ? `<p class="sm f2">À dater : ${undated.map(a => esc(a.name)).join(", ")}</p>` : "";
+    const rels = relFacts().slice(0, coll() ? 0 : 1).map(([k, v]) => `<div class="fc"><span class="k ki">${FIC.sortie}${k}</span><span class="v num">${v}</span></div>`).join("");
+    const facts = `<div class="fgrid">${rels}${withIcon(C.card("env", edit), FIC.env)}${withIcon(C.card("obj", edit, "wide"), FIC.obj)}</div>`;
+    const head = `<div class="boardrow"><h2 class="b" style="font-size:16px;line-height:24px">Rétroplanning</h2><div class="row">${Pl3.zoom()}${edit ? `<button type="button" class="btn o s" data-act="shnew">${I.plus} Action</button>` : ""}</div></div>`;
+    const err = mErr("acts") ? `<span class="err">${mErr("acts")}</span>` : "";
+    return `${facts}<div class="notes">${withIcon(C.card("pos", edit), FIC.pos)}${withIcon(C.card("pub", edit), FIC.pub)}</div><div class="sec">${head}${board}${tray}${err}</div>`;
+  },
+  mEdit(){ return Pl3.m(true) + sendRow("m"); },
+  mRead(){ return Pl3.m(false); },
+  jQ(){ return Pl.jQ(); }, jC(){ return Pl.jC(); }, jRead(){ return Pl.jRead(); }
+};
+
+// Changer d'échelle en gardant un jour sous le même point de la frise (le curseur, ou le milieu pour le contrôle).
+// Sans curseur (contrôle, clavier), la sortie J sert de repère, aux trois quarts de la largeur : on voit ce qui la précède.
+function zoomTo(px, clientX){
+  const b = document.getElementById("board2"); if (!b) return;
+  const r = b.getBoundingClientRect(), off = clientX == null ? r.width * .75 : clientX - r.left - 1;
+  const day = clientX == null ? 0 : (off + b.scrollLeft - 16) / BG.DAYPX + BG.min;
+  S.z.px = Math.max(ZMIN, Math.min(ZMAX, px));
+  S.z.min = day - (off - 16) / S.z.px;
+  geom3();
+  S.z.scroll = Math.max(0, 16 + (day - BG.min) * BG.DAYPX - off);
+}
+function renderZoom(){ if (document.startViewTransition && !reduced()) document.startViewTransition(() => render()); else render(); }
+const overBoard = (x, y) => { const b = document.getElementById("board2"); if (!b || S.int !== "planche3") return false; const r = b.getBoundingClientRect(); return x >= r.left && x <= r.right && y >= r.top && y <= r.bottom; };
+// Pincement au pavé tactile : Chrome et Firefox envoient « wheel » avec ctrlKey ; on ne l'arrête que sur la planche.
+addEventListener("wheel", e => {
+  if (!e.ctrlKey || !overBoard(e.clientX, e.clientY)) return;
+  e.preventDefault(); zoomTo(BG.DAYPX * Math.exp(-e.deltaY * .01), e.clientX); render();
+}, { passive:false });
+// Safari : gesturestart / gesturechange.
+let G0 = null;
+addEventListener("gesturestart", e => { if (!overBoard(e.clientX, e.clientY)) return; e.preventDefault(); G0 = { px:BG.DAYPX, x:e.clientX }; });
+addEventListener("gesturechange", e => { if (!G0) return; e.preventDefault(); zoomTo(G0.px * e.scale, G0.x); render(); });
+addEventListener("gestureend", () => { G0 = null; });
+// Téléphone : pincement à deux doigts sur la planche (la planche refuse le zoom de la page, elle garde le défilement).
+const TP = new Map(); let T0 = null;
+document.addEventListener("pointerdown", e => { if (e.pointerType !== "touch" || !overBoard(e.clientX, e.clientY)) return; TP.set(e.pointerId, { x:e.clientX, y:e.clientY }); if (TP.size === 2){ const [a, b] = [...TP.values()]; T0 = { d:Math.hypot(a.x - b.x, a.y - b.y), px:BG.DAYPX, x:(a.x + b.x) / 2 }; } });
+document.addEventListener("pointermove", e => { if (!TP.has(e.pointerId)) return; TP.set(e.pointerId, { x:e.clientX, y:e.clientY }); if (T0 && TP.size === 2){ const [a, b] = [...TP.values()]; const d = Math.hypot(a.x - b.x, a.y - b.y); if (d > 10){ zoomTo(T0.px * d / T0.d, T0.x); render(); } } });
+const tpEnd = e => { TP.delete(e.pointerId); if (TP.size < 2) T0 = null; };
+document.addEventListener("pointerup", tpEnd); document.addEventListener("pointercancel", tpEnd);
+document.addEventListener("scroll", e => { if (e.target && e.target.id === "board2" && S.int === "planche3") S.z.scroll = e.target.scrollLeft; }, true);
+
+const REND = { lignes:L, redige:R, doc:D, cartes:C, pas:W, planche:Pl, planche2:Pl2, planche3:Pl3 };
+
+// ————— Rendu —————
+function render(){
+  document.getElementById("app").innerHTML = `<div class="shell">${rail()}${pnav()}<div class="main">${topBar()}<div class="content">${page()}</div></div></div>${bar()}${sheetHTML()}${S.snack ? `<div class="toast snack" role="status"><span>${esc(S.snack.text)}</span><button type="button" data-act="undo">Annuler</button></div>` : S.toast ? `<div class="toast" role="status">${esc(S.toast)}</div>` : ""}`;
+  document.body.classList.toggle("has-sheet", !!(S.sheet && editP2()));
+  if (S.int === "planche3"){ const b = document.getElementById("board2"); if (b) b.scrollLeft = S.z.scroll || 0; }
+  placePop();
+  if (S.haloOn){ const v = document.querySelector(".view"); if (v){ v.classList.add("halo"); } S.haloOn = false; }
+  if (S.focus){ const el = document.getElementById(S.focus); if (el){ el.focus(); if (el.setSelectionRange && el.type !== "number"){ const n = el.value.length; try { el.setSelectionRange(n, n); } catch(e){} } } S.focus = null; }
+}
+function placePop(){
+  const pp = document.getElementById("pop"), box = document.getElementById("redige");
+  const tk = S.open && document.getElementById("t-" + S.open.replace(/:/g, "-").replace(/-new-.*$/, "-new"));
+  if (!pp || !box) return;
+  const b = box.getBoundingClientRect();
+  if (!tk){ pp.style.left = "0px"; pp.style.top = (b.height + 8) + "px"; return; }
+  const r = tk.getClientRects()[0] || tk.getBoundingClientRect();
+  pp.style.left = Math.max(0, Math.min(r.left - b.left, b.width - pp.offsetWidth)) + "px";
+  // Sous le mot ; au-dessus s'il n'y a plus la place en bas de la page.
+  const tr = tk.getBoundingClientRect(), below = tr.bottom - b.top + 6, docBottom = document.documentElement.scrollHeight - scrollY - b.top;
+  pp.style.top = (below + pp.offsetHeight > docBottom - 200 && tr.top - b.top > pp.offsetHeight + 6 ? tr.top - b.top - pp.offsetHeight - 6 : below) + "px";
+}
+function rail(){
+  const b = (ic, on) => `<button type="button" class="${on ? "on" : ""}" aria-label="Section de l'app" tabindex="-1">${ic}</button>`;
+  return `<nav class="rail" aria-label="Navigation principale"><div class="brand">N</div>${b(I.home)}${b(I.spark)}${b(I.brief)}${b(I.cal)}${b(I.folder, true)}${b(I.people)}<div class="me">${P[S.role].ini}</div></nav>`;
+}
+function pnav(){
+  const mk = S.mod === "mkt", proj = mk ? PJ() : PROJ.mic;
+  const it = (label, cur, o = {}) => `<button type="button" ${cur ? 'aria-current="page"' : 'aria-disabled="true" tabindex="-1"'}>${o.dot != null ? `<span class="dot ${o.dot}"></span>` : ""}${label}${o.n ? `<span class="cnt">${o.n}</span>` : ""}</button>`;
+  const mine = mk ? (mView() === "edit" || mView() === "decide" ? 1 : 0) : (["q","c","decide"].includes(jView()) ? 1 : 0);
+  const coll2 = !mk || coll();
+  return `<nav class="pnav ${S.drawer ? "open" : ""}" aria-label="Projet"><div class="proj">${proj.name} ${I.updown}</div>
+    ${it("Vue d'ensemble")}${coll2 ? it("Titres") + it("Plans de sortie") : ""}${it("Cadrage", false, { dot:"ok" })}
+    <div class="grp">Workflows</div>${it("Master", false, { dot:"on" })}${it("Juridique", !mk, { dot:"on", n:!mk && mine ? mine : 0 })}${it("Marketing", mk, { dot:"on", n:mk && mine ? mine : 0 })}${it("Distribution", false, { dot:"" })}
+    <div class="grp">Pilotage</div>${it("Travail")}${it("Notes")}${it("Sessions studio")}${it("Validations")}${it("Budget")}</nav>`;
+}
+function topBar(){
+  const mb = `<button type="button" class="mbtn" data-act="drawer" aria-label="Ouvrir la navigation du projet">${I.menu}</button>`;
+  const cr = S.mod === "mkt" ? `<span>Marketing</span><span class="sep">/</span><span class="cur">Stratégie</span>`
+    : `<span>Juridique</span><span class="sep">/</span><span>Projet</span><span class="sep">/</span><span class="cur">${jStep() === "q" ? "Questions sur les sons" : "Confirmation"}</span>`;
+  return `<header class="top">${mb}<nav class="crumbs" aria-label="Fil d'Ariane">${cr}</nav></header>`;
+}
+const jStep = () => { const v = jView(); return v === "q" || (v === "wait" && S.j.st === "q") ? "q" : "c"; };
+function frieze(){
+  if (S.mod === "mkt"){
+    const done = S.m.st === "validated";
+    return `<ol class="frz" aria-label="Étapes de la Stratégie"><li class="done"><button type="button" disabled><span class="pt" aria-hidden="true">${I.check}</span><span class="nm">Démarrer<span class="sr"> (fait)</span></span></button></li>
+      <li class="${done ? "done" : "cur"}"><button type="button" disabled aria-current="step"><span class="pt" aria-hidden="true">${done ? I.check : ""}</span><span class="nm">Brief de sortie</span></button></li></ol>`;
+  }
+  const st = S.j.st, qDone = st !== "q", cDone = st === "validated", step = jStep();
+  const li = (id, nm, done, cur, can) => `<li class="${done ? "done" : ""} ${cur ? "cur" : ""}"><button type="button" ${can ? `data-act="jstep:${id}"` : "disabled"} ${cur ? 'aria-current="step"' : ""}><span class="pt" aria-hidden="true">${done ? I.check : ""}</span><span class="nm">${nm}${done ? '<span class="sr"> (fait)</span>' : ""}</span></button></li>`;
+  const canBack = S.role === "cp" && st === "c";
+  return `<ol class="frz" aria-label="Étapes du projet">${li("q", "Questions sur les sons", qDone && !(step === "q"), step === "q", canBack)}${li("c", "Confirmation", cDone, step === "c" && !cDone, canBack && S.j.back)}${li("r", "Prêt pour la sortie", cDone, false, false)}</ol>`;
+}
+function qfq(){
+  const m = S.menu === "qfq" ? `<div class="menu" role="dialog" aria-label="Qui fait quoi">
+    <div class="mi"><span class="b">Lina Haddad</span><span class="sm f2">${S.mod === "mkt" ? "Écrit le Brief de sortie et l'envoie" : "Répond aux questions et prépare la confirmation"}</span></div>
+    <div class="mi"><span class="b">Claire Morel</span><span class="sm f2">${S.mod === "mkt" ? "Valide la stratégie" : "Valide le dossier"}</span></div></div>` : "";
+  return `<span class="pick"><button type="button" class="btn o s" data-act="menu:qfq" aria-expanded="${S.menu === "qfq"}">${S.mod === "mkt" ? "Qui fait quoi" : "Participations et contrats"}</button>${m}</span>`;
+}
+function page(){
+  const R0 = REND[S.int], mk = S.mod === "mkt";
+  let pre = S.flash ? `<div class="result" role="status">${I.check}<span>${esc(S.flash)}</span></div>` : "";
+  let body = "";
+  if (mk){
+    const v = mView();
+    if (v === "edit" && S.m.note) pre += `<div class="note">Claire Morel (demander une modification) : « ${esc(S.m.note)} »</div>`;
+    if (v === "wait") pre += `<p class="waiting">En attente de Lina Haddad : écrire le Brief de sortie.</p>`;
+    if (v === "read" && S.m.st === "sent" && !S.flash) pre += `<p class="waiting">En attente de Claire Morel : valider la stratégie.</p>`;
+    body = v === "edit" ? R0.mEdit() : v === "wait" ? "" : R0.mRead() + (v === "decide" ? decision() : "");
+  } else {
+    const v = jView();
+    if (v === "c" && S.j.note) pre += `<div class="note">Claire Morel (demander une modification) : « ${esc(S.j.note)} »</div>`;
+    if (v === "wait") pre += `<p class="waiting">En attente de Lina Haddad : ${S.j.st === "q" ? "répondre aux questions sur les sons" : "confirmer le dossier"}.</p>`;
+    if (v === "read" && S.j.st === "sent" && !S.flash) pre += `<p class="waiting">En attente de Claire Morel : valider le dossier.</p>`;
+    body = v === "q" ? R0.jQ() : v === "c" ? R0.jC() : v === "wait" ? "" : R0.jRead() + (v === "decide" ? decision() : "");
+  }
+  return `<div class="obj"><div class="head"><h1>${mk ? "Stratégie" : "Projet"}</h1>${qfq()}</div>${frieze()}<section class="view" aria-label="${mk ? "Brief de sortie" : "Dossier"}">${pre}${body}</section></div>`;
+}
+
+// Barre du proto
+function bar(){
+  const as = S.menu === "as" ? `<div class="pmenu">${["cp","dg"].map(r => `<button type="button" data-act="as:${r}"><span>${P[r].name}</span><small>${P[r].role}</small></button>`).join("")}</div>` : "";
+  const go = S.menu === "goto" ? `<div class="pmenu">${Object.keys(MOMENTS).map(m => `<button type="button" data-act="goto:${m}"><span>${MOMENTS[m].label}</span><small>${MOMENTS[m].mod === "mkt" ? "Marketing" : "Juridique"} · ${P[MOMENTS[m].role].name.split(" ")[0]}</small></button>`).join("")}</div>` : "";
+  const th = document.documentElement.getAttribute("data-theme");
+  const projSeg = S.mod === "mkt" ? `<span class="vsep"></span>${["neons","mic"].map(p => `<button type="button" aria-pressed="${S.proj === p}" data-act="proj:${p}">${PROJ[p].label}</button>`).join("")}` : "";
+  return `<div class="pbar" role="region" aria-label="Commandes du prototype">
+    <div class="r1">${[["mkt","Marketing"],["jur","Juridique"]].map(([m, l]) => `<button type="button" aria-pressed="${S.mod === m}" data-act="mod:${m}">${l}</button>`).join("")}<span class="vsep"></span>
+      ${INTS.map(([k, l]) => `<button type="button" aria-pressed="${S.int === k}" data-act="int:${k}">${l}${RECO[S.mod] === k ? '<span class="rec">Recommandé</span>' : ""}</button>`).join("")}</div>
+    <div class="r1"><span class="pm"><button type="button" data-act="menu:as" aria-expanded="${S.menu === "as"}">Voir comme ${P[S.role].name.split(" ")[0]}</button>${as}</span>
+      <span class="pm"><button type="button" data-act="menu:goto" aria-expanded="${S.menu === "goto"}">Aller à</button>${go}</span>${projSeg}${S.int === "planche3" && S.mod === "mkt" ? `<span class="vsep"></span><span class="nm">Icônes sur la frise</span>${[["on","avec"],["off","sans"]].map(([v, l]) => `<button type="button" aria-pressed="${(S.ic3 !== false) === (v === "on")}" data-act="ic3:${v}">${l}</button>`).join("")}` : ""}<span class="sp"></span>
+      <button type="button" data-act="theme">${th === "dark" ? "Sombre" : th === "light" ? "Clair" : "Thème auto"}</button><button type="button" data-act="reset">Recommencer</button></div>
+    <div class="ln">${DESC[S.int][S.mod]}</div></div>`;
+}
+
+// ————— Gestes —————
+let toastT;
+function toast(t){ S.toast = t; clearTimeout(toastT); toastT = setTimeout(() => { S.toast = null; render(); }, 2600); }
+function openKey(k){
+  S.open = k; S.eErr = {}; const [ns, a, b, c] = k.split(":");
+  if (ns === "m"){
+    if (a === "act"){
+      if (b === "new"){ S.open = "m:act:new"; S.edit = { name:"", rel:c || PJ().rels[0].id, j:null, budget:"" }; S.focus = "e-name"; }
+      else { const x = S.m.A.find(q => q.id === b); S.edit = { name:x.name, rel:x.rel, j:x.j, budget:x.budget == null ? "" : x.budget }; S.focus = "e-name"; }
+    } else { S.edit = { v:S.m.B[a] }; S.focus = "e-v"; }
+  } else if (ns === "p"){ const p = S.j.P[a].find(q => q.w === b); S.edit = { r:[...p.r] }; }
+  else if (ns === "add"){ S.edit = { w:null, r:[] }; }
+  else if (ns === "c"){ const c0 = S.j.C[a + ":" + b] || {}; S.edit = { n:c0.n || null, why:c0.why || "" }; }
+  else if (ns === "q"){ S.edit = {}; }
+}
+function save(){
+  const k = S.open; if (!k) return; const [ns, a, b] = k.split(":"), e = S.edit;
+  if (ns === "m"){
+    if (a === "act"){
+      if (!String(e.name || "").trim()){ S.eErr = { name:"Nommez l'action." }; S.focus = "e-name"; return render(); }
+      const bud = e.budget === "" || e.budget == null ? null : Math.max(0, Number(e.budget));
+      if (b === "new") S.m.A.push({ id:"n" + (++S.m.n), type:"autre", name:e.name.trim(), rel:e.rel, j:e.j, budget:bud });
+      else Object.assign(S.m.A.find(q => q.id === b), { name:e.name.trim(), rel:e.rel, j:e.j, budget:bud });
+    } else {
+      const f = FM[a]; let v = f.type === "money" ? Math.max(0, Number(e.v) || 0) : String(e.v || "").trim();
+      if (S.m.B[a] !== v && S.m.src[a]) S.m.src[a] = "Modifié par Lina Haddad";
+      S.m.B[a] = v;
+    }
+  } else if (ns === "p"){
+    if (!e.r.length){ S.eErr = { r:"Choisissez au moins un rôle." }; return render(); }
+    S.j.P[a].find(q => q.w === b).r = [...e.r];
+  } else if (ns === "add"){
+    const er = {}; if (!e.w) er.w = "Choisissez une personne."; if (!e.r.length) er.r = "Choisissez au moins un rôle.";
+    if (Object.keys(er).length){ S.eErr = er; return render(); }
+    S.j.P[a].push({ w:e.w, r:[...e.r] });
+  } else if (ns === "c"){
+    const er = {}; if (!e.n) er.n = `Choisissez l'accord de ${NAME[b]}.`; else if (e.n === "none" && !String(e.why || "").trim()) er.why = `Dites pourquoi ${NAME[b]} n'a pas besoin d'accord.`;
+    if (Object.keys(er).length){ S.eErr = er; return render(); }
+    S.j.C[a + ":" + b] = { n:e.n, why:e.n === "none" ? e.why.trim() : "" };
+  }
+  S.open = null; S.edit = {}; S.eErr = {}; render();
+}
+function removeOpen(){
+  const [ns, a, b] = S.open.split(":");
+  if (ns === "m" && a === "act"){ S.m.A = S.m.A.filter(q => q.id !== b); toast("Action retirée."); }
+  if (ns === "p"){ S.j.P[a] = S.j.P[a].filter(q => q.w !== b); delete S.j.C[a + ":" + b]; }
+  S.open = null; render();
+}
+function send(kind){
+  S.open = null;
+  if (kind === "m"){
+    S.m.tried = true; const miss = Object.keys(mMiss());
+    if (miss.length){ if (S.int === "pas") S.pi.m = miss.includes("pos") ? 0 : miss.includes("pub") ? 1 : 2; return render(); }
+    S.m.st = "sent"; S.m.tried = false; S.flash = "Brief envoyé. En attente de Claire Morel : valider la stratégie."; return render();
+  }
+  if (kind === "q"){
+    S.j.triedQ = true; const miss = qMiss();
+    if (Object.keys(miss).length){ if (S.int === "pas"){ const st = W.qSteps(); const first = st.findIndex(x => x.startsWith("son:") ? Object.keys(miss).some(m => m.startsWith("p:" + x.slice(4) + ":")) : miss[x]); if (first >= 0) S.pi.jq = first; S.pErr = "Une réponse manque."; } return render(); }
+    S.j.triedQ = false; if (S.j.back){ S.j.back = false; toast("Réponses enregistrées"); return render(); }
+    S.j.st = "c"; S.pi.jc = 0; toast("Réponses enregistrées"); return render();
+  }
+  S.j.triedC = true; const cm = cMiss();
+  if (Object.keys(cm).length){ if (S.int === "pas"){ S.pi.jc = slots().findIndex(x => cm["c:" + x.key]); S.pErr = cm["c:" + slots()[S.pi.jc].key]; } return render(); }
+  S.j.st = "sent"; S.j.triedC = false; S.flash = "Dossier envoyé. En attente de Claire Morel : valider le dossier."; render();
+}
+function pnext(){
+  S.pErr = null;
+  if (S.mod === "mkt"){
+    const cur = W.mSteps()[S.pi.m];
+    if ((cur === "pos" || cur === "pub") && !S.m.B[cur].trim()){ S.pErr = FM[cur].err; S.focus = "w-" + cur; return render(); }
+    if (cur === "acts" && !S.m.A.length){ S.pErr = "Ajoutez au moins une action."; return render(); }
+    S.pi.m++; S.open = null; if (W.mSteps()[S.pi.m] === "pub") S.focus = "w-pub"; return render();
+  }
+  if (jView() === "q"){
+    const cur = W.qSteps()[S.pi.jq];
+    if (cur.startsWith("son:") && S.j.P[cur.slice(4)].some(p => !p.r.length)){ S.pErr = "Choisissez le rôle de chaque personne."; return render(); }
+    if (cur.startsWith("q:") && S.j.Q[cur.slice(2)] == null){ S.pErr = "Répondez pour continuer."; return render(); }
+    S.pi.jq++; S.open = null; return render();
+  }
+  const x = slots()[S.pi.jc], c = x && S.j.C[x.key];
+  if (x && (!c || !c.n)){ S.pErr = `Choisissez l'accord de ${NAME[x.p.w]}.`; return render(); }
+  if (x && c.n === "none" && !(c.why || "").trim()){ S.pErr = `Dites pourquoi ${NAME[x.p.w]} n'a pas besoin d'accord.`; S.focus = "w-why"; return render(); }
+  S.pi.jc++; render();
+}
+
+document.addEventListener("input", e => {
+  const b = e.target.dataset && e.target.dataset.bind; if (!b) return;
+  if (b === "reason") S.reason = e.target.value;
+  else if (b.startsWith("m:")) S.m.B[b.slice(2)] = e.target.value;
+  else if (b === "sh:name" && S.sheet){ S.sheet.name = e.target.value; const t = document.querySelector(`#blk-${S.sheet.aid} .t`); if (t && e.target.value.trim()) t.textContent = e.target.value; }
+  else if (b === "sh:budget" && S.sheet){ const v = e.target.value; S.sheet.d.budget = v === "" ? null : Math.max(0, Number(v)); }
+  else if (b.startsWith("why:")){ const k = b.slice(4); S.j.C[k] = { ...(S.j.C[k] || {}), why:e.target.value }; }
+  else S.edit[b] = e.target.value;
+});
+document.addEventListener("keydown", e => {
+  if (e.key === "Escape"){ if (S.sheet){ closeSheet(); render(); return; } if (S.open || S.menu || S.drawer){ S.open = null; S.menu = null; S.drawer = false; render(); } }
+  if ((e.key === "ArrowLeft" || e.key === "ArrowRight") && e.target.matches && e.target.matches(".blk2[data-aid]") && editP2()){
+    const a = S.m.A.find(x => x.id === e.target.dataset.aid); if (!a || a.j == null) return;
+    e.preventDefault(); const prev = { aid:a.id, j:a.j, rel:a.rel };
+    a.j = Math.max(BG.min + 1, Math.min(BG.max - 1, a.j + (e.key === "ArrowRight" ? 1 : -1) * (e.shiftKey ? 7 : 1)));
+    snack(movedText(a), prev); S.focus = "blk-" + a.id; render(); return;
+  }
+  if (S.int === "planche3" && e.target.id === "board2" && ["+", "=", "-", "0"].includes(e.key)){
+    e.preventDefault(); geom3();
+    if (e.key === "0"){ S.z.px = BG.fit; S.z.min = null; S.z.scroll = 0; } else zoomTo(BG.DAYPX * (e.key === "-" ? 1 / 1.4 : 1.4));
+    S.focus = "board2"; return renderZoom();
+  }
+  if (e.key === "Enter" && e.target.id === "sh-name" && S.sheet){ e.preventDefault(); e.target.closest(".sheet").querySelector('[data-act="shsave"]').click(); return; }
+  if (e.key === "Enter" && e.target.matches && e.target.matches("input.tx-in") && S.open){ e.preventDefault(); save(); }
+  if ((e.key === "Enter" || e.key === " ") && e.target.matches && e.target.matches('span[role="button"][data-act]')){ e.preventDefault(); e.target.click(); }
+});
+document.addEventListener("click", e => {
+  if (swallowClick){ swallowClick = false; return; }
+  const el = e.target.closest("[data-act]");
+  if (!el){
+    let ch = false;
+    if (S.sheet && !e.target.closest(".sheet")){ closeSheet(); ch = true; }
+    if (S.menu && !e.target.closest(".pmenu,.menu")){ S.menu = null; ch = true; }
+    if (S.drawer && !e.target.closest(".pnav")){ S.drawer = false; ch = true; }
+    if (S.open && S.int === "redige" && !e.target.closest("#pop")){ S.open = null; ch = true; }
+    if (ch) render();
+    return;
+  }
+  const a = el.dataset.act, [c0, c1, c2, c3] = a.split(":");
+  if (c0 !== "menu" && c0 !== "as" && c0 !== "goto") S.menu = null;
+  switch (c0){
+    case "open": { const key = a.slice(5); if (S.open === key && S.int === "redige"){ S.open = null; break; } openKey(key); break; }
+    case "close": S.open = null; S.eErr = {}; break;
+    case "save": return save();
+    case "remove": return removeOpen();
+    case "pick":
+      if (c1 === "j") S.edit.j = c2 === "none" ? null : Number(c2);
+      else if (c1 === "rel") S.edit.rel = c2;
+      else if (c1 === "w") S.edit.w = c2;
+      else if (c1 === "n") S.edit.n = c2;
+      break;
+    case "tog": { const r = S.edit.r; S.edit.r = r.includes(c2) ? r.filter(x => x !== c2) : [...r, c2]; break; }
+    case "ans": { const v = c2 === "x" ? !S.j.Q[c1] : c2 === "1"; S.j.Q[c1] = v; if (S.open === "q:" + c1) S.open = null; break; }
+    case "ansgo": S.j.Q[c1] = c2 === "1"; S.pErr = null; S.pi.jq++; break;
+    case "natgo": { const key = c1 + ":" + c2, prev = S.j.C[key] || {}; S.j.C[key] = { n:c3, why:prev.why || "" }; S.pErr = null; if (c3 !== "none") S.pi.jc++; else S.focus = "w-why"; break; }
+    case "sheet": S.snack = null; if (S.sheet && S.sheet.isNew) S.sheet = null; if (S.sheet) closeSheet(); openSheet(c1); break;
+    case "shnew": S.snack = null; S.sheet = { isNew:true, step:"type", d:null, name:"", err:false }; break;
+    case "shtype": { const t = typeOf(c1); S.sheet = { isNew:true, step:"form", d:{ id:"n" + (++S.m.n), type:c1, name:t[2], rel:PJ().rels[0].id, j:null, budget:null }, name:t[2], err:false }; S.focus = "sh-name"; break; }
+    case "shset": { const d = S.sheet.d; if (c1 === "type") d.type = c2; else if (c1 === "rel") d.rel = c2; else if (c1 === "j") d.j = c2 === "none" ? null : Number(c2); break; }
+    case "shstep": { const d = S.sheet.d; d.j = Math.max(BG.min + 1, Math.min(BG.max - 1, d.j + Number(c1))); break; }
+    case "shclose": closeSheet(); break;
+    case "shsave": {
+      const sh = S.sheet; if (!sh.name.trim()){ sh.err = true; S.focus = "sh-name"; break; }
+      sh.d.name = sh.name.trim(); if (sh.isNew){ S.m.A.push(sh.d); sh.aid = sh.d.id; sh.isNew = false; toast("Action ajoutée"); }
+      S.sheet = null; S.focus = "blk-" + sh.d.id; break;
+    }
+    case "shdel": { const sh = S.sheet, i = S.m.A.findIndex(x => x.id === sh.aid), a0 = S.m.A[i]; a0.name = sh.orig; S.m.A.splice(i, 1); S.sheet = null; snack("Action supprimée", { restore:a0, idx:i }); break; }
+    case "undo": { const u = S.snack && S.snack.undo; if (u){ if (u.restore) S.m.A.splice(u.idx, 0, u.restore); else { const a = S.m.A.find(x => x.id === u.aid); if (a){ a.j = u.j; a.rel = u.rel; S.focus = "blk-" + a.id; } } } S.snack = null; break; }
+    case "zoom": { geom3(); zoomTo(zLevelPx(c1, BG.fit)); if (c1 === "large") S.z.min = null; return renderZoom(); }
+    case "zoomfit": geom3(); S.z.px = BG.fit; S.z.min = null; S.z.scroll = 0; return renderZoom();
+    case "ic3": S.ic3 = c1 === "on"; break;
+    case "pnext": return pnext();
+    case "pprev": S.pErr = null; S.open = null; if (S.mod === "mkt") S.pi.m = Math.max(0, S.pi.m - 1); else if (jView() === "q") S.pi.jq = Math.max(0, S.pi.jq - 1); else S.pi.jc = Math.max(0, S.pi.jc - 1); break;
+    case "send": return send(c1);
+    case "pdf": toast("Brief de sortie - " + PJ().name + ".pdf"); break;
+    case "validate":
+      S.alt = false;
+      if (S.mod === "mkt"){ S.m.st = "validated"; const n = S.m.A.length; S.flash = `Stratégie validée. ${n > 1 ? `Les ${n} actions sont` : "L'action est"} dans le rétroplanning.`; }
+      else { S.j.st = "validated"; S.flash = `Dossier confirmé. Les ${SONS.length} sons sont ouverts.`; }
+      break;
+    case "alt": S.alt = true; S.altErr = false; S.focus = "why"; break;
+    case "altno": S.alt = false; S.reason = ""; S.altErr = false; break;
+    case "altgo":
+      if (!S.reason.trim()){ S.altErr = true; S.focus = "why"; break; }
+      if (S.mod === "mkt"){ S.m.note = S.reason.trim(); S.m.st = "draft"; } else { S.j.note = S.reason.trim(); S.j.st = "c"; S.pi.jc = slots().length; }
+      S.alt = false; S.reason = ""; S.flash = "Modification demandée."; break;
+    case "jstep": S.open = null; S.j.back = c1 === "q"; S.pi.jq = 0; S.flash = null; break;
+    case "mod": if (S.mod !== c1){ S.mod = c1; S.open = null; S.flash = null; S.pErr = null; S.alt = false; S.haloOn = true; } break;
+    case "int": S.int = c1; S.sheet = null; S.z = { px:null, min:null, scroll:0 }; S.open = null; S.pErr = null; S.haloOn = true; try { localStorage.setItem("briefs-int", c1); history.replaceState(null, "", "#" + c1); } catch(err){} break;
+    case "proj": S.proj = c1; S.m = freshM(c1, S.m.st !== "draft"); S.sheet = null; S.z = { px:null, min:null, scroll:0 }; S.open = null; S.flash = null; break;
+    case "menu": S.menu = S.menu === c1 ? null : c1; break;
+    case "as": S.role = c1; S.sheet = null; S.menu = null; S.open = null; S.flash = null; S.alt = false; break;
+    case "goto": moment(c1, true); break;
+    case "reset": moment(S.mod === "mkt" ? "mWrite" : "jQ", true); break;
+    case "drawer": S.drawer = !S.drawer; break;
+    case "theme": { const r = document.documentElement, t = r.getAttribute("data-theme"); const nx = !t ? "light" : t === "light" ? "dark" : null; if (nx) r.setAttribute("data-theme", nx); else r.removeAttribute("data-theme"); break; }
+  }
+  render();
+});
+let rzT; addEventListener("resize", () => { placePop(); if (S.int === "planche" || isBoard2()){ clearTimeout(rzT); rzT = setTimeout(render, 150); } });
+
+// Départ : intention par #lien, sinon la dernière vue
+moment("mWrite");
+(() => { let h = location.hash.slice(1); if (!INTS.some(i => i[0] === h)){ try { h = localStorage.getItem("briefs-int") || ""; } catch(e){ h = ""; } } if (INTS.some(i => i[0] === h)) S.int = h; })();
+render();
+</script>

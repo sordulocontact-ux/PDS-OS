@@ -48,6 +48,8 @@ export function Sidebar({
 
   return (
     <aside
+      // The Mac app hides the whole column once collapsed (globals.css).
+      data-nav-collapsed={collapsed ? "" : undefined}
       className={cn(
         "sticky top-[var(--shell-inset)] hidden h-[calc(100dvh-2*var(--shell-inset))] shrink-0 flex-col gap-6 overflow-hidden border-r border-[color:var(--nav-border)] bg-sidebar p-2 text-sidebar-foreground transition-[width] duration-[var(--duration-fast)] ease-[var(--ease-standard)] md:flex",
         collapsed ? "w-[var(--nav-width-collapsed)]" : "w-[var(--nav-width)]",
@@ -56,23 +58,44 @@ export function Sidebar({
       {/* The head keeps its height either way and the button its line, so
           nothing under it moves when the column collapses; collapsed, the
           logo goes and the button alone stays (Sacha, 17/11/2026), Accueil
-          leading home. */}
+          leading home. The logo's square is 40 px, its monogram 24 (Sacha,
+          01/12/2026: it was 60 and 36). */}
+      {/* In the Mac app (`data-desktop-app`, globals.css) this row is the
+          window's title bar, as in Notion or Claude: the window's three
+          buttons, « replier » right after them (pinned there, it never moves
+          when the column collapses), the app's name, « + »; it moves the
+          window (`data-tauri-drag-region`, inert on the web). */}
       <div
+        data-tauri-drag-region
+        data-sidebar-head
+        data-collapsed={collapsed ? "" : undefined}
         className={cn(
-          "flex h-19 shrink-0 items-center pt-4",
+          "flex h-15 shrink-0 items-center pt-4",
           collapsed ? "justify-center" : "justify-between px-4",
         )}
       >
         {!collapsed && (
+          // `data-app-brand`: hidden in the Mac app, whose window and Dock
+          // already carry the logo (Sacha, 01/12/2026, globals.css).
           <Link
             href={routes.app}
             aria-label={fr.shell.brand}
-            className="flex size-15 items-center justify-center rounded-2xl bg-[var(--nav-brand-bg)] text-[color:var(--nav-brand-fg)]"
+            data-app-brand
+            className="flex size-10 items-center justify-center rounded-xl bg-[var(--nav-brand-bg)] text-[color:var(--nav-brand-fg)]"
           >
-            <PdsLogo entryLanding className="w-9" />
+            <PdsLogo entryLanding className="w-6" />
           </Link>
         )}
-        <div className="flex items-center gap-1">
+        {/* The app's name in the Mac app's title row (hidden on the web, where
+            the logo square leads), as Notion or Teams name theirs. */}
+        <span
+          data-desktop-title
+          data-tauri-drag-region
+          className="hidden truncate text-[color:var(--nav-fg)]"
+        >
+          {fr.shell.brand}
+        </span>
+        <div data-sidebar-actions className="ml-auto flex items-center gap-1">
           {/* The « + » beside the collapse button, as Linear's, Notion's
               and Plain's « new »: beside the search, it cut « Rechercher… »
               (27/11/2026). */}
@@ -80,6 +103,7 @@ export function Sidebar({
           <Button
             variant="ghost"
             size="icon"
+            data-sidebar-toggle
             className="hover:bg-[var(--nav-item-hover-bg)]"
             aria-label={collapsed ? t.expand : t.collapse}
             onClick={toggle}
@@ -97,7 +121,10 @@ export function Sidebar({
         )}
       >
         {/* The app's ⌘K, first of the navigation (Sacha 24/11/2026). */}
-        <AppSearch collapsed={collapsed} />
+        <AppSearch
+          collapsed={collapsed}
+          finance={permissions.includes("read_finance")}
+        />
         {/* Collapsed, the « + » leaves the head (the button alone stays
             there) for under the magnifier. */}
         {collapsed && <QuickCreateButton collapsed />}

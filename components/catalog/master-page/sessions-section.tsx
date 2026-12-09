@@ -204,7 +204,6 @@ export function SessionsSection({
         open={editing !== null}
         onOpenChange={(open) => !open && setEditing(null)}
         title={editing && editing !== "new" ? t.editTitle : t.addTitle}
-        description={t.formDescription}
         closeLabel={fr.masterPage.form.close}
       >
         <SessionForm

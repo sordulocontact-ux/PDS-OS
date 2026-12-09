@@ -7,8 +7,9 @@ import { FileDetailsFields } from "@/components/catalog/files/file-details-field
 import { PendingFiles } from "@/components/catalog/files/pending-files";
 import { useCatalogUpload } from "@/components/catalog/files/use-catalog-upload";
 import { OptionSelect } from "@/components/projects/option-select";
-import { Button } from "@/components/ui/button";
+import { DialogFormActions } from "@/components/ui/dialog-form-actions";
 import { FormDialog } from "@/components/ui/form-dialog";
+import { FormRows } from "@/components/ui/form-row";
 import { readAudioDuration } from "@/lib/catalog/audio-duration";
 import {
   AUDIO_FORMAT_LIST,
@@ -57,15 +58,12 @@ export function AddFilesDialog({
   onClose: () => void;
   onAdded: (category: string) => void;
 }) {
-  const t =
-    mode.kind === "audio" ? fr.masterPage.audio.dialog : fr.catalogFiles.add;
   const count = files?.length ?? 0;
   return (
     <FormDialog
       open={files !== null}
       onOpenChange={(open) => !open && onClose()}
       title={fr.catalogFiles.add.title(count)}
-      description={count > 1 ? t.descriptionMany : t.description}
       closeLabel={fr.catalogFiles.close}
     >
       {files && (
@@ -153,41 +151,43 @@ function AddFilesForm({
   return (
     <form onSubmit={submit} noValidate className="flex flex-col gap-5">
       <PendingFiles files={remaining} />
-      {audio ? (
-        <fieldset disabled={pending} className="contents">
-          {/* A menu, not chips: five states wrapped on two lines in the
+      <FormRows>
+        {audio ? (
+          <fieldset disabled={pending} className="contents">
+            {/* A menu, not chips: five states wrapped on two lines in the
               modal (Sacha 09/11/2026), as « Reclasser » asks it. */}
-          <OptionSelect
-            name="audioState"
-            label={a.stateLabel}
-            required
-            items={Object.fromEntries(
-              AUDIO_STATES.map((value) => [
-                value,
-                fr.catalog.audioStates[value],
-              ]),
-            )}
-            defaultValue={audioState}
-            onValueChange={(value) =>
-              isAudioState(value) && setAudioState(value)
-            }
+            <OptionSelect
+              name="audioState"
+              label={a.stateLabel}
+              required
+              items={Object.fromEntries(
+                AUDIO_STATES.map((value) => [
+                  value,
+                  fr.catalog.audioStates[value],
+                ]),
+              )}
+              defaultValue={audioState}
+              onValueChange={(value) =>
+                isAudioState(value) && setAudioState(value)
+              }
+            />
+          </fieldset>
+        ) : (
+          <FileDetailsFields
+            kind={owner.kind}
+            category={category}
+            onCategory={(value) => {
+              setCategory(value);
+              setCategoryError(undefined);
+            }}
+            description={description}
+            onDescription={setDescription}
+            categoryError={categoryError}
+            disabled={pending}
+            categories={mode.kind === "library" ? mode.categories : undefined}
           />
-        </fieldset>
-      ) : (
-        <FileDetailsFields
-          kind={owner.kind}
-          category={category}
-          onCategory={(value) => {
-            setCategory(value);
-            setCategoryError(undefined);
-          }}
-          description={description}
-          onDescription={setDescription}
-          categoryError={categoryError}
-          disabled={pending}
-          categories={mode.kind === "library" ? mode.categories : undefined}
-        />
-      )}
+        )}
+      </FormRows>
       <p className="text-xs text-muted-foreground">
         {audio
           ? a.hint(AUDIO_FORMAT_LIST)
@@ -199,26 +199,19 @@ function AddFilesForm({
         <FormMessage kind="error">{a.notAudio(AUDIO_FORMAT_LIST)}</FormMessage>
       )}
       {error && <FormMessage kind="error">{error}</FormMessage>}
-      <div className="flex flex-col-reverse gap-2 sm:flex-row sm:justify-end">
-        <Button type="button" variant="ghost" size="lg" onClick={onCancel}>
-          {t.cancel}
-        </Button>
-        <Button
-          type="submit"
-          size="lg"
-          disabled={pending || notAudio}
-          aria-busy={pending || undefined}
-        >
-          {pending
-            ? remaining.length > 1
-              ? t.add.uploadingMany(
-                  Math.min(done + 1, remaining.length),
-                  remaining.length,
-                )
-              : t.add.uploading
-            : t.add.submit}
-        </Button>
-      </div>
+      <DialogFormActions
+        pending={pending}
+        submitLabel={t.add.submit}
+        pendingLabel={
+          remaining.length > 1
+            ? t.add.uploadingMany(
+                Math.min(done + 1, remaining.length),
+                remaining.length,
+              )
+            : t.add.uploading
+        }
+        onCancel={onCancel}
+      />
     </form>
   );
 }

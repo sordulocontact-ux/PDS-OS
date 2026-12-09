@@ -1,14 +1,14 @@
-// The Juridique as a journey (docs/VISION-UX.md § 4, proto « Projet
-// complet », juridique-v2.html): the Dossier (État des lieux, Cadrage
-// juridique, Confirmation, Plan d'action), then the Suivi where each
-// démarche is a step (lib/legal/demarches/build.ts), then the Sortie
-// (« Prêt pour la sortie »). Pure and client-safe: every state comes from
+// The Juridique as a journey (docs/VISION-UX.md § 4, proto « juridique-par-
+// son »): the Dossier (Questions, then Confirmation, which generates the
+// plan: one model for every project since 04/12/2026), then each démarche
+// as a step (lib/legal/demarches/build.ts), then the Sortie (« Prêt pour la
+// sortie »). Pure and client-safe: every state comes from
 // what people recorded, never from PO (CLAUDE.md, rule 6). The project's
 // responsible does the Dossier's gestures; the direction acts only on its
 // decisions.
 
 import { routes } from "@/lib/auth/redirects";
-import { legalContracts } from "@/lib/i18n/fr/legal-contracts";
+import { legalCollective } from "@/lib/i18n/fr/legal-collective";
 import { legalDemarches } from "@/lib/i18n/fr/legal-demarches";
 import { legalDocuments } from "@/lib/i18n/fr/legal-documents";
 import { legalJourney as frLegalJourney } from "@/lib/i18n/fr/legal-journey";
@@ -19,15 +19,11 @@ import {
   leadHref,
 } from "@/lib/ui/journey";
 import { linkLockedSteps } from "@/lib/ui/journey-prereqs";
-import {
-  LEGAL_READY_KEY,
-  legalStepHref,
-  type LegalStepKey,
-} from "@/lib/ui/legal-steps";
+import { LEGAL_READY_KEY, legalStepHref } from "@/lib/ui/legal-steps";
 
 const fr = {
   shell,
-  legalContracts,
+  legalCollective,
   legalDemarches,
   legalDocuments,
   legalJourney: frLegalJourney,
@@ -38,21 +34,20 @@ const d = fr.legalDemarches;
 
 export type LegalJourneyInput = {
   projectId: string;
+  // A collective (proto « juridique-par-son », 03/12/2026): its questions
+  // are « Questions sur les sons », its main artist the label's.
+  collective?: boolean;
   // The project's responsible: they do the Dossier's gestures.
   owner: JourneyPerson | null;
   ownerRole: string;
-  inventory: { known: number; toConfirm: number; missing: number };
   questions: { total: number; answered: number };
   confirmation: {
     status: "not_started" | "draft" | "confirmed";
     reopened: boolean;
   };
-  // `contractsToConfirm`: a person still waits for « Contrats à prévoir ».
   plan: {
     launched: boolean;
-    items: number;
-    contractsToConfirm: boolean;
-    // Templates made from « Contrats à prévoir », asked of the direction.
+    // Templates made from a person's contract, asked of the direction.
     templatesToValidate: string[];
   };
   // The démarches' steps, built by lib/legal/demarches/build.ts.
@@ -71,97 +66,94 @@ export type LegalJourneyInput = {
   direction: string | null;
   // Who reads the journey: the direction decides on templates.
   viewer: { name: string; canValidate: boolean };
+  // A collective with guests whose participation's template the viewer
+  // (the direction) is to choose at the Confirmation (Sacha, 03/12/2026).
+  guestTemplateToChoose?: boolean;
 };
 
-type DossierKey = Exclude<LegalStepKey, "tracking">;
-
-/** The Dossier's four steps, in order. */
-const DOSSIER: DossierKey[] = ["inventory", "framing", "confirmation", "plan"];
-
-const PREREQ: Record<DossierKey, DossierKey[]> = {
-  inventory: [],
-  framing: ["inventory"],
-  confirmation: ["framing"],
-  plan: ["confirmation"],
-};
-
+/** The Dossier of every project (proto « juridique-par-son »; a project
+ * of its own too since 04/12/2026, Sacha: « aligne le simple sur le
+ * collectif »): the questions, then the Confirmation, done once the dossier
+ * is confirmed and its plan launched (both by the one gesture, Ibé
+ * 30/11/2026). No État des lieux (what PDS OS knows pre-fills the
+ * questions) nor Plan d'action (the Confirmation generates it). A project
+ * of its own's direction decides there the templates asked from its
+ * contracts; a collective's chooses its participation's template. */
 function dossierSteps(i: LegalJourneyInput): JourneyStep[] {
+  const c = fr.legalCollective.steps;
   const owner = i.owner ? { name: i.owner.name, role: i.ownerRole } : null;
-  const actor = (todo: string) => (i.owner ? { ...i.owner, todo } : null);
-  const open = i.questions.total - i.questions.answered;
-  const done: Record<DossierKey, boolean> = {
-    inventory: true,
-    framing:
-      i.questions.total === 0 || i.questions.answered === i.questions.total,
-    confirmation: i.confirmation.status === "confirmed",
-    plan: i.plan.launched,
+  const framed =
+    i.questions.total === 0 || i.questions.answered === i.questions.total;
+  const confirmed = i.confirmation.status === "confirmed" && i.plan.launched;
+  // The direction's decision once confirmed: a collective's participation
+  // template, a project of its own's template asked from a contract.
+  const template = i.collective ? null : i.plan.templatesToValidate[0];
+  const decision = i.collective
+    ? i.guestTemplateToChoose
+      ? fr.legalCollective.confirmation.templateTodo
+      : null
+    : template && i.viewer.canValidate
+      ? fr.legalDocuments.template.todo(template)
+      : null;
+  const framing: JourneyStep = {
+    key: "framing",
+    href: legalStepHref(i.projectId, "framing"),
+    title: i.collective
+      ? c.framing.title
+      : fr.legalCollective.nouns.title.framing,
+    why: "",
+    status: framed ? "done" : "current",
+    owner,
+    validator: null,
+    prereq: [],
+    next: ["confirmation"],
+    actor: framed || !i.owner ? null : { ...i.owner, todo: c.framing.todo },
+    summary: c.framing.summary,
+    group: d.groups.dossier,
   };
-  const todo: Record<DossierKey, string> = {
-    inventory: "",
-    framing: t.todo.framing(open),
-    confirmation: i.confirmation.reopened
-      ? t.todo.confirmAgain
-      : t.todo.confirm,
-    plan: i.plan.contractsToConfirm
-      ? fr.legalContracts.agreements.approveMapping
-      : t.todo.launch,
+  const confirmation: JourneyStep = {
+    key: "confirmation",
+    href: legalStepHref(i.projectId, "confirmation"),
+    title: c.confirmation.title,
+    why: "",
+    status: confirmed ? "done" : framed ? "current" : "blocked",
+    owner,
+    validator: null,
+    prereq: ["framing"],
+    next: i.demarches.map((s) => s.key),
+    actor:
+      confirmed && decision
+        ? {
+            name: i.viewer.name,
+            viewer: true,
+            viaLink: false,
+            todo: decision,
+            kind: "validate",
+          }
+        : confirmed || !framed || !i.owner
+          ? null
+          : {
+              ...i.owner,
+              // A dossier reopened by a correction (a project of its own's
+              // former Cadrage juridique) says so.
+              todo:
+                !i.collective && i.confirmation.reopened
+                  ? t.todo.confirmAgain
+                  : c.confirmation.todo,
+            },
+    alert: confirmed && decision ? "decision" : undefined,
+    summary: c.confirmation.summary,
+    group: d.groups.dossier,
   };
-  const summary: Record<DossierKey, string | null> = {
-    inventory: t.summary.inventory(
-      i.inventory.known,
-      i.inventory.toConfirm,
-      i.inventory.missing,
-    ),
-    framing:
-      i.questions.total === 0
-        ? t.summary.nothingToAsk
-        : t.summary.answers(i.questions.answered),
-    confirmation: t.summary.confirmed,
-    plan: t.summary.launched(i.demarches.length || i.plan.items),
-  };
-  const status = new Map<string, JourneyStep["status"]>();
-  // The direction's decision on a template, in the Plan d'action (proto).
-  const template = i.plan.templatesToValidate[0];
-  const decide = template && i.viewer.canValidate;
-  return DOSSIER.map((key) => {
-    const ready = PREREQ[key].every((p) => status.get(p) === "done");
-    const st: JourneyStep["status"] = done[key]
-      ? "done"
-      : ready
-        ? "current"
-        : "blocked";
-    status.set(key, st);
-    return {
-      key,
-      href: legalStepHref(i.projectId, key),
-      title: t.steps[key].title,
-      why: t.steps[key].why,
-      status: st,
-      owner,
-      validator: null,
-      prereq: PREREQ[key],
-      next:
-        key === "plan"
-          ? i.demarches.map((s) => s.key)
-          : DOSSIER.filter((k) => PREREQ[k].includes(key)),
-      actor:
-        key === "plan" && decide
-          ? {
-              name: i.viewer.name,
-              viewer: true,
-              viaLink: false,
-              todo: fr.legalDocuments.template.todo(template),
-              kind: "validate",
-            }
-          : st === "current" && key !== "inventory"
-            ? actor(todo[key])
-            : null,
-      alert: key === "plan" && decide ? "decision" : undefined,
-      summary: summary[key],
-      group: d.groups.dossier,
-    };
-  });
+  return [framing, confirmation];
 }
+
+/** The steps after the Dossier wait for its Confirmation, never for a Plan
+ * d'action no project shows any more. */
+const afterConfirmation = (step: JourneyStep): JourneyStep => ({
+  ...step,
+  prereq: step.prereq.map((p) => (p === "plan" ? "confirmation" : p)),
+});
 
 /** « Prêt pour la sortie », computed at each read (ticket Juridique 08):
  * the direction validates it once nothing blocks — a decision, its own
@@ -213,9 +205,10 @@ function readyStep(i: LegalJourneyInput): JourneyStep {
  * locked step names the first open step it waits for and links to it
  * (linkLockedSteps, audit du 29/11/2026). */
 export function legalJourney(input: LegalJourneyInput): JourneyStep[] {
+  const later = [...input.demarches, readyStep(input)];
   return linkLockedSteps(
-    [...dossierSteps(input), ...input.demarches, readyStep(input)].map((s) =>
-      s.actor?.viewer && !s.actor.href && s.key !== "inventory"
+    [...dossierSteps(input), ...later.map(afterConfirmation)].map((s) =>
+      s.actor?.viewer && !s.actor.href
         ? { ...s, actor: { ...s.actor, href: leadHref(s.href) } }
         : s,
     ),

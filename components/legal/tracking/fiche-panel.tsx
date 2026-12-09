@@ -8,7 +8,6 @@ import { ComplementRequest } from "@/components/legal/forms/complement-request";
 import { FicheAnswers } from "@/components/legal/tracking/fiche-answers";
 import { FicheSend } from "@/components/legal/tracking/fiche-send";
 import { AddToNetworkButton } from "@/components/network/add-to-network-button";
-import { StepSection } from "@/components/shell/journey/step-section";
 import { usePublishResult } from "@/components/shell/module/result-banner";
 import { Button } from "@/components/ui/button";
 import { FactRow, FactRows } from "@/components/ui/fact-row";
@@ -121,7 +120,13 @@ export function FichePanel({
       <ToneCallout tone="warning">
         {t.namesake}{" "}
         <Link
-          href={routes.projectLegalStep(projectId, "inventory")}
+          // Its credit is linked where it is kept: the title's credits in
+          // the Catalogue (a collective has no État des lieux, 03/12/2026).
+          href={
+            row.masterIds[0]
+              ? routes.masterCredits(row.masterIds[0])
+              : routes.projectLegalStep(projectId, "inventory")
+          }
           className="underline underline-offset-4"
         >
           {t.linkFirst}
@@ -227,34 +232,17 @@ export function FichePanel({
       decide(() => reviewLegalForm(projectId, row.formId!, accept));
     return (
       <div className="flex flex-col gap-3.5 modern:gap-4">
-        {corrections.length > 0 && (
-          <StepSection title={p.corrections}>
-            <FactRows>
-              {corrections.map(([id, c]) => (
-                <FactRow
-                  key={id}
-                  label={fr.legalForms.fields[id] ?? id}
-                  value={t.correction(c.before, c.after)}
-                  source={p.fromFiche(row.name)}
-                />
-              ))}
-            </FactRows>
-          </StepSection>
-        )}
-        {/* The fiche's state is the pill of its title; a corrected value
-            is said once, in « Corrections à vérifier ». */}
-        <FicheAnswers row={row} omit={corrections.map(([id]) => id)} />
+        {/* Only what is new or changed, a correction with what it
+            replaces (audit du Juridique, lot 3). */}
+        <FicheAnswers row={row} check />
         {missing.length > 0 ? (
           <ComplementRequest
             key={missing.join(",")}
             name={row.name}
             missing={missing}
-            pending={pending}
             emailed={row.canEmail}
             onAsk={(note) =>
-              decide(() =>
-                requestLegalFormComplement(projectId, row.formId!, note),
-              )
+              requestLegalFormComplement(projectId, row.formId!, note)
             }
           />
         ) : (
@@ -264,7 +252,7 @@ export function FichePanel({
             </Button>
             {corrections.length > 0 && (
               <Button
-                variant="ghost"
+                variant="outline"
                 disabled={pending}
                 onClick={() => validate(false)}
               >

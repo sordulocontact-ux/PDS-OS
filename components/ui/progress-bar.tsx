@@ -4,7 +4,8 @@ import { cn } from "@/lib/utils";
  * progressbar, filled in ink, moved by transform only. `tone="error"`: a
  * limit reached (requests to PO of the day); `tone="success"` with
  * `size="sm"`: a workflow's steps done (4 px on a hairline rail, proto
- * « Projet complet », `.prog`). */
+ * « Projet complet », `.prog`). `tone="muted"`: a figure still short of
+ * its objective (`ResultRows`, Sacha 07/12/2026: neutral until reached). */
 export function ProgressBar({
   value,
   max,
@@ -16,7 +17,7 @@ export function ProgressBar({
   max: number;
   // Said to assistive technologies (« 3 sur 5 confirmés »).
   label: string;
-  tone?: "ink" | "error" | "success";
+  tone?: "ink" | "error" | "success" | "muted";
   size?: "md" | "sm";
 }) {
   const ratio = max > 0 ? Math.min(1, Math.max(0, value / max)) : 0;
@@ -42,7 +43,9 @@ export function ProgressBar({
             ? "bg-error"
             : tone === "success"
               ? "bg-[var(--tone-success-fg)]"
-              : "bg-foreground",
+              : tone === "muted"
+                ? "bg-[var(--text-tertiary)]"
+                : "bg-foreground",
         )}
         style={{ transform: `scaleX(${ratio})` }}
       />

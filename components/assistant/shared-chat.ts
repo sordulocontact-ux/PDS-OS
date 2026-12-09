@@ -4,6 +4,7 @@ import { Chat } from "@ai-sdk/react";
 import { DefaultChatTransport, type UIMessage } from "ai";
 import { useState, useSyncExternalStore } from "react";
 
+import { answeredQuestionWaiting } from "@/lib/assistant/ask-user";
 import {
   keptChat,
   keepChat,
@@ -26,6 +27,8 @@ export function newChat(
       api: "/api/assistant",
       body: options.page ? { page: options.page } : undefined,
     }),
+    // PO asked a question (ask_user): its answer goes back at once.
+    sendAutomaticallyWhen: answeredQuestionWaiting,
   });
 }
 

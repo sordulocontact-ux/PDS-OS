@@ -11,7 +11,7 @@ const t = fr.distributionJourney.dossier;
 
 /**
  * A reason in head of the owner's step (VISION-UX rule 6, proto
- * `retCallout`): « **Claire Morel** (refuser) : « … » », or The Orchard's
+ * `retCallout`): « **Claire Morel** demande une modification : « … » », or The Orchard's
  * corrections as declared, with the module where they are made.
  */
 export function DossierReturn({
@@ -46,7 +46,7 @@ export function DossierReturn({
       contentClassName="flex flex-col gap-2"
     >
       <span>
-        <strong className="font-semibold">{by}</strong> ({outcome}) : « {note} »
+        <strong className="font-semibold">{by}</strong> {outcome} : « {note} »
       </span>
       {modules.length > 0 && (
         <span>

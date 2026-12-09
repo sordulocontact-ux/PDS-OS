@@ -5,9 +5,11 @@ import { useState, useTransition } from "react";
 
 import { Field } from "@/components/auth/field";
 import { FormMessage } from "@/components/auth/form-message";
+import { TextareaField } from "@/components/auth/textarea-field";
 import { DialogFormActions } from "@/components/ui/dialog-form-actions";
-import { Label } from "@/components/ui/label";
-import { Textarea } from "@/components/ui/textarea";
+import { FormHeadTitle } from "@/components/ui/form-head";
+import { FormMore } from "@/components/ui/form-more";
+import { FormRows } from "@/components/ui/form-row";
 import { toast } from "@/components/ui/toast";
 import {
   createArtistMoodboard,
@@ -78,7 +80,7 @@ export function MoodboardForm({
       }}
     >
       {error && <FormMessage kind="error">{error}</FormMessage>}
-      <Field
+      <FormHeadTitle
         id="moodboard-title"
         name="title"
         label={t.title}
@@ -90,21 +92,28 @@ export function MoodboardForm({
         error={titleError}
         autoFocus
       />
-      <div className="flex flex-col gap-1.5">
-        <Label htmlFor="moodboard-note">{t.note}</Label>
-        <Textarea
-          id="moodboard-note"
-          name="note"
-          rows={3}
-          maxLength={MAX_MOODBOARD_NOTE}
-          value={note}
-          onChange={(event) => setNote(event.target.value)}
-          aria-describedby="moodboard-note-hint"
+      <FormRows>
+        <FormMore
+          items={[
+            {
+              key: "note",
+              label: t.note,
+              filled: note !== "",
+              content: (
+                <TextareaField
+                  id="moodboard-note"
+                  name="note"
+                  label={t.note}
+                  rows={3}
+                  maxLength={MAX_MOODBOARD_NOTE}
+                  value={note}
+                  onChange={(event) => setNote(event.target.value)}
+                />
+              ),
+            },
+          ]}
         />
-        <p id="moodboard-note-hint" className="text-xs text-muted-foreground">
-          {t.noteHint}
-        </p>
-      </div>
+      </FormRows>
       <DialogFormActions
         pending={pending}
         submitLabel={initial ? t.submitEdit : t.submitCreate}

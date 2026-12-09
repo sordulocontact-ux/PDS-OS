@@ -61,7 +61,7 @@ export function SourceLine({
   );
 }
 
-function CallSource({
+export function CallSource({
   projectId,
   provenance,
 }: {

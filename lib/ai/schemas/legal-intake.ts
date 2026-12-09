@@ -104,3 +104,21 @@ export const legalPublisherSchema = z.object({
     .max(3)
     .default([]),
 });
+
+/** « Dicter ou coller » of « Questions sur les sons » (proto
+ * « juridique-par-son », 03/12/2026): who did what, son by son, in one
+ * reading. The code matches each son to the project's and keeps a name only
+ * when it is written in the text. */
+export const legalSonsPeopleSchema = z.object({
+  sons: z
+    .array(
+      z.object({
+        title: z
+          .string()
+          .describe("Le nom du son, recopié parmi ceux de la balise <sons>."),
+        people: legalContributorsSchema.shape.people,
+      }),
+    )
+    .max(40)
+    .default([]),
+});

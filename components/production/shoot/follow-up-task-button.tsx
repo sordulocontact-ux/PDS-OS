@@ -7,6 +7,8 @@ import { useWriteSubmit } from "@/components/ui/use-write-submit";
 import { OptionSelect } from "@/components/projects/option-select";
 import { Button } from "@/components/ui/button";
 import { FormDialog } from "@/components/ui/form-dialog";
+import { FormHeadTitle } from "@/components/ui/form-head";
+import { FormRows } from "@/components/ui/form-row";
 import type { Member } from "@/lib/framing/related";
 import { productionShoot } from "@/lib/i18n/fr/production-shoot";
 import type { FollowUp } from "@/lib/production/shoot/follow-ups";
@@ -39,7 +41,6 @@ export function FollowUpTaskButton({
         open={open}
         onOpenChange={setOpen}
         title={t.dialogTitle}
-        description={t.dialogDescription}
         closeLabel={fr.productionShoot.close}
       >
         <TaskForm
@@ -95,42 +96,47 @@ function TaskForm({
   return (
     <form
       noValidate
-      className="flex flex-col gap-5"
+      className="flex flex-col gap-6"
       onSubmit={(event) => {
         event.preventDefault();
         submit(event.currentTarget);
       }}
     >
-      <Field
+      <FormHeadTitle
         id={`${prefix}-title`}
         name="title"
         label={t.taskTitle}
         aria-required
-        autoComplete="off"
         maxLength={300}
         defaultValue={followUp.title}
-        hint={followUp.reason}
-        error={missing.title ? t.missingTitle : undefined}
+        error={missing.title ? t.missingTitle : null}
       />
-      <OptionSelect
-        id={`${prefix}-assignee`}
-        name="assignee"
-        label={t.assignee}
-        placeholder={t.assigneePlaceholder}
-        required
-        items={Object.fromEntries(members.map((m) => [m.personId, m.name]))}
-        defaultValue={followUp.assigneePersonId}
-        error={missing.assignee ? t.missingAssignee : undefined}
-      />
-      <Field
-        id={`${prefix}-due`}
-        name="dueDate"
-        label={t.due}
-        type="date"
-        aria-required
-        defaultValue={followUp.dueDate ?? ""}
-        error={missing.due ? t.missingDue : undefined}
-      />
+      {followUp.reason && (
+        <p className="text-caption text-[color:var(--text-secondary)]">
+          {followUp.reason}
+        </p>
+      )}
+      <FormRows>
+        <OptionSelect
+          id={`${prefix}-assignee`}
+          name="assignee"
+          label={t.assignee}
+          placeholder={t.assigneePlaceholder}
+          required
+          items={Object.fromEntries(members.map((m) => [m.personId, m.name]))}
+          defaultValue={followUp.assigneePersonId}
+          error={missing.assignee ? t.missingAssignee : undefined}
+        />
+        <Field
+          id={`${prefix}-due`}
+          name="dueDate"
+          label={t.due}
+          type="date"
+          aria-required
+          defaultValue={followUp.dueDate ?? ""}
+          error={missing.due ? t.missingDue : undefined}
+        />
+      </FormRows>
       <ShootFormActions
         pending={pending}
         error={error}

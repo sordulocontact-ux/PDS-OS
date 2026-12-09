@@ -6,7 +6,7 @@ import { z } from "zod";
 
 import { requireApproved } from "@/lib/auth/dal";
 import { routes } from "@/lib/auth/redirects";
-import { assessFraming } from "@/lib/framing/assess";
+import { briefModel } from "@/lib/framing/brief-form";
 import { keepSentBriefPdf } from "@/lib/framing/brief-pdf-file";
 import {
   buildBriefSnapshot,
@@ -48,7 +48,8 @@ async function done(
  * « Envoyer en validation à X » (Sacha 28/10/2026: one gesture, no more
  * « Créer le Brief » before it): the Cadrage as it stands becomes a version,
  * written by the server, and goes to the direction at once. Only once every
- * required question is known and nothing is left to confirm. A draft
+ * required line of the Brief is written (sendBrief confirms the pre-filled
+ * ones first). A draft
  * version left from before that still says the same is sent as it is. A
  * version that says exactly what the last one sent said goes only with a
  * written reason (PROJ-BUG-05), checked again by the database.
@@ -67,7 +68,9 @@ export async function sendFramingBrief(
   const access = await requireApproved();
   const knowledge = await loadFramingKnowledge(projectId, access);
   if (!knowledge) return fail("not_found");
-  if (!assessFraming(knowledge).ready) return fail("brief_incomplete");
+  // Complete = every required line of the Brief form (lib/framing/brief-
+  // form.ts, 04/12/2026), no longer every question of the six dimensions.
+  if (briefModel(knowledge).missing.length > 0) return fail("brief_incomplete");
   const snapshot = buildBriefSnapshot(knowledge);
   const draft = knowledge.briefs.find((b) => b.state === "pending");
   const stored = draft ? snapshotOf(draft.content) : null;

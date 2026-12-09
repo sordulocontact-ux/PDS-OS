@@ -1,3 +1,4 @@
+import { networkFolders } from "./network-folders";
 import { networkLists } from "./network-lists";
 import { networkPrivacy } from "./network-privacy";
 
@@ -11,7 +12,7 @@ export const network = {
   // Tabs: every contact, by kind, and the spotted artists (ticket « Retour
   // PO / Réseau » of 11/10/2026).
   views: {
-    all: "Tous",
+    all: "Tout",
     people: "Personnes",
     organizations: "Organisations",
     spotted: "Artistes repérés",
@@ -113,7 +114,7 @@ export const network = {
   emptyBody:
     "Ajoutez les personnes et les organisations avec qui vous travaillez : elles seront partagées avec toute l'équipe et pourront être parties d'un contrat.",
   emptyViewTitle: (view: string) => `Personne dans « ${view} »`,
-  emptyViewBody: "Les autres contacts restent dans l'onglet « Tous ».",
+  emptyViewBody: "Les autres contacts restent dans l'onglet « Tout ».",
   emptyFilterTitle: "Aucun contact pour ce filtre",
   emptyFilterBody: "Changez de métier ou de type de relation.",
   loadError: "Le réseau n'a pas pu être chargé. Rechargez la page.",
@@ -299,6 +300,11 @@ export const network = {
       owner: "Propriétaire",
       nextCall: "Prochain call",
       noNextCall: "Aucun de prévu",
+      // Who contacted her last, in a list (Ibé, 30/11/2026); nothing when
+      // nobody did.
+      lastContact: "Dernier contact",
+      lastContactBy: (c: { you: boolean; by: string | null }) =>
+        c.you ? "Vous" : (c.by ?? "L'équipe"),
       since: "Dans le Réseau depuis",
       hidden: "Coordonnées privées",
     },
@@ -493,4 +499,6 @@ export const network = {
   privacy: networkPrivacy,
   // Lists of contacts (Ibé, 18/11/2026).
   lists: networkLists,
+  // The entry by folders: lists and categories (Ibé, 30/11/2026).
+  folders: networkFolders,
 } as const;

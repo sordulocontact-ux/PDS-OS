@@ -28,8 +28,9 @@ function sectionOfCode(code: string): FormalitySection {
 }
 // Codes said by a field itself, on screen, never twice.
 // Codes said on a field's own row, never as a line apart: the choice of a
-// publisher (or none) is the « Éditeur musical » row's (Sacha, 09/11/2026).
-const FIELD_CODES = new Set(["dep_dr_check", "publishers_choice"]);
+// publisher (or none) is the « Éditeur musical » row's (Sacha, 09/11/2026);
+// the rubric G date, the « Contrat d'édition » row's (Verre clair, 07/12).
+const FIELD_CODES = new Set(["dep_dr_check", "publishers_choice", "rubric_g"]);
 
 export type Entry = { value: unknown; typed: boolean };
 export type FieldState = "missing" | "proposed" | "optional";

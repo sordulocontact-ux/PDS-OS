@@ -59,25 +59,27 @@ export function SourceVersionPick({
   const rank = (i: number) => candidates.length - i;
   if (!chosen) return null;
   const kept = chosen.id === currentId;
-  return (
-    <StepSection
-      className="gap-3"
-      title={kept ? t.current.change : index === 0 ? t.detected : t.chosen}
-    >
+  // The newest needs no title: its card says « la plus récente » (audit
+  // du 04/12/2026: four blocks for one decision).
+  const title = kept ? t.current.change : index === 0 ? null : t.chosen;
+  const content = (
+    <>
       {!kept && (
         <AudioFileCard
           file={chosen}
           badge={{ tone: "warning", label: fr.masterReceived.state.toConfirm }}
           line={t.versionLine(rank(index), index === 0)}
-        >
-          {organizationId && (
-            <AudioFileActions
-              organizationId={organizationId}
-              masterId={id}
-              file={chosen}
-            />
-          )}
-        </AudioFileCard>
+
+          menu={
+            organizationId && (
+              <AudioFileActions
+                organizationId={organizationId}
+                masterId={id}
+                file={chosen}
+              />
+            )
+          }
+        />
       )}
       {candidates.length > 1 && (
         <OptionSelect
@@ -100,6 +102,13 @@ export function SourceVersionPick({
         />
       )}
       {imports}
+    </>
+  );
+  return title ? (
+    <StepSection className="gap-3" title={title}>
+      {content}
     </StepSection>
+  ) : (
+    <div className="flex min-w-0 flex-col gap-3">{content}</div>
   );
 }

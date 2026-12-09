@@ -71,7 +71,11 @@ export function MobileNav({
             <span className="sr-only">{fr.shell.brand}</span>
           </DialogTitle>
         </DialogHeader>
-        <AppSearch shortcut={false} onNavigate={() => setOpen(false)} />
+        <AppSearch
+          shortcut={false}
+          finance={permissions.includes("read_finance")}
+          onNavigate={() => setOpen(false)}
+        />
         <NavLinks
           isAdmin={isAdmin}
           permissions={permissions}

@@ -127,7 +127,6 @@ export function PartRow({
                   ? t.partForm.editTitle
                   : t.attachForm.title(part.name)
               }
-              description=""
               closeLabel={fr.dialogs.close}
             >
               {open === "edit" ? (

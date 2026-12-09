@@ -24,7 +24,6 @@ export default function QuickCall({
       open={open}
       onOpenChange={(next) => !next && onClose()}
       title={t.title}
-      description={t.description}
       closeLabel={fr.calls.link.close}
       size="wide"
     >

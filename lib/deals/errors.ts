@@ -1,6 +1,8 @@
 import { deals } from "@/lib/i18n/fr/deals";
+import { pdsMic } from "@/lib/i18n/fr/pds-mic";
 
 const t = deals.errors;
+const mic = pdsMic;
 
 // The SQL functions' exceptions (20261111230101_deals.sql and its terms),
 // said in French; each is matched whole.
@@ -40,6 +42,14 @@ const MESSAGES: Record<string, string> = {
   contract_fields_missing: t.contractFieldsMissing,
   deal_contract_generated: t.dealContractGenerated,
   participation_contract: t.participationContract,
+  // The PDS MIC process (20261204100101).
+  invalid_outcome: mic.errors.invalidOutcome,
+  participations_required: mic.transmit.errors.participationsRequired,
+  negotiator_required: mic.transmit.errors.negotiatorRequired,
+  due_on_required: mic.transmit.errors.dueRequired,
+  due_on_past: mic.transmit.errors.duePast,
+  shoot_required: mic.schedule.errors.shootRequired,
+  schedule_order: mic.schedule.errors.order,
 };
 
 /** A failed deal function, in French; anything unknown is logged. */

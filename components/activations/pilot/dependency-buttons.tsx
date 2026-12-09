@@ -20,12 +20,7 @@ export function LinkDependencyButton(props: {
   options: DependencyOptions;
 }) {
   return (
-    <DialogButton
-      label={t.add}
-      icon={IconPlus}
-      title={t.addTitle}
-      description={t.addDescription}
-    >
+    <DialogButton label={t.add} icon={IconPlus} title={t.addTitle}>
       {(close) => <DependencyForm {...props} onDone={close} />}
     </DialogButton>
   );

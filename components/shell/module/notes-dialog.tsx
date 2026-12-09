@@ -51,7 +51,6 @@ export function NotesDialog({
       open={open}
       onOpenChange={onOpenChange}
       title={t.notes.title}
-      description={t.notes.intro}
       closeLabel={fr.dialogs.close}
       size="wide"
     >

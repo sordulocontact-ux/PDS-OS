@@ -203,7 +203,6 @@ function EditRequestDialog({
       open={open}
       onOpenChange={(next) => !next && onClose()}
       title={t.editTitle}
-      description={t.editDescription}
       closeLabel={fr.productionPost.close}
     >
       <form

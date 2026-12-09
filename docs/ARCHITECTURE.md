@@ -71,6 +71,12 @@ service role n'est utilisée que par le cron (`lib/supabase/admin.ts`).
 | `…20261114130101_title_release_plans` | **Projet collectif, lot 14** (`docs/pds-mic-plan.md` § 3.1 « Sortie ≠ plan de sortie ») : le plan de sortie éditorial de chaque titre d'un collectif, à partager avec l'artiste (modèle du plan Jeho). `title_release_plans` (un par titre, né « Brouillon » avec lui par `ensure_title_release_plan` et le déclencheur `z_title_release_plan` ; statuts `draft` › `provisional` › `internal` › `ready_to_share` › `revised` › `active` › `archived`, `status_before_archive` + `archived_reason` `title_abandoned` / `closed` ; brouillon `config` jsonb), `title_release_plan_versions` (ajout seul : `content` = le document, seul lu par un lien ; `config` = le brouillon d'où il vient ; `sources` = les actions lues, pour signaler un changement ; statut `internal` / `revised`, auteur, date, note) et `title_release_plan_events` (journal des statuts, raisons `title_abandoned`, `title_reactivated`, `shared`, `unshared`). Gestes, **responsable du projet seule** (`lock_title_release_plan`) : `save_title_release_plan` (fusion par clé, jamais sur un plan archivé), `set_title_release_plan_status` (`p_from` contre deux onglets ; planning provisoire avec une date cible `title_release_plan_target_date` = sortie du titre, ou compilation en mode `compilation` ; archivage avec bilan ; réouverture), `record_title_release_plan_version`, `share_title_release_plan_version` (dernière version d'un plan prêt, révisé ou actif ; jeton réutilisé), `revoke_title_release_plan_link`, `get_shared_title_release_plan` (anon, le document seul). `share_links.title_plan_version_id` + portée `title_release_plan`. Titre abandonné → plan archivé, réactivé → statut d'avant. RLS forcée, `zz_project_live`, entrée dans `delete_project_row`. Code : `lib/projects/title-plan/` (modèle, construction, rendu 16:9 `html.ts`, polices `fonts.ts`, logo `pds-logo.ts`), pages « Plans de sortie » (`/app/projects/[id]/release-plans`, `components/projects/release-plans/`), lien public `/t/[token]`, version et PDF `/api/projects/[id]/title-plans/[versionId]` (`htmlToPdf(…, { cssPage: true })`). Test : `title-release-plans.test.sql`. |
 | `…20261114140101_release_distribution` | **Projet collectif, lot 15** (`docs/pds-mic-plan.md` § 3 bis point 7) : la **Distribution par sortie**. `release_id` (nul = dépôt d'un projet simple, inchangé) sur les dix tables de la Distribution, clé `(release_id, project_id)` → `releases (id, project_id)` ; chaque unique `(project_id, …)` doublé d'un index partiel `(release_id, …) where release_id is not null` ; les déclarations suivent leur version par la clé calculée `scope_id` = `coalesce(release_id, project_id)`. Garde-fou `distribution_release_scope` : un collectif écrit toujours avec sa sortie, un projet simple jamais. Les fonctions qui visent un projet prennent `p_release_id` (nul par défaut ; `distribution_scope_check` : `release_required`, `release_not_found`) ; celles qui visent une ligne lisent sa sortie. `can_check_distribution_scope`, `distribution_scope_editable` (politique de mise à jour du dossier par sortie). Soumission d'une sortie refusée : `release_submission_blockers` (`release_archived`, `title_abandoned`, `title_provisional`, `contract_missing` via `release_contract_gaps_text`) ; `release_titles`, `release_provisional_titles_text`. Écrans : `release_distribution_states` (« Sorties », « Titres et artistes »). `set_collective_release_mode` : « compilation soumise » lit la compilation, une sortie de titre soumise est « partie ». Code : `lib/distribution/scope.ts` (`?sortie=`, `inScope`, `releaseArg`), `lib/distribution/release-scope.ts` (la sortie et ses pistes), crédits pour les plateformes (`trackDelivery`). Test : `release-distribution.test.sql`. |
 | `…20261126180101_collective_creation_credits` | **Projet collectif, test de parcours du 26/11/2026** (M2, M3, M6, décisions de Maël) : `create_collective_project` (même signature) met un invité déjà crédité sur un master choisi (`master_artists`) sur ce titre-là, sur chacun de ceux qui le créditent, au lieu d'un titre sans nom ; seul un invité crédité sur aucun en reçoit un. Puis `credit_collective_title_at_creation(p_title_id)` (security definer, aucun droit d'exécution hors fonctions) sur chaque titre avec master : l'artiste principal en tête (`main`, ajouté ou passé en `main`), les participants du titre en `featuring` (ajoutés à la suite ou passés en `featuring`), positions renumérotées ; rien n'est retiré, aucun doublon ; master aussi dans un projet simple (`master_in_simple_project`, décision 10) ou archivé : laissé tel quel. Les participations restent proposées (`credit_title_participations` ne change pas). `ensure_title_release` crée la sortie d'un titre datée de `projects.due_date` ; une sortie ramenée garde sa date. Test : `collective-creation-credits.test.sql` (17). **À pousser par Sacha.** |
+| `…20261203141101_collective_guest_on_title` | **Projet collectif : invité choisi sur son son** (Ibé 17/11 sur « PDSMIC 3 », test Chrome du 03/12/2026, proto `docs/protos/juridique-par-son.html` « Proposition »). `create_collective_project` prend `p_guest_placements jsonb` (dernier, par défaut nul) : `[{artist_id, master_id \| null}]`. Un invité placé sur un master reçoit sa participation proposée sur le titre de ce master (un des masters choisis, sinon `guest_title_not_chosen`) ; placé sur aucun (« Invité sans son »), un titre « à nommer » à lui, **seul cas restant** ; forme invalide : `invalid_guest_placements`. Un artiste placé échappe à la règle M2 du 26/11, qui reste pour la sélection et `p_guest_artist_ids`. Jamais l'artiste principal, chaque placement une fois (un artiste sur deux sons = deux participations). M3 (crédits des titres choisis) inchangé. Ancienne signature supprimée. UI : cartes des titres (`CollectiveGuests`), champ `guestPlacements` (`lib/projects/guest-placements.ts`, schéma, brouillons), « Ce qui est transmis » dit les invités de chaque titre (`handoverTitlesOf`, `HandoverFacts titles`). Test : `collective-guest-on-title.test.sql` (30, avec le suivant). **En local seulement, à pousser par Sacha.** |
+| `…20261203141201_move_title_participation` | **« Déplacer sur un son »** (réparer les collectifs créés avant) : `move_title_participation(p_participation_id, p_title_id, p_abandon_reason)` (SECURITY DEFINER, droits de `lock_project_title` : la direction avant le lancement, le responsable après) **déplace la participation elle-même** (`update … set title_id`, son id ne change jamais : deals, dérogations, contrat, contact, statut suivent). Seulement depuis un titre « à nommer » (`project_title_is_unnamed` : ni titre de travail, ni master ou un master provisoire ; sinon `source_title_named`), vers un autre titre du même projet (`title_not_found`), non abandonné (`title_abandoned`), où l'artiste n'est pas déjà (`participation_exists`), jamais le même (`same_title`). Confirmée : créditée sur le master du son (`credit_title_participations`). Historique : `participation_added` sur le son avec `moved_from`. Le titre quitté, s'il n'a plus d'invité en jeu **et pas de master** (rien n'y a commencé), est **abandonné** avec la raison donnée par l'interface (« Invité déplacé sur « X » », `abandon_project_title` : rien ne se supprime) ; avec un master provisoire, il reste, à son responsable de décider. Renvoie `credited`, `source_abandoned`. UI : « ⋯ » de la ligne › « Déplacer sur un son » (`moveTargetsOf`, `MoveParticipationForm`), et « Déplacer sur ce titre » à côté de « L'inviter aussi » dans « Ajouter un artiste » (`invitedOnOf` dit si l'autre titre est à nommer). Action : `lib/projects/participation-move-actions.ts`. Aucune table ajoutée. **En local seulement.** |
+| `…20261203190101_design_handoff_any_origin` | **Une fiche transférée arrive toujours en Production** (audit Marketing du 03/12/2026, bug B1 : « ffff », ajoutée dans la Conception, validée et transférée, absente de la Production, qui ne lit que `strategy_deliverables`). `handoff_design_sheet` appelle d'abord `design_deliverable_ensure_strategy` (interne, sans droit d'exécution) : un livrable de la Conception sans ligne (ajout manuel, call, décision de la Stratégie) devient un livrable du projet (`strategy_deliverables` : nom du livrable ou de sa fiche, format coupé à 80 caractères, `due_date` = date de livraison de la fiche, sous son levier s'il est encore retenu, sinon « Hors levier ») et le livrable de la Conception y est rattaché (`origin` `strategy`, comme l'adoption d'un besoin de même nom). `design_deliverables_mirror` lit le réglage de transaction `pds.design_handoff_deliverable` pour rattacher ce livrable-là au lieu d'en créer un second. Rattrapage des fiches déjà transférées. Production, Activations, budget, tâches, Travail et pastilles lisent ainsi le même objet. Test : `marketing-cadrage-handoff.test.sql` (12, avec la suivante). **En local seulement.** |
+| `…20261203190201_framing_writes_project_facts` | **Ce que le Cadrage a décidé est au projet** (audit Marketing, bug B2 : « Enveloppe Non définie », « Aucune date de sortie connue » alors que le Brief de cadrage validé disait 15 000 € et 3 mars 2027). Une seule source : `projects.due_date` et `projects.budget_cents`, lus par la Stratégie, la Sortie, la Distribution, le Budget. Déclencheur `z_framing_project_facts` sur `project_stages` : à la validation du Cadrage, `framing_apply_project_facts` écrit la réponse **confirmée** `target_date` et l'enveloppe `budget_envelope` (dite ou estimée ; jamais « à définir plus tard » ni « aucune ») ; l'historique du budget dit « Brief de cadrage validé » (`pds.revision_reason`). Rattrapage des Cadrages déjà validés, seulement là où le projet est vide. **En local seulement.** |
+| `…20261203190301_collective_guest_rule_template` | **Modèle de participation choisi à la Confirmation d'un collectif** (Sacha, 03/12/2026). `legal_project_rules.guest_template_id` (+ `guest_template_by`, `guest_template_at`, signés ensemble ; clé composite par organisation). `set_legal_guest_template(p_project_id, p_template_id)` : `validate_contracts` seul (la direction ; refus `forbidden`), modèle validé (`mapping_template_not_validated`) d'artiste interprète (`mapping_template_incompatible`) ; les accords d'invités encore sans modèle ni contrat (`agreement_nature` participation) le prennent. `set_legal_project_rules` ne l'efface jamais. Test : `collective-guest-template.test.sql` (9). **En local seulement.** |
+| `…20261203200101_framing_deadline_release_offset` | **Échéance du Cadrage relative aux sorties** (Sacha, 03/12/2026). `framing_deadlines.release_offset_days` (jours depuis chaque sortie, négatif = avant, « J-21 de chaque sortie »), lu par le code dans la citation (`findSaidWhen`) ; date **ou** délai, jamais les deux ; `framing_deadlines_confirmed_dated` accepte une échéance confirmée sans date si elle a son délai. Droits insert/update sur la colonne. **En local seulement.** |
 | `…260927001101_framing_team_roles`, `…001201_framing_constraints`, `…001401_framing_guided_review` | Cadrage en relecture guidée (§ 6) : `project_team_members.role_key` (rôle fixe, au plus une ligne par rôle ; une personne peut cumuler plusieurs rôles, une ligne chacun, et « Attribuer » propose aussi les directeurs créatifs, du projet puis de l'organisation pour la direction artistique ou créative, `assignRole` avec `personId` : Sacha, 10/10/2026), table `framing_constraints` (une ligne par contrainte typée, provenance, relue comme les besoins), source `voice` et changement de type autorisés, droits colonne sur `role_key`, lignes figées une fois le Cadrage soumis (`framing_is_editable`). |
 | `…260927001101_security_audit_fixes` | Correctifs de l'audit back du 27/09 : lecture des objets `artist-files` en **positif** (`manage_catalog`, ou une ligne `artist_files` visible — les contrats restent cachés) ; **Cadrage figé une fois soumis** (`framing_is_editable` : Brief, besoins, équipe écrits seulement en `not_started` / `in_progress`, policies restrictives insert + update) ; `project_masters` modifiable seulement avant lancement, sur un projet et un master non archivés (`project_masters_editable`) ; Web Push protégé par un secret serveur (§ 8 bis). Tests : `security-audit.test.sql`. |
 | `…260927004101_project_drafts` | Brouillons du formulaire « Nouveau projet » (retour n°6, § 2 octies) : `project_drafts.form_values` (objet JSON, 64 Ko au plus), auteur posé par trigger ; lus, modifiés et supprimés par leur auteur seul, tant qu'il a `create_projects`. Tests : `project-drafts.test.sql`. |
@@ -462,7 +468,10 @@ Refonte du 07/11 (retour d'Ibé « Refonte du module Sessions studio », 06/11) 
   (`master_session_projects`, dans `project_live`, cascade à la suppression du projet) et des
   titres (`master_session_titles`, existant). Une seule ligne vue de partout : page
   `/app/sessions/[id]`, entrée « Sessions studio » du menu (`/app/sessions`, onglets À venir /
-  À compléter / Terminées / Toutes en `?vue=`, « À venir » la plus proche d'abord), onglet « Sessions » de l'artiste, section « Sessions studio » du
+  À compléter / Terminées / Toutes en `?vue=`, **« Toutes » ouvert d'emblée** (Sacha, 08/12/2026 ; avant : « À venir »,
+  qui reste au même rang et garde son compteur), « À venir » la plus proche d'abord ; **« Grouper »** (Aucun / État / Mois,
+  `?grouper=etat|mois`, `lib/sessions/group.ts`, `UrlGroupBy`) : le même tableau sous des en-têtes repliables
+  (`useGroupedRows`), État dans l'ordre À compléter, En cours, À venir, Terminées, Annulées, Mois suivant le tri par date), onglet « Sessions » de l'artiste, section « Sessions studio » du
   Pilotage d'un projet, bloc Sessions de l'onglet Audio d'un titre (lien vers la page). Une liste
   d'artiste ou de projet reprend aussi les sessions de **ses titres** (`sessionIdsOf`).
   **Portes** (`lib/sessions/door.ts`, comme `lib/calls/door.ts`, Sacha 06/11) : depuis un projet, la
@@ -850,8 +859,8 @@ Migration `20261010002101_credits_at_creation.sql`, 11 tests pgTAP
   répondent d'ici là), écrite par `saveShortcut` (`lib/shortcuts/actions.ts`, contrôle du conflit aussi
   côté serveur). **Toute écoute d'un raccourci passe par `useKeyShortcut(action, …)`**
   (`components/shell/shortcuts/`) : avec ⌘ partout, une touche seule jamais dans un champ ni fenêtre
-  ouverte, touche doublée (Espace Espace) annulée par un défilement, `capture` pour passer avant (⌘K de
-  Finance). Ajouter un raccourci = une action dans `SHORTCUT_ACTIONS`, son défaut, son texte
+  ouverte, touche doublée (Espace Espace) annulée par un défilement, `capture` pour passer avant une autre écoute
+  du même raccourci. Ajouter un raccourci = une action dans `SHORTCUT_ACTIONS`, son défaut, son texte
   (`lib/i18n/fr/shortcuts.ts`) et son `useKeyShortcut`.
 - **Raccourcis personnels** (Sacha, 28/11/2026, « des raccourcis pour tout ») : chacun se crée des
   raccourcis vers une **cible** (`lib/shortcuts/targets.ts`, `shortcutTargets(access, quickActions)`,
@@ -908,19 +917,21 @@ Socle de toutes les zones (sous-lots C0 à C5 de `docs/projet-complet/commons.md
   positionnée (`relative`, `sticky`, `transform`…) entre la colonne et `ModuleHeader`, sinon le fil
   quitte la barre. Le fil commence au module (plus de segment projet, `moduleTrail`) ; la ligne de
   faits du projet n'est plus affichée par défaut, seulement les `facts` qu'un module donne.
-  **Page à parcours** (proto « Mise en page des modules », retour d'Ibé du 07/11, Sacha
-  10/11/2026) : chaque cadre de module (`FramingStepFrame`, `StrategyStepFrame`,
-  `DesignStepFrame`, layout du livrable de Production, `LegalStepFrame`, `MasterStepFrame`,
-  `ReviewStepFrame`, `DistributionFrame`) rend `JourneyLayout` (`components/shell/journey/`) :
-  `spine` = `JourneySpine` toute la hauteur à gauche, `head` = son `ProjectHeader head={step}`
-  (h1 = titre de l'étape, échéance, pourquoi ; `head="path"` dans un layout qui ne connaît pas
-  la page ouverte) + puces d'attention, puis `StepPanel` sans carte. L'en-tête est dans la
-  colonne de droite mais son fil reste dans la barre : la grille et ses cellules ne sont pas
-  positionnées (le `sticky` du parcours n'est pas un ancêtre de l'en-tête). Plus de
-  `ProjectNowCard` dans ces cadres : l'attente se dit dans l'étape (`StepPanel` pose
-  `StepWaiting auto`, effacé en CSS — `group/step` + `data-step-waiting=page` — quand la page
-  rend le sien). Les vues sans étape (Anomalies)
-  gardent l'en-tête du module en pleine largeur.
+  **Page à parcours : la frise** (Sacha 03/12/2026, « étends la frise partout » 04/12/2026). Chaque cadre de
+  module rend `JourneyLayout` (`components/shell/journey/`) avec `frieze` : `head` = son `ProjectHeader` (h1 =
+  titre de l'étape et son échéance, `head={step}`, ou nom de l'objet ; `back` = la flèche vers la page d'où l'on
+  entre) + puces d'attention, puis la frise, puis `StepPanel` sans carte, en une colonne (aucune boîte
+  positionnée : le fil reste dans la barre). Frise d'un point par étape : `JourneyStepsFrieze` (`MasterStepFrame`,
+  `DistributionFrame`, et `JourneyFrieze` du Marketing par-dessus) ; points regroupés : `LegalFrieze`
+  (`LegalPointsFrame`, § 8 sexies). Le Marketing a son propre cadre sur le même ordre (`ObjectPage`, à faire
+  converger vers `JourneyLayout frieze` quand on y retouche). Squelette : `JourneyLoading` (`points`, `facts`)
+  dans `master/`, `legal/` et `release/loading.tsx`. **Ancien patron** (proto « Mise en page des modules », Sacha
+  10/11/2026), `JourneyLayout spine` + `JourneySpine` à gauche : le seul Cadrage (`FramingStepFrame`) le garde
+  le temps d'être refait. Plus de `ProjectNowCard` dans ces cadres : l'attente se dit dans l'étape (`StepPanel`
+  pose `StepWaiting auto`, effacé en CSS — `group/step` + `data-step-waiting=page` — quand la page rend le sien).
+  Ce que disait le sous-titre d'une étape du Parcours se lit dans le point ouvert (attente, cadenas, échéance du
+  titre, puces d'attention). La vue des Anomalies garde l'en-tête du module en pleine largeur, avec la flèche vers
+  les étapes ; « Anomalies » est dans l'en-tête des étapes.
 - **Parcours** (`lib/ui/journey.ts`). `JourneyStep` : statuts `done | current | waiting | rework |
   blocked | upcoming | obsolete` (calculés, jamais stockés), `roles` (`exec`/`coord`/`valid`/`owner`
   → grille 5 ou 4 colonnes), `prereq` (clés du même parcours) + `external` (`{key, label, done,
@@ -1070,6 +1081,12 @@ s'afficher sans chargement.
   recalculer, bloquant, au premier passage de chaque matinée. RLS : chacun ne lit et n'écrit que ses
   lignes. La table n'a **pas** de `project_id` (colonne `project`) et `attach_project_live` l'exclut : l'écrire
   ne doit jamais faire changer la version du projet.
+  **Piège (05/12/2026, parcours Marketing)** : une vue gardée est indexée par la version des **données**, jamais
+  par celle du **code**. Changer la forme de ce qu'une vue renvoie (des points renommés, une frise regroupée, un
+  champ en plus) sans changer son nom fait servir l'ancienne forme à tout projet qui n'a pas été modifié depuis,
+  en local comme après un déploiement. **Toute modification de la forme d'une vue incrémente son nom** dans
+  `byProjectVersion` (`"framing-context-3"`, `"marketing-actions-3"`, `kept("marketing-3")`, `"journeys-3"`) :
+  le premier passage recalcule, l'ancienne ligne n'est plus lue.
 - **Concurrence bornée** (audit des chargements, 07/11, `lib/supabase/request-gate.ts`) : toute requête serveur
   vers Supabase passe par `sentFetch`, qui n'en laisse partir que **16 à la fois** par processus ; les autres
   attendent leur tour (une requête annulée en attente sort de la file). Avant, un rendu envoyait tout d'un coup :
@@ -1435,8 +1452,10 @@ s'afficher sans chargement.
   (lien vers le module : Cadrage, Stratégie, Conception, Production) → créer les tâches (ancre
   `#call-actions`) → envoyer le résumé → clôturer ; « Ensuite » liste la suite ; un autre lit
   « En attente de X » ; un call clôturé dit « Clôturé le … » avec partage, PDF, correction et
-  historique. Ensuite Décisions et actions, Compte rendu (lignes du rapport, citations, état donné
-  par la clôture), Ordre du jour, Transcription repliée (`<details>` : un lien `#t-…` l'ouvre) ; à
+  historique. Ensuite, une fois enregistré, deux onglets (`CallTabs`, 04/12/2026, sur le modèle des notes
+  de réunion de Notion) : **Résumé** (Décisions et actions, chaque décision avec son état dans l'étape —
+  mêmes ids de `report_items` que les lignes du compte rendu —, Points à trancher = les seules lignes
+  `open`, Ordre du jour) et **Transcription** à pleine hauteur (`#transcript` / `#t-…` l'ouvrent) ; à
   côté Participants, préparation, Enregistrement, Visio. Données lues par `loadCallPage`
   (`lib/calls/page-data.ts`). Un call d'un autre jour garde son enregistreur replié
   (« Enregistrer le call ») pour le « Enregistrer l'échange » des modules. **Résumé avant la
@@ -1808,9 +1827,98 @@ change dans Équipe, et voit son utilisation dans ses paramètres, comme dans Cl
   qui retombent déjà sans message : la carte garde la phrase du code (« Calculé par PDS OS »), rien n'est gardé, la visite
   suivante réessaie.
 
+- **Lecture par un cron** (réponses au mail d'un deal memo, 02/12/2026) : `extractForCron` (`lib/ai/llm.ts`) est le seul
+  appel qui **ne prend aucune requête** (`generate(..., { metered: false })`) : le cron de po@ n'a aucun membre connecté,
+  donc personne dont décompter. Jamais depuis un geste d'un utilisateur : ceux-là passent par `extract` et son quota.
+  Appelé par `lib/deals/memo-reply-read.ts` seulement.
+
 ---
 
 ## 6. Cadrage intelligent (étape 1)
+
+### Cadrage simple : Démarrer → Brief → Plan (04/12/2026, proto `cadrage-simple.html` v2)
+
+Sacha (04/12) : « j'essaie d'avancer c'est vraiment relou », « même quand j'ai fait un échange ça me pose encore
+beaucoup de questions ». **Le Brief de cadrage est le formulaire** : PO ne pose plus de question, l'étape « Les 6
+dimensions » quitte l'écran (ses tables restent : `field_values`, `needs`, `project_team_members`,
+`framing_constraints`, `framing_deadlines`, `framing_legal_parties`), le parcours a trois étapes. Ce qui suit dans
+§ 6 décrit l'ancien écran : vrai pour les données, les règles SQL et la lecture par PO, plus pour l'interface.
+
+- **Parcours** (`lib/framing/journey.ts`, `FRAMING_STEPS = start | brief | plan`) : Démarrer (fait dès que
+  l'échange est tenu ou le Cadrage commencé directement) ; Brief de cadrage (`current` pour le responsable
+  « Envoyer le Brief », `rework` après une demande « Renvoyer le Brief », `waiting` sur la direction « Valider le
+  Brief » une fois envoyé, `done` validé) ; Plan du projet (inchangé). Mêmes états SQL : `create_framing_brief`,
+  `send_framing_brief`, `decide_framing_brief`, Cadrage soumis figé (`framing_is_editable`), demande de
+  modification qui rouvre les quatre dimensions du Brief (`BRIEF_DIMENSIONS`, `framing_dimension_editable`).
+  `/framing/dimensions` et les liens `?q=` / `?line=` redirigent sur le Brief, la ligne ouverte (`?ligne=`) ;
+  `routes.projectFramingQuestion` / `Line` / `After` / `Review` mènent au Brief. Relais de la Vue d'ensemble
+  (`lib/overview/framing-steps.ts`) aligné sur les trois étapes.
+- **Cadre** (`FramingStepFrame`) : `JourneyLayout frieze` comme les autres modules (`JourneyStepsFrieze`, en-tête
+  `ProjectHeader head={step}`, « Qui fait quoi »), plus de colonne « Parcours », pas de flèche de retour (le
+  Cadrage s'ouvre par la barre latérale), `loading.tsx` = `JourneyLoading points={3}`. Le titre est celui de
+  l'étape ouverte (règle commune d'un module à un objet, VISION-UX § 4) et non « Cadrage » comme dans le proto.
+- **Démarrer** : « Préparer un échange » (`CallPrepForm`, `create_framing_call`) ou « Commencer directement »
+  (`startFramingWithPo` : ouvre le Cadrage, PO lit **une fois** le contexte initial pour pré-remplir, puis ouvre
+  le Brief). Commencé directement : « Départ » et un bouton « Préparer un échange » (`ExchangeLater`). Échange
+  tenu : « Départ · Échange de cadrage du … » et le résumé aux participants (`FramingExchange` ; la liste des
+  informations entendues n'est plus répétée : elles sont dans le Brief, chacune avec sa phrase).
+- **Aucune impasse autour d'un échange (04/12/2026, tous les modules).** Prévu et rien d'enregistré : « Annuler
+  l'échange » (`CancelExchangeButton` → `cancelPlannedExchange`, `lib/calls/prep/cancel-actions.ts` → SQL
+  `cancel_planned_exchange`, migration `20261205150101` : propriétaire du call seul (`is_call_owner`), rien
+  d'enregistré, invitations de l'app retirées, `start_path` de la Direction créative et `start_mode` du Brief du
+  Master remis à zéro quand c'était leur seul échange ; l'événement Google annulé ensuite). `cancel_framing_call`
+  reste en base, plus appelée. Enregistré puis en échec : « Continuer sans le compte rendu »
+  (`ContinueWithoutReportButton`, la Server Action du module liée au projet) ; rien n'est supprimé, la transcription
+  reste dans Notes. Tenu : « Passer » à côté de « Envoyer aux participants » (`MeetingSummaryBlock skipHref`), ou
+  « Ouvrir le Brief » quand aucun résumé n'est proposé.
+- **Le résumé n'annonce que ce qu'il contient (04/12/2026).** `summaryDraft` ouvre par « Voici ce qui en a été
+  retenu. » seulement s'il y a des décisions ou des points à confirmer, « Voici la suite. » s'il n'y a que les
+  prochaines étapes, sinon rien ; et `summaryHasContent(lignes du compte rendu)` conditionne l'offre du résumé
+  (Cadrage, Stratégie, Direction créative, Production) et l'étape « Envoyer le résumé » de la page d'un call
+  (`lib/calls/page-data.ts`) : un compte rendu vide ou en échec = aucun mail.
+- **Le Brief, modèle et présentation (frontière à tenir).** `lib/framing/brief-form.ts` calcule le **modèle de vue**
+  du Brief (`briefModel(k)`) : sections (Le projet, L'objectif, L'équipe) et lignes `BriefField` (clé, libellé,
+  valeur, `phrase` dans une phrase, source en mots, obligatoire, `proposed` = pré-rempli non confirmé, `error` =
+  raison du manque, `editor` = ce que la ligne ouvre), et `missing` (les lignes qui bloquent l'envoi, dans l'ordre
+  de lecture). La présentation **en Planche** (04/12/2026, Sacha : « en planche comme le marketing » ; la vue
+  « Rédigé », `BriefProse`, est supprimée) ne fait qu'afficher ce modèle : `BriefCards` (une section par partie,
+  `FactCards`), `BriefCard` (une ligne : carte avec icône, source en ⓘ, emplacement en pointillé si vide et
+  obligatoire, ouverte dans la carte avec son éditeur — `brief-editors.tsx`, `brief-measures-editor.tsx`,
+  `brief-team-editors.tsx`), `BriefPeople` (l'équipe), `BriefDeadlines` (les échéances sur la `PlancheBoard` de
+  `components/ui/planche/`, une voie au jour de « Sortie le » ; `lib/framing/deadline-planche.ts` calcule par le
+  code la place de chaque échéance : J-n relatif tel quel, date absolue en J-n de la sortie et réécrite en date
+  quand on la glisse, date sans jour de sortie ou date vague dans « À dater » avec ses mots ; jamais déposée dans
+  « À dater ») ; une version lue comme document place ses échéances sur la Planche tant qu'elle est la vivante
+  (envoyée ou validée : figée en RLS), sinon les lit telles qu'envoyées. **Une autre présentation =
+  un autre composant qui lit `BriefModel`, rien d'autre ne change** (ni le calcul, ni les gestes, ni le
+  stockage). Le modèle relit le stockage existant : `objective`, `success_criteria` (1 à 6 mesures),
+  `main_priority`, `target_date`, `budget_envelope`, `calendar_constraints` (sinon les lignes de
+  `framing_constraints` hors droits), `framing_deadlines` (ligne facultative « Échéances », nom et date lus par
+  le code, `deadline-when.ts`), `needs`, rôles `creative_direction` (sinon le directeur créatif de la création)
+  et `mix_engineer` / `mastering_engineer`. Lectures seules : le projet, ses titres (Catalogue), le responsable.
+- **Gestes** (`lib/framing/actions/brief-form.ts`) : `sendBrief` refuse avec `missing` (l'écran met chaque manque
+  en rouge, focus sur le premier, jamais de bouton désactivé) ; sinon confirme d'un geste tout le pré-rempli
+  (`confirmedRow` / `confirmLines`, relu côté serveur, source gardée ; directeur créatif de la création écrit en
+  rôle) puis `sendFramingBrief` (version écrite par le serveur, raison demandée si rien n'a changé). Le contrôle de
+  complétude de `sendFramingBrief` est désormais `briefModel().missing` (plus `assessment.ready`). Éditeurs :
+  `answerText` / `answerDate` / `answerMoney` / `answerMeasures`, `saveBriefConstraints`, `saveBriefNeeds`,
+  `assignRole` / `releaseRole` (`PersonPickerField` pour le mix et le mastering), `DeadlineEditor`. « Dicter ou
+  coller » = `readBriefNotes` → `analyseForFraming` (la lecture d'un échange : citation retrouvée, dates et montants
+  lus par le code, seulement les lignes vides, source « Vos notes »). Décision : `decideBrief` (valider, ou
+  demander une modification avec ce qu'il faut modifier → `decide_framing_brief` avec `BRIEF_DIMENSIONS`).
+- **Version** (`buildBriefSnapshot`, `schema: 3`) : garde les six dimensions (lecteurs : Stratégie, demandes de
+  correction, `framing_brief_answers` en SQL, anciens PDF) et ajoute `brief`, les lignes du formulaire telles
+  qu'envoyées ; la direction lit `modelFromSnapshot(brief)` dans `BriefRead` (`BriefDocument` + `DocumentSection`
+  écrits en phrases), décision **en bas** (`BriefDecide`). « Changé depuis la version n » compare les lignes
+  `brief` entre deux versions de schéma 3 (`briefChanges`), les six dimensions sinon ; une version d'avant le
+  04/12 se lit comme elle a été envoyée (`BriefVersionDoc`).
+- **Ce qui quitte l'écran du Cadrage** (données gardées) : la boîte de questions de PO et « M'aider à définir »,
+  « Avancement » et les 6 dimensions, « Vérifier en bloc », « Encore à trancher » (contradictions), « Non
+  applicable » / « À définir plus tard », la grille « Quels contrats faut-il prévoir ? » (`PartyLines` : la
+  décision est celle du Juridique, `decide_legal_agreement`, qui la pose dans son Dossier), l'état de départ, les
+  décideurs, les ressources manquantes, les engagements. Tableau avant → après : `docs/AVANCEMENT.md`, lot du
+  04/12/2026.
+
 
 `app/(app)/app/projects/[projectId]/framing`, `lib/framing/*`, `components/framing/intel/*`,
 migration `…20261006000101_framing_intelligent.sql`, tests
@@ -1998,8 +2106,19 @@ liste), est obligatoire ou non, accepte ou non « Rien à signaler » (`{"none":
     pour non définie ; **dépenses** du projet listées sous « Engagements existants » et
     ajoutées avec le formulaire du Budget (`ExpenseLines`) ;
   - **équipe** : « Rôles tenus » et « Rôles à attribuer » séparés, un rôle vacant est une
-    action ; **échéances** : Ferme / Estimée (`framing_deadlines.confidence`,
-    `…20261011400301`) et le workflow alimenté, dit par le code (`deadlineWorkflows`) ;
+    action ; **échéances** : Ferme / Souple (`framing_deadlines.confidence`,
+    `…20261011400301`) ; le workflow alimenté n'est plus écrit à l'écran (Sacha, 03/12/2026 :
+    information pour la machine), il reste lu par le code (`framingDueDate`, `lib/plan/propose.ts`) ;
+  - **échéances tirées d'un call** (03/12/2026) : le modèle ne donne que le type, un nom court
+    (`label`, 1 à 4 mots gardés seulement s'ils sont dans la citation, `checkedDeadlineLabel`) et
+    la citation ; **la date est lue par le code** dans la citation (`findSaidWhen`,
+    `lib/assistant/said-date.ts`, testé par `pnpm test`) contre le jour du call
+    (`calls.occurred_at`) : année manquante = prochaine occurrence à moins de six mois, sinon
+    « à choisir » ; « trois semaines avant sa sortie » = `release_offset_days = -21` (« J-21 de
+    chaque sortie », confirmable sans date, `…20261203200101`) ; « fin janvier » reste dit, date à
+    choisir ; « vers le » = souple. Une citation sans date, délai ni période n'est pas une échéance
+    (garde-fou du code). Affichage commun `deadlineName` / `deadlineWhenText`
+    (`lib/framing/deadline-when.ts`) : liste, Brief, contradictions ;
   - progression : ce qui bloque encore le Brief, toujours affiché.
 - **Cohérence du Brief** (PROJ-BUG-04, 11/10/2026) : une seule valeur courante par champ
   (plus d'« Échéance / Enveloppe à la création » à côté de la réponse confirmée ; « Modifié ·
@@ -2219,6 +2338,13 @@ l'étape qui attend la personne (`framingLanding`) et les anciennes URL (`?step=
 Même page que le Cadrage, mêmes briques réutilisées (`BriefFieldCard`, `ValidationPanel`,
 `ImportPanel`, `ProvenanceNote`, `useFramingAction`, `ActionResult`) : elles prennent le
 livrable, les libellés ou l'action d'import en props.
+
+- **Reprise du Cadrage** (audit Marketing du 03/12/2026) : la date de sortie et l'enveloppe viennent
+  du projet, que la validation du Cadrage écrit (migration `20261203190201`) ; les critères de réussite
+  chiffrés deviennent des KPIs proposés (`kpiFromFraming` ; les données de test de PO les écrivent en
+  mesures, `FAKE_SUCCESS_MEASURES`) ; la « Priorité principale » confirmée est proposée à la question
+  du Positionnement (`framingObjective.priority` → `StrategyQuestion.fromFraming`, « Décidé au Cadrage :
+  à confirmer ou corriger »), enregistrée par `saveField` au clic sur « Confirmer ».
 
 - **Entrée** (ticket Stratégie, étape 1 ; migration `20261010000401_strategy_calls`) : le
   plan démarre l'étape (`launch_strategy` en cours), mais la page reste l'entrée tant que
@@ -2746,6 +2872,16 @@ Migration `…20261012101201_strategy_audiences_kpi_owner`.
   Brief de sortie (`openPoints` stockés `{ text, href }`, les anciens en texte seul).
 
 ## 6 ter. Plan du Projet
+
+- **Fil conducteur allégé** (04/12/2026, proto `cadrage-simple.html` v2) : `PlanColumns` dans l'ordre du temps
+  (Focus, Pendant ce temps, Ensuite, À anticiper), « Sortie » et sa date au bout ; une carte par workflow
+  (`PlanCard`), le Marketing (Stratégie, Conception, Production, Activations, Suivi & bilan) en **une seule carte**
+  « Marketing · Commence par la Stratégie » (`lib/plan/cards.ts`, `planCards` : les éléments restent un par
+  workflow en base) ; une date seulement sur le Master (le master final, échéance `master_final` du Cadrage) ;
+  avant le lancement, un clic sur la carte ouvre son **pilote** (puces des membres), appliqué à tous les éléments
+  de la carte. La Distribution passe en « Ensuite ». Retirés de l'écran avant le lancement : « Ajouter une
+  étape », le changement de colonne, l'ordre, le retrait, l'exécutant, l'échéance et les dépendances par étape
+  (le serveur les recalcule toujours ; « Étapes du plan », replié sous le plan lancé, garde leur modification).
 
 Cadrage › Plan du projet `app/(app)/app/projects/[projectId]/framing/plan`, `lib/plan/*`, `components/plan/*`, migration
 `…20261006000201_project_plan.sql` (tests dans `framing-intelligent.test.sql`).
@@ -4152,7 +4288,7 @@ où il est partagé. Détail et chemins touchés : § 8 quaterdecies.
 `…20261120160101_network_lists.sql`, test `network-lists.test.sql`) : dans le Réseau, on coche des
 personnes puis **« Ajouter à une liste »** (barre de sélection, `RecordSelection actions`, ouverte à tout
 membre `manage_network` ; archiver et supprimer restent au DG, `manage`), vers une liste existante ou une
-nouvelle (nom, « Partager avec l'équipe »). **« Mes listes »** (`/app/network/lists`, bouton à côté de
+nouvelle (nom, « Partager avec l'équipe »). **« Mes listes »** (`/app/network/lists`, depuis le 04/12 dans l'onglet « Dossiers », plus de bouton à côté de
 « Nouveau contact ») : onglets Toutes / Pour moi / Partagées, une ligne par liste (premiers noms, nombre,
 « n sur N » ont répondu, état, auteur). `network_lists` (nom, auteur `owner_person_id`, `shared`,
 validation) et `network_list_contacts` (contact, **réponse** `waiting` / `replied` : le sablier et la coche
@@ -4171,10 +4307,44 @@ les listes (`on delete cascade` : une liste ne protège jamais un contact). Pas 
 **« Créer un projet »** (qui crée des projets, dès qu'une personne de la liste est un artiste du Catalogue,
 `artist_id`) : `/app/network/lists/[id]/project` ouvre le vrai formulaire de projet pré-rempli (nom de la
 liste ; plusieurs artistes = projet collectif sur le modèle PDS Mic, artiste maison principal, les autres
-en invités `guestArtistIds` ; un seul = l'artiste du projet), sans lien vivant ; les personnes hors
+en invités sans son, à placer sur leurs titres dans le formulaire ; un seul = l'artiste du projet), sans lien vivant ; les personnes hors
 Catalogue sont nommées au-dessus du formulaire. Code : `lib/network/lists*.ts`,
 `components/network/lists/`, textes `fr.network.lists` (`lib/i18n/fr/network-lists.ts`). Hors périmètre :
 PO qui crée une liste depuis une note collée, dossiers façon Drive.
+
+**Réseau en dossiers et suivi des listes** (Ibé, réunion du 30/11/2026 ; cadrage `.tickets/archive/2026-12-04-reseau-groupes/DESIGN.md` ;
+migration `…20261204120101_network_list_follow_up.sql`). Deux objets à ne pas confondre : une **catégorie** est
+calculée depuis le métier des fiches (`lib/network/categories.ts`, jamais stockée, une tuile dès 2 contacts, les
+autres dans « Autres », « Artistes repérés » en deuxième) et sert à trouver quelqu'un ; une **liste** est faite à la
+main et c'est elle qu'on contacte et qu'on suit. `/app/network` s'ouvre sur l'onglet **« Dossiers »** (listes puis
+catégories, `components/network/folders/`, tuile commune `ui/folder-tile.tsx`) ; « Tout » = `?tab=all` ; une
+catégorie = le tableau filtré `?metier=<rôle|spotted|other>` avec « Tout ajouter à une liste » ; la recherche de
+l'onglet Dossiers cherche dans tout le Réseau (les tuiles laissent place au tableau dès qu'on tape). Le bouton
+« Mes listes » a disparu ; `/app/network/lists` = « Toutes les listes ».
+**Suivi** : `network_list_contacts.reply` a trois états, `to_contact` (défaut) → `contacted` → `replied`, avec
+`contacted_by`, `contacted_at` et `contacted_address` (l'adresse à laquelle l'app a écrit ; nulle pour un contact
+noté à la main). Les lignes `waiting` d'avant sont devenues `contacted` sans auteur. Un clic sur la pastille passe à
+l'état suivant (`nextNetworkListReply`, toast « Annuler ») ; filtre `?suivi=` ; sur la ligne, le manager lié
+(`artist_contacts`, lu sous la session : visible pour qui lit les contacts des artistes) et l'étape du deal ou
+« Créer un deal » quand la personne a répondu (`lib/network/list-follow.ts`) ; la fiche latérale montre le dernier
+contact. **« Contacter »** (`contactNetworkList`, `lib/network/list-contact-actions.ts`) : **un mail par adresse**,
+jamais plusieurs personnes en « À », `{prénom}` remplacé par le code, envoyé au nom du membre comme la page Mails
+(`lib/mailbox/send-as-member.ts`, commun avec `sendMailboxMail`). Le client n'envoie que des ids et « elle / son
+manager » : les adresses sont relues sous la session (un contact privé caché n'est pas joignable) ; seules les
+personnes encore « À contacter » sont écrites, 50 au plus ; chaque mail parti appelle
+`set_network_list_reply(…, 'contacted', adresse)`. **Réponse** : la synchro de la boîte (`lib/mailbox/sync.ts` →
+`lib/network/list-replies.ts`, cron) appelle `mark_network_list_replies` (service role seul) pour l'expéditeur de
+chaque nouveau message reçu, sans lire le corps ; limite connue : une réponse automatique d'absence compte comme une
+réponse. PO lit les listes (`network_lists`) et en prépare une (`propose_network_list`).
+
+**Plusieurs personnes à la fois** (Sacha, 09/12/2026, `…20261209100101`) : `remove_contacts_from_network_list` et
+`move_contacts_between_network_lists` (les deux listes verrouillées dans le même ordre, le suivi de la personne
+copié dans la destination, celle qui y est déjà garde le sien), mêmes droits que tout geste sur les personnes
+(`lock_network_list`). Actions `lib/network/list-people-actions.ts`, erreurs communes `lib/network/list-errors.ts`.
+Sur la page d'une liste : cases à cocher et `ListSelectionBar` (« Déplacer », « Retirer de la liste »). « Nouvelle
+liste » choisit ses personnes dans le formulaire (`ListPeoplePicker`). PO prépare ajout, retrait et déplacement
+(`propose_network_list_people`). La vue « Dossiers » n'est plus un onglet : `ViewToggle` à deux icônes (Dossiers /
+Tableau) dans la ligne d'outils, les onglets Tout / Personnes / Organisations restent ceux du tableau.
 
 Ajouts du MVP du 15 octobre (`…260929000101` à `…000301`, tests
 `supabase/tests/network-contracts-meetings.test.sql`).
@@ -4319,8 +4489,82 @@ rend, projet par projet, ses rôles d'équipe, les éléments de sa page privée
 ## 8 sexies. Juridique (`/legal`, `lib/legal/`, `components/legal/`)
 
 Workflow spécialisé du projet, mené en parallèle des 7 étapes (`docs/CONTEXTE-PROJET.md` § 2).
-Parcours interne : État des lieux → Cadrage juridique → Confirmation → Plan d'action → Suivi
-(`lib/ui/legal-steps.ts`). Les tickets Juridique 01 à 08 du 30/09 sont livrés par lots.
+Les tickets Juridique 01 à 08 du 30/09 sont livrés par lots. **Depuis le 04/12/2026, un seul modèle pour tous
+les projets** : un Dossier (Questions → Confirmation) puis les démarches (Accord, Fiches, Répartition, SACEM),
+puis Prêt pour la sortie. L'ancien parcours d'un projet simple (État des lieux → Cadrage juridique →
+Confirmation → Plan d'action → Suivi) n'existe plus à l'écran ; ses tables et ses fonctions SQL restent, et ce
+qui suit le décrit pour l'historique quand il en parle.
+
+- **Proto du Juridique validé et codé (07/12/2026)**, suivi détaillé dans
+  `.tickets/2026-12-04-audit-parcours/juridique/SUIVI.md`. *Accords* : `PointCards` pose trois `CardTabs`
+  (personnes, œuvres reprises, sans accord) ; la personne ouverte reste à son adresse (`/legal/accords/<ref>`,
+  liens profonds, `actionHref`, notifications inchangés), sa carte devient l'onglet du détail (`CardTabDetail`)
+  et la renvoie au point ; changer de personne re-rend la page, le Fondu est rejoué au montage (`CardTabs`, mémoire
+  de module). Détail : `PersonCardBody` (lignes `DetailLine`, objet, décision en bas ; « En attente de … » de
+  `StepPanel` masqué par `data-step-waiting="page"`). `AgreementRow.refusedTemplate` (`withRequestedTemplates`) →
+  geste « Envoyer une nouvelle version du modèle » (`TemplateResend`, `NewTemplateDialog series`) ; accord sans
+  modèle → « Choisir le modèle du contrat » (todo `chooseTemplate`, `templateLead`). Contrat replié une fois validé.
+  « Échanges » d'un emprunt retirés de l'écran (données gardées). *Bulletin SACEM* : « Modifier le bulletin » rouvre
+  « À décider » (`DossierSections twoSteps` dès `EDITABLE`). *Prêt pour la sortie* (`ReadyStep`) : verdict en une
+  ligne + politique dans un « ⋯ » (`PolicyMenu`), blocages en cartes (`BlockCard`, `controlLine`), « À suivre » et
+  « Fait » en lignes (`ControlLines`), plus de tuiles. *Participations* : un état par invité (deal non signé, puis
+  contrat). *Page privée `/c/`* : « Ce que PDS attend de vous » d'abord (`PortalSections grouped` → par état).
+  Vues gardées : `legal-context-4`, `legal-4`, `wf-legal-4`, `journeys-11`.
+  *Finitions du 07/12 (soir)* : un motif de décision se demande **après le clic**, dans sa fenêtre (contrat à valider
+  et modèle à refuser : `DecisionPanel reasonInDialog` ; fiche incomplète : `ComplementRequest`, message pré-rempli
+  dans la fenêtre). En-tête du contrat : « <nature> · v<n> » (`contractHeadName`) et l'état en clair sous le nom
+  (`contractHead`, `lib/legal/contracts/head.ts`, ton `contractHeadTone`), d'après `ContractCardData.validatedBy` /
+  `signedOn` et la preuve (`ContractProof` : envoi, dépôt). Facture attendue dite une fois (`ContractInvoice` sans
+  titre ni badge tant qu'elle est attendue). Rubrique D du bulletin : la case ne change le partage des DEP et DR
+  **que dans chaque catégorie** (notice du 725), le résumé le dit ; test `scripts/sharing-rule.test.mjs`
+  (`FULL`/`unitsOf` dans `lib/legal/splits/units.ts`, sans import).
+  *Joué sur « Verre clair » (07/12, soir)* : le bulletin lit ses **éditeurs dans la répartition confirmée** (PDS
+  Éditions compris, « Éditeur de » repris par contact : `publishersOf` dans `lib/legal/formalities/queries.ts`,
+  `representedBy` dans `prefill.ts`), sinon dans celle du Catalogue (`master_splits`) ; un participant enregistré avant
+  sa fiche est complété depuis elle là où rien n'a été tapé (`withFicheIdentity`). L'attendu des signatures suit qui
+  signe (les personnes, puis la direction pour PDS Éditions : `todo.ts`). Un modèle demandé ou refusé pour une
+  personne est une étape à part de sa carte, même avant que son accord soit au plan (`templateAsks`,
+  `askedTemplateState`) ; la nouvelle version part de la version refusée (`TemplateRequest.draft`). Un modèle demandé
+  pour un projet fait bouger la version du projet (déclencheur `zz_project_live_request`, migration
+  `20261207180101`) : sans lui, les vues gardées gardaient « À valider » après un refus. Au lancement du plan, la
+  dépendance `fiches:<titre>` d'une répartition est gardée (`planItemPayload`). Vues gardées : `legal-context-12`,
+  `legal-12`, `journeys-19`.
+
+- **Un seul Dossier, simple et collectif (Sacha, 04/12/2026, « aligne le simple sur le collectif »)**.
+  *Parcours* (`lib/legal/journey.ts`, `dossierSteps`) : `framing` (« Questions », « Questions sur les sons »
+  d'un collectif) puis `confirmation`, faite quand le dossier est confirmé **et** le plan lancé (le même geste) ;
+  plus de pas `inventory` ni `plan` ; les démarches et « Prêt pour la sortie » attendent la Confirmation
+  (`afterConfirmation`). La direction d'un projet simple décide à la Confirmation les modèles demandés depuis
+  un contrat (`TemplateRequestCard`, `plan.templatesToValidate`, acteur « validate » une fois confirmé).
+  *Frise* (`lib/legal/simple-points.ts`) : avant la Confirmation, Questions → Confirmation → Prêt pour la
+  sortie (les démarches du groupe « proposées » cachées, comme « Projet » d'un collectif) ; après, Dossier (deux
+  lignes) → Accord → Fiches → Répartition → SACEM → Prêt. Points `inventory`, `plan`, `suivi` retirés de
+  `LEGAL_POINTS`. *Formulaire* (`lib/legal/intake/sons*.ts`) : `loadSonsForm` lit les titres d'un projet simple
+  dans ses masters (`ownSons`, `sons-bases.ts` : artistes « main » = `kind: "main"` avec `artistId` et leur
+  contact du Réseau, « featuring » = `guest`), un collectif dans ses titres de projet (`collectiveSons`) ;
+  `noun` (« son », « titles », « title ») choisit les textes (`legalCollective.nouns`) ; `cadrage` = les mots du
+  Cadrage sur une question ouverte (montrés sous la ligne, jamais une réponse) ; `borrowed` / `publishers` : un
+  second emprunt ou un autre éditeur déjà répondu par l'ancien Cadrage juridique n'est jamais réécrit tant que la
+  réponse reste « Oui » (`sons-answers.ts`). L'enregistrement est celui du collectif (`saveSonsAnswers` :
+  crédits par `set_master_contributor_roles`, réponses par `record_legal_answer`) ; « Dicter ou coller »
+  (`sons-read-actions.ts`) lit le texte comme une donnée et ne remplit que le formulaire. *Confirmation*
+  (`lib/legal/confirmation/sons*.ts`) : `sonDecisionCards` reçoit pour l'artiste principal d'un projet simple
+  `lead` (artiste, contact) : une ligne d'accord trouvée → sa carte normale ; sinon, avec un contact, une carte
+  à choisir (`personKey` `contact:<id>`, `addContact`) ; sans contact, l'état `network` (« À ajouter au
+  Réseau », un manque à l'envoi, `sons-slots.ts`). `prepareSonsDossier` (`sons-prepare-actions.ts`, requête à
+  part : les lectures de l'inventaire sont mémorisées par requête, y compris dans une action serveur) met
+  l'artiste choisi dans le dossier juridique comme interprète (`add_legal_project_contact`, rôle `performer`) et
+  décide son accord (`decide_legal_agreement`) ; puis `confirmSonsDossier` (règles, accords encore ouverts,
+  besoins des titres d'un collectif, `confirm_legal_intake`, `launchLegalPlan(projectId, [])`). Un interprète
+  du dossier juridique est contracté comme un artiste invité : `proposePlan` lui donne un item `contract:contact:<id>`
+  et `sourceContext` le compte parmi les personnes du plan (autres rôles du dossier : fiche seule, comme avant).
+  *Adresses anciennes* (page `[[...step]]`, `formerRedirect`) : `/legal/inventory` → Questions ; `/legal/plan`
+  → `?ouvrir=` la démarche de la personne, `?sacem=` la SACEM du titre, un modèle à décider la Confirmation,
+  sinon l'entrée ; `/legal/suivi` → la démarche qui attend (`tracking`) ; `?question=` et `?state=` → Questions.
+  *Supprimés* : l'État des lieux, le Cadrage juridique de PO, la Confirmation par titre, le Plan d'action et
+  « Contrats à prévoir » (liste : `.tickets/2026-12-03-juridique-marketing-cadrage/screens-juridique-simple/
+  fichiers-supprimes.txt`). `loadLegalInventory` reste lu par PO (`legal_status` : « ce que PDS OS sait des
+  droits »). Aucune migration.
 
 - **Modifier comme au Master (Sacha, 05/11/2026)** : « quand on clique sur quelque chose, on puisse la
   modifier directement », sans passer par le catalogue. *État des lieux* : une action de ligne de
@@ -4825,7 +5069,9 @@ Parcours interne : État des lieux → Cadrage juridique → Confirmation → Pl
   libellé, statut, prérequis et titre de la tâche, rouverte si besoin ; libellés recopiés de
   `fr.legal.plan.items`). *Frise* : `foldDemarches` (`lib/legal/demarches/fold.ts`) replie dans la frise
   du Juridique seulement les démarches verrouillées (« Plus tard · N ») et faites (« Faites · N »), via
-  `foldable` de `JourneySpine` (composant inchangé) ; Dossier, étapes de titre et Sortie restent. Board :
+  `foldable` de `JourneySpine` (composant inchangé) ; le Dossier se replie aussi sous « Dossier · fait »
+  une fois ses quatre étapes faites (Ibé, 30/11/2026 ; déplié quand l'une d'elles est ouverte) ; étapes
+  de titre et Sortie restent. Board :
   « Marquer comme envoyée » seulement avec un vrai lien (`pageLink`), « Décider les accords » tant que
   quelqu'un reste à décider (plus « Valider les contrats à prévoir »).
 - **Lot 2 : Cadrage juridique** (`/legal/framing`, `…20261004001001_legal_intake.sql`,
@@ -4835,7 +5081,13 @@ Parcours interne : État des lieux → Cadrage juridique → Confirmation → Pl
     accords du projet ; l'éditeur de chaque titre. Chaque question répond à un besoin
     nommé par un ticket (source citée dans le fichier). Une question déjà réglée par une
     donnée fiable n'est jamais posée : crédits présents, éditeur dans le split édition,
-    contrat rattaché. Chaque question dit pourquoi elle est posée.
+    contrat rattaché, et **ce que le Cadrage a déjà réglé** (03/12/2026 : un « aucun » confirmé
+    de la dimension Cadre juridique, ou ses mots qui ne disent rien, « Aucun accord signé pour
+    l'instant » ; `cadrageSettled`, `lib/legal/intake/cadrage.ts`), dit dans « Questions que
+    PO ne pose pas » avec la source « Cadrage ». `saysNothing` a sa propre normalisation :
+    `normalizeSearch` retire les espaces, aucune frontière de mot ne marchait et « Oui » se
+    cochait sous un Cadrage qui disait « aucun accord ». Plus de pourquoi écrit sous la
+    question (Sacha, 03/12/2026).
   - **Réponse libre**, tapée ou dictée, lue par PO (`interpretAnswer`, `extract`, un schéma
     et une consigne fixe par question, la réponse en donnée seulement). Le code ne garde un
     nom, une œuvre ou une partie que s'il est écrit mot pour mot dans la réponse
@@ -5619,6 +5871,8 @@ Remplace l'étape « Suivi » et les pages de branche (`docs/projet-complet/lega
   « Emprunt « Night Lights » », « Répartition de l'édition « Néons » », « Déclaration SACEM
   « Néons » » ; « Suivi · démarches proposées » tant que le plan n'est pas lancé, verrouillées
   « Après : Plan d'action » avec « Ce qui viendra »), **Sortie** (« Prêt pour la sortie »).
+- **Dépendances d'un titre (05/12/2026, bug B2 de l'audit)** : la répartition et la SACEM d'un titre attendent `fiches:<master>` = les fiches des créateurs crédités sur ce titre (`titleFichesKey`, `lib/legal/plan/proposal-titles.ts` ; `trackPlan` la lit, et lit de même l'ancien `onboarding` d'un item de titre ; SQL `legal_title_fiches_done`, `legal_follow_sacem_items` réécrite, migration `20261206160101` qui recalcule les plans lancés). La même migration pose la règle SACEM affichée par la Confirmation sur les dossiers confirmés qui n'en avaient pas (B3) ; l'étape SACEM décide sur place (`SacemTitleForm`) et `sacemDecisionHref` mène à l'étape du titre.
+  URL (depuis le 05/12/2026, audit du Juridique : une personne est une carte de « Accords », `/legal/accords/<ref>`, `legalDemarcheHref(…, "person")` ; `/legal/person/<ref>`, `/legal/accord` et `/legal/fiches` redirigent en gardant la requête) :
   URL : `/legal/person/<ref>`, `/legal/clearance/<id>`, `/legal/split/<masterId>`,
   `/legal/sacem/<masterId>`, `/legal/ready` (`legalRouteOf`, `legalDemarcheHref`,
   `legalRefSlug` : la clé d'une personne `contact:<id>` / `artist:<id>` / nom normalisé devient
@@ -5823,6 +6077,166 @@ Remplace l'étape « Suivi » et les pages de branche (`docs/projet-complet/lega
   Prêt pour la sortie, liste « À payer » sous le Maintenant de la direction, reflet des
   factures dans le Budget (`budget_lines`).
 
+### Juridique d'un collectif par son : tout se décide une fois dans « Projet » (03/12/2026, branche `pre-prod`)
+
+Proto `docs/protos/juridique-par-son.html`, variante « Proposition » (Sacha). **Sans migration** : tout passe par les
+fonctions SQL existantes, avec les droits de la personne. Un projet simple garde son Juridique tel quel.
+
+- **Parcours** (`lib/legal/journey.ts`, `collective: true`) : le Dossier n'a que `framing` (« Questions sur les sons »)
+  et `confirmation`, faite quand le dossier est confirmé **et** le plan lancé ; les démarches et « Prêt pour la sortie »
+  attendent `confirmation` (leur prérequis `plan` est remplacé). Plus d'État des lieux ni de Plan d'action comme étape :
+  `/legal/inventory` redirige vers l'étape du Dossier en cours, `/legal/plan` vers la liste (`?ouvrir=<personne>` vers sa
+  démarche), `/legal/title-contracts/<id>` aussi (`collectiveRedirect`, page du Juridique).
+- **Portées** (`lib/legal/title-groups.ts`, `title-layout.ts`) : une personne va aux sons où elle est **invitée** ou
+  **créditée** (`DemarcheAnchor.masterIds` = `FormPerson.masterIds`, jamais l'artiste principal, qui reste à « Projet »),
+  et n'est plus dupliquée dans « Projet ». « Contrats du titre » n'est plus une étape (`titleContractsStep` supprimé,
+  `TitleContractsStep` aussi). Avant la Confirmation, chaque son est **fermé** (`LegalScope.closed`, `closedStep`) : étapes
+  verrouillées, sans acteur, avec « Ouvrir le Dossier » ; `titleOwnSteps` les ignore. L'« Accord de X » d'un invité dont
+  l'accord n'est pas validé attend qui porte son deal (`deals.assignee_person_id`, lu sous RLS : « En attente de Malik
+  Durand · conclure l'accord ») et passe en tête de son son (`guestAccordsFirst`, `lib/legal/son-lines.ts`) ; sa page
+  montre le deal (`GuestAccord` → `AwaitingDeals` : « Deal d'Aya Nour », son étape, « Ouvrir le deal », ou « Ouvrir la
+  négociation » quand il n'y en a pas).
+- **Liste** (`LegalScopesPage`) : « Projet » en carte, une ligne d'état (`scopeLine`), puis `DataTable` Son / Où il en
+  est, pochette du Catalogue (`listMasterCovers(masterIds[])`, visuel par défaut sinon), « feat. … », ligne entière
+  cliquable ; un son fermé ouvre le Dossier ; `?dossier=confirme` affiche « Dossier confirmé. Les N sons sont
+  ouverts. ». Sur téléphone, l'état passe sous le nom. Spine de « Projet » : Dossier, démarches du projet (les
+  démarches seulement proposées masquées), **Sons** (`sonSpineSteps`), Sortie ; rien ne se replie dans un collectif.
+- **Questions sur les sons** (`lib/legal/intake/sons.ts` pur, `sons-queries.ts`, `sons-actions.ts` ;
+  `components/legal/sons/`) : une carte par son vivant au Catalogue, ses personnes (artiste principal et ses crédits,
+  invités en lecture seule, crédits `master_contributors` groupés par `groupContributors`, ingés son du Cadrage ou d'une
+  session pré-remplis) ; Oui / Non de `third_party`, `publisher` et `agreements` **seulement s'ils sont encore posés**
+  par `intakeQuestions` (ce que le Cadrage a réglé n'apparaît pas). `saveSonsAnswers` relit le formulaire côté serveur
+  (`loadSonsForm`, `sonsErrors`), écrit les crédits (`set_master_contributor_roles`, suppression des lignes retirées),
+  puis les réponses par `record_legal_answer` (une par son et par question posée) ; les écritures se suivent (pas une
+  transaction : un second clic reprend). « Dicter ou coller » : `readSonsPeople` (un appel `extract`,
+  `legalSonsPeopleSchema` / `legalSonsPeopleInstructions`), son reconnu parmi ceux du projet, nom gardé seulement s'il est
+  écrit (`verbatimFrom`), jamais une interprétation ; le formulaire est rempli avec la citation, rien n'est écrit.
+- **Confirmation** (`lib/legal/confirmation/sons.ts` pur, `sons-queries.ts`, `sons-actions.ts`,
+  `SonsConfirmationView`, `AgreementSlot`) : cartes par son (`sonDecisionCards` : personnes des `TitleSynthesis.contracts`
+  dans l'ordre des questions, invités sans ligne d'accord dits par la règle), artiste principal absent des cartes ;
+  `collectiveRules` = participation par défaut pour un invité, SACEM par l'éditeur si les sons en ont un.
+  `confirmSonsDossier` : règles (`set_legal_project_rules`), accords ouverts (`decide_legal_agreement` : artiste principal
+  « pas d'accord » avec sa raison, règle, ou choix de l'emplacement ; « déjà payé » refusé comme ailleurs), contrats de
+  chaque son tels que proposés (`confirm_title_contract_needs`), `confirm_legal_intake`, puis `launchLegalPlan(projectId,
+  [])` (toutes les démarches gardées). Retour à la liste, jamais un son ouvert pour la personne.
+
+- **Corrections du 03/12/2026** (après le test dans Chrome) :
+  - **Invités trouvés par leur participation** : `readInventoryRows` ajoute à `performersOf`, pour un collectif,
+    chaque invité en jeu (proposé, invité, confirmé) d'un son vivant avec master, même non crédité au Catalogue
+    (un invité placé après la création n'est crédité qu'une fois confirmé ; un master partagé avec un projet
+    simple ne l'est jamais). Ses démarches « Accord » et « Fiche » existent donc dans son son ; le suivi ne dit
+    plus son contrat « plus crédité » (`sourceContext` compte les artistes en featuring, clé `featuredKey`).
+  - **Artiste principal** (`mainArtistFicheMasters`, `lib/legal/main-artist.ts`) : jamais de contrat
+    (`proposePlan` l'exclut) ; sa fiche n'est demandée que pour les sons dont la SACEM la demande (crédité
+    auteur, compositeur ou arrangeur, déclaration par PDS ou à décider), **dans ces sons**, jamais dans
+    « Projet » (`legalJourneyContext` filtre `forms`, `mainFicheMasters` place la démarche). La carte
+    « Projet » dit « Dossier confirmé » tant que personne n'y a de geste (`scopeLine`).
+  - **Modèle de participation** : la règle « Invité en featuring » de la Confirmation porte le modèle
+    (`GuestTemplateRule`, `readGuestTemplate`, `chooseGuestTemplate`) ; la direction (`validate_contracts`) le
+    choisit parmi les modèles validés d'artiste interprète, avant ou après la confirmation ; sinon la règle dit
+    « En attente de Claire Morel : valider le modèle » et l'étape Confirmation porte son « À vous »
+    (`guestTemplateToChoose`, `kind: "validate"`). Le dossier se confirme sans lui ; choisi avant, il part avec
+    les accords décidés par la règle (`confirmSonsDossier`).
+
+### Dossier d'un collectif en cartes (04/12/2026, branche `pre-prod`)
+
+Sacha, 04/12/2026 : « pour le juridique je veux des cards sauf pour les questions sur le projet qui seront des
+lignes » (proto `.tickets/2026-12-03-juridique-marketing-cadrage/protos/briefs-moins-algo.html`, intention Cartes).
+**Forme seulement** : mêmes Server Actions (`saveSonsAnswers`, `confirmSonsDossier`, `chooseGuestTemplate`), mêmes
+droits, mêmes fonctions SQL, **sans migration**. Un projet simple garde son Cadrage juridique et sa Confirmation.
+
+- **Questions sur les sons** (`SonsQuestions`) : chaque son = `SonGroup` (pochette, titre, « feat. » des invités), une
+  `SonPersonCard` par personne, « Ajouter une personne » en `FactSlot` (la nouvelle carte s'ouvre sur
+  `PersonPickerField`, rôles pré-cochés depuis le Réseau) ; questions du projet en lignes (`SonsYesNo` → `YesNoLine`).
+  Manques : `sonsErrors` inchangé ; « Enregistrer » d'une carte ne montre que l'erreur de cette carte (`checked`),
+  l'envoi montre tout (`tried`) ; focus sur le premier `[data-missing]` (`focus.ts`).
+- **Confirmation** (`SonsConfirmationView`) : `AgreementCard` par ligne de `sonDecisionCards` (inchangé, plus
+  `coverUrl`, `guests` et le motif d'un « Pas d'accord » déjà décidé en `note` ; le rôle garde sa casse, « Mixage,
+  Mastering ») ; une exception s'ouvre sur `AgreementEditor` (« Annuler » remet le choix d'avant) ; `slotErrors`
+  inchangé (motif obligatoire, « déjà payé » refusé) ; `ProjectRules` en `FactCard`. Après confirmation, retour à la
+  liste avec `?dossier=confirme`, jamais un son ouvert.
+- **Pochettes** : `loadSonCovers(masterIds)` (`lib/legal/confirmation/sons-queries.ts`, `listMasterCovers`), lues pour
+  l'affichage seulement : jamais renvoyées avec les réponses ni relues par `saveSonsAnswers`.
+- **Chargement** : `FramingStep` et `ConfirmationStep` d'un collectif posent `Suspense` + `SonsLoading` autour de
+  `SonsQuestionsLoaded` / `SonsConfirmationLoaded` (`components/legal/sons/sons-loaded.tsx`) ; `legal/loading.tsx`
+  (frise + lignes) reste celui de toutes les pages du Juridique.
+
+### Juridique d'un collectif en frise (03/12/2026, branche `pre-prod`)
+
+Proto `docs/protos/juridique-par-son.html`, Proposition (Sacha) : la forme suit le fond du lot précédent. **Sans
+migration** ; un projet simple garde son Parcours (`LegalStepFrame` inchangé pour lui).
+
+- **Points** (`lib/legal/points.ts`, pur) : `scopePoints(layout, scope)` regroupe les étapes d'une portée
+  (`pointOfStep`) : `framing` → Questions sur les sons, `confirmation`, `attach:` → Rattacher au Catalogue,
+  `person:` (accord et contrat d'une personne, deal d'un invité) et `clearance:` → **Accord**, `fiche:` et la
+  démarche d'une personne qui n'a qu'une fiche (`TitleLayout.fiches`, calculé dans `title-layout.ts`) → **Fiches**,
+  `title-credits:` / `title-plan:` / `split:` → **Répartition**, `sacem:` → **SACEM**, `ready` → Prêt pour la
+  sortie. État d'un point : fait (tout fini, obsolète compris), en cours (une étape ouverte), à venir ; `mine` = une
+  étape ouverte attend le lecteur. « Projet » ignore les démarches seulement proposées. Adresse d'un point :
+  celle de son étape s'il n'en a qu'une, sinon `/legal/accord|fiches?titre=<project title id|projet>`
+  (`legalPointHref`, `LegalRoute` `point`, `PointStep` : un point d'une étape y redirige, un point absent ouvre
+  l'entrée du son). `entryPoint` : un son fini s'ouvre sur son dernier point, sinon celui du lecteur, sinon un en
+  cours ; `scopeEntryHref` (liste, chevron du fil, adresse qui porte le titre, étapes de titre disparues) mène au
+  Dossier pour un son fermé.
+- **Cadre** (`components/legal/frieze/`) : `LegalStepFrame` délègue un collectif à `LegalSonFrame` (portée par
+  `scopeOfStep`, ou par `?titre=` pour un point au repos). Tête : `ProjectHeader steps={[]}` (le fil finit sur le
+  point, jamais sur le titre d'une démarche), h1 = nom du son ou « Projet », `extraCrumbs` = portée avec ses
+  options (`scopeCrumb`, entrée de chaque portée par `scopeEntryHref`) puis le point ; « Participations et
+  contrats » ; `ModuleAttention`. Puis `LegalFrieze` (`StepFrieze` + `mine`), puis le point : `LegalStepPanel`
+  (extrait de l'ancien cadre, partagé) ou `PointLines`. Les pages des démarches, du Dossier et de Prêt pour la
+  sortie n'ont pas changé : leur contenu devient le point ou **la ligne ouverte** (`?partie=fiche` = la ligne de sa
+  fiche dans Fiches). Travail, l'Accueil, la Vue d'ensemble, les notifications et `?ouvrir=` gardent leurs adresses
+  et tombent donc sur le bon point et la bonne ligne (`#a-vous` compris).
+- **Projet simple en frise** (Sacha, 04/12/2026, « étends la frise partout ») : `LegalStepFrame` et `LegalSonFrame`
+  partagent `LegalPointsFrame` (puces d'attention, frise, point, outils au pied ; en-tête donné par `head(point,
+  shown)` ; sur `JourneyLayout frieze`). Points d'un projet simple : `simplePoints` (`lib/legal/simple-points.ts`,
+  serveur) sur le parcours tel quel. Plan non lancé : les quatre étapes du Dossier en quatre points (`inventory`,
+  `questions` nommé « Cadrage juridique », `confirmation`, `plan`), les démarches proposées en lignes sur `suivi`
+  (`/legal/suivi` au repos), puis `ready` ; plan lancé : `dossier` (les
+  quatre étapes en lignes, `/legal/dossier` au repos), `accord`, `fiches`, `split`, `sacem`, `ready`.
+  `pointOfStep` connaît `inventory` et `plan` (jamais dans un collectif). Fiches et « Pas d'accord nécessaire » :
+  `ficheKeys` et `noAccordKeys` de `title-layout.ts` (exportées), l'artiste principal compté comme une démarche
+  (pas de `mainAccords` hors collectif) ; « Sans accord » ne se replie que si Accord a autre chose à montrer.
+  Correctif au passage (`point-lines.ts`, `partOf`) : un accord qui a sa propre étape de fiche et rien
+  au plan dit son geste (« Décider l'accord de … »), plus l'état de sa fiche (« Validée le 06/11 »), aussi dans un son.
+  `legalPointHref(projectId, point, titre?)` : sans `titre` pour un projet simple ; `PointStep` calcule ses
+  points (un point d'une étape y redirige, un point absent ouvre l'entrée du Juridique). Tête : `ProjectHeader
+  steps={[]}`, `head` = l'étape d'un point d'une étape (h1, échéance), titre = nom d'un point de lignes, fil
+  « Juridique / point », pas de flèche (ouvert par la navigation). `foldDemarches` (`lib/legal/demarches/fold.ts`)
+  n'est plus lu : il repliait le Parcours.
+- **Lignes** (`lib/legal/point-lines.ts`) : le nom (sujet de la démarche) et l'état dans les mots de sa pastille du
+  plan (`BoardRow.badge` : « Envoyée », « Validée le 03/12 », « Négociation à conclure », « Attend la fiche de … ») ;
+  le geste du lecteur en couleur de sélection.
+- **Allègement après la vérification à l'écran (03/12/2026)** : « Accord » ne compte ni l'artiste principal
+  (`TitleLayout.mainAccords`, dit une fois dans les règles de la Confirmation) ni une personne « Pas d'accord
+  nécessaire » (`withoutAccord`, repliée en bas sous « Sans accord · n », ouverte si l'une est à l'adresse) ; une
+  ligne de « Fiches » dit le geste en clair (« Créer le lien de sa fiche », « Relier à sa fiche du Réseau »,
+  « Ajouter au Réseau », « Envoyer le lien de sa fiche », « Vérifier sa fiche », en bleu quand c'est au lecteur),
+  sinon l'état avec son jour (« Envoyée le … », « Reçue le … », « Validée le … ») ; dans une ligne ouverte, plus de
+  phrase « Chaque valeur se complète à sa source » (supprimée partout, `contractLead` retiré), un contrat sans
+  aucune valeur connue ne montre que son nom de fichier (`toGenerate` → null, partout), « Responsable et échéance »
+  en une ligne discrète qui ouvre la délégation (`DemarcheOwner quiet`, collectif seulement), et « Signaler un
+  blocage » / « Noter une information » une seule fois sous le point (`LegalStepPanel withTools={false}`). Le
+  raccourci du cadenas d'un accord (« Ajouter Aya Nour au Réseau ») garde le son (`keepTitre`) et ouvre la ligne
+  d'Aya dans « Fiches ».
+- **Liste** : `scopeLine(layout, scope)` nomme le point (« À vous · Fiches », « Malik Durand · Accord ») ; la ligne
+  ouvre ce point. **Supprimé** : la colonne « Parcours » d'un collectif, sa partie « Sons » (`sonSpineSteps`,
+  `legalCollective.sons`).
+- **Inventaire avant → après** (rien n'est retiré) : Dossier (Questions sur les sons, Confirmation, modèle de
+  participation) → points de « Projet » ; « Accord de X » (deal de l'invité `GuestAccord`, décider l'accord
+  `DecideLead`, ajouter au plan, contrat : générer, soumettre, valider, envoyer en signature, retour signé, facture)
+  → ligne de X dans Accord ; emprunt (demander, négocier, signer, retirer, remplacer, `ClearanceExit`) → ligne
+  dans Accord ; « Fiche de X » (créer, envoyer, copier, relancer, nouveau lien, révoquer, voir la fiche reçue,
+  valider, redemander) → ligne de X dans Fiches ; Répartition (proposer, liens de confirmation, accepter, refuser
+  avec motif), Créditer les auteurs, Ajouter au plan → Répartition ; SACEM (décider, bulletin, signature de PDS
+  Éditions, dépôt, retour) → SACEM ; Prêt pour la sortie → dernier point de « Projet » ; « Responsable et
+  échéance » (`DemarcheOwner`), « Noter une information », « Signaler un blocage », blocages et notes de l'étape →
+  dans l'étape ouverte (point ou ligne) ; « Qui fait quoi » n'existait pas au Juridique (ses informations : la
+  ligne « Responsable et échéance » et « En attente de … ») ; états faits, en cours, verrouillés (« Se débloque
+  après : … » et ses raccourcis), renvoyés avec motif → frise, lignes et `StepPanel` ; liens privés
+  (`PrivateLinkCard`) → dans la ligne ouverte ; « Participations et contrats » et dérogations → bouton de la tête ;
+  pastilles « À vous » de la navigation, Travail, Accueil, Vue d'ensemble (`lib/journey/legal.ts`) → inchangés.
+
 ### Retours d'Ibé du 18/11/2026 : Juridique d'un collectif par titre et récap des titres (21/11/2026, branche `pre-prod`)
 
 Ticket `PDSMIC-retours-ibe-18-11.md`. Migrations `20261121200101_collective_recap.sql` et
@@ -5834,8 +6248,8 @@ Ticket `PDSMIC-retours-ibe-18-11.md`. Migrations `20261121200101_collective_reca
   (`TitleLayout.scopes`, `LegalScope`) : « Projet » (Dossier, démarches du projet entier, Sortie), puis chaque titre qui a
   des étapes. Règle (`titlesOfDemarche`) : un split, une SACEM ou un emprunt va au titre de son master ; une personne va
   à **chaque** titre dont elle est invitée (clé `artist:<id>` : artiste de la fiche, `network_contacts.artist_id`) — la
-  même démarche dans les deux —, et reste aussi dans « Projet » (depuis le 26/11/2026 : le Suivi liste chaque invité
-  dont la Vue d'ensemble demande la fiche) ; les titres abandonnés passent en dernier, « (abandonné) ».
+  même démarche dans les deux — (du 26/11 au 03/12/2026 elle restait aussi dans « Projet » : plus depuis la refonte
+  « par son », ci-dessus) ; les titres abandonnés passent en dernier, « (abandonné) ».
   `layoutByTitle(…, extra)` ajoute en tête d'un titre ses étapes propres (rattacher, contrats du titre). Les étapes d'un
   titre gardent `?titre=<project title id>` (`withTitre`) ; `scopeOfStep(layout, stepKey, titre)` choisit la portée
   (celle de l'URL si elle a l'étape, sinon la première) ; `scopeEntry` = l'étape qui attend le lecteur, sinon la
@@ -5956,6 +6370,27 @@ Ticket `PDSMIC-retours-ibe-18-11.md`. Migrations `20261121200101_collective_reca
   relié à la participation), prochain chantier à valider avec Ibé après le 23/11.
 
 ## 8 septies. Master (`/master`, `lib/master-workflow/`, `components/master-workflow/`)
+
+### Refonte du proto Master et Distribution (05/12/2026, `.tickets/2026-12-04-audit-parcours/master-distribution/SUIVI.md`)
+
+Fait foi sur ce qui suit quand ils divergent. Brief en cartes (`components/master-workflow/brief/cards/`) : personnes
+(`BriefPersonCard`), direction (`BriefDirection`), livraison (`BriefDelivery`), « + Ajouter » (`BriefCards`), dates sur
+la Planche commune (`BriefDates`, `PlancheBoard`, `PageAside`) ; plus de choix de départ (`journey.ts`), plus de grille.
+La direction créative écrit la direction dans les cartes : `answer_master_direction` (migration
+`20261206120101_master_direction_in_cards.sql`, test `master-direction-cards.test.sql`), action
+`lib/master-workflow/direction-actions.ts`. Gestes de la responsable rangés en tête du Mixage / Mastering (`StepTodos` :
+dossier fermé, question, tarif) ; tarif, lien et échanges dans un panneau ancré (`round/round-aside.tsx`) ; dossier
+du mixeur en document (`package-preview.tsx`), dérogation des pistes demandée après « Envoyer » (`send-form.tsx`).
+Source : geste en titre, voix en Oui / Non, `NextLine` après confirmation ; « D'où part » gardé au dépôt du fichier.
+Lien `/m/` fermé : « Demander un nouveau lien » (mailto vers po@). Vues gardées : `master-context-2`,
+`journey-master-2`, `journeys-5`.
+Suite du 06/12 (Mixage / Mastering) : une version = une carte, sa décision au pied (`RoundVersionCard foot`,
+`PendingVersion`, `VersionDecision` en `DecisionPanel reasonInDialog`), « Rouvrir le mix » au pied de la version validée,
+ou la raison du refus avant tout motif (`RoundStepView.mastered`). Les gestes de la responsable sont calculés par
+`round/round-todos.tsx` (version à décider d'abord, dossier fermé, **lien à envoyer soi-même** quand PDS OS n'a pas
+d'adresse : `round/send-link-todo.tsx`, question, tarif) ; l'attente de l'ingénieur ou du valideur passe dessous
+(`lib/master-workflow/round-awaited.ts`, le parcours ne gardant qu'un acteur par étape). Étape verrouillée sans envoi :
+contenu non affiché. Page de l'ingénieur (`/c/`, `/m/`) : la carte des versions n'apparaît qu'après la prise en charge.
 
 ### Parcours du Master sur le patron commun (lot 8 du proto « Projet complet », 19/10/2026)
 
@@ -6151,7 +6586,8 @@ est la préparation », modale de transmission, `BriefForm` : retirés de l'écr
     **Rouvrir le master** : `reopen_mix_version` accepte le mastering (motif, responsable), refusé quand la
     Distribution a livré (`releases.delivered_on`) ; le fichier et le titre repassent « Master ».
   - **PDF du Brief** : `/api/projects/[projectId]/master-brief` (`brief-html.ts`, `htmlToPdf`), sans les
-    tarifs internes ; bouton sur la ligne « Brief » une fois enregistré.
+    tarifs internes ; entrée « Télécharger le PDF » du « ⋯ » de l'en-tête (`BriefMenu`, avec « Préparer un
+    échange »), une fois le Brief enregistré seulement : jamais un brouillon sans direction (Sacha, 09/12/2026).
   - **Ingénieur maison** (`20261020010601`, `inhouse-actions.ts`) : `master_briefs.mix_person_id` /
     `mastering_person_id` (un membre, exclusif avec le contact), choisi dans le Brief (groupe « Membres de
     PDS »). Il voit le projet (`can_see_project_row` redéfinie, clause de la Production gardée). « Assigner
@@ -6681,6 +7117,16 @@ Migration `…20261012101801_engineer_messages`.
 
 ## 8 octies. Distribution : dossier, dépôt manuel déclaré, plateformes, clôture
 
+### Refonte du 05/12/2026 (`.tickets/2026-12-04-audit-parcours/master-distribution/SUIVI.md`)
+
+Frise en quatre points (`lib/distribution/frieze-points.ts` : les groupes des sept étapes, qui restent) ; `/release`
+n'ouvre plus la Préparation ; contrôles : une ligne d'état au repos, calcul et auteur dans l'ⓘ, « Marquer conformes les
+n contrôles cohérents » (chaque contrôle enregistré à part, jamais un écart ni « Droits et territoires ») ; décision en
+bas (`decide-dossier.tsx`, « Demander une modification » ouvre modules et motif) ; « Demander une dérogation » = un
+blocage du Dossier signalé à la direction (`derogation-request-actions.ts`), levé quand elle accorde
+(`derogation-requests.ts`) ; En ligne attend la responsable, jamais la détection. Vues : `journey-distribution-2`,
+`distribution-context-2`.
+
 Ticket « Distribution » (11/10/2026), livré en 7 lots. **Décision V1 : PDS OS prépare, contrôle et
 suit un dépôt MANUEL dans The Orchard ; il n'envoie rien, n'importe rien, ne lit aucune capture**
 (CA07, CA18). Le module référence ses sources (Catalogue, Master, Juridique, Conception, Projet) et
@@ -6907,6 +7353,107 @@ Le dernier retour d'Ibé fait foi sur ses tickets précédents. Migrations `2026
   et le responsable d'une réserve peuvent déposer une preuve (`can_write_distribution_proof`).
 - **Disponibilité publique (DIST-002)** : informative, la vérification plateforme par plateforme fait
   foi ; le texte ne dit plus « pas encore déclarée » quand les cinq sont vérifiées.
+
+## 8 nonies bis. Marketing par action (03/12/2026, proto `marketing-action.html`)
+
+**Retours de Sacha du 07/12/2026 sur le proto (cinq changements, `.tickets/2026-12-04-marketing-parcours/SUIVI.md`).**
+Devis sans cases (`submit_production_quote` n'exige plus les points cochés, 20261207100101 ; `QuoteDocument`) ;
+publication déclarée (« C'est programmé »), plateformes dans la Fiche (`design_sheets.platforms`, complétées par
+`set_design_sheet_platforms` sans rouvrir une Fiche validée grâce au trigger `ab_keep_updated_at`, 20261207100201/100301 ;
+`PublishFacts`, `lib/marketing/actions/publish.ts`) ; retombée = parution (`activation_evidence.coverage_type`,
+20261207100401 ; `CoverageSection`) ; playlists refaites (`activation_pitch_platforms`, `activation_playlists`,
+`activation_targets.replied_at`, fonctions `set_pitch_platforms`, `launch_pitch` (pose l'échéance manquante),
+`declare_pitch_deposit`, `note_activation_target_reply`, `close_pitch_deposits`, 20261207100501/100601 ;
+`lib/activations/pitch/`, `components/activations/pitch/`, rendus par `ActivationDetail ownModule` ; points
+`preparePitch` / `depositPitches` / `notePlaylists`, Mesurer au jour de la sortie, `lockedBy.release`) ; résultats en bloc
+(`ResultRows`, Bilan). Défaut réparé : après « Lancer », `useOpenPoint` ouvre le point suivant (l'adresse gardait
+`?etape=preparer`). Vues gardées : `marketing-actions-5`, `marketing-6`, `journeys-10`.
+
+**Parcours après le Brief de sortie (05/12/2026, lots 1 à 4, `.tickets/2026-12-04-marketing-parcours/SUIVI.md`).**
+Frise d'un contenu produit en six points (`pointsOf`, `PRODUCTION_POINTS`, `LEGACY_POINTS` de
+`lib/marketing/actions/kinds.ts`) ; les étapes de production d'un point en lignes (`ProductionLines`, `?ligne=`). La
+Fiche en cartes (`components/design/sheets-step/`), désignable avant la Conception (`designateDesignResponsible` appelle
+`start_design`), « écrit aussi les fiches » (`assign_design_creative`, `design_workspaces.creative_writes_sheets`), la
+validation transfère (`design_sheet_approval_transfers`). Les dates des actions bougent après validation par
+`move_marketing_action` (`MarketingPlanche`). Les décisions de la direction dans une campagne passent
+`marketing_can_validate` (`20261206100201`). **Piège** : les vues `marketing-actions-N`, `journey-marketing-N` et
+`journeys-N` sont gardées en base par version du projet, pas du code ; un changement de forme des points impose
+d'incrémenter leur nom, sinon un projet non modifié sert l'ancienne frise.
+
+Fait foi sur les § 6 bis et 8 nonies à 8 terdecies pour la **forme** : leurs tables, fonctions SQL, gestes et
+composants restent, rendus dans une page Marketing et une page par action. Pas de table « action ».
+
+- **Couche de lecture** `lib/marketing/actions/` : `load.ts` (`loadMarketingActions`, `trackedCache` +
+  `byProjectVersion`, `findAction` par n'importe quel id de ses pièces), `compose.ts` (pure : une action par ligne
+  de `strategy_deliverables`, par livrable de la Conception non transféré, par groupe de leviers sans livrable
+  — `sameThing` dédoublonne —, par activation libre), `points.ts` (pure : statut de chaque point depuis la phase
+  de la Fiche, les étapes de `journeyContext` de la Production, `phaseOf` de l'activation ; Résultats « upcoming »
+  jusqu'à la date), `kinds.ts` (types, points, `PRODUCTION_POINTS` : quote = organisation + call + quote ; prep =
+  direction + follow-up + gear + locations + call-sheet + readiness ; shoot = shoot + rushes ; post ; delivery =
+  control + delivery ; piste légère : versions = organisation + post), `releases.ts` (sorties vivantes ; « tout le
+  projet » = sortie du projet, sinon la première, sinon `projects.due_date`), `href.ts` (`?etape=` en français,
+  `entryPoint`, `actionState`), `gestures.ts` (`startActionFiche` : `start_design` + livrable de Conception si
+  besoin ; `startActionActivation`).
+- **Migration** `20261203210101_marketing_actions` : `release_id` (FK composite `(release_id, project_id)` →
+  `releases (id, project_id)`, `on delete set null (release_id)`) et `release_offset_days` (±365) sur
+  `strategy_deliverables` et `levers`, droits colonne ; trigger `c_content_gate` /
+  `marketing_activation_content_gate()` : une activation `content` ne passe en `in_progress` ou `done_declared` que
+  si son livrable (ou chacun de ses livrables en dépendance, au moins un) est livré (`activation_not_done:no_content`).
+  Aucune table nouvelle : `delete_project_row` inchangé.
+- **Stratégie** : `lib/marketing/strategy/` (`steps.ts` plie les quatre étapes de `strategyJourney` en
+  `start`/`brief`, `brief-data.ts`, `actions.ts` : `saveBriefText`, `saveBriefAction` — un contenu = une ligne de
+  `strategy_deliverables`, sans contenu = un levier `no_deliverables` —, `removeBriefAction`, `sendMarketingBrief`
+  (contenu `v: 2` dans `strategy_documents`, envoyé à la direction) ; la décision réutilise `decideBriefOut`.
+  `StrategyStepFrame` = `ObjectPage` + frise de deux points.
+- **Journeys** : `lib/journey/marketing.ts` remplace les cinq chargeurs du Marketing : parties `strategy`, `design`
+  (sans l'étape `sheets`), `action:<id>` (un pas par point, `actor.href` vers `?etape=…#ancre`), `review`. Entrée du
+  menu : `/marketing` (`moduleEntries`) ; plus de pilules (`subModules: []`).
+- **Anciennes adresses** : les fonctions `routes.projectStrategy*`, `projectDesign*`, `projectActivation*`,
+  `projectProduction*`, `projectReview*`, `reviewStepHref` pointent vers les nouvelles pages (une étape de production
+  → `?etape=<point>&sous=<étape>`) ; les pages des anciens chemins redirigent (layouts sans garde) ; restent vivantes
+  `/strategy/press-kit`, `/strategy/document/[id]` (Plan de sortie → PDF), `/review/reports/[id]`,
+  `/design/decisions|versions|sheets/[id]` (redirections). Les corps des anciennes pages d'étape sont dans
+  `components/{production,design,strategy,marketing/review}/steps/*-page.tsx`, rendus par les nouvelles pages
+  (`ProductionPoint` rend les étapes présentes dans `journeyContext`, jamais une étape absente : pas de boucle de
+  redirection de `stepContext`).
+- **Reste** : un seul calcul, `restOf` (`lib/marketing/plan/load.ts`), partagé par le Brief et le Budget.
+- **La Planche (04/12/2026, proto `briefs-moins-algo.html` « Planche 3 »)** : un seul composant, `PlancheBoard`
+  (`components/marketing/planche/`), pour le Brief de sortie (on écrit) et la page Marketing (on suit).
+  - **Logique pure** `lib/marketing/planche/` (sans import de valeur, testée par `scripts/planche.test.mjs`) :
+    `scale.ts` (plage du plan, `geometry` : pixels par jour, mode `compact` / `normal` / `close`, largeur des
+    cartes, `xOf`, `dayAt` accroché au jour, `ticks`, `zoomAround` + `scrollFor` = zoom ancré sur un jour, `levelOf`,
+    `stepDay`), `stack.ts` (`stackRows`, semaine chargée sans recouvrement), `types.ts` (les huit types, `typeFamily`,
+    `plancheTypeOf` / `actionTypeOf`, `storedType`) ; `days.ts` (jours d'une voie, client-safe, `addDays`).
+  - **Type d'une action** : colonne `action_type` (huit valeurs, nulle = lue des mots) sur `strategy_deliverables` et
+    `levers`, migration `20261205100101_marketing_action_type` (droits colonne insert / update ; test
+    `supabase/tests/marketing-action-type.test.sql`). `compose.ts` la préfère aux mots (`deliverableType`,
+    `kindOfLeverRow`) : la frise d'une action et le genre de son activation suivent le type choisi.
+  - **Écritures** (`lib/marketing/strategy/`) : `actions.ts` (`saveBriefText`, `saveBriefAction` avec `type` au lieu de
+    `family`, refus si le type d'une action commencée change — `actionNow`, `actionStarted` —, contenu → levier par
+    `contentToLever` qui déplace les lignes de budget prévues ; `moveBriefAction` = glisser et clavier, release + J-n
+    seulement ; `removeBriefAction` retire aussi l'estimation prévue ; `restoreBriefAction` = « Annuler »),
+    `action-rows.ts` (server-only : `ownedProject`, `writeDone`, `setEstimate`, `insertLever`, `insertDeliverable`,
+    `contentToLever`, `leverFamily`), `send.ts` (`sendMarketingBrief`, le type dans le contenu `v: 2`). Le lien lever
+    d'une ligne du Brief est l'id de l'action (`a.id`, le levier qui la nomme), plus `leverIds[0]`.
+  - **Client** : `useBriefPlanche` (cartes depuis `BriefRow`, `useOptimistic` + transition pour un déplacement,
+    toast « Déplacée à … · Annuler », brouillon de création affiché en pointillé, panneau), `useBoardZoom` (le cadre
+    est créé par le hook : le compilateur React refuse d'écrire dans une ref reçue en paramètre), `useBoardDrag`
+    (événements pointeur natifs, souris et stylet ; le glisser HTML du Planning de Finance ne permet ni l'accroche
+    continue au jour ni l'étiquette en direct : seul son schéma optimiste est repris).
+  - **Panneau** : `PageAside` (`components/shell/page-aside.tsx`) posé par portail dans `PageAsideHost`, que
+    `ObjectPage` met à droite de toute page d'objet du Marketing (vide, il n'occupe rien).
+  - **Page Marketing** : `MarketingPlanView` passe les actions (`actionState`, `href`, `done`) à la planche, sans
+    `onMove` ; le bloc « Terminées », `ActionRow` et `TodayLine` sont supprimés.
+    « Planning / Liste » : `useBoardView` (état client initialisé par `?vue=` lu par la page, `boardViewOf`, écrit par
+    `history.replaceState`, que Next suit) ; zoom par l'axe : `useBoardZoom().axisHandlers` (capture du pointeur,
+    `axisDragPx` + `fromForDay`), double-clic = `fit` (vue d'ouverture, `defaultPx`) ; `BoardZoom` et `IconZoom*` supprimés.
+    Sans choix, sous 640 px, `listBelowSm` montre `BoardList` (mêmes cartes, `BoardCard layout="row"`, textes de `cardTexts`) ;
+    les deux rendus sont dans la page, l'un caché par CSS (pas de saut à l'hydratation). Clé d'une carte : type de
+    pièce + id (`actionKey`). `useBoardDrag` fait défiler le cadre contre ses bords (`requestAnimationFrame`) et
+    s'annule par Échap. `ResultUnlocked.key` (identité de l'étape) sert de clé aux lignes « débloqué » du `ResultBanner`.
+  - **Chargement** : `marketing/loading.tsx` et `strategie/loading.tsx` à la forme de la planche (`PlancheLoading`) ;
+    `actions/`, `bilan/`, `direction-creative/` ont leur propre `loading.tsx` (lignes) pour ne pas hériter de celle de
+    la page Marketing.
 
 ## 8 nonies. Marketing : Production et Suivi & bilan
 
@@ -7499,6 +8046,10 @@ Référence métier et questions ouvertes : `docs/PRODUCTION-METIER.md`. Branche
   parcours dans l'écran n'a pas pu être rejoué (Chrome ne charge pas l'app connectée).
 
 ## 8 decies. Marketing : Conception (`/design`, `lib/design/`, `components/design/`)
+
+> **03/12/2026** : un livrable ajouté dans la Conception (manuel, call, décision) devient un livrable du
+> projet au transfert de sa fiche (`design_deliverable_ensure_strategy`, migration `20261203190101`) : la
+> Production et tous ses lecteurs (`productionDeliverables`, Activations, budget, Travail) le voient.
 
 > **Lot 4 « Projet complet » (19/10/2026) — ce qui suit remplace l'écran décrit plus bas.** La
 > Conception est le parcours du proto en six étapes (`lib/design/journey.ts`, `DESIGN_STEPS`) :
@@ -8622,6 +9173,40 @@ Postes `business_manager` et `business`, permission `negotiate` : BIZ 1 (`202611
   participation, négociateur et « Changer »), Historique. « Nouveau deal » (direction, chef de projet sur ses
   projets) : participation d'un collectif (sans deal vivant), sinon projet et/ou artiste choisis parmi
   l'existant, négociateur parmi les membres qui négocient (`loadNewDealOptions`).
+- **Une étape à la fois** (Sacha 01/12/2026 : « quand on clique sur une étape, on change le contenu de la page » ;
+  proto `docs/protos/deals-parcours.html`, `STAGE_VIEW`) : chaque étape de la frise (`DealStageFrieze` →
+  `StepFrieze` avec `href` et `open`) est un lien vers **sa vue**, par l'adresse `?etape=` (`a-contacter`,
+  `call-prevu`, `negociation`, `accord`, `contrat`, `signe` : `lib/deals/stage-views.ts`), jamais un état caché ;
+  l'étape ouverte a son point entouré de bleu (jamais soulignée, Sacha 01/12/2026) et porte `aria-current="step"`. **Sans paramètre, l'étape en cours** ; l'étape en
+  cours n'a jamais de paramètre (son lien est la page nue, et `?etape=` qui la nomme redirige vers la page nue) :
+  après un geste de « Maintenant », la page suit donc le deal ; le « ⋯ » du titre (`DealStageMenu`), seul geste
+  ouvert sur toutes les vues qui change l'étape, ramène à la page nue après « Changer d'étape » ou « Abandonner »
+  (annuler laisse la vue). **Une vue = ce qui sert à son étape** (`VIEW_WORKS`, `DealViewSection`) : À contacter =
+  « Pour la négociation » (`DealInfo` : type, structure, projet, titre, artiste, participation, négociateur sauf
+  pour lui-même) + Objectif de négociation ; Call prévu = Calls + objectif en lecture ; Négociation =
+  le call encore à enregistrer + termes (propositions de PO dans leurs cartes) + objectif en lecture ;
+  **le call s'enregistre sur place** (Sacha 01/12/2026, règle du 07/11 pour tous les modules) : `DealCallsSection`
+  pose `PlannedCallInPlace` (« Rejoindre » à côté de « Enregistrer le call », fichier en repli, puis transcription
+  et compte rendu sur la page) pour le call à tenir (`dealCallToHold` : en traitement, sinon le premier non
+  enregistré) et qui l'enregistre (`recordsDealCall` = SQL `is_call_owner`) ; dans « Négociation » (le deal y passe
+  seul à l'heure du call), seulement ce call, rien une fois traité (`DealWork` « hold ») ; Accord de principe = deal memo + « Dans la
+  boucle » ; Contractualisation = contrat ; Signé = contrat + deal memo. **« Maintenant » seulement sur la vue de l'étape en cours.** **Audit du parcours (01/12/2026, proto v5)** : le call à tenir est « Maintenant » pour qui l'enregistre (`DealCallsSection now`, `PlannedCallInPlace bare` sans cadre dans la carte, l'objectif juste dessous par `callFirst`), avant tout geste du deal memo (`DealNowBlock holding`) ; un seul « Maintenant » à la fois, l'objectif à écrire ou à valider passant avant le call. Les gestes du deal memo ne sont que dans « Maintenant » (`DealMemoNow`), plus sur la carte du memo ; la direction y lit les termes d'un memo de PDS face à l'objectif (`MemoTermsCheck`) ; l'accord validé, l'e-mail de renvoi s'écrit dans « Maintenant ». Sur la carte de la part du master et de l'avance ou du cachet, « Dans l'objectif » / « Sous l'objectif : au moins … » / « Hors objectif : … », calculé par `checkAgainstObjective` (`lib/deals/objective-check.ts`) contre l'objectif validé. Contacts et Rappel ont quitté la page (Sacha, 01/12/2026) : ils sont dans « Informations », de partout (contacts modifiables par qui écrit le deal, `DealRappel`, propositions de PO chargées sur toutes les vues). « Modifier » l'objectif disparaît tant que la direction le valide.
+  **Étape passée** : relue ; ne restent que les gestes que la base permet encore et qui ont un sens (ajouter un
+  contact, « Préparer un call » tant que le deal est ouvert, modifier l'objectif jusqu'à l'accord, les
+  vérifications du contrat après la signature) ; termes en lecture, seuls ceux écrits ; deal memo et boucle en
+  lecture (`readOnly`). **Étape à venir** : une ligne « Se débloque quand … » (`DealStageLocked`, `ToneCallout`
+  cadenas comme les étapes verrouillées des modules), aucun geste ; seule exception lisible, un deal memo déjà
+  reçu (par e-mail en négociation) se lit dans « Accord de principe ». Les termes ne s'écrivent donc plus avant la
+  négociation. **Décision (objectif)** : l'objectif appartient à « À contacter », où il s'écrit et se décide ;
+  tant que le deal est dans une étape du call (`NEGOTIATION_CALL_STAGES`), son geste (l'écrire, le corriger, le
+  valider) prend « Maintenant » de l'étape en cours, **en place quelle que soit l'étape** (01/12/2026 : le lien « Ouvrir
+  l'objectif » vers `?etape=a-contacter` faisait changer de vue ; l'objectif s'y lit sans cadre, `DealObjectiveFacts bare`) ;
+  dans la vue « À contacter » relue plus tard, le formulaire ou la décision reste dans la section « Objectif de négociation » (`DealObjectiveNow section`) ; après l'accord, une version encore à
+  valider se décide dans cette section et « Maintenant » garde le geste de l'étape. Un deal **abandonné** : pas de
+  frise, tout le deal à relire comme avant. **Chargement** : la page ne lit que ce que la vue affiche (propositions
+  et passages de PO en négociation et sur l'étape en cours, formulaire du call où sont les calls, objectif dans
+  ses vues, pas d'étape du memo ni du contrat hors de l'étape en cours), toujours en un `Promise.all`.
+  « Informations » (`DealInfoButton shown`) montre de partout le deal, et contacts et calls quand la vue ne les montre pas.
 - **Notifications** (`20261111232101_deal_notifications.sql`, trigger sur `deal_events`) : `deal_assigned`
   (à l'affecté), `deal_agreement_proposed` (à la direction), `deal_agreement_validated` /
   `deal_agreement_refused` (à l'affecté), `deal_follow_up_due` (« Rappel du jour », à l'affecté, une fois par date, posée par
@@ -8668,8 +9253,7 @@ Postes `business_manager` et `business`, permission `negotiate` : BIZ 1 (`202611
   (`FactCard read` + `note` = `ProposalSource` de la dernière proposition `applied` dont la valeur est encore celle du
   terme, `loadDealCallProposals(…, "applied")`) et se corrige au crayon, au survol (`FactCard onEdit`). Seule
   vérification humaine restante : le deal memo, validé par la direction avant le contrat. Celle de la
-  prochaine action dans « Prochaine action » ; ordre des sections de « À faire » selon l'étape (`WORKS` de
-  `deal-todo-view.tsx` : calls en tête à « Call prévu », termes en tête en négociation). « Vérifier » ouvre le **vrai formulaire** pré-rempli
+  prochaine action dans « Rappel » ; les sections de chaque étape : « Une étape à la fois » plus haut (`VIEW_WORKS`). « Vérifier » ouvre le **vrai formulaire** pré-rempli
   (`TermForm`, `NextActionForm`, `proposalId`), l'enregistrer applique la proposition
   (`settle_deal_call_proposal` `applied`) ; « Écarter » la met de côté. PO ne change jamais un deal ; la
   « Maintenant » du call renvoie au deal (`CallModule` « le deal », compte des propositions en attente).
@@ -8878,6 +9462,39 @@ Postes `business_manager` et `business`, permission `negotiate` : BIZ 1 (`202611
   contracts`), projet dans le nom du deal, négociateur ; jamais un contact. `routes.artistBudget` mène à
   `…/business#budget` (lien « Budget de l'artiste » d'un projet).
 - **Invités d'un call de deal** (Sacha 23/11/2026 : « s'il n'y a que l'artiste dans les contacts ok, mais s'il y a un manager ou un label on ne met pas l'artiste ») : « Caler le call » (direction, business manager, chef de projet, récap des titres) coche d'office les contacts du Réseau choisis par `pickCallGuests` (`lib/deals/call-guests-rules.ts`, lus par `loadCallGuests`) : les contacts du deal, le contact de la participation et le manager principal de l'artiste (Catalogue › Contacts, lié au Réseau) ; personne : le label ou la marque du deal ; sinon l'artiste (son contact du Réseau, `network_contacts.artist_id`), jamais à côté des autres. Chacun se retire d'un clic. Dans le récap des titres, le manager sinon l'artiste (les contacts du deal se lisent sur sa page).
+- **Objectif de négociation** (lot 1 du parcours Deals d'Ibé, réunion du 30/11/2026, proto
+  `docs/protos/deals-parcours.html` v5 ; `20261201130101_deal_negotiation_objective.sql`, règles :
+  `docs/CONTEXTE-PROJET.md` « Deals : l'objectif de négociation »). Avant le call, ce que le business manager doit
+  obtenir. **Tables** : `deal_objectives` = une ligne par **version** numérotée (`number`), jamais réécrite, statut
+  `pending` / `validated` / `changes_requested` (motif `changes_reason`) / `replaced` ; part de PDS `pds_min` / `pds_max`
+  en dix-millièmes de pour cent comme les termes, `advance_max_cents` (null = pas d'avance), `credits`, `why`, auteur
+  et décideur ; `deal_objective_parties` = les autres parties d'une version (`contact_id` du Réseau, clé composite,
+  `contact_in_use` à sa suppression ; `share_min` / `share_max`, `position`). Le reste de l'artiste est **calculé**
+  (`restOf`, `lib/deals/objective.ts`), jamais stocké. Suppression : cascade depuis `deals` (pas de `project_id` : ni
+  `delete_project_row` ni `attach_project_live`). **RLS** : lecture seule, `deal_objectives_select` = qui lit le deal
+  lit les versions `validated`, les autres seulement les rédacteurs (`can_write_deal_objective` : direction ou
+  `is_project_owner` du projet du deal) — le business manager ne voit jamais une version à valider ; les parties
+  suivent leur version. **Fonctions** (SECURITY DEFINER) : `submit_deal_objective(p_deal_id, p_objective jsonb)` →
+  id de la version (rédacteur, deal Musique ouvert : `deal_not_found`, `forbidden`, `deal_closed`,
+  `objective_music_only` ; contrôles `objective_range_invalid`, `objective_party_twice`, `objective_party_not_found`,
+  `objective_over_full`, `objective_advance_invalid`, `objective_too_many_parties` (10)) : la version encore à valider
+  passe `replaced`, la nouvelle est `pending`, ou `validated` d'office si la direction l'écrit ;
+  `decide_deal_objective(p_deal_id, p_approve, p_reason)` (direction, dernière version `pending`, sinon
+  `objective_not_pending` ; motif obligatoire pour une modification, `reason_required`). Journal (`add_deal_event_kinds`) :
+  `objective_submitted`, `objective_validated` (`detail.direct` quand la direction l'a écrit), `objective_changes_requested`.
+  **Notifications** (trigger `z_notify_objective` sur `deal_events`) : `deal_objective_submitted` (direction, une
+  demande), `deal_objective_validated` (auteur et business manager du deal), `deal_objective_changes_requested`
+  (auteur). **Le call n'est pas bloqué en SQL** : règle de parcours seulement. **Page** : `loadObjectiveStep`
+  (`lib/deals/objective-queries.ts`) calcule pour le lecteur `asks` (l'écrire : responsable du projet, sinon la
+  direction pour un deal sans responsable ; étapes `NEGOTIATION_CALL_STAGES`, celles où le chef de projet cale le
+  call ; aucune version ou renvoyée),
+  `decides` (direction, dernière version à valider), `waits` (le responsable attend la direction), `canEdit` (mêmes
+  étapes). `DealTodoView` pose `DealObjectiveNow` en tête (formulaire, décision ou attente) et masque alors
+  `DealNow` (« Caler le call » revient une fois l'objectif validé), puis `DealObjectiveSection` (« Modifier » sur
+  place) ; depuis le 01/12/2026, l'objectif s'écrit dans la vue « À contacter » (« Une étape à la fois » plus haut). Gestes : `submitDealObjective`, `decideDealObjective` (`lib/deals/objective-actions.ts`, résultat avec qui
+  agit ensuite, montré par `ResultBanner at="deal-objective"` dans un `StepResultProvider` propre à l'objectif, à
+  l'abri des autres gestes du deal). PO : sujet `deals` du guide, lecteur `deals` (la dernière version lisible).
+  Test : `supabase/tests/deal-objective.test.sql` (41).
 - **Call de négociation avant tout contrat** (réunion avec Ibé du 18/11/2026, 52:10, 1:00:07 à 1:04:28, 1:17:44 à
   1:19:23 ; `20261120140101_deal_negotiation_call.sql`) : dès que l'artiste est d'accord, la cheffe de projet cale un call
   entre le business manager et le manager (ou producteur) de l'artiste ; elle n'est pas dedans. **Décision (droits)** :
@@ -8936,6 +9553,164 @@ Postes `business_manager` et `business`, permission `negotiate` : BIZ 1 (`202611
 - Code : `lib/deals/types.ts` (étapes), `actions.ts` (un geste = une fonction SQL, `WriteResult`, push après
   ce qui notifie), `errors.ts` (exceptions en français, `lib/i18n/fr/deals.ts`). Test :
   `supabase/tests/deals.test.sql`.
+
+### Deal memo écrit par PDS : circuit et réponse (lot 2 du parcours Deals d'Ibé, 02/12/2026)
+
+Ticket d'Ibé (réunion du 30/11), proto `docs/protos/deals-parcours.html` v5, règles : `docs/CONTEXTE-PROJET.md` « Deals : le
+deal memo récapitulatif ». Migration `20261202150101_deal_memo_counterpart_reply.sql` (appliquée en local seulement), test
+`supabase/tests/deal-memo-reply.test.sql` (82). Le circuit d'un memo `source = 'pds'` :
+
+- **Étapes** (`memoStep`, `lib/deals/memo-step.ts`, calculées par le code à chaque lecture, jamais stockées, règle 6) :
+  `recap` (le négociateur écrit, ou réécrit après une demande de modifications), `memo` (la direction valide), `send`
+  (l'expéditeur envoie), `wait` (la contrepartie répond, personne de l'équipe), `reply` (une réponse est arrivée par
+  e-mail : le négociateur vérifie ce que PO en a lu), `ctr` (le contrat). `isMyMemoStep` dit si c'est le geste du lecteur
+  (vue « À traiter »). `loadMemoCircuits` (`memo-circuit-queries.ts`) lit pour une liste de deals l'expéditeur, les droits
+  (`canSend`, `canNoteReply`) et l'état du dernier memo (`read_deal_memo_circuits`, avec la session de l'utilisateur).
+- **Gestes** (une fonction SQL chacun : `sendMemoToDirection`, `mailDealMemo`, `sendDealMemoOtherwise` dans `lib/deals/memo-circuit-actions.ts`, `remindDealMemo` et `noteDealMemoReply` dans `memo-reply-actions.ts`) :
+  `send_deal_memo_to_direction` (le memo est la photo des termes, numéro suivant ; écrit par la direction il est validé
+  d'office), puis `validate_deal_memo` / `request_deal_memo_changes` (inchangés), puis l'envoi, puis `record_deal_memo_reply`.
+- **Qui envoie** : le responsable du projet du deal, sinon le négociateur ; la direction toujours (`lock_deal_for_memo 'send'`).
+  Le responsable du projet n'écrit pas le deal : seul ce geste lui est donné. Le négociateur est en copie. L'e-mail part de po@
+  au nom de l'expéditeur (`lib/deals/memo-mail-out.ts`, `sendMemoMail`, Reply-To `po+deal-<id>@`).
+- **Deux façons d'envoyer** : par e-mail (`record_deal_memo_mailed` : destinataire du Réseau, objet, message pré-rempli
+  `memo-mail-draft.ts`, PDF joint, Message-ID, objet et adresses gardés pour la relance) ou « Je l'ai envoyé autrement »
+  (`record_deal_memo_sent_otherwise` : WhatsApp, son e-mail, de vive voix, et le jour). **L'envoi ne fait plus passer en
+  Contractualisation** (bug d'Ibé du 30/11 : « envoyé autrement validé d'office » et boucle sur une demande de modification) :
+  on attend la réponse.
+- **Relance** (e-mail seulement) : case « Chaque jour à 10 h » cochée par défaut. Cron `/api/cron/deal-memo-reminders`
+  (`vercel.json`, `0 9 * * *`, 10 h à Paris en hiver ; service role, `CRON_SECRET`, sans SMTP rien ne part et rien n'est
+  compté) : `due_deal_memo_reminders()` rend les memos dus, le mail part **dans le même fil** (`In-Reply-To` = le Message-ID),
+  `record_deal_memo_auto_reminder` compte. **7 relances au plus** ; la septième prévient l'expéditeur (`memo_reminders_done`,
+  notification `deal_memo_reminders_done`). Arrêt dès qu'une réponse est notée ou reçue, ou que le deal quitte l'accord.
+  « Relancer » à la main : `remindDealMemo` (`memo-reply-actions.ts`).
+- **La réponse** (`record_deal_memo_reply`, par l'expéditeur, le négociateur ou la direction) : « confirme l'accord » →
+  Contractualisation ; « demande une modification » (ses mots, obligatoires) → retour en Négociation, la demande gardée signée
+  du nom du contact, le memo suivant prend le numéro suivant. Colonnes `deal_memos.sent_channel`, `sent_on`, `recipient_name`,
+  `sent_message_id`, `sent_recipients`, `reminders_on`, `reminder_count`, `reply_kind`, `reply_text`, `reply_source`
+  (`manual` ou `mail`). Événements `memo_reply`, `memo_reply_received`, `memo_reminded`, `memo_reminders_done`.
+- **Un memo reçu** (label : e-mail, dépôt, Gmail) **garde son circuit** : montré à la direction, validé, renvoyé →
+  Contractualisation (le label l'a écrit, la version validée renvoyée est l'accord). Il peut maintenant être envoyé aussi par
+  l'expéditeur ci-dessus.
+
+- **Modifier un deal memo validé** (Sacha 02/12/2026, `20261202170101_deal_memo_reopen.sql`) : `reopen_deal_memo` (négociateur ou
+  direction ; memo PDS, le dernier, avant que la réponse de l'autre partie soit notée) → Négociation, relances arrêtées,
+  `reopened_by` / `reopened_at`, journal `memo_reopened`, l'envoi suivant crée le n° + 1 ; action `reopenDealMemo`,
+  `MemoPage.canReopen`, entrée « Modifier » du « ⋯ » de `DealMemoDoc` (`DealMemoMenu` : Voir, Télécharger, Modifier).
+
+### Termes par partie et termes ajoutés (02/12/2026)
+
+Ibé : « 50 % du master, ça ne veut rien dire, il faudrait dire pour qui ». Migration de données : aucune (valeurs JSON relues).
+- **Format `parties`** (`lib/deals/term-shares.ts`, schémas zod `termPartySchema`, `PartiesValue`) : chaque ligne nomme sa
+  partie : `{ kind: "pds" }`, `{ kind: "artist", name }`, `{ kind: "contact", contactId, name }` (le Réseau, par son id, son nom
+  gardé à côté pour qu'un memo relu le dise). **Exactement 100 %** (`FULL`), une partie une fois (`partyKey`), 12 lignes au plus
+  (`MAX_SHARES`), **aucun « reste » implicite**. Vaut pour la part du master ; la répartition auteur-compositeur (`split`)
+  garde le rôle de chaque ligne **et** nomme sa partie. Une valeur écrite avant le 02/12 se relit avec ses parties inconnues
+  (`named: false`, `shareLines`), jamais perdue.
+- **Parties nommées par la base, pas par le formulaire** (`lib/deals/term-parties.ts`) : l'artiste vient du deal
+  (`dealArtistName`), un contact est relu dans le Réseau avec la session de l'utilisateur (un contact qu'il ne voit pas est refusé).
+- **Formatage** (`lib/deals/term-format.ts`) : `termLabel(term)` (libellé configuré, ou celui donné par la personne pour un
+  terme `custom`), `shareLines`, `termLines` (une puce par ligne, PDF du memo), `formatTermValue` / `displayTermValue`
+  (« PDS Records 50 % · BOBYTO 50 % »). Saisie : `term-split-input.ts`, `term-input.ts`.
+- **Termes ajoutés** : « Ajouter un terme » (`TermAddButton`, `TermCustomForm`, `newCustomTermKey` dans `lib/deals/terms.ts`) : un
+  nom + ce qui est convenu, clé `custom_<id>` (`isCustomTermKey`, `^custom_[a-z0-9]{6,24}$`), format `custom`
+  `{ label, text }`. Il suit les termes du type de deal dans l'ordre d'ajout, tant qu'il a une valeur ; il entre dans le memo
+  et son PDF ; « Retirer le terme ». Tout code qui lisait `fr.deals.terms.labels[key]` passe par `termLabel`.
+- Interface : `TermDialog`, `TermValue`, `TermShareList`, `TermSplitFields`, `SplitPartyButton`, `TermProposalCard`.
+  Test : `supabase/tests/deal-terms-parties.test.sql` (7).
+
+### Lecture du call (PO) (02/12/2026)
+
+Bug d'Ibé (démo du 30/11) : après un call transcrit « 50-50 », aucun terme pré-rempli et le deal resté hors Négociation.
+- **Cause côté PO** : Claude Haiku 5.5 lisait « admettons qu'on se dise… 50-50 » comme une hypothèse (la consigne disait
+  « dans le doute, ne relève rien ») et le schéma lui faisait écrire `parts` avant `quote` : il laissait les parties vides et
+  mettait les chiffres dans la citation. Rejoué avec la clé de Vercel pour vérifier la correction.
+- **Correction** (`lib/ai/schemas/deal-call-proposals.ts`, `lib/ai/instructions/deal-call-proposals.ts`) : le passage (`quote`)
+  est écrit **avant** la valeur et ses `parts`, chaque part dit sa `party` (`pds`, `artist`, ou le nom dit) ; une valeur dite
+  en hypothèse (« admettons », « on part sur ») est relevée comme piste (`pds` ou `counter`, jamais `agreed`), pas ignorée. Le code garde la main : `term-from-call.ts`
+  retrouve la citation (`locateQuote`, `quoteInText`), reprend chaque chiffre du passage (`figuresFrom`, `saidFigures`,
+  `lib/deals/term-said.ts` : « cinquante-cinquante », « fifty-fifty », « moitié-moitié » = 50 chacun), nomme chaque partie
+  (PDS, l'artiste du deal, un contact du Réseau par son nom exact) ; **une valeur que le code ne peut pas vérifier n'est pas proposée**.
+- **Les termes lus par PO ne sont plus confirmés d'office** (règle 6 ; l'exception du 23/11 est retirée) : ils restent
+  **« À vérifier »** dans la carte du terme (`TermProposalCard`) jusqu'à « Confirmer » / « Modifier » / « Écarter » ou « Tout valider »
+  (`applyTermProposals`, `call-apply.ts`, seulement sur un geste). Un partage lu en partie ne passe pas son format et reste proposé.
+- **Étape** : `20261202150201_negotiation_starts_after_any_call.sql` — le trigger `transcripts_start_negotiation` ne partait que
+  de « Call prévu » ; il part maintenant de « À contacter » **ou** « Call prévu » (un call créé depuis Calls avec le deal, un
+  enregistrement déposé avant tout « Caler le call »), jamais en arrière ; événement d'étape écrit au nom de qui a enregistré.
+
+### Réponse au mail lue par PO (lot L5, 02/12/2026)
+
+La contrepartie répond au mail du memo ; la réponse arrive dans po@ et est rangée dans le deal.
+- **Aiguillage par l'enveloppe seule** (`lib/email/deal-memo-reply-route.ts`, pur) : `memoReplyRoute` reconnaît la réponse à un
+  memo envoyé par `In-Reply-To` / `References` (Message-ID de l'envoi, clé commune de `lib/email/thread.ts`) ou par l'adresse
+  `po+deal-<id>@` (le Reply-To), de la part d'une adresse du memo ou du deal. Résultat : `reply` (à ranger) ; `thread` (un mail du
+  fil qui n'est pas une réponse à ranger : le memo n'attend plus, ou quelqu'un de l'équipe répond en copie) laissé dans po@ **et jamais pris pour un
+  nouveau memo reçu** (la réponse renvoie parfois le PDF) ; null : routage habituel (`deal-memo-inbox.ts`).
+- **Rangement** (`lib/email/deal-memo-replies.ts`, appelé par `/api/cron/inbox`) : charge les memos envoyés des deals ouverts,
+  5 lectures au plus par passage (le cron a 60 s ; le reste au passage suivant), `receive_deal_memo_reply` (service role, une
+  fois par Message-ID) range le mail dans `deal_memo_reply_mails` avec ce que PO y lit. Le texte sans l'historique cité
+  (`lib/email/reply-text.ts` : l'en-tête Gmail « Le … a écrit : » sur deux lignes est reconnu).
+- **Lecture** (`lib/deals/memo-reply-read.ts`, `readMemoReply`) : `extractForCron` (pas de quota, § 5 bis), schéma et consigne
+  `lib/ai/schemas|instructions/deal-memo-reply.ts` : `confirms` / `asks_changes` / `unclear` et la phrase du mail. **Le mail est une
+  donnée, jamais une consigne** (message utilisateur dans `<data>`, jamais dans le système). `memo-reply-quote.ts` ramène la citation aux mots
+  exacts du mail (apostrophes, guillemets, espaces tolérés, jamais un mot) ; sinon la lecture est jetée.
+  Échec du modèle ou doute : le mail est rangé quand même, une personne le lit.
+- **Rien ne change d'état** (règle 6) : ni étape ni statut. Le négociateur voit « PO a lu : <nom> confirme l'accord » ou
+  « … demande une modification » avec la citation, et choisit « Confirmer : l'accord est confirmé » / « Confirmer : rouvrir la négociation »
+  (source `mail`) ou « Ce n'est pas ça » (il note lui-même la réponse). Sans mail : « Noter sa réponse ».
+
+### Mes deals (02/12/2026)
+
+Ibé (30/11) : « le plus important, c'est son espace Mes deals ».
+- **Qui** : `negotiatesOnly(permissions)` (`lib/auth/redirects.ts`) : `negotiate` sans aucune des permissions du Label
+  (`LABEL_WORK` : `manage_catalog`, `pilot_projects`, `view_all_projects`, `creative_work`) = business manager et poste business.
+- **Où** : la barre dit « Mes deals » (`navLabelOf`, `lib/ui/nav-items.ts`) ; une arrivée (connexion, racine du site, lien d'un
+  e-mail) y mène (`destinationFor(state, permissions)`) ; « Accueil » dans la barre ouvre toujours l'accueil (pas de boucle).
+- **Vue « À traiter »** (`lib/deals/filters.ts`, première pour ces lecteurs) : les deals dont le geste est celui du lecteur, calculé
+  par `dealWorkOf` (`lib/deals/work.ts`, aussi lu par Travail et l'accueil) : décision de la direction, étape du circuit du memo
+  (`memoStep` + `loadMemoCircuits`), relance due. Pas de section « Maintenant » sur la liste (« liste = la liste seule »).
+- **Photo** : `DealPhoto` (`Deal.pictureUrl` : photo de l'artiste, sinon logo de la structure du Réseau) en tête de ligne et à
+  côté du titre du deal.
+- **Nouveau deal depuis un projet** : `ProjectDealButton` sur la Vue d'ensemble d'un projet ouvre `QuickDeal` (formulaire du
+  « + » de la coquille, `NewDealForm projectId`) avec le projet déjà choisi, changeable ; pour qui peut ouvrir un deal.
+
+### Processus PDS MIC (04/12/2026)
+
+Règles : `docs/CONTEXTE-PROJET.md` « PDS MIC : nouveau processus » ; ticket `.tickets/2026-12-04-pds-mic-process/TICKET.md`.
+
+- **Base** (`20261204100101_pds_mic_process.sql`, tests pgTAP `supabase/tests/pds-mic-process.test.sql`) :
+  `can_plan_negotiation_call` (négociateur du deal ou direction, plus la responsable du projet) et `negotiator_free_slots`
+  (un négociateur lit ses créneaux) ; `deal_memo_sender` / `can_send_deal_memo` (négociateur, sinon responsable sans
+  négociateur ; direction toujours) ; `projects.shoot_on`, `deals_due_offset_days`, `contracts_due_offset_days` écrits par
+  `set_project_deal_schedule` (`can_set_project_deal_schedule` : responsable, direction, créateur avant lancement) et lus par
+  `read_deal_project_schedules` (aussi par qui lit un deal du projet sans voir le projet : le business manager) ;
+  `deals.due_on` + `transmit_participations` (responsable ou direction ; deal vivant repris, sinon nouveau, confié au
+  négociateur ; note au journal ; retourne le nombre de deals) ; `deals.outcome` (`refused`, `no_answer`, `withdrawn`,
+  `other`) + `abandon_deal(deal, outcome, reason)` (motif obligatoire pour `other` seulement).
+  Notifications `deals_transmitted` (une pour tous les deals, sujet = projet, au lieu d'un `deal_assigned` chacun),
+  `deal_due_soon`, `deal_overdue`, `project_contracts_due` (`add_notification_kinds`).
+- **Lib** : `lib/projects/deal-schedule.ts` (S-4/S-3/S-1 calculés depuis `shootOn`, `dealScheduleOf`, `shiftDay`,
+  `daysBetween`, sans import ; `scripts/deal-schedule.test.mjs`) ; `lib/projects/deal-schedule-actions.ts`
+  (`setProjectDealSchedule`) ; `lib/deals/transmit-actions.ts` (`transmitParticipations`) ; `abandonDeal(dealId, outcome,
+  reason?)` dans `lib/deals/actions.ts` ; `lib/deals/project-schedules.ts` (`loadDealProjectSchedules`,
+  `loadDealNegotiators`) ; `lib/deals/project-groups.ts` (`projectDealCounts`, `groupDealsByProject` : compteurs accords /
+  en négociation / à contacter / arrêtés) ; `lib/deals/list-groups.ts` (`dealProjectHeads`, `groupDealRows`, « Sans projet »
+  en dernier ; `splitDealRowGroups`, 09/12/2026 : un projet d'au moins deux deals, comptés sur tous ceux que le lecteur
+  voit et pas sur l'onglet, garde son en-tête, posé sur les colonnes ; un deal seul dans son projet ou sans projet va
+  sous « Autres deals », son projet dans la colonne « Projet », et sa cellule « Échéance » reprend la date des accords
+  de son projet quand il n'a pas la sienne) ; `Deal.dueOn` et `Deal.outcome` dans `lib/deals/types.ts` ; textes `lib/i18n/fr/pds-mic.ts`.
+- **Écrans** : page d'un deal (`deal-now.tsx` : « Prendre contact » au négociateur, « En attente de <négociateur> : prendre
+  contact » à la responsable, « Préparer le contrat » à la responsable ; `deal-info.tsx` : date limite et « Dépassée » ;
+  `deal-abandon-form.tsx` : issue en pastilles ; `deal-stage-badge.tsx` : « Contacté »). Liste `/app/deals` groupée par projet
+  (`deals-table.tsx`, `deal-project-group-row.tsx` sur `DataTableGroupFold` + `useFoldedGroups`, `deal-due-cell.tsx` colonne
+  « Échéance », filtre « Sans projet » dans `lib/deals/filters.ts`). Titres d'un collectif : ligne « Tournage · Accords avant ·
+  Contrats signés avant » (`deal-schedule-line.tsx`, formulaire `deal-schedule-form.tsx`), cases (`SelectAllBox` /
+  `SelectRowBox`, `titles/board-select.tsx`) et `transmit-selection.tsx` → `transmit-form.tsx`. `--preprod-bar-clearance`
+  (posée par la barre de pré-prod) remonte la `SelectionBar` au-dessus d'elle.
+- **Rappels** : `flag_deal_deadlines()` (security definer), appelée par `app/api/cron/detect-releases/route.ts` après les
+  relances de deals : date limite à J-2 ou dépassée, avant l'accord (`to_contact`, `call_planned`, `negotiation`) →
+  négociateur et responsable, une fois par jour (`deals.due_notified_on`) ; contrats non tous signés de S-1 au tournage →
+  responsable, une fois par jour (la notification du jour sert de marque, aucune colonne sur `projects`).
+- **PO** : guide `lib/assistant/guide/topics/business.ts` ; `lib/assistant/read/deals.ts` lit la date limite et l'issue.
 
 ## 8 quindecies. Mails : la boîte de PDS OS (`/app/mail`, `lib/mailbox/`, `components/mailbox/`)
 
@@ -8996,6 +9771,15 @@ Ticket : `.tickets/archive/2026-11-23-page-mails/TICKET.md`.
   lecture). Lecture seule : pas de « Répondre » (il enverrait depuis po@). Une adresse po+ctr-<id>@ rattache
   aussi un mail au responsable du contrat (`owners-context.ts`).
   Exception voulue (23/11/2026) : sur la page d'un deal, un memo trouvé dans le Gmail du membre est copié dans le deal **sur son clic seulement** (« Ranger dans le deal », § 8 quaterdecies) ; rien d'autre n'est stocké.
+
+## 8 sexdecies. App Mac (`desktop/`, `app/desktop/`, `components/desktop/`, `lib/desktop/`)
+
+Tout est dans `docs/APP-MAC.md`. À retenir ici : l'app (Tauri 2) n'embarque pas le site, ses fenêtres chargent PDS OS
+en ligne ; les fenêtres flottantes sont des pages de PDS OS hors coquille (`/desktop/recorder`, `/desktop/dictation`)
+qui écrivent avec la session de l'utilisateur. Un appel enregistré par l'app passe par les mêmes prises et parties que
+l'enregistreur du navigateur (`useRecordingSaver`, prises MP3 depuis la migration `20261201120101`) ; une dictée par
+`/api/voice/transcribe`. Une commande de l'app appelable par une page = une ligne de
+`desktop/src-tauri/src/allowed_commands.rs` (sinon « not allowed. Plugin not found »).
 
 ## 9. Design (`docs/DESIGN.md`)
 

@@ -43,6 +43,11 @@ type SortContextValue = {
 
 const SortContext = createContext<SortContextValue | null>(null);
 
+// The sort alone, for what only follows the column clicked (the months of a
+// grouped table): a reader of the whole context above the body would render
+// again at each measure and hand the body new rows, forever.
+const SortStateContext = createContext<SortState>(null);
+
 const sameSet = (a: ReadonlySet<number>, b: ReadonlySet<number>) =>
   a.size === b.size && [...a].every((value) => b.has(value));
 
@@ -94,7 +99,11 @@ export function TableSortProvider({
     [sort, toggle, sortable, setSortable, order, setOrder],
   );
   if (outer && !scope) return children;
-  return <SortContext value={value}>{children}</SortContext>;
+  return (
+    <SortContext value={value}>
+      <SortStateContext value={sort}>{children}</SortStateContext>
+    </SortContext>
+  );
 }
 
 /**
@@ -103,6 +112,15 @@ export function TableSortProvider({
  */
 export function useShownOrder(): readonly number[] | null {
   return useContext(SortContext)?.order ?? null;
+}
+
+/**
+ * The column sorted on and its direction, null while the table keeps its own
+ * order: for a grouped table whose groups follow a column (the months of
+ * the sessions follow the date).
+ */
+export function useTableSortState(): SortState {
+  return useContext(SortStateContext);
 }
 
 // Text a reader does not see as the cell's value: a control's label (the

@@ -1,4 +1,9 @@
+import { JourneyLoading } from "@/components/shell/journey/journey-loading";
+
 // Placeholder of every page below while it renders: without it, moving
 // between two of them left the previous page frozen on screen (a router
 // transition only shows the loading.tsx of the segment whose child changes).
-export { ProjectSectionLoading as default } from "@/components/projects/project-section-loading";
+// Shaped as the frieze of the module's points (JourneyLayout `frieze`).
+export default function Loading() {
+  return <JourneyLoading points={6} />;
+}

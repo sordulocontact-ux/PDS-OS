@@ -14,8 +14,9 @@ import { createAdminClient } from "@/lib/supabase/admin";
  * their journal (lib/legal/clearance/inbox-replies.ts), their responsible
  * told; then the tickets and invoices sent to po+justificatifs@, filed in
  * Finance › Justificatifs (lib/finance/proof-email.ts); then the deal memos
- * sent by a label or a brand, filed in their deal, the negotiator told
- * (lib/email/deal-memo-inbox.ts); then the Inbox and the Sent folder copied
+ * sent by a label or a brand, filed in their deal, the negotiator told, and
+ * the counterpart's answers to the memos PDS sent, filed in their deal with
+ * what PO reads in them (lib/email/deal-memo-replies.ts); then the Inbox and the Sent folder copied
  * for the page « Mails », 30 new messages per folder at most
  * (lib/mailbox/sync.ts). Not triggered by a user: service role (cron only).
  */
@@ -72,7 +73,12 @@ export async function GET(request: Request) {
     return null;
   });
   if (!result) return json({ error: "inbox_unavailable" }, 503);
-  if (result.filed > 0 || (memos?.filed ?? 0) > 0 || (signed?.filed ?? 0) > 0) {
+  if (
+    result.filed > 0 ||
+    (memos?.filed ?? 0) > 0 ||
+    (memos?.replies ?? 0) > 0 ||
+    (signed?.filed ?? 0) > 0
+  ) {
     const supabase = createAdminClient();
     if (supabase) await sendPendingPushes(supabase);
   }
@@ -80,6 +86,7 @@ export async function GET(request: Request) {
     ...result,
     proofs: proofs?.filed ?? null,
     dealMemos: memos?.filed ?? null,
+    dealMemoReplies: memos?.replies ?? null,
     signedContracts: signed?.filed ?? null,
     mailbox: mailbox?.copied ?? null,
   });

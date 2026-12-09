@@ -64,6 +64,8 @@ export const meeting = {
       link: "sur son lien privé",
     },
     send: "Envoyer aux participants",
+    // Sending is never required: on to the module's next screen.
+    skip: "Passer",
     sending: "Envoi…",
     // The summary as a PDF (Sacha 05/11/2026): attached to the e-mail of the
     // outside guests, « Voir le PDF » in the app.
@@ -104,8 +106,16 @@ export const meeting = {
     // The draft written by the code (never by the model).
     draft: {
       hello: "Bonjour à tous,",
-      thanks: (kind: "exchange" | "call", day: string) =>
-        `Merci pour ${kind === "exchange" ? "l'échange" : "le call"} du ${day}. Voici ce qui a été décidé.`,
+      // The second sentence says what the message holds, never more
+      // (Sacha 04/12/2026: an announced content that is not there).
+      thanks: (
+        kind: "exchange" | "call",
+        day: string,
+        announce: string | null,
+      ) =>
+        `Merci pour ${kind === "exchange" ? "l'échange" : "le call"} du ${day}.${announce ? ` ${announce}` : ""}`,
+      retained: "Voici ce qui en a été retenu.",
+      nextOnly: "Voici la suite.",
       decisions: "Décisions :",
       toConfirm: "À confirmer :",
       next: "Prochaines étapes :",

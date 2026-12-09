@@ -5,8 +5,9 @@ import { useState } from "react";
 import { FormMessage } from "@/components/auth/form-message";
 import { TextareaField } from "@/components/auth/textarea-field";
 import { OptionSelect } from "@/components/projects/option-select";
-import { Button } from "@/components/ui/button";
+import { DialogFormActions } from "@/components/ui/dialog-form-actions";
 import { DialogButton } from "@/components/ui/dialog-button";
+import { FormRows } from "@/components/ui/form-row";
 import { useWriteSubmit } from "@/components/ui/use-write-submit";
 import { TARGET_OUTCOMES, type TargetOutcome } from "@/lib/activations/model";
 import { setTargetOutcome } from "@/lib/activations/target-actions";
@@ -39,7 +40,7 @@ function OutcomeForm({
   return (
     <form
       noValidate
-      className="flex flex-col gap-5"
+      className="flex flex-col gap-4"
       onSubmit={(event) => {
         event.preventDefault();
         const reason = String(
@@ -55,34 +56,34 @@ function OutcomeForm({
         );
       }}
     >
-      <OptionSelect
-        name="outcome"
-        label={t.outcome}
-        required
-        items={{
-          ...(outcome ? { [OPEN]: t.reopenOutcome } : {}),
-          ...Object.fromEntries(outcomes.map((o) => [o, t.outcomes[o]])),
-        }}
-        defaultValue={choice}
-        onValueChange={setChoice}
-      />
-      {choice !== OPEN && (
-        <TextareaField
-          name="reason"
-          label={t.outcomeReason}
-          rows={2}
-          maxLength={1000}
+      <FormRows>
+        <OptionSelect
+          name="outcome"
+          label={t.outcome}
+          required
+          items={{
+            ...(outcome ? { [OPEN]: t.reopenOutcome } : {}),
+            ...Object.fromEntries(outcomes.map((o) => [o, t.outcomes[o]])),
+          }}
+          defaultValue={choice}
+          onValueChange={setChoice}
         />
-      )}
+        {choice !== OPEN && (
+          <TextareaField
+            name="reason"
+            label={t.outcomeReason}
+            rows={2}
+            maxLength={1000}
+          />
+        )}
+      </FormRows>
       {error && <FormMessage kind="error">{error}</FormMessage>}
-      <div className="flex flex-wrap justify-end gap-2">
-        <Button type="button" variant="outline" size="lg" onClick={onDone}>
-          {fr.activations.cancel}
-        </Button>
-        <Button type="submit" size="lg" disabled={pending}>
-          {pending ? fr.activations.saving : t.setOutcome}
-        </Button>
-      </div>
+      <DialogFormActions
+        pending={pending}
+        submitLabel={t.setOutcome}
+        pendingLabel={fr.activations.saving}
+        onCancel={onDone}
+      />
     </form>
   );
 }
@@ -95,11 +96,7 @@ export function OutcomeButton(props: {
   press: boolean;
 }) {
   return (
-    <DialogButton
-      label={t.setOutcome}
-      title={t.outcomeTitle}
-      description={t.outcomeDescription}
-    >
+    <DialogButton label={t.setOutcome} title={t.outcomeTitle}>
       {(close) => <OutcomeForm {...props} onDone={close} />}
     </DialogButton>
   );

@@ -3,8 +3,7 @@
 import { IconPlus } from "nucleo-sharp-essential";
 import { useState } from "react";
 
-import { FieldError } from "@/components/auth/form-message";
-import { Label } from "@/components/ui/label";
+import { FieldFrame } from "@/components/ui/form-layout";
 import {
   formFieldControlClassName,
   Select,
@@ -83,14 +82,17 @@ export function OptionSelect(props: SingleProps | MultipleProps) {
   } as const;
 
   return (
-    <div className={cn("flex flex-col gap-1.5", className)}>
-      <Label
-        htmlFor={id}
-        required={required}
-        className={hideLabel ? "sr-only" : undefined}
-      >
-        {label}
-      </Label>
+    <FieldFrame
+      label={label}
+      htmlFor={id}
+      required={required}
+      hideLabel={hideLabel}
+      hint={hint}
+      hintId={`${id}-hint`}
+      error={error}
+      errorId={`${id}-error`}
+      className={className}
+    >
       {props.multiple ? (
         <MultipleSelect {...props} trigger={trigger} />
       ) : (
@@ -101,14 +103,7 @@ export function OptionSelect(props: SingleProps | MultipleProps) {
           trigger={trigger}
         />
       )}
-      {error ? (
-        <FieldError id={`${id}-error`}>{error}</FieldError>
-      ) : hint ? (
-        <p id={`${id}-hint`} className="text-xs text-muted-foreground">
-          {hint}
-        </p>
-      ) : null}
-    </div>
+    </FieldFrame>
   );
 }
 

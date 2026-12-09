@@ -368,11 +368,11 @@ export function masterJourneySteps(
       ? ownerDoes(t.todo.applyAnswer)
       : planned
         ? ownerDoes(t.todo.callHeld(formatShortDay(planned.occurredAt)))
-        : !brief?.startMode && !briefDone && facts.questions.length === 0
-          ? ownerDoes(t.todo.startBrief)
-          : briefMissing
-            ? ownerDoes(t.todo.completeBrief)
-            : ownerDoes(t.todo.recordBrief);
+        : // The Brief opens directly on its cards, already pre-filled (audit
+          // Master du 04/12/2026: no « Commencer le Brief » choice first).
+          briefMissing
+          ? ownerDoes(t.todo.completeBrief)
+          : ownerDoes(t.todo.recordBrief);
 
   // --- Mixage and Mastering --------------------------------------------------
   const roundActions = (stage: Stage): Action[] => {

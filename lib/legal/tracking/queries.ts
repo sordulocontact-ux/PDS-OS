@@ -7,14 +7,17 @@ import {
   noAgreementContacts,
 } from "@/lib/legal/forms/queries";
 import { readInventoryRows } from "@/lib/legal/inventory-rows";
+import { mainArtistOf } from "@/lib/legal/main-artist";
 import { splitStates } from "@/lib/legal/splits/queries";
 import {
   proposePlan,
   type PlanItemKind,
   type PlanItemStatus,
 } from "@/lib/legal/plan/proposal";
+import { titleCreators } from "@/lib/legal/plan/proposal-titles";
 import { trackPlan, type TrackedItem } from "@/lib/legal/tracking/state";
 import { personName } from "@/lib/projects/types";
+import { normalizeSearch } from "@/lib/utils/search";
 import { listLegalPeople } from "@/lib/legal/legal-people";
 import { loadTitleSacem } from "@/lib/legal/sacem-queries";
 import {
@@ -49,6 +52,9 @@ export type LegalTracking =
       }>;
       // Who may answer for an action (delegation).
       people: Array<{ personId: string; name: string }>;
+      // Each title's creators (their fiche keys), by master: what its split
+      // and SACEM wait for (B2, 04/12/2026). JSON only (view-store.ts).
+      titleCreators: Record<string, string[]>;
     };
 
 /** The Suivi of a launched plan, read with the viewer's session: the stored
@@ -57,6 +63,10 @@ async function readTracking(
   project: {
     id: string;
     masters: Array<{ id: string; title: string; artists: string }>;
+    // A collective's main artist (lib/legal/main-artist.ts).
+    collective?: boolean;
+    artistId?: string | null;
+    artistName?: string | null;
   },
   access: Access,
 ): Promise<LegalTracking> {
@@ -128,6 +138,7 @@ async function readTracking(
     completeContacts,
     noAgreement,
     sacem,
+    mainArtist: mainArtistOf(project),
     clearances: (clearances.data ?? []).map((c) => ({
       id: c.id,
       masterId: c.master_id,
@@ -160,6 +171,16 @@ async function readTracking(
       label: item.label,
     })),
     people: [...names].map(([personId, name]) => ({ personId, name })),
+    titleCreators: Object.fromEntries(
+      rows.titles.map((m) => [
+        m.id,
+        [
+          ...new Set(
+            titleCreators(rows, m.id).map((c) => normalizeSearch(c.name)),
+          ),
+        ],
+      ]),
+    ),
     items: trackPlan({
       projectId: project.id,
       today: todayInParis(new Date()),

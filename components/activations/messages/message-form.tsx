@@ -6,8 +6,10 @@ import { Field } from "@/components/auth/field";
 import { FormMessage } from "@/components/auth/form-message";
 import { TextareaField } from "@/components/auth/textarea-field";
 import { OptionSelect } from "@/components/projects/option-select";
-import { Button } from "@/components/ui/button";
+import { DialogFormActions } from "@/components/ui/dialog-form-actions";
 import { CheckboxField } from "@/components/ui/checkbox-field";
+import { FormHeadTitle } from "@/components/ui/form-head";
+import { FormRows } from "@/components/ui/form-row";
 import { useWriteSubmit } from "@/components/ui/use-write-submit";
 import { saveMessage } from "@/lib/activations/messages/actions";
 import type { MessageRecord } from "@/lib/activations/messages/queries";
@@ -62,7 +64,7 @@ export function MessageForm({
   return (
     <form
       noValidate
-      className="flex flex-col gap-5"
+      className="flex flex-col gap-4"
       onSubmit={(event) => {
         event.preventDefault();
         const data = new FormData(event.currentTarget);
@@ -88,7 +90,13 @@ export function MessageForm({
         );
       }}
     >
-      <div className="grid gap-4 sm:grid-cols-2">
+      <FormHeadTitle
+        name="subject"
+        label={t.subject}
+        maxLength={300}
+        defaultValue={message?.subject ?? defaults.subject}
+      />
+      <FormRows>
         {!message && kinds.length > 1 && (
           <OptionSelect
             name="kind"
@@ -108,55 +116,47 @@ export function MessageForm({
           )}
           defaultValue={message?.channel ?? "email"}
         />
-      </div>
-      <Field
-        name="subject"
-        label={t.subject}
-        maxLength={300}
-        defaultValue={message?.subject ?? defaults.subject}
-      />
-      <TextareaField
-        name="body"
-        label={t.body}
-        required
-        rows={10}
-        maxLength={20000}
-        defaultValue={message?.body ?? defaults.body}
-        error={missing ? fr.activationWork.errors.bodyRequired : undefined}
-      />
-      {kind === "follow_up" && (
-        <div className="grid gap-4 sm:grid-cols-2">
-          <Field
-            name="dueOn"
-            type="date"
-            label={t.dueOn}
-            defaultValue={message?.dueOn ?? ""}
-          />
-          <Field
-            name="derogation"
-            label={t.derogation}
-            hint={t.derogationHint}
-            maxLength={1000}
-            defaultValue={message?.derogationReason ?? ""}
-          />
-        </div>
-      )}
-      {pressKitId && (
-        <CheckboxField
-          label={t.pressKit}
-          checked={joinKit}
-          onChange={setJoinKit}
+        {kind === "follow_up" && (
+          <>
+            <Field
+              name="dueOn"
+              type="date"
+              label={t.dueOn}
+              defaultValue={message?.dueOn ?? ""}
+            />
+            <Field
+              name="derogation"
+              label={t.derogation}
+              hint={t.derogationHint}
+              maxLength={1000}
+              defaultValue={message?.derogationReason ?? ""}
+            />
+          </>
+        )}
+        <TextareaField
+          name="body"
+          label={t.body}
+          required
+          rows={10}
+          maxLength={20000}
+          defaultValue={message?.body ?? defaults.body}
+          error={missing ? fr.activationWork.errors.bodyRequired : undefined}
         />
-      )}
+        {pressKitId && (
+          <CheckboxField
+            label={t.pressKit}
+            checked={joinKit}
+            onChange={setJoinKit}
+          />
+        )}
+      </FormRows>
       {error && <FormMessage kind="error">{error}</FormMessage>}
-      <div className="flex flex-wrap justify-end gap-2">
-        <Button type="button" variant="outline" size="lg" onClick={onDone}>
-          {fr.activations.cancel}
-        </Button>
-        <Button type="submit" size="lg" disabled={pending}>
-          {pending ? fr.activations.saving : fr.activationWork.sheet.save}
-        </Button>
-      </div>
+      <DialogFormActions
+        pending={pending}
+        submitLabel={fr.activationWork.sheet.save}
+        pendingLabel={fr.activations.saving}
+        onCancel={onDone}
+      />
     </form>
   );
 }

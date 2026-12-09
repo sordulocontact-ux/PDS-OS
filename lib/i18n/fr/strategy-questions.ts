@@ -36,6 +36,9 @@ export const strategyQuestions = {
   why: "Ni le Brief de cadrage ni les calls n'en disent rien pour l'instant.",
   whyProposed:
     "PO l'a rédigé d'après le Brief de cadrage et les calls : à confirmer ou corriger.",
+  // What the Cadrage decided, offered as is (audit Marketing du 03/12/2026).
+  whyFraming: "Décidé au Cadrage : à confirmer ou corriger.",
+  fromFraming: "Brief de cadrage · Priorité principale",
   lever: (name: string) => `Retenir « ${name} » pour cette sortie ?`,
   leverWhy: (source: string, quote: string | null) =>
     quote ? `${source} : « ${quote} »` : source,

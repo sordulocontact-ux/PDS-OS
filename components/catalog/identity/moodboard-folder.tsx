@@ -275,7 +275,6 @@ export function MoodboardFolder({
           open={editing}
           onOpenChange={setEditing}
           title={t.form.editTitle}
-          description={t.form.editBody}
           closeLabel={t.confirm.close}
         >
           <MoodboardForm

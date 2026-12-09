@@ -51,7 +51,7 @@ export function SelectionBar({
       aria-hidden={!open}
       inert={!open}
       className={cn(
-        "surface-glass fixed inset-x-0 bottom-[max(1.5rem,env(safe-area-inset-bottom))] z-40 mx-auto flex w-fit items-center gap-1 rounded-full bg-[var(--surface-glass)] py-1.5 pr-1.5 pl-5 text-[color:var(--text-primary)] shadow-[var(--elevation-3)] backdrop-blur-[var(--glass-panel-blur)] transition-[opacity,translate] ease-[var(--ease-out)] motion-reduce:transition-opacity starting:translate-y-3 starting:opacity-0",
+        "surface-glass fixed inset-x-0 bottom-[calc(max(1.5rem,env(safe-area-inset-bottom))+var(--preprod-bar-clearance,0px))] z-40 mx-auto flex w-fit items-center gap-1 rounded-full bg-[var(--surface-glass)] py-1.5 pr-1.5 pl-5 text-[color:var(--text-primary)] shadow-[var(--elevation-3)] backdrop-blur-[var(--glass-panel-blur)] transition-[opacity,translate] ease-[var(--ease-out)] motion-reduce:transition-opacity starting:translate-y-3 starting:opacity-0",
         open
           ? "duration-[var(--duration-slide)]"
           : "pointer-events-none translate-y-3 opacity-0 duration-[var(--duration-fast)] motion-reduce:translate-y-0",
@@ -59,7 +59,7 @@ export function SelectionBar({
     >
       <span
         aria-live="polite"
-        className="mr-3 text-[length:var(--type-body-md)] font-medium tabular-nums"
+        className="mr-3 text-[length:var(--type-body-md)] font-medium whitespace-nowrap tabular-nums"
       >
         {t.count(shown)}
       </span>

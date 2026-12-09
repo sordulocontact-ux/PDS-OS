@@ -64,6 +64,21 @@ export const financeSpends = {
   editInProject: "Modifier dans le projet",
   editInArtist: "Modifier dans le budget de l'artiste",
   planRebill: "Planifier le remboursement",
+  fileOffBudget: "Ranger dans un budget",
+  fileForm: {
+    title: "Ranger dans un budget",
+    description: (label: string) =>
+      `Le budget qui accueille « ${label} », aujourd'hui hors budget.`,
+    budget: "Budget",
+    pick: "Choisir un budget",
+    search: "Rechercher un budget",
+    empty: "Aucun budget",
+    none: "Aucun budget ouvert pour l'instant.",
+    create: "Créer un budget dans Finance › Budgets",
+    errors: { budget: "Choisissez un budget." },
+    save: "Ranger",
+    saving: "Rangement…",
+  },
   editTitle: "Modifier la dépense",
   rebillTitle: "Planifier le remboursement",
   rebillDescription: (label: string) =>

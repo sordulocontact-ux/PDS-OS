@@ -101,6 +101,35 @@ export function isPermission(value: unknown): value is Permission {
   );
 }
 
+// The point of an action a production step belongs to (lib/marketing/
+// actions/kinds.ts PRODUCTION_POINTS; a cover's journey reads « devis » and
+// « montage » as its « versions »).
+// Frieze in six points (05/12/2026): the former Préparation is in Tournage,
+// the Livraison in Montage; `ligne=` opens the step's line in place
+// (components/marketing/action/production-lines.tsx).
+const PRODUCTION_SLUG: Record<string, string> = {
+  organisation: "devis",
+  quote: "devis",
+  call: "tournage",
+  direction: "tournage",
+  "follow-up": "tournage",
+  gear: "tournage",
+  locations: "tournage",
+  "call-sheet": "tournage",
+  readiness: "tournage",
+  preproduction: "tournage",
+  shoot: "tournage",
+  rushes: "tournage",
+  post: "montage",
+  control: "montage",
+  delivery: "montage",
+};
+const productionPointSlug = (step: string) => {
+  const [key, anchor] = step.split("#");
+  const slug = PRODUCTION_SLUG[key] ?? "devis";
+  return `${slug}&ligne=${key}${anchor ? `#${anchor}` : ""}`;
+};
+
 export const routes = {
   home: "/",
   login: "/login",
@@ -142,10 +171,9 @@ export const routes = {
   // Every spend the reader may see, projects and artists (BUD 3).
   expenses: "/app/expenses",
   // Finance (Ibé's ticket « Cockpit Finance », 13/11/2026): the overview,
-  // the treasury (?horizon=30|60|90), the budgets
+  // with the treasury since 30/11/2026 (?horizon=30|60|90), the budgets
   // (?type=), the money in (?vue=), the spends (?vue=).
   finance: "/app/finance",
-  financeTreasury: "/app/finance/tresorerie",
   // The month's moves as a calendar (?mois=YYYY-MM).
   financePlanning: "/app/finance/planning",
   financeBudgets: "/app/finance/budgets",
@@ -275,51 +303,31 @@ export const routes = {
   sharedTitlePlan: (token: string) => `/t/${token}`,
   // The Cadrage's entry: it opens the step that waits for the viewer.
   projectFraming: (id: string) => `/app/projects/${id}/framing`,
-  // One step of the Cadrage (lib/framing/journey.ts): start, dimensions,
-  // brief, plan. Any other value (a dimension, « review ») is a screen of
-  // the six dimensions.
+  // One step of the Cadrage (lib/framing/journey.ts): start, brief, plan.
+  // Any other value (« dimensions », a dimension, « review »: the screens
+  // before 04/12/2026, kept in notifications) is the Brief.
   projectFramingStep: (id: string, step: string) =>
     `/app/projects/${id}/framing/${
-      ["start", "dimensions", "brief", "plan"].includes(step)
-        ? step
-        : "dimensions"
+      ["start", "brief", "plan"].includes(step) ? step : "brief"
     }`,
-  // One question of the Cadrage intelligent (lib/framing/dimensions.ts),
-  // asked in « Les 6 dimensions ».
+  // One question of the Cadrage (lib/framing/dimensions.ts): its line of
+  // the Brief, opened (`?ligne=`), when the Brief has one.
   projectFramingQuestion: (id: string, _dimension: string, key: string) =>
-    `/app/projects/${id}/framing/dimensions?q=${key}`,
-  // A line of « Les 6 dimensions » opened in place, under itself (Sacha
-  // 09/11/2026); `box`: the question PO's box keeps meanwhile. Without
-  // `key`: the line closed, the box unchanged, its dimension (`dimension`)
-  // left open. `party`: the legal party whose card the line opens (« À
-  // décider », « Contrat à choisir : Léo »).
-  projectFramingLine: (
-    id: string,
-    key: string | null,
-    box?: string | null,
-    dimension?: string | null,
-    party?: string | null,
-  ) => {
-    const query = [
-      key && `line=${key}`,
-      box && `q=${box}`,
-      dimension && `d=${dimension}`,
-      party && `party=${encodeURIComponent(party)}`,
-    ]
-      .filter(Boolean)
-      .join("&");
-    return `/app/projects/${id}/framing/dimensions${query ? `?${query}` : ""}`;
+    `/app/projects/${id}/framing/brief?ligne=${encodeURIComponent(key)}`,
+  // The screens of « Les 6 dimensions » (before 04/12/2026): the Brief.
+  // (Extra arguments of the old callers — box, dimension, party — are
+  // ignored.)
+  projectFramingLine: (id: string, key: string | null, ...old: unknown[]) => {
+    void old;
+    return `/app/projects/${id}/framing/brief${key ? `?ligne=${encodeURIComponent(key)}` : ""}`;
   },
-  // The question after `key` that still needs someone, chosen by the server
-  // when the page is asked for: never a render made before the last answers
-  // (a prefetched page sent back to a question already answered, 01/11/2026).
-  projectFramingAfter: (id: string, key: string) =>
-    `/app/projects/${id}/framing/dimensions?after=${key}`,
-  // What PO understood from a framing call: its proposals, with their
-  // sentence, in « Les 6 dimensions ».
-  projectFramingReview: (id: string) =>
-    `/app/projects/${id}/framing/dimensions`,
-  // The Plan du projet: step 4 of the Cadrage (proto « Projet complet »).
+  projectFramingAfter: (id: string, key?: string) => {
+    void key;
+    return `/app/projects/${id}/framing/brief`;
+  },
+  // What PO understood from a framing call: the Brief, pre-filled.
+  projectFramingReview: (id: string) => `/app/projects/${id}/framing/brief`,
+  // The Plan du projet: step 3 of the Cadrage.
   projectPlan: (id: string) => `/app/projects/${id}/framing/plan`,
   // The shareable Brief, printable as a PDF.
   projectFramingBrief: (id: string) => `/app/projects/${id}/framing/brief`,
@@ -327,15 +335,31 @@ export const routes = {
   // `version`: the version the page shows (PROJ-BUG-05), the latest otherwise.
   projectFramingBriefPdf: (id: string, version?: number | null) =>
     `/api/projects/${id}/framing-brief${version ? `?version=${version}` : ""}`,
-  projectStrategy: (id: string) => `/app/projects/${id}/strategy`,
+  // The Marketing by action (proto marketing-action.html, 03/12/2026): one
+  // page, the Stratégie, one page per action, the Bilan, the Direction
+  // créative. `etape` opens a point of their frieze (« ?etape=devis »).
+  projectMarketing: (id: string) => `/app/projects/${id}/marketing`,
+  projectMarketingStrategy: (id: string, etape?: string) =>
+    `/app/projects/${id}/marketing/strategie${etape ? `?etape=${etape}` : ""}`,
+  projectMarketingAction: (id: string, actionId: string, etape?: string) =>
+    `/app/projects/${id}/marketing/actions/${actionId}${etape ? `?etape=${etape}` : ""}`,
+  projectMarketingBilan: (id: string, etape?: string) =>
+    `/app/projects/${id}/marketing/bilan${etape ? `?etape=${etape}` : ""}`,
+  projectMarketingCreative: (id: string, etape?: string) =>
+    `/app/projects/${id}/marketing/direction-creative${etape ? `?etape=${etape}` : ""}`,
+  // The Brief de sortie and its rétroplanning, exported as a PDF.
+  projectMarketingPdf: (id: string) => `/api/projects/${id}/marketing-plan`,
+  // The old addresses of the five parts of the Marketing now lead to the
+  // Marketing by action (03/12/2026); the pages at the old paths redirect.
+  projectStrategy: (id: string) => `/app/projects/${id}/marketing/strategie`,
   // A step of the Stratégie's journey (proto « Projet complet »): start,
   // dimensions, validation, validated.
   projectStrategyStep: (id: string, step: string) =>
-    `/app/projects/${id}/strategy/${step}`,
+    `/app/projects/${id}/marketing/strategie?etape=${step === "start" ? "demarrer" : "brief"}`,
   // The Brief de sortie, validated by the direction in its step (ticket
   // Stratégie § 8–9); /strategy/brief redirects there.
   projectStrategyBrief: (id: string) =>
-    `/app/projects/${id}/strategy/validation`,
+    `/app/projects/${id}/marketing/strategie?etape=brief`,
   // One stored version of the Brief de sortie (V1, V2…), as it was sent.
   // A strategy document's version by its id: redirects to its page.
   projectStrategyDocument: (id: string, documentId: string) =>
@@ -348,10 +372,10 @@ export const routes = {
   // The Plan de sortie generator, one step at a time (ticket Stratégie § 11).
   // Follow-up of a validated strategy, before and after the release.
   projectStrategyFollowUp: (id: string) =>
-    `/app/projects/${id}/strategy/follow-up`,
+    `/app/projects/${id}/marketing/bilan?etape=suivi`,
   // A recommendation of the follow-up, from its task or a PO conversation.
   projectStrategyRecommendation: (id: string, recommendationId: string) =>
-    `/app/projects/${id}/strategy/follow-up#reco-${recommendationId}`,
+    `/app/projects/${id}/marketing/bilan?etape=suivi#reco-${recommendationId}`,
   projectStrategyReleasePlan: (id: string, step?: number) =>
     `/app/projects/${id}/strategy/release-plan${step ? `?step=${step}` : ""}`,
   // The Dossier de presse generator, one step at a time (ticket § 12).
@@ -364,16 +388,20 @@ export const routes = {
   // PO's question in « Les 8 dimensions » (lib/strategy/questions.ts), and
   // the one after `key`, chosen by the server once the answer is recorded.
   projectStrategyQuestion: (id: string, key: string) =>
-    `/app/projects/${id}/strategy/dimensions?q=${encodeURIComponent(key)}`,
+    `/app/projects/${id}/marketing/strategie?etape=brief&q=${encodeURIComponent(key)}`,
   projectStrategyAfter: (id: string, key: string) =>
-    `/app/projects/${id}/strategy/dimensions?after=${encodeURIComponent(key)}`,
+    `/app/projects/${id}/marketing/strategie?etape=brief&after=${encodeURIComponent(key)}`,
   // A dimension of the Stratégie, in « Les 8 dimensions ».
   projectStrategyDimension: (id: string, dimension: string) =>
-    `/app/projects/${id}/strategy/dimensions?d=${dimension}#dim-${dimension}`,
-  projectDesign: (id: string) => `/app/projects/${id}/design`,
-  // A step of the Conception's journey (lib/design/journey.ts).
+    `/app/projects/${id}/marketing/strategie?etape=brief#dim-${dimension}`,
+  // The Conception's global part is the Direction créative; its Fiches
+  // are in the actions (old paths redirect).
+  projectDesign: (id: string) =>
+    `/app/projects/${id}/marketing/direction-creative`,
   projectDesignStep: (id: string, step: string) =>
-    `/app/projects/${id}/design/${step}`,
+    step === "sheets"
+      ? `/app/projects/${id}/marketing`
+      : `/app/projects/${id}/marketing/direction-creative?etape=${step}`,
   // A validation request of the Conception, to decide (MKT-C2-11).
   projectDesignDecision: (id: string, submissionId: string) =>
     `/app/projects/${id}/design/decisions/${submissionId}`,
@@ -383,26 +411,27 @@ export const routes = {
   // Conception › Intentions (the old direct work, Chemin B), on one target:
   // a deliverable (design_deliverables.id) or « direction », by its anchor.
   projectDesignWork: (id: string, target?: string) =>
-    `/app/projects/${id}/design/intentions${target ? `#target-${target}` : ""}`,
+    `/app/projects/${id}/marketing/direction-creative?etape=intentions${target ? `#target-${target}` : ""}`,
   // Moodboards and references, one resource linked to any number of targets.
   projectDesignReferences: (id: string) =>
-    `/app/projects/${id}/design/references`,
+    `/app/projects/${id}/marketing/direction-creative?etape=references`,
   // The artistic direction: responsible, validators, synthesis, submissions.
   projectDesignDirection: (id: string) =>
-    `/app/projects/${id}/design/direction`,
+    `/app/projects/${id}/marketing/direction-creative?etape=direction`,
   // The Brief créatif global; `version` opens a stored one.
   projectDesignBrief: (id: string, version?: number) =>
-    `/app/projects/${id}/design/brief${version ? `?v=${version}` : ""}`,
+    `/app/projects/${id}/marketing/direction-creative?etape=brief${version ? `&v=${version}` : ""}`,
   // A stored version of the Brief créatif as a PDF (MKT-C2-12).
   projectDesignBriefPdf: (id: string, version: number) =>
     `/api/projects/${id}/creative-briefs/${version}`,
   // The Fiches Livrables, then one of them.
-  projectDesignSheets: (id: string) => `/app/projects/${id}/design/sheets`,
+  projectDesignSheets: (id: string) => `/app/projects/${id}/marketing`,
+  // A Fiche is its action's « Fiche » point (found by the sheet's id).
   projectDesignSheet: (id: string, sheetId: string) =>
-    `/app/projects/${id}/design/sheets#sheet-${sheetId}`,
+    `/app/projects/${id}/marketing/actions/${sheetId}?etape=fiche#sheet-${sheetId}`,
   // One deliverable of the Conception, by its anchor.
   projectDesignDeliverable: (id: string, deliverableId: string) =>
-    `/app/projects/${id}/design/home#deliverable-${deliverableId}`,
+    `/app/projects/${id}/marketing/actions/${deliverableId}`,
   projectCalls: (id: string) => `/app/projects/${id}/calls`,
   projectNotes: (id: string) => `/app/projects/${id}/notes`,
   projectSessions: (id: string) => `/app/projects/${id}/sessions`,
@@ -433,9 +462,10 @@ export const routes = {
   projectLegal: (id: string) => `/app/projects/${id}/legal`,
   projectLegalStep: (id: string, step: string) =>
     `/app/projects/${id}/legal/${step}`,
-  projectActivations: (id: string) => `/app/projects/${id}/activations`,
+  projectActivations: (id: string) => `/app/projects/${id}/marketing`,
+  // An activation is an action's page (found by its activation's id).
   projectActivation: (id: string, activationId: string) =>
-    `/app/projects/${id}/activations/${activationId}`,
+    `/app/projects/${id}/marketing/actions/${activationId}`,
   // framing, concepts, targets, agency, report.
   projectActivationTab: (id: string, activationId: string, tab: string) =>
     `/app/projects/${id}/activations/${activationId}/${tab}`,
@@ -447,18 +477,21 @@ export const routes = {
   ) => `/app/projects/${id}/activations/${activationId}/targets/${targetId}`,
   // The creator's express agreement, without account.
   influenceAgreement: (token: string) => `/i/${token}`,
-  projectProduction: (id: string) => `/app/projects/${id}/production`,
+  projectProduction: (id: string) => `/app/projects/${id}/marketing`,
   // Production of one committed deliverable: its preparation.
   projectProductionSheet: (id: string, deliverableId: string) =>
-    `/app/projects/${id}/production/${deliverableId}`,
+    `/app/projects/${id}/marketing/actions/${deliverableId}`,
   // Its other tabs: preproduction, shoot, post, delivery.
+  // A production step: the point of the action that gathers it (the page
+  // maps it for a cover's lighter journey), its section by its key.
   projectProductionStep: (id: string, deliverableId: string, step: string) =>
-    `/app/projects/${id}/production/${deliverableId}/${step}`,
+    `/app/projects/${id}/marketing/actions/${deliverableId}?etape=${productionPointSlug(step)}`,
   // Marketing › Suivi & bilan (ticket « Suivi & bilan »): the dashboard.
-  projectReview: (id: string) => `/app/projects/${id}/review`,
+  projectReview: (id: string) => `/app/projects/${id}/marketing/bilan`,
   projectReviewReports: (id: string) => `/app/projects/${id}/review/reports`,
   // Marketing › Clôture: preparing and deciding the Marketing closing.
-  projectReviewClosure: (id: string) => `/app/projects/${id}/review/closure`,
+  projectReviewClosure: (id: string) =>
+    `/app/projects/${id}/marketing/bilan?etape=cloture`,
   projectReviewReportNew: (id: string) =>
     `/app/projects/${id}/review/reports/new`,
   projectReviewReport: (id: string, reportId: string, compare?: string) =>
@@ -482,7 +515,30 @@ export const routes = {
   legalSplit: (token: string) => `/s/${token}`,
 } as const;
 
-export function destinationFor(state: AccessState): string {
+// The Label's pages (the music, from the project to the catalogue) are for
+// whoever works on it: the direction, the project managers, the creative
+// director.
+export const LABEL_WORK: readonly Permission[] = [
+  "manage_catalog",
+  "pilot_projects",
+  "view_all_projects",
+  "creative_work",
+];
+
+/** Whoever negotiates without working on the label (business manager,
+ * business): Deals is his own space, « Mes deals », where he arrives (Ibé
+ * 30/11/2026: « le plus important, c'est son espace Mes deals »). */
+export const negotiatesOnly = (permissions: readonly Permission[]) =>
+  permissions.includes("negotiate") &&
+  !LABEL_WORK.some((p) => permissions.includes(p));
+
+/** Where an arrival (sign-in, the site's root, an e-mail link) lands: the
+ * home, or « Mes deals » for a negotiator. Only arrivals: the sidebar's
+ * « Accueil » still opens the home, so no redirect loop. */
+export function destinationFor(
+  state: AccessState,
+  permissions: readonly Permission[] = [],
+): string {
   switch (state) {
     case "anonymous":
       return routes.login;
@@ -492,7 +548,7 @@ export function destinationFor(state: AccessState): string {
     case "unavailable":
       return routes.unavailable;
     case "approved":
-      return routes.app;
+      return negotiatesOnly(permissions) ? routes.deals : routes.app;
     case "rejected":
     case "suspended":
     case "disabled":

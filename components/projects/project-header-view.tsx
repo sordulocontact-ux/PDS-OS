@@ -2,7 +2,6 @@
 
 import { usePathname } from "next/navigation";
 
-import { AddExpenseButton } from "@/components/budget/add-expense-button";
 import { ReadOnlyNotice } from "@/components/projects/read-only-notice";
 import { BackLink } from "@/components/shell/back-link";
 import { StepDue, type StepHead } from "@/components/shell/journey/step-due";
@@ -195,17 +194,9 @@ export function ProjectHeaderView({
         // Only a module's own facts: the project's line is gone from the
         // head (Figma PDS OS 304:20801, Sacha 29/10/2026).
         facts={facts}
-        actions={
-          actions || data.canAddExpense ? (
-            <>
-              {actions}
-              {/* Hides itself outside the Marketing (MKT-S1-15). */}
-              {data.canAddExpense && (
-                <AddExpenseButton projectId={data.projectId} />
-              )}
-            </>
-          ) : undefined
-        }
+        // « Ajouter une dépense » left the heads (audit du 03/12/2026): it
+        // is in the Marketing's Budget and in Budget / Finance.
+        actions={actions}
         {...rest}
       />
       <ReadOnlyNotice projectId={data.projectId} />

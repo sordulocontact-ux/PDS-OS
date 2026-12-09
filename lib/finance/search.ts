@@ -13,9 +13,7 @@ import { formatDay } from "@/lib/utils/day";
 import { formatAmount } from "@/lib/utils/money";
 import { spendsHref } from "@/lib/finance/spend-links";
 import { incomeHref } from "@/lib/finance/income-links";
-
-export type FinanceSearchGroup =
-  "envelope" | "spend" | "income" | "proof" | "transaction";
+import type { FinanceSearchGroup } from "@/lib/search/types";
 
 export type FinanceSearchItem = {
   id: string;
@@ -44,11 +42,11 @@ const TX_VIEW = {
 const amount = (cents: number) => formatAmount(cents, { ht: false });
 
 /**
- * What Finance's ⌘K search finds (docs/FINANCE-V2.md, lot 5): every live
+ * What the app's ⌘K finds in Finance (docs/FINANCE-V2.md, lot 5): every live
  * budget, spend, income, proof and bank operation, each opening its page, a
  * spend, an income or an operation in its side sheet (`?ouvrir=`), a proof
- * attached to a spend in that spend's. The sections are listed by the
- * client.
+ * attached to a spend in that spend's. The sections are pages of the
+ * server's search (`appSearch`).
  */
 export function financeSearchIndex({
   budgets,

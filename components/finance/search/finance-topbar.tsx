@@ -20,15 +20,13 @@ import {
 } from "@/lib/ui/finance-sections";
 import { cn } from "@/lib/utils";
 
-import { FinanceSearch } from "./finance-search";
 import { useFinancePulse } from "./use-finance-pulse";
 
 /**
  * Finance's top band (SectionTopbar): where one is (Sacha 24/11/2026: the
- * section, or « Budgets / Ciel ouvert ⌄ » on a budget, `record`), Finance's
- * search on a phone only (on a desktop it heads the Finance sidebar), and
- * the bell opening the alerts with their count, red when one is serious.
- * Both are read after the page shows.
+ * section, or « Budgets / Ciel ouvert ⌄ » on a budget, `record`) and the
+ * bell opening the alerts with their count, red when one is serious, read
+ * after the page shows. Finance is searched by the app's ⌘K (30/11/2026).
  */
 export function FinanceTopbar({
   record,
@@ -48,32 +46,27 @@ export function FinanceTopbar({
   return (
     <SectionTopbar
       end={
-        <>
-          <div className="md:hidden">
-            <FinanceSearch pulse={pulse} shortcut={false} iconOnly />
-          </div>
-          <ViewLink
-            href={routes.financeAlerts}
-            aria-label={financeSearch.bell(count)}
-            className={cn(
-              buttonVariants({ variant: "outline", size: "icon-sm" }),
-              "relative shrink-0",
-            )}
-          >
-            <IconBell aria-hidden />
-            {count > 0 && (
-              <CountBadge
-                count={count}
-                size="sm"
-                className={cn(
-                  "absolute -top-1.5 -right-1.5",
-                  pulse?.alerts.danger &&
-                    "bg-[var(--tone-danger-bg)] text-[color:var(--tone-danger-fg)]",
-                )}
-              />
-            )}
-          </ViewLink>
-        </>
+        <ViewLink
+          href={routes.financeAlerts}
+          aria-label={financeSearch.bell(count)}
+          className={cn(
+            buttonVariants({ variant: "outline", size: "icon-sm" }),
+            "relative shrink-0",
+          )}
+        >
+          <IconBell aria-hidden />
+          {count > 0 && (
+            <CountBadge
+              count={count}
+              size="sm"
+              className={cn(
+                "absolute -top-1.5 -right-1.5",
+                pulse?.alerts.danger &&
+                  "bg-[var(--tone-danger-bg)] text-[color:var(--tone-danger-fg)]",
+              )}
+            />
+          )}
+        </ViewLink>
       }
     >
       {record ? (

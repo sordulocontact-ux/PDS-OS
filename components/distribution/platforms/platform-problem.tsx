@@ -183,7 +183,7 @@ export function PlatformProblem({
         <Button size="sm" disabled={pending} onClick={submit}>
           {t.saveProblem}
         </Button>
-        <Button size="sm" variant="ghost" onClick={onCancel}>
+        <Button size="sm" variant="outline" onClick={onCancel}>
           {t.cancel}
         </Button>
       </div>

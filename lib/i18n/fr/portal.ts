@@ -13,6 +13,11 @@ export const portal = {
   contact: "Votre contact chez PDS",
   states: { todo: "À vous", waiting: "En attente de PDS", done: "Fait" },
   waiting: "En attente de PDS",
+  // The person's page by project (proto du Juridique validé le 07/12/2026):
+  // what is asked of them first, whatever the workflow.
+  expected: "Ce que PDS attend de vous",
+  nothingYet:
+    "Rien pour l'instant : PDS vous prévient dès qu'il y a quelque chose.",
   done: (n: number) => `Fait · ${n}`,
   due: (day: string) => `avant le ${day}`,
   see: "Voir",

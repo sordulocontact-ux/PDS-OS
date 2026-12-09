@@ -3,6 +3,7 @@
 import {
   creditOf,
   type BoardRow,
+  type MoveTarget,
 } from "@/components/projects/titles/board-rows";
 import { plansCall } from "@/components/projects/titles/recap-edits";
 import type { TitleDialog } from "@/components/projects/titles/title-dialogs";
@@ -37,12 +38,15 @@ export function BoardRowMenu({
   canManage,
   call,
   onTitleDialog,
+  move = null,
 }: {
   projectId: string;
   row: BoardRow;
   canManage: boolean;
   call: SharedNegotiationCall | null;
   onTitleDialog: (dialog: TitleDialog) => void;
+  // « Déplacer sur un son » (moveTargetsOf).
+  move?: { targets: MoveTarget[]; alone: boolean } | null;
 }) {
   const { title, participation } = row;
   const label = title.recap.label;
@@ -66,6 +70,7 @@ export function BoardRowMenu({
       canManage={canManage && title.status !== "abandoned"}
       call={rowPlansCall(row, call) ? call : null}
       titleActions={titleActions}
+      move={move}
     />
   );
 }

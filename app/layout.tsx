@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import { cookies } from "next/headers";
-import { Geist_Mono, Google_Sans_Flex } from "next/font/google";
+import { Google_Sans_Flex } from "next/font/google";
+import localFont from "next/font/local";
 
 import { EntrySplash } from "@/components/shell/entry-splash";
 import { ThemeProvider } from "@/components/shell/theme-provider";
@@ -23,15 +24,37 @@ const googleSansFlex = Google_Sans_Flex({
   adjustFontFallback: false,
   fallback: ["system-ui", "sans-serif"],
 });
-const geistMono = Geist_Mono({
+// Geist Mono is served from the repo (OFL, latin subset of the variable font):
+// next/font/google broke the dev build when Google answered with dynamic
+// `fonts.gstatic.com/l/font?…&…` URLs, which Turbopack cannot resolve (02/12/2026).
+const geistMono = localFont({
   variable: "--font-geist-mono",
-  subsets: ["latin"],
-  weight: ["500", "600"],
+  src: "./fonts/geist-mono-latin.woff2",
+  weight: "100 900",
+  display: "swap",
 });
 
 export const metadata: Metadata = {
   title: fr.app.name,
   description: fr.app.description,
+  // The tab icon follows the browser's theme: the dark icon on a light tab bar,
+  // the light one on a dark tab bar (Figma « PDS OS » › LOGO, docs/DESIGN.md).
+  icons: {
+    icon: [
+      {
+        url: "/icons/icon-dark-192.png",
+        type: "image/png",
+        sizes: "192x192",
+        media: "(prefers-color-scheme: light)",
+      },
+      {
+        url: "/icons/icon-light-192.png",
+        type: "image/png",
+        sizes: "192x192",
+        media: "(prefers-color-scheme: dark)",
+      },
+    ],
+  },
 };
 
 export default async function RootLayout({ children }: LayoutProps<"/">) {

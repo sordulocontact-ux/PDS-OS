@@ -7,6 +7,9 @@ import { FormMessage } from "@/components/auth/form-message";
 import { TextareaField } from "@/components/auth/textarea-field";
 import { CheckboxField } from "@/components/ui/checkbox-field";
 import { DialogFormActions } from "@/components/ui/dialog-form-actions";
+import { FormHeadTitle } from "@/components/ui/form-head";
+import { FormMore } from "@/components/ui/form-more";
+import { FormRows } from "@/components/ui/form-row";
 import { useWriteSubmit } from "@/components/ui/use-write-submit";
 import { centsToInput } from "@/lib/budget/types";
 import { productionLocations } from "@/lib/i18n/fr/production-locations";
@@ -70,41 +73,27 @@ export function LocationOptionForm({
   return (
     <form
       noValidate
-      className="flex flex-col gap-5"
+      className="flex flex-col gap-6"
       onSubmit={(event) => {
         event.preventDefault();
         submit(event.currentTarget);
       }}
     >
-      <Field
+      <FormHeadTitle
         name="name"
         label={t.fields.name}
         required
         maxLength={200}
         defaultValue={option?.name ?? ""}
-        error={missing === "name" ? t.fields.name : undefined}
+        error={missing === "name" ? t.fields.name : null}
       />
-      <Field
-        name="address"
-        label={t.fields.address}
-        maxLength={500}
-        defaultValue={option?.address ?? ""}
-      />
-      <Field
-        name="url"
-        type="url"
-        label={t.fields.url}
-        maxLength={2000}
-        defaultValue={option?.url ?? ""}
-        error={missing === "url" ? t.media.missingUrl : undefined}
-      />
-      <Field
-        name="contactNote"
-        label={t.fields.contactNote}
-        maxLength={500}
-        defaultValue={option?.contactNote ?? ""}
-      />
-      <div className="grid gap-4 sm:grid-cols-2">
+      <FormRows>
+        <Field
+          name="address"
+          label={t.fields.address}
+          maxLength={500}
+          defaultValue={option?.address ?? ""}
+        />
         <Field
           name="price"
           label={t.fields.price}
@@ -114,32 +103,71 @@ export function LocationOptionForm({
             option?.priceCents == null ? "" : centsToInput(option.priceCents)
           }
         />
-        <Field
-          name="priceNote"
-          label={t.fields.priceNote}
-          maxLength={500}
-          defaultValue={option?.priceNote ?? ""}
+        <TextareaField
+          name="availability"
+          label={t.fields.availability}
+          rows={2}
+          maxLength={1000}
+          defaultValue={option?.availability ?? ""}
         />
-      </div>
-      <TextareaField
-        name="availability"
-        label={t.fields.availability}
-        rows={2}
-        maxLength={1000}
-        defaultValue={option?.availability ?? ""}
-      />
-      <TextareaField
-        name="constraints"
-        label={t.fields.constraints}
-        rows={3}
-        maxLength={2000}
-        defaultValue={option?.constraints ?? ""}
-      />
-      <CheckboxField
-        label={t.fields.verified}
-        checked={verified}
-        onChange={setVerified}
-      />
+        <TextareaField
+          name="constraints"
+          label={t.fields.constraints}
+          rows={3}
+          maxLength={2000}
+          defaultValue={option?.constraints ?? ""}
+        />
+        <CheckboxField
+          label={t.fields.verified}
+          checked={verified}
+          onChange={setVerified}
+        />
+        <FormMore
+          items={[
+            {
+              key: "priceNote",
+              label: t.fields.priceNote,
+              filled: Boolean(option?.priceNote),
+              content: (
+                <Field
+                  name="priceNote"
+                  label={t.fields.priceNote}
+                  maxLength={500}
+                  defaultValue={option?.priceNote ?? ""}
+                />
+              ),
+            },
+            {
+              key: "contactNote",
+              label: t.fields.contactNote,
+              filled: Boolean(option?.contactNote),
+              content: (
+                <Field
+                  name="contactNote"
+                  label={t.fields.contactNote}
+                  maxLength={500}
+                  defaultValue={option?.contactNote ?? ""}
+                />
+              ),
+            },
+            {
+              key: "url",
+              label: t.fields.url,
+              filled: Boolean(option?.url) || missing === "url",
+              content: (
+                <Field
+                  name="url"
+                  type="url"
+                  label={t.fields.url}
+                  maxLength={2000}
+                  defaultValue={option?.url ?? ""}
+                  error={missing === "url" ? t.media.missingUrl : undefined}
+                />
+              ),
+            },
+          ]}
+        />
+      </FormRows>
       <FormMessage kind="error">{error}</FormMessage>
       <DialogFormActions
         pending={pending}

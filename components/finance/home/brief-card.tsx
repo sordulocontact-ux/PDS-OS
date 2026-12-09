@@ -1,7 +1,7 @@
 import { IconSparkle3 } from "nucleo-sharp-essential";
 import type { ReactNode } from "react";
 
-import { SentenceCard, Strong } from "@/components/finance/home/sentence-card";
+import { SentenceCard, Strong } from "@/components/ui/sentence-card";
 import type { FinanceBrief } from "@/lib/assistant/finance-brief/generate";
 import type { BriefSlot } from "@/lib/assistant/finance-brief/slots";
 import { financeHome } from "@/lib/i18n/fr/finance-home";

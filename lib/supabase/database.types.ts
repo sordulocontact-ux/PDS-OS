@@ -34,6 +34,127 @@ export type Database = {
   }
   public: {
     Tables: {
+      deal_objective_parties: {
+        Row: {
+          contact_id: string
+          id: string
+          objective_id: string
+          organization_id: string
+          position: number
+          share_max: number
+          share_min: number
+        }
+        Insert: {
+          contact_id: string
+          id?: string
+          objective_id: string
+          organization_id: string
+          position: number
+          share_max: number
+          share_min: number
+        }
+        Update: {
+          contact_id?: string
+          id?: string
+          objective_id?: string
+          organization_id?: string
+          position?: number
+          share_max?: number
+          share_min?: number
+        }
+        Relationships: [
+          {
+            foreignKeyName: "deal_objective_parties_contact_same_org"
+            columns: ["contact_id", "organization_id"]
+            isOneToOne: false
+            referencedRelation: "network_contacts"
+            referencedColumns: ["id", "organization_id"]
+          },
+          {
+            foreignKeyName: "deal_objective_parties_objective_same_org"
+            columns: ["objective_id", "organization_id"]
+            isOneToOne: false
+            referencedRelation: "deal_objectives"
+            referencedColumns: ["id", "organization_id"]
+          },
+        ]
+      }
+      deal_objectives: {
+        Row: {
+          advance_max_cents: number | null
+          changes_reason: string | null
+          credits: string | null
+          deal_id: string
+          decided_at: string | null
+          decided_by: string | null
+          id: string
+          number: number
+          organization_id: string
+          pds_max: number
+          pds_min: number
+          status: string
+          why: string | null
+          written_at: string
+          written_by: string | null
+        }
+        Insert: {
+          advance_max_cents?: number | null
+          changes_reason?: string | null
+          credits?: string | null
+          deal_id: string
+          decided_at?: string | null
+          decided_by?: string | null
+          id?: string
+          number: number
+          organization_id: string
+          pds_max: number
+          pds_min: number
+          status: string
+          why?: string | null
+          written_at?: string
+          written_by?: string | null
+        }
+        Update: {
+          advance_max_cents?: number | null
+          changes_reason?: string | null
+          credits?: string | null
+          deal_id?: string
+          decided_at?: string | null
+          decided_by?: string | null
+          id?: string
+          number?: number
+          organization_id?: string
+          pds_max?: number
+          pds_min?: number
+          status?: string
+          why?: string | null
+          written_at?: string
+          written_by?: string | null
+        }
+        Relationships: [
+          {
+            foreignKeyName: "deal_objectives_deal_same_org"
+            columns: ["deal_id", "organization_id"]
+            isOneToOne: false
+            referencedRelation: "deals"
+            referencedColumns: ["id", "organization_id"]
+          },
+          {
+            foreignKeyName: "deal_objectives_decided_by_fkey"
+            columns: ["decided_by"]
+            isOneToOne: false
+            referencedRelation: "people"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "deal_objectives_written_by_fkey"
+            columns: ["written_by"]
+            isOneToOne: false
+            referencedRelation: "people"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       google_accounts: {
         Row: {
           created_at: string
@@ -537,6 +658,53 @@ export type Database = {
           },
         ]
       }
+      deal_memo_reply_mails: {
+        Row: {
+          body: string | null
+          created_at: string
+          from_text: string | null
+          id: string
+          memo_id: string
+          message_id: string
+          organization_id: string
+          read_kind: string | null
+          read_quote: string | null
+          received_at: string
+        }
+        Insert: {
+          body?: string | null
+          created_at?: string
+          from_text?: string | null
+          id?: string
+          memo_id: string
+          message_id: string
+          organization_id: string
+          read_kind?: string | null
+          read_quote?: string | null
+          received_at: string
+        }
+        Update: {
+          body?: string | null
+          created_at?: string
+          from_text?: string | null
+          id?: string
+          memo_id?: string
+          message_id?: string
+          organization_id?: string
+          read_kind?: string | null
+          read_quote?: string | null
+          received_at?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "deal_memo_reply_mails_memo_same_org"
+            columns: ["memo_id", "organization_id"]
+            isOneToOne: false
+            referencedRelation: "deal_memos"
+            referencedColumns: ["id", "organization_id"]
+          },
+        ]
+      }
       deal_memos: {
         Row: {
           changes_at: string | null
@@ -567,6 +735,24 @@ export type Database = {
           terms: Json
           validated_at: string | null
           validated_by: string | null
+          recipient_name: string | null
+          reminded_at: string | null
+          reminder_count: number
+          reminders_done_at: string | null
+          reminders_on: boolean
+          reopened_at: string | null
+          reopened_by: string | null
+          reply_at: string | null
+          reply_by: string | null
+          reply_kind: string | null
+          reply_mail_id: string | null
+          reply_source: string | null
+          reply_text: string | null
+          sent_channel: string | null
+          sent_message_id: string | null
+          sent_on: string | null
+          sent_recipients: Json | null
+          sent_subject: string | null
         }
         Insert: {
           changes_at?: string | null
@@ -597,6 +783,24 @@ export type Database = {
           terms?: Json
           validated_at?: string | null
           validated_by?: string | null
+          recipient_name?: string | null
+          reminded_at?: string | null
+          reminder_count?: number
+          reminders_done_at?: string | null
+          reminders_on?: boolean
+          reopened_at?: string | null
+          reopened_by?: string | null
+          reply_at?: string | null
+          reply_by?: string | null
+          reply_kind?: string | null
+          reply_mail_id?: string | null
+          reply_source?: string | null
+          reply_text?: string | null
+          sent_channel?: string | null
+          sent_message_id?: string | null
+          sent_on?: string | null
+          sent_recipients?: Json | null
+          sent_subject?: string | null
         }
         Update: {
           changes_at?: string | null
@@ -627,8 +831,47 @@ export type Database = {
           terms?: Json
           validated_at?: string | null
           validated_by?: string | null
+          recipient_name?: string | null
+          reminded_at?: string | null
+          reminder_count?: number
+          reminders_done_at?: string | null
+          reminders_on?: boolean
+          reopened_at?: string | null
+          reopened_by?: string | null
+          reply_at?: string | null
+          reply_by?: string | null
+          reply_kind?: string | null
+          reply_mail_id?: string | null
+          reply_source?: string | null
+          reply_text?: string | null
+          sent_channel?: string | null
+          sent_message_id?: string | null
+          sent_on?: string | null
+          sent_recipients?: Json | null
+          sent_subject?: string | null
         }
         Relationships: [
+          {
+            foreignKeyName: "deal_memos_reopened_by_fkey"
+            columns: ["reopened_by"]
+            isOneToOne: false
+            referencedRelation: "people"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "deal_memos_reply_by_fkey"
+            columns: ["reply_by"]
+            isOneToOne: false
+            referencedRelation: "people"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "deal_memos_reply_mail_id_fkey"
+            columns: ["reply_mail_id"]
+            isOneToOne: false
+            referencedRelation: "deal_memo_reply_mails"
+            referencedColumns: ["id"]
+          },
           {
             foreignKeyName: "deal_memos_changes_by_fkey"
             columns: ["changes_by"]
@@ -735,6 +978,8 @@ export type Database = {
           assignee_person_id: string | null
           created_at: string
           created_by: string | null
+          due_notified_on: string | null
+          due_on: string | null
           follow_up_notified_on: string | null
           follow_up_on: string | null
           id: string
@@ -742,6 +987,7 @@ export type Database = {
           next_action: string | null
           next_action_on: string | null
           organization_id: string
+          outcome: string | null
           participation_id: string | null
           project_id: string | null
           stage: string
@@ -762,6 +1008,8 @@ export type Database = {
           assignee_person_id?: string | null
           created_at?: string
           created_by?: string | null
+          due_notified_on?: string | null
+          due_on?: string | null
           follow_up_notified_on?: string | null
           follow_up_on?: string | null
           id?: string
@@ -769,6 +1017,7 @@ export type Database = {
           next_action?: string | null
           next_action_on?: string | null
           organization_id: string
+          outcome?: string | null
           participation_id?: string | null
           project_id?: string | null
           stage?: string
@@ -789,6 +1038,8 @@ export type Database = {
           assignee_person_id?: string | null
           created_at?: string
           created_by?: string | null
+          due_notified_on?: string | null
+          due_on?: string | null
           follow_up_notified_on?: string | null
           follow_up_on?: string | null
           id?: string
@@ -796,6 +1047,7 @@ export type Database = {
           next_action?: string | null
           next_action_on?: string | null
           organization_id?: string
+          outcome?: string | null
           participation_id?: string | null
           project_id?: string | null
           stage?: string
@@ -2595,6 +2847,7 @@ export type Database = {
         Row: {
           activation_id: string
           agency_row_id: string | null
+          coverage_type: string | null
           created_at: string
           created_by: string | null
           declaration_note: string | null
@@ -2615,6 +2868,7 @@ export type Database = {
         Insert: {
           activation_id: string
           agency_row_id?: string | null
+          coverage_type?: string | null
           created_at?: string
           created_by?: string | null
           declaration_note?: string | null
@@ -2635,6 +2889,7 @@ export type Database = {
         Update: {
           activation_id?: string
           agency_row_id?: string | null
+          coverage_type?: string | null
           created_at?: string
           created_by?: string | null
           declaration_note?: string | null
@@ -3146,6 +3401,84 @@ export type Database = {
           },
         ]
       }
+      activation_pitch_platforms: {
+        Row: {
+          activation_id: string
+          created_at: string
+          created_by: string | null
+          deposited_at: string | null
+          deposited_by: string | null
+          id: string
+          organization_id: string
+          platform: string
+          project_id: string
+        }
+        Insert: {
+          activation_id: string
+          created_at?: string
+          created_by?: string | null
+          deposited_at?: string | null
+          deposited_by?: string | null
+          id?: string
+          organization_id: string
+          platform: string
+          project_id: string
+        }
+        Update: {
+          activation_id?: string
+          created_at?: string
+          created_by?: string | null
+          deposited_at?: string | null
+          deposited_by?: string | null
+          id?: string
+          organization_id?: string
+          platform?: string
+          project_id?: string
+        }
+        Relationships: []
+      }
+      activation_playlists: {
+        Row: {
+          activation_id: string
+          added_on: string
+          created_at: string
+          created_by: string | null
+          fans: number | null
+          id: string
+          name: string
+          organization_id: string
+          platform: string
+          project_id: string
+          url: string | null
+        }
+        Insert: {
+          activation_id: string
+          added_on: string
+          created_at?: string
+          created_by?: string | null
+          fans?: number | null
+          id?: string
+          name: string
+          organization_id: string
+          platform: string
+          project_id: string
+          url?: string | null
+        }
+        Update: {
+          activation_id?: string
+          added_on?: string
+          created_at?: string
+          created_by?: string | null
+          fans?: number | null
+          id?: string
+          name?: string
+          organization_id?: string
+          platform?: string
+          project_id?: string
+          url?: string | null
+        }
+        Relationships: []
+      }
       activation_sheets: {
         Row: {
           activation_id: string
@@ -3260,6 +3593,8 @@ export type Database = {
           outcome_reason: string | null
           owner_person_id: string | null
           priority: string
+          replied_at: string | null
+          replied_by: string | null
           project_id: string
           updated_at: string
         }
@@ -3280,6 +3615,8 @@ export type Database = {
           outcome_reason?: string | null
           owner_person_id?: string | null
           priority?: string
+          replied_at?: string | null
+          replied_by?: string | null
           project_id: string
           updated_at?: string
         }
@@ -3300,6 +3637,8 @@ export type Database = {
           outcome_reason?: string | null
           owner_person_id?: string | null
           priority?: string
+          replied_at?: string | null
+          replied_by?: string | null
           project_id?: string
           updated_at?: string
         }
@@ -4435,6 +4774,30 @@ export type Database = {
           },
         ]
       }
+      call_action_dismissals: {
+        Row: {
+          call_id: string
+          dismissed_at: string
+          dismissed_by: string | null
+          organization_id: string
+          report_item_id: string
+        }
+        Insert: {
+          call_id: string
+          dismissed_at?: string
+          dismissed_by?: string | null
+          organization_id: string
+          report_item_id: string
+        }
+        Update: {
+          call_id?: string
+          dismissed_at?: string
+          dismissed_by?: string | null
+          organization_id?: string
+          report_item_id?: string
+        }
+        Relationships: []
+      }
       call_attendees: {
         Row: {
           call_id: string
@@ -4849,12 +5212,17 @@ export type Database = {
           google_event_id: string | null
           id: string
           meeting_url: string | null
+          objective: string | null
           occurred_at: string
           organization_id: string
           prep: Json | null
           project_id: string | null
           purpose: string | null
+          report_skipped_at: string | null
+          report_skipped_by: string | null
           status: string
+          summary_skipped_at: string | null
+          summary_skipped_by: string | null
           title: string
           updated_at: string
         }
@@ -4878,12 +5246,17 @@ export type Database = {
           google_event_id?: string | null
           id?: string
           meeting_url?: string | null
+          objective?: string | null
           occurred_at?: string
           organization_id: string
           prep?: Json | null
           project_id?: string | null
           purpose?: string | null
+          report_skipped_at?: string | null
+          report_skipped_by?: string | null
           status?: string
+          summary_skipped_at?: string | null
+          summary_skipped_by?: string | null
           title: string
           updated_at?: string
         }
@@ -4907,12 +5280,17 @@ export type Database = {
           google_event_id?: string | null
           id?: string
           meeting_url?: string | null
+          objective?: string | null
           occurred_at?: string
           organization_id?: string
           prep?: Json | null
           project_id?: string | null
           purpose?: string | null
+          report_skipped_at?: string | null
+          report_skipped_by?: string | null
           status?: string
+          summary_skipped_at?: string | null
+          summary_skipped_by?: string | null
           title?: string
           updated_at?: string
         }
@@ -6122,6 +6500,7 @@ export type Database = {
       design_workspaces: {
         Row: {
           allow_self_approval: boolean
+          creative_writes_sheets: boolean
           closed_at: string | null
           closed_brief_id: string | null
           identity_deviation: string | null
@@ -6140,6 +6519,7 @@ export type Database = {
         }
         Insert: {
           allow_self_approval?: boolean
+          creative_writes_sheets?: boolean
           closed_at?: string | null
           closed_brief_id?: string | null
           identity_deviation?: string | null
@@ -6158,6 +6538,7 @@ export type Database = {
         }
         Update: {
           allow_self_approval?: boolean
+          creative_writes_sheets?: boolean
           closed_at?: string | null
           closed_brief_id?: string | null
           identity_deviation?: string | null
@@ -6671,6 +7052,7 @@ export type Database = {
           notes: string | null
           organization_id: string
           post_deadline: string | null
+          platforms: string[]
           post_start: string | null
           production_notes: string | null
           project_id: string
@@ -6706,6 +7088,7 @@ export type Database = {
           notes?: string | null
           organization_id: string
           post_deadline?: string | null
+          platforms?: string[]
           post_start?: string | null
           production_notes?: string | null
           project_id: string
@@ -6741,6 +7124,7 @@ export type Database = {
           notes?: string | null
           organization_id?: string
           post_deadline?: string | null
+          platforms?: string[]
           post_start?: string | null
           production_notes?: string | null
           project_id?: string
@@ -7719,6 +8103,7 @@ export type Database = {
           label: string | null
           organization_id: string
           project_id: string
+          release_offset_days: number | null
           review_status: string
           source_label: string | null
           source_quote: string | null
@@ -7737,6 +8122,7 @@ export type Database = {
           label?: string | null
           organization_id: string
           project_id: string
+          release_offset_days?: number | null
           review_status?: string
           source_label?: string | null
           source_quote?: string | null
@@ -7755,6 +8141,7 @@ export type Database = {
           label?: string | null
           organization_id?: string
           project_id?: string
+          release_offset_days?: number | null
           review_status?: string
           source_label?: string | null
           source_quote?: string | null
@@ -8437,6 +8824,7 @@ export type Database = {
           project_id: string
           roles: string[]
           template_id: string | null
+          typed_values: Json
         }
         Insert: {
           agreement_nature?: string | null
@@ -8452,6 +8840,7 @@ export type Database = {
           project_id: string
           roles?: string[]
           template_id?: string | null
+          typed_values?: Json
         }
         Update: {
           agreement_nature?: string | null
@@ -8467,6 +8856,7 @@ export type Database = {
           project_id?: string
           roles?: string[]
           template_id?: string | null
+          typed_values?: Json
         }
         Relationships: []
       }
@@ -9612,6 +10002,9 @@ export type Database = {
         Row: {
           artist_nature: string | null
           beatmaker_nature: string | null
+          guest_template_at: string | null
+          guest_template_by: string | null
+          guest_template_id: string | null
           organization_id: string
           project_id: string
           sacem_managed_outside: boolean | null
@@ -9621,6 +10014,9 @@ export type Database = {
         Insert: {
           artist_nature?: string | null
           beatmaker_nature?: string | null
+          guest_template_at?: string | null
+          guest_template_by?: string | null
+          guest_template_id?: string | null
           organization_id: string
           project_id: string
           sacem_managed_outside?: boolean | null
@@ -9630,13 +10026,24 @@ export type Database = {
         Update: {
           artist_nature?: string | null
           beatmaker_nature?: string | null
+          guest_template_at?: string | null
+          guest_template_by?: string | null
+          guest_template_id?: string | null
           organization_id?: string
           project_id?: string
           sacem_managed_outside?: boolean | null
           updated_at?: string
           updated_by?: string
         }
-        Relationships: []
+        Relationships: [
+          {
+            foreignKeyName: "legal_project_rules_guest_template_same_org"
+            columns: ["guest_template_id", "organization_id"]
+            isOneToOne: false
+            referencedRelation: "contract_templates"
+            referencedColumns: ["id", "organization_id"]
+          },
+        ]
       }
       legal_project_contacts: {
         Row: {
@@ -10017,6 +10424,7 @@ export type Database = {
       }
       levers: {
         Row: {
+          action_type: string | null
           created_at: string
           created_by: string | null
           decided_at: string | null
@@ -10029,6 +10437,8 @@ export type Database = {
           organization_id: string
           project_id: string
           proposed_label: string | null
+          release_id: string | null
+          release_offset_days: number | null
           review_status: string
           source_quote: string | null
           source_report_item_id: string | null
@@ -10038,6 +10448,7 @@ export type Database = {
           updated_at: string
         }
         Insert: {
+          action_type?: string | null
           created_at?: string
           created_by?: string | null
           decided_at?: string | null
@@ -10050,6 +10461,8 @@ export type Database = {
           organization_id: string
           project_id: string
           proposed_label?: string | null
+          release_id?: string | null
+          release_offset_days?: number | null
           review_status?: string
           source_quote?: string | null
           source_report_item_id?: string | null
@@ -10059,6 +10472,7 @@ export type Database = {
           updated_at?: string
         }
         Update: {
+          action_type?: string | null
           created_at?: string
           created_by?: string | null
           decided_at?: string | null
@@ -10071,6 +10485,8 @@ export type Database = {
           organization_id?: string
           project_id?: string
           proposed_label?: string | null
+          release_id?: string | null
+          release_offset_days?: number | null
           review_status?: string
           source_quote?: string | null
           source_report_item_id?: string | null
@@ -10080,6 +10496,13 @@ export type Database = {
           updated_at?: string
         }
         Relationships: [
+          {
+            foreignKeyName: "levers_release_fkey"
+            columns: ["release_id", "project_id"]
+            isOneToOne: false
+            referencedRelation: "releases"
+            referencedColumns: ["id", "project_id"]
+          },
           {
             foreignKeyName: "levers_created_by_fkey"
             columns: ["created_by"]
@@ -13906,6 +14329,9 @@ export type Database = {
         Row: {
           added_by: string | null
           contact_id: string
+          contacted_address: string | null
+          contacted_at: string | null
+          contacted_by: string | null
           created_at: string
           list_id: string
           organization_id: string
@@ -13916,6 +14342,9 @@ export type Database = {
         Insert: {
           added_by?: string | null
           contact_id: string
+          contacted_address?: string | null
+          contacted_at?: string | null
+          contacted_by?: string | null
           created_at?: string
           list_id: string
           organization_id: string
@@ -13926,6 +14355,9 @@ export type Database = {
         Update: {
           added_by?: string | null
           contact_id?: string
+          contacted_address?: string | null
+          contacted_at?: string | null
+          contacted_by?: string | null
           created_at?: string
           list_id?: string
           organization_id?: string
@@ -13947,6 +14379,13 @@ export type Database = {
             isOneToOne: false
             referencedRelation: "network_contacts"
             referencedColumns: ["id", "organization_id"]
+          },
+          {
+            foreignKeyName: "network_list_contacts_contacted_by_fkey"
+            columns: ["contacted_by"]
+            isOneToOne: false
+            referencedRelation: "people"
+            referencedColumns: ["id"]
           },
           {
             foreignKeyName: "network_list_contacts_list_same_org"
@@ -18672,9 +19111,11 @@ export type Database = {
           collective: boolean
           collective_release_mode: string | null
           content_format_id: string | null
+          contracts_due_offset_days: number | null
           cover_path: string | null
           created_at: string
           created_by: string | null
+          deals_due_offset_days: number | null
           due_date: string | null
           id: string
           initial_context: string | null
@@ -18683,6 +19124,7 @@ export type Database = {
           organization_id: string
           owner_person_id: string | null
           priority: string | null
+          shoot_on: string | null
           title: string
           type: string
           updated_at: string
@@ -18694,9 +19136,11 @@ export type Database = {
           collective?: boolean
           collective_release_mode?: string | null
           content_format_id?: string | null
+          contracts_due_offset_days?: number | null
           cover_path?: string | null
           created_at?: string
           created_by?: string | null
+          deals_due_offset_days?: number | null
           due_date?: string | null
           id?: string
           initial_context?: string | null
@@ -18705,6 +19149,7 @@ export type Database = {
           organization_id: string
           owner_person_id?: string | null
           priority?: string | null
+          shoot_on?: string | null
           title: string
           type: string
           updated_at?: string
@@ -18716,9 +19161,11 @@ export type Database = {
           collective?: boolean
           collective_release_mode?: string | null
           content_format_id?: string | null
+          contracts_due_offset_days?: number | null
           cover_path?: string | null
           created_at?: string
           created_by?: string | null
+          deals_due_offset_days?: number | null
           due_date?: string | null
           id?: string
           initial_context?: string | null
@@ -18727,6 +19174,7 @@ export type Database = {
           organization_id?: string
           owner_person_id?: string | null
           priority?: string | null
+          shoot_on?: string | null
           title?: string
           type?: string
           updated_at?: string
@@ -19421,6 +19869,7 @@ export type Database = {
       }
       strategy_deliverables: {
         Row: {
+          action_type: string | null
           assignee_person_id: string | null
           conception_lead_days: number | null
           created_at: string
@@ -19433,6 +19882,8 @@ export type Database = {
           production_lead_days: number | null
           project_id: string
           quantity: number | null
+          release_id: string | null
+          release_offset_days: number | null
           title: string
           updated_at: string
           upstream_risk_accepted_at: string | null
@@ -19441,6 +19892,9 @@ export type Database = {
           validation_lead_days: number | null
         }
         Insert: {
+          action_type?: string | null
+          release_id?: string | null
+          release_offset_days?: number | null
           assignee_person_id?: string | null
           conception_lead_days?: number | null
           created_at?: string
@@ -19461,6 +19915,7 @@ export type Database = {
           validation_lead_days?: number | null
         }
         Update: {
+          action_type?: string | null
           assignee_person_id?: string | null
           conception_lead_days?: number | null
           created_at?: string
@@ -19473,6 +19928,8 @@ export type Database = {
           production_lead_days?: number | null
           project_id?: string
           quantity?: number | null
+          release_id?: string | null
+          release_offset_days?: number | null
           title?: string
           updated_at?: string
           upstream_risk_accepted_at?: string | null
@@ -19481,6 +19938,13 @@ export type Database = {
           validation_lead_days?: number | null
         }
         Relationships: [
+          {
+            foreignKeyName: "strategy_deliverables_release_fkey"
+            columns: ["release_id", "project_id"]
+            isOneToOne: false
+            referencedRelation: "releases"
+            referencedColumns: ["id", "project_id"]
+          },
           {
             foreignKeyName: "strategy_deliverables_assignee_person_id_fkey"
             columns: ["assignee_person_id"]
@@ -23545,7 +24009,7 @@ export type Database = {
     }
     Functions: {
       abandon_deal: {
-        Args: { p_deal_id: string; p_reason: string }
+        Args: { p_deal_id: string; p_outcome?: string; p_reason?: string }
         Returns: undefined
       }
       assign_deal: {
@@ -23558,6 +24022,10 @@ export type Database = {
       }
       can_write_deal: {
         Args: { p_assignee: string; p_org: string }
+        Returns: boolean
+      }
+      can_write_deal_objective: {
+        Args: { p_org: string; p_project: string }
         Returns: boolean
       }
       create_deal: {
@@ -23574,6 +24042,10 @@ export type Database = {
         Returns: string
       }
       decide_deal_agreement: {
+        Args: { p_approve: boolean; p_deal_id: string; p_reason?: string }
+        Returns: undefined
+      }
+      decide_deal_objective: {
         Args: { p_approve: boolean; p_deal_id: string; p_reason?: string }
         Returns: undefined
       }
@@ -23619,6 +24091,43 @@ export type Database = {
           type: string
         }[]
       }
+      lock_deal_for_objective: {
+        Args: { p_deal_id: string; p_decide: boolean }
+        Returns: {
+          abandon_reason: string | null
+          abandoned_at: string | null
+          abandoned_by: string | null
+          agreement_decided_at: string | null
+          agreement_decided_by: string | null
+          agreement_status: string | null
+          artist_id: string | null
+          assignee_person_id: string | null
+          contract_id: string | null
+          counterpart_contact_id: string | null
+          created_at: string
+          created_by: string | null
+          follow_up_notified_on: string | null
+          follow_up_on: string | null
+          id: string
+          kind: string
+          next_action: string | null
+          next_action_on: string | null
+          organization_id: string
+          participation_id: string | null
+          project_id: string | null
+          stage: string
+          stage_changed_at: string
+          stage_changed_by: string | null
+          updated_at: string
+        }
+        SetofOptions: {
+          from: "*"
+          to: "deals"
+          isOneToOne: true
+          isSetofReturn: false
+        }
+      }
+      objective_share: { Args: { p: Json; p_key: string }; Returns: number }
       read_deal_contract: {
         Args: { p_deal_id: string }
         Returns: {
@@ -23640,6 +24149,10 @@ export type Database = {
           p_verdict: string
         }
         Returns: undefined
+      }
+      submit_deal_objective: {
+        Args: { p_deal_id: string; p_objective: Json }
+        Returns: string
       }
       validate_deal_memo: {
         Args: { p_memo_id: string }
@@ -23687,6 +24200,95 @@ export type Database = {
       request_deal_memo_changes: {
         Args: { p_memo_id: string; p_reason: string }
         Returns: undefined
+      }
+      due_deal_memo_reminders: {
+        Args: never
+        Returns: {
+          deal_id: string
+          memo_id: string
+          message_id: string
+          number: number
+          organization_id: string
+          recipients: Json
+          reminder_count: number
+          sender_email: string | null
+          sender_name: string
+          sent_on: string
+          subject: string | null
+        }[]
+      }
+      paris_today: {
+        Args: never
+        Returns: string
+      }
+      read_deal_memo_circuits: {
+        Args: { p_deal_ids: string[] }
+        Returns: {
+          can_note_reply: boolean
+          can_send: boolean
+          deal_id: string
+          negotiator_email: string | null
+          sender_name: string | null
+          sender_person_id: string | null
+        }[]
+      }
+      receive_deal_memo_reply: {
+        Args: {
+          p_deal_id: string
+          p_from: string
+          p_message_id: string
+          p_read_kind?: string
+          p_read_quote?: string
+          p_received_at: string
+          p_text: string
+        }
+        Returns: string
+      }
+      record_deal_memo_auto_reminder: {
+        Args: { p_memo_id: string }
+        Returns: boolean
+      }
+      record_deal_memo_mailed: {
+        Args: {
+          p_memo_id: string
+          p_message_id: string
+          p_recipient_name: string
+          p_recipients: Json
+          p_reminders: boolean
+          p_sent_to: string
+          p_subject: string
+        }
+        Returns: undefined
+      }
+      record_deal_memo_reply: {
+        Args: {
+          p_kind: string
+          p_memo_id: string
+          p_source?: string
+          p_text?: string
+        }
+        Returns: undefined
+      }
+      record_deal_memo_sent_otherwise: {
+        Args: {
+          p_channel: string
+          p_memo_id: string
+          p_recipient_name?: string
+          p_sent_on: string
+        }
+        Returns: undefined
+      }
+      remind_deal_memo: {
+        Args: { p_memo_id: string }
+        Returns: undefined
+      }
+      reopen_deal_memo: {
+        Args: { p_memo_id: string }
+        Returns: undefined
+      }
+      send_deal_memo_to_direction: {
+        Args: { p_deal_id: string }
+        Returns: string
       }
       submit_deal_memo: {
         Args: { p_memo_id: string }
@@ -23745,6 +24347,15 @@ export type Database = {
       unlink_deal_contact: {
         Args: { p_contact_id: string; p_deal_id: string }
         Returns: undefined
+      }
+      read_deal_project_schedules: {
+        Args: { p_project_ids: string[] }
+        Returns: {
+          contracts_due_offset_days: number | null
+          deals_due_offset_days: number | null
+          project_id: string
+          shoot_on: string | null
+        }[]
       }
       read_deal_context: {
         Args: { p_deal_ids: string[] }
@@ -24206,6 +24817,7 @@ export type Database = {
           p_creative_person_ids?: string[]
           p_due_date?: string
           p_guest_artist_ids?: string[]
+          p_guest_placements?: Json
           p_initial_context?: string
           p_main_artist_id: string
           p_master_ids?: string[]
@@ -24275,12 +24887,37 @@ export type Database = {
         Args: { p_contact_id: string; p_list_id: string }
         Returns: undefined
       }
+      remove_contacts_from_network_list: {
+        Args: { p_contact_ids: string[]; p_list_id: string }
+        Returns: number
+      }
+      move_contacts_between_network_lists: {
+        Args: {
+          p_contact_ids: string[]
+          p_from_list_id: string
+          p_to_list_id: string
+        }
+        Returns: number
+      }
       rename_network_list: {
         Args: { p_list_id: string; p_name: string }
         Returns: undefined
       }
+      mark_network_list_replies: {
+        Args: {
+          p_address: string
+          p_organization_id: string
+          p_received_at: string
+        }
+        Returns: number
+      }
       set_network_list_reply: {
-        Args: { p_contact_id: string; p_list_id: string; p_reply: string }
+        Args: {
+          p_address?: string
+          p_contact_id: string
+          p_list_id: string
+          p_reply: string
+        }
         Returns: undefined
       }
       set_network_list_shared: {
@@ -24639,6 +25276,7 @@ export type Database = {
       }
       ai_quota_day_start: { Args: never; Returns: string }
       flag_due_deal_follow_ups: { Args: never; Returns: number }
+      flag_deal_deadlines: { Args: never; Returns: number }
       flag_overdue_distribution_reserves: { Args: never; Returns: number }
       ai_quota_resets_at: { Args: never; Returns: string }
       ai_usage_today: {
@@ -24713,6 +25351,10 @@ export type Database = {
           p_sheet_id: string | null
         }
         Returns: boolean
+      }
+      set_design_sheet_platforms: {
+        Args: { p_platforms: string[]; p_sheet_id: string }
+        Returns: undefined
       }
       set_design_self_approval: {
         Args: {
@@ -24861,6 +25503,17 @@ export type Database = {
       marketing_is_closed: { Args: { p_project_id: string }; Returns: boolean }
       master_file_in_use: { Args: { p_file_id: string }; Returns: boolean }
       move_project_plan_item: { Args: { p_item_id: string; p_offset: number }; Returns: undefined }
+      move_title_participation: {
+        Args: {
+          p_abandon_reason?: string
+          p_participation_id: string
+          p_title_id: string
+        }
+        Returns: {
+          credited: number
+          source_abandoned: boolean
+        }[]
+      }
       note_marketing_reserve: {
         Args: { p_note: string; p_reserve_id: string }
         Returns: undefined
@@ -25280,6 +25933,15 @@ export type Database = {
         }
         Returns: undefined
       }
+      answer_master_direction: {
+        Args: {
+          p_constraints: string | null
+          p_direction: string | null
+          p_question_id: string
+          p_references: string | null
+        }
+        Returns: undefined
+      }
       answer_master_question: {
         Args: { p_choices?: string[]; p_question_id: string; p_text: string }
         Returns: undefined
@@ -25413,6 +26075,10 @@ export type Database = {
         }[]
       }
       call_awaits_audio: { Args: { p_call_id: string }; Returns: boolean }
+      can_set_project_deal_schedule: {
+        Args: { p_project_id: string }
+        Returns: boolean
+      }
       can_edit_project_cover: {
         Args: { p_project_id: string }
         Returns: boolean
@@ -25430,6 +26096,16 @@ export type Database = {
       }
       can_view_person: { Args: { target_person_id: string }; Returns: boolean }
       cancel_framing_call: { Args: { p_call_id: string }; Returns: string }
+      set_call_action_dismissed: {
+        Args: { p_dismissed: boolean; p_item_id: string }
+        Returns: undefined
+      }
+      skip_call_report: { Args: { p_call_id: string }; Returns: undefined }
+      skip_call_summary: { Args: { p_call_id: string }; Returns: undefined }
+      cancel_planned_exchange: {
+        Args: { p_call_id: string }
+        Returns: string
+      }
       check_production_export: {
         Args: { p_line_id: string; p_points: Json }
         Returns: undefined
@@ -25492,6 +26168,23 @@ export type Database = {
         Returns: string[]
       }
       clearance_rights: { Args: { p_scope: string }; Returns: string[] }
+      close_pitch_deposits: { Args: { p_activation_id: string }; Returns: undefined }
+      declare_pitch_deposit: {
+        Args: { p_activation_id: string; p_platform: string }
+        Returns: undefined
+      }
+      launch_pitch: {
+        Args: { p_activation_id: string; p_due_on?: string }
+        Returns: undefined
+      }
+      note_activation_target_reply: {
+        Args: { p_target_id: string }
+        Returns: undefined
+      }
+      set_pitch_platforms: {
+        Args: { p_activation_id: string; p_platforms: string[] }
+        Returns: undefined
+      }
       close_activation: {
         Args: {
           p_activation_id: string
@@ -25823,6 +26516,8 @@ export type Database = {
       confirm_design_intentions: { Args: { p_deliverable_id: string | null; p_project_id: string }; Returns: string }
       confirm_design_target_proposals: { Args: { p_deliverable_id: string | null; p_project_id: string }; Returns: number }
       assign_design_responsible: { Args: { p_person_id: string; p_project_id: string; p_scope: string; p_sheet_id: string | null }; Returns: string }
+      assign_design_creative: { Args: { p_person_id: string; p_project_id: string; p_writes_sheets: boolean }; Returns: undefined }
+      move_marketing_action: { Args: { p_id: string; p_kind: string; p_offset_days: number | null; p_release_id: string | null }; Returns: undefined }
       set_design_validators: { Args: { p_people: string[]; p_project_id: string; p_scope: string; p_sheet_id: string | null }; Returns: undefined }
       set_design_validation_mode: { Args: { p_mode: string; p_project_id: string }; Returns: undefined }
       design_is_done: { Args: { p_project_id: string }; Returns: boolean }
@@ -26888,8 +27583,16 @@ export type Database = {
         Args: { p_deliverable_id: string; p_note: string; p_url: string }
         Returns: undefined
       }
+      set_legal_agreement_value: {
+        Args: { p_field: string; p_need_id: string; p_value: string }
+        Returns: undefined
+      }
       set_legal_form_state: {
         Args: { p_form_id: string; p_state: string }
+        Returns: undefined
+      }
+      set_legal_guest_template: {
+        Args: { p_project_id: string; p_template_id: string }
         Returns: undefined
       }
       set_legal_project_rules: {
@@ -27163,6 +27866,15 @@ export type Database = {
         Args: { p_artist_id: string; p_project_id: string }
         Returns: undefined
       }
+      set_project_deal_schedule: {
+        Args: {
+          p_contracts_due_offset_days?: number
+          p_deals_due_offset_days?: number
+          p_project_id: string
+          p_shoot_on: string | null
+        }
+        Returns: undefined
+      }
       set_project_cover: {
         Args: { p_path?: string; p_project_id: string }
         Returns: string
@@ -27220,6 +27932,16 @@ export type Database = {
           p_sheet_id: string
         }
         Returns: string
+      }
+      transmit_participations: {
+        Args: {
+          p_assignee: string
+          p_due_on: string
+          p_note?: string
+          p_participation_ids: string[]
+          p_project_id: string
+        }
+        Returns: number
       }
       transmit_project: {
         Args: {
@@ -29247,6 +29969,10 @@ export type Database = {
           vat_bp: number
           recurring_charge_id: string | null
         }[]
+      }
+      file_off_budget_line: {
+        Args: { p_cost_center: string; p_line: string }
+        Returns: undefined
       }
       revise_cost_center: {
         Args: { p_cents: number; p_id: string; p_reason: string }

@@ -23,14 +23,19 @@ const invalid = (): WriteResult => ({
 });
 
 /**
- * « Désigner »: the responsible créatif (opens the Conception first: a
- * designation needs it in progress) or the responsible of one sheet.
+ * « Désigner »: the responsible créatif, with « Elle écrit aussi les
+ * fiches » (`writesSheets`: assign_design_creative gives her every sheet
+ * without a responsible), or the responsible of one sheet. Either opens the
+ * Conception first (start_design, idempotent): a sheet is designated as
+ * soon as the Brief de sortie is validated, without going through the
+ * Direction créative (audit du parcours Marketing, 04/12/2026, B1).
  */
 export async function designateDesignResponsible(input: {
   projectId: string;
   scope: "direction" | "sheet";
   sheetId: string | null;
   personId: string;
+  writesSheets?: boolean;
   done: string;
 }): Promise<WriteResult> {
   const parsed = z
@@ -39,6 +44,7 @@ export async function designateDesignResponsible(input: {
       scope: z.enum(["direction", "sheet"]),
       sheetId: z.uuid().nullable(),
       personId: z.uuid(),
+      writesSheets: z.boolean().optional(),
       done: z.string().max(300),
     })
     .safeParse(input);
@@ -48,12 +54,19 @@ export async function designateDesignResponsible(input: {
   await requireApproved();
   return withOutcome(p.projectId, ["marketing"], p.done, async () => {
     const supabase = await createClient();
-    if (p.scope === "direction") {
-      const { error } = await supabase.rpc("start_design", {
+    if (p.scope === "direction" && p.writesSheets !== undefined) {
+      const { error } = await supabase.rpc("assign_design_creative", {
         p_project_id: p.projectId,
+        p_person_id: p.personId,
+        p_writes_sheets: p.writesSheets,
       });
-      if (error) return designDone(p.projectId, error, "designate start");
+      return designDone(p.projectId, error, "assignDesignCreative");
     }
+    const started = await supabase.rpc("start_design", {
+      p_project_id: p.projectId,
+    });
+    if (started.error)
+      return designDone(p.projectId, started.error, "designate start");
     const { error } = await supabase.rpc("assign_design_responsible", {
       p_project_id: p.projectId,
       p_scope: p.scope,

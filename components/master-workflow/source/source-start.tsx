@@ -1,6 +1,6 @@
 "use client";
 
-import { useOptimistic, useState, useTransition } from "react";
+import { useState } from "react";
 
 import { FormMessage } from "@/components/auth/form-message";
 import {
@@ -25,9 +25,11 @@ const IMPORTED: Record<MasterStart, AudioState> = {
 };
 
 /**
- * A title without audio yet (subject 12): « D'où part « titre » ? », asked
- * once and kept (the owner), then the import of that file, its state
- * offered first. Without the owner's right, the import alone.
+ * A title without audio yet (subject 12): « D'où part « titre » ? », then
+ * the import of that file, its state offered first. The choice only opens
+ * the right import: it is kept with the file, once it is added (audit
+ * Master du 04/12/2026, M-B4: three radios saved at the click, with no
+ * button nor way back). Without the owner's right, the import alone.
  */
 export function SourceStart({
   projectId,
@@ -45,16 +47,14 @@ export function SourceStart({
   canChoose: boolean;
   organizationId: string | null;
 }) {
-  const [shown, setShown] = useOptimistic(start);
+  const [shown, setShown] = useState(start);
   const [error, setError] = useState<string | null>(null);
-  const [, startTransition] = useTransition();
-  const choose = (value: MasterStart) =>
-    startTransition(async () => {
-      setError(null);
-      setShown(value);
-      const result = await setTitleStart({ projectId, masterId, start: value });
-      if (!result.ok) setError(result.error);
-    });
+  // The file is there: its point of departure is kept with it.
+  const keep = async () => {
+    if (!canChoose || !shown || shown === start) return;
+    const result = await setTitleStart({ projectId, masterId, start: shown });
+    setError(result.ok ? null : result.error);
+  };
   return (
     <div className="flex flex-col items-start gap-4">
       {canChoose && (
@@ -62,9 +62,8 @@ export function SourceStart({
           <ChoiceCards
             name={`start-${masterId}`}
             legend={t.legend(title)}
-            variant="list"
             value={shown}
-            onChange={choose}
+            onChange={setShown}
             choices={[
               { value: "demo", label: t.demo, hint: t.demoHint },
               { value: "mix", label: t.mix, hint: t.mixHint },
@@ -81,6 +80,7 @@ export function SourceStart({
           organizationId={organizationId}
           owner={{ kind: "master", id: masterId }}
           audio={{ defaultState: IMPORTED[shown ?? "demo"] }}
+          onAdded={() => void keep()}
         >
           <FileImportButton label={t.import[shown ?? "demo"]} />
         </FileImport>

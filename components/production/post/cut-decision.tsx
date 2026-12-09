@@ -27,6 +27,7 @@ export function CutDecision({
     <section id="decision" className="flex flex-col gap-3">
       <h3 className="font-semibold">{t.title(number)}</h3>
       <DecisionPanel
+        reasonInDialog
         id={`cut-${versionId}`}
         title={null}
         commentLabel={t.comment}

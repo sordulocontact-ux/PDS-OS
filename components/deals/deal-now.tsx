@@ -5,7 +5,7 @@ import { nowHeading, nowSecondary } from "@/components/deals/now-classes";
 import { NowFrame } from "@/components/shell/journey/now-card";
 import { FactCard, FactCards } from "@/components/ui/fact-card";
 import { StatusBadge } from "@/components/ui/status-badge";
-import { displayTermValue } from "@/lib/deals/term-format";
+import { displayTermValue, termLabel } from "@/lib/deals/term-format";
 import type { DealTerm } from "@/lib/deals/terms";
 import { isClosedStage, type Deal } from "@/lib/deals/types";
 import { deals } from "@/lib/i18n/fr/deals";
@@ -65,9 +65,8 @@ function TermsRecap({ terms }: { terms: DealTerm[] }) {
         {confirmed.map((term) => (
           <FactCard
             key={term.key}
-            label={fr.deals.terms.labels[term.key] ?? term.key}
+            label={termLabel(term)}
             value={displayTermValue(term.format, term.value) ?? ""}
-            text={term.format === "text" || term.format === "split"}
           />
         ))}
       </FactCards>
@@ -83,9 +82,11 @@ function TermsRecap({ terms }: { terms: DealTerm[] }) {
  * when something made it true, or plans its call — or reads that the
  * direction is warned. Nothing else: another stage and abandoning are in
  * the « ⋯ » beside the title (DealStageMenu).
- * An abandoned deal says it is final and what to do (`reopen`: « Ouvrir un
- * nouveau deal » for whoever may). Nothing for the project's owner, who
- * reads. `lead`: « Caler le call », the gesture of a deal to contact.
+ * A stopped deal says how it ended, its reason, that it is final and what
+ * to do (`reopen`: « Ouvrir un nouveau deal » for whoever may). Who has no
+ * gesture reads who acts. `planCall`: « Caler le call » of a music deal to
+ * contact (its negotiator, the direction); `lead`: the same gesture on a
+ * label or brand deal.
  */
 export function DealNow({
   deal,
@@ -106,8 +107,9 @@ export function DealNow({
   proposer?: string | null;
   reopen?: ReactNode;
   lead?: ReactNode;
-  // « Caler le call » of the project's owner (deal.canPlanCall), and the
-  // next call already planned (its day and hour).
+  // « Caler le call » of the negotiator or the direction
+  // (deal.canPlanCall), and the next call already planned (its day and
+  // hour).
   planCall?: ReactNode;
   // A call of the deal took place: « Négociation » may follow.
   callHeld?: boolean;
@@ -139,22 +141,34 @@ export function DealNow({
   if (deal.stage === "abandoned")
     return (
       <NowFrame label={t.now} quiet>
-        <h2 className={heading}>{t.abandonedTitle}</h2>
-        <p className={secondary}>{t.abandonedBody(deal.abandonReason)}</p>
+        <h2 className={heading}>{t.abandonedTitle[deal.outcome ?? "other"]}</h2>
+        {deal.abandonReason && (
+          <p className={secondary}>{`« ${deal.abandonReason} »`}</p>
+        )}
+        <p className={secondary}>{t.abandonedBody}</p>
         {reopen}
       </NowFrame>
     );
-  // The project's owner calls the negotiation, never writes it (Ibé
-  // 18/11/2026): her gesture until the accord. A call already planned: no
-  // gesture, no frame (Sacha 21/11/2026: « cette frame ne sert à rien »), the
-  // call's card is in « Prochaine action ». Held while the deal is still
-  // « Call prévu »: the negotiator starts the negotiation, nothing to plan.
-  // In negotiation, the button comes back for the next call.
-  if (deal.canPlanCall && planCall)
-    return nextCall || (callHeld && deal.stage === "call_planned") ? null : (
+  // To contact (or contacted, its call not planned yet): the call is its
+  // negotiator's to plan, or the direction's (PDS MIC, Ibé 02/12/2026), one
+  // « Caler le call » on his free slots. A call already planned: no
+  // gesture, no frame (Sacha 21/11/2026: « cette frame ne sert à rien »),
+  // the call is in its section, or in « Maintenant » for whoever records it
+  // (DealCallsSection). Held while the deal is still « Contacté »: the
+  // negotiator starts the negotiation, nothing to plan. The project's owner
+  // reads who acts (waitLineOf).
+  const next = nextStageOf(deal, terms, callHeld);
+  const contactPhase =
+    !next &&
+    (deal.stage === "to_contact" ||
+      (deal.stage === "call_planned" && !callHeld));
+  if (deal.canPlanCall && planCall && contactPhase)
+    return nextCall ? null : (
       <NowFrame label={t.now}>
         <h2 className={heading}>
-          {t.planCall.title(deal.assignee?.name ?? null)}
+          {deal.mine
+            ? t.planCall.mine
+            : t.planCall.title(deal.assignee?.name ?? null)}
         </h2>
         <div>{planCall}</div>
       </NowFrame>
@@ -165,7 +179,11 @@ export function DealNow({
   if (deal.stage === "contracting" && contractNow) return <>{contractNow}</>;
   // Who does not write the deal: where it stands, who acts, no gesture
   // (Sacha 24/11/2026, « où en est le deal »).
-  if (!deal.canWrite) {
+  // A music deal's call is its negotiator's (or the direction's): whoever
+  // else writes the deal reads who acts, never a second « Caler le call ».
+  const notMyCall =
+    deal.kind === "music" && contactPhase && !deal.canPlanCall && !nextCall;
+  if (!deal.canWrite || notMyCall) {
     const wait = waitLineOf(deal);
     return wait ? (
       <NowFrame label={t.now} quiet>
@@ -188,7 +206,6 @@ export function DealNow({
       (deal.stage === "agreement" && deal.agreementStatus === "validated"))
   )
     return <NowFrame label={t.now}>{memoNow}</NowFrame>;
-  const next = nextStageOf(deal, terms, callHeld);
   // No gesture of the moment, no frame (Sacha 22/11/2026, « ça sert à
   // rien »): negotiating, the terms are right below; « Changer d'étape » and
   // « Abandonner » are in the « ⋯ » beside the title (DealStageMenu).

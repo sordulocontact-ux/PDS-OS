@@ -5,9 +5,10 @@ import { useState } from "react";
 import { Field } from "@/components/auth/field";
 import { FormMessage } from "@/components/auth/form-message";
 import { TextareaField } from "@/components/auth/textarea-field";
+import { SearchSelectRow } from "@/components/finance/search-select-row";
 import { DialogFormActions } from "@/components/ui/dialog-form-actions";
-import { Label } from "@/components/ui/label";
-import { SearchSelect } from "@/components/ui/search-select";
+import { FormHeadTitle } from "@/components/ui/form-head";
+import { FormRows } from "@/components/ui/form-row";
 import { useWriteSubmit } from "@/components/ui/use-write-submit";
 import {
   createCostCenter,
@@ -22,11 +23,10 @@ import type {
 } from "@/lib/finance/budget-queries";
 import type { EnvelopeKind } from "@/lib/finance/envelopes";
 import { financeBudgets } from "@/lib/i18n/fr/finance-budgets";
-import { treasury } from "@/lib/i18n/fr/treasury";
 import { parseEurosToCents } from "@/lib/projects/schemas";
 import { amountInput, formatAmount } from "@/lib/utils/money";
 
-const fr = { financeBudgets, treasury };
+const fr = { financeBudgets };
 
 const amount = (cents: number) => formatAmount(cents, { ht: false });
 const positive = (value: string) => {
@@ -39,17 +39,23 @@ const positive = (value: string) => {
 export function CostCenterForm({
   templates,
   initialTemplateId = "",
+  initial,
   onDone,
+  onCancel = onDone,
 }: {
   templates: BudgetTemplate[];
   // A template's card opens the form already on it.
   initialTemplateId?: string;
+  // A new budget already filled (PO's draft): its name and amount as typed.
+  initial?: { name: string; amount: string };
   onDone: () => void;
+  // When cancelling is not just closing (PO's panel).
+  onCancel?: () => void;
 }) {
   const t = fr.financeBudgets.centerForm;
   const submit = useWriteSubmit(onDone, "");
-  const [name, setName] = useState("");
-  const [value, setValue] = useState("");
+  const [name, setName] = useState(initial?.name ?? "");
+  const [value, setValue] = useState(initial?.amount ?? "");
   const [templateId, setTemplateId] = useState(initialTemplateId);
   const [tried, setTried] = useState(false);
   const template = templates.find((x) => x.id === templateId);
@@ -66,7 +72,7 @@ export function CostCenterForm({
   return (
     <form
       noValidate
-      className="flex flex-col gap-5"
+      className="flex flex-col gap-6"
       onSubmit={(event) => {
         event.preventDefault();
         setTried(true);
@@ -74,20 +80,18 @@ export function CostCenterForm({
         submit.run(() => createCostCenter({ name, amount: value, templateId }));
       }}
     >
-      <Field
+      <FormHeadTitle
         name="center-name"
         label={t.name}
-        required
+        aria-required
         maxLength={120}
-        autoComplete="off"
         value={name}
         error={tried ? errors.name : undefined}
         onChange={(e) => setName(e.target.value)}
       />
-      {templates.length > 0 && (
-        <div className="grid gap-1.5">
-          <Label htmlFor="center-template">{t.template}</Label>
-          <SearchSelect
+      <FormRows>
+        {templates.length > 0 && (
+          <SearchSelectRow
             id="center-template"
             label={t.template}
             options={{
@@ -96,34 +100,31 @@ export function CostCenterForm({
             }}
             value={templateId}
             onChange={setTemplateId}
-            searchPlaceholder={fr.treasury.incomeForm.search}
-            emptyLabel={fr.treasury.incomeForm.noMatch}
-            fill
+            hint={
+              template
+                ? t.templateTotal(template.lines.length, amount(total))
+                : undefined
+            }
           />
-          {template && (
-            <p className="text-caption text-[color:var(--text-secondary)]">
-              {t.templateTotal(template.lines.length, amount(total))}
-            </p>
-          )}
-        </div>
-      )}
-      <Field
-        name="center-amount"
-        label={t.amount}
-        suffix="€"
-        inputMode="decimal"
-        autoComplete="off"
-        required={!template}
-        value={value}
-        error={tried ? errors.amount : undefined}
-        onChange={(e) => setValue(e.target.value)}
-      />
+        )}
+        <Field
+          name="center-amount"
+          label={t.amount}
+          suffix="€"
+          inputMode="decimal"
+          autoComplete="off"
+          required={!template}
+          value={value}
+          error={tried ? errors.amount : undefined}
+          onChange={(e) => setValue(e.target.value)}
+        />
+      </FormRows>
       {submit.error && <FormMessage kind="error">{submit.error}</FormMessage>}
       <DialogFormActions
         pending={submit.pending}
         submitLabel={t.save}
         pendingLabel={t.saving}
-        onCancel={onDone}
+        onCancel={onCancel}
       />
     </form>
   );

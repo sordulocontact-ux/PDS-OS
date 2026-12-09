@@ -28,9 +28,19 @@ const isNone = (value: unknown) =>
   (value as { none?: unknown }).none === true;
 
 /** A free Cadrage text that says « nothing » (« Rien de signé… », « Aucun
- * accord écrit »): it must not pre-tick « Oui ». Simple and deterministic. */
+ * accord écrit »): it must not pre-tick « Oui ». Simple and deterministic.
+ * Its own normalisation, words kept apart: `normalizeSearch` removes the
+ * spaces, so « aucun accord signé » read « aucunaccordsigne » and no word
+ * boundary matched — « Oui » came pre-ticked under a Cadrage that said
+ * « Aucun accord signé pour l'instant » (Sacha, 03/12/2026). */
 export function saysNothing(text: string): boolean {
-  const said = normalizeSearch(text).trim();
+  const said = text
+    .normalize("NFD")
+    .replace(/\p{Diacritic}/gu, "")
+    .toLowerCase()
+    .replace(/[’']/g, "'")
+    .replace(/\s+/g, " ")
+    .trim();
   return (
     /^(rien|aucun|aucune|pas d|pas de|non|neant|nul|sans)\b/.test(said) ||
     /\b(aucun(e)? (accord|contrat)|pas d(e |')\s*(accord|contrat)|rien (de |n')\s*(signe|existe))/.test(
@@ -63,4 +73,21 @@ export function cadrageAnswers(
   else if (isNone(agreements))
     answers.set(answerKey("agreements", null), t.agreements);
   return answers;
+}
+
+/** The Cadrage's answers that already settle their question (Sacha,
+ * 03/12/2026: what the Cadrage confirmed is not asked again): a « none »
+ * it confirmed (« Aucun blocage connu »), or its own words saying nothing
+ * (« Aucun accord signé pour l'instant »). Those questions are not asked;
+ * they read « Cadrage » among the questions PO does not ask. Words that
+ * name an agreement or an element stay asked, offered as the answer: PO
+ * must still read who and what. */
+export function cadrageSettled(answers: Map<string, string>): Set<string> {
+  const none = fr.legal.intake.cadrageNone;
+  const settled = new Set<string>();
+  for (const [key, said] of answers) {
+    const question = key.slice(0, key.indexOf(":"));
+    if (said === none[question] || saysNothing(said)) settled.add(key);
+  }
+  return settled;
 }

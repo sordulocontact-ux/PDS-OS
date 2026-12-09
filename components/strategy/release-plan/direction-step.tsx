@@ -53,7 +53,7 @@ export function DirectionStep({
   const shown = own && own.seed === seed ? own : proposal;
 
   return (
-    <StepSection title={t.title} description={t.body}>
+    <StepSection title={t.title}>
       <div className="flex flex-col gap-6">
         {imageUrls.length === 0 && (
           <ToneCallout tone="neutral">{t.noImages}</ToneCallout>
@@ -112,7 +112,6 @@ export function DirectionStep({
             open={editing}
             onOpenChange={setEditing}
             title={t.title}
-            description={t.body}
             closeLabel={a.cancel}
           >
             <DirectionEditor

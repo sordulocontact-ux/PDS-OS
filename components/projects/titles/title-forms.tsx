@@ -2,20 +2,23 @@
 
 import { useState, useTransition } from "react";
 
-import { Field } from "@/components/auth/field";
-import { FieldError, FormMessage } from "@/components/auth/form-message";
+import { FormMessage } from "@/components/auth/form-message";
 import { OptionSelect } from "@/components/projects/option-select";
 import { Button } from "@/components/ui/button";
 import { ChipChoice } from "@/components/ui/chip-choice";
 import { DialogFormActions } from "@/components/ui/dialog-form-actions";
-import { Label } from "@/components/ui/label";
+import { FormHeadTitle } from "@/components/ui/form-head";
+import { FieldFrame } from "@/components/ui/form-layout";
+import { FormRows } from "@/components/ui/form-row";
 import { SearchSelect } from "@/components/ui/search-select";
 import { toast } from "@/components/ui/toast";
 import { ToneCallout } from "@/components/ui/tone-callout";
 import { useWriteSubmit } from "@/components/ui/use-write-submit";
+import type { InvitedOn } from "@/components/projects/titles/board-rows";
 import { dialogs } from "@/lib/i18n/fr/dialogs";
 import { projectTitles } from "@/lib/i18n/fr/project-titles";
 import { setProjectMainArtist } from "@/lib/projects/main-artist-actions";
+import { moveTitleParticipation } from "@/lib/projects/participation-move-actions";
 import {
   addTitleParticipation,
   setTitleParticipationStatus,
@@ -79,21 +82,30 @@ export function AddTitleForm({
         );
       }}
     >
-      <Field name="workingTitle" label={t.name} maxLength={200} autoFocus />
-      <div className="flex flex-col gap-1.5">
-        <Label htmlFor="project-title-master">{t.master}</Label>
-        <SearchSelect
-          id="project-title-master"
+      <FormHeadTitle
+        name="workingTitle"
+        label={t.name}
+        maxLength={200}
+        autoFocus
+      />
+      <FormRows>
+        <FieldFrame
           label={t.master}
-          options={options}
-          value={masterId}
-          onChange={setMasterId}
-          searchPlaceholder={t.masterSearch}
-          emptyLabel={t.masterEmpty}
-          fill
-        />
-        <p className="text-caption text-muted-foreground">{t.masterHint}</p>
-      </div>
+          htmlFor="project-title-master"
+          hint={t.masterHint}
+        >
+          <SearchSelect
+            id="project-title-master"
+            label={t.master}
+            options={options}
+            value={masterId}
+            onChange={setMasterId}
+            searchPlaceholder={t.masterSearch}
+            emptyLabel={t.masterEmpty}
+            fill
+          />
+        </FieldFrame>
+      </FormRows>
       {error && <FormMessage kind="error">{error}</FormMessage>}
       <DialogFormActions
         pending={pending}
@@ -138,28 +150,31 @@ export function AttachCatalogTitleForm({
         run(() => attachCatalogTitle({ projectId, titleId, masterId }));
       }}
     >
-      <div className="flex flex-col gap-1.5">
-        <Label htmlFor={`attach-master-${titleId}`}>{t.add.master}</Label>
-        <SearchSelect
-          id={`attach-master-${titleId}`}
+      <FormRows>
+        <FieldFrame
           label={t.add.master}
-          options={masterOptions}
-          value={masterId}
-          onChange={(value) => {
-            setMasterId(value);
-            setMissing(false);
-          }}
-          placeholder={t.catalogAttach.placeholder}
-          searchPlaceholder={t.add.masterSearch}
-          emptyLabel={t.add.masterEmpty}
-          invalid={missing}
-          describedBy={missing ? `attach-master-${titleId}-error` : undefined}
-          fill
-        />
-        <FieldError id={`attach-master-${titleId}-error`}>
-          {missing ? t.errors.masterRequired : undefined}
-        </FieldError>
-      </div>
+          htmlFor={`attach-master-${titleId}`}
+          error={missing ? t.errors.masterRequired : undefined}
+          errorId={`attach-master-${titleId}-error`}
+        >
+          <SearchSelect
+            id={`attach-master-${titleId}`}
+            label={t.add.master}
+            options={masterOptions}
+            value={masterId}
+            onChange={(value) => {
+              setMasterId(value);
+              setMissing(false);
+            }}
+            placeholder={t.catalogAttach.placeholder}
+            searchPlaceholder={t.add.masterSearch}
+            emptyLabel={t.add.masterEmpty}
+            invalid={missing}
+            describedBy={missing ? `attach-master-${titleId}-error` : undefined}
+            fill
+          />
+        </FieldFrame>
+      </FormRows>
       {error && <FormMessage kind="error">{error}</FormMessage>}
       {inline ? (
         <Button
@@ -221,7 +236,7 @@ export function RenameTitleForm({
         );
       }}
     >
-      <Field
+      <FormHeadTitle
         name="workingTitle"
         label={fr.projectTitles.add.name}
         defaultValue={title.workingTitle ?? ""}
@@ -263,14 +278,17 @@ export function AddParticipationForm({
   title,
   artists,
   invitedOn = {},
+  label = "",
   onDone,
 }: {
   projectId: string;
   title: ProjectTitle | { id: string; participations: TitleParticipation[] };
   artists: ArtistChoices;
-  // Artist id → the labels of the project's other titles where they are
-  // invited (a participation neither declined nor withdrawn).
-  invitedOn?: Record<string, string[]>;
+  // Artist id → the project's other titles where they are invited (a
+  // participation neither declined nor withdrawn).
+  invitedOn?: InvitedOn;
+  // The title's name, for « Déplacer sur ce titre ».
+  label?: string;
   onDone: () => void;
 }) {
   const t = fr.projectTitles.participations;
@@ -282,6 +300,8 @@ export function AddParticipationForm({
   const [confirmed, setConfirmed] = useState<string | null>(null);
   const [asking, setAsking] = useState(false);
   const elsewhere = artistId ? (invitedOn[artistId] ?? []) : [];
+  // Invited on a title still to be named: moved here rather than twice.
+  const movable = elsewhere.find((other) => other.movable);
   const { pending, error, run } = useWriteSubmit(onDone, t.add.done);
   const taken = new Set(title.participations.map((p) => p.artist.id));
   const options = Object.fromEntries(
@@ -330,66 +350,88 @@ export function AddParticipationForm({
         );
       }}
     >
-      <div className="flex flex-col gap-1.5">
-        <Label htmlFor="participation-artist" required>
-          {t.add.artist}
-        </Label>
-        <SearchSelect
-          id="participation-artist"
+      <FormRows>
+        <FieldFrame
           label={t.add.artist}
-          options={options}
-          value={artistId}
-          onChange={(next) => {
-            setArtistId(next);
-            setMissing(false);
-            setAsking(false);
-            setConfirmed(null);
-          }}
-          placeholder={t.add.artistPlaceholder}
-          searchPlaceholder={t.add.artistSearch}
-          emptyLabel={t.add.artistEmpty}
+          htmlFor="participation-artist"
           required
-          invalid={missing}
-          describedBy={missing ? "participation-artist-error" : undefined}
+          error={missing ? t.add.artistRequired : undefined}
+          errorId="participation-artist-error"
+        >
+          <SearchSelect
+            id="participation-artist"
+            label={t.add.artist}
+            options={options}
+            value={artistId}
+            onChange={(next) => {
+              setArtistId(next);
+              setMissing(false);
+              setAsking(false);
+              setConfirmed(null);
+            }}
+            placeholder={t.add.artistPlaceholder}
+            searchPlaceholder={t.add.artistSearch}
+            emptyLabel={t.add.artistEmpty}
+            required
+            invalid={missing}
+            describedBy={missing ? "participation-artist-error" : undefined}
+            fill
+          />
+        </FieldFrame>
+        <ChipChoice
+          name="role"
+          legend={t.add.role}
+          required
+          options={[
+            { value: "featuring", label: t.roles.featuring },
+            { value: "main", label: t.roles.main },
+          ]}
+          value={role}
+          onChange={(next) => next && setRole(next)}
           fill
         />
-        <FieldError id="participation-artist-error">
-          {missing ? t.add.artistRequired : undefined}
-        </FieldError>
-      </div>
-      <ChipChoice
-        name="role"
-        legend={t.add.role}
-        required
-        options={[
-          { value: "featuring", label: t.roles.featuring },
-          { value: "main", label: t.roles.main },
-        ]}
-        value={role}
-        onChange={(next) => next && setRole(next)}
-        fill
-      />
-      <ChipChoice
-        name="status"
-        legend={t.add.status}
-        required
-        options={START_STATUSES.map((value) => ({
-          value,
-          label: t.statuses[value],
-        }))}
-        value={status as (typeof START_STATUSES)[number]}
-        onChange={(next) => next && setStatus(next)}
-        fill
-      />
+        <ChipChoice
+          name="status"
+          legend={t.add.status}
+          required
+          options={START_STATUSES.map((value) => ({
+            value,
+            label: t.statuses[value],
+          }))}
+          value={status as (typeof START_STATUSES)[number]}
+          onChange={(next) => next && setStatus(next)}
+          fill
+        />
+      </FormRows>
       {asking && elsewhere.length > 0 && (
         <ToneCallout tone="warning" role="status">
-          {t.add.alreadyInvited(artists.options[artistId] ?? "", elsewhere)}
+          {t.add.alreadyInvited(
+            artists.options[artistId] ?? "",
+            elsewhere.map((other) => other.label),
+          )}
         </ToneCallout>
       )}
       {error && <FormMessage kind="error">{error}</FormMessage>}
       <DialogFormActions
         pending={pending}
         submitLabel={asking ? t.add.alreadyInvitedSubmit : t.add.submit}
+        secondary={
+          asking && movable && label
+            ? {
+                label: t.add.moveHere,
+                onClick: () =>
+                  run(() =>
+                    moveTitleParticipation({
+                      projectId,
+                      participationId: movable.participationId,
+                      titleId: title.id,
+                      artistName: artists.options[artistId] ?? "",
+                      titleLabel: label,
+                    }),
+                  ),
+              }
+            : undefined
+        }
         onCancel={onDone}
       />
     </form>
@@ -488,31 +530,33 @@ export function MainArtistForm({
         });
       }}
     >
-      <div className="flex flex-col gap-1.5">
-        <Label htmlFor="main-artist" required>
-          {t.label}
-        </Label>
-        <SearchSelect
-          id="main-artist"
+      <FormRows>
+        <FieldFrame
           label={t.label}
-          options={artists.options}
-          value={artistId}
-          onChange={(next) => {
-            setArtistId(next);
-            setFieldError(null);
-          }}
-          placeholder={t.placeholder}
-          searchPlaceholder={t.search}
-          emptyLabel={t.empty}
+          htmlFor="main-artist"
           required
-          invalid={fieldError !== null}
-          describedBy={fieldError ? "main-artist-error" : undefined}
-          fill
-        />
-        <FieldError id="main-artist-error">
-          {fieldError ?? undefined}
-        </FieldError>
-      </div>
+          error={fieldError}
+          errorId="main-artist-error"
+        >
+          <SearchSelect
+            id="main-artist"
+            label={t.label}
+            options={artists.options}
+            value={artistId}
+            onChange={(next) => {
+              setArtistId(next);
+              setFieldError(null);
+            }}
+            placeholder={t.placeholder}
+            searchPlaceholder={t.search}
+            emptyLabel={t.empty}
+            required
+            invalid={fieldError !== null}
+            describedBy={fieldError ? "main-artist-error" : undefined}
+            fill
+          />
+        </FieldFrame>
+      </FormRows>
       {formError && <FormMessage kind="error">{formError}</FormMessage>}
       <DialogFormActions
         pending={pending}

@@ -10,7 +10,7 @@ import { routes } from "@/lib/auth/redirects";
 import type { FramingAssessment } from "@/lib/framing/assess";
 import type { Dimension } from "@/lib/framing/dimensions";
 import type { LegalPartyBoard } from "@/lib/framing/legal-parties";
-import { isLineOpen } from "@/lib/framing/lines";
+import { stillToAnswer } from "@/lib/framing/verify";
 import { framingIntel } from "@/lib/i18n/fr/framing-intel";
 import { framingJourney } from "@/lib/i18n/fr/framing-journey";
 
@@ -81,8 +81,10 @@ export function DimensionRows({
         const checked = mine
           ? d.questions.filter((q) => verify.includes(q.key))
           : [];
-        const left = d.questions.filter(
-          (q) => isLineOpen(q) && !checked.includes(q),
+        const checkedKeys = new Set(checked.map((q) => q.key));
+        // The page's one count (stillToAnswer), dimension by dimension.
+        const left = d.questions.filter((q) =>
+          stillToAnswer(q, checkedKeys),
         ).length;
         const has = (key: string | null) =>
           d.questions.some((q) => q.key === key);
@@ -134,12 +136,20 @@ export function DimensionRows({
             }
           >
             <FactRows className="rounded-none border-0">
-              {d.facts.map((fact) => (
-                <FactRow
-                  key={fact.label}
-                  value={<LineColumns label={fact.label} value={fact.value} />}
-                />
-              ))}
+              {/* Only what the dimension holds that no question asks: the
+                  contracts attached. The titles, the owner and who
+                  validates are in the module's head and « Qui fait quoi »
+                  (Sacha, 03/12/2026); the Brief keeps them. */}
+              {d.facts
+                .filter((fact) => fact.key === "contracts")
+                .map((fact) => (
+                  <FactRow
+                    key={fact.label}
+                    value={
+                      <LineColumns label={fact.label} value={fact.value} />
+                    }
+                  />
+                ))}
               {d.questions.map((q) => {
                 const opened = line?.key === q.key;
                 // The parties, one per line under their line (not while the

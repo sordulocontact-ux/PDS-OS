@@ -24,7 +24,8 @@ export function ConversationLoading({
       </div>
       {reopened ? (
         <div className="flex min-w-0 flex-1 items-end px-4 pb-4 md:px-[var(--page-gutter)] md:pb-6">
-          <Skeleton className="mx-auto h-32 w-full max-w-3xl rounded-2xl" />
+          {/* The compact composer and its line under it. */}
+          <Skeleton className="mx-auto h-27 w-full max-w-3xl rounded-xl" />
         </div>
       ) : (
         <div className="flex min-w-0 flex-1 flex-col items-center justify-center gap-6 px-4 md:px-[var(--page-gutter)]">

@@ -67,6 +67,9 @@ export type FramingObjective = {
   text: string | null;
   // The success criterion's measures, one KPI each (Ibé 01/11/2026).
   measures: { metric: string; target: number; period: string }[];
+  // « Priorité principale »: what the release favours, the Positionnement's
+  // first question (audit Marketing du 03/12/2026).
+  priority: string | null;
 };
 export type OpenNeed = { id: string; label: string; family: string };
 export type LegalDependency = {
@@ -313,13 +316,18 @@ export async function loadStrategy(
     }),
     audiences: audiencesRes.data ?? [],
     framingObjective: (() => {
-      const confirmed = (key: "objective" | "success_criteria") => {
+      const confirmed = (
+        key: "objective" | "success_criteria" | "main_priority",
+      ) => {
         const row = rowOf("brief", key);
         return row?.status === "confirmed" ? answerOf(key, row.value) : null;
       };
       const objective = confirmed("objective");
       const criteria = confirmed("success_criteria");
+      const priority = confirmed("main_priority");
       return {
+        priority:
+          priority?.kind === "text" && priority.text ? priority.text : null,
         text:
           objective?.kind === "text" && objective.text ? objective.text : null,
         measures:

@@ -1,10 +1,12 @@
 "use client";
 
 import { Field } from "@/components/auth/field";
-import { CheckboxField } from "@/components/ui/checkbox-field";
+import { FieldFrame } from "@/components/ui/form-layout";
+import { SegmentedControl } from "@/components/ui/segmented-control";
 import { contracts } from "@/lib/i18n/fr/contracts";
+import { core } from "@/lib/i18n/fr/core";
 
-const fr = { contracts };
+const fr = { contracts, core };
 
 /** The field's name: read by the form at submit, never by saveContract. */
 export const SIGNED_ON_FIELD = "alreadySignedOn";
@@ -28,13 +30,22 @@ export function AlreadySignedField({
   error: string | null;
 }) {
   const t = fr.contracts.creation;
+  const yesNo = fr.core.forms.yesNo;
   return (
-    <div className="flex flex-col gap-4">
-      <CheckboxField
-        label={t.alreadySigned}
-        checked={checked}
-        onChange={onChecked}
-      />
+    <div className="flex flex-col gap-1">
+      <FieldFrame label={t.alreadySigned}>
+        <div>
+          <SegmentedControl
+            aria-label={t.alreadySigned}
+            options={[
+              { value: "no", label: yesNo.no },
+              { value: "yes", label: yesNo.yes },
+            ]}
+            value={checked ? "yes" : "no"}
+            onChange={(value) => onChecked(value === "yes")}
+          />
+        </div>
+      </FieldFrame>
       {checked && (
         <Field
           name={SIGNED_ON_FIELD}

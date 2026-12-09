@@ -4,18 +4,26 @@ import type { FileUIPart, UIMessage } from "ai";
 
 import {
   ASSISTANT_IMAGE_BUCKET,
-  ASSISTANT_IMAGE_EXTENSIONS,
+  assistantFileExtension,
   assistantImagePathOf,
+  cleanAttachmentName,
+  isAssistantFileType,
+  isAssistantSheetType,
   MAX_IMAGES_PER_CONVERSATION,
   MAX_IMAGES_PER_MESSAGE,
+  MAX_SHEETS_PER_MESSAGE,
 } from "@/lib/assistant/image-rules";
+import { sheetForModel, type SheetTexts } from "@/lib/assistant/sheets";
+import { assistant } from "@/lib/i18n/fr/assistant";
 import type { createClient } from "@/lib/supabase/server";
 
 /**
- * Images joined to a question to PO (docs/ASSISTANT.md § 2 quinquies). A
- * message keeps the image's address in the app (/api/assistant/images/…);
- * the route reads the bytes with the member's session (RLS: their own only)
- * just before asking the model, which never fetches an address itself.
+ * Images and tables joined to a question to PO (docs/ASSISTANT.md
+ * § 2 quinquies). A message keeps the file's address in the app
+ * (/api/assistant/images/…); the route reads the bytes with the member's
+ * session (RLS: their own only) just before asking the model, which never
+ * fetches an address itself. A table reaches the model as text
+ * (lib/assistant/sheets.ts).
  */
 
 type Supabase = Awaited<ReturnType<typeof createClient>>;
@@ -29,9 +37,10 @@ const isFile = (part: Part): part is FileUIPart => part.type === "file";
 
 /**
  * The turns as the client sent them, with every file part checked: in a
- * question, only the sender's own images (address, type), rebuilt from
- * those two facts alone (no provider reference, no other field); none in an
- * answer. Bounded per question and per conversation.
+ * question, only the sender's own images and tables (address, type, the
+ * address's extension matching the type), rebuilt from those facts alone
+ * (no provider reference, no other field; a table keeps its cleaned name);
+ * none in an answer. Bounded per question and per conversation.
  */
 export function checkImages(
   messages: UIMessage[],
@@ -46,7 +55,11 @@ export function checkImages(
       continue;
     }
     if (message.role !== "user") return { ok: false, error: "invalid_image" };
-    if (files.length > MAX_IMAGES_PER_MESSAGE)
+    if (
+      files.length > MAX_IMAGES_PER_MESSAGE ||
+      files.filter((f) => isAssistantSheetType(f.mediaType)).length >
+        MAX_SHEETS_PER_MESSAGE
+    )
       return { ok: false, error: "too_many_images" };
     total += files.length;
     if (total > MAX_IMAGES_PER_CONVERSATION)
@@ -62,10 +75,21 @@ export function checkImages(
       if (
         !path ||
         !path.startsWith(`${personId}/`) ||
-        !ASSISTANT_IMAGE_EXTENSIONS[part.mediaType]
+        !isAssistantFileType(part.mediaType) ||
+        !path.endsWith(`.${assistantFileExtension(part.mediaType)}`)
       )
         return { ok: false, error: "invalid_image" };
-      parts.push({ type: "file", mediaType: part.mediaType, url: part.url });
+      const name = isAssistantSheetType(part.mediaType)
+        ? cleanAttachmentName(
+            typeof part.filename === "string" ? part.filename : "",
+          )
+        : "";
+      parts.push({
+        type: "file",
+        mediaType: part.mediaType,
+        url: part.url,
+        ...(name ? { filename: name } : {}),
+      });
     }
     checked.push({ ...message, parts });
   }
@@ -74,15 +98,27 @@ export function checkImages(
 
 /**
  * The same turns for the model: each image's bytes, read from the bucket
- * with the member's session, as a data URL. An image gone since (its
+ * with the member's session, as a data URL; each table as the text
+ * `readSheets` made of it (read once per request). A file gone since (its
  * conversation is the only thing that removes it) is said to be missing.
  */
 export async function withImageData(
   supabase: Supabase,
   messages: UIMessage[],
+  sheets: SheetTexts,
 ): Promise<UIMessage[]> {
   const bucket = supabase.storage.from(ASSISTANT_IMAGE_BUCKET);
   const read = async (part: FileUIPart): Promise<Part> => {
+    if (isAssistantSheetType(part.mediaType))
+      return {
+        type: "text",
+        text: sheetForModel(
+          sheets.get(part.url) ?? {
+            name: part.filename || assistant.sheets.fallbackName,
+            body: null,
+          },
+        ),
+      };
     const path = assistantImagePathOf(part.url);
     const { data, error } = path
       ? await bucket.download(path)
@@ -105,7 +141,7 @@ export async function withImageData(
   );
 }
 
-/** The stored paths of the images a conversation holds. */
+/** The stored paths of the images and tables a conversation holds. */
 export function imagePathsOf(messages: unknown): string[] {
   if (!Array.isArray(messages)) return [];
   return messages.flatMap((message: unknown) => {
@@ -127,8 +163,8 @@ export function imagePathsOf(messages: unknown): string[] {
   });
 }
 
-/** Removes images from the bucket (RLS: one's own). Never throws: a file
- * left behind must not undo what was asked. */
+/** Removes images and tables from the bucket (RLS: one's own). Never
+ * throws: a file left behind must not undo what was asked. */
 export async function removeAssistantImages(
   supabase: Supabase,
   paths: string[],
@@ -137,5 +173,5 @@ export async function removeAssistantImages(
   const { error } = await supabase.storage
     .from(ASSISTANT_IMAGE_BUCKET)
     .remove(paths);
-  if (error) console.error("[assistant] images not removed:", error.message);
+  if (error) console.error("[assistant] files not removed:", error.message);
 }

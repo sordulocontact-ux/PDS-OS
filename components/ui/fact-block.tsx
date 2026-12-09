@@ -1,3 +1,5 @@
+import { cn } from "@/lib/utils";
+
 /** The title above a block of facts (« Échange de cadrage »). */
 export const factBlockTitleClass = "text-body-lg font-semibold";
 
@@ -12,9 +14,24 @@ export const factBlockTitleClass = "text-body-lg font-semibold";
  *     <BlockFact label="Participants">…</BlockFact>
  *   </FactBlock>
  */
-export function FactBlock({ children }: { children: React.ReactNode }) {
+export function FactBlock({
+  children,
+  bare = false,
+}: {
+  children: React.ReactNode;
+  // Posed in a card (a deal's « Maintenant »): no frame of its own, its
+  // parts still split by a line (DESIGN.md, no frame in a frame).
+  bare?: boolean;
+}) {
   return (
-    <div className="flex flex-col divide-y divide-[color:var(--border-hairline)] rounded-xl border border-[color:var(--border-hairline)] bg-[var(--surface-page)] px-6 [&>*]:py-4">
+    <div
+      className={cn(
+        "flex flex-col divide-y divide-[color:var(--border-hairline)] [&>*]:py-4",
+        bare
+          ? "[&>*:first-child]:pt-0"
+          : "rounded-xl border border-[color:var(--border-hairline)] bg-[var(--surface-page)] px-6",
+      )}
+    >
       {children}
     </div>
   );

@@ -141,7 +141,6 @@ export function SessionHeaderActions({
           open={editing}
           onOpenChange={setEditing}
           title={t.form.editTitle}
-          description={t.form.description}
           closeLabel={t.page.close}
         >
           <Loaded

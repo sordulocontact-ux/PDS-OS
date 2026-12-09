@@ -1,7 +1,8 @@
 "use client";
 
-import { Field } from "@/components/auth/field";
 import { CheckboxField } from "@/components/ui/checkbox-field";
+import { FormHeadTitle } from "@/components/ui/form-head";
+import { FormRows } from "@/components/ui/form-row";
 import { networkLists } from "@/lib/i18n/fr/network-lists";
 
 const fr = { networkLists };
@@ -14,30 +15,35 @@ export function NewListFields({
   missing,
   onNameFilled,
   autoFocus = false,
+  defaultName,
 }: {
   // The name was left empty on submit (docs/DESIGN.md « Manques à la
   // validation »).
   missing: boolean;
   onNameFilled: () => void;
   autoFocus?: boolean;
+  // A name proposed (the category a list is made from).
+  defaultName?: string;
 }) {
   const t = fr.networkLists.new;
   return (
     <>
-      <Field
+      <FormHeadTitle
         id={NEW_LIST_NAME_ID}
         name="name"
         label={t.name}
-        required
+        aria-required
         placeholder={t.namePlaceholder}
         maxLength={120}
         autoFocus={autoFocus}
-        autoComplete="off"
+        defaultValue={defaultName}
         // Back to normal as soon as it is filled (docs/DESIGN.md).
         onChange={(event) => event.currentTarget.value.trim() && onNameFilled()}
         error={missing ? t.nameRequired : undefined}
       />
-      <CheckboxField name="shared" label={t.share} hint={t.shareHint} />
+      <FormRows>
+        <CheckboxField name="shared" label={t.share} />
+      </FormRows>
     </>
   );
 }

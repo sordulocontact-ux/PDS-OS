@@ -86,7 +86,6 @@ export function NeedAddControls({
         open={draft !== null}
         onOpenChange={(open) => !open && setDraft(null)}
         title={t.add.title(familyLabel)}
-        description={t.add.description}
         closeLabel={t.close}
       >
         {draft && (

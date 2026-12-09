@@ -74,7 +74,6 @@ export function CreateContactDialog({
       open={open}
       onOpenChange={onOpenChange}
       title={title ?? t.createTitle}
-      description={t.createDescription}
       closeLabel={t.close}
     >
       {open && (

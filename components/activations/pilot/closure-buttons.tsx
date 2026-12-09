@@ -17,12 +17,7 @@ export function CloseActivationButton(props: {
   reserves: { key: string; count?: number; label: string }[];
 }) {
   return (
-    <DialogButton
-      label={t.close}
-      variant="default"
-      title={t.closeTitle}
-      description={t.closeDescription}
-    >
+    <DialogButton label={t.close} variant="default" title={t.closeTitle}>
       {(close) => <ClosureForm {...props} onDone={close} />}
     </DialogButton>
   );
@@ -36,11 +31,7 @@ export function ReopenActivationButton({
   activationId: string;
 }) {
   return (
-    <DialogButton
-      label={t.reopen}
-      title={t.reopenTitle}
-      description={t.reopenDescription}
-    >
+    <DialogButton label={t.reopen} title={t.reopenTitle}>
       {(close) => (
         <ReasonForm
           label={t.reopenReason}

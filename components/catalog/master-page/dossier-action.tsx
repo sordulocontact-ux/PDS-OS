@@ -61,7 +61,6 @@ export function DossierAction({
     target.kind === "title"
       ? {
           title: fr.records.edit.title.master,
-          description: fr.records.edit.description.master,
           body: (
             <MasterEditForm
               masterId={masterId}
@@ -73,7 +72,6 @@ export function DossierAction({
       : target.kind === "rights"
         ? {
             title: t.rights.editTitle,
-            description: t.rights.formDescription,
             body: (
               <RightsForm
                 masterId={masterId}
@@ -86,7 +84,6 @@ export function DossierAction({
         : target.kind === "contributor"
           ? {
               title: t.credits.addTitle,
-              description: t.credits.formDescription,
               body: (
                 <ContributorForm
                   masterId={masterId}
@@ -98,7 +95,6 @@ export function DossierAction({
             }
           : {
               title: t.splits.addTitle,
-              description: t.splits.formDescription,
               body: (
                 <SplitForm
                   masterId={masterId}
@@ -120,7 +116,6 @@ export function DossierAction({
         open={open}
         onOpenChange={setOpen}
         title={dialog.title}
-        description={dialog.description}
         closeLabel={t.form.close}
       >
         {open && dialog.body}

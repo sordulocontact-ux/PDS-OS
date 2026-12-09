@@ -7,7 +7,8 @@ import { useState } from "react";
 import { ContractFilePreview } from "@/components/contracts/contract-file-preview";
 import { ContractForm } from "@/components/contracts/contract-form";
 import { fileImportedContract } from "@/components/contracts/file-imported-contract";
-import { FileDropZone } from "@/components/ui/file-drop-zone";
+import { DocumentSplit } from "@/components/ui/document-split";
+import { DocumentStart } from "@/components/ui/document-start";
 import { toast } from "@/components/ui/toast";
 import { routes } from "@/lib/auth/redirects";
 import {
@@ -128,13 +129,14 @@ export function ContractImport({
 
   if (!dropped)
     return (
-      <FileDropZone
-        label={reading ? t.reading : t.drop}
+      <DocumentStart
+        label={t.drop}
         hint={t.dropHint}
         accept={CONTRACT_FILE_ACCEPT}
         icon={IconFile}
-        disabled={reading}
-        onFiles={([file]) => void drop(file)}
+        reading={reading}
+        readingLabel={t.reading}
+        onFile={(file) => void drop(file)}
       />
     );
 
@@ -142,46 +144,47 @@ export function ContractImport({
   return (
     // The form first on a phone, the document under it; side by side on a
     // wide screen, the document as tall as the modal allows.
-    <div className="flex flex-col gap-6 lg:h-[calc(100dvh-8.5rem)] lg:flex-row-reverse">
-      <div className="flex flex-col lg:w-[22rem] lg:shrink-0 lg:overflow-y-auto">
-        <ContractForm
-          // Another file: its own values, the form filled again.
-          key={`${file.name}-${file.lastModified}-${file.size}`}
-          options={options}
-          stay
-          existing
-          document={{
-            label: t.document,
-            hint: t.documentHint,
-            accept: CONTRACT_FILE_ACCEPT,
-            file,
-            onFile: (chosen) => void drop(chosen),
-          }}
-          initial={{
-            title:
-              known && !prefill.titleFromText ? known.title : prefill.title,
-            type: known?.type ?? prefill.type,
-            // What the deal says wins; the file fills what it does not.
-            artistId: known?.artistId ?? prefill.artistId,
-            projectId: projectId ?? known?.projectId ?? prefill.projectId,
-            startsOn: prefill.startsOn,
-            endsOn: prefill.endsOn,
-          }}
-          // The dates the document states (import-dates.ts), corrigible.
-          signedOn={prefill.signedOn}
-          onCancel={onCancel}
-          onSaved={(id, chosen, signedOn) =>
-            onSaved
-              ? onSaved(id, chosen, signedOn)
-              : void saved(id, chosen, signedOn)
-          }
+    <DocumentSplit
+      mobile="below"
+      document={
+        <ContractFilePreview
+          file={file}
+          text={dropped.text}
+          font={dropped.font}
         />
-      </div>
-      <ContractFilePreview
-        file={file}
-        text={dropped.text}
-        font={dropped.font}
+      }
+    >
+      <ContractForm
+        // Another file: its own values, the form filled again.
+        key={`${file.name}-${file.lastModified}-${file.size}`}
+        options={options}
+        stay
+        existing
+        document={{
+          label: t.document,
+          hint: t.documentHint,
+          accept: CONTRACT_FILE_ACCEPT,
+          file,
+          onFile: (chosen) => void drop(chosen),
+        }}
+        initial={{
+          title: known && !prefill.titleFromText ? known.title : prefill.title,
+          type: known?.type ?? prefill.type,
+          // What the deal says wins; the file fills what it does not.
+          artistId: known?.artistId ?? prefill.artistId,
+          projectId: projectId ?? known?.projectId ?? prefill.projectId,
+          startsOn: prefill.startsOn,
+          endsOn: prefill.endsOn,
+        }}
+        // The dates the document states (import-dates.ts), corrigible.
+        signedOn={prefill.signedOn}
+        onCancel={onCancel}
+        onSaved={(id, chosen, signedOn) =>
+          onSaved
+            ? onSaved(id, chosen, signedOn)
+            : void saved(id, chosen, signedOn)
+        }
       />
-    </div>
+    </DocumentSplit>
   );
 }

@@ -1,9 +1,10 @@
--- Images joined to a question to PO: uploaded into one's own folder only,
+-- Images and tables (.xlsx, .csv) joined to a question to PO: uploaded into
+-- one's own folder only,
 -- read by their sender only (not even the general director). Removal goes
 -- through the Storage API (a direct delete is refused by Storage itself).
 -- Run with `supabase test db`.
 begin;
-select plan(4);
+select plan(6);
 
 -- Fixtures ------------------------------------------------------------------
 create function pg_temp.new_user(p_email text) returns uuid language plpgsql as $$
@@ -41,12 +42,23 @@ grant execute on function pg_temp.id_of(text) to authenticated;
 
 insert into vars values
   ('own', pg_temp.id_of('author_person') || '/' || gen_random_uuid() || '.jpg'),
-  ('theirs', pg_temp.id_of('director_person') || '/' || gen_random_uuid() || '.jpg');
+  ('theirs', pg_temp.id_of('director_person') || '/' || gen_random_uuid() || '.jpg'),
+  ('own_sheet', pg_temp.id_of('author_person') || '/' || gen_random_uuid() || '.xlsx');
+
+-- Types (checked by the Storage API on upload) ---------------------------------
+select ok((select allowed_mime_types @> array[
+             'image/jpeg',
+             'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet',
+             'text/csv']
+             from storage.buckets where id = 'assistant-images'),
+          'the bucket takes images, Excel and CSV tables');
 
 -- Upload ----------------------------------------------------------------------
 select pg_temp.act_as(pg_temp.id_of('author'));
 select lives_ok($$ insert into storage.objects (bucket_id, name) values ('assistant-images', (select v from vars where k = 'own')) $$,
                 'a member uploads an image into their own folder');
+select lives_ok($$ insert into storage.objects (bucket_id, name) values ('assistant-images', (select v from vars where k = 'own_sheet')) $$,
+                'and a table into the same folder');
 select throws_ok($$ insert into storage.objects (bucket_id, name) values ('assistant-images', (select v from vars where k = 'theirs')) $$,
                  '42501', null, 'never into someone else''s folder');
 select is((select count(*)::int from storage.objects

@@ -2,6 +2,7 @@ import { contractFileName } from "@/components/legal/contracts/contract-document
 import type { PortalCardItem } from "@/components/portal/portal-sections";
 import { FactRow, FactRows } from "@/components/ui/fact-row";
 import { PdfExportButton } from "@/components/ui/pdf-export-button";
+import { ToneCallout } from "@/components/ui/tone-callout";
 import { legalDocuments } from "@/lib/i18n/fr/legal-documents";
 import { signedReturns } from "@/lib/i18n/fr/signed-returns";
 import type {
@@ -81,10 +82,10 @@ function contractCard(
         </p>
       ) : c.status === "sent" ? (
         <>
-          <p className="text-muted-foreground">
+          <ToneCallout tone="info">
             {sentLine && `${sentLine} `}
             {c2.sign}
-          </p>
+          </ToneCallout>
           <FactRows>
             <FactRow
               label={c2.document}
@@ -103,9 +104,9 @@ function contractCard(
           />
         </>
       ) : (
-        <p className="text-muted-foreground">
+        <ToneCallout tone="info">
           {c.status === "approved" ? c2.approved : c2.preparing}
-        </p>
+        </ToneCallout>
       ),
   };
 }
@@ -136,7 +137,7 @@ function bulletinCard(
         </p>
       ) : (
         <>
-          <p className="text-muted-foreground">{b2.intro(b.title)}</p>
+          <ToneCallout tone="info">{b2.intro(b.title)}</ToneCallout>
           <FactRows>
             <FactRow
               label={b2.document}

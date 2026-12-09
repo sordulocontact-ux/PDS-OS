@@ -77,10 +77,10 @@ export function TemplateRequestCard({
       <DecisionPanel
         id={`template-${request.id}`}
         title={null}
+        // What is wrong is asked after « Refuser le modèle », in its modal
+        // (proto validé le 07/12/2026), never a field at rest.
+        reasonInDialog
         commentLabel={t.refuseWhy}
-        commentHint={t.refuseHint(request.createdBy)}
-        commentPlaceholder={t.refusePlaceholder}
-        commentRequired={t.refuseMissing}
         outcomes={[
           { kind: "approve", label: t.validate, done: t.validated },
           { kind: "refuse", label: t.refuse, done: t.refused },

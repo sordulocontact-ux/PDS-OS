@@ -6,7 +6,7 @@ import { requireApproved } from "@/lib/auth/dal";
 import { assessFraming } from "@/lib/framing/assess";
 import { framingJourney } from "@/lib/framing/journey";
 import { framingStarted, loadFramingKnowledge } from "@/lib/framing/knowledge";
-import { toVerify } from "@/lib/framing/verify";
+import { briefModel } from "@/lib/framing/brief-form";
 import { workflowsToLaunch } from "@/lib/framing/plan-to-launch";
 import { framingIntel } from "@/lib/i18n/fr/framing-intel";
 import { loadLaunchedPlan, projectPlanRow } from "@/lib/plan/queries";
@@ -91,7 +91,7 @@ async function loadPlanLaunch(
 }
 
 /**
- * Everything the four steps of the Cadrage share, read once per request:
+ * Everything the three steps of the Cadrage share, read once per request:
  * access, the project, what PO knows (FramingKnowledge and its
  * assessment), the framing call, the plan, and the journey for the person
  * looking. Null when the project cannot be read or is not launched.
@@ -100,7 +100,7 @@ export const framingJourneyContext = trackedCache(
   // « -2 » (PDS MIC 3, 02, 28/11/2026): what PO knows now holds each
   // person's contract (project_agreement_natures); a view kept in the
   // database before did not read it and would never be refreshed by it.
-  byProjectVersion("framing-context-2", async (projectId: string) => {
+  byProjectVersion("framing-context-3", async (projectId: string) => {
     const [access, project] = await allInOrder([
       requireApproved(),
       getProject(projectId),
@@ -113,9 +113,9 @@ export const framingJourneyContext = trackedCache(
     ]);
     if (!k) return null;
     const assessment = assessFraming(k);
-    // PO's proposals checked in the list, apart from the box's questions.
-    const verify = toVerify(assessment, k);
-    const verified = new Set(verify.map((q) => q.key));
+    // The Brief form (lib/framing/brief-form.ts): its lines and what holds
+    // its send back, one computation for the page and the journey.
+    const model = briefModel(k, assessment);
     const stage = k.framing.stage?.state ?? "not_started";
     const canEdit = canEditProject(access, project);
     const viewerName =
@@ -150,14 +150,6 @@ export const framingJourneyContext = trackedCache(
         : null,
       startedDirect: framingStarted(k),
       stage,
-      dimensions: {
-        open:
-          assessment.blocking.filter((q) => !verified.has(q.key)).length +
-          assessment.conflicts.length,
-        verify: verified.size,
-        ready: assessment.ready,
-        confirmed: assessment.counts.known,
-      },
       brief: latest ? { version: latest.version, state: latest.state } : null,
       plan,
     });
@@ -166,7 +158,7 @@ export const framingJourneyContext = trackedCache(
       project,
       k,
       assessment,
-      verify,
+      model,
       stage,
       canEdit,
       viewerName,

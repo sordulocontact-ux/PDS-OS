@@ -6,6 +6,8 @@
     "dev": "next dev",
     "build": "next build",
     "start": "next start",
+    "desktop:dev": "cd desktop && tauri dev",
+    "desktop:build": "cd desktop && tauri build",
     "lint": "eslint",
     "typecheck": "next typegen && tsc --noEmit",
     "format": "prettier --write .",
@@ -16,6 +18,7 @@
     "db:types:preprod": "supabase gen types typescript --project-id xluuruuzfohfixzaoxmu > lib/supabase/database.types.ts",
     "preprod:reset": "bash scripts/preprod-reset.sh",
     "eval:po": "node --env-file=.env.local scripts/eval-po.mjs",
+    "test": "node --conditions=react-server --disable-warning=MODULE_TYPELESS_PACKAGE_JSON --test scripts/*.test.mjs",
     "email:templates": "node --disable-warning=MODULE_TYPELESS_PACKAGE_JSON scripts/email-templates.mjs",
     "prepare": "simple-git-hooks"
   },
@@ -53,6 +56,7 @@
   },
   "devDependencies": {
     "@tailwindcss/postcss": "^4",
+    "@tauri-apps/cli": "2.12.5",
     "@types/mailparser": "^3.9.0",
     "@types/node": "^20",
     "@types/nodemailer": "8.0.2",

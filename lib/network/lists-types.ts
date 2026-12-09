@@ -1,12 +1,43 @@
 // Lists of contacts of the Réseau (Ibé, 18/11/2026; migration
 // 20261120160101_network_lists.sql): shared by the server and the client.
 
-/** Each person's reply: Ibé's hourglass (waiting) and green tick. */
-export const NETWORK_LIST_REPLIES = ["waiting", "replied"] as const;
+/** Each person's follow-up (Ibé, 30/11/2026): not contacted yet, contacted
+ * (by whom and when), replied (his green tick). */
+export const NETWORK_LIST_REPLIES = [
+  "to_contact",
+  "contacted",
+  "replied",
+] as const;
 export type NetworkListReply = (typeof NETWORK_LIST_REPLIES)[number];
 
 export const asNetworkListReply = (value: string): NetworkListReply =>
-  value === "replied" ? "replied" : "waiting";
+  NETWORK_LIST_REPLIES.find((r) => r === value) ?? "to_contact";
+
+/** The follow-up asked for in a list's URL (?suivi=), null for everyone.
+ * Here and not beside the filter: the page (server) calls it. */
+export const asFollowFilter = (value: unknown): NetworkListReply | null =>
+  NETWORK_LIST_REPLIES.find((reply) => reply === value) ?? null;
+
+/** One click on the follow-up: the next state, then back to the start. */
+export const nextNetworkListReply = (
+  reply: NetworkListReply,
+): NetworkListReply =>
+  reply === "to_contact"
+    ? "contacted"
+    : reply === "contacted"
+      ? "replied"
+      : "to_contact";
+
+/** How many people of a list stand in each state. */
+export type NetworkListCounts = Record<NetworkListReply, number>;
+
+export function countNetworkListReplies(
+  replies: readonly NetworkListReply[],
+): NetworkListCounts {
+  const counts: NetworkListCounts = { to_contact: 0, contacted: 0, replied: 0 };
+  for (const reply of replies) counts[reply] += 1;
+  return counts;
+}
 
 /** For its author alone, shared and waiting for the direction, validated. */
 export type NetworkListState = "private" | "toValidate" | "validated";
@@ -41,9 +72,12 @@ export type NetworkListItem = {
   name: string;
   state: NetworkListState;
   owner: Person;
-  // Its live contacts, by name.
+  // Its live contacts, by name, and their ids in the same order.
   contactNames: string[];
+  contactIds: string[];
   replied: number;
+  // How many stand in each state of the follow-up.
+  counts: NetworkListCounts;
   updatedAt: string;
 };
 
@@ -54,10 +88,13 @@ export type NetworkListOption = {
   state: NetworkListState;
 };
 
-/** A person of a list, with its reply. */
+/** A person of a list, with its follow-up: who contacted her and when
+ * (null while « to contact », and for a contact nobody recorded). */
 export type NetworkListMember = {
   contactId: string;
   reply: NetworkListReply;
+  contactedBy: Person | null;
+  contactedAt: string | null;
 };
 
 export type NetworkListDetail = {

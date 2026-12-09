@@ -6,13 +6,26 @@
 import { shortDay } from "@/lib/calls/prep/dates";
 import type { MeetingData, MeetingLine } from "@/lib/calls/meeting/types";
 import { meeting } from "@/lib/i18n/fr/meeting";
+import { withoutMarkdownMarks } from "@/lib/utils/markdown-marks";
 
 const fr = { meeting };
 
-const settledText = (line: MeetingLine) => line.became ?? line.text;
+// An e-mail is plain text: the model's « **gras** » never goes out as stars.
+const settledText = (line: MeetingLine) =>
+  withoutMarkdownMarks(line.became ?? line.text);
 const kept = (line: MeetingLine) =>
   (line.state.kind === "confirmed" || line.state.kind === "corrected") &&
   !line.internal;
+
+/**
+ * The exchange said something the summary can give: at least one line of
+ * its report, settled and kept (Sacha 04/12/2026: « dans le mail c'est écrit
+ * qu'on donne les choses enregistrées mais c'était vide » — a mail never
+ * announces what it does not have). `lines` are the report's own, before a
+ * module adds what follows (« Le Brief part en validation »): without one,
+ * no summary is offered at all.
+ */
+export const summaryHasContent = (lines: MeetingLine[]) => lines.some(kept);
 
 /** « Bonjour à tous, … Décisions : — … / À confirmer : … / Prochaines étapes : … ». */
 export function summaryDraft(
@@ -36,13 +49,17 @@ export function summaryDraft(
       ),
     ],
   ] as const;
-  const body = parts
-    .filter(([, list]) => list.length > 0)
+  const filled = parts.filter(([, list]) => list.length > 0);
+  const body = filled
     .map(([title, list]) => `${title}\n${list.join("\n")}`)
     .join("\n\n");
+  // The opening announces only what follows: what was retained when there
+  // is some, else what comes next, else nothing.
+  const said = filled.some(([title]) => title !== t.next);
+  const announce = said ? t.retained : filled.length ? t.nextOnly : null;
   return [
     t.hello,
-    t.thanks(meeting.noun, shortDay(meeting.occurredAt)),
+    t.thanks(meeting.noun, shortDay(meeting.occurredAt), announce),
     body,
     signature ?? "",
   ]

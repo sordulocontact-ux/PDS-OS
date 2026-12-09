@@ -99,9 +99,9 @@ async function participationContact(
 }
 
 /**
- * « Caler le call » of a deal (Ibé 18/11/2026), for the project's owner who
- * reads it (`deal.canPlanCall`): its negotiator's free slots, else every
- * negotiator's to choose from; null for anyone else.
+ * « Caler le call » of a deal (Ibé 18/11/2026), for its negotiator or the
+ * direction (`deal.canPlanCall`, PDS MIC 20261204100101): its negotiator's
+ * free slots, else every negotiator's to choose from; null for anyone else.
  */
 export async function loadDealNegotiationCall(
   deal: Deal,

@@ -1,6 +1,8 @@
 import { MissingStemsRow } from "@/components/master-workflow/round/stems-row";
 import { DocumentCard } from "@/components/ui/document-card";
-import { FactRow, FactRows } from "@/components/ui/fact-row";
+import { DocumentSection } from "@/components/ui/document-section";
+import { FactRows } from "@/components/ui/fact-row";
+import { ViewLink } from "@/components/ui/view-link";
 import { masterJourney } from "@/lib/i18n/fr/master-journey";
 import { masterRound } from "@/lib/i18n/fr/master-round";
 import { masterWorkflow } from "@/lib/i18n/fr/master-workflow";
@@ -14,13 +16,13 @@ const fr = { masterJourney, masterRound, masterWorkflow };
 const t = fr.masterRound;
 
 /**
- * The package exactly as the engineer will get it, before it leaves (proto
- * « Dossier pour le mixeur », a document card): each title with its source
- * and its stems, then what the Brief asks, one fact per line with where it
- * comes from. A title without stems: its row adds them (MissingStemsRow);
- * without its source (or mix final), its row names it and opens that
- * title's step where it is given (audit du 29/11/2026). The rates never
- * appear: they stay internal.
+ * The package exactly as the engineer will get it, before it leaves, read
+ * as a document (audit Master du 04/12/2026, M-G7: a grid of nine rows with
+ * their ⓘ and a sentence « Calculé à partir du Brief… »): « Dossier pour
+ * Karim Haddou », one section per title (its source, its stems — missing,
+ * the row adds them), then Direction, Livraison, Dates and the message, as
+ * sentences. A title without its source (or mix final) says it and opens
+ * that title's step. The rates never appear: they stay internal.
  */
 export function PackagePreview({ view }: { view: StepView }) {
   const d = t.dossier;
@@ -46,75 +48,81 @@ export function PackagePreview({ view }: { view: StepView }) {
     : [];
   if (role === "mix" && view.releaseDue)
     dates.push(d.release(formatDay(view.releaseDue)));
-
+  const delivery = [
+    role === "mix" && brief && brief.deliverables.length > 0
+      ? `${d.deliverables} : ${brief.deliverables
+          .map((key) => fr.masterWorkflow.brief.deliverables[key])
+          .join(", ")}`
+      : null,
+    brief?.formats ? `${d.formats} : ${brief.formats}` : null,
+    role === "mix" && brief?.revisions != null
+      ? `${d.revisions} : ${brief.revisions}`
+      : null,
+  ].filter((line): line is string => line !== null);
   return (
     <DocumentCard
-      name={t.package.title[role]}
-      line={view.engineer ? d.line(view.engineer.name) : d.lineNoEngineer}
+      name={
+        view.engineer
+          ? d.documentFor(view.engineer.name)
+          : t.package.title[role]
+      }
     >
-      <FactRows className="rounded-none border-0">
+      <div className="flex flex-col px-4 pb-2">
         {view.titles.map((title) => (
-          <TitleRows key={title.id} title={title} view={view} />
+          <TitleSection key={title.id} title={title} view={view} />
         ))}
         {role === "mix" && (
-          <FactRow
-            label={
+          <DocumentSection
+            id={`package-direction-${role}`}
+            title={
               view.titles.some((x) => x.own) ? d.directionCommon : d.direction
             }
-            value={groups.length ? <DirectionGroups groups={groups} /> : null}
-            missing={groups.length === 0}
-            source={groups.length ? d.from.brief : null}
-          />
+          >
+            {groups.length ? (
+              <DirectionGroups groups={groups} />
+            ) : (
+              <p className="text-body-sm font-semibold text-error">
+                {d.noDirection}
+              </p>
+            )}
+          </DocumentSection>
         )}
-        {role === "mix" && brief && brief.deliverables.length > 0 && (
-          <FactRow
-            label={d.deliverables}
-            value={brief.deliverables
-              .map((key) => fr.masterWorkflow.brief.deliverables[key])
-              .join(", ")}
-            source={d.from.brief}
-          />
-        )}
-        {brief?.formats && (
-          <FactRow
-            label={d.formats}
-            value={brief.formats}
-            source={d.from.brief}
-          />
+        {delivery.length > 0 && (
+          <DocumentSection id={`package-delivery-${role}`} title={d.delivery}>
+            <Lines lines={delivery} />
+          </DocumentSection>
         )}
         {dates.length > 0 && (
-          <FactRow
-            label={d.dates}
-            value={
-              <span className="flex flex-col">
-                {dates.map((line) => (
-                  <span key={line}>{line}</span>
-                ))}
-              </span>
-            }
-            source={d.from.brief}
-          />
-        )}
-        {role === "mix" && brief?.revisions != null && (
-          <FactRow
-            label={d.revisions}
-            value={String(brief.revisions)}
-            source={d.from.brief}
-          />
+          <DocumentSection id={`package-dates-${role}`} title={d.dates}>
+            <Lines lines={dates} />
+          </DocumentSection>
         )}
         {brief?.message && (
-          <FactRow
-            label={d.message[role]}
-            value={<span className="whitespace-pre-line">{brief.message}</span>}
-            source={d.from.brief}
-          />
+          <DocumentSection
+            id={`package-message-${role}`}
+            title={d.message[role]}
+          >
+            <p className="text-body-sm whitespace-pre-line">{brief.message}</p>
+          </DocumentSection>
         )}
-      </FactRows>
+      </div>
     </DocumentCard>
   );
 }
 
-function TitleRows({
+/** Lines of a section, as sentences. */
+function Lines({ lines }: { lines: string[] }) {
+  return (
+    <ul className="flex flex-col gap-1 text-body-sm">
+      {lines.map((line) => (
+        <li key={line}>{line}</li>
+      ))}
+    </ul>
+  );
+}
+
+/** One title of the package: its source, its stems, its own direction. */
+function TitleSection({
   title,
   view,
 }: {
@@ -124,62 +132,40 @@ function TitleRows({
   const d = t.dossier;
   const role = view.role;
   return (
-    <>
-      {role === "mix" && (
-        <FactRow
-          label={d.title.mix}
-          value={d.titleValue(title.title, title.artists)}
-          source={d.from.catalog}
-        />
+    <DocumentSection
+      id={`package-title-${title.id}`}
+      title={d.titleValue(title.title, title.artists)}
+    >
+      {title.source ? (
+        <p className="text-body-sm">
+          {`${d.source[role]} : ${title.source.fileName}`}
+        </p>
+      ) : (
+        <ViewLink
+          href={`${masterStepHref(view.projectId, role === "mix" ? "source" : "mix")}?titre=${title.id}`}
+          className="text-body-sm font-semibold text-error underline-offset-2 hover:underline"
+        >
+          {fr.masterJourney.packageMissing[role](title.title)}
+        </ViewLink>
       )}
-      <FactRow
-        label={d.source[role]}
-        value={
-          title.source
-            ? role === "mastering"
-              ? d.titleValue(title.title, title.source.fileName)
-              : title.source.fileName
-            : null
-        }
-        missing={!title.source}
-        missingLabel={fr.masterJourney.packageMissing[role](title.title)}
-        href={
-          title.source
-            ? null
-            : `${masterStepHref(view.projectId, role === "mix" ? "source" : "mix")}?titre=${title.id}`
-        }
-        source={
-          title.source
-            ? role === "mix"
-              ? d.from.source
-              : d.from.mixFinal
-            : null
-        }
-      />
       {role === "mix" &&
         (title.stems > 0 ? (
-          <FactRow
-            label={d.stems}
-            value={t.before.stemsCount(title.stems)}
-            source={d.from.stems}
-          />
+          <p className="text-body-sm">
+            {`${d.stems} : ${t.before.stemsCount(title.stems)}`}
+          </p>
         ) : (
-          <MissingStemsRow
-            organizationId={view.organizationId}
-            masterId={title.id}
-            title={title.title}
-          />
+          <FactRows>
+            <MissingStemsRow
+              organizationId={view.organizationId}
+              masterId={title.id}
+              title={title.title}
+            />
+          </FactRows>
         ))}
-      {/* A collective's title with its own artistic direction (PDS MIC 3,
-          04): among the title's rows, the common one below. */}
       {role === "mix" && title.own && (
-        <FactRow
-          label={d.direction}
-          value={<DirectionGroups groups={directionGroups(title.own)} />}
-          source={d.from.brief}
-        />
+        <DirectionGroups groups={directionGroups(title.own)} />
       )}
-    </>
+    </DocumentSection>
   );
 }
 

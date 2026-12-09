@@ -11,8 +11,14 @@ import { cn } from "@/lib/utils";
 const fr = { legalContracts, legalForms, masterPage };
 
 /** The person's roles, as their credits say them. */
-export const rolesOf = (row: Pick<AgreementRow, "creditRoles">) =>
+// Their credits, else their roles in the legal file (a studio added
+// without a credit was said « Artiste interprète », seen 06/12/2026).
+export const rolesOf = (
+  row: Pick<AgreementRow, "creditRoles"> &
+    Partial<Pick<AgreementRow, "formRoles">>,
+) =>
   row.creditRoles.map((r) => fr.masterPage.credits.roles[r]).join(", ") ||
+  (row.formRoles ?? []).map((r) => fr.legalForms.roles[r]).join(", ") ||
   fr.legalForms.roles.performer;
 
 // One grid for the whole list on a wide screen (Personne · Fiche · Décision

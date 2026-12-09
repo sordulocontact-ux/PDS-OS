@@ -1,18 +1,11 @@
 import { AudioPlayer } from "@/components/ui/audio-player";
-import type { CallDetail } from "@/lib/calls/queries";
-import { formatMegabytes } from "@/lib/calls/format";
 import { calls } from "@/lib/i18n/fr/calls";
 
 const fr = { calls };
 
-/** The stored recording, to listen back: each take in order when in parts. */
-export function CallAudio({
-  call,
-  audioUrls,
-}: {
-  call: CallDetail;
-  audioUrls: Array<string | null>;
-}) {
+/** The stored recording, to listen back: each take in order when in parts.
+ * No file type or size under it (Sacha 04/12/2026, nothing for machines). */
+export function CallAudio({ audioUrls }: { audioUrls: Array<string | null> }) {
   const t = fr.calls.audio;
   const parts = audioUrls.length > 1;
   return (
@@ -33,11 +26,6 @@ export function CallAudio({
             )}
           </div>
         ))
-      )}
-      {call.audioBytes !== null && (
-        <p className="text-xs text-muted-foreground">
-          {call.audioMime} · {t.size(formatMegabytes(call.audioBytes))}
-        </p>
       )}
     </div>
   );

@@ -41,6 +41,9 @@ export type IntakeKnowledge = {
   answers: Map<string, { text: string; facts: ProposedFact[] }>;
   // What the Cadrage established, by question and title (answerKey).
   cadrage: Map<string, string>;
+  // Those of them that settle their question (a « none », words saying
+  // nothing): not asked again (Sacha, 03/12/2026).
+  cadrageSettled: Set<string>;
   // Who each title and the Cadrage already name, by title.
   known: Map<string, KnownPerson[]>;
   // A collective's main artist, left out of `known`: said once.
@@ -93,12 +96,18 @@ export function intakeQuestions(k: IntakeKnowledge): IntakeQuestion[] {
     return known && !q.answered ? [] : [q];
   };
 
+  const settled = (key: QuestionKey, masterId: string | null) =>
+    k.cadrageSettled.has(answerKey(key, masterId));
   return [
     ...k.titles.flatMap((title) => [
       ...answeredOr("contributors", title, k.creditedTitles.has(title.id)),
-      question("third_party", title),
+      ...answeredOr("third_party", title, settled("third_party", title.id)),
     ]),
-    ...answeredOr("agreements", null, k.hasContract),
+    ...answeredOr(
+      "agreements",
+      null,
+      k.hasContract || settled("agreements", null),
+    ),
     ...k.titles.flatMap((title) =>
       answeredOr("publisher", title, k.publishedTitles.has(title.id)),
     ),
@@ -111,6 +120,13 @@ export function notAskedQuestions(k: IntakeKnowledge): NotAskedQuestion[] {
   const t = fr.legal.intake.notAsked;
   const unanswered = (key: QuestionKey, masterId: string | null) =>
     !k.answers.has(answerKey(key, masterId));
+  // The Cadrage's words, its « none » said as the answer would be.
+  const cadrageSaid = (key: QuestionKey, masterId: string | null) => {
+    const said = k.cadrage.get(answerKey(key, masterId)) ?? null;
+    return said === fr.legal.intake.cadrageNone[key]
+      ? fr.legal.intake.none[key]
+      : said;
+  };
   return [
     ...(k.mainArtist && k.titles.length > 0
       ? [
@@ -138,6 +154,20 @@ export function notAskedQuestions(k: IntakeKnowledge): NotAskedQuestion[] {
           (k.known.get(title.id) ?? []).map((p) => p.name).join(", ") || null,
         source: t.sources.credits,
       })),
+    // What the Cadrage already settled, in its words (Sacha, 03/12/2026).
+    ...k.titles
+      .filter(
+        (title) =>
+          k.cadrageSettled.has(answerKey("third_party", title.id)) &&
+          unanswered("third_party", title.id),
+      )
+      .map((title) => ({
+        key: "third_party" as const,
+        masterId: title.id,
+        title: title.title,
+        value: cadrageSaid("third_party", title.id),
+        source: t.sources.cadrage,
+      })),
     ...(k.hasContract && unanswered("agreements", null)
       ? [
           {
@@ -148,7 +178,18 @@ export function notAskedQuestions(k: IntakeKnowledge): NotAskedQuestion[] {
             source: t.sources.contracts,
           },
         ]
-      : []),
+      : k.cadrageSettled.has(answerKey("agreements", null)) &&
+          unanswered("agreements", null)
+        ? [
+            {
+              key: "agreements" as const,
+              masterId: null,
+              title: null,
+              value: cadrageSaid("agreements", null),
+              source: t.sources.cadrage,
+            },
+          ]
+        : []),
     ...k.titles
       .filter(
         (title) =>

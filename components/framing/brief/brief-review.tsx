@@ -41,7 +41,6 @@ export function BriefReview({
   snapshot: BriefSnapshot;
   card: {
     title: string;
-    meta: string;
     status: { tone: Tone; label: string };
     actions?: React.ReactNode;
     changes?: string | null;
@@ -154,7 +153,6 @@ export function BriefReview({
   return (
     <BriefDocument
       title={card.title}
-      meta={card.meta}
       status={card.status}
       actions={card.actions}
       changes={card.changes}

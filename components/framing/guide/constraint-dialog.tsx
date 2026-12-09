@@ -3,12 +3,12 @@
 import { useState } from "react";
 
 import { FormMessage } from "@/components/auth/form-message";
+import { TextareaField } from "@/components/auth/textarea-field";
 import { OptionSelect } from "@/components/framing/option-select";
 import { useFramingAction } from "@/components/framing/use-framing-action";
 import { Button } from "@/components/ui/button";
 import { FormDialog } from "@/components/ui/form-dialog";
-import { Label } from "@/components/ui/label";
-import { Textarea } from "@/components/ui/textarea";
+import { FormRow, FormRows } from "@/components/ui/form-row";
 import {
   addConstraint,
   updateConstraint,
@@ -51,7 +51,6 @@ export function ConstraintDialog({
       open={open}
       onOpenChange={onOpenChange}
       title={constraint ? t.editTitle : t.add}
-      description={constraint ? t.editDescription : t.addDescription}
       closeLabel={fr.framingGuide.close}
     >
       <ConstraintForm
@@ -109,33 +108,31 @@ function ConstraintForm({
         );
       }}
     >
-      {scope === "budget" && (
-        <div className="grid gap-1.5">
-          <Label htmlFor="constraint-type" required>
-            {t.type}
-          </Label>
-          <OptionSelect
-            id="constraint-type"
-            required
-            label={t.type}
-            options={budgetTypes}
-            value={type}
-            onChange={(v) => isConstraintType(v) && setType(v)}
-          />
-        </div>
-      )}
-      <div className="grid gap-1.5">
-        <Label htmlFor="constraint-text" required>
-          {t.text}
-        </Label>
-        <Textarea
+      <FormRows>
+        {scope === "budget" && (
+          <FormRow label={t.type} htmlFor="constraint-type" required>
+            <OptionSelect
+              id="constraint-type"
+              required
+              label={t.type}
+              options={budgetTypes}
+              value={type}
+              onChange={(v) => isConstraintType(v) && setType(v)}
+              fill
+            />
+          </FormRow>
+        )}
+        <TextareaField
           id="constraint-text"
+          name="text"
+          label={t.text}
+          aria-required
           value={text}
           onChange={(e) => setText(e.target.value)}
           rows={3}
           autoFocus
         />
-      </div>
+      </FormRows>
       {error && <FormMessage kind="error">{error}</FormMessage>}
       <div className="flex flex-wrap gap-2">
         <Button

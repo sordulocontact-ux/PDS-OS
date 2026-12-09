@@ -2,11 +2,10 @@
 
 import { useMemo, useState } from "react";
 
-import { FieldError } from "@/components/auth/form-message";
 import { CreateArtistDialog } from "@/components/catalog/create-artist-dialog";
 import { SearchPicker } from "@/components/catalog/search-picker";
 import { NameChip, NameChips } from "@/components/ui/name-chip";
-import { RequiredMark } from "@/components/ui/required-mark";
+import { FieldFrame } from "@/components/ui/form-layout";
 import type { ArtistOption } from "@/lib/catalog/types";
 import { artistSelections } from "@/lib/i18n/fr/artist-selections";
 
@@ -74,13 +73,18 @@ export function ArtistChoiceField({
     onChange(chosenIds.has(artist.id) ? value : [...value, artist]);
 
   return (
-    <fieldset className="flex flex-col gap-2">
-      <legend className="mb-1.5 text-sm font-medium">
-        {value.length > 0
+    <FieldFrame
+      label={
+        value.length > 0
           ? t.counted(legend ?? t.legend, value.length)
-          : (legend ?? t.legend)}
-        {required && <RequiredMark announce />}
-      </legend>
+          : (legend ?? t.legend)
+      }
+      required={required}
+      hint={hint}
+      error={error}
+      errorId={errorId}
+      className="gap-2"
+    >
       <SearchPicker
         // Emptied once an artist comes back from its dialog (ArtistPicker).
         key={created.length}
@@ -125,11 +129,6 @@ export function ArtistChoiceField({
           ) : null
         }
       />
-      {error ? (
-        <FieldError id={errorId}>{error}</FieldError>
-      ) : (
-        hint && <p className="text-xs text-muted-foreground">{hint}</p>
-      )}
       <CreateArtistDialog
         open={dialogName !== null}
         onOpenChange={(open) => !open && setDialogName(null)}
@@ -139,6 +138,6 @@ export function ArtistChoiceField({
           add(artist);
         }}
       />
-    </fieldset>
+    </FieldFrame>
   );
 }

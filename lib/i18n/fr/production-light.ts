@@ -78,7 +78,7 @@ export const productionLight = {
   },
   deposited: (who: string, at: string) => `Déposée par ${who} le ${at}`,
   read: (name: string, w: number, h: number) =>
-    `${name} · ${w} × ${h} px · lu par le code`,
+    `${name} · ${w} × ${h} px`,
   said: (who: string, text: string) => `${who} : « ${text} »`,
   deposit: {
     title: (n: number) => `Déposer la version V${n}`,
@@ -105,7 +105,7 @@ export const productionLight = {
     asked: "Modifications demandées",
   },
   control: {
-    auto: "Contrôlé par le code",
+    auto: "Contrôle technique",
     rules: {
       size: "3000 × 3000 px",
       format: "JPG ou PNG",

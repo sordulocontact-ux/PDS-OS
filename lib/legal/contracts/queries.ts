@@ -11,6 +11,7 @@ import {
   type StoredDecision,
 } from "@/lib/legal/contracts/mapping";
 import { loadAwaitingAgreements } from "@/lib/legal/title-contracts";
+import { linkedDealTerms } from "@/lib/legal/contracts/deal-terms";
 import { listTemplates } from "@/lib/legal/contracts/templates";
 import type { ValueContext } from "@/lib/legal/contracts/values";
 import { FORM_ROLES, type FormRole } from "@/lib/legal/forms/definition";
@@ -79,7 +80,7 @@ export async function loadAgreements(
     supabase
       .from("legal_agreement_needs")
       .select(
-        "id, contact_id, roles, template_id, fee_cents, contract_id, agreement_nature, contract_type",
+        "id, contact_id, roles, template_id, fee_cents, contract_id, agreement_nature, contract_type, typed_values",
       )
       .eq("project_id", project.id),
     supabase
@@ -161,7 +162,7 @@ export async function loadAgreements(
     contactIds.length > 0
       ? supabase
           .from("network_contacts")
-          .select("id, name, email, phone")
+          .select("id, name, email, phone, artist_id")
           .in("id", contactIds)
       : Promise.resolve({ data: [], error: null }),
     contactIds.length > 0
@@ -207,6 +208,26 @@ export async function loadAgreements(
     for (const title of artist.titles) addTitle(key, title);
   }
 
+  // A deal's terms, only for the people whose template asks one, not
+  // generated yet (a « Contrat d'artiste »).
+  const templateFields = new Map(templates.map((t) => [t.id, t.fields]));
+  const askDeal = new Set(
+    (needs.data ?? []).flatMap((n) =>
+      !n.contract_id &&
+      n.template_id &&
+      (templateFields.get(n.template_id) ?? []).some((f) =>
+        f.startsWith("deal."),
+      )
+        ? [n.contact_id]
+        : [],
+    ),
+  );
+  const dealTermsOf = await linkedDealTerms(
+    project.id,
+    (contacts.data ?? [])
+      .filter((c) => askDeal.has(c.id))
+      .map((c) => ({ id: c.id, artistId: c.artist_id })),
+  );
   const detailsOf = new Map(
     (details.data ?? []).map((d) => [d.contact_id, asText(d.details)]),
   );
@@ -220,6 +241,7 @@ export async function loadAgreements(
         phone: contact.phone,
       },
       details: detailsOf.get(contact.id) ?? {},
+      dealTerms: dealTermsOf.get(contact.id),
       creditRoles: person?.creditRoles ?? [],
       titles: person ? (titlesOf.get(person.key) ?? []) : [],
       project: { title: project.title, artistName: project.artistName },
@@ -284,6 +306,7 @@ export async function loadAgreements(
       contractId: n.contract_id,
       nature: isAgreementNature(n.agreement_nature) ? n.agreement_nature : null,
       contractType: n.contract_type,
+      typedValues: asText(n.typed_values),
     })),
     templates,
     contracts: rows.contracts.map((c) => ({

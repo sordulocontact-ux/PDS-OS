@@ -93,7 +93,6 @@ export function ShowsList({
           open
           onOpenChange={(next) => !next && setMoving(null)}
           title={t.form.moveTitle}
-          description={t.form.description}
           closeLabel={fr.dialogs.close}
         >
           <ShowForm

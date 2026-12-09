@@ -1,10 +1,11 @@
+import { masterJourney } from "@/lib/i18n/fr/master-journey";
 import { masterRound } from "@/lib/i18n/fr/master-round";
 import type { MixVersion } from "@/lib/master-workflow/mix-types";
 import type { RoundStepView } from "@/lib/master-workflow/round-step";
 
 import { PendingVersion } from "./pending-version";
 
-const fr = { masterRound };
+const fr = { masterJourney, masterRound };
 
 /**
  * The versions the viewer decides now: the latest of each title, undecided
@@ -34,13 +35,18 @@ export function RoundLead({
   versions,
   engineer,
   viewerIsOwner,
+  heading = false,
 }: {
   round: RoundStepView;
   versions: MixVersion[];
   engineer: string;
   viewerIsOwner: boolean;
+  // The only gesture of the step: « Valider le Mix V1 » above its card
+  // (proto), unless it is a working version, which cannot be validated.
+  heading?: boolean;
 }) {
   const several = round.versions.titles.length > 1;
+  const label = fr.masterJourney.versionLabel[round.stage];
   return (
     <div className="flex flex-col gap-5">
       {versions.map((version) => {
@@ -49,7 +55,16 @@ export function RoundLead({
         );
         return (
           <div key={version.id} className="flex flex-col gap-3">
-            {several && title && (
+            {heading && !round.extras[version.id]?.working && (
+              <h2 className="text-body-lg font-semibold">
+                {fr.masterJourney.todo.validate(
+                  label,
+                  version.number,
+                  several && title ? title.title : null,
+                )}
+              </h2>
+            )}
+            {several && title && !heading && (
               <p className="text-[length:var(--type-body-sm)] font-semibold">
                 {fr.masterRound.lead.title(title.title)}
               </p>

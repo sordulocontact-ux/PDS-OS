@@ -12,13 +12,10 @@ import {
 } from "@/components/distribution/closure/reserve-fields";
 import { OptionSelect } from "@/components/projects/option-select";
 import { Button } from "@/components/ui/button";
-import { CheckboxField } from "@/components/ui/checkbox-field";
-import { DecisionPanel } from "@/components/ui/decision-panel";
 import { ToneCallout } from "@/components/ui/tone-callout";
 import { useWriteSubmit } from "@/components/ui/use-write-submit";
 import { VersionCard } from "@/components/ui/version-card";
 import {
-  decideClosure,
   proposeClosure,
   reopenClosure,
 } from "@/lib/distribution/closure-gestures";
@@ -39,7 +36,7 @@ const c = fr.distribution.closure;
 
 /** « Proposer une clôture normale », or with reserves: who follows each
  * one, by when, with what proof; before The Orchard accepted, a reason of
- * the direction; the arbitration and the acknowledgement — each in red with
+ * the direction; the arbitration — each in red with
  * its reason after a first try. */
 export function ProposeClosure({
   projectId,
@@ -64,7 +61,6 @@ export function ProposeClosure({
   );
   const [reasonKind, setReasonKind] = useState<ReasonKind | null>(null);
   const [arbitration, setArbitration] = useState("");
-  const [ack, setAck] = useState(false);
   const [tried, setTried] = useState(false);
   const n = reserves.length;
   const done = n ? t.proposedReserves(n) : t.proposedNormal;
@@ -76,7 +72,6 @@ export function ProposeClosure({
     if (n) {
       const lacking =
         !arbitration.trim() ||
-        !ack ||
         (early && !reasonKind) ||
         drafts.some((d) => Object.values(draftErrors(d, today)).some(Boolean));
       if (lacking) return;
@@ -87,7 +82,10 @@ export function ProposeClosure({
         releaseId,
         kind: n ? "reserves" : "normal",
         arbitration: arbitration.trim(),
-        acknowledged: ack,
+        // « Proposer la clôture avec réserves » is the acknowledgement: the
+        // reserve cards say what stays unverified, the validator decides
+        // (audit du 04/12/2026, D-G9: the checkbox is gone).
+        acknowledged: n > 0,
         reasonKind: early ? reasonKind : null,
         reserves: n
           ? drafts.map((d) => ({ ...d, expectedProof: d.expectedProof.trim() }))
@@ -142,15 +140,6 @@ export function ProposeClosure({
                 : undefined
             }
           />
-          <CheckboxField
-            name="acknowledge"
-            label={t.acknowledge}
-            checked={ack}
-            onChange={setAck}
-          />
-          {tried && !ack && (
-            <FormMessage kind="error">{t.acknowledgeRequired}</FormMessage>
-          )}
         </>
       )}
       <FormMessage kind="error">{error}</FormMessage>
@@ -164,40 +153,6 @@ export function ProposeClosure({
         </Button>
       </div>
     </div>
-  );
-}
-
-export function DecideClosure({
-  projectId,
-  closureId,
-  owner,
-}: {
-  projectId: string;
-  closureId: string;
-  owner: string;
-}) {
-  const releaseId = useDistributionRelease();
-  return (
-    <DecisionPanel
-      id="closure-decision"
-      title={null}
-      commentLabel={t.reason}
-      commentHint={t.reasonHint(owner)}
-      outcomes={[
-        { kind: "approve", label: t.approve, done: t.approved },
-        { kind: "refuse", label: t.refuse, done: t.refused(owner) },
-      ]}
-      onDecide={(kind, comment) =>
-        decideClosure({
-          projectId,
-          releaseId,
-          closureId,
-          approve: kind === "approve",
-          note: comment,
-          done: kind === "approve" ? t.approved : t.refused(owner),
-        })
-      }
-    />
   );
 }
 

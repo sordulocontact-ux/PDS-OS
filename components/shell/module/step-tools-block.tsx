@@ -54,8 +54,9 @@ export async function StepBlockers({
 }
 
 /**
- * The bottom of a step (proto `detail`): « Informations notées », then
- * « Signaler un blocage » / « Noter une information » for the team — never
+ * The bottom of a step (proto `detail`): « Informations notées »; and, for
+ * the team, « Signaler un blocage » / « Noter une information » in the
+ * module header's « ⋯ » (StepTools portals them there, 05/12/2026) — never
  * on a locked step (`locked`) nor in a closed module (`closed`).
  */
 export async function StepToolsBlock({

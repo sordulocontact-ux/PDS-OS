@@ -8,6 +8,7 @@ import { ContributorPersonField } from "@/components/catalog/master-page/contrib
 import { usePickerLoad } from "@/components/network/use-picker-load";
 import { OptionSelect } from "@/components/projects/option-select";
 import { Button } from "@/components/ui/button";
+import { FormLayoutProvider } from "@/components/ui/form-layout";
 import {
   creditRolesOf,
   engineerToChoose,
@@ -105,91 +106,94 @@ export function CreditRowsField({
   return (
     <fieldset className="flex flex-col gap-4">
       <legend className="mb-1 text-sm font-medium">{t.legend}</legend>
-      <p className="-mt-2 text-xs text-muted-foreground">{t.hint}</p>
       <input type="hidden" name="contributors" value={JSON.stringify(sent)} />
-      {rows.map((row) => {
-        const flagged = tried && incomplete(row);
-        return (
-          <div
-            key={row.key}
-            className="grid items-start gap-3 rounded-xl border border-border bg-card p-3 sm:grid-cols-[minmax(0,1fr)_minmax(0,1fr)_auto]"
-          >
-            <div id={`credit-${row.key}-person`} className="min-w-0">
-              <ContributorPersonField
-                fieldPrefix={`credit-${row.key}-`}
-                defaultName={null}
-                defaultContactId={null}
-                roles={row.roles}
-                load={load}
-                error={
-                  flagged && !row.name.trim() ? t.personRequired : undefined
-                }
-                onPick={(option, name) => {
-                  if (!option) {
-                    update(row.key, {
-                      name,
-                      contactId: null,
-                      ...(row.origin ? { roles: [], origin: null } : {}),
-                    });
-                    return;
-                  }
-                  const change: Partial<Row> = {
-                    name: option.label,
-                    contactId: option.id,
-                  };
-                  if (row.roles.length === 0 || row.origin === "network") {
-                    const fromNetwork = creditRolesOf(option.roles);
-                    if (fromNetwork.length > 0) {
-                      change.roles = fromNetwork;
-                      change.origin = "network";
-                    } else if (engineerToChoose(option.roles)) {
-                      change.roles = [];
-                      change.origin = "engineer";
-                    }
-                  }
-                  update(row.key, change);
-                }}
-              />
-            </div>
-            <div id={`credit-${row.key}-roles`} className="min-w-0">
-              <OptionSelect
-                multiple
-                id={`credit-${row.key}-roles-select`}
-                name={`credit-${row.key}-roles`}
-                label={roleLabels.fields.roles}
-                required
-                placeholder={roleLabels.fields.rolesPlaceholder}
-                items={roleLabels.roles}
-                value={row.roles}
-                onValueChange={(next) =>
-                  update(row.key, {
-                    roles: next as ContributorRole[],
-                    origin: null,
-                  })
-                }
-                hint={
-                  row.origin === "network"
-                    ? roleLabels.fields.rolesFromNetwork
-                    : row.origin === "engineer"
-                      ? roleLabels.fields.rolesEngineer
-                      : undefined
-                }
-                error={flagged && row.name.trim() ? t.rolesRequired : undefined}
-              />
-            </div>
-            <Button
-              type="button"
-              variant="ghost"
-              size="icon-sm"
-              className="sm:mt-6"
-              aria-label={t.remove(row.name.trim())}
-              onClick={() => credits.remove(row.key)}
+      <FormLayoutProvider layout="stack">
+        {rows.map((row) => {
+          const flagged = tried && incomplete(row);
+          return (
+            <div
+              key={row.key}
+              className="grid items-start gap-3 rounded-xl border border-border bg-card p-3 sm:grid-cols-[minmax(0,1fr)_minmax(0,1fr)_auto]"
             >
-              <IconXmark aria-hidden />
-            </Button>
-          </div>
-        );
-      })}
+              <div id={`credit-${row.key}-person`} className="min-w-0">
+                <ContributorPersonField
+                  fieldPrefix={`credit-${row.key}-`}
+                  defaultName={null}
+                  defaultContactId={null}
+                  roles={row.roles}
+                  load={load}
+                  error={
+                    flagged && !row.name.trim() ? t.personRequired : undefined
+                  }
+                  onPick={(option, name) => {
+                    if (!option) {
+                      update(row.key, {
+                        name,
+                        contactId: null,
+                        ...(row.origin ? { roles: [], origin: null } : {}),
+                      });
+                      return;
+                    }
+                    const change: Partial<Row> = {
+                      name: option.label,
+                      contactId: option.id,
+                    };
+                    if (row.roles.length === 0 || row.origin === "network") {
+                      const fromNetwork = creditRolesOf(option.roles);
+                      if (fromNetwork.length > 0) {
+                        change.roles = fromNetwork;
+                        change.origin = "network";
+                      } else if (engineerToChoose(option.roles)) {
+                        change.roles = [];
+                        change.origin = "engineer";
+                      }
+                    }
+                    update(row.key, change);
+                  }}
+                />
+              </div>
+              <div id={`credit-${row.key}-roles`} className="min-w-0">
+                <OptionSelect
+                  multiple
+                  id={`credit-${row.key}-roles-select`}
+                  name={`credit-${row.key}-roles`}
+                  label={roleLabels.fields.roles}
+                  required
+                  placeholder={roleLabels.fields.rolesPlaceholder}
+                  items={roleLabels.roles}
+                  value={row.roles}
+                  onValueChange={(next) =>
+                    update(row.key, {
+                      roles: next as ContributorRole[],
+                      origin: null,
+                    })
+                  }
+                  hint={
+                    row.origin === "network"
+                      ? roleLabels.fields.rolesFromNetwork
+                      : row.origin === "engineer"
+                        ? roleLabels.fields.rolesEngineer
+                        : undefined
+                  }
+                  error={
+                    flagged && row.name.trim() ? t.rolesRequired : undefined
+                  }
+                />
+              </div>
+              <Button
+                type="button"
+                variant="ghost"
+                size="icon-sm"
+                className="sm:mt-6"
+                aria-label={t.remove(row.name.trim())}
+                onClick={() => credits.remove(row.key)}
+              >
+                <IconXmark aria-hidden />
+              </Button>
+            </div>
+          );
+        })}
+      </FormLayoutProvider>
       <div>
         <Button type="button" variant="outline" size="sm" onClick={credits.add}>
           <IconPlus aria-hidden data-icon="inline-start" />

@@ -50,6 +50,14 @@ const MESSAGES: Array<[string, string]> = [
   ["concept_not_validated", b.brief.errors.conceptNotValidated],
   ["brief_already_sent", b.brief.errors.alreadySent],
   ["message_body_required", b.recap.errors.message],
+  // Playlists (20261207100501).
+  ["pitch_required", fr.activationPitch.errors.pitch_required],
+  [
+    "pitch_destination_required",
+    fr.activationPitch.errors.pitch_destination_required,
+  ],
+  ["deposit_required", fr.activationPitch.errors.deposit_required],
+  ["activation_not_launched", fr.activationPitch.errors.activation_not_launched],
 ];
 
 export function activationFailure(error: { code?: string; message?: string }): {

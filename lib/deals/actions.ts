@@ -7,7 +7,12 @@ import { requireApproved } from "@/lib/auth/dal";
 import { routes } from "@/lib/auth/redirects";
 import { settleProposal } from "@/lib/deals/call-settle";
 import { dealFailure } from "@/lib/deals/errors";
-import { DEAL_KINDS, MOVABLE_DEAL_STAGES } from "@/lib/deals/types";
+import {
+  DEAL_KINDS,
+  DEAL_OUTCOMES,
+  MOVABLE_DEAL_STAGES,
+  type DealOutcome,
+} from "@/lib/deals/types";
 import { deals } from "@/lib/i18n/fr/deals";
 import { schedulePendingPushes } from "@/lib/notifications/push";
 import { createClient } from "@/lib/supabase/server";
@@ -172,21 +177,27 @@ export async function decideDealAgreement(
   };
 }
 
-/** « Abandonner », a reason always. */
+/** « Arrêter le deal » with its outcome (PDS MIC, 20261204100101):
+ * refused, no answer, withdrawn from the project, or other — a reason
+ * required for « other » only. */
 export async function abandonDeal(
   dealId: string,
-  reason: string,
+  outcome: DealOutcome,
+  reason?: string | null,
 ): Promise<WriteResult> {
   await requireApproved();
   const deal = id.safeParse(dealId);
+  const how = z.enum(DEAL_OUTCOMES).safeParse(outcome);
   const why = optionalText(2000).safeParse(reason);
-  if (!deal.success || !why.success)
+  if (!deal.success || !how.success || !why.success)
     return { ok: false, error: t.errors.invalid };
-  if (!why.data) return { ok: false, error: t.errors.reasonRequired };
+  if (how.data === "other" && !why.data)
+    return { ok: false, error: t.errors.reasonRequired };
   const supabase = await createClient();
   const { error } = await supabase.rpc("abandon_deal", {
     p_deal_id: deal.data,
-    p_reason: why.data,
+    p_outcome: how.data,
+    p_reason: why.data ?? undefined,
   });
   if (error) return { ok: false, error: dealFailure("abandonDeal", error) };
   refresh(deal.data);

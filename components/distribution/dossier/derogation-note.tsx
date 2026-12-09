@@ -29,7 +29,7 @@ export function DerogationNote({
           derogation.grantedBy,
           formatShortInstant(derogation.grantedAt),
           derogation.scope.map((x) => d.scopes[x].toLowerCase()).join(", "),
-          formatShortDay(derogation.dueOn),
+          formatShortDay(derogation.dueOn, { bare: true }),
         )}
       </span>
       <span>{d.riskLine(derogation.risk)}</span>

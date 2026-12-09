@@ -2,9 +2,9 @@
 
 import { useState } from "react";
 
-import { SubmitButton } from "@/components/auth/submit-button";
 import { OptionSelect } from "@/components/projects/option-select";
 import { Button } from "@/components/ui/button";
+import { DialogFormActions } from "@/components/ui/dialog-form-actions";
 import { FormDialog } from "@/components/ui/form-dialog";
 import { useDesignAction } from "@/components/design/work/use-design-action";
 import { formatDay } from "@/lib/assistant/facts";
@@ -75,7 +75,6 @@ export function ResponsiblePicker({
         open={open}
         onOpenChange={setOpen}
         title={t.dialogTitle}
-        description={t.dialogBody}
         closeLabel={t.close}
       >
         <ResponsibleForm
@@ -120,7 +119,7 @@ function ResponsibleForm({
 
   return (
     <form
-      className="flex flex-col gap-5"
+      className="flex flex-col gap-4"
       onSubmit={(e) => {
         e.preventDefault();
         const personId = String(new FormData(e.currentTarget).get("personId"));
@@ -136,14 +135,12 @@ function ResponsibleForm({
         items={items}
         defaultValue={current}
       />
-      <div className="flex flex-col-reverse gap-2 sm:flex-row sm:justify-end">
-        <Button type="button" variant="ghost" size="lg" onClick={onDone}>
-          {t.cancel}
-        </Button>
-        <SubmitButton pendingLabel={t.submitting} busy={pending}>
-          {t.submit}
-        </SubmitButton>
-      </div>
+      <DialogFormActions
+        pending={pending}
+        submitLabel={t.submit}
+        pendingLabel={t.submitting}
+        onCancel={onDone}
+      />
     </form>
   );
 }

@@ -6,7 +6,8 @@ import { useDesignAction } from "@/components/design/work/use-design-action";
 import { OptionSelect } from "@/components/framing/option-select";
 import { Button } from "@/components/ui/button";
 import { FormDialog } from "@/components/ui/form-dialog";
-import { Label } from "@/components/ui/label";
+import { FieldFrame } from "@/components/ui/form-layout";
+import { FormRows } from "@/components/ui/form-row";
 import { Textarea } from "@/components/ui/textarea";
 import { mergeDesignIntentions } from "@/lib/design/actions/consolidation";
 import { conception } from "@/lib/i18n/fr/conception";
@@ -43,7 +44,6 @@ export function MergeDialog({
       open={open}
       onOpenChange={onOpenChange}
       title={t.title}
-      description={t.body}
       closeLabel={fr.conceptionIntents.consolidation.close}
     >
       <MergeForm
@@ -99,34 +99,32 @@ function MergeForm({
         );
       }}
     >
-      <div className="flex flex-col gap-1.5">
-        <Label htmlFor="design-merge-value" required>
-          {t.valueLabel}
-        </Label>
-        <Textarea
-          id="design-merge-value"
-          required
-          rows={4}
-          maxLength={2000}
-          value={value}
-          onChange={(e) => setValue(e.target.value)}
-        />
-      </div>
-      <div className="grid gap-4 sm:grid-cols-2">
-        <div className="flex flex-col gap-1.5">
-          <Label htmlFor="design-merge-topic">{t.topicLabel}</Label>
+      <FormRows>
+        <FieldFrame label={t.valueLabel} htmlFor="design-merge-value" required>
+          <Textarea
+            id="design-merge-value"
+            required
+            rows={4}
+            maxLength={2000}
+            value={value}
+            onChange={(e) => setValue(e.target.value)}
+          />
+        </FieldFrame>
+        <FieldFrame label={t.topicLabel} htmlFor="design-merge-topic">
           <OptionSelect
             id="design-merge-topic"
             label={t.topicLabel}
             options={fr.conception.topics}
             value={topic}
             onChange={setTopic}
+            fill
           />
-        </div>
-        <div className="flex flex-col gap-1.5">
-          <Label htmlFor="design-merge-target" required>
-            {t.targetLabel}
-          </Label>
+        </FieldFrame>
+        <FieldFrame
+          label={t.targetLabel}
+          htmlFor="design-merge-target"
+          required
+        >
           <OptionSelect
             id="design-merge-target"
             label={t.targetLabel}
@@ -134,19 +132,22 @@ function MergeForm({
             value={target}
             onChange={setTarget}
             required
+            fill
           />
-        </div>
-      </div>
-      <div className="flex flex-col-reverse gap-2 sm:flex-row sm:justify-end">
-        <Button type="button" variant="ghost" size="lg" onClick={onCancel}>
-          {fr.conceptionIntents.consolidation.cancel}
-        </Button>
+        </FieldFrame>
+      </FormRows>
+      {/* The main button first, on the left (DialogFormActions); disabled
+          while the words or the place are missing, which it cannot say. */}
+      <div className="flex flex-col gap-2 sm:flex-row sm:flex-wrap sm:items-center">
         <Button
           type="submit"
           size="lg"
           disabled={pending || !value.trim() || !target}
         >
           {pending ? t.submitting : t.submit}
+        </Button>
+        <Button type="button" variant="ghost" size="lg" onClick={onCancel}>
+          {fr.conceptionIntents.consolidation.cancel}
         </Button>
       </div>
     </form>

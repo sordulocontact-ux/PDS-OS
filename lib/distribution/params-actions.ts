@@ -114,6 +114,22 @@ export async function confirmDistributionParams(input: {
   projectId: string;
   releaseId?: string | null;
 }): Promise<WriteResult> {
+  if (!z.uuid().safeParse(input.projectId).success)
+    return { ok: false, error: t.errors.generic };
+  return withOutcome(input.projectId, ["distribution"], t.confirmed, () =>
+    confirmParamsWrite(input),
+  );
+}
+
+/**
+ * The confirmation itself, without reading the journeys: also what the
+ * sending of the dossier does first (audit du 04/12/2026: « Confirmer les
+ * paramètres » folded into « Envoyer la Vn », dossier-actions.ts).
+ */
+export async function confirmParamsWrite(input: {
+  projectId: string;
+  releaseId?: string | null;
+}): Promise<WriteResult> {
   const access = await requireApproved();
   const projectId = z.uuid().safeParse(input.projectId);
   if (!projectId.success) return { ok: false, error: t.errors.generic };
@@ -136,7 +152,7 @@ export async function confirmDistributionParams(input: {
   ]);
   const proposed =
     validators.find((v) => v.personId !== project.ownerPersonId) ?? null;
-  return withOutcome(project.id, ["distribution"], t.confirmed, async () => {
+  {
     const supabase = await createClient();
     const { error } = await supabase.rpc("confirm_distribution_params", {
       p_project_id: project.id,
@@ -163,5 +179,5 @@ export async function confirmDistributionParams(input: {
     }
     revalidatePath(routes.project(project.id), "layout");
     return { ok: true };
-  });
+  }
 }

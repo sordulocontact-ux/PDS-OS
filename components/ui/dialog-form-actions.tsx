@@ -7,18 +7,24 @@ const fr = { dialogs };
 
 /** The main button first, on the left, then « Annuler » (docs/DESIGN.md
  * § 4, « Modale », C0 of 18/10/2026): the one place a dialog form lays out
- * its buttons. */
+ * its buttons. `secondary`: another way to answer, in outline between them
+ * (« Déplacer sur ce titre » beside « L'inviter aussi »). */
 export function DialogFormActions({
   pending,
   submitLabel,
   pendingLabel,
   onCancel,
+  cancelLabel,
+  secondary,
 }: {
   pending: boolean;
   submitLabel: string;
   // While pending, instead of « Enregistrement… » (« Envoi 2/3… »).
   pendingLabel?: string;
   onCancel: () => void;
+  // Instead of « Annuler », for a question (« Non merci »).
+  cancelLabel?: string;
+  secondary?: { label: string; onClick: () => void };
 }) {
   const t = fr.dialogs;
   return (
@@ -31,8 +37,19 @@ export function DialogFormActions({
       >
         {pending ? (pendingLabel ?? t.saving) : submitLabel}
       </Button>
+      {secondary && (
+        <Button
+          type="button"
+          variant="outline"
+          size="lg"
+          disabled={pending}
+          onClick={secondary.onClick}
+        >
+          {secondary.label}
+        </Button>
+      )}
       <Button type="button" variant="ghost" size="lg" onClick={onCancel}>
-        {t.cancel}
+        {cancelLabel ?? t.cancel}
       </Button>
     </div>
   );

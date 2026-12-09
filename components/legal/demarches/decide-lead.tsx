@@ -21,6 +21,7 @@ export function DecideLead({
   organizationId,
   requests,
   direction,
+  variant = "default",
 }: {
   projectId: string;
   row: AgreementRow;
@@ -28,12 +29,18 @@ export function DecideLead({
   organizationId: string | null;
   requests: Record<string, RequestState>;
   direction: string;
+  // « Changer l'accord » once decided: a secondary, in outline.
+  variant?: "default" | "outline";
 }) {
   const router = useRouter();
   const [index, setSheet] = useSheetRow([row.key]);
   return (
     <>
-      <Button className="self-start" onClick={() => setSheet(0)}>
+      <Button
+        className="self-start"
+        variant={variant}
+        onClick={() => setSheet(0)}
+      >
         {label}
       </Button>
       {index !== null && (

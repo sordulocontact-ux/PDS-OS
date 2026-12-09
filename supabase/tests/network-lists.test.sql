@@ -2,11 +2,11 @@
 -- 18/11/2026): a private list is read and written by its author alone, the
 -- direction included; a shared list is read by the team and kept up by every
 -- member who manages the Réseau, « À valider » until the direction validates
--- it; each person carries a reply (waiting / replied); a list never reveals a
+-- it; each person carries a follow-up (to_contact / contacted by whom and when / replied); a list never reveals a
 -- private contact's coordinates and never protects a contact from deletion.
 -- Run with `supabase test db`.
 begin;
-select plan(45);
+select plan(66);
 
 -- Fixtures ------------------------------------------------------------------
 create function pg_temp.new_user(p_email text) returns uuid language plpgsql as $$
@@ -88,7 +88,7 @@ select ok(pg_temp.id_of('mine') is not null, 'a project manager creates a list f
 select is((pg_temp.list('mine')).name, 'Artistes Mic', 'its name, trimmed');
 select is(pg_temp.people(pg_temp.id_of('mine')), array['jay', 'nadia'], 'its people, each once');
 select is((select array_agg(reply) from public.network_list_contacts where list_id = pg_temp.id_of('mine')),
-  array['waiting', 'waiting'], 'nobody has replied yet: the hourglass');
+  array['to_contact', 'to_contact'], 'nobody has been contacted yet');
 insert into ids select 'team', public.create_network_list(pg_temp.id_of('org'), 'Médias de Jay', true,
   array[pg_temp.id_of('media')]);
 select ok((pg_temp.list('team')).shared, 'a list is shared with the team at its creation');
@@ -135,7 +135,7 @@ select is((select reply_changed_by from public.network_list_contacts
             where list_id = pg_temp.id_of('mine') and contact_id = pg_temp.id_of('jay')),
   pg_temp.id_of('alize_person'), 'with who changed it');
 select throws_ok($$ select public.set_network_list_reply(pg_temp.id_of('mine'), pg_temp.id_of('jay'), 'maybe') $$,
-  '22023', 'invalid_reply', 'a reply is waiting or replied');
+  '22023', 'invalid_reply', 'a follow-up is to_contact, contacted or replied');
 select is(public.add_contacts_to_network_list(pg_temp.id_of('mine'), array[pg_temp.id_of('jay')]), 0,
   'added again, Jay keeps his reply');
 select lives_ok($$ select public.remove_contact_from_network_list(pg_temp.id_of('mine'), pg_temp.id_of('sami')) $$,
@@ -144,6 +144,43 @@ select throws_ok($$ select public.remove_contact_from_network_list(pg_temp.id_of
   'P0002', 'contact_not_in_list', 'once');
 select lives_ok($$ select public.rename_network_list(pg_temp.id_of('mine'), 'PDS Mic 8') $$,
   'its author renames it');
+reset role;
+
+-- Follow-up (…20261204120101, Ibé 30/11/2026) --------------------------------------------
+select pg_temp.act_as(pg_temp.id_of('alize'));
+select lives_ok($$ select public.set_network_list_reply(pg_temp.id_of('mine'), pg_temp.id_of('nadia'), 'contacted') $$,
+  'Nadia is contacted, by hand');
+select is((select contacted_by from public.network_list_contacts
+            where list_id = pg_temp.id_of('mine') and contact_id = pg_temp.id_of('nadia')),
+  pg_temp.id_of('alize_person'), 'with who contacted her');
+select is((select contacted_address from public.network_list_contacts
+            where list_id = pg_temp.id_of('mine') and contact_id = pg_temp.id_of('nadia')), null,
+  'and no address: no e-mail will ever answer for her');
+select lives_ok($$ select public.set_network_list_reply(pg_temp.id_of('mine'), pg_temp.id_of('nadia'), 'contacted', ' Nadia@Example.org ') $$,
+  'the app has just written to her');
+select is((select contacted_address from public.network_list_contacts
+            where list_id = pg_temp.id_of('mine') and contact_id = pg_temp.id_of('nadia')), 'nadia@example.org',
+  'the address is kept, lowered and trimmed');
+select throws_ok($$ select public.set_network_list_reply(pg_temp.id_of('mine'), pg_temp.id_of('nadia'), 'replied', 'nadia@example.org') $$,
+  '22023', 'invalid_address', 'an address only comes with « contacted »');
+select throws_ok($$ select public.mark_network_list_replies(pg_temp.id_of('org'), 'nadia@example.org', now()) $$,
+  '42501', null, 'a member never marks the answers of the mailbox');
+reset role;
+select is(public.mark_network_list_replies(pg_temp.id_of('org'), 'NADIA@example.org', now() + interval '1 minute'), 1,
+  'her answer read in the mailbox marks her « replied »');
+select is((select reply from public.network_list_contacts
+            where list_id = pg_temp.id_of('mine') and contact_id = pg_temp.id_of('nadia')), 'replied',
+  'replied');
+select is((select contacted_by from public.network_list_contacts
+            where list_id = pg_temp.id_of('mine') and contact_id = pg_temp.id_of('nadia')),
+  pg_temp.id_of('alize_person'), 'who contacted her stays');
+select pg_temp.act_as(pg_temp.id_of('alize'));
+select lives_ok($$ select public.set_network_list_reply(pg_temp.id_of('mine'), pg_temp.id_of('nadia'), 'to_contact') $$,
+  'put back « to contact »');
+select is((select contacted_by is null and contacted_at is null and contacted_address is null
+             from public.network_list_contacts
+            where list_id = pg_temp.id_of('mine') and contact_id = pg_temp.id_of('nadia')), true,
+  'the contact is forgotten');
 reset role;
 
 select pg_temp.act_as(pg_temp.id_of('creative'));
@@ -189,6 +226,30 @@ select pg_temp.act_as(pg_temp.id_of('creative'));
 select is(pg_temp.people(pg_temp.id_of('mine')), array['jay', 'nadia'], 'the team still sees him in the shared list');
 select is((select count(*)::int from public.network_contact_private_details
             where contact_id = pg_temp.id_of('jay')), 0, 'but never his coordinates through it');
+reset role;
+
+-- Several people at once (…20261209100101, Sacha 09/12/2026) ------------------------------
+select pg_temp.act_as(pg_temp.id_of('alize'));
+select lives_ok($$ select public.set_network_list_reply(pg_temp.id_of('mine'), pg_temp.id_of('jay'), 'contacted') $$,
+  'Jay is contacted');
+select is(public.move_contacts_between_network_lists(pg_temp.id_of('mine'), pg_temp.id_of('dg'),
+            array[pg_temp.id_of('jay')]), 1, 'Jay moves to another list');
+select is(pg_temp.people(pg_temp.id_of('dg')), array['jay'], 'he is in the destination');
+select is(pg_temp.people(pg_temp.id_of('mine')), array['nadia'], 'and left the first list');
+select is((select reply from public.network_list_contacts
+            where list_id = pg_temp.id_of('dg') and contact_id = pg_temp.id_of('jay')), 'contacted',
+  'with his follow-up');
+select throws_ok($$ select public.move_contacts_between_network_lists(pg_temp.id_of('mine'), pg_temp.id_of('mine'), array[pg_temp.id_of('nadia')]) $$,
+  '22023', 'same_list', 'never to the list he is in');
+select is(public.move_contacts_between_network_lists(pg_temp.id_of('dg'), pg_temp.id_of('mine'),
+            array[pg_temp.id_of('jay'), pg_temp.id_of('nadia')]), 1,
+  'and back: who is not in the first list is skipped');
+reset role;
+select pg_temp.act_as(pg_temp.id_of('creative'));
+select throws_ok($$ select public.move_contacts_between_network_lists(pg_temp.id_of('team'), pg_temp.id_of('dg'), array[pg_temp.id_of('nadia')]) $$,
+  'P0002', 'list_not_found', 'nobody moves people out of a list kept private');
+select throws_ok($$ select public.remove_contacts_from_network_list(pg_temp.id_of('team'), array[pg_temp.id_of('nadia')]) $$,
+  'P0002', 'list_not_found', 'nor removes them');
 reset role;
 
 -- A contact deleted leaves the lists ----------------------------------------------------

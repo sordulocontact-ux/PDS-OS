@@ -4,8 +4,13 @@
 // words (rule 2 to 4). Pure functions; the proposals are computed on the
 // server (lib/design/sheet-proposals.ts). Client-safe.
 
+import { formatWords } from "@/lib/design/formats";
 import type { DeliverableFormat } from "@/lib/design/formats";
-import { RATIO_PRESETS, type SheetProvenance } from "@/lib/design/sheet-fields";
+import {
+  RATIO_PRESETS,
+  isPlatform,
+  type SheetProvenance,
+} from "@/lib/design/sheet-fields";
 import { designSteps } from "@/lib/i18n/fr/design-steps";
 import type { Database } from "@/lib/supabase/database.types";
 import { formatDay } from "@/lib/utils/day";
@@ -20,6 +25,7 @@ export const SHEET_FIELD_KEYS = [
   "intention",
   "duration",
   "ratios",
+  "platforms",
   "subtitles",
   "variants",
   "notes",
@@ -37,13 +43,22 @@ export const isSheetFieldKey = (v: unknown): v is SheetFieldKey =>
   SHEET_FIELD_KEYS.includes(v as SheetFieldKey);
 
 export type SheetFieldType =
-  "text" | "long" | "date" | "ratios" | "subs" | "money" | "duration";
+  | "text"
+  | "long"
+  | "date"
+  | "ratios"
+  | "platforms"
+  | "subs"
+  | "money"
+  | "duration";
 
 export const FIELD_TYPE: Record<SheetFieldKey, SheetFieldType> = {
-  concept: "text",
+  // Two or three sentences (the Fiche in cards): a text area.
+  concept: "long",
   intention: "text",
   duration: "duration",
   ratios: "ratios",
+  platforms: "platforms",
   subtitles: "subs",
   variants: "text",
   notes: "long",
@@ -74,12 +89,15 @@ const FIELDS: Record<DeliverableFormat, [SheetFieldKey, boolean][]> = {
     ["intention", false],
     ["duration", true],
     ["ratios", true],
+    // Required except for a cover (Sacha, 07/12/2026).
+    ["platforms", true],
     ["subtitles", true],
     ["variants", false],
     ["notes", false],
-    ["shoot_date", false],
-    ["post_start", false],
-    ["post_deadline", false],
+    // The shoot and post-production dates belong to the Production, which
+    // sets them with the company (audit du parcours Marketing, 04/12/2026,
+    // G9): asked here then again there, they disagreed. The columns stay
+    // (lib/production/sheet.ts still reads a value written before).
     ["delivery_date", true],
     ["budget", false],
     ["dependencies", false],
@@ -89,6 +107,7 @@ const FIELDS: Record<DeliverableFormat, [SheetFieldKey, boolean][]> = {
     ["concept", true],
     ["duration", true],
     ["ratios", true],
+    ["platforms", true],
     ["subtitles", true],
     ["delivery_date", true],
     ["budget", false],
@@ -104,6 +123,7 @@ const FIELDS: Record<DeliverableFormat, [SheetFieldKey, boolean][]> = {
   campaign: [
     ["concept", true],
     ["file_format", true],
+    ["platforms", true],
     ["notes", false],
     ["delivery_date", true],
     ["budget", false],
@@ -111,6 +131,7 @@ const FIELDS: Record<DeliverableFormat, [SheetFieldKey, boolean][]> = {
   other: [
     ["concept", true],
     ["file_format", true],
+    ["platforms", true],
     ["delivery_date", true],
     ["budget", false],
   ],
@@ -150,6 +171,8 @@ export function storedValue(s: SheetRow, key: SheetFieldKey): FieldValue {
     }
     case "ratios":
       return s.ratios.length ? s.ratios : null;
+    case "platforms":
+      return s.platforms.length ? s.platforms : null;
     case "subtitles":
       if (s.subtitles === null) return null;
       return s.subtitles === false ? "none" : (s.subtitle_mode ?? "burned");
@@ -180,6 +203,11 @@ export function fieldText(type: SheetFieldType, v: FieldValue): string | null {
       return formatDay(v as string);
     case "ratios":
       return (v as string[]).join(t.ratiosJoin);
+    case "platforms":
+      return (v as string[])
+        .filter(isPlatform)
+        .map((p) => t.platformNames[p])
+        .join(t.platformsJoin);
     case "money": {
       const m = v as Money;
       return t.money(formatAmount(m.cents), m.engaged);
@@ -189,7 +217,8 @@ export function fieldText(type: SheetFieldType, v: FieldValue): string | null {
     case "duration":
       return durationText(Number(v));
     default:
-      return String(v);
+      // A bare English word stored as is (« video », B10) reads in French.
+      return formatWords(String(v));
   }
 }
 

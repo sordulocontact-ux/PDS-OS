@@ -19,7 +19,6 @@ export function NewContactButton() {
       label={fr.network.new}
       icon={IconPlus}
       title={t.createTitle}
-      description={t.createDescription}
       closeLabel={t.close}
       load={loadContactOptions}
     >

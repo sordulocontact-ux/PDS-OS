@@ -4,8 +4,9 @@ import { useState } from "react";
 
 import { FormMessage } from "@/components/auth/form-message";
 import { OptionSelect } from "@/components/projects/option-select";
-import { Button } from "@/components/ui/button";
+import { DialogFormActions } from "@/components/ui/dialog-form-actions";
 import { CheckboxField } from "@/components/ui/checkbox-field";
+import { FormRows } from "@/components/ui/form-row";
 import { useWriteSubmit } from "@/components/ui/use-write-submit";
 import type { DependencyOptions } from "@/lib/activations/dependency-options";
 import { DEPENDENCY_KINDS, type DependencyKind } from "@/lib/activations/model";
@@ -40,7 +41,7 @@ export function DependencyForm({
   return (
     <form
       noValidate
-      className="flex flex-col gap-5"
+      className="flex flex-col gap-4"
       onSubmit={(event) => {
         event.preventDefault();
         const objectId = String(
@@ -53,37 +54,36 @@ export function DependencyForm({
         );
       }}
     >
-      <OptionSelect
-        name="kind"
-        label={t.kind}
-        required
-        items={Object.fromEntries(kinds.map((k) => [k, t.kinds[k]]))}
-        defaultValue={kind}
-        onValueChange={(v) => setKind(v as DependencyKind)}
-      />
-      <OptionSelect
-        key={kind}
-        name="object"
-        label={t.object}
-        required
-        items={Object.fromEntries(options[kind].map((o) => [o.id, o.label]))}
-        error={missing ? fr.activations.errors.invalid : undefined}
-      />
-      <CheckboxField
-        label={t.blocking}
-        hint={t.blockingHint}
-        checked={blocking}
-        onChange={setBlocking}
-      />
+      <FormRows>
+        <OptionSelect
+          name="kind"
+          label={t.kind}
+          required
+          items={Object.fromEntries(kinds.map((k) => [k, t.kinds[k]]))}
+          defaultValue={kind}
+          onValueChange={(v) => setKind(v as DependencyKind)}
+        />
+        <OptionSelect
+          key={kind}
+          name="object"
+          label={t.object}
+          required
+          items={Object.fromEntries(options[kind].map((o) => [o.id, o.label]))}
+          error={missing ? fr.activations.errors.invalid : undefined}
+        />
+        <CheckboxField
+          label={t.blocking}
+          checked={blocking}
+          onChange={setBlocking}
+        />
+      </FormRows>
       {error && <FormMessage kind="error">{error}</FormMessage>}
-      <div className="flex flex-wrap justify-end gap-2">
-        <Button type="button" variant="outline" size="lg" onClick={onDone}>
-          {fr.activations.cancel}
-        </Button>
-        <Button type="submit" size="lg" disabled={pending}>
-          {pending ? fr.activations.saving : t.add}
-        </Button>
-      </div>
+      <DialogFormActions
+        pending={pending}
+        submitLabel={t.add}
+        pendingLabel={fr.activations.saving}
+        onCancel={onDone}
+      />
     </form>
   );
 }

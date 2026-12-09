@@ -1,0 +1,11 @@
+# Automatically generated - DO NOT EDIT!
+
+[[permission]]
+identifier = "allow-dictation-hide"
+description = "Enables the dictation_hide command without any pre-configured scope."
+commands.allow = ["dictation_hide"]
+
+[[permission]]
+identifier = "deny-dictation-hide"
+description = "Denies the dictation_hide command without any pre-configured scope."
+commands.deny = ["dictation_hide"]

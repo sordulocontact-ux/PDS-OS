@@ -39,7 +39,6 @@ export function BriefDialog({
         open={open}
         onOpenChange={setOpen}
         title={t.dialog.title}
-        description={t.dialog.description}
         closeLabel={t.close}
         size="wide"
       >

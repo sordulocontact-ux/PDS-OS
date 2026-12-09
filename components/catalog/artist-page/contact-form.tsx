@@ -3,9 +3,10 @@
 import { useActionState, useEffect, useState } from "react";
 
 import { FormMessage } from "@/components/auth/form-message";
-import { SubmitButton } from "@/components/auth/submit-button";
 import { OptionSelect } from "@/components/projects/option-select";
-import { Button } from "@/components/ui/button";
+import { CheckboxField } from "@/components/ui/checkbox-field";
+import { DialogFormActions } from "@/components/ui/dialog-form-actions";
+import { FormRows } from "@/components/ui/form-row";
 import {
   idleContactFormState,
   type ArtistContact,
@@ -13,7 +14,6 @@ import {
 } from "@/lib/catalog/contacts";
 import { saveContact } from "@/lib/catalog/profile-actions";
 import { catalog } from "@/lib/i18n/fr/catalog";
-import { Checkbox } from "@/components/ui/checkbox";
 
 import { ContactPersonFields } from "./contact-person-fields";
 
@@ -40,7 +40,10 @@ export function ContactForm({
   onDone: () => void;
 }) {
   const t = fr.catalog.contacts;
-  const [state, action] = useActionState(saveContact, idleContactFormState);
+  const [state, action, pending] = useActionState(
+    saveContact,
+    idleContactFormState,
+  );
   const values = state.status === "error" ? (state.values ?? {}) : {};
   const errors = state.status === "error" ? (state.fieldErrors ?? {}) : {};
   const value = (field: string, fallback: string | null | undefined) =>
@@ -63,51 +66,53 @@ export function ContactForm({
       <input type="hidden" name="artistId" value={artistId} />
       {contact && <input type="hidden" name="contactId" value={contact.id} />}
 
-      <OptionSelect
-        name="role"
-        label={t.form.role}
-        required
-        items={t.roles}
-        defaultValue={role}
-        onValueChange={(next) => setRole(next as ContactRole)}
-        error={errors.role}
-      />
-      <ContactPersonFields
-        // Remounted when the server sends the typed values back.
-        key={values.name ?? ""}
-        role={role}
-        required
-        defaultNetworkId={
-          values.networkContactId ?? contact?.networkContactId ?? null
-        }
-        defaultName={value("name", contact?.name ?? defaults?.name) || null}
-        defaultEmail={value("email", contact?.email ?? defaults?.email)}
-        defaultPhone={value("phone", contact?.phone ?? defaults?.phone)}
-        errors={{ name: errors.name, email: errors.email, phone: errors.phone }}
-      />
-      {/* Already primary: stays so until another contact takes the place. */}
-      {!contact?.isPrimary && (
-        <label className="flex min-h-11 items-center gap-2.5 text-sm">
-          <Checkbox
+      <FormRows>
+        <OptionSelect
+          name="role"
+          label={t.form.role}
+          required
+          items={t.roles}
+          defaultValue={role}
+          onValueChange={(next) => setRole(next as ContactRole)}
+          error={errors.role}
+        />
+        <ContactPersonFields
+          // Remounted when the server sends the typed values back.
+          key={values.name ?? ""}
+          role={role}
+          required
+          defaultNetworkId={
+            values.networkContactId ?? contact?.networkContactId ?? null
+          }
+          defaultName={value("name", contact?.name ?? defaults?.name) || null}
+          defaultEmail={value("email", contact?.email ?? defaults?.email)}
+          defaultPhone={value("phone", contact?.phone ?? defaults?.phone)}
+          errors={{
+            name: errors.name,
+            email: errors.email,
+            phone: errors.phone,
+          }}
+        />
+        {/* Already primary: stays so until another contact takes the place. */}
+        {!contact?.isPrimary && (
+          <CheckboxField
             name="isPrimary"
+            label={t.form.isPrimary}
             defaultChecked={values.isPrimary === "on"}
           />
-          {t.form.isPrimary}
-        </label>
-      )}
+        )}
+      </FormRows>
 
       {state.status === "error" && state.formError && (
         <FormMessage kind="error">{state.formError}</FormMessage>
       )}
 
-      <div className="flex flex-col-reverse gap-2 sm:flex-row sm:justify-end">
-        <Button type="button" variant="ghost" size="lg" onClick={onDone}>
-          {t.form.cancel}
-        </Button>
-        <SubmitButton pendingLabel={t.form.submitting}>
-          {t.form.submit}
-        </SubmitButton>
-      </div>
+      <DialogFormActions
+        pending={pending}
+        submitLabel={t.form.submit}
+        pendingLabel={t.form.submitting}
+        onCancel={onDone}
+      />
     </form>
   );
 }

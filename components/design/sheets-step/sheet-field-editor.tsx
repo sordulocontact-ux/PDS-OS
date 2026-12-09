@@ -1,5 +1,7 @@
 "use client";
 
+import { useState } from "react";
+
 import { Input } from "@/components/ui/input";
 import { Textarea } from "@/components/ui/textarea";
 import {
@@ -10,7 +12,11 @@ import {
   type Money,
   type SheetFieldType,
 } from "@/lib/design/sheet-model";
-import { formatEuros, parseEuros } from "@/lib/design/sheet-fields";
+import {
+  formatEuros,
+  parseEuros,
+  PLATFORMS,
+} from "@/lib/design/sheet-fields";
 import { designSteps } from "@/lib/i18n/fr/design-steps";
 
 const fr = { designSteps };
@@ -36,6 +42,9 @@ export function SheetFieldEditor({
   invalid: boolean;
 }) {
   const shared = { id, "aria-invalid": invalid || undefined, autoFocus: true };
+  // An uncontrolled field keeps the value it opened with (Base UI warns when
+  // a default value changes after the first render).
+  const [initial] = useState(value);
   if (type === "ratios") {
     const list = Array.isArray(value) ? value : [];
     return (
@@ -56,6 +65,31 @@ export function SheetFieldEditor({
               }
             />
             {r}
+          </label>
+        ))}
+      </span>
+    );
+  }
+  if (type === "platforms") {
+    const list = Array.isArray(value) ? value : [];
+    return (
+      <span
+        role="group"
+        aria-labelledby={`${id}-label`}
+        className="flex flex-wrap gap-x-4 gap-y-1.5"
+      >
+        {PLATFORMS.map((p) => (
+          <label key={p} className="flex items-center gap-2 text-body-sm">
+            <input
+              type="checkbox"
+              checked={list.includes(p)}
+              onChange={(e) =>
+                onChange(
+                  e.target.checked ? [...list, p] : list.filter((x) => x !== p),
+                )
+              }
+            />
+            {t.platformNames[p]}
           </label>
         ))}
       </span>
@@ -85,7 +119,11 @@ export function SheetFieldEditor({
           {...shared}
           inputMode="numeric"
           placeholder={t.moneyPlaceholder}
-          defaultValue={m ? formatEuros(m.cents) : ""}
+          defaultValue={
+            initial && typeof initial === "object" && !Array.isArray(initial)
+              ? formatEuros(initial.cents)
+              : ""
+          }
           onChange={(e) => {
             const cents = parseEuros(e.target.value);
             onChange(
@@ -124,10 +162,10 @@ export function SheetFieldEditor({
       placeholder={type === "duration" ? t.durationHint : undefined}
       maxLength={4000}
       defaultValue={
-        type === "duration" && value
-          ? durationText(Number(value))
-          : typeof value === "string"
-            ? value
+        type === "duration" && initial
+          ? durationText(Number(initial))
+          : typeof initial === "string"
+            ? initial
             : ""
       }
       onChange={(e) => onChange(e.target.value)}

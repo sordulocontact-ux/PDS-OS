@@ -75,7 +75,7 @@ export function ReserveList({
             <p className="text-[length:var(--type-body-sm)]">
               {t.reserveLine(
                 r.ownerName ?? "—",
-                formatShortDay(r.dueOn),
+                formatShortDay(r.dueOn, { bare: true }),
                 r.expectedProof,
               )}
             </p>

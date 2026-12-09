@@ -22,6 +22,8 @@ export const legalDemarches = {
   backToContract: "Retour au contrat",
   groups: {
     dossier: "Dossier",
+    // The Dossier folded once its four steps are done (Ibé, 30/11/2026).
+    dossierDone: "Dossier · fait",
     tracking: "Suivi",
     proposed: "Suivi · démarches proposées",
     release: "Sortie",
@@ -186,6 +188,9 @@ export const legalDemarches = {
     generate: (name: string) => `Générer le contrat ${de(name)}`,
     submit: (name: string) => `Soumettre le contrat ${de(name)} à la direction`,
     validateDocument: (name: string) => `Valider le contrat ${de(name)}`,
+    validateTemplate: (name: string) => `Valider le modèle « ${name} »`,
+    resendTemplate: "Envoyer une nouvelle version du modèle",
+    chooseTemplate: "Choisir le modèle du contrat",
     send: (name: string) => `Envoyer le contrat à ${name}`,
     signContract: "Signer et renvoyer le contrat",
     deposit: (name: string) => `Marquer le contrat ${de(name)} comme signé`,
@@ -215,6 +220,9 @@ export const legalDemarches = {
     bulletin: (title: string) => `Préparer le bulletin SACEM de « ${title} »`,
     signatures: (title: string) =>
       `Recueillir les signatures du bulletin de « ${title} »`,
+    signBulletin: "Signer le bulletin",
+    signHouse: (title: string) =>
+      `Signer le bulletin de « ${title} » pour PDS Éditions`,
     file: (title: string) => `Enregistrer le dépôt SACEM de « ${title} »`,
     sacemAnswer: "Répondre à la déclaration",
     correct: (title: string) => `Corriger la déclaration SACEM de « ${title} »`,
@@ -521,5 +529,74 @@ export const legalDemarches = {
       delivered: "Livrée au distributeur",
     },
     todo: "Valider la sortie avant The Orchard",
+  },
+  // « Accords », one card per person (audit du 04/12/2026, decided
+  // 05/12/2026): its one state, then, open, its accord, fiche and contract.
+  cards: {
+    after: (what: string) => `Se débloque après : ${what}`,
+    due: (day: string) => `avant le ${day}`,
+    borrowing: "Œuvre reprise",
+    borrowings: "Œuvres reprises",
+    accord: "Accord",
+    fiche: "Fiche de renseignements",
+    contract: "Contrat",
+    // The contract not drafted yet: one line, never an empty document.
+    contractLater: "Le contrat se prépare dès que sa fiche est validée.",
+    contractTemplate: "Le contrat se prépare dès qu'un modèle est choisi.",
+    contractTemplatePending:
+      "Le contrat se prépare dès que le modèle est validé.",
+    templateSection: "Modèle de contrat",
+    change: "Changer l'accord",
+    // The contract as a document (lot 3).
+    fee: "Rémunération",
+    feeChange: "Modifier la rémunération",
+    submitTo: (name: string) => `Envoyer à ${name}`,
+    save: "Enregistrer",
+    cancel: "Annuler",
+    missingValue: (label: string, source: string | null) =>
+      source ? `${label} manque · ${source}` : `${label} manque`,
+    menu: (name: string) => `Actions pour ${name}`,
+    owner: "Changer le responsable ou l'échéance",
+    contractAwaiting:
+      "Le contrat se prépare dès que l'accord du deal est signé.",
+    noContract: "Pas de contrat prévu.",
+    // An agreement still to decide (a dossier confirmed before 04/12).
+    toDecide: "À décider",
+    template: (name: string) => `modèle « ${name} »`,
+    open: (name: string) => `Ouvrir ${name}`,
+    close: (name: string) => `Fermer ${name}`,
+    // A compact card's state, said by its dot (CardTabs column, 09/12/2026).
+    dot: {
+      me: "À vous",
+      late: "En retard",
+      wait: "En attente",
+      lock: "Plus tard",
+      done: "Fait",
+    },
+    // A value written in the contract itself (a deal's term, lot 3).
+    slotWrite: (label: string) => `Écrire : ${label}`,
+    slotChange: (label: string) => `Corriger : ${label}`,
+    valueSaved: "Valeur enregistrée dans le contrat",
+    // A main artist of a dossier confirmed before 04/12 (lot 3).
+    leadRole: "Artiste principal",
+    leadAdd: "Ajouter son contrat au plan",
+    leadToNetwork: "À ajouter au Réseau",
+    leadAdded: (name: string) => `Contrat de ${name} ajouté au plan`,
+    leadFailed: "Le contrat n'a pas pu être ajouté. Réessayez.",
+    // A person who works on the project without a credit (studio, lawyer).
+    addPerson: "Ajouter une personne",
+    addPersonTitle: "Ajouter une personne au dossier",
+    closeDialog: "Fermer",
+    // The detail under the card, a sentence per fact (proto validé le 07/12).
+    accordLine: (nature: string, fee: string | null) =>
+      fee ? `${nature}, ${fee}` : nature,
+    accordSource: (template: string | null) =>
+      template
+        ? `Décidé à la Confirmation · modèle « ${template} »`
+        : "Décidé à la Confirmation",
+    ficheDone: (day: string) => `Fiche validée le ${day}`,
+    ficheShow: "Voir la fiche",
+    ficheHide: "Masquer la fiche",
+    toDecideLine: "Accord à décider",
   },
 } as const;

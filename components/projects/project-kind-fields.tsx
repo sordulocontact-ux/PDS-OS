@@ -8,12 +8,13 @@ import { MasterPicker } from "@/components/catalog/master-picker";
 import { IconBriefcase } from "@/components/icons";
 import {
   CollectiveOption,
-  CollectiveGuestsField,
   CollectiveSelectionField,
 } from "@/components/projects/collective-fields";
+import { CollectiveGuests } from "@/components/projects/collective-guests";
 import { ContentFormatField } from "@/components/projects/content-format-field";
 import { ProjectArtistField } from "@/components/projects/project-artist-field";
 import { ChipChoice } from "@/components/ui/chip-choice";
+import { FieldFrame, useFormLayout } from "@/components/ui/form-layout";
 import { ChoiceCards } from "@/components/ui/choice-cards";
 import type { FieldErrors } from "@/lib/auth/form-state";
 import type { ArtistOption, MasterOption } from "@/lib/catalog/types";
@@ -22,6 +23,11 @@ import type {
   CollectiveContext,
   SelectionOption,
 } from "@/lib/projects/collective-rules";
+import {
+  sentPlacements,
+  syncSons,
+  type GuestPlacement,
+} from "@/lib/projects/guest-placements";
 import {
   CONTENT_MODES,
   MUSIC_FORMATS,
@@ -56,7 +62,9 @@ export type CollectiveMode = "choose" | "holder" | "fixed";
  * and forth loses nothing; the server drops what the type does not use.
  * A collective (ticked under the type): the PDS Mic model proposed (content,
  * PDS Mic), its main artist (PDS proposed) in place of the content's
- * artist, the selection of artists it copies and the guests named here.
+ * artist, the selection of artists it copies and its guests, each on their
+ * son (03/12/2026): the titles chosen show as cards with « + Invité »
+ * (CollectiveGuests), a content collective lists its guests without a son.
  */
 export function ProjectKindFields({
   type,
@@ -86,6 +94,7 @@ export function ProjectKindFields({
     mainArtistId?: string | null;
     masterIds: string[];
     guestArtistIds?: string[];
+    guestPlacements?: GuestPlacement[];
   };
   masters: MasterOption[];
   artists: ArtistOption[];
@@ -99,6 +108,7 @@ export function ProjectKindFields({
   onSelectionChange?: (selection: SelectionOption | null) => void;
 }) {
   const t = fr.shell.newProject.fields;
+  const rows = useFormLayout() === "rows";
   const c = fr.shell.newProject.collective;
   const [musicFormat, setMusicFormat] = useState(defaults.musicFormat);
   const [contentMode, setContentMode] = useState(defaults.contentMode);
@@ -108,18 +118,27 @@ export function ProjectKindFields({
   const [mainArtistId, setMainArtistId] = useState(
     defaults.mainArtistId ?? collectiveContext?.houseArtistId ?? null,
   );
-  // The guests named in the form (direction), kept across a refusal.
-  const [guests, setGuests] = useState<ArtistOption[]>(() =>
-    (defaults.guestArtistIds ?? []).flatMap((id) =>
-      artists.filter((a) => a.id === id),
-    ),
+  // The guests, each on their son or on none (direction), kept across a
+  // refusal; a list without sons (the Réseau, older drafts) is « sans son ».
+  const [placements, setPlacements] = useState<GuestPlacement[]>(() =>
+    defaults.guestPlacements && defaults.guestPlacements.length > 0
+      ? defaults.guestPlacements
+      : (defaults.guestArtistIds ?? []).map((artistId) => ({
+          artistId,
+          masterId: null,
+        })),
   );
-  // The titles chosen, and the guests they brought (Maël 23/11/2026: the
-  // artists credited on a title chosen are invited with it).
+  // Artists created from a card's search, offered with the others.
+  const [createdArtists, setCreatedArtists] = useState<ArtistOption[]>([]);
+  const allArtists = [
+    ...artists,
+    ...createdArtists.filter((a) => !artists.some((b) => b.id === a.id)),
+  ];
+  // The titles chosen (Maël 23/11/2026: the artists credited on a title
+  // chosen are invited with it, on that son).
   const [chosenMasters, setChosenMasters] = useState<MasterOption[]>(() =>
     defaults.masterIds.flatMap((id) => masters.filter((m) => m.id === id)),
   );
-  const [brought, setBrought] = useState<string[]>([]);
   // A field corrected since the server's refusal is back to normal
   // (docs/DESIGN.md « Manques à la validation »): the errors it answered.
   const [corrected, setCorrected] = useState<{
@@ -133,33 +152,15 @@ export function ProjectKindFields({
   const single = musicFormat === "single";
   const inviting = collectiveMode === "choose";
 
-  /** The artists credited on the titles chosen join the guests, the main
-   * artist apart; those a title brought leave with it. One removed by hand
-   * is not brought back while its title stays. */
-  function bringCredited(chosen: MasterOption[], main = mainArtistId) {
-    const credited = [
-      ...new Map(
-        chosen.flatMap((m) => m.credited).map((a) => [a.id, a]),
-      ).values(),
-    ].filter((a) => a.id !== main);
-    const creditedIds = new Set(credited.map((a) => a.id));
-    const gone = new Set(brought.filter((id) => !creditedIds.has(id)));
-    const kept = guests.filter((g) => !gone.has(g.id));
-    const keptIds = new Set(kept.map((g) => g.id));
-    const added = credited.filter(
-      (a) => !keptIds.has(a.id) && !brought.includes(a.id),
-    );
-    setGuests([...kept, ...added]);
-    setBrought([
-      ...brought.filter((id) => creditedIds.has(id)),
-      ...added.map((a) => a.id),
-    ]);
-  }
-
+  /** A son added brings the artists it credits, on it; a son removed
+   * takes its guests (syncSons). */
   function changeMasters(chosen: MasterOption[]) {
     setChosenMasters(chosen);
     onMastersChange?.(chosen);
-    if (collective && inviting) bringCredited(chosen);
+    if (collective && inviting)
+      setPlacements((current) =>
+        syncSons(current, chosenMasters, chosen, mainArtistId),
+      );
   }
 
   // Ticked: the PDS Mic model, where nothing else was chosen yet (a music
@@ -167,7 +168,9 @@ export function ProjectKindFields({
   function toggleCollective(next: boolean) {
     onCollectiveChange?.(next);
     if (next && inviting && type === "music_release")
-      bringCredited(chosenMasters);
+      setPlacements((current) =>
+        syncSons(current, [], chosenMasters, mainArtistId),
+      );
     if (!next || type === "music_release") return;
     if (type !== "content") onTypeChange("content");
     if (!contentMode) setContentMode("format");
@@ -216,7 +219,7 @@ export function ProjectKindFields({
 
       <div
         className={cn(
-          "flex flex-col gap-5",
+          rows ? "flex flex-col gap-4" : "flex flex-col gap-5",
           type !== "music_release" && "hidden",
         )}
       >
@@ -235,18 +238,47 @@ export function ProjectKindFields({
         <MasterPicker
           masters={masters}
           artists={artists}
+          // « Nouveau titre » credits the collective's main artist at once.
+          mainArtist={
+            collective
+              ? (allArtists.find((a) => a.id === mainArtistId) ?? null)
+              : null
+          }
+          renderChosen={
+            collective && inviting
+              ? (sons, removeSon) => (
+                  <CollectiveGuests
+                    sons={sons}
+                    onRemoveSon={removeSon}
+                    placements={placements}
+                    onChange={setPlacements}
+                    artists={allArtists}
+                    mainArtistId={mainArtistId}
+                    onArtistCreated={(artist) =>
+                      setCreatedArtists((current) => [...current, artist])
+                    }
+                  />
+                )
+              : undefined
+          }
           defaultSelectedIds={defaults.masterIds}
           label={single ? t.master : t.masters}
           required
           max={single ? 1 : undefined}
           hint={single ? t.singleHint : undefined}
-          error={errors.masterIds}
+          error={
+            errors.masterIds ??
+            (collective && inviting ? errors.guestPlacements : undefined)
+          }
           onSelectionChange={changeMasters}
         />
       </div>
 
       <div
-        className={cn("flex flex-col gap-5", type !== "content" && "hidden")}
+        className={cn(
+          rows ? "flex flex-col gap-4" : "flex flex-col gap-5",
+          type !== "content" && "hidden",
+        )}
       >
         <ChipChoice
           name="contentMode"
@@ -282,7 +314,7 @@ export function ProjectKindFields({
       {collectiveMode && (
         <div
           className={cn(
-            "flex flex-col gap-5",
+            rows ? "flex flex-col gap-4" : "flex flex-col gap-5",
             (!collective || type === null) && "hidden",
           )}
         >
@@ -310,17 +342,44 @@ export function ProjectKindFields({
                 setCorrected((c) => ({ ...c, selectionId: errors }));
               }}
               mainArtistId={mainArtistId}
+              placedIds={new Set(placements.map((p) => p.artistId))}
               required={collectiveMode === "holder"}
               error={errorOf("selectionId")}
             />
           )}
+          {/* Without titles (a content), the guests are all « sans son ». */}
+          {collectiveMode === "choose" && type !== "music_release" && (
+            <FieldFrame
+              label={c.guestsField}
+              error={errors.guestPlacements ?? errors.guestArtistIds}
+              className="gap-2"
+            >
+              <CollectiveGuests
+                sons={[]}
+                titled={false}
+                placements={placements}
+                onChange={setPlacements}
+                artists={allArtists}
+                mainArtistId={mainArtistId}
+                onArtistCreated={(artist) =>
+                  setCreatedArtists((current) => [...current, artist])
+                }
+              />
+            </FieldFrame>
+          )}
           {collectiveMode === "choose" && (
-            <CollectiveGuestsField
-              artists={artists}
-              value={guests}
-              onChange={setGuests}
-              mainArtistId={mainArtistId}
-              error={errors.guestArtistIds}
+            <input
+              type="hidden"
+              name="guestPlacements"
+              value={JSON.stringify(
+                sentPlacements(
+                  placements,
+                  type === "music_release"
+                    ? chosenMasters.map((m) => m.id)
+                    : [],
+                  mainArtistId,
+                ),
+              )}
             />
           )}
         </div>

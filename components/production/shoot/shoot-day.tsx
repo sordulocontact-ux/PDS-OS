@@ -43,7 +43,7 @@ export function ShootDay({
     <StepSection id="shoot-day" title={t.title} description={t.description}>
       <div className="flex flex-col gap-6">
         <FactList
-          emptyLabel={fr.productionPreprod.notFilled}
+          hideEmpty
           facts={[
             { label: t.callTime, value: callSheet?.callTime ?? null },
             {

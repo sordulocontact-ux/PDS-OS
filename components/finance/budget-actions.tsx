@@ -52,7 +52,6 @@ export function NewBudgetButton({
       variant="default"
       size="default"
       title={t.centerForm.title}
-      description=""
     >
       {(close) => <CostCenterForm templates={templates} onDone={close} />}
     </DialogButton>
@@ -70,12 +69,7 @@ export function NewFromTemplateButton({
 }) {
   const t = fr.financeBudgets;
   return (
-    <DialogButton
-      label={t.templates.use}
-      size="sm"
-      title={t.centerForm.title}
-      description=""
-    >
+    <DialogButton label={t.templates.use} size="sm" title={t.centerForm.title}>
       {(close) => (
         <CostCenterForm
           templates={templates}
@@ -112,7 +106,6 @@ export function AddEnvelopeSpendButton({
         open={open}
         onOpenChange={setOpen}
         title={t.addSpend}
-        description=""
         closeLabel={fr.dialogs.close}
       >
         <BudgetLineForm
@@ -214,7 +207,6 @@ export function EnvelopeMenu({
           open
           onOpenChange={(next) => !next && close()}
           title={dialog[open].title}
-          description=""
           closeLabel={fr.dialogs.close}
           size={open === "import" ? "wide" : "default"}
         >

@@ -36,7 +36,6 @@ export function SessionFormButton({
       size={size}
       variant={session ? "outline" : variant}
       title={session ? t.form.editTitle : t.form.createTitle}
-      description={t.form.description}
       closeLabel={fr.sessions.page.close}
       load={loadSessionFormData}
     >

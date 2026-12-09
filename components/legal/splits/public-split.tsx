@@ -4,6 +4,7 @@ import { useState, useTransition } from "react";
 
 import { FormMessage } from "@/components/auth/form-message";
 import { TextareaField } from "@/components/auth/textarea-field";
+import { SplitBar } from "@/components/legal/splits/split-bar";
 import { Button } from "@/components/ui/button";
 import { DialogButton } from "@/components/ui/dialog-button";
 import { DialogFormActions } from "@/components/ui/dialog-form-actions";
@@ -53,6 +54,18 @@ export function PublicSplit({ token, split }: { token: string; split: Open }) {
 
   return (
     <div className="flex flex-col gap-5 rounded-2xl border bg-background p-6">
+      {/* The whole split at a glance, as the team reads it (lot 4). */}
+      <SplitBar
+        units={split.content.entries.map((e) => unitsOf(e.share) ?? 0)}
+        label={fr.legalSplits.page.total(
+          formatShare(
+            split.content.entries.reduce(
+              (sum, e) => sum + (unitsOf(e.share) ?? 0),
+              0,
+            ),
+          ),
+        )}
+      />
       <ul className="flex flex-col divide-y">
         {split.content.entries.map((entry, i) => {
           const mine = i + 1 === split.position;
@@ -75,7 +88,9 @@ export function PublicSplit({ token, split }: { token: string; split: Open }) {
                     : fr.legalSplits.roles[entry.role]}
                 </span>
               </span>
-              <span className="shrink-0 tabular-nums">
+              <span
+                className={cn("shrink-0", mine && "text-2xl font-semibold")}
+              >
                 {formatShare(unitsOf(entry.share) ?? 0)}
               </span>
             </li>
@@ -91,7 +106,6 @@ export function PublicSplit({ token, split }: { token: string; split: Open }) {
           variant="outline"
           size="lg"
           title={t.disputeTitle}
-          description={t.disputeBody}
         >
           {(close) => (
             <DisputeForm

@@ -5,7 +5,7 @@ import { useState } from "react";
 import { FormMessage } from "@/components/auth/form-message";
 import { TextareaField } from "@/components/auth/textarea-field";
 import { OptionSelect } from "@/components/projects/option-select";
-import { Button } from "@/components/ui/button";
+import { DialogFormActions } from "@/components/ui/dialog-form-actions";
 import { ToneCallout } from "@/components/ui/tone-callout";
 import { useWriteSubmit } from "@/components/ui/use-write-submit";
 import { setActivationStatus } from "@/lib/activations/actions";
@@ -106,14 +106,12 @@ export function StatusForm({
         </FormMessage>
       )}
       {error && <FormMessage kind="error">{error}</FormMessage>}
-      <div className="flex flex-wrap justify-end gap-2">
-        <Button type="button" variant="outline" size="lg" onClick={onDone}>
-          {t.cancel}
-        </Button>
-        <Button type="submit" size="lg" disabled={pending}>
-          {pending ? t.saving : t.status.change}
-        </Button>
-      </div>
+      <DialogFormActions
+        pending={pending}
+        submitLabel={t.status.change}
+        pendingLabel={t.saving}
+        onCancel={onDone}
+      />
     </form>
   );
 }

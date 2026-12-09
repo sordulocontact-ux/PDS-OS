@@ -8,8 +8,18 @@ const lowerFirst = (text: string) =>
   text ? text.charAt(0).toLowerCase() + text.slice(1) : text;
 
 export const masterJourney = {
+  // What follows a step just done (NextLine, audit du 04/12/2026, M-B3).
+  nextLine: {
+    mine: (todo: string) => `Fait. La suite est à vous : ${todo}.`,
+    other: (name: string, todo: string) =>
+      `Fait. En attente de ${name} : ${todo}.`,
+    // Every step of the Master is masculine (Brief, Mixage, Mastering…).
+    go: (step: string) => `Aller au ${step}`,
+  },
   module: "Master",
-  facts: { masterFinal: "Master final attendu le" },
+  // The arrow before a collective's title, back to the list of its titles.
+  backToList: "Retour au Master",
+  facts:{ masterFinal: "Master final attendu le" },
   roles: {
     owner: "Responsable du Master",
     ownerWhat: "Confirme la source, remplit le Brief, envoie les dossiers",

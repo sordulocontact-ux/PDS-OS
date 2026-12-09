@@ -1,6 +1,6 @@
 "use client";
 
-import { Label } from "@/components/ui/label";
+import { FormRow } from "@/components/ui/form-row";
 import { SearchSelect } from "@/components/ui/search-select";
 import { budgetLineTtcCents } from "@/lib/budget/types";
 import { VAT_RATES } from "@/lib/finance/money-in";
@@ -35,8 +35,11 @@ export function VatField({
       ? budgetLineTtcCents(amountCents, vatBp)
       : null;
   return (
-    <div className="grid content-start gap-1.5">
-      <Label htmlFor={id}>{f.vat}</Label>
+    <FormRow
+      label={f.vat}
+      htmlFor={id}
+      hint={ttc !== null ? t.ttc(formatAmount(ttc, { ht: false })) : undefined}
+    >
       <SearchSelect
         id={id}
         label={f.vat}
@@ -52,11 +55,6 @@ export function VatField({
         emptyLabel={t.noMatch}
         fill
       />
-      {ttc !== null && (
-        <p className="text-caption text-[color:var(--text-secondary)]">
-          {t.ttc(formatAmount(ttc, { ht: false }))}
-        </p>
-      )}
-    </div>
+    </FormRow>
   );
 }

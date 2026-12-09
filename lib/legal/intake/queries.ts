@@ -1,6 +1,6 @@
 import "server-only";
 
-import { cadrageAnswers } from "@/lib/legal/intake/cadrage";
+import { cadrageAnswers, cadrageSettled } from "@/lib/legal/intake/cadrage";
 import { loadKnownPeople } from "@/lib/legal/intake/known-queries";
 import { mainArtistOf } from "@/lib/legal/main-artist";
 import {
@@ -167,16 +167,18 @@ async function readIntake(project: IntakeProject): Promise<Intake> {
   }
 
   const titles = project.masters.map((m) => ({ id: m.id, title: m.title }));
+  const cadrage = cadrageAnswers(titles, {
+    constraints: (constraints.data ?? []).map((row) => row.text),
+    fields: new Map(
+      (briefLegal.data ?? []).flatMap((row) =>
+        row.field_key ? [[row.field_key, row.value]] : [],
+      ),
+    ),
+  });
   const knowledge: IntakeKnowledge = {
     titles,
-    cadrage: cadrageAnswers(titles, {
-      constraints: (constraints.data ?? []).map((row) => row.text),
-      fields: new Map(
-        (briefLegal.data ?? []).flatMap((row) =>
-          row.field_key ? [[row.field_key, row.value]] : [],
-        ),
-      ),
-    }),
+    cadrage,
+    cadrageSettled: cadrageSettled(cadrage),
     creditedTitles: new Set((credits.data ?? []).map((r) => r.master_id)),
     publishedTitles: new Set((publishers.data ?? []).map((r) => r.master_id)),
     hasContract: (contracts.count ?? 0) > 0,

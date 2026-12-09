@@ -2,15 +2,13 @@
 
 import { useMemo, useState } from "react";
 
-import { FieldError } from "@/components/auth/form-message";
 import { CreateMasterForm } from "@/components/catalog/create-master-form";
 import { SearchPicker } from "@/components/catalog/search-picker";
 import { NameChip, NameChips } from "@/components/ui/name-chip";
-import { RequiredMark } from "@/components/ui/required-mark";
+import { FieldFrame } from "@/components/ui/form-layout";
 import {
   Dialog,
   DialogContent,
-  DialogDescription,
   DialogHeader,
   DialogTitle,
 } from "@/components/ui/dialog";
@@ -29,7 +27,11 @@ const fr = { shell, catalog };
 // the guests of a collective, never covered by its list (SearchPicker
 // `chosen`). Submitted as one JSON field `masterIds`, in the order chosen.
 // "Créer un master" opens step B in a modal and links the new master on
-// return; the project form keeps its input.
+// return; the project form keeps its input, the search is emptied (test of
+// 03/12/2026: it offered « Créer le titre « X » » again). `mainArtist`: the
+// project's artist, credited « main » in that modal (never asked twice).
+// `renderChosen`: what shows the titles chosen instead of their pills (a
+// collective's son cards, each with its guests), under the search.
 export function MasterPicker({
   masters,
   artists,
@@ -40,6 +42,8 @@ export function MasterPicker({
   error,
   required = false,
   onSelectionChange,
+  mainArtist = null,
+  renderChosen,
 }: {
   masters: MasterOption[];
   artists: ArtistOption[];
@@ -54,6 +58,11 @@ export function MasterPicker({
   // Told of each change of the titles chosen (the project's name follows a
   // single title).
   onSelectionChange?: (selected: MasterOption[]) => void;
+  mainArtist?: ArtistOption | null;
+  renderChosen?: (
+    selected: MasterOption[],
+    remove: (id: string) => void,
+  ) => React.ReactNode;
 }) {
   const t = fr.catalog.masterPicker;
   const [created, setCreated] = useState<MasterOption[]>([]);
@@ -84,34 +93,39 @@ export function MasterPicker({
     if (!selectedIds.includes(id)) select([...selectedIds, id], known);
   };
 
-  const pills =
-    selected.length > 0 ? (
-      <ul aria-label={t.linked}>
-        <NameChips>
-          {selected.map((master) => (
-            <li key={master.id} className="contents">
-              <NameChip
-                name={masterLabel(master)}
-                onRemove={() =>
-                  select(selectedIds.filter((id) => id !== master.id))
-                }
-                removeLabel={t.remove(masterLabel(master))}
-              />
-            </li>
-          ))}
-        </NameChips>
-      </ul>
-    ) : null;
+  const remove = (id: string) =>
+    select(selectedIds.filter((other) => other !== id));
+  const pills = renderChosen ? (
+    renderChosen(selected, remove)
+  ) : selected.length > 0 ? (
+    <ul aria-label={t.linked}>
+      <NameChips>
+        {selected.map((master) => (
+          <li key={master.id} className="contents">
+            <NameChip
+              name={masterLabel(master)}
+              onRemove={() => remove(master.id)}
+              removeLabel={t.remove(masterLabel(master))}
+            />
+          </li>
+        ))}
+      </NameChips>
+    </ul>
+  ) : null;
 
   const errorId = "masterIds-error";
   const hintId = "masterIds-hint";
 
   return (
-    <fieldset className="flex flex-col gap-2">
-      <legend className="mb-1.5 text-sm font-medium">
-        {label}
-        {required && <RequiredMark announce />}
-      </legend>
+    <FieldFrame
+      label={label}
+      required={required}
+      hint={hint}
+      hintId={hintId}
+      error={error}
+      errorId={errorId}
+      className="gap-2"
+    >
       <input
         type="hidden"
         name="masterIds"
@@ -122,6 +136,8 @@ export function MasterPicker({
         pills
       ) : (
         <SearchPicker
+          // Emptied once a title comes back from its dialog.
+          key={created.length}
           chosen={pills}
           label={t.searchLabel}
           placeholder={t.placeholder}
@@ -143,24 +159,27 @@ export function MasterPicker({
           describedBy={error ? errorId : hint ? hintId : undefined}
         />
       )}
-      {error ? (
-        <FieldError id={errorId}>{error}</FieldError>
-      ) : hint ? (
-        <p id={hintId} className="text-xs text-muted-foreground">
-          {hint}
-        </p>
-      ) : null}
 
       <Dialog open={dialogOpen} onOpenChange={setDialogOpen}>
         <DialogContent closeLabel={fr.catalog.artistForm.close}>
           <DialogHeader>
             <DialogTitle>{fr.catalog.masterForm.title}</DialogTitle>
-            <DialogDescription>{t.createDialogDescription}</DialogDescription>
           </DialogHeader>
           {dialogOpen && (
             <CreateMasterForm
               artists={allArtists}
               defaults={{ title: typed }}
+              defaultCredits={
+                mainArtist
+                  ? [
+                      {
+                        artistId: mainArtist.id,
+                        name: mainArtist.name,
+                        role: "main",
+                      },
+                    ]
+                  : undefined
+              }
               onArtistCreated={(artist) =>
                 setCreatedArtists((current) => [...current, artist])
               }
@@ -174,6 +193,6 @@ export function MasterPicker({
           )}
         </DialogContent>
       </Dialog>
-    </fieldset>
+    </FieldFrame>
   );
 }

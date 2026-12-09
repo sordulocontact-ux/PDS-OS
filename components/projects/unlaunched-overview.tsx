@@ -18,6 +18,7 @@ import { routes } from "@/lib/auth/redirects";
 import { shell } from "@/lib/i18n/fr/shell";
 import { transmission } from "@/lib/i18n/fr/transmission";
 import type { CreativeMember } from "@/lib/projects/creatives";
+import type { HandoverTitle } from "@/lib/projects/title-rules";
 import type { ProjectDetail } from "@/lib/projects/types";
 
 const fr = { shell, transmission };
@@ -45,6 +46,7 @@ export function UnlaunchedOverview({
   subtitle,
   status: kindStatus,
   titles,
+  handoverTitles = null,
 }: {
   project: ProjectDetail;
   viewerPersonId: string | null;
@@ -61,6 +63,8 @@ export function UnlaunchedOverview({
   // A collective's recap (docs/pds-mic-plan.md, lot 2; retours d'Ibé du
   // 18/11/2026, lot 2), last: long, it hid the gesture (23/11/2026).
   titles?: React.ReactNode;
+  // A collective: who is invited on which title, said in the handover.
+  handoverTitles?: HandoverTitle[] | null;
 }) {
   const t = fr.transmission.page;
   const latest = project.assignments[0] ?? null;
@@ -169,6 +173,7 @@ export function UnlaunchedOverview({
         <HandoverFacts
           project={project}
           creatives={creatives}
+          titles={handoverTitles}
           head={head}
           note={
             sent && latest.note

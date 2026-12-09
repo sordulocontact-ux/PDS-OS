@@ -43,7 +43,7 @@ export const financeReceipts = {
       `${plural(count, "justificatif ajouté", "justificatifs ajoutés")}`,
     doneHint: "PDS OS propose la dépense de chacun quand il la trouve.",
     type: "Ce fichier n'est pas un PDF, un PNG ni un JPEG.",
-    size: "Ce fichier dépasse 20 Mo.",
+    size: "Ce fichier dépasse 4 Mo : il est joint, saisissez ses valeurs à côté.",
     failed: "Le fichier n'a pas pu être envoyé. Réessayez.",
   },
   states: {
@@ -177,5 +177,14 @@ export const financeReceipts = {
     refused: "Cette dépense a été refusée.",
     read: "Le document n'a pas pu être lu. Saisissez ses valeurs.",
     generic: "L'enregistrement a échoué. Réessayez.",
+  },
+  // A document dropped in a Finance form, read to fill it (ticket « Facture
+  // à gauche », 02/12/2026): nothing is kept until « Enregistrer ».
+  documentRead: {
+    type: "Ce fichier n'est pas un PDF, un PNG ni un JPEG.",
+    size: "Ce fichier dépasse 20 Mo.",
+    forbidden: "Seule la Finance peut faire lire un document.",
+    unreadable: "Ce document n'a pas pu être lu. Saisissez ses valeurs à côté.",
+    failed: "La lecture du document a échoué. Réessayez ou saisissez-le.",
   },
 };

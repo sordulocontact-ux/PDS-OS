@@ -3,6 +3,10 @@ import { z } from "zod";
 import { auth } from "@/lib/i18n/fr/auth";
 import { shell } from "@/lib/i18n/fr/shell";
 import {
+  sentPlacements,
+  type GuestPlacement,
+} from "@/lib/projects/guest-placements";
+import {
   CONTENT_MODES,
   MUSIC_FORMATS,
   PRIORITIES,
@@ -38,6 +42,27 @@ function uuidListSchema(message: string, max: number) {
     })
     .pipe(z.array(z.uuid(), { error: message }).max(max));
 }
+
+// The guests of a collective, each on their son (03/12/2026): one JSON
+// field, [{ artistId, masterId | null }].
+const placementsSchema = z
+  .string()
+  .optional()
+  .transform((raw, ctx) => {
+    try {
+      return JSON.parse(raw || "[]") as unknown;
+    } catch {
+      ctx.addIssue({ code: "custom", message: pe.invalidGuests });
+      return z.NEVER;
+    }
+  })
+  .pipe(
+    z
+      .array(z.object({ artistId: z.uuid(), masterId: z.uuid().nullable() }), {
+        error: pe.invalidGuests,
+      })
+      .max(100),
+  );
 
 // An optional choice: empty → null, otherwise one of the values.
 function optionalEnum<T extends readonly [string, ...string[]]>(
@@ -97,8 +122,11 @@ const projectFields = {
     .transform((value) => value === "on" || value === "true"),
   mainArtistId: optionalUuid(pe.invalidMainArtist),
   selectionId: optionalUuid(pe.selectionNotFound),
-  // The guests named in the form (test UX du 12/11/2026), as a selection's.
+  // The guests named without a son (drafts and calls before 03/12/2026),
+  // as a selection's.
   guestArtistIds: uuidListSchema(pe.invalidGuests, 50),
+  // The guests each on their son (03/12/2026).
+  guestPlacements: placementsSchema,
   initialContext: z
     .string()
     .trim()
@@ -150,6 +178,7 @@ function normalize<
     artistId: string | null;
     selectionId: string | null;
     guestArtistIds: string[];
+    guestPlacements: GuestPlacement[];
   },
 >(data: T) {
   const music = data.type === "music_release";
@@ -164,6 +193,15 @@ function normalize<
     mainArtistId: data.collective ? data.mainArtistId : null,
     selectionId: data.collective ? data.selectionId : null,
     guestArtistIds: data.collective ? data.guestArtistIds : [],
+    // A son no longer chosen, or any son of a project without titles, is
+    // dropped: never a title « à nommer » the form did not show.
+    guestPlacements: data.collective
+      ? sentPlacements(
+          data.guestPlacements,
+          music ? data.masterIds : [],
+          data.mainArtistId,
+        )
+      : [],
   };
 }
 

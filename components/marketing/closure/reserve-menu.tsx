@@ -169,7 +169,6 @@ export function ReserveMenu({
         open={dialog === "arbitrate"}
         onOpenChange={(open) => !open && close()}
         title={t.arbitrateTitle}
-        description={t.arbitrateBody}
         closeLabel={fr.dialogs.close}
       >
         <ArbitrateForm
@@ -192,7 +191,6 @@ export function ReserveMenu({
         open={dialog === "lift"}
         onOpenChange={(open) => !open && close()}
         title={t.liftTitle}
-        description={t.liftBody}
         closeLabel={fr.dialogs.close}
       >
         <TextForm

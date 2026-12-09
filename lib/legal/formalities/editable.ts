@@ -8,3 +8,12 @@ export const EDITABLE = [
   "ready_to_submit",
   "action_required",
 ];
+
+// Not generated yet (or reopened by the SACEM): the dossier is being filled,
+// « À décider » first (audit du Juridique du 04/12/2026, lot 5); after,
+// the bulletin reads as a document.
+export const FILLING = [
+  "collecting_data",
+  "ready_to_generate",
+  "action_required",
+];

@@ -83,7 +83,7 @@ export function HeritageSection({ data }: { data: ProductionSheetData }) {
 
   return (
     <StepSection id="heritage" title={t.title} description={t.description}>
-      <FactList emptyLabel={t.notFilled} facts={facts} />
+      <FactList hideEmpty facts={facts} />
 
       <div className="grid gap-6 pt-6 md:grid-cols-2">
         <HeritageList title={t.concept} empty={notFilled}>

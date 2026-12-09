@@ -7,6 +7,7 @@ import { can } from "@/lib/auth/access";
 import { requireApproved } from "@/lib/auth/dal";
 import { routes } from "@/lib/auth/redirects";
 import { FORM_ROLES } from "@/lib/legal/forms/definition";
+import { addLegalPlanItems } from "@/lib/legal/plan/actions";
 import { suggestedFormRole } from "@/lib/legal/project-contacts/roles";
 import { fr } from "@/lib/i18n/fr";
 import type { NetworkRole } from "@/lib/network/types";
@@ -120,6 +121,10 @@ export async function addLegalProjectContact(input: {
     console.error("addLegalProjectContact:", error.message);
     return { ok: false, error: errorOf(error.message) };
   }
+  // A launched plan takes their démarche at once (fiche, then agreement):
+  // their card is in « Accords » (audit du Juridique, lot 3).
+  const planned = await addLegalPlanItems(parsed.data.projectId);
+  if (!planned.ok) console.error("addLegalProjectContact plan:", planned.error);
   revalidatePath(routes.projectLegal(parsed.data.projectId), "layout");
   return { ok: true };
 }

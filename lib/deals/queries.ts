@@ -3,12 +3,15 @@ import "server-only";
 import { can, type Access } from "@/lib/auth/access";
 import {
   DEAL_KINDS,
+  isDealOutcome,
   isDealStage,
   NEGOTIATION_CALL_STAGES,
   type Deal,
   type DealEvent,
   type DealKind,
 } from "@/lib/deals/types";
+import { signArtistPictures } from "@/lib/catalog/pictures";
+import { signNetworkPictures } from "@/lib/network/pictures";
 import { personName } from "@/lib/projects/types";
 import { createClient } from "@/lib/supabase/server";
 
@@ -17,7 +20,7 @@ import { createClient } from "@/lib/supabase/server";
 // name even to whoever does not see the project, never a contact).
 
 const SELECT =
-  "id, kind, stage, agreement_status, participation_id, project_id, artist_id, assignee_person_id, next_action, next_action_on, follow_up_on, abandon_reason, stage_changed_at, created_at, counterpart_contact_id, artist:artists!deals_artist_same_org(name), counterpart:network_contacts!deals_counterpart_same_org(name), assignee:people!deals_assignee_person_id_fkey(first_name, last_name)";
+  "id, kind, stage, agreement_status, participation_id, project_id, artist_id, assignee_person_id, next_action, next_action_on, follow_up_on, due_on, outcome, abandon_reason, stage_changed_at, created_at, counterpart_contact_id, artist:artists!deals_artist_same_org(name, picture_url, picture_path), counterpart:network_contacts!deals_counterpart_same_org(name, picture_path), assignee:people!deals_assignee_person_id_fkey(first_name, last_name)";
 
 type Row = {
   id: string;
@@ -31,12 +34,18 @@ type Row = {
   next_action: string | null;
   next_action_on: string | null;
   follow_up_on: string | null;
+  due_on: string | null;
+  outcome: string | null;
   abandon_reason: string | null;
   stage_changed_at: string;
   created_at: string;
   counterpart_contact_id: string | null;
-  artist: { name: string } | null;
-  counterpart: { name: string } | null;
+  artist: {
+    name: string;
+    picture_url: string | null;
+    picture_path: string | null;
+  } | null;
+  counterpart: { name: string; picture_path: string | null } | null;
   assignee: { first_name: string; last_name: string | null } | null;
 };
 
@@ -58,15 +67,65 @@ const kindOf = (value: string): DealKind =>
     ? (value as DealKind)
     : "music";
 
+/** The picture a deal wears: the counterpart's logo for a label or brand
+ * deal, else the artist's (uploaded, else Deezer's). */
+function pictureOf(
+  r: Row,
+  artists: Map<string, string>,
+  counterparts: Map<string, string>,
+): string | null {
+  if (r.kind !== "music" && r.counterpart)
+    return (
+      (r.counterpart.picture_path &&
+        counterparts.get(r.counterpart.picture_path)) ||
+      null
+    );
+  if (!r.artist) return null;
+  return (
+    (r.artist.picture_path && artists.get(r.artist.picture_path)) ||
+    r.artist.picture_url
+  );
+}
+
 async function withContext(access: Access, rows: Row[]): Promise<Deal[]> {
   if (rows.length === 0) return [];
   const supabase = await createClient();
+  // Every picture of the list signed in two calls, never one per row.
+  const [artistSigned, counterpartSigned] = await Promise.all([
+    signArtistPictures(
+      rows.flatMap((r) =>
+        r.artist?.picture_path ? [r.artist.picture_path] : [],
+      ),
+    ),
+    signNetworkPictures(
+      rows.flatMap((r) =>
+        r.counterpart?.picture_path ? [r.counterpart.picture_path] : [],
+      ),
+    ),
+  ]);
   const { data, error } = await supabase.rpc("read_deal_context", {
     p_deal_ids: rows.map((r) => r.id),
   });
   if (error) console.error("read_deal_context:", error.message);
   const context = new Map(
     ((data ?? []) as Context[]).map((c) => [c.deal_id, c]),
+  );
+  // The projects' owners named in one read, never one per deal.
+  const ownerIds = [
+    ...new Set(
+      [...context.values()].flatMap((c) =>
+        c.project_owner_id ? [c.project_owner_id] : [],
+      ),
+    ),
+  ];
+  const { data: owners } = ownerIds.length
+    ? await supabase
+        .from("people")
+        .select("id, first_name, last_name")
+        .in("id", ownerIds)
+    : { data: [] };
+  const ownerNames = new Map(
+    (owners ?? []).map((p) => [p.id, personName(p.first_name, p.last_name)]),
   );
   const me = access.personId;
   const director = can(access, "validate");
@@ -95,6 +154,7 @@ async function withContext(access: Access, rows: Row[]): Promise<Deal[]> {
         artistName: r.artist?.name ?? null,
         counterpartId: r.counterpart_contact_id,
         counterpartName: r.counterpart?.name ?? null,
+        pictureUrl: pictureOf(r, artistSigned, counterpartSigned),
         titleLabel: c?.title_label ?? null,
         titlePosition: c?.title_position ?? null,
         participationStatus: c?.participation_status ?? null,
@@ -110,6 +170,14 @@ async function withContext(access: Access, rows: Row[]): Promise<Deal[]> {
         nextAction: r.next_action,
         nextActionOn: r.next_action_on,
         followUpOn: r.follow_up_on,
+        dueOn: r.due_on,
+        // A deal abandoned before 04/12/2026 has no outcome: « other ».
+        outcome:
+          r.stage === "abandoned"
+            ? isDealOutcome(r.outcome)
+              ? r.outcome
+              : "other"
+            : null,
         abandonReason: r.abandon_reason,
         stageChangedAt: r.stage_changed_at,
         createdAt: r.created_at,
@@ -121,18 +189,25 @@ async function withContext(access: Access, rows: Row[]): Promise<Deal[]> {
               can(access, "negotiate"))),
         canAssign: open && (director || owner),
         ownsProject: owner,
+        projectHasOwner: Boolean(c?.project_owner_id),
+        projectOwnerId: c?.project_owner_id ?? null,
+        projectOwnerName: c?.project_owner_id
+          ? (ownerNames.get(c.project_owner_id) ?? null)
+          : null,
         canDecide:
           director &&
           r.stage === "agreement" &&
           r.agreement_status === "pending",
-        // Whoever writes the deal prepares its call himself (« Préparer un
-        // call »); the database decides again (plan_deal_negotiation_call).
+        // « Caler le call »: its negotiator or the direction, never the
+        // project's owner (PDS MIC, 20261204100101); the database decides
+        // again (plan_deal_negotiation_call).
         canPlanCall:
-          owner &&
-          !director &&
           r.kind === "music" &&
           (NEGOTIATION_CALL_STAGES as readonly string[]).includes(r.stage) &&
-          !(me !== null && r.assignee_person_id === me),
+          (director ||
+            (me !== null &&
+              r.assignee_person_id === me &&
+              can(access, "negotiate"))),
       },
     ];
   });

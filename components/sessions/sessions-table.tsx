@@ -14,12 +14,17 @@ import {
   DataTableText,
   EMPTY_CELL,
 } from "@/components/ui/data-table";
-import { TableSortProvider } from "@/components/ui/table-sort";
+import {
+  TableSortProvider,
+  useTableSortState,
+} from "@/components/ui/table-sort";
+import { useGroupedRows } from "@/components/ui/use-grouped-rows";
 import { useSheetRow } from "@/components/ui/use-sheet-row";
 import { formatShortDate } from "@/lib/release/format";
 import { masterPage } from "@/lib/i18n/fr/master-page";
 import { sessions } from "@/lib/i18n/fr/sessions";
 import type { SessionDoor } from "@/lib/sessions/door";
+import { groupSessions, type SessionGroup } from "@/lib/sessions/group";
 import type { SessionRef, StudioSessionRow } from "@/lib/sessions/types";
 import { sessionStateTone } from "@/lib/ui/state-tones";
 
@@ -51,19 +56,68 @@ export function SessionsTable({
   sessions: rows,
   door,
   hide,
+  groupBy = "none",
 }: {
   sessions: StudioSessionRow[];
   // Where « Ouvrir la session » leads (inside a project, back to an artist…).
   door: SessionDoor;
   hide?: "artists" | "projects";
+  // « Grouper »: a heading, foldable, per state or per month (the date's
+  // sort orders the months); none = the flat table.
+  groupBy?: SessionGroup;
+}) {
+  return (
+    <TableSortProvider>
+      <SessionsGrid rows={rows} door={door} hide={hide} groupBy={groupBy} />
+    </TableSortProvider>
+  );
+}
+
+// The date is the table's second column.
+const DATE_COLUMN = 1;
+
+function SessionsGrid({
+  rows,
+  door,
+  hide,
+  groupBy,
+}: {
+  rows: StudioSessionRow[];
+  door: SessionDoor;
+  hide?: "artists" | "projects";
+  groupBy: SessionGroup;
 }) {
   const t = fr.sessions.columns;
   // On a title's page, its titles go without saying.
   const titles = door.kind !== "title";
-  const [sheet, setSheet] = useSheetRow(rows.map((row) => row.id));
+  const sort = useTableSortState();
+  const dateSort = sort?.column === DATE_COLUMN ? sort.direction : null;
+  const g = fr.sessions.group;
+  const { nodes, shown } = useGroupedRows({
+    groups:
+      groupBy === "none"
+        ? []
+        : groupSessions(rows, groupBy, g, dateSort).map((group) => ({
+            ...group,
+            key: `${groupBy}:${group.key}`,
+          })),
+    columns: 10,
+    renderRow: (session, index) => (
+      <SessionTableRow
+        key={session.id}
+        session={session}
+        hide={hide}
+        titles={titles}
+        onOpen={() => setSheet(index)}
+      />
+    ),
+  });
+  // The rows as the page shows them: what the side sheet's ↑ ↓ go through.
+  const ordered = groupBy === "none" ? rows : shown;
+  const [sheet, setSheet] = useSheetRow(ordered.map((row) => row.id));
 
   return (
-    <TableSortProvider>
+    <>
       <DataTable framed>
         <DataTableHeader>
           <DataTableHead icon="session">{t.session}</DataTableHead>
@@ -100,25 +154,27 @@ export function SessionsTable({
           </DataTableHead>
         </DataTableHeader>
         <DataTableBody>
-          {rows.map((session, index) => (
-            <SessionTableRow
-              key={session.id}
-              session={session}
-              hide={hide}
-              titles={titles}
-              onOpen={() => setSheet(index)}
-            />
-          ))}
+          {groupBy === "none"
+            ? rows.map((session, index) => (
+                <SessionTableRow
+                  key={session.id}
+                  session={session}
+                  hide={hide}
+                  titles={titles}
+                  onOpen={() => setSheet(index)}
+                />
+              ))
+            : nodes}
         </DataTableBody>
       </DataTable>
       <SessionSheet
-        rows={rows}
+        rows={ordered}
         door={door}
         index={sheet}
         onClose={() => setSheet(null)}
         onMove={setSheet}
       />
-    </TableSortProvider>
+    </>
   );
 }
 

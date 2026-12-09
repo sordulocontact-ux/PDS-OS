@@ -1,0 +1,1001 @@
+<title>Juridique simple</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Google+Sans+Flex:wght@400..700&family=Geist+Mono:wght@400;500&display=swap">
+<style>
+/* PDS OS, style de Finance partout : tokens de app/globals.css, Google Sans Flex 15 px en 450, 550 pour ce qui ressort,
+   cartes 8, boutons et champs 6. Coquille : rail global, navigation du projet, barre du fil d'Ariane, parcours à gauche. */
+:root{
+  --surface-app:#fbfbfb;--surface-page:#ffffff;--surface-raised:#ffffff;--surface-soft:#f4f4f4;--surface-sunken:#ececec;
+  --surface-inverse:#000000;--text-primary:#000000;--text-secondary:#5e5e5e;--text-tertiary:#767676;--text-muted:#afafaf;--text-on-dark:#ffffff;
+  --border-hairline:#ececec;--border-default:#d4d4d4;--border-field:#dcdcdc;--border-hover:#afafaf;
+  --selection:#155dfc;--selection-bg:rgb(21 93 252 / .07);
+  --tone-neutral-bg:#ececec;--tone-neutral-fg:#111111;--tone-info-bg:#e2eefc;--tone-info-fg:#0b3d8c;
+  --tone-warning-bg:#fcefd2;--tone-warning-fg:#6e4300;--tone-success-bg:#daf3e2;--tone-success-fg:#0d5226;--tone-success-dot:#16a34a;
+  --tone-danger-bg:#fce1df;--tone-danger-fg:#9a1b1b;--error:#d92d20;--meter-track:#e2e2e2;--meter-fill:#16a34a;
+  --shadow:0 12px 40px rgb(0 0 0 / .14);
+  --glass:rgb(18 18 18 / .92);--glass-fg:#ffffff;--glass-2:#b5b5b5;--glass-on:#ffffff;--glass-on-fg:#000000;--glass-line:rgb(255 255 255 / .14);
+  --sans:"Google Sans Flex",ui-sans-serif,system-ui,-apple-system,"Segoe UI",sans-serif;
+  --mono:"Geist Mono",ui-monospace,"SF Mono",Menlo,monospace;
+  --r-card:8px;--r-ctl:6px;
+}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){
+  --surface-app:#0a0a0a;--surface-page:#0f0f0f;--surface-raised:#161616;--surface-soft:rgb(255 255 255 / .05);--surface-sunken:rgb(255 255 255 / .08);
+  --surface-inverse:#ededed;--text-primary:#ededed;--text-secondary:#a8a8a8;--text-tertiary:#8f8f8f;--text-muted:#5e5e5e;--text-on-dark:#0f0f0f;
+  --border-hairline:rgb(255 255 255 / .08);--border-default:rgb(255 255 255 / .12);--border-field:rgb(255 255 255 / .14);--border-hover:rgb(255 255 255 / .28);
+  --selection:#3b7bff;--selection-bg:rgb(59 123 255 / .16);
+  --tone-neutral-bg:#262626;--tone-neutral-fg:#d4d4d4;--tone-info-bg:#12233d;--tone-info-fg:#9ec5ff;
+  --tone-warning-bg:#33260c;--tone-warning-fg:#f5c869;--tone-success-bg:#0f2e1c;--tone-success-fg:#7fdca0;--tone-success-dot:#22c55e;
+  --tone-danger-bg:#3a1616;--tone-danger-fg:#ff9b94;--error:#ff6b61;--meter-track:rgb(255 255 255 / .1);--meter-fill:#22c55e;
+  --shadow:0 12px 40px rgb(0 0 0 / .55);
+  --glass:rgb(38 38 38 / .94);--glass-on:#ededed;--glass-on-fg:#0f0f0f;color-scheme:dark}}
+:root[data-theme="dark"]{
+  --surface-app:#0a0a0a;--surface-page:#0f0f0f;--surface-raised:#161616;--surface-soft:rgb(255 255 255 / .05);--surface-sunken:rgb(255 255 255 / .08);
+  --surface-inverse:#ededed;--text-primary:#ededed;--text-secondary:#a8a8a8;--text-tertiary:#8f8f8f;--text-muted:#5e5e5e;--text-on-dark:#0f0f0f;
+  --border-hairline:rgb(255 255 255 / .08);--border-default:rgb(255 255 255 / .12);--border-field:rgb(255 255 255 / .14);--border-hover:rgb(255 255 255 / .28);
+  --selection:#3b7bff;--selection-bg:rgb(59 123 255 / .16);
+  --tone-neutral-bg:#262626;--tone-neutral-fg:#d4d4d4;--tone-info-bg:#12233d;--tone-info-fg:#9ec5ff;
+  --tone-warning-bg:#33260c;--tone-warning-fg:#f5c869;--tone-success-bg:#0f2e1c;--tone-success-fg:#7fdca0;--tone-success-dot:#22c55e;
+  --tone-danger-bg:#3a1616;--tone-danger-fg:#ff9b94;--error:#ff6b61;--meter-track:rgb(255 255 255 / .1);--meter-fill:#22c55e;
+  --shadow:0 12px 40px rgb(0 0 0 / .55);
+  --glass:rgb(38 38 38 / .94);--glass-on:#ededed;--glass-on-fg:#0f0f0f;color-scheme:dark}
+
+*{box-sizing:border-box}
+html,body{min-height:100%}
+body{background:var(--surface-page);color:var(--text-primary);font-family:var(--sans);font-weight:450;font-size:15px;line-height:22px;letter-spacing:-.01em;-webkit-font-smoothing:antialiased}
+button,input{font:inherit;color:inherit;letter-spacing:inherit}
+h1,h2,h3,p{margin:0;font-weight:inherit}
+h1,h2{text-wrap:balance}
+:focus-visible{outline:2px solid var(--selection);outline-offset:2px}
+svg{flex-shrink:0}
+.f2{color:var(--text-secondary)}.f3{color:var(--text-tertiary)}.sm{font-size:14px;line-height:20px}.cap{font-size:13px;line-height:18px}.b{font-weight:550}
+.mono{font-family:var(--mono);font-size:13px;font-variant-numeric:tabular-nums}
+
+/* Coquille */
+.shell{display:flex;min-height:100dvh}
+.rail{position:sticky;top:0;height:100dvh;width:56px;flex-shrink:0;border-right:1px solid var(--border-hairline);background:var(--surface-app);display:flex;flex-direction:column;align-items:center;gap:4px;padding:12px 0}
+.rail .brand{width:30px;height:30px;border-radius:7px;background:var(--surface-inverse);color:var(--text-on-dark);display:grid;place-items:center;font-weight:650;font-size:12px;margin-bottom:10px}
+.rail button{width:36px;height:36px;border:0;border-radius:var(--r-ctl);background:none;color:var(--text-tertiary);display:grid;place-items:center;cursor:default}
+.rail button.on{background:var(--surface-sunken);color:var(--text-primary)}
+.rail .me{margin-top:auto}
+.pnav{position:sticky;top:0;height:100dvh;width:200px;flex-shrink:0;border-right:1px solid var(--border-hairline);background:var(--surface-app);padding:12px 8px;display:flex;flex-direction:column;gap:2px;overflow-y:auto}
+.pnav .proj{display:flex;align-items:center;justify-content:space-between;height:36px;padding:0 8px;font-weight:550}
+.pnav .grp{font-size:12px;color:var(--text-tertiary);padding:12px 8px 4px}
+.pnav button{display:flex;align-items:center;gap:8px;height:34px;padding:0 8px;border:0;border-radius:var(--r-ctl);background:none;color:var(--text-secondary);text-align:left;width:100%;cursor:pointer}
+.pnav button[aria-disabled="true"]{cursor:default;opacity:.55}
+.pnav button[aria-current="page"]{background:var(--surface-sunken);color:var(--text-primary);font-weight:550}
+.pnav .dot{width:6px;height:6px;border-radius:50%;background:var(--text-muted)}
+.pnav .dot.ok{background:var(--tone-success-dot)}.pnav .dot.on{background:var(--selection)}
+.cnt{margin-left:auto;min-width:18px;height:18px;padding:0 5px;border-radius:999px;background:var(--selection);color:#fff;font-size:11px;font-weight:600;display:grid;place-items:center}
+.main{flex:1;min-width:0;display:flex;flex-direction:column}
+.top{position:sticky;top:env(safe-area-inset-top,0px);z-index:5;height:52px;display:flex;align-items:center;gap:8px;border-bottom:1px solid var(--border-hairline);background:var(--surface-page);padding-left:max(24px,env(safe-area-inset-left,0px));padding-right:max(24px,env(safe-area-inset-right,0px))}
+.crumbs{display:flex;align-items:center;gap:6px;min-width:0;overflow:hidden;white-space:nowrap}
+.crumbs button{border:0;background:none;padding:2px 4px;border-radius:4px;color:var(--text-secondary);cursor:pointer;display:inline-flex;align-items:center;gap:4px}
+.crumbs .cur{color:var(--text-primary)}
+.crumbs .sep{color:var(--text-muted)}
+.mbtn{display:none}
+.content{padding-block:28px 180px;padding-left:max(24px,env(safe-area-inset-left,0px));padding-right:max(24px,env(safe-area-inset-right,0px));width:100%;max-width:1180px}
+.pagehead{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:24px}
+.pagehead h1,.panel h1{font-size:24px;line-height:30px;font-weight:550;letter-spacing:-.02em}
+
+/* Boutons, champs, pastilles */
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;height:36px;padding:0 14px;border-radius:var(--r-ctl);border:1px solid var(--surface-inverse);background:var(--surface-inverse);color:var(--text-on-dark);cursor:pointer;white-space:nowrap;font-weight:550}
+.btn.o{background:var(--surface-page);color:var(--text-primary);border-color:var(--border-default)}
+.btn.g{background:none;border-color:transparent;color:var(--text-secondary)}
+.btn.s{height:30px;padding:0 10px;font-size:14px}
+.btn:active{transform:scale(.97)}
+.btn.proto{background:var(--glass);color:var(--glass-fg);border-color:var(--glass)}
+@media (hover:hover) and (pointer:fine){.btn.o:hover{border-color:var(--border-hover)}.btn.g:hover{color:var(--text-primary)}.pnav button:not([aria-disabled="true"]):hover{color:var(--text-primary)}}
+.row{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.badge{display:inline-flex;align-items:center;gap:6px;height:22px;padding:0 8px;border-radius:999px;font-size:12px;font-weight:550;white-space:nowrap}
+.t-neutral{background:var(--tone-neutral-bg);color:var(--tone-neutral-fg)}.t-info{background:var(--tone-info-bg);color:var(--tone-info-fg)}.t-warning{background:var(--tone-warning-bg);color:var(--tone-warning-fg)}.t-success{background:var(--tone-success-bg);color:var(--tone-success-fg)}
+.state{display:inline-flex;align-items:center;gap:6px;white-space:nowrap}
+.state::before{content:"";width:6px;height:6px;border-radius:50%;background:var(--text-muted)}
+.state.me::before{background:var(--selection)}.state.wait::before{background:#e0a100}.state.ok::before{background:var(--tone-success-dot)}
+.chip{display:inline-flex;align-items:center;gap:6px;height:30px;padding:0 10px;border-radius:999px;border:1px solid var(--border-default);background:var(--surface-page);white-space:nowrap}
+.chip button{border:0;background:none;padding:0;display:grid;place-items:center;color:var(--text-tertiary);cursor:pointer}
+.field{display:flex;flex-direction:column;gap:8px}
+.lbl{font-size:14px;font-weight:550}
+.lbl i{font-style:normal;color:var(--text-tertiary)}
+.inp{display:flex;align-items:center;gap:8px;width:100%;height:38px;padding:0 10px;border:1px solid var(--border-field);border-radius:var(--r-ctl);background:var(--surface-page);color:var(--text-tertiary);text-align:left;cursor:pointer}
+.err{color:var(--error);font-size:13px;line-height:18px}
+.seg{display:inline-flex;border:1px solid var(--border-default);border-radius:var(--r-ctl);overflow:hidden;flex-wrap:wrap}
+.seg button{height:34px;padding:0 12px;border:0;background:none;cursor:pointer;color:var(--text-secondary)}
+.seg button[aria-pressed="true"]{background:var(--surface-sunken);color:var(--text-primary);font-weight:550}
+
+/* Cartes, listes */
+.card{border:1px solid var(--border-hairline);border-radius:var(--r-card);background:var(--surface-raised)}
+.form{max-width:640px;display:flex;flex-direction:column;gap:20px}
+.form .card{padding:20px;display:flex;flex-direction:column;gap:18px}
+.form h2,.sec h2{font-size:16px;line-height:24px;font-weight:550}
+.sonbox{border:1px solid var(--border-hairline);border-radius:var(--r-card);padding:12px 14px;display:flex;flex-direction:column;gap:10px;background:var(--surface-page)}
+.sonbox .hd{display:flex;align-items:center;justify-content:space-between;gap:8px}
+.pick{position:relative}
+.menu{position:absolute;z-index:30;top:calc(100% + 4px);left:0;min-width:220px;border:1px solid var(--border-default);border-radius:var(--r-card);background:var(--surface-raised);box-shadow:var(--shadow);padding:4px;display:flex;flex-direction:column}
+.menu button{height:34px;padding:0 10px;border:0;background:none;text-align:left;border-radius:4px;cursor:pointer;display:flex;align-items:center;justify-content:space-between;gap:12px}
+.menu .mh{font-size:12px;color:var(--text-tertiary);padding:6px 10px 2px}
+@media (hover:hover) and (pointer:fine){.menu button:hover{background:var(--surface-soft)}}
+.tbl-wrap{overflow-x:auto;border:1px solid var(--border-hairline);border-radius:var(--r-card)}
+table{width:100%;border-collapse:collapse;min-width:520px}
+th{font-size:13px;font-weight:500;color:var(--text-secondary);text-align:left;padding:10px 14px;background:var(--surface-soft);border-bottom:1px solid var(--border-hairline)}
+td{padding:12px 14px;border-bottom:1px solid var(--border-hairline);vertical-align:middle}
+tr:last-child td{border-bottom:0}
+td .lnk{border:0;background:none;padding:0;cursor:pointer;text-align:left;font-weight:550}
+td .sub{color:var(--text-tertiary);font-size:13px;line-height:18px}
+.prov{color:var(--text-secondary)}
+.pcard{padding:18px 20px;display:flex;align-items:center;justify-content:space-between;gap:20px;flex-wrap:wrap;margin-bottom:16px}
+.pcard .lnk{border:0;background:none;padding:0;font-weight:550;cursor:pointer;font-size:16px}
+.meters{display:flex;gap:16px;flex-wrap:wrap}
+.meter{width:116px;display:flex;flex-direction:column;gap:6px}
+.meter .h{display:flex;justify-content:space-between;font-size:13px}
+.meter .tr{height:4px;border-radius:2px;background:var(--meter-track);overflow:hidden}
+.meter .tr i{display:block;height:100%;background:var(--meter-fill)}
+
+/* Parcours et étape */
+.journey{display:grid;grid-template-columns:248px minmax(0,1fr);gap:28px;align-items:start}
+.spine{position:sticky;top:76px;border:1px solid var(--border-hairline);border-radius:var(--r-card);background:var(--surface-app);padding:14px 10px}
+.spine .ttl{font-size:14px;color:var(--text-secondary);padding:0 8px 8px}
+.spine .grp{font-size:13px;color:var(--text-tertiary);padding:12px 8px 4px}
+.st{display:flex;gap:10px;width:100%;border:0;background:none;text-align:left;padding:8px;border-radius:var(--r-ctl);cursor:pointer;color:inherit}
+.st[aria-current="step"]{background:var(--surface-sunken)}
+.st .ic{width:20px;height:20px;border-radius:50%;display:grid;place-items:center;margin-top:1px;flex-shrink:0}
+.st .ic.done{background:var(--tone-success-bg);color:var(--tone-success-fg)}
+.st .ic.open{border:2px solid var(--selection)}
+.st .ic.open::after{content:"";width:8px;height:8px;border-radius:50%;background:var(--selection)}
+.st .ic.lock{border:1.5px dashed var(--border-hover);color:var(--text-tertiary)}
+.st .ic.son{background:var(--surface-sunken);color:var(--text-secondary);border-radius:5px}
+.st .tx{display:flex;flex-direction:column;min-width:0}
+.st .t{font-weight:500}
+.st.lock .t{color:var(--text-secondary)}
+.st .s{font-size:13px;line-height:18px;color:var(--text-tertiary)}
+.st .s.me{color:var(--selection)}
+.more{display:flex;align-items:center;justify-content:space-between;width:100%;border:0;background:none;padding:8px;color:var(--text-secondary);cursor:pointer;border-radius:var(--r-ctl)}
+.panel{display:flex;flex-direction:column;gap:20px;min-width:0}
+.panel .head{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}
+.waiting{color:var(--selection)}
+.lockline{display:flex;align-items:center;gap:8px;padding:12px 14px;border-radius:var(--r-card);background:var(--surface-soft);color:var(--text-secondary)}
+.result{display:flex;align-items:flex-start;gap:8px;padding:12px 14px;border-radius:var(--r-card);background:var(--tone-success-bg);color:var(--tone-success-fg)}
+.facts{display:flex;flex-direction:column;border:1px solid var(--border-hairline);border-radius:var(--r-card)}
+.fact{display:grid;grid-template-columns:minmax(120px,200px) minmax(0,1fr) auto;gap:12px;padding:11px 14px;border-bottom:1px solid var(--border-hairline);align-items:start}
+.fact:last-child{border-bottom:0}
+.fact .k{color:var(--text-secondary)}
+.fact .src{font-size:13px;color:var(--text-tertiary);white-space:nowrap}
+.qa{display:flex;flex-direction:column;gap:2px;padding:12px 14px;border-bottom:1px solid var(--border-hairline)}
+.qa:last-child{border-bottom:0}
+.list{border:1px solid var(--border-hairline);border-radius:var(--r-card);display:flex;flex-direction:column}
+.list>*{padding:11px 14px;border-bottom:1px solid var(--border-hairline)}
+.list>*:last-child{border-bottom:0}
+.checks{display:flex;flex-direction:column;gap:10px}
+.ck{display:flex;align-items:center;gap:10px}
+.ck i{width:18px;height:18px;border-radius:4px;background:var(--selection);color:#fff;display:grid;place-items:center}
+.choice{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.choice button{display:flex;flex-direction:column;gap:4px;text-align:left;padding:14px;border:1px solid var(--border-default);border-radius:var(--r-card);background:var(--surface-page);cursor:pointer}
+.choice button[aria-pressed="true"]{border-color:var(--selection);background:var(--selection-bg)}
+.search{border:1px solid var(--border-default);border-radius:var(--r-card);overflow:hidden}
+.search .q{display:flex;align-items:center;gap:8px;padding:10px 12px;border-bottom:1px solid var(--border-hairline)}
+.search .r{padding:10px 12px;color:var(--text-tertiary)}
+.drop{border:1px dashed var(--border-hover);border-radius:var(--r-card);padding:22px;text-align:center;color:var(--text-secondary)}
+.linkcard{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;padding:12px 14px;border:1px solid var(--border-hairline);border-radius:var(--r-card)}
+.chips{display:flex;gap:6px;flex-wrap:wrap}
+.halo{animation:halo 1.6s ease-out}
+@keyframes halo{0%,40%{box-shadow:0 0 0 3px var(--selection)}100%{box-shadow:0 0 0 3px transparent}}
+@media (prefers-reduced-motion:reduce){.halo{animation:none;box-shadow:0 0 0 3px var(--selection)}}
+
+/* Barre du proto */
+.pbar{position:fixed;z-index:50;left:50%;transform:translateX(-50%);bottom:calc(16px + env(safe-area-inset-bottom,0px));width:min(760px,calc(100% - 32px));background:var(--glass);color:var(--glass-fg);border-radius:14px;padding:10px 12px;display:flex;flex-direction:column;gap:8px;box-shadow:0 10px 30px rgb(0 0 0 / .3);backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px)}
+.pbar .r1{display:flex;align-items:center;gap:6px;flex-wrap:wrap}
+.pbar .nm{font-size:13px;color:var(--glass-2);margin-right:4px}
+.pbar button{height:30px;padding:0 10px;border-radius:8px;border:1px solid var(--glass-line);background:none;color:var(--glass-fg);cursor:pointer;font-size:13px;white-space:nowrap}
+.pbar button[aria-pressed="true"]{background:var(--glass-on);color:var(--glass-on-fg);border-color:var(--glass-on)}
+.pbar .sp{flex:1}
+.pbar .ln{font-size:13px;line-height:18px;color:var(--glass-2)}
+.pbar .rec{font-size:11px;opacity:.75;margin-left:4px}
+.pbar .pm{position:relative}
+.pbar .pmenu{position:absolute;bottom:calc(100% + 8px);right:0;min-width:260px;background:var(--glass);border-radius:10px;padding:4px;display:flex;flex-direction:column;box-shadow:0 10px 30px rgb(0 0 0 / .35)}
+.pbar .pmenu button{border:0;text-align:left;height:auto;padding:8px 10px;border-radius:6px;display:flex;flex-direction:column;align-items:flex-start;gap:1px}
+.pbar .pmenu button small{color:var(--glass-2);font-size:12px}
+.toast{position:fixed;z-index:60;left:50%;transform:translateX(-50%);bottom:calc(172px + env(safe-area-inset-bottom,0px));background:var(--surface-inverse);color:var(--text-on-dark);padding:10px 14px;border-radius:var(--r-card);font-size:14px;box-shadow:var(--shadow);max-width:calc(100% - 32px)}
+
+@media (max-width:860px){
+  .rail{display:none}
+  .pnav{position:fixed;left:0;top:0;z-index:40;transform:translateX(-100%);transition:transform .2s;padding-top:calc(12px + env(safe-area-inset-top,0px))}
+  .pnav.open{transform:none;box-shadow:var(--shadow)}
+  .mbtn{display:grid;place-items:center;width:34px;height:34px;border:0;background:none;color:var(--text-primary);flex-shrink:0;cursor:pointer}
+  .top{padding-left:max(12px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px))}
+  .content{padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px))}
+  .journey{grid-template-columns:minmax(0,1fr)}
+  .spine{position:static}
+  .fact{grid-template-columns:minmax(0,1fr)}
+  .choice{grid-template-columns:minmax(0,1fr)}
+  .pbar{width:calc(100% - 24px)}
+}
+
+/* Proposition : cartes par rôle, lignes séparées par un filet, emplacements vides en pointillé */
+.stack{display:flex;flex-direction:column;gap:12px;max-width:680px}
+.lines{border:1px solid var(--border-hairline);border-radius:var(--r-card);display:flex;flex-direction:column;max-width:680px;background:var(--surface-raised)}
+.line{display:grid;grid-template-columns:minmax(104px,150px) minmax(0,1fr);gap:4px 16px;padding:11px 14px;border:0;border-bottom:1px solid var(--border-hairline);background:none;text-align:left;width:100%;align-items:baseline}
+.line:last-child{border-bottom:0}
+.line .k{color:var(--text-secondary)}
+button.line{cursor:pointer;border-radius:0}
+button.line:first-child{border-radius:var(--r-card) var(--r-card) 0 0}button.line:last-child{border-radius:0 0 var(--r-card) var(--r-card)}
+.ltab{min-width:0}
+.ltab .lrow{cursor:pointer}
+.ltab td{padding:10px 14px}
+.ltab td:last-child{width:46%}
+.tcell{display:flex;align-items:center;gap:12px;min-width:0}
+.cov{width:40px;height:40px;border-radius:4px;flex-shrink:0}
+.tname{display:flex;flex-direction:column;min-width:0}
+@media (hover:hover) and (pointer:fine){.ltab .lrow:hover td{background:var(--surface-soft)}}
+.scard{border:1px solid var(--border-hairline);border-radius:var(--r-card);background:var(--surface-raised);padding:0 16px}
+.scard .sh{display:flex;align-items:center;gap:8px;font-weight:550;padding:13px 0 11px}
+.scard .sh svg{color:var(--text-tertiary)}
+.prow{display:flex;align-items:center;justify-content:space-between;gap:8px 12px;padding:10px 0;border-top:1px solid var(--border-hairline);flex-wrap:wrap;min-height:52px}
+.prow .who{min-width:0}
+.prow .err{flex-basis:100%;text-align:right}
+.slot{display:inline-flex;align-items:center;gap:6px;height:32px;padding:0 10px;border:1px dashed var(--border-hover);border-radius:var(--r-ctl);background:none;color:var(--text-secondary);cursor:pointer;white-space:nowrap}
+.slot.set{border-style:solid;border-color:var(--border-default);color:var(--text-primary)}
+.prow.pl{width:100%;text-align:left;background:none;border:0;border-top:1px solid var(--border-hairline);color:inherit;font:inherit}
+.prow.click{cursor:pointer}
+.prow.open{flex-direction:column;align-items:flex-start;background:var(--surface-soft);margin:0 -16px;padding:12px 16px;width:calc(100% + 32px)}
+.prow.open .chips{justify-content:flex-start}
+.chip.pickr{cursor:pointer;color:var(--text-secondary)}
+.chip.pickr[aria-pressed="true"]{border-color:var(--text-primary);background:var(--surface-sunken);color:var(--text-primary);font-weight:550}
+@media (hover:hover) and (pointer:fine){.prow.click:hover{background:var(--surface-soft)}}
+.chip.addr{cursor:pointer;color:var(--text-secondary);border-style:dashed}
+.chip.addr.bad,.seg.bad{border-color:var(--error);color:var(--error)}
+.prow .chips{justify-content:flex-end}
+.slot.bad{border-color:var(--error);color:var(--error)}
+.reason{flex-basis:100%;display:flex;flex-direction:column;gap:6px}
+.tx-in{width:100%;height:38px;padding:0 10px;border:1px solid var(--border-field);border-radius:var(--r-ctl);background:var(--surface-page);color:var(--text-primary)}
+.tx-in.bad{border-color:var(--error)}
+.ocards{display:flex;flex-direction:column;gap:12px;max-width:820px}
+.ogrid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+.ocard{display:flex;flex-direction:column;gap:6px;width:100%;padding:16px 18px;border:1px solid var(--border-hairline);border-radius:var(--r-card);background:var(--surface-raised);text-align:left;cursor:pointer}
+.ocard .nm{font-size:16px;line-height:24px;font-weight:550}
+.sline{display:flex;align-items:center;gap:6px;font-size:14px;line-height:20px;color:var(--text-secondary)}
+.sline.me{color:var(--selection)}
+.sline .ok{color:var(--tone-success-fg)}
+.ask{display:flex;flex-direction:column;gap:14px;padding:16px;border:1px solid var(--border-default);border-radius:var(--r-card);background:var(--surface-raised);max-width:680px}
+.ask .qh{display:flex;align-items:flex-start;gap:10px}
+.po{width:22px;height:22px;border-radius:6px;background:var(--surface-inverse);color:var(--text-on-dark);font-size:10px;font-weight:650;display:grid;place-items:center;flex-shrink:0;margin-top:1px}
+.ta{width:100%;min-height:68px;padding:9px 10px;border:1px solid var(--border-field);border-radius:var(--r-ctl);background:var(--surface-page);color:var(--text-primary);resize:vertical;font:inherit;letter-spacing:inherit}
+.und{display:flex;flex-direction:column;border-top:1px solid var(--border-hairline)}
+.und .u{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:9px 0;border-bottom:1px solid var(--border-hairline)}
+.und .u.off>span{text-decoration:line-through;color:var(--text-tertiary)}
+.icb{width:30px;height:30px;border:1px solid var(--border-default);border-radius:var(--r-ctl);background:var(--surface-page);display:grid;place-items:center;color:var(--text-secondary);cursor:pointer;flex-shrink:0}
+.sec{display:flex;flex-direction:column;gap:10px}
+@media (hover:hover) and (pointer:fine){.ocard:hover,.slot:hover{border-color:var(--border-hover)}button.line:hover{background:var(--surface-soft)}.icb:hover{color:var(--text-primary)}}
+@media (max-width:860px){.ogrid{grid-template-columns:minmax(0,1fr)}.line{grid-template-columns:minmax(0,1fr)}.prow .err{text-align:left}}
+/* Proposition : page d'un son ou du Projet = son nom, la frise de ses étapes, puis la vue de l'étape seule (comme le Marketing) */
+.obj{display:flex;flex-direction:column;gap:24px;max-width:860px;min-width:0}
+.obj h1{font-size:24px;line-height:30px;font-weight:550;letter-spacing:-.02em}
+.view{display:flex;flex-direction:column;gap:20px;min-width:0}
+.obj .lines,.obj .stack{max-width:none}
+.lines{overflow:hidden}
+.line.open{display:flex;flex-direction:column;align-items:stretch;gap:10px;background:var(--surface-soft)}
+.lhd{display:flex;align-items:baseline;justify-content:space-between;gap:12px;width:100%;border:0;background:none;padding:0;text-align:left;cursor:pointer;color:inherit}
+.line .linkcard{background:var(--surface-page)}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+/* Frise d'étapes (StepFrieze de l'app) : chaque point est un lien vers la vue de son étape */
+.frz{display:flex;list-style:none;margin:-6px;padding:6px;overflow-x:auto}
+.frz li{position:relative;flex:1;min-width:96px;display:flex;flex-direction:column}
+.frz li::before{content:"";position:absolute;top:9px;left:20px;right:0;height:2px;background:var(--border-hairline)}
+.frz li:last-child::before{display:none}
+.frz li.done::before{background:var(--text-primary)}
+.frz button{display:flex;flex-direction:column;align-items:flex-start;gap:6px;border:0;background:none;padding:0 0 6px;text-align:left;cursor:pointer;color:inherit;border-radius:4px}
+.frz .pt{position:relative;z-index:1;width:20px;height:20px;border-radius:50%;border:1.5px solid var(--border-default);background:var(--surface-page);display:grid;place-items:center}
+.frz li.done .pt{background:var(--text-primary);border-color:var(--text-primary);color:var(--surface-page)}
+.frz li.cur .pt{border-color:var(--selection);box-shadow:0 0 0 4px var(--selection-bg)}
+.frz li.cur .pt::after{content:"";width:8px;height:8px;border-radius:50%;background:var(--selection)}
+.frz li.open .pt{box-shadow:0 0 0 2px var(--surface-page),0 0 0 4px var(--selection)}
+.frz .nm{font-size:13px;line-height:18px;color:var(--text-secondary);padding-right:8px}
+.frz li.cur .nm{font-weight:550;color:var(--text-primary)}
+.frz li.me .nm,.frz li.open .nm{font-weight:550;color:var(--selection)}
+.frz .dd{font-size:13px;line-height:18px;color:var(--text-tertiary);font-variant-numeric:tabular-nums}
+@media (hover:hover) and (pointer:fine){.frz li:not(.open):not(.me) button:hover .nm{color:var(--text-primary)}}
+</style>
+
+<div id="app"></div>
+
+<script>
+// Données : le projet collectif « PDS Mic 5 » de PDS, deux sons, deux invités, l'ingé son du premier.
+const ART = { aya:"Aya Nour", malo:"Malo Rive", leo:"Léo Cas", lila:"Lila Vega", joss:"Joss Barelle" };
+const SONS = [{ id:"s1", name:"Lignes de fuite" }, { id:"s2", name:"Dernier tram" }];
+const ROLES = { dg:{ name:"Claire Morel", role:"Directrice générale", ini:"CM" }, cp:{ name:"Lina Haddad", role:"Cheffe de projet", ini:"LH" } };
+const BM = "Malik Durand";
+const VARIANTS = {
+  today:{ label:"Aujourd'hui", hash:"aujourdhui",
+    line:"Invités choisis pour tout le projet ; les contrats d'un son se décident à trois endroits." },
+  prop:{ label:"Proposition", hash:"proposition", reco:true,
+    line:"Chaque invité sur son son ; tout se décide une fois dans « Projet », puis chaque son s'exécute." }
+};
+const MOMENTS = {
+  create:{ label:"Le projet est à créer", who:"Claire" },
+  start:{ label:"Plan lancé : Juridique à commencer", who:"Lina" },
+  dossier:{ label:"Dossier confirmé", who:"Lina" }
+};
+const TODAY = "03/12";
+const de = n => (/^[AEIOUYÉÈaeiouy]/.test(n) ? "d'" : "de ") + n;
+const KEY = "pds-jur-simple-variant";
+
+let S;
+function moment(m){
+  const base = { variant:S ? S.variant : load(), role:"cp", page:"legal", scope:null, step:null, created:true,
+    g:{ aya:"s1", malo:"s2" }, done:{}, sent:{}, kc:{}, reason:"", attach:{}, open:{}, err:{}, menu:null, pick:null, flash:null, drawer:false,
+    qsent:{}, qdone:{}, qdrop:{}, qedit:null, ppl:{}, yn:{}, roleMenu:null, addMenu:null, rowOpen:null, fs:{}, ac:{}, at:{} };
+  if (m === "create") Object.assign(base, { role:"dg", page:"create", created:false, g:{} });
+  if (m === "dossier"){
+    base.done = { inv:1, frame:1, conf:1, plan:1 }; base.at = { frame:"27/11", conf:"01/12" };
+    Object.assign(base, { qsent:{ 0:1, 1:1 }, qdone:{ 0:true, 1:true, 2:"Non", 3:"Non" }, kc:{ s1:"Autre accord" }, yn:{ rep:"Non", ed:"Non" } });
+    base.ppl = { s1:{ pds:["Composition","Paroles"], aya:["Featuring"], karl:["Mixage"] }, s2:{ pds:["Composition","Paroles"], malo:["Featuring"] } };
+  }
+  S = base;
+}
+function load(){
+  try{ const h = location.hash.slice(1), v = Object.keys(VARIANTS).find(k => VARIANTS[k].hash === h); if (v) return v;
+    const st = localStorage.getItem(KEY); return VARIANTS[st] ? st : "prop"; }catch(e){ return "prop"; }
+}
+const D = () => S.variant === "prop", R = D;
+
+// Titres du projet, tels que la création les a faits.
+function titles(){
+  const gs = Object.keys(S.g);
+  if (!D()) return [...SONS.map(s => ({ ...s, guests:[], prov:false })), ...gs.map(g => ({ id:"g_"+g, name:`Titre ${de(ART[g])} (à nommer)`, guests:[g], prov:true }))];
+  return [...SONS.map(s => ({ ...s, guests:gs.filter(g => S.g[g] === s.id), prov:false })),
+    ...gs.filter(g => !S.g[g]).map(g => ({ id:"g_"+g, name:`Son à nommer (${ART[g]})`, guests:[g], prov:true }))];
+}
+
+// Questions sur les sons (Proposition) : seul ce que la création et le Cadrage ne savent pas.
+function QS(){
+  const T = titles().filter(t => !t.prov);
+  const son = t => {
+    const g = t.guests[0], who = t.guests.map(x => `${ART[x]} (featuring)`);
+    const und = t.id === "s1" ? [["PDS","composition, paroles","PDS a composé et écrit"],["Karl Mixe","mixage","Karl Mixe a mixé"]] : [["PDS","composition, paroles","PDS a composé et écrit"]];
+    return { k:t.name, son:t.id, q: g ? `À part le chant ${de(ART[g])}, qui a fait quoi sur « ${t.name} » ?` : `Qui a fait quoi sur « ${t.name} » ?`,
+      ans: t.id === "s1" ? "PDS a composé et écrit, Karl Mixe a mixé." : "PDS a composé et écrit.", und, who };
+  };
+  return [...T.map(son),
+    { k:"Œuvre reprise", q:"Un des sons reprend-il une œuvre existante ?", yn:["Oui, un sample ou une reprise…","Non"] },
+    { k:"Éditeur", q:"Les sons ont-ils un éditeur ?", yn:["Oui, un éditeur…","Non"] }];
+}
+// Personnes d'un son (Proposition) : un formulaire, pas d'IA par défaut.
+const OTHERS = { karl:"Karl Mixe", sami:"Sami Kader", nora:"Nora Vale", leo:"Léo Cas" };
+const NAME = k => k === "pds" ? "PDS" : ART[k] || OTHERS[k];
+const ROLESET = ["Composition","Paroles","Arrangement","Production","Featuring","Mixage","Mastering"];
+function ppl(sid){
+  const o = S.ppl[sid] || (S.ppl[sid] = { pds:["Composition","Paroles"] });
+  Object.keys(S.g).filter(g => S.g[g] === sid && !o[g]).forEach(g => o[g] = ["Featuring"]);
+  Object.keys(o).filter(k => ART[k] && S.g[k] !== sid).forEach(k => delete o[k]);
+  return o;
+}
+const pplLine = sid => Object.entries(ppl(sid)).map(([k, r]) => `${NAME(k)} (${r.map(x => x.toLowerCase()).join(", ") || "rôle à choisir"})`).join(" · ");
+const kept = i => QS()[i].und.filter((u, j) => !S.qdrop[i + ":" + j]);
+function answerOf(i){
+  const q = QS()[i];
+  if (q.yn) return S.qdone[i];
+  const k = kept(i), pds = k.filter(u => u[0] === "PDS"), rest = k.filter(u => u[0] !== "PDS");
+  return [...pds.map(u => `${u[0]} (${u[1]})`), ...q.who, ...rest.map(u => `${u[0]} (${u[1]})`)].join(" · ");
+}
+const karl = () => D() ? !!ppl("s1").karl : S.qdone[0] && !S.qdrop["0:1"];
+const curQ = () => S.qedit != null ? S.qedit : QS().findIndex((q, i) => !S.qdone[i]);
+
+// Tout le Juridique est de la donnée : une étape = une ligne.
+function build(){
+  const T = titles(), st = [], add = o => st.push({ scope:"project", prereq:[], kind:"simple", ...o });
+  if (!D()){
+    add({ key:"inv", group:"Dossier", title:"État des lieux", res:"4 titres · 2 personnes connues", todo:"vérifier l'état des lieux", btn:"Confirmer l'état des lieux" });
+    add({ key:"frame", group:"Dossier", title:"Cadrage juridique", prereq:["inv"], res:"7 réponses enregistrées", todo:"répondre aux 7 questions du cadrage juridique", btn:"Passer à la confirmation" });
+    add({ key:"conf", group:"Dossier", title:"Confirmation", prereq:["frame"], res:"Dossier confirmé", todo:"confirmer le dossier juridique", btn:"Confirmer et générer le plan d'action" });
+    add({ key:"plan", group:"Dossier", title:"Plan d'action", prereq:["conf"], res:"8 démarches lancées", todo:"lancer le plan d'action juridique", btn:"Lancer le plan d'action" });
+    add({ key:"f_pds", group:"Suivi", title:"Fiche de PDS", prereq:["plan"], kind:"fiche", who:"PDS" });
+    add({ key:"f_karl", group:"Suivi", title:"Fiche de Karl Mixe", prereq:["plan"], kind:"fiche", who:"Karl Mixe" });
+    T.forEach(t => {
+      if (t.prov) add({ key:t.id+":attach", scope:t.id, title:"Rattacher au Catalogue", kind:"attach", todo:"rattacher au Catalogue" });
+      add({ key:t.id+":tc", scope:t.id, title:"Contrats du titre", kind:"tc_today", todo:"confirmer les contrats nécessaires", res:"Production, Droit à l'image, Édition" });
+      if (!t.prov){
+        add({ key:t.id+":split", scope:t.id, title:"Répartition de l'édition", prereq: t.id === "s1" ? ["f_pds","f_karl"] : ["f_pds"], todo:"proposer la répartition", btn:"Proposer la répartition", res:"Répartition proposée" });
+        add({ key:t.id+":sacem", scope:t.id, title:"Déclaration SACEM", prereq:[t.id+":split"], todo:"préparer le bulletin SACEM", btn:"Préparer le bulletin SACEM", res:"Bulletin préparé" });
+      }
+    });
+    add({ key:"ready", group:"Sortie", title:"Prêt pour la sortie", prereq:["plan", ...T.filter(t => !t.prov).map(t => t.id+":sacem")], kind:"ready" });
+    return { T, st };
+  }
+  // Proposition : « Projet » décide tout, une fois ; un son n'exécute que ce qui a été décidé.
+  add({ key:"frame", group:"Dossier", title:"Questions sur les sons", prereq:[], res:"Réponses enregistrées", todo:"répondre aux questions", btn:"Passer à la confirmation" });
+  add({ key:"conf", group:"Dossier", title:"Confirmation", prereq:["frame"], res:"Dossier confirmé", todo:"confirmer le dossier", btn:"Confirmer le dossier" });
+  // Un son : une frise de quatre points au plus. Ce qui se fait en même temps tient sur un point (Accord, Fiches).
+  T.forEach(t => {
+    if (t.prov){ add({ key:t.id+":attach", scope:t.id, title:"Rattacher au Catalogue", prereq:["conf"], kind:"attach", todo:"rattacher au Catalogue" }); return; }
+    const people = [...t.guests.map(g => ({ k:g, name:ART[g] })), ...(t.id === "s1" && karl() ? [{ k:"karl", name:"Karl Mixe" }] : [])];
+    if (t.guests.length) add({ key:t.id+":acc", scope:t.id, title:"Accord", prereq:["conf"], kind:"accs", guests:t.guests });
+    if (people.length) add({ key:t.id+":fiches", scope:t.id, title:"Fiches", prereq:["conf"], kind:"fiches", people });
+    add({ key:t.id+":split", scope:t.id, title:"Répartition", prereq: people.length ? [t.id+":fiches"] : ["conf"], todo:"proposer la répartition", btn:"Proposer la répartition", res:"Répartition proposée" });
+    add({ key:t.id+":sacem", scope:t.id, title:"SACEM", prereq:[t.id+":split"], todo:"préparer le bulletin SACEM", btn:"Préparer le bulletin SACEM", res:"Bulletin SACEM préparé" });
+  });
+  add({ key:"ready", group:"Sortie", title:"Prêt pour la sortie", prereq: T.filter(t => !t.prov).map(t => t.id+":sacem"), kind:"ready" });
+  return { T, st };
+}
+let M; // modèle dérivé, recalculé à chaque rendu
+const stp = k => M.st.find(s => s.key === k);
+const status = s => S.done[s.key] ? "done" : s.prereq.every(p => S.done[p]) ? "open" : "lock";
+function actor(s){
+  if (s.kind === "accs") return { ext:true, name:BM, todo: s.guests.length > 1 ? "conclure les accords" : "conclure l'accord" };
+  if (s.kind === "fiches"){
+    const st = p => S.fs[s.scope + ":" + p.k], unsent = s.people.filter(p => !st(p)), wait = s.people.filter(p => st(p) === "sent");
+    if (unsent.length) return { cp:true, todo: unsent.length > 1 ? "envoyer les liens des fiches" : "envoyer le lien de la fiche" };
+    return { ext:true, name:wait.map(p => p.name).join(" et "), todo: wait.length > 1 ? "remplir leur fiche" : "remplir sa fiche" };
+  }
+  if (s.kind === "fiche" && S.sent[s.key]) return { ext:true, name:s.who, todo:"remplir sa fiche" };
+  if (s.kind === "acc") return { ext:true, name:BM, todo: D() ? "conclure l'accord" : `conclure l'accord avec ${ART[s.g]}` };
+  if (s.kind === "fiche") return { cp:true, todo: D() ? "envoyer le lien" : s.who === "Karl Mixe" ? "relier Karl Mixe au Réseau" : `envoyer le lien de la fiche ${de(s.who)}` };
+  if (s.kind === "ready") return { cp:true, todo:"déclarer le projet prêt" };
+  return { cp:true, todo:s.todo };
+}
+const mine = s => status(s) === "open" && actor(s).cp && S.role === "cp";
+const after = s => s.key === "ready" && D() ? "les sons" : s.prereq.filter(p => !S.done[p]).map(p => stp(p).title).join(", ");
+function sub(s){
+  const x = status(s);
+  if (x === "done") return { t: s.kind === "fiche" ? "Fiche reçue" : s.kind === "acc" ? "Accord conclu" : s.kind === "attach" ? "Rattaché" : s.res || "Fait" };
+  if (x === "lock") return { t:"Après : " + after(s) };
+  const a = actor(s);
+  if (mine(s)) return { t:"À vous · " + a.todo, me:true };
+  return { t:(a.ext ? a.name : ROLES.cp.name) + " · " + a.todo };
+}
+const scopeSteps = id => M.st.filter(s => s.scope === id);
+function entry(id){
+  const ss = scopeSteps(id), open = ss.filter(s => status(s) === "open");
+  if (D()) return open.find(mine) || open[0] || ss.find(s => !S.done[s.key]) || ss[ss.length - 1];
+  return open.find(mine) || open[0] || ss.find(s => status(s) === "lock") || ss[0];
+}
+const scopeName = id => id === "project" ? "Projet" : M.T.find(t => t.id === id).name;
+const badge = id => (id ? scopeSteps(id) : M.st).filter(mine).length;
+const closed = id => D() && id !== "project" && !S.done.conf;
+
+// Icônes (trait fin)
+const I = {
+  check:'<svg width="12" height="12" viewBox="0 0 12 12" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M2.5 6.2 5 8.6l4.5-5"/></svg>',
+  lock:'<svg width="10" height="10" viewBox="0 0 12 12" fill="none" stroke="currentColor" stroke-width="1.3"><rect x="2.5" y="5.5" width="7" height="5" rx="1"/><path d="M4 5.5V4a2 2 0 0 1 4 0v1.5"/></svg>',
+  chev:'<svg width="12" height="12" viewBox="0 0 12 12" fill="none" stroke="currentColor" stroke-width="1.4"><path d="m3 4.5 3 3 3-3"/></svg>',
+  updown:'<svg width="12" height="12" viewBox="0 0 12 12" fill="none" stroke="currentColor" stroke-width="1.3"><path d="m3.5 4.5 2.5-2.5 2.5 2.5M3.5 7.5 6 10l2.5-2.5"/></svg>',
+  x:'<svg width="12" height="12" viewBox="0 0 12 12" fill="none" stroke="currentColor" stroke-width="1.4"><path d="m3 3 6 6M9 3 3 9"/></svg>',
+  plus:'<svg width="14" height="14" viewBox="0 0 14 14" fill="none" stroke="currentColor" stroke-width="1.4"><path d="M7 2.5v9M2.5 7h9"/></svg>',
+  search:'<svg width="14" height="14" viewBox="0 0 14 14" fill="none" stroke="currentColor" stroke-width="1.4"><circle cx="6" cy="6" r="3.8"/><path d="m9 9 3 3"/></svg>',
+  disc:'<svg width="14" height="14" viewBox="0 0 12 12" fill="none" stroke="currentColor" stroke-width="1.2"><circle cx="6" cy="6" r="4.5"/><circle cx="6" cy="6" r="1.2"/></svg>',
+  menu:'<svg width="18" height="18" viewBox="0 0 18 18" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M3 5h12M3 9h12M3 13h12"/></svg>',
+  home:'<svg width="18" height="18" viewBox="0 0 18 18" fill="none" stroke="currentColor" stroke-width="1.4"><path d="M3 8 9 3l6 5v7H3z"/></svg>',
+  spark:'<svg width="18" height="18" viewBox="0 0 18 18" fill="none" stroke="currentColor" stroke-width="1.4"><path d="M9 2.5 10.6 7.4 15.5 9l-4.9 1.6L9 15.5l-1.6-4.9L2.5 9l4.9-1.6z"/></svg>',
+  brief:'<svg width="18" height="18" viewBox="0 0 18 18" fill="none" stroke="currentColor" stroke-width="1.4"><rect x="2.5" y="5" width="13" height="9.5" rx="1.5"/><path d="M6.5 5V3.5h5V5"/></svg>',
+  cal:'<svg width="18" height="18" viewBox="0 0 18 18" fill="none" stroke="currentColor" stroke-width="1.4"><rect x="2.5" y="3.5" width="13" height="12" rx="1.5"/><path d="M2.5 7.5h13M6 2v3M12 2v3"/></svg>',
+  folder:'<svg width="18" height="18" viewBox="0 0 18 18" fill="none" stroke="currentColor" stroke-width="1.4"><path d="M2.5 5.5v8.5h13V7H9L7.5 5z"/></svg>',
+  mic:'<svg width="18" height="18" viewBox="0 0 18 18" fill="none" stroke="currentColor" stroke-width="1.4"><rect x="6.5" y="2.5" width="5" height="8" rx="2.5"/><path d="M4 9a5 5 0 0 0 10 0M9 14v2"/></svg>',
+  people:'<svg width="18" height="18" viewBox="0 0 18 18" fill="none" stroke="currentColor" stroke-width="1.4"><circle cx="7" cy="6.5" r="2.5"/><path d="M2.5 15c.5-2.5 2.3-4 4.5-4s4 1.5 4.5 4M12 4.5a2.3 2.3 0 0 1 0 4.5M13.5 11c1.2.5 1.9 1.8 2 4"/></svg>'
+};
+
+// ————— Rendu —————
+function render(){
+  M = build();
+  if (S.page === "step" && !stp(S.step)){ S.page = "legal"; S.step = null; }
+  const app = document.getElementById("app");
+  app.innerHTML = `<div class="shell">${rail()}${S.created ? pnav() : ""}<div class="main">${topBar()}<div class="content">${page()}</div></div></div>${bar()}${S.toast ? `<div class="toast" role="status">${S.toast}</div>` : ""}`;
+}
+function rail(){
+  const b = (ic, on) => `<button type="button" class="${on ? "on" : ""}" aria-label="Section de l'app" tabindex="-1">${ic}</button>`;
+  return `<nav class="rail" aria-label="Navigation principale"><div class="brand">PO</div>${b(I.home)}${b(I.spark)}${b(I.brief)}${b(I.cal)}${b(I.folder, true)}${b(I.mic)}${b(I.people)}<div class="me av">${ROLES[S.role].ini}</div></nav>`;
+}
+function pnav(){
+  const it = (label, page, opt = {}) => `<button type="button" ${page ? `data-act="nav:${page}"` : 'aria-disabled="true" tabindex="-1"'} ${S.page === page || (page === "legal" && S.page === "step") ? 'aria-current="page"' : ""}>${opt.dot ? `<span class="dot ${opt.dot}"></span>` : ""}${label}${opt.n ? `<span class="cnt">${opt.n}</span>` : ""}</button>`;
+  const n = badge(), legalDot = M.st.every(s => S.done[s.key]) ? "ok" : "on";
+  return `<nav class="pnav ${S.drawer ? "open" : ""}" aria-label="Projet"><div class="proj">PDS Mic 5 ${I.updown}</div>
+    ${it("Vue d'ensemble")}${it("Titres","titles")}${it("Plans de sortie")}${it("Cadrage", null, { dot:"ok" })}
+    <div class="grp">Workflows</div>${it("Master", null, { dot:"on" })}${it("Juridique","legal",{ dot:legalDot, n })}${it("Marketing", null, { dot:"on" })}${it("Distribution", null, { dot:"" })}
+    <div class="grp">Pilotage</div>${it("Travail")}${it("Notes")}${it("Validations")}${it("Budget")}</nav>`;
+}
+function topBar(){
+  const c = [], mb = S.created ? `<button type="button" class="mbtn" data-act="drawer" aria-label="Ouvrir la navigation du projet">${I.menu}</button>` : "";
+  if (S.page === "create") c.push(`<span>Projets</span>`, `<span class="cur">Nouveau projet</span>`);
+  else if (S.page === "titles") c.push(`<span class="cur">Titres</span>`);
+  else if (S.page === "legal") c.push(`<span class="cur">Juridique</span>`);
+  else {
+    const s = stp(S.step);
+    c.push(`<button type="button" data-act="nav:legal">Juridique</button>`,
+      `<span class="pick"><button type="button" data-act="menu:scope" aria-haspopup="true" aria-expanded="${S.menu === "scope"}">${scopeName(s.scope)} ${I.updown}</button>${S.menu === "scope" ? scopeMenu(s.scope) : ""}</span>`,
+      `<span class="cur">${s.title}</span>`);
+  }
+  return `<header class="top">${mb}<div class="crumbs">${c.join('<span class="sep">/</span>')}</div></header>`;
+}
+function scopeMenu(cur){
+  const ids = ["project", ...M.T.map(t => t.id)];
+  return `<div class="menu" role="menu">${ids.map(id => { const n = badge(id); return `<button type="button" role="menuitem" data-act="scope:${id}"><span>${scopeName(id)}</span><span class="row">${n ? `<span class="cnt">${n}</span>` : ""}${id === cur ? I.check : ""}</span></button>`; }).join("")}</div>`;
+}
+function page(){
+  if (S.page === "create") return createPage();
+  if (S.page === "titles") return titlesPage();
+  if (S.page === "legal") return D() ? propLegal() : legalPage();
+  return stepPage();
+}
+
+// Nouveau projet
+function picker(where){
+  if (S.pick !== where) return "";
+  const list = Object.keys(ART).filter(a => D() ? (where === "none" ? !(a in S.g) : S.g[a] !== where) : !(a in S.g));
+  return `<div class="menu" role="listbox">${list.map(a => `<button type="button" role="option" data-act="pickset:${a}:${where}"><span>${ART[a]}</span>${D() && a in S.g ? `<span class="f3 cap">${S.g[a] ? "sur " + SONS.find(s => s.id === S.g[a]).name : "sans son"}</span>` : ""}</button>`).join("")}</div>`;
+}
+const chip = a => `<span class="chip">${ART[a]}<button type="button" data-act="unguest:${a}" aria-label="Retirer ${ART[a]}">${I.x}</button></span>`;
+function createPage(){
+  if (S.role !== "dg") return `<div class="pagehead"><h1>Nouveau projet</h1></div><p class="f2">Seule la direction crée un projet. Passez sur Claire Morel dans « Voir comme ».</p>`;
+  const gs = Object.keys(S.g);
+  const ro = v => `<div class="inp" style="color:var(--text-primary)">${v}</div>`;
+  const kind = `<div class="field"><span class="lbl">Type*</span><div class="seg"><button type="button" aria-pressed="true">Musical</button><button type="button" aria-pressed="false" tabindex="-1">Contenu</button></div></div>
+      <div class="row"><span class="ck"><i>${I.check}</i> Projet collectif</span></div>
+      <div class="field"><span class="lbl">Format*</span><div class="seg"><button type="button" aria-pressed="false" tabindex="-1">Single</button><button type="button" aria-pressed="false" tabindex="-1">EP</button><button type="button" aria-pressed="false" tabindex="-1">Album</button><button type="button" aria-pressed="true">Compilation</button></div></div>`;
+  if (!D()){
+    const guests = `<div class="field" data-diff><span class="lbl">Artistes invités${gs.length ? ` <i>· ${gs.length}</i>` : ""}</span>
+      <div class="pick"><button type="button" class="inp" data-act="pick:project">${I.search} Nom de l'artiste</button>${picker("project")}</div>
+      ${gs.length ? `<div class="chips">${gs.map(chip).join("")}</div>` : ""}</div>`;
+    return `<div class="pagehead"><h1>Nouveau projet</h1></div><div class="form">
+    <div class="card"><h2>Le projet</h2>${kind}
+      <div class="field"><span class="lbl">Titres*</span><div class="chips">${SONS.map(s => `<span class="chip">${s.name}</span>`).join("")}</div></div>
+      <div class="field"><span class="lbl">Artiste principal*</span>${ro("PDS")}</div>${guests}</div>
+    <div class="card"><h2>Informations initiales</h2><div class="field"><span class="lbl">Titre du projet*</span>${ro("PDS Mic 5")}</div></div>
+    <div class="card"><h2>Équipe</h2><div class="field"><span class="lbl">Chef de projet*</span>${ro("Lina Haddad")}</div></div>
+    <div class="row" style="justify-content:flex-end"><span class="f3 sm">Il est transmis au chef de projet choisi.</span><button type="button" class="btn" data-act="create">Créer le projet</button></div></div>`;
+  }
+  // Proposition : une carte par son, l'invité se choisit sur son son.
+  const loose = gs.filter(a => !S.g[a]);
+  const sons = SONS.map(s => { const on = gs.filter(a => S.g[a] === s.id); return `<div class="sonbox"><div class="hd"><span class="b row">${I.disc} ${s.name}</span>
+      <span class="pick"><button type="button" class="btn o s" data-act="pick:${s.id}" aria-label="Ajouter un invité sur ${s.name}">${I.plus} Invité</button>${picker(s.id)}</span></div>
+      ${on.length ? `<div class="chips">${on.map(chip).join("")}</div>` : ""}</div>`; }).join("");
+  const looseBox = loose.length ? `<div class="sonbox"><span class="b">Sans son</span>${loose.map(a => `<div class="row">${chip(a)}${SONS.map(s => `<button type="button" class="btn o s" data-act="pickset:${a}:${s.id}">Sur ${s.name}</button>`).join("")}</div>`).join("")}</div>` : "";
+  return `<div class="pagehead"><h1>Nouveau projet</h1></div><div class="form">
+    <div class="card"><h2>Le projet</h2><div class="field"><span class="lbl">Titre du projet*</span>${ro("PDS Mic 5")}</div>${kind}
+      <div class="field"><span class="lbl">Artiste principal*</span>${ro("PDS")}</div></div>
+    <div class="card" data-diff><h2>Sons</h2>${sons}${looseBox}
+      <div class="row"><button type="button" class="btn o s" tabindex="-1">${I.plus} Son</button><span class="pick"><button type="button" class="btn g s" data-act="pick:none">Invité sans son</button>${picker("none")}</span></div></div>
+    <div class="card"><h2>Équipe</h2><div class="field"><span class="lbl">Chef de projet*</span>${ro("Lina Haddad")}</div></div>
+    <div class="row" style="justify-content:flex-end"><button type="button" class="btn" data-act="create">Créer le projet</button></div></div>`;
+}
+
+// Titres du projet (une page liste reste un tableau)
+function titlesPage(){
+  const rows = D()
+    ? M.T.map(t => `<tr><td class="${t.prov ? "prov" : ""}">${t.name}</td><td>${t.guests.length ? t.guests.map(g => ART[g]).join(", ") : `<span class="f3">—</span>`}</td></tr>`).join("")
+    : M.T.map(t => `<tr><td>${t.guests.length ? t.guests.map(g => ART[g]).join(", ") : `<span class="f3">Aucun artiste invité</span>`}</td><td class="${t.prov ? "prov" : ""}">${t.name}</td><td>${t.guests.length ? `<span class="state">À contacter</span>` : "—"}</td></tr>`).join("");
+  const head = D() ? "<th>Son</th><th>Invités</th>" : "<th>Artiste</th><th>Titre</th><th>Statut</th>";
+  return `<div class="pagehead"><h1>Titres</h1><button type="button" class="btn o" tabindex="-1">Ajouter un titre</button></div>
+    <div class="tbl-wrap" data-diff><table><thead><tr>${head}</tr></thead><tbody>${rows}</tbody></table></div>`;
+}
+
+// Liste du Juridique, Aujourd'hui (inchangée)
+function stateOf(id){
+  const ss = scopeSteps(id), e = entry(id);
+  if (ss.every(s => S.done[s.key])) return `<span class="state ok">Terminé</span>`;
+  if (e && mine(e)) return `<span class="state me">À vous</span>`;
+  if (e && status(e) === "open") return `<span class="state wait">En attente</span>`;
+  return `<span class="state">Plus tard</span>`;
+}
+function legalPage(){
+  const meter = (l, keys) => { const d = keys.filter(k => S.done[k]).length; return `<div class="meter"><div class="h"><span>${l}</span><span class="f3 mono">${d}/${keys.length}</span></div><div class="tr"><i style="width:${keys.length ? d / keys.length * 100 : 0}%"></i></div></div>`; };
+  const pe = entry("project"), dossier = scopeSteps("project").filter(s => s.group === "Dossier").map(s => s.key);
+  const meters = meter("Dossier", dossier) + meter("Suivi", ["f_pds","f_karl"]) + meter("Sortie", ["ready"]);
+  const rows = M.T.map(t => { const e = entry(t.id); return `<tr><td><button type="button" class="lnk" data-act="scope:${t.id}">${t.name}</button>${t.guests.length && !t.prov ? `<div class="sub">${t.guests.map(g => ART[g]).join(", ")}</div>` : ""}</td><td class="f2">${e ? e.title : "—"}</td><td>${stateOf(t.id)}</td></tr>`; }).join("");
+  return `<div class="pagehead"><h1>Juridique</h1></div>
+    <div class="card pcard"><div><button type="button" class="lnk" data-act="scope:project">Projet</button><div class="f2 sm row">${pe.title} ${mine(pe) ? `<span class="state me">À vous</span>` : ""}</div></div><div class="meters">${meters}</div></div>
+    <div class="tbl-wrap" data-diff><table><thead><tr><th>Titre</th><th>Étape</th><th>État</th></tr></thead><tbody>${rows}</tbody></table></div>`;
+}
+
+// Liste du Juridique, Proposition : une carte par partie, une ligne d'état chacune.
+function scopeLine(id){
+  const ss = scopeSteps(id), e = entry(id);
+  if (closed(id)) return { t:"Après : Confirmation", ic:I.lock };
+  if (ss.every(s => S.done[s.key])) return { t:"Terminé", ic:`<span class="ok">${I.check}</span>` };
+  if (id === "project" && S.done.conf && status(e) === "lock") return { t:"Dossier confirmé", ic:`<span class="ok">${I.check}</span>` };
+  if (status(e) === "lock") return { ...sub(e), ic:"" };
+  const a = actor(e);
+  return mine(e) ? { t:"À vous · " + e.title, me:true, ic:"" } : { t:(a.ext ? a.name : ROLES.cp.name) + " · " + e.title, ic:"" };
+}
+// Pochettes des sons (dégradés, à la place des images du Catalogue).
+const COVERS = ["linear-gradient(135deg,#2b3a67,#e07a5f)","linear-gradient(135deg,#0f4c5c,#f2c14e)","linear-gradient(135deg,#5b2a86,#9ad1d4)"];
+function propLegal(){
+  const card = id => { const l = scopeLine(id); return `<button type="button" class="ocard" data-act="scope:${id}"><span class="nm">${scopeName(id)}</span><span class="sline ${l.me ? "me" : ""}">${l.ic}${l.t}</span></button>`; };
+  const rows = M.T.map((t, i) => { const l = scopeLine(t.id);
+    return `<tr class="lrow" data-act="scope:${t.id}"><td><span class="tcell"><span class="cov" style="background:${COVERS[i % COVERS.length]}" aria-hidden="true"></span><span class="tname"><span class="b">${t.name}</span>${t.guests.length && !t.prov ? `<span class="f3 sm">feat. ${t.guests.map(g => ART[g]).join(", ")}</span>` : ""}</span></span></td><td><span class="sline ${l.me ? "me" : ""}">${l.ic}${l.t}</span></td></tr>`; }).join("");
+  const done = S.flash && S.flash.key === "legal" ? `<div class="result" role="status" style="margin-bottom:16px">${I.check}<span>${S.flash.text}</span></div>` : "";
+  return `<div class="pagehead"><h1>Juridique</h1></div>${done}<div class="ocards" data-diff>${card("project")}
+    <div class="tbl-wrap"><table class="ltab"><thead><tr><th>Son</th><th>Où il en est</th></tr></thead><tbody>${rows}</tbody></table></div></div>`;
+}
+
+// Parcours à gauche (Aujourd'hui)
+function stepRow(s){
+  const x = status(s), u = sub(s);
+  const ic = x === "done" ? `<span class="ic done">${I.check}</span>` : x === "open" ? `<span class="ic open"></span>` : `<span class="ic lock">${I.lock}</span>`;
+  return `<button type="button" class="st ${x}" data-act="step:${s.key}" ${S.step === s.key ? 'aria-current="step"' : ""}>${ic}<span class="tx"><span class="t">${s.title}</span><span class="s ${u.me ? "me" : ""}">${u.t}</span></span></button>`;
+}
+function later(id, list){
+  if (!list.length) return "";
+  const k = "later:" + id, on = S.open[k];
+  return `<button type="button" class="more" data-act="toggle:${k}" aria-expanded="${!!on}"><span>Plus tard · ${list.length}</span>${I.chev}</button>${on ? list.map(stepRow).join("") : ""}`;
+}
+function spine(id){
+  const ss = scopeSteps(id);
+  let h = `<div class="ttl">Parcours</div>`;
+  if (id === "project"){
+    const g = n => ss.filter(s => s.group === n);
+    h += `<div class="grp">Dossier</div>${g("Dossier").map(stepRow).join("")}`;
+    const suivi = g("Suivi"), live = suivi.filter(s => status(s) !== "lock");
+    if (live.length) h += `<div class="grp">Suivi</div>${live.map(stepRow).join("")}`;
+    h += later(id, suivi.filter(s => status(s) === "lock"));
+    h += `<div class="grp">Sortie</div>${g("Sortie").map(stepRow).join("")}`;
+  } else {
+    const live = ss.filter(s => status(s) !== "lock"), locked = ss.filter(s => status(s) === "lock");
+    h += live.map(stepRow).join("");
+    h += live.length ? later(id, locked) : locked.map(stepRow).join("");
+  }
+  return `<nav class="spine" aria-label="Parcours">${h}</nav>`;
+}
+
+// Proposition : page d'un son ou du Projet. Son nom, la frise de ses étapes, puis la vue de l'étape seule.
+const kindOf = s => s.kind === "simple" ? s.key.replace(/^s\d:/, "") : s.kind;
+function unlock(s){
+  const k = kindOf(s);
+  if (k === "conf") return "les questions sur les sons sont enregistrées";
+  if (k === "split") return s.prereq[0] === "conf" ? "le dossier est confirmé" : "toutes les fiches sont reçues";
+  if (k === "sacem") return "la répartition est proposée";
+  if (k === "ready") return "les sons sont terminés";
+  return "le dossier est confirmé";
+}
+function frieze(list){
+  if (list.length < 2) return "";
+  return `<ol class="frz" aria-label="Étapes" data-diff>${list.map(s => {
+    const x = status(s), st = x === "done" ? "done" : x === "open" ? "cur" : "todo", open = s.key === S.step;
+    return `<li class="${st}${open ? " open" : ""}${mine(s) ? " me" : ""}"><button type="button" data-act="step:${s.key}" ${open ? 'aria-current="step"' : ""}><span class="pt" aria-hidden="true">${st === "done" ? I.check : ""}</span><span class="nm">${s.title}${st === "done" ? '<span class="sr"> (fait)</span>' : ""}</span>${st === "done" && S.at[s.key] ? `<span class="dd">${S.at[s.key]}</span>` : ""}</button></li>`;
+  }).join("")}</ol>`;
+}
+function objPage(){
+  const s = stp(S.step), x = status(s), a = actor(s), me = mine(s);
+  const fl = S.flash && S.flash.key === s.key;
+  let pre = fl ? `<div class="result" role="status">${I.check}<span>${S.flash.text}</span></div>` : "";
+  if (x === "lock") pre += `<div class="lockline">${I.lock}<span>Se débloque quand ${unlock(s)}.</span></div>`;
+  else if (x === "open" && !me && s.kind !== "fiches" && !fl) pre += `<p class="waiting">En attente ${de(a.ext ? a.name : ROLES.cp.name)} : ${a.todo}.</p>`;
+  return `<div class="obj"><div class="head"><h1 id="h1">${scopeName(s.scope)}</h1></div>
+    ${frieze(scopeSteps(s.scope))}<section class="view" aria-label="${s.title}">${pre}${propBody(s, x, me)}</section></div>`;
+}
+
+// Étape ouverte (Aujourd'hui)
+function stepPage(){
+  if (D()) return objPage();
+  const s = stp(S.step), x = status(s), a = actor(s), me = mine(s);
+  let pre = "";
+  if (S.flash && S.flash.key === s.key) pre += `<div class="result" role="status">${I.check}<span>${S.flash.text}</span></div>`;
+  if (x === "lock"){
+    const miss = s.prereq.filter(p => !S.done[p]).map(stp), away = miss.filter(m => m.scope !== s.scope);
+    {
+      const named = miss.map(m => m.scope !== s.scope && m.key === "conf" ? "le dossier du projet est confirmé" : `« ${m.title} » est fait`);
+      pre += `<div class="lockline" style="justify-content:space-between;flex-wrap:wrap"><span class="row">${I.lock}<span>Se débloque quand ${named.join(", ")}.</span></span>${away.length ? `<button type="button" class="btn o s" data-act="step:${away[0].key === "conf" && !S.done.frame ? entry("project").key : away[0].key}">Ouvrir ${away[0].key === "conf" ? "le Dossier" : away[0].title}</button>` : ""}</div>`;
+    }
+  }
+  else if (x === "open" && !me && !(s.kind === "fiche" && S.sent[s.key])) pre += `<p class="waiting">En attente ${de(a.ext ? a.name : ROLES.cp.name)} : ${a.todo}.</p>`;
+  return `<div class="journey">${spine(s.scope)}<section class="panel" aria-labelledby="h1"><div class="head"><h1 id="h1">${s.title}</h1><button type="button" class="btn g s" tabindex="-1">Qui fait quoi</button></div>${pre}${D() ? propBody(s, x, me) : body(s, x, me)}</section></div>`;
+}
+const goBtn = (s, me, label) => me ? `<div class="row"><button type="button" class="btn" data-act="do:${s.key}">${label}</button></div>` : "";
+const doneLine = () => `<p class="f3 sm">Fait par Lina Haddad · aujourd'hui</p>`;
+
+// ——— Corps des étapes, Aujourd'hui (inchangé) ———
+function body(s, x, me){
+  const go = label => goBtn(s, me, label);
+  const facts = rows => `<div class="facts">${rows.map(r => `<div class="fact"><span class="k">${r[0]}</span><span>${r[1]}</span><span class="src">${r[2] || ""}</span></div>`).join("")}</div>`;
+  const T = M.T;
+  switch (s.kind === "simple" ? s.key.replace(/^s\d:|^g_\w+:/, "") : s.kind){
+    case "inv":
+      return facts([
+        ["Titres", T.map(t => t.name).join(" · "), "Projet"],
+        ["Personnes connues", "PDS (composition, paroles) · Karl Mixe (mixage)", "Catalogue"],
+        ["Invités", "Aya Nour · Malo Rive", "Création du projet"]
+      ]) + (x === "open" ? go(s.btn) : doneLine());
+    case "frame":
+      return `<div class="list" data-diff>${[
+        ["Qui a participé à « Lignes de fuite », et à quel titre ?", "« PDS a composé et écrit, Aya Nour chante en featuring, Karl Mixe a mixé. »"],
+        ["Qui a participé à « Dernier tram », et à quel titre ?", "« PDS a composé et écrit, Malo Rive chante en featuring. »"],
+        ["Un son reprend-il un élément d'une œuvre existante ?", "Non, aucune œuvre existante · les deux sons"],
+        ["Des accords existent-ils déjà pour ce projet ?", "Non, aucun accord"],
+        ["Les sons ont-ils un éditeur ?", "Non, pas d'éditeur · les deux sons"]
+      ].map(q => `<div class="qa"><span class="f2 sm">${q[0]}</span><span>${q[1]}</span></div>`).join("")}</div>` + (x === "open" ? go(s.btn) : doneLine());
+    case "conf": return confToday(s, x, me);
+    case "plan": return planToday(s, x, me);
+    case "split": case "sacem":
+      if (x === "lock") return facts([["Son", scopeName(s.scope), ""], ["Personnes", s.scope === "s1" ? "PDS · Karl Mixe" : "PDS", "Cadrage juridique"]]);
+      return x === "open" ? go(s.btn) : doneLine();
+    case "ready":
+      return x === "lock" ? facts([["Ce qui reste", "Le plan d'action, puis les répartitions et déclarations", ""]]) : go("Déclarer le projet prêt");
+    case "fiche": return fiche(s, x, me);
+    case "acc": return acc(s, x);
+    case "attach": return attach(s, x, me);
+    case "tc_today": return tcToday(s, x, me);
+  }
+  return "";
+}
+function confToday(s, x, me){
+  const T = M.T.filter(t => !t.prov);
+  return `${x !== "done" ? `<div class="sec"><h2>À décider</h2><div class="list">
+      <div>Décider l'accord de PDS sur « Lignes de fuite »</div><div>Décider l'accord de Karl Mixe sur « Lignes de fuite »</div>
+      <div>Décider l'accord de PDS sur « Dernier tram »</div><div>Confirmer qui gère la SACEM de « Lignes de fuite »</div><div>Confirmer qui gère la SACEM de « Dernier tram »</div></div></div>` : ""}
+    <div class="sec"><h2>Règles du projet</h2><div class="facts">
+      <div class="fact"><span class="k">Contrat artiste par défaut</span><span>${x === "done" ? "Participation · featuring" : `<span class="badge t-warning">À choisir</span>`}</span><span></span></div>
+      <div class="fact"><span class="k">Beatmaker</span><span>${x === "done" ? "Licence instrumentale" : `<span class="badge t-warning">À choisir</span>`}</span><span></span></div>
+      <div class="fact"><span class="k">Dépôt SACEM</span><span>${x === "done" ? "Déclaré par PDS" : `<span class="badge t-warning">À choisir</span>`}</span><span></span></div></div></div>
+    <div class="sec"><h2>Titres</h2><div class="tbl-wrap" data-diff><table><thead><tr><th>Titre et parties</th><th>Contrat</th><th>SACEM</th></tr></thead><tbody>
+      ${T.map(t => `<tr><td><span class="b">${t.name}</span><div class="sub">${t.id === "s1" ? "PDS · Karl Mixe" : "PDS"}</div></td><td>${x === "done" ? "Autre accord" : `<span class="state wait">Accord à décider</span>`}<div class="sub">Proposé : Licence instrumentale</div></td><td><span class="state wait">À confirmer</span></td></tr>`).join("")}
+    </tbody></table></div></div>
+    ${x === "open" ? goBtn(s, me, s.btn) : x === "done" ? doneLine() : ""}`;
+}
+function planToday(s, x, me){
+  const prov = M.T.filter(t => t.prov), all = M.T;
+  if (x === "lock") return "";
+  return `${prov.length ? `<div class="card" style="padding:16px;display:flex;flex-direction:column;gap:10px;border-color:var(--selection)" data-diff><span class="cap waiting">Priorité</span><span class="b">Rattacher ${prov.length} titre${prov.length > 1 ? "s" : ""} au Catalogue</span><div class="chips">${prov.map(t => `<button type="button" class="chip" data-act="scope:${t.id}">${t.name}</button>`).join("")}</div></div>` : ""}
+    <div class="card" style="padding:16px;display:flex;flex-direction:column;gap:10px" data-diff><span class="b">Confirmer les contrats de ${all.length} titres</span><div class="chips">${all.map(t => `<button type="button" class="chip" data-act="scope:${t.id}">${t.name}</button>`).join("")}</div></div>
+    <div class="sec"><h2>Démarches immédiates · 2</h2><div class="list"><div>Accord de PDS <span class="f3 sm">· sa fiche de renseignements, puis son contrat</span></div><div>Accord de Karl Mixe <span class="f3 sm">· sa fiche de renseignements, puis son contrat</span></div></div></div>
+    ${x === "open" ? goBtn(s, me, s.btn) : doneLine()}`;
+}
+function tcToday(s, x, me){
+  const others = M.T.filter(t => !S.done[t.id + ":tc"] && t.id !== s.scope).length;
+  const ck = l => `<span class="ck"><i>${I.check}</i>${l}</span>`;
+  if (x === "done") return `<div class="chips">${["Production","Droit à l'image","Édition"].map(l => `<span class="chip">${l}</span>`).join("")}</div>${doneLine()}`;
+  const t = M.T.find(t => t.id === s.scope);
+  return `${t.guests.length ? `<div class="card" style="padding:14px 16px"><span>Négociation avec ${ART[t.guests[0]]} à conclure.</span><div class="f3 sm">Pas encore de dossier de négociation</div></div>` : ""}
+    <div class="checks" data-diff>${ck("Production")}${ck("Droit à l'image")}${ck("Édition")}${ck("Beatmaker")}</div>
+    ${me ? `<div class="row"><button type="button" class="btn" data-act="do:${s.key}">Confirmer les contrats nécessaires</button>${others ? `<button type="button" class="btn o" data-act="doall">Confirmer pour les ${others + 1} titres</button>` : ""}</div>` : ""}`;
+}
+function fiche(s, x, me){
+  if (x === "done") return `<p>Fiche reçue : les valeurs manquantes au contrat sont remplies.</p>${doneLine()}`;
+  if (x === "lock") return "";
+  if (!S.sent[s.key]) return me ? `<p class="f2">${s.who === "Karl Mixe" ? "Karl Mixe n'est pas encore relié au Réseau : le relier crée sa page de fiche." : `${s.who} remplit seulement ce qui manque à son contrat.`}</p><div class="row"><button type="button" class="btn" data-act="send:${s.key}">${s.who === "Karl Mixe" ? "Relier et envoyer le lien" : "Envoyer le lien de sa fiche"}</button></div>` : "";
+  return `<p class="waiting">En attente ${de(s.who)} : remplir sa fiche.</p>
+    <div class="linkcard"><span class="mono">pds-os.app/c/7Kq2-${s.key.length}x9</span><span class="row"><button type="button" class="btn o s" tabindex="-1">Copier le lien</button><button type="button" class="btn g s" tabindex="-1">Relancer</button></span></div>
+    <div class="row"><button type="button" class="btn proto s" data-act="arrive:${s.key}">Proto : faire arriver sa fiche</button></div>`;
+}
+function acc(s, x){
+  if (x === "done") return `<p>Accord conclu : Participation · featuring. Le contrat se prépare dès que sa fiche est là.</p>${doneLine()}`;
+  if (x === "lock") return "";
+  return `<div class="facts"><div class="fact"><span class="k">Proposé</span><span>Participation · featuring</span><span class="src">Règles du projet</span></div></div>
+    <div class="row"><button type="button" class="btn o" tabindex="-1">Ouvrir le deal</button><button type="button" class="btn proto s" data-act="accord:${s.key}">Proto : l'accord est conclu</button></div>`;
+}
+function attach(s, x, me){
+  if (x === "done") return D() ? `<p>Rattaché au Catalogue.</p>` : doneLine();
+  if (x === "lock") return "";
+  const v = S.attach[s.key];
+  return `<div class="field"><span class="lbl">Ce titre est-il déjà au Catalogue ?</span><div class="choice">
+      <button type="button" aria-pressed="${v === "yes"}" data-act="attach:${s.key}:yes" ${me ? "" : "disabled"}><span class="b">Oui, il y est</span><span class="f2 sm">Vous le choisissez dans le Catalogue.</span></button>
+      <button type="button" aria-pressed="${v === "no"}" data-act="attach:${s.key}:no" ${me ? "" : "disabled"}><span class="b">Non, pas encore</span><span class="f2 sm">Vous déposez son audio : le titre est créé au Catalogue sous un nom provisoire.</span></button></div></div>
+    ${v === "yes" ? `<div class="search" data-diff><div class="q">${I.search}<span>${M.T.find(t => t.id === s.scope).guests.map(g => ART[g])[0] === "Aya Nour" ? "Lignes de fuite" : "Dernier tram"}</span></div><div class="r">Aucun titre trouvé.</div></div>` : ""}
+    ${v === "no" ? `<div class="drop">Déposer l'audio du titre<div class="f3 sm">WAV, AIFF, FLAC, MP3</div></div>` : ""}`;
+}
+
+// ——— Corps des étapes, Proposition ———
+const lines = (rows, act) => `<div class="lines">${rows.map((r, i) => act ? `<button type="button" class="line" data-act="${act}:${i}"><span class="k">${r[0]}</span><span>${r[1]}</span></button>` : `<div class="line"><span class="k">${r[0]}</span><span>${r[1]}</span></div>`).join("")}</div>`;
+function propBody(s, x, me){
+  const go = () => x === "open" ? goBtn(s, me, s.btn) : "";
+  const T = M.T.filter(t => !t.prov);
+  switch (s.kind === "simple" ? s.key.replace(/^s\d:/, "") : s.kind){
+    case "inv":
+      return lines([["Artiste principal", "PDS"], ...T.filter(t => t.guests.length).map(t => [t.name, t.guests.map(g => ART[g]).join(", ") + " en featuring"]), ["Contrats", "Aucun"], ["Déclarations", "Aucune"]]) + go();
+    case "frame": return propFrame(s, x, me);
+    case "conf": return propConf(s, x, me);
+    case "split": case "sacem": case "ready":
+      if (x === "done") return `<p>${s.res || "Projet déclaré prêt"}.</p>`;
+      return x === "open" ? goBtn(s, me, s.btn || "Déclarer le projet prêt") : "";
+    case "accs": return accsView(s, x);
+    case "fiches": return fichesView(s, x, me);
+    case "attach": return attach(s, x, me);
+  }
+  return "";
+}
+// Accord : celui de chaque invité du son (son deal). Un seul invité : sa vue montre directement son accord.
+function dealCard(sid, g){
+  return `<div class="linkcard"><span class="row"><span class="b">Deal ${de(ART[g])}</span><span class="state">À contacter</span></span><button type="button" class="btn o s" tabindex="-1">Ouvrir le deal</button></div>
+    <div class="row"><button type="button" class="btn proto s" data-act="pacc:${sid}:${g}">Proto : l'accord est conclu</button></div>`;
+}
+function accsView(s, x){
+  if (x === "lock") return "";
+  if (s.guests.length === 1){ const g = s.guests[0]; return S.ac[s.scope + ":" + g] ? `<p>Participation en featuring.</p>` : dealCard(s.scope, g); }
+  return `<div class="lines">${s.guests.map(g => {
+    const id = s.scope + ":" + g, d = S.ac[id], v = d ? `Conclu le ${d}` : "En négociation";
+    if (d) return `<div class="line"><span class="k">${ART[g]}</span><span>${v}</span></div>`;
+    if (S.rowOpen !== id) return `<button type="button" class="line" data-act="frow:${id}"><span class="k">${ART[g]}</span><span>${v}</span></button>`;
+    return `<div class="line open"><button type="button" class="lhd" data-act="frow:${id}" aria-expanded="true"><span class="b">${ART[g]}</span><span class="f2">${v}</span></button>${dealCard(s.scope, g)}</div>`;
+  }).join("")}</div>`;
+}
+// Fiches : une ligne par personne, du texte au repos ; un clic ouvre la ligne sur place avec son geste.
+function fichesView(s, x, me){
+  if (x === "lock") return "";
+  return `<div class="lines">${s.people.map(p => {
+    const id = s.scope + ":" + p.k, st = S.fs[id];
+    const v = st === "got" ? `Reçue le ${S.at["f:" + id]}` : st === "sent" ? "Lien envoyé" : "Lien à envoyer";
+    const plain = `<div class="line"><span class="k">${p.name}</span><span>${v}</span></div>`;
+    if (st === "got" || (!st && S.role !== "cp")) return plain;
+    if (S.rowOpen !== id) return `<button type="button" class="line" data-act="frow:${id}"><span class="k">${p.name}</span><span class="${!st && me ? "waiting" : ""}">${v}</span></button>`;
+    const g = st === "sent"
+      ? `<div class="linkcard"><span class="mono">pds-os.app/c/7Kq2-${p.k}</span><span class="row"><button type="button" class="btn o s" tabindex="-1">Copier le lien</button><button type="button" class="btn g s" tabindex="-1">Relancer</button></span></div>
+        <div class="row"><button type="button" class="btn proto s" data-act="farrive:${id}">Proto : ${p.name} remplit sa fiche</button></div>`
+      : `<div class="row"><button type="button" class="btn s" data-act="fsend:${id}">Envoyer le lien de sa fiche</button></div>`;
+    return `<div class="line open"><button type="button" class="lhd" data-act="frow:${id}" aria-expanded="true"><span class="b">${p.name}</span><span class="f2">${v}</span></button>${g}</div>`;
+  }).join("")}</div>`;
+}
+function propFrame(s, x, me){
+  if (x === "lock") return "";
+  const T = M.T.filter(t => !t.prov), ed = me && !S.done.conf, err = S.err.frame || {};
+  if (!ed) return lines([...T.map(t => [t.name, pplLine(t.id)]), ["Œuvre reprise", S.yn.rep || "—"], ["Éditeur", S.yn.ed || "—"]]);
+  const card = t => {
+    const rows = Object.entries(ppl(t.id)).map(([k, r]) => {
+      const guest = S.g[k] === t.id, id = t.id + ":" + k, bad = err[id];
+      const txt = r.length ? r.join(", ") : `<span class="f3">Rôle à choisir</span>`;
+      if (guest) return `<div class="prow pl"><span class="who b">${NAME(k)}</span><span>${txt}</span></div>`;
+      if (S.rowOpen !== id) return `<button type="button" class="prow pl click" data-act="rowopen:${t.id}:${k}"><span class="who b">${NAME(k)}</span><span class="${bad ? "err" : ""}">${bad ? "Rôle à choisir" : txt}</span></button>`;
+      return `<div class="prow pl open"><span class="who b">${NAME(k)}</span>
+        <div class="chips" role="group" aria-label="Rôles de ${NAME(k)}">${ROLESET.filter(x => x !== "Featuring").map(x => `<button type="button" class="chip pickr" aria-pressed="${r.includes(x)}" data-act="toggle-role:${t.id}:${k}:${x}">${x}</button>`).join("")}</div>
+        ${bad ? `<span class="err">Choisissez au moins un rôle.</span>` : ""}
+        <div class="row">${k === "pds" ? "" : `<button type="button" class="btn o s" data-act="unppl:${t.id}:${k}">Retirer de ce son</button>`}<button type="button" class="btn s" data-act="rowclose:${t.id}:${k}">Enregistrer</button></div></div>`;
+    }).join("");
+    const avail = Object.keys(OTHERS).filter(k => !ppl(t.id)[k]), open = S.addMenu === t.id;
+    const add = `<span class="pick"><button type="button" class="btn o s" data-act="addmenu:${t.id}" aria-expanded="${open}">${I.plus} Personne</button>${open ? `<div class="menu" role="listbox" style="left:auto;right:0"><div class="mh">Réseau</div>${avail.map(k => `<button type="button" role="option" data-act="addppl:${t.id}:${k}">${OTHERS[k]}</button>`).join("")}</div>` : ""}</span>`;
+    return `<div class="scard"><div class="sh" style="justify-content:space-between"><span class="row">${I.disc} ${t.name}</span>${add}</div>${rows}</div>`;
+  };
+  const yn = (k, label) => `<div class="prow"><span class="who">${label}</span><span class="row" style="flex-direction:column;align-items:flex-end;gap:4px"><span class="seg ${err[k] ? "bad" : ""}" role="group" aria-label="${label}">${["Oui","Non"].map(v => `<button type="button" aria-pressed="${S.yn[k] === v}" data-act="yn:${k}:${v}">${v}</button>`).join("")}</span>${err[k] ? `<span class="err">Répondez pour continuer.</span>` : ""}</span></div>`;
+  return `<div class="row" style="justify-content:flex-end;max-width:680px"><button type="button" class="btn o s" data-act="dictate">Dicter ou coller</button></div>
+    <div class="stack" data-diff>${T.map(card).join("")}
+    <div class="scard">${yn("rep", "Un son reprend une œuvre existante")}${yn("ed", "Les sons ont un éditeur")}</div></div>
+    ${goBtn(s, me, S.done.frame ? "Enregistrer" : s.btn)}`;
+}
+function propConf(s, x, me){
+  if (x === "lock") return "";
+  const T = M.T.filter(t => !t.prov), ed = x === "open" && me, err = S.err.conf, v = S.kc.s1;
+  const person = (who, role, right) => `<div class="prow"><span class="who">${who}<span class="f2">, ${role}</span></span>${right}</div>`;
+  let karlRow = "";
+  if (karl()){
+    let right;
+    if (!ed) right = `<span>${v || "À choisir"}</span>`;
+    else {
+      const menu = S.pick === "kc" ? `<div class="menu" role="listbox" style="left:auto;right:0">${["Autre accord","Pas d'accord nécessaire"].map(o => `<button type="button" role="option" data-act="kc:${o}"><span>${o}</span>${v === o ? I.check : ""}</button>`).join("")}</div>` : "";
+      right = `<span class="pick"><button type="button" class="slot ${v ? "set" : ""} ${err === "kc" ? "bad" : ""}" data-act="slot" aria-haspopup="listbox" aria-expanded="${S.pick === "kc"}" id="slot-karl">${v || "À choisir"} ${I.chev}</button>${menu}</span>`;
+      if (err === "kc") right += `<span class="err">Choisissez l'accord de Karl Mixe.</span>`;
+      if (v === "Pas d'accord nécessaire") right += `<span class="reason"><input class="tx-in ${err === "why" ? "bad" : ""}" id="kc-reason" aria-label="Pourquoi aucun accord n'est nécessaire" placeholder="Pourquoi aucun accord ?" value="${S.reason.replace(/"/g, "&quot;")}">${err === "why" ? `<span class="err" style="text-align:left">Dites pourquoi Karl Mixe n'a pas besoin d'accord.</span>` : ""}</span>`;
+    }
+    karlRow = person("Karl Mixe", "mixage", right);
+  }
+  const cards = T.map(t => `<div class="scard"><div class="sh">${I.disc} ${t.name}</div>
+      ${t.guests.map(g => person(ART[g], "featuring", "<span>Participation</span>")).join("")}${t.id === "s1" ? karlRow : ""}</div>`).join("");
+  const sacem = (D() ? S.yn.ed === "Oui" : S.qdone[3] && S.qdone[3] !== "Non") ? "Déclarée par l'éditeur" : "Déclarée par PDS";
+  return `<div class="stack" data-diff>${cards}</div>
+    <div class="sec"><h2>Règles du projet</h2>${lines([["PDS", "Pas d'accord, artiste du label"], ["Invité en featuring", "Participation"], ["SACEM", sacem]])}</div>
+    ${ed ? goBtn(s, me, s.btn) : ""}`;
+}
+
+// Barre du proto
+function bar(){
+  const vs = Object.keys(VARIANTS).map(k => `<button type="button" aria-pressed="${S.variant === k}" data-act="variant:${k}">${VARIANTS[k].label}${VARIANTS[k].reco ? `<span class="rec">· Recommandé</span>` : ""}</button>`).join("");
+  const as = S.menu === "as" ? `<div class="pmenu">${Object.keys(ROLES).map(r => `<button type="button" data-act="as:${r}"><span>${ROLES[r].name}</span><small>${ROLES[r].role}</small></button>`).join("")}</div>` : "";
+  const go = S.menu === "goto" ? `<div class="pmenu">${Object.keys(MOMENTS).map(m => `<button type="button" data-act="goto:${m}"><span>${MOMENTS[m].label}</span><small>${MOMENTS[m].who}</small></button>`).join("")}</div>` : "";
+  return `<div class="pbar" role="region" aria-label="Commandes du prototype"><div class="r1"><span class="nm">Juridique d'un collectif</span>${vs}<span class="sp"></span>
+    <span class="pm"><button type="button" data-act="menu:as" aria-expanded="${S.menu === "as"}">Voir comme ${ROLES[S.role].name.split(" ")[0]}</button>${as}</span>
+    <span class="pm"><button type="button" data-act="menu:goto" aria-expanded="${S.menu === "goto"}">Aller à</button>${go}</span>
+    <button type="button" data-act="reset">Recommencer</button></div><div class="ln">${VARIANTS[S.variant].line}</div></div>`;
+}
+
+// ————— Gestes —————
+let toastT;
+function toast(t){ S.toast = t; clearTimeout(toastT); toastT = setTimeout(() => { S.toast = null; render(); }, 2600); }
+function openStep(k){ S.page = "step"; S.step = k; S.drawer = false; S.rowOpen = null; }
+function openScope(id){ const e = entry(id); if (e) openStep(e.key); }
+function next(scope, after){
+  // La suite revient à Lina : l'étape s'ouvre toute seule ; sinon on reste et l'étape dit qui on attend.
+  const ss = scope ? scopeSteps(scope) : M.st;
+  return ss.find(s => s.key !== after && mine(s));
+}
+function finish(k, verb){
+  const s = stp(k); S.done[k] = 1; S.at[k] = TODAY; S.rowOpen = null; M = build();
+  let n = next(s.scope, k);
+  if (k === "conf" && D()){ S.page = "legal"; S.step = null; S.flash = { key:"legal", text:`Dossier confirmé. Les ${M.T.filter(t => !t.prov).length} sons sont ouverts.` }; toast(verb); return; }
+  if (n && (!D() || mine(n))){ openStep(n.key); S.flash = { key:n.key, text: D() ? verb + "." : `${verb}. Étape ouverte pour vous : ${scopeName(n.scope)} › ${n.title}` }; }
+  else { S.flash = { key:k, text:verb + "." }; }
+  toast(verb);
+}
+function act(a){
+  const i = a.indexOf(":"), c = i < 0 ? a : a.slice(0, i), p0 = i < 0 ? "" : a.slice(i + 1);
+  const j = p0.lastIndexOf(":"), twoPart = ["pickset","attach","qdrop","qyn","yn","addppl","unppl","rolemenu","rowopen","rowclose"].includes(c);
+  const p = twoPart ? p0.slice(0, j) : p0, q = twoPart ? p0.slice(j + 1) : "";
+  if (c !== "menu") S.menu = null;
+  if (!["pick","pickset","slot"].includes(c)) S.pick = null;
+  switch (c){
+    case "variant": S.variant = p; try{ localStorage.setItem(KEY, p); }catch(e){} try{ history.replaceState(null, "", "#" + VARIANTS[p].hash); }catch(e){} render(); halo(); return;
+    case "as": S.role = p; if (p === "cp" && S.page === "create") S.page = S.created ? "legal" : "create"; break;
+    case "goto": moment(p); break;
+    case "reset": moment("create"); break;
+    case "menu": S.menu = S.menu === p ? null : p; break;
+    case "drawer": S.drawer = !S.drawer; break;
+    case "nav": S.page = p; S.step = null; S.drawer = false; break;
+    case "scope": openScope(closed(p) ? "project" : p); S.flash = null; break;
+    case "step": openStep(p); S.flash = null; break;
+    case "toggle": S.open[p] = !S.open[p]; break;
+    case "pick": S.pick = S.pick === p ? null : p; break;
+    case "pickset": S.g[p] = q === "project" || q === "none" ? null : q; S.pick = null; break;
+    case "unguest": delete S.g[p]; break;
+    case "create": {
+      S.created = true; S.page = "titles"; S.done = {};
+      const n = Object.keys(S.g).length;
+      toast(D() ? (n ? `Projet créé · ${n} deal${n > 1 ? "s" : ""} ouvert${n > 1 ? "s" : ""} pour ${BM}` : "Projet créé et transmis à Lina Haddad")
+        : `Projet créé et transmis à Lina Haddad · ${titles().length} titres`); break;
+    }
+    case "qsend": S.qsent[p] = 1; break;
+    case "qdrop": S.qdrop[p + ":" + q] = !S.qdrop[p + ":" + q]; break;
+    case "qsave": S.qdone[p] = true; S.qedit = null; break;
+    case "qyn": S.qdone[p] = q; S.qedit = null; break;
+    case "qedit": S.qedit = +p; S.qsent[p] = 1; break;
+    case "rolemenu": S.roleMenu = S.roleMenu === p + ":" + q ? null : p + ":" + q; S.addMenu = null; break;
+    case "role": case "unrole": { const [sid, k, r] = p0.split(":"); const L = ppl(sid)[k]; if (c === "role"){ L.push(r); if (S.err.frame) delete S.err.frame[sid + ":" + k]; } else L.splice(L.indexOf(r), 1); S.roleMenu = null; break; }
+    case "addmenu": S.addMenu = S.addMenu === p ? null : p; S.roleMenu = null; break;
+    case "addppl": ppl(p)[q] = []; S.addMenu = null; S.rowOpen = p + ":" + q; break;
+    case "unppl": delete ppl(p)[q]; S.rowOpen = null; break;
+    case "rowopen": S.rowOpen = p + ":" + q; break;
+    case "rowclose": if (!ppl(p)[q].length){ S.err.frame = { ...(S.err.frame || {}), [p + ":" + q]:1 }; break; } if (S.err.frame) delete S.err.frame[p + ":" + q]; S.rowOpen = null; break;
+    case "toggle-role": { const [sid, k, r] = p0.split(":"), L = ppl(sid)[k], n = L.indexOf(r); n < 0 ? L.push(r) : L.splice(n, 1); if (S.err.frame && L.length) delete S.err.frame[sid + ":" + k]; break; }
+    case "yn": S.yn[p] = q; if (S.err.frame) delete S.err.frame[p]; break;
+    case "dictate": ppl("s1").karl = ppl("s1").karl || ["Mixage"]; toast("PO a ajouté Karl Mixe (mixage) sur « Lignes de fuite »"); break;
+    case "slot": S.pick = S.pick === "kc" ? null : "kc"; break;
+    case "do": {
+      const s = stp(p);
+      if (D() && p === "frame"){
+        const e = {}; M.T.filter(t => !t.prov).forEach(t => Object.entries(ppl(t.id)).forEach(([k, r]) => { if (!r.length) e[t.id + ":" + k] = 1; }));
+        ["rep","ed"].forEach(k => { if (!S.yn[k]) e[k] = 1; });
+        if (Object.keys(e).length){ S.err.frame = e; const first = Object.keys(e).find(x => x.includes(":")); if (first) S.rowOpen = first; break; }
+        S.err.frame = null;
+        if (S.done.frame){ toast("Réponses modifiées"); break; }
+      }
+      if (D() && p === "conf" && karl()){
+        const r = (document.getElementById("kc-reason") || {}).value;
+        if (r != null) S.reason = r;
+        if (!S.kc.s1){ S.err.conf = "kc"; render(); const el = document.getElementById("slot-karl"); if (el) el.focus(); return; }
+        if (S.kc.s1 === "Pas d'accord nécessaire" && !S.reason.trim()){ S.err.conf = "why"; render(); const el = document.getElementById("kc-reason"); if (el) el.focus(); return; }
+      }
+      S.err[p] = null;
+      const verbs = { inv:"État des lieux confirmé", frame:"Réponses enregistrées", conf: D() ? "Dossier confirmé" : "Dossier confirmé, plan d'action généré", plan:"Plan d'action lancé", ready:"Projet déclaré prêt" };
+      const v = verbs[p] || (s.kind === "tc_today" ? "Contrats du titre confirmés" : s.res);
+      finish(p, v); break;
+    }
+    case "doall": M.T.forEach(t => { if (stp(t.id + ":tc")) S.done[t.id + ":tc"] = 1; }); S.flash = { key:S.step, text:`Contrats confirmés pour les ${M.T.length} titres.` }; toast("Contrats confirmés"); break;
+    case "kc": S.kc.s1 = p; S.err.conf = null; S.pick = null; break;
+    case "send": S.sent[p] = 1; S.flash = D() ? null : { key:p, text:"Lien envoyé. En attente de " + stp(p).who + " : remplir sa fiche." }; toast("Lien envoyé"); break;
+    case "arrive": finish(p, "Fiche reçue"); break;
+    case "accord": finish(p, "Accord conclu"); break;
+    case "attach": S.attach[p] = q; break;
+    // Proposition : une ligne s'ouvre sur place (une à la fois) ; accords et fiches d'un son.
+    case "frow": S.rowOpen = S.rowOpen === p0 ? null : p0; S.flash = null; break;
+    case "fsend": S.fs[p0] = "sent"; S.flash = null; toast("Lien envoyé"); break;
+    case "farrive": case "pacc": {
+      S.flash = null;
+      const sid = p0.split(":")[0], s = stp(sid + (c === "pacc" ? ":acc" : ":fiches"));
+      if (c === "pacc") S.ac[p0] = TODAY; else { S.fs[p0] = "got"; S.at["f:" + p0] = TODAY; }
+      S.rowOpen = null;
+      const all = c === "pacc" ? s.guests.every(g => S.ac[sid + ":" + g]) : s.people.every(x => S.fs[sid + ":" + x.k] === "got");
+      if (all) finish(s.key, c === "pacc" ? (s.guests.length > 1 ? "Accords conclus" : "Accord conclu") : "Fiches reçues");
+      else toast(c === "pacc" ? "Accord conclu" : "Fiche reçue");
+      break;
+    }
+  }
+  render();
+}
+function halo(){
+  document.querySelectorAll("[data-diff]").forEach(el => { el.classList.remove("halo"); void el.offsetWidth; el.classList.add("halo"); });
+  setTimeout(() => document.querySelectorAll(".halo").forEach(el => el.classList.remove("halo")), 1700);
+}
+document.addEventListener("click", e => {
+  const b = e.target.closest("[data-act]");
+  if (!b){ if (S.menu || S.pick || S.roleMenu || S.addMenu){ S.menu = null; S.pick = null; S.roleMenu = null; S.addMenu = null; render(); } return; }
+  if (b.disabled) return;
+  act(b.dataset.act);
+});
+document.addEventListener("input", e => { if (e.target.id === "kc-reason") S.reason = e.target.value; });
+document.addEventListener("keydown", e => { if (e.key === "Escape" && (S.menu || S.pick || S.drawer || S.rowOpen)){ S.menu = null; S.pick = null; S.drawer = false; S.rowOpen = null; render(); } });
+window.addEventListener("hashchange", () => { const v = load(); if (v !== S.variant){ S.variant = v; render(); halo(); } });
+
+S = null; moment("create");
+render();
+</script>

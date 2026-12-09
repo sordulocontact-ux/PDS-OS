@@ -141,7 +141,9 @@ function SheetClose({ className }: { className?: string }) {
 }
 
 /** The head of a sheet's content: where the row belongs, its amount large,
- * and a line under it (excl. tax, a state). Its name is the sheet's title. */
+ * and a line under it (excl. tax, a state). Its name is the sheet's title.
+ * Then come its gestures, then its facts in `SheetFactBlocks`
+ * (record-sheet.tsx), the order of the Réseau's sheet. */
 export function SheetHead({
   eyebrow,
   amount,
@@ -175,28 +177,5 @@ export function SheetHead({
         </div>
       )}
     </div>
-  );
-}
-
-/** Label / value lines of a sheet, a hairline between each. */
-export function SheetFacts({
-  facts,
-}: {
-  facts: { label: string; value: ReactNode }[];
-}) {
-  return (
-    <dl className="flex flex-col border-t border-[color:var(--border-hairline)]">
-      {facts.map((f) => (
-        <div
-          key={f.label}
-          className="grid grid-cols-[minmax(0,10rem)_minmax(0,1fr)] items-baseline gap-3 border-b border-[color:var(--border-hairline)] py-2.5"
-        >
-          <dt className="text-caption text-[color:var(--text-tertiary)]">
-            {f.label}
-          </dt>
-          <dd className="m-0 min-w-0 break-words">{f.value}</dd>
-        </div>
-      ))}
-    </dl>
   );
 }

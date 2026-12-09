@@ -1,10 +1,6 @@
 import { routes } from "@/lib/auth/redirects";
-import { designLanding } from "@/lib/design/journey";
 import { framingLanding } from "@/lib/framing/journey";
 import { entryHref as legalEntryHref } from "@/lib/legal/demarches/where";
-import { stepHref as productionStepHref } from "@/lib/production/journey/href";
-import { landingStep as productionLanding } from "@/lib/production/journey/steps";
-import { strategyLanding } from "@/lib/strategy/journey";
 import { distributionStepHref } from "@/lib/ui/distribution-steps";
 import type { JourneyStep } from "@/lib/ui/journey";
 import { masterStepHref } from "@/lib/ui/master-steps";
@@ -46,46 +42,12 @@ export const distributionEntry = (
 ) =>
   distributionStepHref(
     projectId,
-    (entryStep(steps)?.key ?? "prep") as DistributionKey,
+    // The Préparation has no gesture (audit du 04/12/2026, D-B1): never the
+    // entry while another step of the Dossier waits.
+    (entryStep(steps.filter((s) => s.key !== "prep" || s.actor))?.key ??
+      "prep") as DistributionKey,
     releaseId,
   );
-
-/** The Production's entry: the viewer's deliverable, else the first one in
- * Production (the Stratégie's order), on its landing step. */
-export function productionEntry(
-  projectId: string,
-  journeys: ModuleJourney[],
-): string | null {
-  const parts = journeys.filter((j) => j.part?.key.startsWith("production:"));
-  const open =
-    parts.find((j) => j.steps.some((s) => s.actor?.viewer)) ?? parts[0];
-  if (!open?.part) return null;
-  const id = open.part.key.slice("production:".length);
-  return productionStepHref(
-    projectId,
-    id,
-    productionLanding(
-      // The Production's own steps (lib/journey/production.ts), typed wider
-      // in a ModuleJourney.
-      open.steps as Parameters<typeof productionLanding>[0],
-    ),
-  );
-}
-
-/** The Activations' entry when the viewer acts on an open one; otherwise
- * the page decides with its filters (it reads more than the journey). */
-function activationsEntry(projectId: string, steps: JourneyStep[]) {
-  const mine = steps.find(
-    (s) =>
-      s.key !== "levers" &&
-      s.actor?.viewer &&
-      s.status !== "done" &&
-      s.status !== "obsolete",
-  );
-  return mine
-    ? routes.projectActivation(projectId, mine.key.split(":")[0])
-    : null;
-}
 
 /** Where each entry of the project's navigation and each Marketing pill
  * opens, keyed like them; an entry left out keeps its own page, which
@@ -119,27 +81,10 @@ export function moduleEntries(
   const distribution = collective ? undefined : stepsOf("distribution");
   if (distribution?.length)
     entries.distribution = distributionEntry(projectId, distribution);
-  const strategy = stepsOf("marketing", "strategy");
-  if (strategy) {
-    entries.strategy = routes.projectStrategyStep(
-      projectId,
-      strategyLanding(strategy),
-    );
-    // The Marketing's entry is its Stratégie.
-    entries.marketing = entries.strategy;
-  }
-  const design = stepsOf("marketing", "design");
-  if (design)
-    entries.conception = routes.projectDesignStep(
-      projectId,
-      designLanding(design),
-    );
-  entries.production = productionEntry(projectId, journeys);
-  const activations = stepsOf("marketing", "activations");
-  if (activations)
-    entries.activations = activationsEntry(projectId, activations);
-  const review = stepsOf("marketing", "review");
-  if (review?.length) entries.review = reviewEntry(projectId, review);
+  // The Marketing opens on its page (Marketing par action, 03/12/2026):
+  // the rétroplanning, never a part chosen by the code.
+  if (journeys.some((j) => j.module === "marketing"))
+    entries.marketing = routes.projectMarketing(projectId);
   return Object.fromEntries(
     Object.entries(entries).filter(
       (entry): entry is [string, string] => entry[1] !== null,

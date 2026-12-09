@@ -13,6 +13,7 @@ import {
   NAV_GROUPS,
   NAV_ITEMS,
   navItemAllowed,
+  navLabelOf,
   type NavGroup,
   type NavItem,
 } from "@/lib/ui/nav-items";
@@ -63,7 +64,7 @@ export function NavLinks({
   const workCount = useWorkCount();
   const items = NAV_ITEMS.filter(
     (item) => (!item.adminOnly || isAdmin) && navItemAllowed(item, permissions),
-  );
+  ).map((item) => ({ ...item, label: navLabelOf(item, permissions) }));
   const activeGroup = items.find((item) => itemActive(pathname, item))?.group;
 
   const [folded, setFolded] = useState<ReadonlySet<NavGroup>>(new Set());

@@ -8,6 +8,10 @@
 -- back. Run with `supabase test db`.
 begin;
 select plan(92);
+-- These fixtures are about the review, not about a content's delivery:
+-- the content gate (20261203210101, marketing-actions.test.sql) is set
+-- aside for them, inside the rolled-back transaction.
+alter table public.marketing_activations disable trigger c_content_gate;
 
 -- Fixtures ------------------------------------------------------------------
 create function pg_temp.new_user(p_email text) returns uuid language plpgsql as $$

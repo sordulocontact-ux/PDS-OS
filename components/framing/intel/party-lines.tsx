@@ -166,11 +166,8 @@ export function PartyLines({
           />
         </div>
       )}
-      {board.unassignedRoles.length > 0 && (
-        <p className="text-caption text-muted-foreground">
-          {t.unassigned(board.unassignedRoles)}
-        </p>
-      )}
+      {/* The roles nobody holds: said once, by the team's « Ressources
+          manquantes », not under the parties (Sacha, 03/12/2026). */}
       {nextHref && board.lines.length > 0 && board.undecided === 0 && (
         <Link
           href={nextHref}

@@ -1,5 +1,6 @@
 import "server-only";
 
+import { formatWords } from "@/lib/design/formats";
 import type {
   ConceptionData,
   ConceptionDeliverable,
@@ -137,7 +138,7 @@ export function proposalsFor(
       : null;
     if (seconds)
       out.duration = { value: String(seconds), source: t.sources.strategy };
-    out.file_format = { value: format, source: t.sources.strategy };
+    out.file_format = { value: formatWords(format), source: t.sources.strategy };
   }
 
   const limit = productionLimit(d);

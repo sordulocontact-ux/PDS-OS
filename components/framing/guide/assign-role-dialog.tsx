@@ -9,7 +9,7 @@ import { PersonPickerField } from "@/components/network/person-picker-field";
 import { Button } from "@/components/ui/button";
 import { FilterChip } from "@/components/ui/filter-chip";
 import { FormDialog } from "@/components/ui/form-dialog";
-import { Label } from "@/components/ui/label";
+import { FormRow, FormRows } from "@/components/ui/form-row";
 import {
   assignRole,
   listCreativeCandidates,
@@ -65,7 +65,6 @@ export function AssignRoleDialog({
       open={open}
       onOpenChange={onOpenChange}
       title={card ? t.assignTitle(t.roles[card.role]) : t.assignAny}
-      description={card ? t.assignDescription : t.assignAnyDescription}
       closeLabel={fr.framingGuide.close}
     >
       <AssignForm
@@ -205,24 +204,24 @@ function AssignForm({
       }}
     >
       {!card && (
-        <div className="grid gap-1.5">
-          <Label htmlFor="assign-role" required>
-            {t.role}
-          </Label>
-          <OptionSelect
-            id="assign-role"
-            required
-            label={t.role}
-            options={roleOptions}
-            value={role}
-            onChange={(v) => {
-              const next = v as TeamRoleKey;
-              if (NETWORK_ROLES_OF[next] !== networkRoles)
-                setPicked({ contactId: null, name: "" });
-              setRole(next);
-            }}
-          />
-        </div>
+        <FormRows>
+          <FormRow label={t.role} htmlFor="assign-role" required>
+            <OptionSelect
+              id="assign-role"
+              required
+              label={t.role}
+              options={roleOptions}
+              value={role}
+              onChange={(v) => {
+                const next = v as TeamRoleKey;
+                if (NETWORK_ROLES_OF[next] !== networkRoles)
+                  setPicked({ contactId: null, name: "" });
+                setRole(next);
+              }}
+              fill
+            />
+          </FormRow>
+        </FormRows>
       )}
       {(people.length > 0 || projectCreatives.length > 0) && (
         <ChipGroup label={t.team}>

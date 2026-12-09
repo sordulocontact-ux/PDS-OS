@@ -18,6 +18,7 @@ export function SplitEditorInline({
   version,
   startOpen,
   label,
+  primary = false,
 }: {
   projectId: string;
   masterId: string;
@@ -28,30 +29,35 @@ export function SplitEditorInline({
   version: number | null;
   startOpen: boolean;
   label: string;
+  // The gesture that presses (a disputed split: « Modifier la répartition »).
+  primary?: boolean;
 }) {
   const [open, setOpen] = useState(startOpen);
   if (!open)
     return (
       <Button
-        variant="outline"
+        variant={primary ? "default" : "outline"}
         className="self-start"
         onClick={() => setOpen(true)}
       >
         {label}
       </Button>
     );
+  // Across its row when opened beside « Envoyer pour confirmation ».
   return (
-    <SplitEditor
-      projectId={projectId}
-      masterId={masterId}
-      initial={initial}
-      hints={hints}
-      instrumental={instrumental}
-      version={version}
-      onDone={() => {
-        setOpen(false);
-      }}
-      onCancel={() => setOpen(false)}
-    />
+    <div data-split-editing className="w-full basis-full">
+      <SplitEditor
+        projectId={projectId}
+        masterId={masterId}
+        initial={initial}
+        hints={hints}
+        instrumental={instrumental}
+        version={version}
+        onDone={() => {
+          setOpen(false);
+        }}
+        onCancel={() => setOpen(false)}
+      />
+    </div>
   );
 }

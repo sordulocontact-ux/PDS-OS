@@ -1,0 +1,1013 @@
+<title>Parcours d'un deal</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Google+Sans+Flex:wght@400..700&family=Geist+Mono:wght@400;500&display=swap">
+<style>
+/* PDS OS, style de Finance partout (16/11/2026) : tokens de app/globals.css, Google Sans Flex 15 px en 450,
+   550 pour ce qui ressort, cartes 8, boutons et champs 6. Coquille de l'app à gauche, page d'un deal à droite. */
+:root{
+  --surface-app:#fbfbfb;--surface-page:#ffffff;--surface-raised:#ffffff;--surface-soft:#f4f4f4;--surface-sunken:#ececec;
+  --surface-inverse:#000000;--text-primary:#000000;--text-secondary:#5e5e5e;--text-tertiary:#767676;--text-on-dark:#ffffff;
+  --border-hairline:#ececec;--border-default:#d4d4d4;--border-field:#dcdcdc;--border-hover:#afafaf;
+  --selection:#155dfc;--selection-bg:rgb(21 93 252 / .07);
+  --tone-neutral-bg:#ececec;--tone-neutral-fg:#111111;--tone-info-bg:#e2eefc;--tone-info-fg:#0b3d8c;
+  --tone-warning-bg:#fcefd2;--tone-warning-fg:#6e4300;--tone-success-bg:#daf3e2;--tone-success-fg:#0d5226;
+  --tone-danger-bg:#fce1df;--tone-danger-fg:#9a1b1b;--error:#d92d20;
+  --veil:rgb(0 0 0 / .32);--shadow:0 12px 40px rgb(0 0 0 / .14);
+  --glass:rgb(18 18 18 / .9);--glass-fg:#ffffff;--glass-2:#b5b5b5;--glass-on:#ffffff;--glass-on-fg:#000000;
+  --sans:"Google Sans Flex",ui-sans-serif,system-ui,-apple-system,"Segoe UI",sans-serif;
+  --mono:"Geist Mono",ui-monospace,"SF Mono",Menlo,monospace;
+  --r-card:8px;--r-ctl:6px;--ease:cubic-bezier(.23,1,.32,1);
+}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){
+  --surface-app:#0a0a0a;--surface-page:#0f0f0f;--surface-raised:#161616;--surface-soft:rgb(255 255 255 / .05);--surface-sunken:rgb(255 255 255 / .08);
+  --surface-inverse:#ededed;--text-primary:#ededed;--text-secondary:#a8a8a8;--text-tertiary:#8f8f8f;--text-on-dark:#0f0f0f;
+  --border-hairline:rgb(255 255 255 / .08);--border-default:rgb(255 255 255 / .12);--border-field:rgb(255 255 255 / .14);--border-hover:rgb(255 255 255 / .28);
+  --selection:#3b7bff;--selection-bg:rgb(59 123 255 / .16);
+  --tone-neutral-bg:#262626;--tone-neutral-fg:#d4d4d4;--tone-info-bg:#12233d;--tone-info-fg:#9ec5ff;
+  --tone-warning-bg:#33260c;--tone-warning-fg:#f5c869;--tone-success-bg:#0f2e1c;--tone-success-fg:#7fdca0;
+  --tone-danger-bg:#3a1616;--tone-danger-fg:#ff9b94;--error:#ff6b61;
+  --veil:rgb(0 0 0 / .6);--shadow:0 12px 40px rgb(0 0 0 / .55);
+  --glass:rgb(38 38 38 / .92);--glass-on:#ededed;--glass-on-fg:#0f0f0f;color-scheme:dark}}
+:root[data-theme="dark"]{
+  --surface-app:#0a0a0a;--surface-page:#0f0f0f;--surface-raised:#161616;--surface-soft:rgb(255 255 255 / .05);--surface-sunken:rgb(255 255 255 / .08);
+  --surface-inverse:#ededed;--text-primary:#ededed;--text-secondary:#a8a8a8;--text-tertiary:#8f8f8f;--text-on-dark:#0f0f0f;
+  --border-hairline:rgb(255 255 255 / .08);--border-default:rgb(255 255 255 / .12);--border-field:rgb(255 255 255 / .14);--border-hover:rgb(255 255 255 / .28);
+  --selection:#3b7bff;--selection-bg:rgb(59 123 255 / .16);
+  --tone-neutral-bg:#262626;--tone-neutral-fg:#d4d4d4;--tone-info-bg:#12233d;--tone-info-fg:#9ec5ff;
+  --tone-warning-bg:#33260c;--tone-warning-fg:#f5c869;--tone-success-bg:#0f2e1c;--tone-success-fg:#7fdca0;
+  --tone-danger-bg:#3a1616;--tone-danger-fg:#ff9b94;--error:#ff6b61;
+  --veil:rgb(0 0 0 / .6);--shadow:0 12px 40px rgb(0 0 0 / .55);
+  --glass:rgb(38 38 38 / .92);--glass-on:#ededed;--glass-on-fg:#0f0f0f;color-scheme:dark}
+
+*{box-sizing:border-box}
+html,body{min-height:100%}
+body{background:var(--surface-page);color:var(--text-primary);font-family:var(--sans);font-weight:450;font-size:15px;line-height:22px;letter-spacing:-.01em;-webkit-font-smoothing:antialiased}
+button,input,textarea{font:inherit;color:inherit;letter-spacing:inherit}
+h1,h2,h3,p{margin:0;font-weight:inherit}
+h1,h2{text-wrap:balance}
+:focus-visible{outline:2px solid var(--selection);outline-offset:2px}
+svg{flex-shrink:0}
+.mono{font-family:var(--mono);font-size:13px;letter-spacing:-.02em;font-variant-numeric:tabular-nums}
+.f2{color:var(--text-secondary)}.f3{color:var(--text-tertiary)}
+.sm{font-size:14px;line-height:20px}.cap{font-size:13px;line-height:18px}
+.b{font-weight:550}
+
+/* Coquille */
+.shell{display:flex;min-height:100dvh}
+.side{position:sticky;top:0;height:100dvh;width:232px;flex-shrink:0;border-right:1px solid var(--border-hairline);background:var(--surface-app);display:flex;flex-direction:column;padding:12px 10px}
+.side .brand{display:flex;align-items:center;gap:10px;height:40px;padding:0 8px;font-weight:550}
+.side .brand i{width:26px;height:26px;border-radius:6px;background:var(--surface-inverse);color:var(--text-on-dark);display:grid;place-items:center;font-style:normal;font-size:12px}
+.side ul{list-style:none;margin:12px 0 0;padding:0;display:flex;flex-direction:column;gap:1px}
+.side a{display:flex;align-items:center;gap:10px;height:34px;padding:0 8px;border-radius:var(--r-ctl);color:var(--text-secondary);text-decoration:none}
+.side a[aria-current="page"]{background:var(--surface-sunken);color:var(--text-primary);font-weight:550}
+.side .me{margin-top:auto;display:flex;align-items:center;gap:10px;padding:8px}
+.av{width:28px;height:28px;border-radius:50%;background:var(--surface-sunken);display:grid;place-items:center;font-size:11px;font-weight:550;color:var(--text-secondary);flex-shrink:0}
+.av.l{width:40px;height:40px;font-size:13px}
+.main{flex:1;min-width:0}
+.mbar{display:none}
+.page{max-width:920px;margin:0 auto;padding-block:20px 160px;padding-left:max(24px,env(safe-area-inset-left,0px));padding-right:max(24px,env(safe-area-inset-right,0px));display:flex;flex-direction:column;gap:28px}
+
+/* En-tête de fiche */
+.back{display:inline-flex;align-items:center;gap:4px;color:var(--text-secondary);background:none;border:0;padding:0;cursor:pointer;width:fit-content}
+.head{display:flex;flex-direction:column;gap:14px}
+.title{display:flex;align-items:center;gap:12px;flex-wrap:wrap}
+.title h1{font-size:24px;line-height:30px;font-weight:550;letter-spacing:-.02em}
+.badge{display:inline-flex;align-items:center;gap:6px;height:24px;padding:0 9px;border-radius:999px;font-size:13px;font-weight:550;white-space:nowrap}
+.badge.sm{height:22px;padding:0 8px;font-size:12px}
+.t-neutral{background:var(--tone-neutral-bg);color:var(--tone-neutral-fg)}.t-info{background:var(--tone-info-bg);color:var(--tone-info-fg)}
+.t-warning{background:var(--tone-warning-bg);color:var(--tone-warning-fg)}.t-success{background:var(--tone-success-bg);color:var(--tone-success-fg)}
+.t-danger{background:var(--tone-danger-bg);color:var(--tone-danger-fg)}.t-action{background:var(--tone-neutral-bg);color:var(--tone-neutral-fg)}
+.tabs{display:flex;gap:20px;border-bottom:1px solid var(--border-hairline)}
+.tabs button{position:relative;height:38px;border:0;background:none;padding:0;color:var(--text-secondary);cursor:pointer}
+.tabs button[aria-current="page"]{color:var(--text-primary);font-weight:550}
+.tabs button[aria-current="page"]::after{content:"";position:absolute;left:0;right:0;bottom:-1px;height:2px;background:var(--text-primary)}
+
+/* Boutons, champs */
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;height:36px;padding:0 14px;border-radius:var(--r-ctl);border:1px solid var(--surface-inverse);background:var(--surface-inverse);color:var(--text-on-dark);cursor:pointer;white-space:nowrap;font-weight:550}
+.btn.o{background:var(--surface-page);color:var(--text-primary);border-color:var(--border-default)}
+.btn.g{background:none;border-color:transparent;color:var(--text-secondary)}
+.btn.s{height:30px;padding:0 10px;font-size:14px}
+.btn.xs{height:28px;padding:0 9px;font-size:13px;font-weight:450}
+.btn:active{transform:scale(.97)}
+@media (hover:hover) and (pointer:fine){.btn.o:hover{border-color:var(--border-hover)}.btn.g:hover{color:var(--text-primary)}.side a:hover{color:var(--text-primary)}}
+.row{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.lbl{font-size:14px;font-weight:550}
+.inp{width:100%;height:38px;padding:0 10px;border:1px solid var(--border-field);border-radius:var(--r-ctl);background:var(--surface-page);outline:0}
+textarea.inp{height:auto;padding:8px 10px;resize:vertical}
+.inp:focus{border-color:var(--text-primary)}
+.inp[aria-invalid="true"]{border-color:var(--error)}
+.err{color:var(--error);font-size:13px;line-height:18px}
+.chips{display:flex;gap:6px;flex-wrap:wrap}
+.chip{height:32px;padding:0 12px;border-radius:999px;border:1px solid var(--border-default);background:var(--surface-page);cursor:pointer}
+.chip[aria-pressed="true"]{border-color:var(--text-primary);background:var(--surface-sunken);font-weight:550}
+
+/* Sections */
+.sec{display:flex;flex-direction:column;gap:12px}
+.sec>h2{font-size:16px;line-height:24px;font-weight:550}
+.sec-h{display:flex;align-items:center;justify-content:space-between;gap:12px}
+.sec-h h2{font-size:16px;line-height:24px;font-weight:550}
+
+/* « Maintenant » */
+.now{border:1px solid var(--border-hairline);border-radius:var(--r-card);background:var(--surface-raised);padding:20px;display:flex;flex-direction:column;gap:10px}
+.now.quiet{background:var(--surface-soft)}
+.now .eyebrow{font-size:13px;color:var(--text-tertiary)}
+.now h2{font-size:18px;line-height:26px;font-weight:550}
+.now .acts{display:flex;gap:8px;flex-wrap:wrap;margin-top:6px}
+.result{display:flex;gap:8px;align-items:flex-start;padding:10px 12px;border-radius:var(--r-ctl);background:var(--tone-success-bg);color:var(--tone-success-fg);font-size:14px;line-height:20px}
+
+/* Version « tableaux » : FactRows (lignes jointes dans un filet) */
+.facts{border:1px solid var(--border-hairline);border-radius:12px;background:var(--surface-raised);overflow:hidden}
+.fact{display:grid;grid-template-columns:minmax(120px,200px) minmax(0,1fr) auto;gap:16px;align-items:center;padding:12px 16px;border-top:1px solid var(--border-hairline);min-height:52px;width:100%;text-align:left;background:none;border-left:0;border-right:0;border-bottom:0;color:inherit}
+.fact:first-child{border-top:0}
+button.fact{cursor:pointer}
+@media (hover:hover) and (pointer:fine){button.fact:hover{background:var(--surface-soft)}}
+.fact .k{color:var(--text-secondary);font-size:14px}
+.fact .v{min-width:0}
+.fact .v small{display:block;font-size:13px;line-height:18px;color:var(--text-tertiary)}
+
+/* Version « cartes » */
+.frise{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:0}
+.frise li{list-style:none;display:flex;flex-direction:column;gap:6px;position:relative;min-width:0}
+.frise .dot{width:20px;height:20px;border-radius:50%;border:1.5px solid var(--border-default);background:var(--surface-page);display:grid;place-items:center;position:relative;z-index:1}
+.frise li::before{content:"";position:absolute;top:9px;left:20px;right:0;height:2px;background:var(--border-hairline)}
+.frise li:last-child::before{display:none}
+.frise li.done .dot{background:var(--text-primary);border-color:var(--text-primary);color:var(--surface-page)}
+.frise li.done::before{background:var(--text-primary)}
+.frise li.cur .dot{border-color:var(--selection);box-shadow:0 0 0 4px var(--selection-bg)}
+.frise li.cur .dot::after{content:"";width:8px;height:8px;border-radius:50%;background:var(--selection)}
+.frise .n{font-size:13px;line-height:18px;padding-right:8px}
+.frise li.cur .n{font-weight:550}
+.frise .d{font-family:var(--mono);font-size:12px;color:var(--text-tertiary)}
+.grid3{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}
+.grid2{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+.tcard{border:1px solid var(--border-hairline);border-radius:var(--r-card);background:var(--surface-raised);padding:14px 16px;display:flex;flex-direction:column;gap:8px;text-align:left;min-width:0;color:inherit}
+button.tcard{cursor:pointer}
+@media (hover:hover) and (pointer:fine){button.tcard:hover,.pcard:hover{border-color:var(--border-default)}}
+.tcard .k{font-size:13px;color:var(--text-secondary)}
+.tcard .v{font-size:20px;line-height:26px;font-weight:550;letter-spacing:-.02em;overflow-wrap:anywhere}
+.tcard .v.txt{font-size:15px;line-height:22px}
+.tcard .ft{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-top:auto;font-size:12px;color:var(--text-tertiary)}
+.st{display:inline-flex;align-items:center;gap:6px;font-size:13px;color:var(--text-secondary);white-space:nowrap}
+.st::before{content:"";width:7px;height:7px;border-radius:50%;background:var(--text-tertiary)}
+.st.ok::before{background:var(--tone-success-fg)}.st.pds::before{background:var(--tone-info-fg)}.st.ctr::before{background:var(--tone-warning-fg)}
+.todo{display:flex;flex-direction:column;gap:8px}
+.pcard{border:1px solid var(--border-hairline);border-radius:var(--r-card);background:var(--surface-raised);padding:14px 16px;display:flex;align-items:center;gap:12px;min-width:0}
+.pcard .t{min-width:0;display:flex;flex-direction:column}
+.pcard .t span{font-size:14px;color:var(--text-secondary)}
+.tl{list-style:none;margin:0;padding:0;display:flex;flex-direction:column}
+.tl li{display:grid;grid-template-columns:76px 14px minmax(0,1fr);gap:12px;align-items:start}
+.tl .when{text-align:right;padding-top:2px}
+.tl .when b{display:block;font-weight:550;font-size:14px}
+.tl .when span{font-family:var(--mono);font-size:12px;color:var(--text-tertiary)}
+.tl .rail{position:relative;align-self:stretch;display:flex;justify-content:center}
+.tl .rail::before{content:"";position:absolute;top:10px;bottom:-10px;width:1.5px;background:var(--border-hairline)}
+.tl li:last-child .rail::before{display:none}
+.tl .rail i{width:9px;height:9px;border-radius:50%;background:var(--text-primary);margin-top:7px;position:relative}
+.tl .rail i.up{background:var(--surface-page);border:1.5px solid var(--text-primary)}
+.tl .body{padding-bottom:18px;display:flex;flex-direction:column;gap:2px}
+.doc{border:1px solid var(--border-hairline);border-radius:var(--r-card);background:var(--surface-raised);padding:16px;display:flex;gap:14px;align-items:flex-start;min-width:0}
+.doc .ic{width:40px;height:48px;border-radius:4px;border:1px solid var(--border-default);background:var(--surface-soft);display:grid;place-items:center;color:var(--text-secondary);flex-shrink:0}
+.doc .t{flex:1;min-width:0;display:flex;flex-direction:column;gap:6px}
+.doc.empty{border-style:dashed;background:none}
+.info{border:1px solid var(--border-hairline);border-radius:var(--r-card);background:var(--surface-raised);padding:16px;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:16px}
+.info div{min-width:0;display:flex;flex-direction:column;gap:2px}
+.info .k{font-size:13px;color:var(--text-secondary)}
+
+/* Historique */
+.days{display:flex;flex-direction:column;gap:14px}
+.day h3{font-size:13px;color:var(--text-tertiary);font-weight:450;margin-bottom:4px}
+.day ul{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:4px}
+.day li{display:flex;gap:10px}
+.day li .mono{color:var(--text-tertiary);width:40px;flex-shrink:0;padding-top:1px}
+
+/* Fiche latérale (modales du nouveau style : panneau à droite) */
+.veil{position:fixed;inset:0;background:var(--veil);z-index:60}
+.sheet{position:fixed;top:0;right:0;bottom:0;width:min(440px,100%);background:var(--surface-page);border-left:1px solid var(--border-hairline);box-shadow:var(--shadow);z-index:61;display:flex;flex-direction:column;padding-top:env(safe-area-inset-top,0px);padding-right:env(safe-area-inset-right,0px)}
+.sheet .sh{display:flex;align-items:flex-start;gap:12px;padding:20px 20px 12px}
+.sheet .sh h2{font-size:18px;line-height:26px;font-weight:550;flex:1}
+.sheet form{flex:1;display:flex;flex-direction:column;gap:18px;padding:8px 20px 20px;overflow:auto}
+.sheet .fa{margin-top:auto;display:flex;gap:8px;justify-content:flex-end;padding-top:12px}
+.field{display:flex;flex-direction:column;gap:6px}
+.suffix{position:relative}.suffix span{position:absolute;right:10px;top:8px;color:var(--text-tertiary)}
+.ib{width:32px;height:32px;border-radius:var(--r-ctl);border:1px solid var(--border-default);background:var(--surface-page);display:grid;place-items:center;cursor:pointer}
+
+/* Toast */
+.toast{position:fixed;right:max(20px,env(safe-area-inset-right,0px));bottom:calc(92px + env(safe-area-inset-bottom,0px));z-index:70;background:var(--surface-inverse);color:var(--text-on-dark);padding:10px 14px;border-radius:var(--r-card);box-shadow:var(--shadow);font-size:14px;max-width:calc(100% - 40px)}
+
+/* Changement entre versions : halo */
+.flash{animation:halo 1.5s var(--ease)}
+@keyframes halo{0%{box-shadow:0 0 0 4px var(--selection-bg),0 0 0 1px var(--selection)}100%{box-shadow:0 0 0 0 transparent}}
+@media (prefers-reduced-motion:reduce){.flash{animation:none}.btn:active{transform:none}}
+
+/* Barre du proto : verre sombre, en bas au centre — seule partie qui n'est pas l'app */
+.pbar{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(14px + env(safe-area-inset-bottom,0px));z-index:50;background:var(--glass);color:var(--glass-fg);border-radius:14px;padding:8px;display:flex;flex-direction:column;gap:6px;box-shadow:var(--shadow);width:min(860px,calc(100% - 24px));backdrop-filter:blur(10px)}
+.pbar .r1{display:flex;align-items:center;gap:6px;flex-wrap:wrap}
+.pbar .lab{font-size:12px;color:var(--glass-2);padding:0 6px}
+.pbar button{height:30px;padding:0 10px;border-radius:8px;border:0;background:none;color:var(--glass-fg);cursor:pointer;font-size:13px;white-space:nowrap}
+.pbar button[aria-pressed="true"]{background:var(--glass-on);color:var(--glass-on-fg);font-weight:550}
+.pbar .sep{width:1px;height:18px;background:rgb(255 255 255 / .18);margin:0 4px}
+.pbar .why{font-size:12px;line-height:16px;color:var(--glass-2);padding:0 6px 2px}
+.pbtn{height:30px;padding:0 10px;border-radius:8px;border:1px dashed var(--border-default);background:var(--surface-soft);color:var(--text-secondary);cursor:pointer;font-size:13px}
+
+@media (max-width:900px){
+  .side{position:fixed;left:0;z-index:55;transform:translateX(-100%);transition:transform .2s var(--ease)}
+  .side.open{transform:none}
+  .mbar{display:flex;align-items:center;gap:10px;height:52px;position:sticky;top:env(safe-area-inset-top,0px);z-index:40;background:var(--surface-page);border-bottom:1px solid var(--border-hairline);padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px))}
+  .page{padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px))}
+  .grid3{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .info{grid-template-columns:repeat(2,minmax(0,1fr))}
+}
+@media (max-width:560px){
+  .grid3,.grid2{grid-template-columns:minmax(0,1fr)}
+  .fact{grid-template-columns:minmax(0,1fr) auto}
+  .fact .k{grid-column:1/-1}
+  .frise{grid-template-columns:repeat(6,72px);overflow-x:auto;padding-bottom:4px}
+  .pbar .why{display:none}
+}
+</style>
+<style>
+/* Parcours Deals d'Ibé (réunion du 30/11/2026) : ajouts au style de la fiche d'un deal */
+.side .grp{font-size:12px;color:var(--text-tertiary);padding:14px 8px 4px}
+.side a .dotb{margin-left:auto;width:7px;height:7px;border-radius:50%;background:var(--selection)}
+.photo{width:44px;height:44px;border-radius:50%;flex-shrink:0;display:grid;place-items:center;color:#fff;font-weight:600;font-size:15px;letter-spacing:0}
+.photo.s{width:32px;height:32px;font-size:12px}
+.photo.sq{border-radius:8px}
+.title .photo{width:48px;height:48px}
+.crumb{display:flex;align-items:center;gap:6px;color:var(--text-secondary);font-size:14px;flex-wrap:wrap}
+.crumb button{background:none;border:0;padding:0;color:inherit;cursor:pointer}
+.hd-r{display:flex;align-items:center;gap:8px;margin-left:auto}
+.title{align-items:center}
+.now .motif{border-left:3px solid var(--tone-warning-fg);background:var(--tone-warning-bg);color:var(--tone-warning-fg);padding:10px 12px;border-radius:var(--r-ctl);font-size:14px;line-height:20px}
+.now .wait{color:var(--selection);font-weight:550}
+.box{border:1px solid var(--border-hairline);border-radius:var(--r-card);background:var(--surface-raised);padding:16px;display:flex;flex-direction:column;gap:12px;min-width:0}
+.box.target{border-color:var(--selection);box-shadow:0 0 0 3px var(--selection-bg)}
+.box h3{font-size:15px;font-weight:550}
+.kv{display:grid;grid-template-columns:minmax(120px,190px) minmax(0,1fr);gap:8px 16px;align-items:baseline}
+.kv .k{color:var(--text-secondary);font-size:14px}
+.src{font-size:13px;line-height:18px;color:var(--text-tertiary)}
+.cmp{display:inline-flex;align-items:center;gap:6px;font-size:13px;line-height:18px;font-weight:550;white-space:nowrap}
+.cmp.ok{color:var(--tone-success-fg)}.cmp.out{color:var(--tone-warning-fg)}
+.fgrid{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:12px}
+.term{border:1px solid var(--border-hairline);border-radius:var(--r-card);background:var(--surface-raised);padding:14px 16px;display:flex;flex-direction:column;gap:8px;min-width:0}
+.term.todo{border-style:dashed;background:none}
+.term .th{display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap}
+.term .k{font-size:13px;color:var(--text-secondary)}
+.term .v{font-size:17px;line-height:24px;font-weight:550;overflow-wrap:anywhere}
+.parties{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:4px}
+.parties li{display:flex;justify-content:space-between;gap:12px}
+.parties li b{font-weight:550;font-variant-numeric:tabular-nums}
+.quote{font-size:14px;line-height:20px;color:var(--text-secondary)}
+.pill{display:inline-flex;align-items:center;height:22px;padding:0 8px;border-radius:999px;font-size:12px;font-weight:550;background:var(--selection-bg);color:var(--selection)}
+.prow{display:grid;grid-template-columns:minmax(0,1fr) 96px 32px;gap:8px;align-items:center}
+.sel{width:100%;height:38px;padding:0 8px;border:1px solid var(--border-field);border-radius:var(--r-ctl);background:var(--surface-page)}
+.total{display:flex;justify-content:space-between;font-size:14px;color:var(--text-secondary)}
+.total b{color:var(--text-primary)}
+.mail{border:1px solid var(--border-hairline);border-radius:var(--r-card);overflow:hidden;background:var(--surface-raised)}
+.mail .mh{display:grid;grid-template-columns:64px minmax(0,1fr);gap:8px 12px;padding:12px 16px;border-bottom:1px solid var(--border-hairline);font-size:14px;align-items:baseline}
+.mail .mh .k{color:var(--text-secondary)}
+.mail .mb{padding:12px 16px;display:flex;flex-direction:column;gap:10px}
+.mail textarea{min-height:150px}
+.linkb{border:1px solid var(--border-default);border-radius:var(--r-ctl);padding:10px 12px;display:flex;align-items:center;gap:12px;justify-content:space-between;background:var(--surface-soft);flex-wrap:wrap}
+.chk{display:flex;align-items:flex-start;gap:8px;font-size:14px;line-height:20px;cursor:pointer}
+.chk input{margin-top:3px;width:16px;height:16px;accent-color:var(--surface-inverse)}
+.callc{display:flex;gap:14px;align-items:center;flex-wrap:wrap}
+.callc .when{display:flex;flex-direction:column;min-width:96px}
+.callc .when b{font-weight:550}
+table.list{width:100%;border-collapse:collapse}
+table.list th{font-size:13px;font-weight:450;color:var(--text-tertiary);text-align:left;padding:8px 12px;border-bottom:1px solid var(--border-hairline)}
+table.list td{padding:10px 12px;border-bottom:1px solid var(--border-hairline);vertical-align:middle}
+table.list tr.rowl{cursor:pointer}
+@media (hover:hover) and (pointer:fine){table.list tr.rowl:hover td{background:var(--surface-soft)}}
+.who{display:flex;align-items:center;gap:12px;min-width:0}
+.who .t{display:flex;flex-direction:column;min-width:0}
+.who .t span{font-size:13px;color:var(--text-tertiary)}
+.av-you{color:var(--selection);font-weight:550;font-size:13px;white-space:nowrap}
+.vtabs{display:flex;gap:6px;flex-wrap:wrap}
+.vtabs button{height:32px;padding:0 12px;border-radius:var(--r-ctl);border:1px solid var(--border-hairline);background:none;cursor:pointer;color:var(--text-secondary)}
+.vtabs button[aria-pressed="true"]{background:var(--surface-sunken);color:var(--text-primary);font-weight:550;border-color:transparent}
+/* Page privée de la contrepartie */
+.ext{max-width:640px;margin:0 auto;padding:28px 20px 160px;display:flex;flex-direction:column;gap:22px}
+.ext .brandl{display:flex;align-items:center;gap:10px;font-weight:550}
+.ext .brandl i{width:28px;height:28px;border-radius:6px;background:var(--surface-inverse);color:var(--text-on-dark);display:grid;place-items:center;font-style:normal;font-size:12px}
+.ext h1{font-size:24px;line-height:30px;font-weight:550;letter-spacing:-.02em}
+.ask{border:1px solid var(--selection);border-radius:var(--r-card);padding:16px;display:flex;flex-direction:column;gap:10px;box-shadow:0 0 0 3px var(--selection-bg)}
+.ask .eyebrow{font-size:13px;color:var(--selection);font-weight:550}
+@media (max-width:900px){.hide-md{display:none}}
+@media (max-width:560px){.pr2{flex-wrap:wrap}.pr2 .pn{flex-basis:calc(100% - 50px)}.frow,.sheet .frow{grid-template-columns:minmax(0,1fr);gap:6px}.fl,.ftxt{padding-top:0}.fgrid{grid-template-columns:minmax(0,1fr)}.kv{grid-template-columns:minmax(0,1fr)}.kv .k{margin-top:6px}.hide-sm{display:none}.prow{grid-template-columns:minmax(0,1fr) 80px 32px}.mail .mh{grid-template-columns:minmax(0,1fr)}.frise{grid-template-columns:repeat(6,112px)}}
+.form{display:flex;flex-direction:column;gap:16px}
+.frows{display:flex;flex-direction:column;gap:4px}
+.frow{display:grid;grid-template-columns:minmax(0,10rem) minmax(0,1fr);gap:12px;align-items:start;padding:4px 0}
+.fl{padding-top:9px;font-size:14px;line-height:20px;color:var(--text-secondary);font-weight:450}
+.fc{display:flex;flex-direction:column;gap:6px;min-width:0}
+.ftxt{padding-top:9px;font-size:15px;line-height:20px}
+.range{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.range .suffix{width:96px}
+.sheet .frow{grid-template-columns:minmax(0,8rem) minmax(0,1fr)}
+.part{display:flex;flex-direction:column;gap:10px;padding-top:14px;border-top:1px solid var(--border-hairline)}
+.part h3{font-size:15px;font-weight:550}
+.msg{white-space:pre-line;font-size:14px;line-height:20px;color:var(--text-secondary)}
+.hero{display:flex;flex-direction:column;align-items:center;gap:10px;padding:8px 0 4px;text-align:center}
+.big{font-size:56px;line-height:60px;font-weight:600;letter-spacing:-.03em;font-variant-numeric:tabular-nums}
+.rng{width:min(420px,100%);accent-color:var(--surface-inverse)}
+.hero .range .suffix{width:88px}
+.sentence{font-size:18px;line-height:44px;font-weight:450;max-width:62ch}
+.suffix.inl{display:inline-block;width:84px;vertical-align:middle;line-height:normal}
+.suffix.inl span{top:50%;transform:translateY(-50%)}
+.inl-t{display:inline-block;width:180px;vertical-align:middle;height:38px}
+.lnk{background:none;border:0;padding:0;color:var(--text-secondary);text-decoration:underline;text-underline-offset:3px;cursor:pointer;font-size:15px}
+.split{display:flex;flex-direction:column;gap:10px}
+.sbar{display:flex;height:10px;border-radius:999px;overflow:hidden;background:var(--surface-sunken)}
+.s-pds{background:var(--surface-inverse)}
+.s-range{background:repeating-linear-gradient(135deg,var(--surface-inverse) 0 3px,transparent 3px 7px)}
+.s-art{flex:1;background:var(--tone-info-bg)}
+.srow{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;min-height:40px}
+.srow .suffix{width:88px}
+@media (max-width:560px){.sentence{font-size:16px;line-height:42px}.big{font-size:44px;line-height:48px}}
+.sel-a{width:auto;min-width:0;max-width:220px}
+.inl-r{display:inline-flex;vertical-align:middle;margin:2px 0}
+.inl-r .sel-a{height:38px}
+.srow .range{margin-left:auto}
+.sh2{display:flex;align-items:center;justify-content:space-between;gap:8px}
+.prows{display:flex;flex-direction:column;gap:6px}
+.pr2{display:flex;align-items:center;gap:10px;padding:8px 10px;border-radius:var(--r-ctl);background:var(--surface-soft);min-width:0}
+.pr2 .pn{flex:1;min-width:0;display:flex;flex-direction:column}
+.pr2 .range{flex-wrap:nowrap}
+.sel-bare{align-self:flex-start;width:auto;border:0;background:none;padding:0;font-weight:550;color:inherit;font-size:15px;max-width:100%;cursor:pointer}
+.suffix.pc{width:84px}
+.tot{display:inline-flex;align-items:center;gap:5px;height:24px;padding:0 9px;border-radius:999px;font-size:13px;font-weight:550;white-space:nowrap}
+.tot.ok{background:var(--tone-success-bg);color:var(--tone-success-fg)}
+.tot.warn{background:var(--tone-warning-bg);color:var(--tone-warning-fg)}
+.ib.ghost{border-color:transparent;background:none;color:var(--text-secondary)}
+.parties li{align-items:center}
+.parties .who{gap:8px}
+.parties .photo.s{width:24px;height:24px;font-size:11px}
+.fstacks{display:flex;flex-direction:column;gap:16px;margin-top:4px}
+.fstack{display:flex;flex-direction:column;gap:6px;min-width:0}
+.fstack .lbl{font-size:14px;color:var(--text-secondary);font-weight:450}
+.fstep{all:unset;display:flex;flex-direction:column;gap:6px;cursor:pointer;border-radius:var(--r-ctl);padding:4px 6px 6px 0;width:100%;box-sizing:border-box}
+.fstep:focus-visible{outline:2px solid var(--selection);outline-offset:2px}
+.frise li.open .n{color:var(--text-primary);font-weight:550;text-decoration:underline;text-decoration-thickness:2px;text-underline-offset:6px}
+@media (hover:hover) and (pointer:fine){.fstep:hover .n{color:var(--text-primary)}}
+.locked{color:var(--text-secondary)}
+/* Téléphone : le libellé repasse au-dessus du champ (en dernier, pour primer sur les règles ci-dessus). */
+@media (max-width:560px){.pr2{flex-wrap:wrap}.pr2 .pn{flex-basis:calc(100% - 50px)}.frow,.sheet .frow{grid-template-columns:minmax(0,1fr);gap:6px}.fl,.ftxt{padding-top:0}.srow .sel-a{max-width:100%}}
+</style>
+<div id="app"></div>
+<div id="layer"></div>
+<div class="pbar" id="pbar" role="region" aria-label="Commandes du proto"></div>
+
+<script>
+// ---------- Personnes ----------
+const PEOPLE = {
+  lina:{name:"Lina Haddad", role:"Cheffe de projet", ini:"LH"},
+  dg:{name:"Claire Morel", role:"Directrice générale", ini:"CM"},
+  glen:{name:"Glen", role:"Business manager", ini:"G"},
+  yanis:{name:"Yanis Belkacem", role:"Manager de BOBYTO", ini:"YB", ext:true},
+};
+const STAGES = ["Objectif","Call prévu","Négociation","Accord de principe","Contractualisation","Signé"];
+// Les étapes du parcours, dans l'ordre ; chacune a sa personne et son étape de la frise.
+const STEPS = [
+  {id:"obj",    stage:0, by:"lina",  act:"écrire l'objectif de négociation"},
+  {id:"objval", stage:0, by:"dg",    act:"valider l'objectif de négociation"},
+  {id:"plan",   stage:1, by:"lina",  act:"caler le call avec Glen et Yanis Belkacem"},
+  {id:"call",   stage:1, by:"glen",  act:"mener le call"},
+  {id:"recap",  stage:2, by:"glen",  act:"rédiger le deal memo"},
+  {id:"memo",   stage:2, by:"dg",    act:"valider le deal memo"},
+  {id:"send",   stage:3, by:"lina",  act:"envoyer le deal memo à Yanis Belkacem"},
+  {id:"wait",   stage:3, by:"yanis", act:"répondre au mail du deal memo"},
+  {id:"reply",  stage:3, by:"glen",  act:"vérifier la réponse de Yanis Belkacem"},
+  {id:"ctr",    stage:4, by:"lina",  act:"préparer le contrat"},
+];
+const ix = id => STEPS.findIndex(s=>s.id===id);
+const PH = ["#7c5cff","#e0457b","#1f9d8b","#e58a1f","#3b7bff","#6b6b6b"];
+const photo = (txt,i,cls="") => `<span class="photo ${cls}" style="background:linear-gradient(135deg,${PH[i%PH.length]},${PH[(i+2)%PH.length]})" aria-hidden="true">${txt}</span>`;
+
+// ---------- État : ce que les gens ont fait ----------
+function TERMS0(){ return [
+  {key:"master_split",label:"Part du master",kind:"split",parties:[{name:"PDS Records",pct:50},{name:"BOBYTO",pct:50}],state:"po",
+   quote:"« on part sur du 50-50 sur le master, ça nous va »",from:"Call du Jeu. 10/12/2026 · Yanis Belkacem"},
+  {key:"advance",label:"Avance ou cachet",kind:"text",value:"Pas d'avance",state:"po",
+   quote:"« pas d'avance de notre côté, il se rémunère sur les revenus »",from:"Call du Jeu. 10/12/2026 · Yanis Belkacem"},
+  {key:"credits",label:"Crédits",kind:"text",value:"BOBYTO en featuring",state:"po",
+   quote:"« il est crédité en feat, évidemment »",from:"Call du Jeu. 10/12/2026 · Glen"},
+];}
+const TO_DEFINE = ["Splits auteur-compositeur","Royalties","Territoires","Durée","Exclusivité","Promo"];
+// Versions de la forme de l'objectif (cumulatives, Sacha 01/12/2026 : « fais encore plusieurs versions »).
+const VERSIONS = [
+  ["lignes","v1 · Lignes","Une ligne par champ, libellé à gauche : la forme des formulaires de l'app."],
+  ["chiffre","v2 · Chiffre en tête","La part visée en grand, réglée au curseur ; le reste dessous. D'après Airbnb et Rocket Money."],
+  ["phrase","v3 · Phrase","L'objectif se lit comme une phrase à trous, puis le pourquoi. D'après les règles d'approbation d'Acctual."],
+  ["repartition","v4 · Répartition","Une ligne par partie et une barre : ce que garde PDS, ce qui reste à BOBYTO. La forme du deal memo, d'après Monarch."],
+  ["splits","v5 · Splits","Les splits de Revelator (vault) : une ligne par partie avec son rôle, le total en pastille, « + Ajouter une partie ». La même forme que la répartition du deal memo."],
+];
+let S;
+function reset(keep){
+  S = {v:keep?.v||"splits", role:keep?.role||"lina", page:"deal", tab:"open", step:0,
+    obj:{min:"",max:"",others:[],advance:"none",advMax:"",credits:"BOBYTO en featuring",context:"« BENDO » enregistré au studio de PDS avec Claire Morel."}, objBy:null, motif:null,
+    terms:TERMS0(), extra:[], memoN:1, memoBy:null, call:null,
+    sent:null, relance:true, reply:null, mail:null, view:null, rappel:{text:"Vérifier que Yanis a reçu l'invitation",on:"2026-12-09"},
+    sheet:null, err:{}, result:null, toast:null, flash:false, menu:false, mailMsg:null, mailSubj:null};
+}
+reset();
+try{ const v=localStorage.getItem("proto-deals-v"); if (VERSIONS.some(x=>x[0]===v)) S.v=v; }catch(e){}
+{ const h=location.hash.slice(1); if (VERSIONS.some(x=>x[0]===h)) S.v=h; }
+const cur = () => STEPS[S.step];
+const me = () => PEOPLE[S.role];
+const mine = () => cur() && cur().by===S.role;
+const esc = s => String(s??"").replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+const pct = n => String(n).replace(".",",")+" %";
+const FR_DAYS = ["Dim.","Lun.","Mar.","Mer.","Jeu.","Ven.","Sam."];
+const fmtDay = iso => { if(!iso) return ""; const d=new Date(iso+"T12:00:00"); return `${FR_DAYS[d.getDay()]} ${String(d.getDate()).padStart(2,"0")}/${String(d.getMonth()+1).padStart(2,"0")}/${d.getFullYear()}`; };
+const today = () => S.step>=ix("reply") ? "Ven. 11/12/2026" : S.step>=3 ? "Jeu. 10/12/2026" : "Mar. 01/12/2026";
+
+// ---------- Icônes (trait fin, style Nucleo) ----------
+const I = {
+  back:'<svg width="14" height="14" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M10 3 5 8l5 5"/></svg>',
+  chev:'<svg width="12" height="12" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5"><path d="m6 3 5 5-5 5"/></svg>',
+  check:'<svg width="12" height="12" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2"><path d="m3 8.5 3 3 7-7"/></svg>',
+  doc:'<svg width="18" height="18" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.4"><path d="M5 2.5h7l3.5 3.5v11.5H5z"/><path d="M12 2.5V6h3.5M7.5 10h5M7.5 13h5"/></svg>',
+  x:'<svg width="14" height="14" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5"><path d="m4 4 8 8M12 4l-8 8"/></svg>',
+  bin:'<svg width="14" height="14" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.4"><path d="M3 4.5h10M6.5 4.5V3h3v1.5M4.5 4.5l.6 8.5h5.8l.6-8.5"/></svg>',
+  po:'<svg width="14" height="14" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.4"><circle cx="8" cy="8" r="6"/><path d="M5.5 9.5c.7.8 1.5 1.2 2.5 1.2s1.8-.4 2.5-1.2"/></svg>',
+  menu:'<svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M2 4h12M2 8h12M2 12h12"/></svg>',
+  info:'<svg width="14" height="14" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.4"><circle cx="8" cy="8" r="6"/><path d="M8 7v4M8 5v.01"/></svg>',
+  warn:'<svg width="12" height="12" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M8 2 1.5 13.5h13z"/><path d="M8 6.5v3M8 11.5v.01"/></svg>',
+};
+
+// ---------- Navigation (barre latérale selon les droits) ----------
+function navGroups(){
+  const g = [["",["Accueil","PO"]],["Mon espace",["Travail","Calendrier","Notes","Mails"]]];
+  if (S.role!=="glen") g.push(["Label",["Projets","Sessions studio","Artistes","Catalogue","Fichiers"]]);
+  g.push(["Business", S.role==="dg" ? ["Réseau","Contrats","Deals","Dépenses","Finance"] : ["Réseau","Contrats","Deals","Dépenses"]]);
+  return g;
+}
+function side(){
+  const mineDeals = DEALS().some(d=>d.you);
+  return `<nav class="side ${S.menu?"open":""}" aria-label="Navigation principale"><div class="brand"><i>P</i>PDS OS</div>
+    ${navGroups().map(([t,items])=>`${t?`<div class="grp">${t}</div>`:""}<ul style="margin-top:${t?0:12}px">${items.map(n=>`<li><a href="#" data-act="${n==="Deals"?"list":"nav"}" ${n==="Deals"?'aria-current="page"':""}>${n}${n==="Deals"&&mineDeals?'<span class="dotb" aria-label="À vous"></span>':""}</a></li>`).join("")}</ul>`).join("")}
+    <div class="me"><span class="av">${me().ini}</span><span class="sm">${me().name}<br><span class="f3 cap">${me().role}</span></span></div></nav>`;
+}
+
+// ---------- Liste des deals ----------
+function bobytoStage(){ return STAGES[cur()?cur().stage:4]; }
+function DEALS(){
+  const actor = cur() ? cur().by : "lina";
+  const all = [
+    {id:"bobyto",name:"BOBYTO",sub:"BENDO · PDS MIC 5",ph:photo("B",0),stage:bobytoStage(),rappel:S.rappel.text+" · "+fmtDay(S.rappel.on).slice(0,10),by:"Glen",you:actor===S.role,open:true},
+    {id:"fleetzy",name:"Fleetzy",sub:"Fais ta vie · PDS MIC 5",ph:photo("F",1),stage:"Accord de principe",rappel:"Relancer son manager · Ven. 04/12",by:"Glen",you:false,open:true},
+    {id:"og",name:"OG Plugging",sub:"INSTAGRAMME · PDS MIC 5",ph:photo("O",2),stage:"Négociation",rappel:"Renvoyer la proposition 60/40 · Jeu. 03/12",by:"Glen",you:S.role==="glen",open:true},
+    {id:"nike",name:"Nike",sub:"Partenariat · Néons",ph:photo("N",4,"sq"),stage:"Call prévu",rappel:"Préparer le brief de la campagne · Lun. 07/12",by:"Thibault",you:false,open:true,dgOnly:true},
+    {id:"univ",name:"Universal · Jay",sub:"Licence · Nuit blanche",ph:photo("U",5,"sq"),stage:"Signé",rappel:"—",by:"Glen",you:false,open:false},
+  ];
+  return all.filter(d=> S.role==="dg" || !d.dgOnly);
+}
+function listPage(){
+  const rows = DEALS().filter(d=> S.tab==="open" ? d.open : !d.open);
+  const showBy = S.role!=="glen";
+  return `<div class="head"><div class="title"><h1>Deals</h1></div>
+    <div class="vtabs" role="group" aria-label="Vues">${[["open","En cours"],["signed","Signés"]].map(([k,l])=>`<button data-act="tab" data-v="${k}" aria-pressed="${S.tab===k}">${l} <span class="f3">${DEALS().filter(d=>k==="open"?d.open:!d.open).length}</span></button>`).join("")}</div></div>
+    <table class="list"><thead><tr><th>Deal</th><th class="hide-sm">Étape</th><th class="hide-md">Rappel</th>${showBy?'<th class="hide-md">Négocié par</th>':""}<th><span class="sr" style="position:absolute;left:-9999px">À vous</span></th></tr></thead>
+    <tbody>${rows.map(d=>`<tr class="rowl" data-act="${d.id==="bobyto"?"deal":"nav"}"><td><span class="who">${d.ph}<span class="t"><span class="b">${d.name}</span><span>${d.sub}</span></span></span></td>
+      <td class="hide-sm"><span class="badge sm t-${d.stage==="Signé"?"success":d.stage==="Accord de principe"?"warning":d.stage==="Négociation"?"info":"neutral"}">${d.stage}</span></td>
+      <td class="hide-md sm f2">${esc(d.rappel)}</td>${showBy?`<td class="hide-md sm">${d.by}</td>`:""}<td>${d.you?'<span class="av-you">À vous</span>':""}</td></tr>`).join("")}</tbody></table>`;
+}
+
+// ---------- Page du deal ----------
+// Une étape à la fois (Sacha 01/12/2026 : « quand on clique sur une étape on change le contenu de la page ») :
+// chaque étape montre seulement ce qui la sert ; « Maintenant » et le rappel sur l'étape en cours seulement.
+const STAGE_VIEW = [
+  () => [prepSec(), objectiveSec()],
+  () => [callSec(), objectiveSec()],
+  () => [recapSec()],
+  () => [memoSec()],
+  () => [contractSec()],
+  () => [],
+];
+const stageAt = () => cur() ? cur().stage : 4;
+function dealPage(){
+  const at = stageAt(), v = S.view ?? at;
+  const body = v > at
+    ? [`<section class="sec locked"><h2>${STAGES[v]}</h2><p class="f2">Se débloque quand « ${STAGES[v-1]} » est fait.</p></section>`]
+    : [v===at ? nowCard() : "", ...STAGE_VIEW[v](), v===at ? rappelSec() : ""];
+  return [dealHead(), frise(), ...body].filter(Boolean).join("");
+}
+// Objectif : seulement ce qui sert à préparer la négociation.
+function prepSec(){
+  const rows = [["Artiste","BOBYTO · en featuring sur « BENDO »"],["Projet","PDS MIC 5"],["Manager","Yanis Belkacem · yanis@b2mgmt.fr"],["Enregistré","Session studio du Mer. 18/11/2026, avec Claire Morel"]];
+  if (S.role!=="glen") rows.push(["Négocié par","Glen"]);
+  return `<section class="sec"><h2>Pour la négociation</h2><div class="kv">${rows.map(r=>`<span class="k">${r[0]}</span><span>${esc(r[1])}</span>`).join("")}</div></section>`;
+}
+function contractSec(){
+  return `<section class="sec"><h2>Contrat</h2><div class="doc empty"><span class="ic">${I.doc}</span><span class="t"><span class="b">Contrat de participation · BOBYTO · BENDO</span><span class="f2 sm">Généré depuis le deal memo n° ${S.memoN} validé.</span></span></div></section>`;
+}
+function dealHead(){
+  const st = bobytoStage();
+  return `<div class="head"><div class="crumb"><button data-act="list">Deals</button>${I.chev}<span>BOBYTO</span></div>
+    <div class="title">${photo("B",0)}<div style="display:flex;flex-direction:column;gap:2px;min-width:0"><h1>BOBYTO</h1><span class="f2 sm">« BENDO » · PDS MIC 5</span></div>
+    <span class="badge t-${st==="Négociation"?"info":st==="Accord de principe"?"warning":"neutral"}">${st}</span>
+    <span class="hd-r"><button class="btn o s" data-act="info">${I.info}Informations</button></span></div></div>`;
+}
+function frise(){
+  const at = stageAt(), v = S.view ?? at;
+  return `<ol class="frise" aria-label="Étapes du deal" style="padding:0;margin:0">${STAGES.map((s,i)=>{
+    const done=i<at, c=i===at;
+    return `<li class="${done?"done":c?"cur":""}${i===v?" open":""}"><button type="button" class="fstep" data-act="view" data-v="${i}" ${i===v?'aria-current="step"':""}><span class="dot">${done?I.check:""}</span><span class="n">${s}</span></button></li>`; }).join("")}</ol>`;
+}
+function result(){ return S.result ? `<div class="result">${I.check}<span>${esc(S.result)}</span></div>` : ""; }
+function motif(){ return S.motif ? `<div class="motif">${esc(S.motif.by)} (${esc(S.motif.kind)}) : « ${esc(S.motif.text)} »</div>` : ""; }
+function waitingFor(){ const st=cur(); if(!st) return ""; const p=PEOPLE[st.by];
+  return `<p class="wait">En attente de ${p.name} : ${st.act}.</p>`; }
+
+function nowCard(){
+  const st = cur();
+  const cls = S.flash ? "now flash" : "now";
+  if (!st) {
+    return `<section class="${cls}" aria-label="Maintenant"><span class="eyebrow">Maintenant</span>${result()}
+      <h2>Accord confirmé par Yanis Belkacem</h2></section>`;
+  }
+  if (!mine()) return `<section class="now quiet" aria-label="Maintenant"><span class="eyebrow">Maintenant</span>${S.result?result():waitingFor()}${S.step===3&&S.role==="lina"?callBlock(false):""}</section>`;
+  const head = h => `<section class="${cls}" aria-label="Maintenant"><span class="eyebrow">Maintenant</span>${result()}${motif()}<h2>${h}</h2>`;
+  switch(st.id){
+    case "obj": return head(S.motif?"Corriger l'objectif de négociation":"Écrire l'objectif de négociation") + objForm() + `</section>`;
+    case "objval": return head("Valider l'objectif de négociation") + objRead(false) +
+      `<div class="acts"><button class="btn" data-act="objOk">Valider l'objectif</button><button class="btn o" data-act="objNo">Demander une modification</button></div></section>`;
+    case "plan": return head("Caler le call avec Glen et Yanis Belkacem") +
+      `<div class="acts"><button class="btn" data-act="plan">Caler le call</button></div></section>`;
+    case "call": return head("Call avec Yanis Belkacem") + callBlock(true) +
+      `<div class="part"><h3>Objectif de négociation</h3>${objKV()}</div>
+      <div class="acts"><button class="pbtn" data-act="callDone">Proto : le call a eu lieu</button></div></section>`;
+    case "recap": { const n = S.terms.filter(t=>t.state==="po").length;
+      return head(S.memoN>1||S.motif?"Rédiger la nouvelle version du deal memo":"Rédiger le deal memo") +
+      `      ${S.err.send?`<span class="err">${S.err.send}</span>`:""}
+      <div class="acts"><button class="btn" data-act="toDg">Envoyer le deal memo à la direction</button></div></section>`; }
+    case "memo": return head(`Valider le deal memo n° ${S.memoN}`) +
+      `${memoRead(true)}
+      <div class="acts"><button class="btn" data-act="memoOk">Valider le deal memo</button><button class="btn o" data-act="memoNo">Demander des modifications</button></div></section>`;
+    case "send": return head("Envoyer le deal memo à Yanis Belkacem") + mailBlock() + `</section>`;
+    case "wait": return "";
+    case "reply": return head("Vérifier la réponse de Yanis Belkacem") + replyBlock(true) + `</section>`;
+    case "ctr": return head("Préparer le contrat") +
+      `      <div class="acts"><button class="btn" data-act="contract">Générer le contrat</button></div></section>`;
+  }
+}
+
+// Objectif de négociation
+function objKV(){
+  const o=S.obj;
+  return `<div class="kv"><span class="k">Part du master pour PDS</span><span class="b">entre ${pct(o.min)} et ${pct(o.max)}</span>
+    ${(o.others||[]).map(p=>`<span class="k">${esc(p.name)}</span><span class="b">entre ${pct(p.min)} et ${pct(p.max)}</span>`).join("")}
+    ${(o.others||[]).length?`<span class="k">BOBYTO</span><span class="b">${restText(o)}</span>`:""}
+    <span class="k">Avance ou cachet</span><span class="b">${o.advance==="none"?"Pas d'avance":`${Number(o.advMax).toLocaleString("fr-FR")} € HT au plus`}</span>
+    ${o.credits?`<span class="k">Crédits</span><span class="b">${esc(o.credits)}</span>`:""}
+    ${o.context?`<span class="k">Pourquoi</span><span>${esc(o.context)}</span>`:""}</div>`;
+}
+function objRead(framed){ return framed ? `<div class="box">${objKV()}</div>` : objKV(); }
+// Une ligne par champ, libellé à gauche, comme le FormRow de l'app (Sacha 30/11/2026).
+function row(label, control, o={}){
+  const lab = `${esc(label)}${o.req?' <span aria-hidden="true">*</span>':""}`;
+  return `<div class="frow">${o.for?`<label class="fl" for="${o.for}">${lab}</label>`:`<span class="fl">${lab}</span>`}
+    <div class="fc">${control}${o.err?`<span class="err">${o.err}</span>`:o.hint?`<span class="src">${o.hint}</span>`:""}</div></div>`;
+}
+const txt = v => `<span class="ftxt">${v}</span>`;
+// Libellé au-dessus du champ (Sacha 01/12/2026 : avance, crédits et pourquoi « l'input en dessous »).
+function stack(label, control, o={}){
+  const lab = `${esc(label)}${o.req?' <span aria-hidden="true">*</span>':""}`;
+  return `<div class="fstack">${o.for?`<label class="lbl" for="${o.for}">${lab}</label>`:`<span class="lbl">${lab}</span>`}${control}${o.err?`<span class="err">${o.err}</span>`:o.hint?`<span class="src">${o.hint}</span>`:""}</div>`;
+}
+// Plus de deux parties (rare, mais possible : un beatmaker, un label) : chacune sa fourchette, l'artiste le reste.
+const PARTIES=[["PDS Records","Label"],["BOBYTO","Artiste invité"],["SEYSEY","Beatmaker"],["Silly Raiito","Beatmaker"],["B2 Management","Management"]];
+const OTHER_NAMES=["SEYSEY","Silly Raiito","B2 Management"];
+const roleOf = n => (PARTIES.find(x=>x[0]===n)||[n,""])[1];
+const avOf = n => photo(n[0], Math.max(0,PARTIES.findIndex(x=>x[0]===n)), "s");
+// Le total en pastille, comme Revelator : vert à 100 %, jaune sinon (avec ce qu'il manque).
+const totBadge = t => Math.abs(t-100)<0.001 ? `<span class="tot ok">${I.check}100 %</span>` : `<span class="tot warn">${pct(Math.round(t*100)/100)}</span>`;
+const num = v => Number(String(v).replace(",","."));
+function restOf(o){
+  const parts=[{min:o.min,max:o.max},...o.others];
+  if (parts.some(p=>p.min===""||p.max===""||isNaN(num(p.min))||isNaN(num(p.max)))) return null;
+  const smin=parts.reduce((a,p)=>a+num(p.min),0), smax=parts.reduce((a,p)=>a+num(p.max),0);
+  return smin>100 ? null : {lo:Math.max(0,100-smax), hi:100-smin};
+}
+const restText = o => { const r=restOf(o); return r ? (r.lo===r.hi?`${r.lo} %`:`${r.lo} à ${r.hi} %`) : "le reste"; };
+function otherCtl(p,i,inline){
+  return `<span class="range${inline?" inl-r":""}"><select class="sel sel-a" data-on="${i}" aria-label="Partie ${i+2}">${OTHER_NAMES.map(n=>`<option ${n===p.name?"selected":""}>${n}</option>`).join("")}</select>
+    <span class="f2 sm">entre</span><span class="suffix${inline?" inl":""}"><input class="inp" data-omin="${i}" inputmode="decimal" value="${esc(p.min)}" aria-label="Au moins"><span>%</span></span>
+    <span class="f2 sm">et</span><span class="suffix${inline?" inl":""}"><input class="inp" data-omax="${i}" inputmode="decimal" value="${esc(p.max)}" aria-label="Au plus"><span>%</span></span>
+    <button type="button" class="ib" data-act="rmOther" data-i="${i}" aria-label="Retirer ${esc(p.name)}">${I.x}</button></span>`;
+}
+const addOtherBtn = `<button type="button" class="btn o s" data-act="addOther" style="width:fit-content">Ajouter une partie</button>`;
+function othersRows(o){
+  return o.others.map((p,i)=>row("Autre partie", otherCtl(p,i))).join("")
+    + (o.others.length ? row("BOBYTO", txt(`<span id="artv">${restText(o)}</span>`)) : "")
+    + row("", addOtherBtn);
+}
+const SEG = ["var(--text-secondary)","var(--tone-warning-fg)","var(--tone-success-fg)"];
+function sbar(o){
+  const segs=[], parts=[{min:o.min,max:o.max,c:"var(--surface-inverse)"},...o.others.map((p,i)=>({...p,c:SEG[i%SEG.length]}))];
+  if (restOf(o)) parts.forEach(p=>{ const a=num(p.min), b=num(p.max);
+    segs.push(`<span style="width:${a}%;background:${p.c}"></span><span style="width:${b-a}%;background:repeating-linear-gradient(135deg,${p.c} 0 3px,transparent 3px 7px)"></span>`); });
+  return segs.join("") + `<span class="s-art"></span>`;
+}
+function partyRow(name, value, o={}){
+  const pick = o.pick ? `<select class="sel-bare" ${o.pick}="${o.i}" aria-label="Partie">${PARTIES.map(x=>`<option ${x[0]===name?"selected":""}>${x[0]}</option>`).join("")}</select>` : `<span class="b">${esc(name)}</span>`;
+  return `<div class="pr2">${avOf(name)}<span class="pn">${pick}<span class="src">${roleOf(name)}</span></span>${value}
+    ${o.rm?`<button type="button" class="ib ghost" data-act="${o.rm}" data-i="${o.i}" aria-label="Retirer ${esc(name)}">${I.bin}</button>`:o.pad?'<span style="width:32px"></span>':""}</div>`;
+}
+function objForm(){
+  const o=S.obj, e=S.err;
+  const send = `<div class="acts"><button class="btn" data-act="objSend">${S.role==="dg"?"Valider l'objectif":S.motif?"Répondre et renvoyer à la direction":"Envoyer l'objectif à la direction"}</button></div>`;
+  const advChips = `<div class="chips" role="group" aria-label="Avance ou cachet">
+      <button type="button" class="chip" data-act="adv" data-v="none" aria-pressed="${o.advance==="none"}">Pas d'avance</button>
+      <button type="button" class="chip" data-act="adv" data-v="max" aria-pressed="${o.advance==="max"}">Au plus</button></div>
+      ${o.advance==="max"?`<span class="suffix" style="width:140px"><input id="oadv" class="inp" inputmode="decimal" value="${esc(o.advMax)}" aria-label="Avance au plus, en euros HT" ${e.adv?'aria-invalid="true"':""}><span>€ HT</span></span>`:""}`;
+  const why = `<textarea id="octx" class="inp" rows="2" aria-label="Pourquoi">${esc(o.context)}</textarea>`;
+  const inv = k => e[k]?'aria-invalid="true"':"";
+  if (S.v==="chiffre"){
+    const mx = o.max===""?65:Number(o.max), mn = o.min===""?"":o.min;
+    return `<div class="hero"><span class="f2 sm">Part du master à viser pour PDS</span>
+      <span class="big" id="bigv">${mx} %</span>
+      <input id="omax" type="range" min="0" max="100" step="5" value="${mx}" class="rng" aria-label="Part à viser">
+      <div class="range"><span class="f2 sm">Jamais moins de</span><span class="suffix"><input id="omin" class="inp" inputmode="decimal" value="${esc(mn)}" aria-label="Part minimale" ${inv("min")}><span>%</span></span></div>
+      ${e.min?`<span class="err">${e.min}</span>`:""}</div>
+      <div class="frows">${othersRows(o)}</div><div class="fstacks">${stack("Avance ou cachet", `<div class="range">${advChips}</div>`, {err:e.adv})}
+      ${stack("Crédits", `<input id="ocr" class="inp" value="${esc(o.credits)}">`, {for:"ocr"})}
+      ${stack("Pourquoi", why, {hint:"Session studio du Mer. 18/11/2026"})}</div>${send}`;
+  }
+  if (S.v==="phrase"){
+    return `<p class="sentence">Glen obtient pour PDS <span class="suffix inl"><input id="omin" class="inp" inputmode="decimal" value="${esc(o.min)}" aria-label="Part minimale" ${inv("min")}><span>%</span></span> du master au moins,
+      en visant <span class="suffix inl"><input id="omax" class="inp" inputmode="decimal" value="${esc(o.max)}" aria-label="Part à viser" ${inv("min")}><span>%</span></span>,
+      ${o.others.map((p,i)=>`${otherCtl(p,i,true)},`).join(" ")} <button type="button" class="lnk" data-act="addOther">(ajouter une partie)</button>${o.others.length?` BOBYTO garde <span id="artv">${restText(o)}</span>,`:""}
+      ${o.advance==="max"?`une avance de <span class="suffix inl" style="width:120px"><input id="oadv" class="inp" inputmode="decimal" value="${esc(o.advMax)}" aria-label="Avance au plus" ${inv("adv")}><span>€</span></span> au plus <button type="button" class="lnk" data-act="adv" data-v="none">(pas d'avance)</button>`:`sans avance <button type="button" class="lnk" data-act="adv" data-v="max">(prévoir une avance)</button>`},
+      et BOBYTO est crédité <input id="ocr" class="inp inl-t" value="${esc(o.credits.replace(/^BOBYTO /,""))}" aria-label="Crédits">.</p>
+      ${e.min?`<span class="err">${e.min}</span>`:""}${e.adv?`<span class="err">${e.adv}</span>`:""}
+      <div class="fstacks">${stack("Pourquoi", why, {hint:"Session studio du Mer. 18/11/2026"})}</div>${send}`;
+  }
+  if (S.v==="splits"){
+    const r=restOf(o), rng = (a,b,i) => `<span class="range"><span class="suffix pc"><input class="inp" ${i==null?'id="omin"':`data-omin="${i}"`} inputmode="decimal" value="${esc(a)}" aria-label="Au moins" ${i==null?inv("min"):""}><span>%</span></span><span class="f2 sm">à</span><span class="suffix pc"><input class="inp" ${i==null?'id="omax"':`data-omax="${i}"`} inputmode="decimal" value="${esc(b)}" aria-label="Au plus" ${i==null?inv("min"):""}><span>%</span></span></span>`;
+    return `<div class="field"><div class="sh2"><span class="fl" style="padding-top:0">Part du master <span aria-hidden="true">*</span></span><span id="totb">${r?`<span class="tot ok">${I.check}100 %</span>`:`<span class="tot warn">À compléter</span>`}</span></div>
+      <div class="prows">${partyRow("PDS Records", rng(o.min,o.max), {pad:o.others.length>0})}
+      ${o.others.map((p,i)=>partyRow(p.name, rng(p.min,p.max,i), {i, pick:"data-on", rm:"rmOther"})).join("")}
+      ${partyRow("BOBYTO", `<span class="f2" id="artv">${restText(o)}</span>`, {pad:o.others.length>0})}</div>
+      <button type="button" class="btn o s" data-act="addOther" style="width:fit-content">+ Ajouter une partie</button>
+      ${e.min?`<span class="err">${e.min}</span>`:""}</div>
+      <div class="fstacks">${stack("Avance ou cachet", `<div class="range">${advChips}</div>`, {err:e.adv})}
+      ${stack("Crédits", `<input id="ocr" class="inp" value="${esc(o.credits)}">`, {for:"ocr"})}
+      ${stack("Pourquoi", why, {hint:"Session studio du Mer. 18/11/2026"})}</div>${send}`;
+  }
+  if (S.v==="repartition"){
+    return `<div class="split" id="splitv">
+      <div class="sbar" id="sbar" aria-hidden="true">${sbar(o)}</div>
+      <div class="srow"><span class="b">PDS Records</span><span class="range"><span class="suffix"><input id="omin" class="inp" inputmode="decimal" value="${esc(o.min)}" aria-label="Au moins" ${inv("min")}><span>%</span></span><span class="f2 sm">à</span><span class="suffix"><input id="omax" class="inp" inputmode="decimal" value="${esc(o.max)}" aria-label="Viser" ${inv("min")}><span>%</span></span>${o.others.length?'<span style="width:32px" aria-hidden="true"></span>':""}</span></div>
+      ${o.others.map((p,i)=>`<div class="srow"><select class="sel sel-a" data-on="${i}" aria-label="Partie ${i+2}">${OTHER_NAMES.map(n=>`<option ${n===p.name?"selected":""}>${n}</option>`).join("")}</select>
+        <span class="range"><span class="suffix"><input class="inp" data-omin="${i}" inputmode="decimal" value="${esc(p.min)}" aria-label="Au moins"><span>%</span></span><span class="f2 sm">à</span><span class="suffix"><input class="inp" data-omax="${i}" inputmode="decimal" value="${esc(p.max)}" aria-label="Au plus"><span>%</span></span>
+        <button type="button" class="ib" data-act="rmOther" data-i="${i}" aria-label="Retirer ${esc(p.name)}">${I.x}</button></span></div>`).join("")}
+      <div class="srow"><span class="b">BOBYTO</span><span class="f2" id="artv">${restText(o)}</span></div>
+      ${e.min?`<span class="err">${e.min}</span>`:""}${addOtherBtn}</div>
+      <div class="fstacks">${stack("Avance ou cachet", `<div class="range">${advChips}</div>`, {err:e.adv})}
+      ${stack("Crédits", `<input id="ocr" class="inp" value="${esc(o.credits)}">`, {for:"ocr"})}
+      ${stack("Pourquoi", why, {hint:"Session studio du Mer. 18/11/2026"})}</div>${send}`;
+  }
+  return `<div class="frows">
+    ${row("Part du master", `<div class="range"><span class="f2 sm">PDS entre</span><span class="suffix"><input id="omin" class="inp" inputmode="decimal" value="${esc(o.min)}" aria-label="Au moins" ${inv("min")}><span>%</span></span><span class="f2 sm">et</span><span class="suffix"><input id="omax" class="inp" inputmode="decimal" value="${esc(o.max)}" aria-label="Part à viser" ${inv("min")}><span>%</span></span></div>`, {req:true, err:e.min})}
+    ${othersRows(o)}
+    ${row("Avance ou cachet", `<div class="range"><div class="chips" role="group" aria-label="Avance ou cachet">
+      <button type="button" class="chip" data-act="adv" data-v="none" aria-pressed="${o.advance==="none"}">Pas d'avance</button>
+      <button type="button" class="chip" data-act="adv" data-v="max" aria-pressed="${o.advance==="max"}">Au plus</button></div>
+      ${o.advance==="max"?`<span class="suffix" style="width:140px"><input id="oadv" class="inp" inputmode="decimal" value="${esc(o.advMax)}" aria-label="Avance au plus, en euros HT" ${inv("adv")}><span>€ HT</span></span>`:""}</div>`, {err:e.adv})}
+    ${row("Crédits", `<input id="ocr" class="inp" value="${esc(o.credits)}">`, {for:"ocr"})}
+    ${row("Pourquoi", `<textarea id="octx" class="inp" rows="2">${esc(o.context)}</textarea>`, {for:"octx", hint:"Session studio du Mer. 18/11/2026"})}
+  </div>
+  <div class="acts"><button class="btn" data-act="objSend">${S.role==="dg"?"Valider l'objectif":S.motif?"Répondre et renvoyer à la direction":"Envoyer l'objectif à la direction"}</button></div>`;
+}
+function objectiveSec(){
+  if (S.step<=1 && mine()) return "";
+  if (S.step===0) return "";
+  if (S.role==="glen" && S.step<2) return "";
+  if (S.role==="glen" && S.step===3) return "";
+  return `<section class="sec"><div class="sec-h"><h2>Objectif de négociation</h2>${S.step<2?'<span class="badge sm t-neutral">À valider</span>':""}</div>${objRead(true)}</section>`;
+}
+
+// Comparaison à l'objectif (calculée par le code)
+function cmpOf(t){
+  const o=S.obj;
+  if (t.key==="master_split"){ const p=t.parties.find(x=>x.name==="PDS Records"); const v=p?p.pct:0;
+    return v>=Number(o.min) ? `<span class="cmp ok">${I.check}Dans l'objectif</span>` : `<span class="cmp out">${I.warn}Sous l'objectif : au moins ${pct(o.min)}</span>`; }
+  if (t.key==="advance"){ const none=/pas d'avance|aucune|^0/i.test(t.value);
+    if (o.advance==="none") return none ? `<span class="cmp ok">${I.check}Dans l'objectif</span>` : `<span class="cmp out">${I.warn}L'objectif : pas d'avance</span>`;
+    return `<span class="cmp ok">${I.check}Dans l'objectif</span>`; }
+  return "";
+}
+function termValue(t){
+  if (t.kind==="split") return `<ul class="parties">${t.parties.map(p=>`<li><span class="who">${avOf(p.name)}<span>${esc(p.name)}</span></span><b>${pct(p.pct)}</b></li>`).join("")}</ul>`;
+  return `<span class="v">${esc(t.value)}</span>`;
+}
+function termCard(t,edit){
+  const po = t.state==="po";
+  return `<div class="term"><div class="th"><span class="k">${esc(t.label)}</span>${po?'<span class="pill">À vérifier</span>':cmpOf(t)}</div>
+    ${termValue(t)}
+    ${po?`<span class="quote">${esc(t.quote)} · ${esc(t.from)}</span>`:`<span class="src">${t.state==="edited"?"Modifié par "+esc(t.by):t.custom?"Ajouté par "+esc(t.by):"Confirmé par "+esc(t.by)}</span>`}
+    ${edit?`<div class="row">${po?`<button class="btn s" data-act="tok" data-k="${t.key}">Confirmer</button>`:""}<button class="btn o s" data-act="tedit" data-k="${t.key}">Modifier</button>${po?`<button class="btn g s" data-act="tdrop" data-k="${t.key}">Écarter</button>`:""}</div>`:""}</div>`;
+}
+function recapSec(){
+  if (S.step<4 && !(S.step>=4)) return "";
+  if (cur()?.id==="memo" && S.role==="dg") return "";
+  const edit = S.step===4 && S.role==="glen";
+  const all = [...S.terms, ...S.extra];
+  return `<section class="sec"><div class="sec-h"><h2>Négociation</h2>${edit?`<button class="btn o s" data-act="addTerm">Ajouter un terme</button>`:""}</div>
+    <div class="fgrid">${all.map(t=>termCard(t,edit)).join("")}
+    ${edit?TO_DEFINE.map(l=>`<button class="term todo" data-act="define" data-v="${esc(l)}" style="cursor:pointer;text-align:left"><span class="k">${l}</span><span class="f3 sm">Définir</span></button>`).join(""):""}</div></section>`;
+}
+function memoRead(withCmp){
+  const all=[...S.terms,...S.extra].filter(t=>t.state!=="po");
+  return `<div class="kv">${all.map(t=>`<span class="k">${esc(t.label)}</span><span>${t.kind==="split"?t.parties.map(p=>`${esc(p.name)} ${pct(p.pct)}`).join(" · "):esc(t.value)}${withCmp&&cmpOf(t)?`<br>${cmpOf(t)}`:""}</span>`).join("")}</div>`;
+}
+
+// Call
+function callBlock(join){
+  return `<div class="callc"><span class="when"><b>Jeu. 10/12/2026</b><span class="mono">14:00 · 30 min</span></span>
+    <span class="who">${photo("G",3,"s")}${photo("Y",1,"s")}<span class="sm f2">Glen, Yanis Belkacem</span></span>
+    ${join?`<span class="row" style="margin-left:auto"><button class="btn o s" data-act="nav">Rejoindre</button><button class="btn s" data-act="nav">Commencer l'enregistrement</button></span>`:""}</div>`;
+}
+function callSec(){
+  if (S.step<3) return "";
+  if (S.step===3) return S.role==="dg" ? `<section class="sec"><h2>Calls</h2><div class="box">${callBlock(false)}</div></section>` : "";
+  return `<section class="sec"><h2>Calls</h2><div class="box"><div class="callc"><span class="when"><b>Jeu. 10/12/2026</b><span class="mono">14:00 · 26 min</span></span><span class="b">Call BOBYTO · BENDO</span><span class="badge sm t-success" style="margin-left:auto">Transcrit</span></div></div></section>`;
+}
+
+// Deal memo
+function memoSec(){
+  if (S.step<ix("memo")) return "";
+  const id = cur() ? cur().id : "ctr";
+  if (id==="memo" && S.role==="dg") return "";
+  const status = id==="memo" ? ["À valider","neutral"] : id==="send" ? ["Validé par Claire Morel","success"] : id==="wait" ? [S.sent?.how?`Envoyé autrement (${S.sent.how})`:"Envoyé à Yanis Belkacem","info"] : id==="reply" ? ["Réponse reçue","info"] : ["Confirmé par Yanis Belkacem","success"];
+  return `<section class="sec"><h2>Deal memo</h2><div class="doc"><span class="ic">${I.doc}</span><span class="t"><span class="b">Deal memo n° ${S.memoN} · BOBYTO · BENDO</span>
+    <span class="row"><span class="badge sm t-${status[1]}">${status[0]}</span><span class="f3 cap">Rédigé par Glen · Jeu. 10/12/2026</span></span>
+    ${memoRead(false)}<span class="row"><button class="btn o s" data-act="nav">Voir le PDF</button></span></span></div>
+    ${id==="wait"?waitBlock():id==="reply"&&S.role!=="glen"?replyBlock(false):""}</section>`;
+}
+function waitBlock(){
+  const how = S.sent?.how;
+  return `<div class="box"><p class="wait">En attente de Yanis Belkacem : répondre au mail du deal memo.</p>
+    ${how?`<span class="src">Envoyé par ${esc(how)} le ${esc(S.sent.on)}</span>
+      ${S.role==="lina"?`<div class="acts"><button class="btn" data-act="noteReply">Noter sa réponse</button></div>`:""}`
+    :`<span class="src">Envoyé le Jeu. 10/12/2026 à 16:12 · Glen en copie${S.relance?" · relance chaque jour à 10 h":""}</span>
+      ${S.role==="lina"?`<div class="row"><button class="btn o s" data-act="relance">Relancer</button></div>`:""}
+      <div class="row"><button class="pbtn" data-act="mailIn" data-v="ok">Proto : Yanis répond « c'est bon »</button><button class="pbtn" data-act="mailIn" data-v="no">Proto : Yanis demande 55/45</button></div>`}
+    </div>`;
+}
+function mailBlock(){
+  const subj = S.mailSubj ?? "BENDO · PDS MIC 5 : récapitulatif de notre accord";
+  const msg = S.mailMsg ?? "Bonjour Yanis,\n\nVoici le récapitulatif de ce que vous avez convenu avec Glen au téléphone le jeudi 10 décembre, pour la participation de BOBYTO à « BENDO ».\n\nPouvez-vous nous confirmer, en répondant à ce mail, que c'est bien ce qui a été convenu ? Le contrat suivra.\n\nLina Haddad\nPDS Records";
+  return `<div class="frows">
+    ${row("À", txt("Yanis Belkacem · yanis@b2mgmt.fr"))}
+    ${row("Cc", txt("Glen · glen@pdsrecords.com"))}
+    ${row("Pièce jointe", txt("Deal-memo-1-BOBYTO-BENDO.pdf"))}
+    ${row("Objet", `<input id="msubj" class="inp" value="${esc(subj)}">`, {for:"msubj"})}
+    ${row("Message", `<textarea id="mmsg" class="inp" rows="8">${esc(msg)}</textarea>`, {for:"mmsg"})}
+    ${row("Relance", `<label class="chk ftxt"><input type="checkbox" id="mrel" ${S.relance?"checked":""} data-act="relToggle"> <span>Chaque jour à 10 h</span></label>`)}
+  </div>
+  <div class="acts"><button class="btn" data-act="send">Envoyer</button><button class="btn o" data-act="sendOther">Je l'ai envoyé autrement</button></div>`;
+}
+function rappelSec(){
+  if (!cur()) return "";
+  const can = S.role==="glen" || S.role==="dg";
+  return `<section class="sec"><h2>Rappel</h2><div class="row" style="justify-content:space-between;flex-wrap:nowrap;align-items:flex-start">
+    <div style="min-width:0"><p class="b">${esc(S.rappel.text)}</p><p class="f2 sm">Me le rappeler le ${fmtDay(S.rappel.on)}</p></div>
+    ${can?`<button class="btn o s" data-act="editRappel">Modifier</button>`:""}</div></section>`;
+}
+
+
+// ---------- Réponse reçue par mail ----------
+const MAILS = {
+  ok:{kind:"ok",at:"Ven. 11/12/2026 à 09:42",body:"Bonjour Lina,\n\nC'est bon pour nous, c'est bien ce qu'on a dit avec Glen. Envoyez le contrat quand il est prêt.\n\nYanis",
+      quote:"« C'est bon pour nous, c'est bien ce qu'on a dit avec Glen. »"},
+  no:{kind:"no",at:"Ven. 11/12/2026 à 09:42",body:"Bonjour Lina,\n\nOn est d'accord sur tout sauf le master : on avait parlé de 55/45, BOBYTO apporte le clip.\n\nYanis",
+      quote:"« On est d'accord sur tout sauf le master : on avait parlé de 55/45, BOBYTO apporte le clip. »",
+      ask:"On est d'accord sur tout sauf le master : on avait parlé de 55/45, BOBYTO apporte le clip."},
+};
+function replyBlock(gesture){
+  const m=S.mail; if(!m) return "";
+  return `<div class="form"><div class="kv"><span class="k">De</span><span>Yanis Belkacem · ${m.at}</span></div>
+    <p class="msg">${esc(m.body)}</p>
+    <div class="part"><div class="row">${I.po}<span class="b">${m.kind==="ok"?"Yanis Belkacem confirme l'accord":"Yanis Belkacem demande une modification"}</span></div>
+      <span class="quote">${esc(m.quote)}</span></div>
+      ${gesture?`<div class="acts row"><button class="btn" data-act="readOk">${m.kind==="ok"?"Confirmer : l'accord est confirmé":"Confirmer : rouvrir la négociation"}</button><button class="btn o" data-act="readFix">Ce n'est pas ça</button></div>`:""}</div>`;
+}
+
+// ---------- Fiches latérales ----------
+function sheet(){
+  const sh=S.sheet, e=S.err; let title="", body="", submit="Enregistrer";
+  if (sh.kind==="info"){
+    title="Informations";
+    const rows=[["Type","Musique"],["Projet","PDS MIC 5"],["Titre","BENDO"],["Artiste","BOBYTO"],["Participation","Invité, en featuring"]];
+    if (S.role!=="glen") rows.push(["Négocié par","Glen"]);
+    rows.push(["Personne du deal","Yanis Belkacem · Manager de BOBYTO"]);
+    return wrap(title, `<div class="kv">${rows.map(r=>`<span class="k">${r[0]}</span><span class="b">${r[1]}</span>`).join("")}</div>`, null);
+  }
+  if (sh.kind==="motif"){
+    title = sh.title; submit = sh.submit;
+    body = `<div class="frows">${row(sh.label, `<textarea id="mr" class="inp" rows="4" data-first ${e.reason?'aria-invalid="true"':""}></textarea>`, {for:"mr", req:true, err:e.reason})}</div>`;
+  }
+  if (sh.kind==="plan"){
+    title="Caler le call"; submit="Caler le call";
+    body = `<div class="frows">${row("Participants", `<div class="chips"><span class="chip" aria-pressed="true">Glen</span><span class="chip" aria-pressed="true">Yanis Belkacem</span></div>`)}
+      ${row("Le", `<input id="pd" type="date" class="inp" value="2026-12-10" data-first>`, {for:"pd", hint:"Premier créneau libre de Glen"})}
+      ${row("À", `<input id="ph" type="time" class="inp" value="14:00">`, {for:"ph"})}
+      ${row("Ordre du jour", `<ol class="sm ftxt" style="margin:0;padding-left:18px"><li>Part du master</li><li>Avance ou cachet</li><li>Crédits</li></ol>`)}</div>`;
+  }
+  if (sh.kind==="term"){
+    const t=[...S.terms,...S.extra].find(x=>x.key===sh.key);
+    title=`Modifier : ${t.label}`; submit="Enregistrer le terme";
+    if (t.kind==="split"){
+      const parts = sh.parties;
+      const tot = parts.reduce((a,p)=>a+(Number(String(p.pct).replace(",","."))||0),0);
+      body = `${t.quote?`<p class="quote">${esc(t.quote)} · ${esc(t.from)}</p>`:""}
+        <div class="field"><div class="sh2"><span class="fl" style="padding-top:0">Répartition <span aria-hidden="true">*</span></span><span id="totb">${totBadge(tot)}</span></div>
+        <div class="prows">${parts.map((p,i)=>partyRow(p.name, `<span class="suffix pc"><input class="inp" data-pp="${i}" inputmode="decimal" value="${esc(p.pct)}" aria-label="Part de ${esc(p.name)}"><span>%</span></span>`, {i, pick:"data-pi", rm:parts.length>2?"rmParty":null})).join("")}</div>
+        <button type="button" class="btn o s" data-act="addParty" style="width:fit-content">+ Ajouter une partie</button>
+        ${e.split?`<span class="err">${e.split}</span>`:""}</div>`;
+    } else {
+      body = `${t.quote?`<p class="quote">${esc(t.quote)} · ${esc(t.from)}</p>`:""}<div class="frows">${row(t.label, `<textarea id="tv" class="inp" rows="3" data-first ${e.value?'aria-invalid="true"':""}>${esc(sh.value)}</textarea>`, {for:"tv", req:true, err:e.value})}</div>`;
+    }
+  }
+  if (sh.kind==="add"){
+    title="Ajouter un terme"; submit="Ajouter";
+    body = `<div class="frows">${row("Terme", `<input id="al" class="inp" data-first value="${esc(sh.label||"")}" placeholder="Compte YouTube" ${e.label?'aria-invalid="true"':""}>`, {for:"al", req:true, err:e.label})}
+      ${row("Ce qui est convenu", `<textarea id="av" class="inp" rows="3" ${e.value?'aria-invalid="true"':""}></textarea>`, {for:"av", req:true, err:e.value})}</div>`;
+  }
+  if (sh.kind==="other"){
+    title="Je l'ai envoyé autrement"; submit="Enregistrer l'envoi";
+    body = `<div class="frows">${row("Par", `<div class="chips">${["WhatsApp","Son e-mail","De vive voix"].map(h=>`<button type="button" class="chip" data-act="how" data-v="${h}" aria-pressed="${sh.how===h}">${h}</button>`).join("")}</div>`, {req:true, err:e.how})}
+      ${row("Le", `<input id="od" type="date" class="inp" value="2026-12-10">`, {for:"od", req:true})}</div>`;
+  }
+  if (sh.kind==="reply"){
+    title=sh.fix?"Corriger ce que PO a lu":"Noter sa réponse"; submit="Enregistrer sa réponse";
+    body = `<div class="frows">${row("Yanis Belkacem", `<div class="chips">${[["ok","Confirme l'accord"],["no","Demande une modification"]].map(([k,l])=>`<button type="button" class="chip" data-act="rep" data-v="${k}" aria-pressed="${sh.rep===k}">${l}</button>`).join("")}</div>`, {req:true, err:e.rep})}
+      ${sh.rep==="no"?row("Ce qui doit changer", `<textarea id="rr" class="inp" rows="3" ${e.reason?'aria-invalid="true"':""}></textarea>`, {for:"rr", req:true, err:e.reason}):""}</div>`;
+  }
+  if (sh.kind==="rappel"){
+    title="Rappel"; submit="Enregistrer";
+    body = `<div class="frows">${row("Rappel", `<input id="rt" class="inp" data-first value="${esc(S.rappel.text)}">`, {for:"rt"})}
+      ${row("Me le rappeler le", `<input id="ro" type="date" class="inp" value="${S.rappel.on}">`, {for:"ro"})}</div>`;
+  }
+  return wrap(title, body, submit);
+}
+function wrap(title, body, submit){
+  return `<div class="veil" data-act="close"></div><aside class="sheet" role="dialog" aria-modal="true" aria-label="${esc(title)}">
+    <div class="sh"><h2>${esc(title)}</h2><button class="ib" data-act="close" aria-label="Fermer">${I.x}</button></div>
+    <form id="sf" novalidate>${body}${submit?`<div class="fa"><button type="button" class="btn o" data-act="close">Annuler</button><button class="btn" type="submit">${esc(submit)}</button></div>`:""}</form></aside>`;
+}
+
+// ---------- Rendu ----------
+function render(){
+  const app = document.getElementById("app");
+  app.innerHTML = `<div class="shell">${side()}<div class="main"><div class="mbar"><button class="ib" data-act="menu" aria-label="Ouvrir la navigation">${I.menu}</button><span class="b">PDS OS</span></div>
+    <main class="page">${S.page==="list"?listPage():dealPage()}</main></div></div>`;
+  document.getElementById("layer").innerHTML = (S.sheet?sheet():"") + (S.toast?`<div class="toast" role="status">${esc(S.toast)}</div>`:"");
+  bar();
+  S.flash=false;
+  if (S.focusSheet){ const f=document.querySelector(".sheet [data-first]"); if(f) f.focus(); S.focusSheet=false; }
+}
+const MOMENTS = [["obj","Objectif à écrire"],["objval","Objectif à valider"],["call","Le jour du call"],["recap","Après le call"],["memo","Deal memo à valider"],["wait","En attente du manager"],["reply","Réponse reçue"]];
+function bar(){
+  const ver = VERSIONS.find(x=>x[0]===S.v);
+  document.getElementById("pbar").innerHTML = `<div class="r1"><span class="lab">Version</span>${VERSIONS.map(x=>`<button data-act="ver" data-v="${x[0]}" aria-pressed="${S.v===x[0]}">${x[1]}</button>`).join("")}</div>
+    <div class="why">${ver[2]}</div><div class="r1"><span class="lab">Voir comme</span>${Object.entries(PEOPLE).filter(([,p])=>!p.ext).map(([k,p])=>`<button data-act="role" data-v="${k}" aria-pressed="${S.role===k}">${p.name}</button>`).join("")}
+    <span class="sep"></span><span class="lab">Aller à</span>${MOMENTS.map(([k,l])=>`<button data-act="go" data-v="${k}" aria-pressed="${cur()&&cur().id===k}">${l}</button>`).join("")}
+    <span class="sep"></span><button data-act="reset">Recommencer</button></div>
+    <div class="why">${cur()?`Au tour de ${PEOPLE[cur().by].name} : ${cur().act}.`:"Accord confirmé : le contrat suit."}</div>`;
+}
+
+// ---------- Gestes ----------
+function toast(m){ S.toast=m; clearTimeout(toast.t); toast.t=setTimeout(()=>{S.toast=null; render();},2600); }
+function advance(id, res){ S.step = id==="done" ? STEPS.length : ix(id); S.result=res; S.flash=true; S.err={}; S.view=null; }
+function readOthers(){ document.querySelectorAll("[data-on]").forEach(el=>{ const i=Number(el.dataset.on), p=S.obj.others[i]; if(!p) return;
+  p.name=el.value; p.min=document.querySelector(`[data-omin="${i}"]`).value.trim(); p.max=document.querySelector(`[data-omax="${i}"]`).value.trim(); }); }
+function readObj(){ const g=id=>document.getElementById(id); if(!g("omin")) return; readOthers();
+  S.obj.min=g("omin").value.trim(); S.obj.max=g("omax").value.trim(); S.obj.credits=S.v==="phrase"?("BOBYTO "+g("ocr").value.trim()).trim():g("ocr").value.trim(); S.obj.context=g("octx").value.trim(); if(g("oadv")) S.obj.advMax=g("oadv").value.trim(); }
+function fillObj(){ S.obj={min:"50",max:"70",others:[],advance:"none",advMax:"",credits:"BOBYTO en featuring",context:"Le son a été fait au studio de PDS avec Claire : viser 70 %. 50 % au moins si BOBYTO apporte le clip."}; S.objBy="Lina Haddad"; }
+function confirmTerms(){ S.terms.forEach(t=>{ t.state="ok"; t.by="Glen"; }); }
+function readMail(){ const s=document.getElementById("msubj"), m=document.getElementById("mmsg"); if(s) S.mailSubj=s.value; if(m) S.mailMsg=m.value; }
+const ACT = {
+  menu(){ S.menu=!S.menu; },
+  nav(){ S.menu=false; toast("Le prototype montre le parcours d'un deal."); },
+  list(){ S.page="list"; S.menu=false; S.result=null; },
+  deal(){ S.page="deal"; S.result=null; window.scrollTo(0,0); },
+  tab(el){ S.tab=el.dataset.v; },
+  role(el){ S.role=el.dataset.v; S.result=null; S.sheet=null; S.menu=false; },
+  reset(){ reset({role:S.role,v:S.v}); },
+  ver(el){ readObj(); S.v=el.dataset.v; S.flash=true; try{localStorage.setItem("proto-deals-v",S.v);}catch(e){} history.replaceState(null,"","#"+S.v); },
+  go(el){ const k=el.dataset.v; const role=S.role; reset({role,v:S.v}); S.page="deal";
+    const at=ix(k);
+    if (at>=1) fillObj();
+    if (at>=4) S.call={done:true};
+    if (at>=5) confirmTerms();
+    if (at>=ix("wait")) S.sent={how:null,on:"Jeu. 10/12/2026"};
+    if (at>=ix("reply")) S.mail=MAILS.ok;
+    S.step=at; S.role = STEPS[at].by==="yanis" ? role : STEPS[at].by; },
+  info(){ S.sheet={kind:"info"}; },
+  view(el){ const i=Number(el.dataset.v); S.view = i===stageAt() ? null : i; S.result=null; },
+  close(){ S.sheet=null; S.err={}; },
+  adv(el){ readObj(); S.obj.advance=el.dataset.v; },
+  addOther(){ readObj(); const used=S.obj.others.map(p=>p.name); S.obj.others.push({name:OTHER_NAMES.find(n=>!used.includes(n))||OTHER_NAMES[0],min:"",max:""}); },
+  rmOther(el){ readObj(); S.obj.others.splice(Number(el.dataset.i),1); },
+  objSend(){ readObj(); const o=S.obj, mn=Number(String(o.min).replace(",",".")), mx=Number(String(o.max).replace(",",".")); S.err={};
+    if (o.min===""||o.max===""||isNaN(mn)||isNaN(mx)) S.err.min="Donnez la part du master à obtenir : au moins, et ce qu'il faut viser.";
+    else if (mn<0||mx>100||mn>mx) S.err.min="La part visée doit être entre la part minimale et 100 %.";
+    else if (o.others.some(p=>p.min===""||p.max===""||isNaN(num(p.min))||isNaN(num(p.max))||num(p.min)>num(p.max))) S.err.min="Donnez la fourchette de chaque partie : au moins, puis au plus.";
+    else if (new Set(o.others.map(p=>p.name)).size!==o.others.length) S.err.min="Chaque partie n'apparaît qu'une fois.";
+    else if (!restOf(o)) S.err.min="Les parts minimales dépassent 100 %.";
+    if (o.advance==="max" && !(Number(o.advMax)>0)) S.err.adv="Donnez le montant maximal de l'avance, ou choisissez « Pas d'avance ».";
+    if (Object.keys(S.err).length){ return; }
+    S.objBy=me().name; S.motif=null;
+    if (S.role==="dg"){ advance("plan","Objectif validé. Ensuite : Lina Haddad cale le call avec Glen et Yanis Belkacem."); toast("Objectif de négociation validé"); }
+    else { advance("objval","Objectif envoyé à la direction. En attente de Claire Morel : le valider."); toast("Objectif de négociation envoyé à la direction"); } },
+  objOk(){ advance("plan","Objectif validé. Ensuite : Lina Haddad cale le call avec Glen et Yanis Belkacem ; Glen verra l'objectif pendant le call."); toast("Objectif de négociation validé"); },
+  objNo(){ S.sheet={kind:"motif",to:"obj",title:"Demander une modification",submit:"Demander la modification",label:"Ce qui doit changer",help:"L'objectif revient à Lina Haddad avec votre motif."}; S.focusSheet=true; },
+  plan(){ S.sheet={kind:"plan"}; S.focusSheet=true; },
+  callDone(){ S.call={done:true}; advance("recap","Call transcrit. PO a lu 3 termes dans le call : vérifiez-les, puis envoyez le deal memo à la direction."); toast("Call transcrit"); },
+  tok(el){ const t=S.terms.find(x=>x.key===el.dataset.k); t.state="ok"; t.by=me().name; delete S.err.send; toast(`${t.label} confirmé`); },
+  tdrop(el){ S.terms=S.terms.filter(x=>x.key!==el.dataset.k); toast("Proposition écartée"); },
+  tedit(el){ const t=[...S.terms,...S.extra].find(x=>x.key===el.dataset.k); S.sheet={kind:"term",key:t.key,value:t.value,parties:t.parties?t.parties.map(p=>({...p})):null}; S.err={}; S.focusSheet=true; },
+  define(el){ S.sheet={kind:"add",label:el.dataset.v}; S.err={}; S.focusSheet=true; },
+  addTerm(){ S.sheet={kind:"add",label:""}; S.err={}; S.focusSheet=true; },
+  addParty(){ readParties(); const used=S.sheet.parties.map(p=>p.name); S.sheet.parties.push({name:PARTIES.map(x=>x[0]).find(n=>!used.includes(n))||"SEYSEY",pct:""}); },
+  rmParty(el){ readParties(); S.sheet.parties.splice(Number(el.dataset.i),1); },
+  toDg(){ const n=S.terms.filter(t=>t.state==="po").length;
+    if (n){ S.err={send:`Vérifiez d'abord ${n>1?`les ${n} termes lus par PO`:"le terme lu par PO"} : confirmez, modifiez ou écartez.`}; return; }
+    S.memoBy="Glen"; const v=S.motif?S.memoN+1:S.memoN; S.memoN=v; S.motif=null;
+    advance("memo",`Deal memo n° ${v} envoyé à la direction. En attente de Claire Morel : le valider.`); toast("Deal memo envoyé à la direction pour validation"); },
+  memoOk(){ advance("send","Deal memo validé. Ensuite : Lina Haddad l'envoie à Yanis Belkacem, Glen en copie."); toast("Deal memo validé"); },
+  memoNo(){ S.sheet={kind:"motif",to:"recap",title:"Demander des modifications",submit:"Demander des modifications",label:"Ce qui doit changer",help:"Le deal memo revient à Glen avec votre motif ; il en rédige une nouvelle version."}; S.focusSheet=true; },
+  relToggle(el){ readMail(); S.relance=el.checked; },
+  send(){ readMail(); S.sent={how:null,on:"Jeu. 10/12/2026"}; advance("wait","Deal memo envoyé à Yanis Belkacem, Glen en copie. En attente de sa confirmation."); toast("Deal memo envoyé"); },
+  sendOther(){ readMail(); S.sheet={kind:"other",how:null}; S.err={}; },
+  how(el){ S.sheet.how=el.dataset.v; delete S.err.how; },
+  copy(){ toast("Lien copié"); },
+  relance(){ toast("Yanis Belkacem relancé"); },
+  noteReply(){ S.sheet={kind:"reply",rep:null}; S.err={}; },
+  rep(el){ S.sheet.rep=el.dataset.v; S.err={}; },
+  mailIn(el){ S.mail=MAILS[el.dataset.v]; advance("reply",null); S.result=null; toast("Réponse de Yanis Belkacem rangée dans le deal"); },
+  readOk(){ if (S.mail.kind==="ok"){ S.reply="ok"; advance("ctr","Accord confirmé par Yanis Belkacem. Ensuite : Lina Haddad prépare le contrat."); toast("Accord confirmé"); }
+    else { S.motif={by:"Yanis Belkacem",kind:"demander une modification",text:S.mail.ask}; S.reply="no"; advance("recap","Le deal memo revient en négociation avec la demande de Yanis Belkacem."); toast("Modification demandée par Yanis Belkacem"); } },
+  readFix(){ S.sheet={kind:"reply",rep:null,fix:true}; S.err={}; },
+  contract(){ toast("Le contrat se génère au Juridique de « BENDO »."); },
+  editRappel(){ S.sheet={kind:"rappel"}; S.focusSheet=true; },
+};
+function readParties(){ document.querySelectorAll("[data-pi]").forEach(el=>{ S.sheet.parties[Number(el.dataset.pi)].name=el.value; });
+  document.querySelectorAll("[data-pp]").forEach(el=>{ S.sheet.parties[Number(el.dataset.pp)].pct=el.value; }); }
+document.addEventListener("click", e=>{
+  const el=e.target.closest("[data-act]"); if(!el) return;
+  const a=ACT[el.dataset.act]; if(!a) return;
+  if (el.tagName!=="INPUT") e.preventDefault();
+  a(el); render();
+});
+document.addEventListener("submit", e=>{
+  if (e.target.id!=="sf") return; e.preventDefault();
+  const sh=S.sheet; S.err={};
+  if (sh.kind==="motif"){ const r=document.getElementById("mr").value.trim(); if(!r){ S.err.reason="Dites ce qui doit changer."; render(); document.getElementById("mr").focus(); return; }
+    S.motif={by:me().name,kind:sh.to==="obj"?"demander une modification":"demander des modifications",text:r}; S.sheet=null;
+    if (sh.to==="obj"){ advance("obj",`Objectif renvoyé à Lina Haddad avec votre motif.`); toast("Modification demandée"); }
+    else { advance("recap",`Deal memo renvoyé à Glen avec votre motif.`); toast("Modifications demandées"); } }
+  if (sh.kind==="plan"){ S.sheet=null; advance("call","Call calé le Jeu. 10/12/2026 à 14:00. Glen et Yanis Belkacem ont reçu l'invitation ; Glen verra l'objectif pendant le call."); toast("Call calé"); }
+  if (sh.kind==="term"){ const t=[...S.terms,...S.extra].find(x=>x.key===sh.key);
+    if (t.kind==="split"){ readParties(); const ps=sh.parties;
+      const tot=ps.reduce((a,p)=>a+(Number(String(p.pct).replace(",","."))||0),0);
+      const names=ps.map(p=>p.name);
+      if (ps.some(p=>p.pct===""||isNaN(Number(String(p.pct).replace(",","."))))) S.err.split="Donnez la part de chaque partie.";
+      else if (new Set(names).size!==names.length) S.err.split="Chaque partie n'apparaît qu'une fois.";
+      else if (Math.abs(tot-100)>0.001) S.err.split=`La répartition doit faire 100 % : ${tot<100?`il manque ${pct(Math.round((100-tot)*10)/10)}`:`${pct(Math.round((tot-100)*10)/10)} de trop`}.`;
+      if (S.err.split){ render(); return; }
+      t.parties=ps.map(p=>({name:p.name,pct:Number(String(p.pct).replace(",","."))})); }
+    else { const v=document.getElementById("tv").value.trim(); if(!v){ S.err.value="Dites ce qui est convenu."; render(); return; } t.value=v; }
+    t.state="edited"; t.by=me().name; S.sheet=null; toast("Terme enregistré"); }
+  if (sh.kind==="add"){ const l=document.getElementById("al").value.trim(), v=document.getElementById("av").value.trim();
+    if(!l) S.err.label="Nommez le terme."; if(!v) S.err.value="Dites ce qui est convenu.";
+    if (Object.keys(S.err).length){ sh.label=l; render(); return; }
+    S.extra.push({key:"x"+Date.now(),label:l,kind:"text",value:v,state:"ok",custom:true,by:me().name}); S.sheet=null; toast("Terme ajouté"); }
+  if (sh.kind==="other"){ if(!sh.how){ S.err.how="Dites par où vous l'avez envoyé."; render(); return; }
+    S.sent={how:sh.how,on:fmtDay(document.getElementById("od").value)||"Jeu. 10/12/2026"}; S.sheet=null;
+    advance("wait",`Envoi noté (${sh.how}). Notez la réponse de Yanis Belkacem quand elle arrive.`); toast("Envoi enregistré"); }
+  if (sh.kind==="reply"){ if(!sh.rep){ S.err.rep="Choisissez sa réponse."; render(); return; }
+    if (sh.rep==="no"){ const r=document.getElementById("rr").value.trim(); if(!r){ S.err.reason="Dites ce qui doit changer."; render(); return; }
+      S.motif={by:"Yanis Belkacem",kind:"demander une modification",text:r}; S.sheet=null; S.reply="no"; advance("recap",sh.fix?"Réponse corrigée : le deal memo revient en négociation.":"Réponse notée : le deal memo revient à Glen."); toast("Réponse enregistrée"); }
+    else { S.sheet=null; S.reply="ok"; advance("ctr","Accord confirmé par Yanis Belkacem. Ensuite : Lina Haddad prépare le contrat."); toast("Réponse enregistrée"); } }
+  if (sh.kind==="rappel"){ S.rappel={text:document.getElementById("rt").value.trim()||S.rappel.text,on:document.getElementById("ro").value||S.rappel.on}; S.sheet=null; toast("Rappel enregistré"); }
+  render();
+});
+document.addEventListener("input", e=>{
+  const id=e.target.id;
+  if (id==="omax" && S.v==="chiffre"){ const b=document.getElementById("bigv"); if(b) b.textContent=e.target.value+" %"; }
+  const t=e.target;
+  if (t.dataset.pp!==undefined){ const tot=[...document.querySelectorAll("[data-pp]")].reduce((a,el)=>a+(num(el.value)||0),0); const tb=document.getElementById("totb"); if(tb) tb.innerHTML=totBadge(tot); return; }
+  if (id==="omin"||id==="omax"||t.dataset.omin!==undefined||t.dataset.omax!==undefined){
+    const o={min:document.getElementById("omin").value.trim(), max:document.getElementById("omax").value.trim(), others:S.obj.others.map((p,i)=>({name:p.name,min:document.querySelector(`[data-omin="${i}"]`)?.value.trim()??"",max:document.querySelector(`[data-omax="${i}"]`)?.value.trim()??""}))};
+    const a=document.getElementById("artv"); if(a) a.textContent=restText(o);
+    const tb=document.getElementById("totb"); if(tb && S.v==="splits") tb.innerHTML = restOf(o)?`<span class="tot ok">${I.check}100 %</span>`:`<span class="tot warn">À compléter</span>`;
+    const b=document.getElementById("sbar"); if(b) b.innerHTML=sbar(o); }
+});
+document.addEventListener("keydown", e=>{ if(e.key==="Escape" && S.sheet){ S.sheet=null; S.err={}; render(); } });
+render();
+</script>

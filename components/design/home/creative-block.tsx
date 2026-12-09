@@ -21,7 +21,17 @@ export function CreativeBlock({ ctx }: { ctx: DesignJourneyContext }) {
       <FactRows>
         <FactRow
           label={t.title}
-          value={<b className="font-semibold">{responsible.name}</b>}
+          value={
+            <>
+              <b className="font-semibold">{responsible.name}</b>
+              {ctx.start.writesSheets && (
+                <span className="text-[color:var(--text-secondary)]">
+                  {" "}
+                  · {t.writesSheetsShort}
+                </span>
+              )}
+            </>
+          }
           source={
             ctx.start.creativeBy ? t.by(ctx.nameOf(ctx.start.creativeBy)) : null
           }
@@ -58,6 +68,7 @@ export function CreativeBlock({ ctx }: { ctx: DesignJourneyContext }) {
             members={members}
             suggestion={suggestion}
             hint={suggestion ? t.suggestion(suggestion.name) : t.noSuggestion}
+            writesSheets={{ label: t.writesSheets, yes: t.yes, no: t.no }}
             done={Object.fromEntries(
               members.map((m) => [m.personId, t.done(m.name)]),
             )}

@@ -47,9 +47,7 @@ export function EnvelopeButton({
         open={open}
         onOpenChange={setOpen}
         title={title}
-        description={
-          mode === "reopen" ? t.form.reopenDescription : t.form.description
-        }
+        description={mode === "reopen" ? t.form.reopenDescription : undefined}
         closeLabel={fr.dialogs.close}
         size="medium"
       >

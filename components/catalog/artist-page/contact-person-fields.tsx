@@ -88,7 +88,7 @@ export function ContactPersonFields({
         error={errors.name}
       />
       {named && (
-        <div className="grid gap-5 sm:grid-cols-2">
+        <>
           <Field
             name={field("email")}
             type="email"
@@ -112,7 +112,7 @@ export function ContactPersonFields({
             onChange={(event) => setPhone(event.target.value)}
             error={errors.phone}
           />
-        </div>
+        </>
       )}
     </>
   );

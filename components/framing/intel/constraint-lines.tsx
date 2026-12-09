@@ -6,10 +6,10 @@ import { useState } from "react";
 import { useNextQuestion } from "@/components/framing/dimensions/use-next-question";
 import { ConstraintDialog } from "@/components/framing/guide/constraint-dialog";
 import { sourceLabel } from "@/components/framing/guide/source-quote";
-import { ProposedBadge } from "@/components/framing/proposed-badge";
 import { ProvenanceNote } from "@/components/framing/provenance-note";
 import { useFramingAction } from "@/components/framing/use-framing-action";
 import { Button } from "@/components/ui/button";
+import { FactSourceHint } from "@/components/ui/fact-source-hint";
 import { confirmQuestion } from "@/lib/framing/actions/questions";
 import type { FramingData } from "@/lib/framing/queries";
 import { framingGuide } from "@/lib/i18n/fr/framing-guide";
@@ -56,7 +56,7 @@ export function ConstraintLines({
       {lines.length > 0 && (
         <ul className="flex flex-col gap-1">
           {lines.map((c) => (
-            <li key={c.id}>
+            <li key={c.id} className="relative">
               <button
                 type="button"
                 disabled={!editable}
@@ -65,6 +65,7 @@ export function ConstraintLines({
                   "-mx-3 grid w-[calc(100%+1.5rem)] gap-1 rounded-lg px-3 py-2.5 text-left modern:py-3",
                   scope === "budget" &&
                     "sm:grid-cols-[9rem_minmax(0,1fr)] sm:gap-4",
+                  c.provenance && "pr-10",
                   editable &&
                     "hover:bg-[var(--control-bg-hover)] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring",
                 )}
@@ -76,17 +77,21 @@ export function ConstraintLines({
                 )}
                 <span className="flex min-w-0 flex-col items-start gap-1">
                   <span className="text-body-md break-words">{c.text}</span>
-                  {c.provenance && (
-                    <span className="text-caption text-muted-foreground">
-                      {sourceLabel(c.provenance)}
-                    </span>
-                  )}
-                  {c.review_status === "proposed" && (
-                    <ProposedBadge provenance={c.provenance} />
-                  )}
                   <ProvenanceNote provenance={c.provenance} />
                 </span>
               </button>
+              {c.provenance && (
+                // Where it was heard, behind the ⓘ like the Brief (Sacha,
+                // 03/12/2026); the question already says it is to check.
+                <span className="absolute top-2 -right-1">
+                  <FactSourceHint
+                    label={fr.framingIntel.guide.lineSource(
+                      sourceLabel(c.provenance),
+                      c.provenance.quote,
+                    )}
+                  />
+                </span>
+              )}
             </li>
           ))}
         </ul>

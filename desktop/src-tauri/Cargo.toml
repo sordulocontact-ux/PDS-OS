@@ -1,0 +1,44 @@
+[package]
+name = "pds-os-desktop"
+version = "0.1.0"
+description = "PDS OS pour Mac : enregistrement des réunions et dictée partout (Tauri 2)"
+authors = ["PDS Records"]
+edition = "2021"
+rust-version = "1.82"
+
+[lib]
+name = "pds_os_desktop_lib"
+crate-type = ["staticlib", "cdylib", "rlib"]
+
+[build-dependencies]
+tauri-build = { version = "2.7", features = [] }
+
+[dependencies]
+tauri = { version = "2.12", features = ["tray-icon", "image-png"] }
+tauri-plugin-single-instance = "2.5"
+# Raccourci de dictée (maintenir ⌥ Espace), Échap pendant une dictée. Voir src/dictation.rs.
+tauri-plugin-global-shortcut = "2"
+serde = { version = "1", features = ["derive"] }
+serde_json = "1"
+anyhow = "1"
+log = "0.4"
+env_logger = "0.11"
+# Chaîne d'enregistrement reprise de Sordulo OS (src/platform/) : MP3, rééchantillonnage, Core Audio par objc2.
+# Mêmes versions que dans le Cargo.lock d'origine.
+mp3lame-encoder = "0.3"
+rubato = "5"
+objc2 = "0.6"
+objc2-foundation = { version = "0.3", default-features = false, features = ["std", "NSArray", "NSBundle", "NSDictionary", "NSString", "NSUUID", "NSValue"] }
+
+[profile.dev]
+incremental = true
+debug = "line-tables-only"
+
+[profile.dev.package."*"]
+debug = false
+
+[profile.release]
+codegen-units = 1
+lto = true
+opt-level = "s"
+strip = true

@@ -14,6 +14,7 @@ import {
   TooltipContent,
   TooltipTrigger,
 } from "@/components/ui/tooltip";
+import type { BudgetLineInitial } from "@/lib/budget/line-form";
 import type { SpendKind } from "@/lib/budget/spend-draft";
 import { loadExpenseTargets } from "@/lib/budget/target-actions";
 import { budget } from "@/lib/i18n/fr/budget";
@@ -79,13 +80,15 @@ export function QuickExpenseButton({
   );
 }
 
-/** The quick spend's form in its modal, opened from a button or from
- * Finance's ⌘K (« Ajouter une dépense »). */
+/** The quick spend's form in its modal, opened from a button, from
+ * Finance's ⌘K (« Ajouter une dépense ») or from a day of the Planning
+ * (`initial`: its date and state). */
 export function QuickExpenseDialog({
   open,
   onOpenChange,
   preferredProjectId,
   initialKind,
+  initial,
 }: {
   open: boolean;
   onOpenChange: (open: boolean) => void;
@@ -93,14 +96,19 @@ export function QuickExpenseDialog({
   // at it (the shell's « + »), changeable.
   preferredProjectId?: string;
   initialKind?: SpendKind;
+  initial?: BudgetLineInitial;
 }) {
   const t = fr.budget;
+  // Wide once a document dropped first is read beside the form (« Facture à
+  // gauche »), the usual width before.
+  const [size, setSize] = useState<"default" | "document">("default");
   return (
     <FormDialog
       open={open}
       onOpenChange={onOpenChange}
       title={t.form.quickTitle}
       closeLabel={fr.dialogs.close}
+      size={size}
     >
       <Loaded
         load={loadExpenseTargets}
@@ -115,6 +123,8 @@ export function QuickExpenseDialog({
               targets={data.targets}
               canRecur={data.canRecur}
               initialKind={initialKind}
+              initial={initial}
+              onSize={setSize}
               organizationId={data.organizationId}
               preferredTargetKey={
                 preferredProjectId &&

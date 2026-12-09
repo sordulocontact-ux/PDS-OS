@@ -1,7 +1,6 @@
 "use client";
 
-import { Label } from "@/components/ui/label";
-import { SearchSelect } from "@/components/ui/search-select";
+import { SearchSelectRow } from "@/components/finance/search-select-row";
 import type { FinanceTarget } from "@/lib/finance/treasury-queries";
 import { treasury } from "@/lib/i18n/fr/treasury";
 
@@ -40,23 +39,13 @@ export function TargetSelect({
     ),
   };
   return (
-    <div className="grid gap-1.5">
-      <Label htmlFor={id}>{label}</Label>
-      <SearchSelect
-        id={id}
-        label={label}
-        options={options}
-        value={value}
-        onChange={onChange}
-        searchPlaceholder={t.search}
-        emptyLabel={t.noMatch}
-        fill
-      />
-      {hint && (
-        <p className="text-caption text-[color:var(--text-secondary)]">
-          {hint}
-        </p>
-      )}
-    </div>
+    <SearchSelectRow
+      id={id}
+      label={label}
+      hint={hint}
+      options={options}
+      value={value}
+      onChange={onChange}
+    />
   );
 }

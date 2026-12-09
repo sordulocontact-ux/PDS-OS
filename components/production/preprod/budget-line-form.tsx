@@ -3,9 +3,11 @@
 import { IconPlus } from "nucleo-sharp-essential";
 import { useState } from "react";
 
-import { Field } from "@/components/auth/field";
 import { FormMessage } from "@/components/auth/form-message";
 import { TextareaField } from "@/components/auth/textarea-field";
+import { RecordFormHead } from "@/components/production/record-form-head";
+import { FormMore } from "@/components/ui/form-more";
+import { FormRows } from "@/components/ui/form-row";
 import { DialogFormActions } from "@/components/ui/dialog-form-actions";
 import { useWriteSubmit } from "@/components/ui/use-write-submit";
 import { OptionSelect } from "@/components/projects/option-select";
@@ -47,12 +49,7 @@ type Equipment = Props["equipment"][number];
 
 export function AddBudgetLineButton(props: Props) {
   return (
-    <DialogButton
-      label={t.add}
-      icon={IconPlus}
-      title={t.addTitle}
-      description={t.formDescription}
-    >
+    <DialogButton label={t.add} icon={IconPlus} title={t.addTitle}>
       {(close) => <BudgetLineForm {...props} line={null} onDone={close} />}
     </DialogButton>
   );
@@ -67,7 +64,6 @@ export function BudgetLineMenu({
       label={line.label}
       edit={{
         title: t.editTitle(line.label),
-        description: t.formDescription,
         form: (close) => (
           <BudgetLineForm {...props} line={line} onDone={close} />
         ),
@@ -104,7 +100,7 @@ function BudgetLineForm({
   const seed = picked?.id ?? "none";
   return (
     <form
-      className="flex flex-col gap-5"
+      className="flex flex-col gap-6"
       onSubmit={(event) => {
         event.preventDefault();
         const data = new FormData(event.currentTarget);
@@ -125,32 +121,44 @@ function BudgetLineForm({
         );
       }}
     >
-      {/* First: picking an equipment line fills what it knows. */}
-      {equipment.length > 0 && (
-        <OptionSelect
-          id={`${id}-equipment`}
-          name="equipmentId"
-          label={t.fields.equipment}
-          items={{
-            none: t.noEquipment,
-            ...Object.fromEntries(equipment.map((e) => [e.id, e.label])),
-          }}
-          defaultValue={line?.equipmentId ?? "none"}
-          onValueChange={(value) => {
-            if (!line) setPicked(equipment.find((e) => e.id === value) ?? null);
-          }}
-        />
-      )}
-      <Field
-        id={`${id}-label`}
-        name="label"
-        label={t.fields.label}
-        required
-        maxLength={200}
-        defaultValue={line?.label ?? picked?.label ?? ""}
-        key={`label-${seed}`}
+      <RecordFormHead
+        key={`head-${seed}`}
+        idPrefix={id}
+        nameLabel={t.fields.label}
+        defaultName={line?.label ?? picked?.label}
+        amountName="amount"
+        amountLabel={t.fields.amount}
+        defaultAmount={
+          line?.amountCents != null
+            ? centsToInput(line.amountCents)
+            : !line && picked?.priceCents != null
+              ? centsToInput(picked.priceCents)
+              : ""
+        }
+        amountHint={
+          !line && picked?.priceCents != null
+            ? t.fromQuote(picked.label, picked.supplierName)
+            : undefined
+        }
       />
-      <div className="grid gap-5 sm:grid-cols-2">
+      <FormRows>
+        {/* Picking an equipment line fills what it knows. */}
+        {equipment.length > 0 && (
+          <OptionSelect
+            id={`${id}-equipment`}
+            name="equipmentId"
+            label={t.fields.equipment}
+            items={{
+              none: t.noEquipment,
+              ...Object.fromEntries(equipment.map((e) => [e.id, e.label])),
+            }}
+            defaultValue={line?.equipmentId ?? "none"}
+            onValueChange={(value) => {
+              if (!line)
+                setPicked(equipment.find((e) => e.id === value) ?? null);
+            }}
+          />
+        )}
         <OptionSelect
           id={`${id}-category`}
           name="category"
@@ -176,35 +184,26 @@ function BudgetLineForm({
           }
           key={`status-${seed}`}
         />
-      </div>
-      <Field
-        id={`${id}-amount`}
-        name="amount"
-        label={t.fields.amount}
-        suffix="€"
-        inputMode="decimal"
-        hint={
-          !line && picked?.priceCents != null
-            ? t.fromQuote(picked.label, picked.supplierName)
-            : t.amountRequired
-        }
-        defaultValue={
-          line?.amountCents != null
-            ? centsToInput(line.amountCents)
-            : !line && picked?.priceCents != null
-              ? centsToInput(picked.priceCents)
-              : ""
-        }
-        key={`amount-${seed}`}
-      />
-      <TextareaField
-        id={`${id}-note`}
-        name="note"
-        label={t.fields.note}
-        rows={2}
-        maxLength={1000}
-        defaultValue={line?.note ?? ""}
-      />
+        <FormMore
+          items={[
+            {
+              key: "note",
+              label: t.fields.note,
+              filled: Boolean(line?.note),
+              content: (
+                <TextareaField
+                  id={`${id}-note`}
+                  name="note"
+                  label={t.fields.note}
+                  rows={2}
+                  maxLength={1000}
+                  defaultValue={line?.note ?? ""}
+                />
+              ),
+            },
+          ]}
+        />
+      </FormRows>
       <FormMessage kind="error">{error}</FormMessage>
       <DialogFormActions
         pending={pending}

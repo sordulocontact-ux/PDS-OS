@@ -37,6 +37,11 @@ export type Prefill = Record<
 // A line of the title's confirmed split: exact share, « 33.3334 ».
 export type SplitShare = {
   contactId: string | null;
+  // As written in the split (« PDS Éditions » for the house's line).
+  name: string;
+  // Its place in the split, and for a publisher the places it represents.
+  position: number;
+  represents: number[];
   role: string;
   share: string;
   // PDS Éditions' line (JUR-01): the team, no contact.
@@ -63,8 +68,9 @@ export type PrefillContext = {
     contactId: string | null;
     details: Record<string, string>;
   }>;
-  // The publishers of the title's publishing split (their name, never their
-  // share), with their contact and fiche when linked.
+  // The publishers of the title's confirmed split, else of its publishing
+  // split (their name, never their share), with their contact and fiche
+  // when linked.
   publishers: Array<{
     name: string;
     contactId: string | null;
@@ -99,6 +105,24 @@ export function splitShareOf(
 
 const minutes = (seconds: number) =>
   `${Math.floor(seconds / 60)}:${String(seconds % 60).padStart(2, "0")}`;
+
+// Whom a publisher of the confirmed split publishes, as positions on the
+// bulletin (1 to n, « Éditeur de », JUR-22): its split lines matched to the
+// participants by contact, never by name.
+function representedBy(
+  shares: SplitShare[] | null,
+  line: SplitShare | null,
+  participants: Creator[],
+): number[] {
+  if (!shares || !line) return [];
+  return line.represents.flatMap((position) => {
+    const creator = shares.find((s) => s.position === position);
+    const i = creator?.contactId
+      ? participants.findIndex((c) => c.contact_id === creator.contactId)
+      : -1;
+    return i >= 0 ? [i + 1] : [];
+  });
+}
 
 // Each category shared as the confirmed split weighs its members, when it
 // knows them all; otherwise left to type.
@@ -172,6 +196,15 @@ export function prefillSacem725(ctx: PrefillContext): Prefill {
     named.add(key);
     const house = !p.contactId && houseLine !== null && !houseNamed;
     houseNamed ||= house;
+    const represents = representedBy(
+      ctx.splitShares,
+      house
+        ? houseLine
+        : (ctx.splitShares?.find(
+            (s) => s.role === "publisher" && s.contactId === p.contactId,
+          ) ?? null),
+      participants,
+    );
     return [
       {
         name: p.name,
@@ -179,6 +212,7 @@ export function prefillSacem725(ctx: PrefillContext): Prefill {
         share: "",
         ...(p.contactId ? { contact_id: p.contactId } : {}),
         ...(house ? { house: true } : {}),
+        ...(represents.length > 0 ? { represents } : {}),
       },
     ];
   });

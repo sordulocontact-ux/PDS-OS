@@ -92,7 +92,7 @@ export function CallSheetSection({
     >
       <div className="flex flex-col gap-8">
         <FactList
-          emptyLabel={fr.productionPreprod.notFilled}
+          hideEmpty
           facts={[
             { label: t.shoot, value: shootDate ? formatDate(shootDate) : null },
             own("callTime"),
@@ -154,7 +154,7 @@ export function CallSheetSection({
           )}
         </section>
         <FactList
-          emptyLabel={fr.productionPreprod.notFilled}
+          hideEmpty
           facts={[
             own("schedule"),
             own("sequences"),

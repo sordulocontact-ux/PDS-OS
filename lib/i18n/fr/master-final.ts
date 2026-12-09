@@ -6,6 +6,8 @@ const duration = (s: number) =>
   `${Math.floor(s / 60)} min ${String(s % 60).padStart(2, "0")}`;
 
 export const masterFinal = {
+  isrcLine: (isrc: string) => `ISRC ${isrc}`,
+  waitingFor: (name: string) => `En attente de ${name}`,
   validated: (n: number, by: string | null, day: string) =>
     `Master V${n} validé${by ? ` par ${by}` : ""} le ${day}`,
   before: (day: string) =>

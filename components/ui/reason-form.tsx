@@ -16,7 +16,9 @@ const t = fr.dialogs;
 /** A dialog's body that asks one written reason before acting (withdraw a
  * proof, invalidate a figure, resolve a blocker, reopen, refuse…).
  * `defaultValue`: a text already known, to correct rather than retype (the
- * listening notes of an audio version); `hint` says where it comes from. */
+ * listening notes of an audio version); `hint` says where it comes from.
+ * `onCancel`: when closing without acting differs from after it (default
+ * `onDone`). */
 export function ReasonForm({
   label,
   submitLabel,
@@ -26,6 +28,7 @@ export function ReasonForm({
   hint,
   run,
   onDone,
+  onCancel = onDone,
 }: {
   label: string;
   submitLabel: string;
@@ -35,6 +38,7 @@ export function ReasonForm({
   hint?: string;
   run: (reason: string) => Promise<WriteResult>;
   onDone: () => void;
+  onCancel?: () => void;
 }) {
   const [missing, setMissing] = useState(false);
   const { pending, error, run: submit } = useWriteSubmit(onDone, doneMessage);
@@ -65,7 +69,7 @@ export function ReasonForm({
       <DialogFormActions
         pending={pending}
         submitLabel={submitLabel}
-        onCancel={onDone}
+        onCancel={onCancel}
       />
     </form>
   );

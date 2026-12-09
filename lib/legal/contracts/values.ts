@@ -31,6 +31,12 @@ export type ValueContext = {
   language?: ContractLanguage;
   // « Date du contrat »: the day the document is written; now when absent.
   now?: Date;
+  // A deal's terms ({{deal.*}}): the deal of the module Business linked to
+  // the person (lib/legal/contracts/deal-terms.ts), then what the project's
+  // team wrote in the contract itself (legal_agreement_needs.typed_values,
+  // audit du Juridique, lot 3), which wins.
+  dealTerms?: Record<string, string>;
+  typed?: Record<string, string>;
 };
 
 export type FieldValue = {
@@ -82,8 +88,9 @@ function read(id: ContractFieldId, ctx: ValueContext): FieldValue {
   const language = ctx.language ?? "fr";
   const en = language === "en";
   const notApplicable = notApplicableIn(language);
-  // A deal's terms: never in a project's agreement (they come from a deal).
-  if (id.startsWith("deal.")) return null;
+  // A deal's terms: written in the contract, else its linked deal's.
+  if (id.startsWith("deal."))
+    return from(ctx.typed?.[id], "typed") ?? from(ctx.dealTerms?.[id], "deal");
   switch (id) {
     case "personne.nom_civil":
       return from(

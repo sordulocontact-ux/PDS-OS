@@ -111,7 +111,7 @@ export const financeHome = {
     want: "Je veux",
     suggestions: "Questions à PO",
     lowPoint: "connaître le point bas de trésorerie des 90 prochains jours",
-    late: "voir les factures en retard",
+    late: "voir les entrées en retard",
     rest: (name: string) => `savoir ce qu'il reste sur ${name}`,
     noProof: "voir les dépenses sans justificatif",
     note: "PO lit Finance ; les chiffres viennent du code.",
@@ -131,6 +131,8 @@ export const financeSheet = {
   yes: "Oui",
   no: "Non",
   spend: {
+    // The titled blocks of the sheet.
+    blocks: { spend: "La dépense", follow: "Suivi" },
     status: "Statut",
     date: "Date",
     post: "Poste",
@@ -172,6 +174,8 @@ export const financeSheet = {
     chooseOther: "Rattacher à…",
   },
   income: {
+    // The titled blocks of the sheet.
+    blocks: { money: "L'argent", invoice: "La facture", followUp: "Relances" },
     target: "Pour",
     due: "Attendue le",
     invoice: "Facture",
@@ -184,7 +188,7 @@ export const financeSheet = {
     lastReminder: "Dernière relance",
     nextAction: "Prochaine action",
     note: "Note",
-    activity: "Activité",
+    activity: "Encaissements et relances",
     receipt: (amount: string) => `Encaissement de ${amount}`,
     reminder: "Relance notée",
     ht: (amount: string) => `${amount} HT`,

@@ -32,7 +32,7 @@ export function agreedLine(i: ProjectInvoice): string | null {
 
 /** The RIB of a received invoice as this reader may see it: the digits for
  * the direction, its state for the owner. */
-function ribRow(i: ProjectInvoice) {
+export function ribRow(i: ProjectInvoice) {
   const bank = i.bank;
   if (bank?.pending)
     return {

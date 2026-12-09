@@ -37,7 +37,6 @@ export function FileVersionsDialog({
       open={open}
       onOpenChange={onOpenChange}
       title={t.versions.title}
-      description={t.versions.description}
       closeLabel={t.close}
     >
       <ol className="flex flex-col gap-4">

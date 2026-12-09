@@ -31,8 +31,9 @@ export type StartChoice = {
 /**
  * How to start a step (docs/projet-complet/commons.md § 3, proto `.choice`):
  * cards side by side, the recommended one first, on the left, with its
- * pill (Sacha 29/10/2026), and under the cards the reason the code computed
- * (« Il manque … : un échange ira plus vite que des questions séparées. »). Clicking a card chooses and moves
+ * pill (Sacha 29/10/2026). No sentence under the cards explaining the
+ * recommendation: the pill says it (Sacha, 03/12/2026: « énormément
+ * d'information pour rien »). Clicking a card chooses and moves
  * on: no radio and no « Confirmer ». Each card is a link (`href`), a client
  * call (`onChoose`), or a submit of `formAction` with `name=value` (a
  * Server Action, from a server parent). A form choice that triggers nothing
@@ -41,7 +42,6 @@ export type StartChoice = {
 export function StartChoices({
   choices,
   recommended,
-  reason,
   formAction,
   name = "choice",
   legend,
@@ -50,7 +50,6 @@ export function StartChoices({
 }: {
   choices: StartChoice[];
   recommended?: string | null;
-  reason?: string | null;
   formAction?: (formData: FormData) => void | Promise<void>;
   name?: string;
   // The question above the cards (« Comment voulez-vous remplir le Brief ? »).
@@ -123,7 +122,6 @@ export function StartChoices({
     );
   });
 
-  // The reason sits under the cards, across the row (Sacha 29/10/2026).
   const grid: ReactNode = (
     <div
       className={cn("grid gap-3", columns === 2 && "sm:grid-cols-2")}
@@ -131,11 +129,6 @@ export function StartChoices({
       aria-label={legend}
     >
       {cards}
-      {reason && (
-        <p className="col-span-full text-caption text-[color:var(--text-secondary)]">
-          {reason}
-        </p>
-      )}
     </div>
   );
   return (

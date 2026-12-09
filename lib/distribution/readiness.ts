@@ -189,7 +189,7 @@ export function distributionReadiness(
   const back =
     returnTo ??
     withRelease(
-      routes.projectReleaseStep(input.projectId, "preparation"),
+      routes.projectReleaseStep(input.projectId, "dossier"),
       input.releaseId,
     );
   // Sources say their date short (« le 12/10 », C0 decision 8).
@@ -255,9 +255,9 @@ export function distributionReadiness(
     blocking: false,
     detail: input.release?.upc ?? d.upcLater,
     source: null,
-    // Typed in the Paramètres de distribution, checked by the code.
+    // Typed in the Dossier (its UPC card), checked by the code.
     href: withRelease(
-      routes.projectReleaseStep(input.projectId, "params"),
+      routes.projectReleaseStep(input.projectId, "dossier"),
       input.releaseId,
     ),
   });

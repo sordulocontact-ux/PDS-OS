@@ -2,11 +2,12 @@
 
 import { useState } from "react";
 
+import { Field } from "@/components/auth/field";
 import { OptionSelect } from "@/components/framing/option-select";
 import { Button } from "@/components/ui/button";
+import { DialogFormActions } from "@/components/ui/dialog-form-actions";
 import { FormDialog } from "@/components/ui/form-dialog";
-import { Input } from "@/components/ui/input";
-import { Label } from "@/components/ui/label";
+import { FormRow, FormRows } from "@/components/ui/form-row";
 import { framing } from "@/lib/i18n/fr/framing";
 import { framingGuide } from "@/lib/i18n/fr/framing-guide";
 
@@ -47,49 +48,44 @@ export function AddNeedDialog({
         open={open}
         onOpenChange={setOpen}
         title={t.add}
-        description={t.addDescription}
         closeLabel={fr.framingGuide.close}
       >
         <form
           className="flex flex-col gap-4"
           onSubmit={(event) => {
             event.preventDefault();
+            if (label.trim() === "") return;
             onAdd(label.trim(), family);
             setOpen(false);
           }}
         >
-          <div className="grid gap-1.5">
-            <Label htmlFor="add-need-label" required>
-              {t.label}
-            </Label>
-            <Input
+          <FormRows>
+            <Field
               id="add-need-label"
+              name="label"
+              label={t.label}
+              aria-required
               value={label}
               onChange={(e) => setLabel(e.target.value)}
               autoFocus
             />
-          </div>
-          <div className="grid gap-1.5">
-            <Label htmlFor="add-need-family" required>
-              {t.family}
-            </Label>
-            <OptionSelect
-              id="add-need-family"
-              required
-              label={t.family}
-              options={fr.framing.needs.families}
-              value={family}
-              onChange={(v) => setFamily(v as Family)}
-            />
-          </div>
-          <Button
-            type="submit"
-            size="lg"
-            className="self-start"
-            disabled={label.trim() === ""}
-          >
-            {t.add}
-          </Button>
+            <FormRow label={t.family} htmlFor="add-need-family" required>
+              <OptionSelect
+                id="add-need-family"
+                required
+                label={t.family}
+                options={fr.framing.needs.families}
+                value={family}
+                onChange={(v) => setFamily(v as Family)}
+                fill
+              />
+            </FormRow>
+          </FormRows>
+          <DialogFormActions
+            pending={false}
+            submitLabel={t.add}
+            onCancel={() => setOpen(false)}
+          />
         </form>
       </FormDialog>
     </>

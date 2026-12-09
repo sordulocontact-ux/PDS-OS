@@ -147,9 +147,6 @@ export function BilanPrepareForm({
         <b className="text-[length:var(--type-body-sm)] leading-[var(--type-body-sm-lh)] font-semibold">
           {t.missing}
         </b>
-        <span className="text-[length:var(--type-micro)] leading-[var(--type-micro-lh)] text-[color:var(--text-tertiary)]">
-          {t.missingHint}
-        </span>
         {issues.length > 0 ? (
           <ul className="flex list-disc flex-col gap-1 pl-5 text-[length:var(--type-body-sm)] leading-[var(--type-body-sm-lh)]">
             {issues.map((issue) => (

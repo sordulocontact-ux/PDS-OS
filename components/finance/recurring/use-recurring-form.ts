@@ -2,7 +2,6 @@
 
 import { useState } from "react";
 
-import { targetKey } from "@/components/budget/budget-target-field";
 import type { SpendDraft } from "@/lib/budget/spend-draft";
 import { centsToInput } from "@/lib/budget/types";
 import type {
@@ -14,7 +13,9 @@ import { financeRecurring } from "@/lib/i18n/fr/finance-recurring";
 import { todayInParis } from "@/lib/insights/dates";
 import { parseEurosToCents } from "@/lib/projects/schemas";
 
-// « Hors budget » in the envelope list (a cost center's id is a uuid).
+// « Hors budget » in the envelope list (a cost center's id is a uuid): only
+// for a charge already off budget, which is read and ranged in a budget. A new
+// charge never goes there (Ibé, 30/11/2026).
 export const OFF = "off";
 
 /** What a new charge starts with (PO, a link): every value optional. */
@@ -35,16 +36,14 @@ const COST_CENTER = "cost_center:";
 
 /** What a recurring charge starts with when the reader switches to it from
  * a one-off spend: the shared fields, and the budget if a charge can go
- * there (a cost center or « Hors budget », not a project or an artist). */
+ * there (a cost center, not a project or an artist). */
 export function initialOfDraft(
   draft: SpendDraft,
   base?: RecurringInitial,
 ): RecurringInitial {
   const envelope = draft.targetKey.startsWith(COST_CENTER)
     ? draft.targetKey.slice(COST_CENTER.length)
-    : draft.targetKey === targetKey({ kind: "off_budget", id: "" })
-      ? OFF
-      : "";
+    : "";
   return {
     ...base,
     label: draft.label,
@@ -72,11 +71,7 @@ export function draftOfValues(v: {
     supplierContactId: v.supplierContactId,
     supplierName: v.supplierName,
     targetKey:
-      v.envelope === OFF
-        ? targetKey({ kind: "off_budget", id: "" })
-        : v.envelope
-          ? `${COST_CENTER}${v.envelope}`
-          : "",
+      v.envelope && v.envelope !== OFF ? `${COST_CENTER}${v.envelope}` : "",
   };
 }
 
@@ -87,10 +82,13 @@ const vatText = (bp: number | null | undefined) =>
  * The values of the recurring charge's form, what each still misses (shown
  * only after a first try, CLAUDE.md « Formulaires ») and the input the
  * action takes. A new charge starts at 20 % VAT, « Chaque mois », today.
+ * `budgetCount`: the budgets a charge can go on, to say when there is none
+ * yet.
  */
 export function useRecurringForm(
   charge: RecurringCharge | null,
   initial?: RecurringInitial,
+  budgetCount = 1,
 ) {
   const t = financeRecurring.form;
   const [v, setV] = useState(() => ({
@@ -101,7 +99,9 @@ export function useRecurringForm(
       ? charge.target.kind === "cost_center"
         ? charge.target.id
         : OFF
-      : (initial?.envelope ?? ""),
+      : initial?.envelope && initial.envelope !== OFF
+        ? initial.envelope
+        : "",
     supplierContactId:
       charge?.supplierContactId ?? initial?.supplierContactId ?? "",
     supplierName: charge?.supplierContactId
@@ -122,7 +122,11 @@ export function useRecurringForm(
   const errors = {
     label: v.label.trim() ? undefined : t.labelMissing,
     amount: cents && cents > 0 ? undefined : t.amountInvalid,
-    envelope: v.envelope ? undefined : t.envelopeMissing,
+    envelope: v.envelope
+      ? undefined
+      : budgetCount === 0
+        ? t.envelopeNoBudget
+        : t.envelopeMissing,
     firstOn: v.firstOn ? undefined : t.firstOnMissing,
     endsOn:
       v.endsOn && v.firstOn && v.endsOn < v.firstOn

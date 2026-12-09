@@ -6,6 +6,7 @@ import { useState } from "react";
 import { TextareaField } from "@/components/auth/textarea-field";
 import { AttendeeChips } from "@/components/calls/prep/attendee-chips";
 import { MasterForm } from "@/components/catalog/master-page/master-form";
+import { FormMore } from "@/components/ui/form-more";
 import { LoadedFormButton } from "@/components/ui/loaded-form-button";
 import type { PrepPerson } from "@/lib/calls/prep/types";
 import { sessions } from "@/lib/i18n/fr/sessions";
@@ -39,7 +40,6 @@ export function SessionReportButton({
       size={primary ? "lg" : "sm"}
       variant={primary ? "default" : "outline"}
       title={label}
-      description={t.description}
       closeLabel={fr.sessions.page.close}
       load={loadSessionFormData}
     >
@@ -83,32 +83,53 @@ function ReportForm({
             defaultValue={value("reportNotes", session.reportNotes)}
             error={error("reportNotes")}
           />
-          <div className="grid gap-4 sm:grid-cols-2">
-            <TextareaField
-              name="reportTakeaways"
-              label={t.takeaways}
-              rows={3}
-              maxLength={2000}
-              placeholder={t.takeawaysPlaceholder}
-              defaultValue={value("reportTakeaways", session.reportTakeaways)}
-              error={error("reportTakeaways")}
-            />
-            <TextareaField
-              name="reportNextStep"
-              label={t.nextStep}
-              rows={3}
-              maxLength={2000}
-              placeholder={t.nextStepPlaceholder}
-              defaultValue={value("reportNextStep", session.reportNextStep)}
-              error={error("reportNextStep")}
-            />
-          </div>
+          <FormMore
+            items={[
+              {
+                key: "reportTakeaways",
+                label: t.takeaways,
+                filled: Boolean(session.reportTakeaways),
+                content: (
+                  <TextareaField
+                    name="reportTakeaways"
+                    label={t.takeaways}
+                    rows={3}
+                    maxLength={2000}
+                    placeholder={t.takeawaysPlaceholder}
+                    defaultValue={value(
+                      "reportTakeaways",
+                      session.reportTakeaways,
+                    )}
+                    error={error("reportTakeaways")}
+                  />
+                ),
+              },
+              {
+                key: "reportNextStep",
+                label: t.nextStep,
+                filled: Boolean(session.reportNextStep),
+                content: (
+                  <TextareaField
+                    name="reportNextStep"
+                    label={t.nextStep}
+                    rows={3}
+                    maxLength={2000}
+                    placeholder={t.nextStepPlaceholder}
+                    defaultValue={value(
+                      "reportNextStep",
+                      session.reportNextStep,
+                    )}
+                    error={error("reportNextStep")}
+                  />
+                ),
+              },
+            ]}
+          />
           <AttendeeChips
             id="report-attendees"
             pool={data.people}
             value={people}
             onChange={setPeople}
-            hint={t.presentHint}
             hiddenNames
             invitesAll={false}
           />

@@ -33,7 +33,9 @@ export function DialogButton({
   // `default`: the main action of « Maintenant ».
   size?: "sm" | "default" | "lg" | "xs";
   title: string;
-  description: string;
+  // Only when it says something the title does not (docs/DESIGN.md « Créer
+  // ou modifier a la forme de la fiche »: no sentence under a modal's title).
+  description?: string;
   wide?: boolean;
   // Its icon alone, its label in a tooltip shown fast and to screen readers
   // (a list's tools, as the proto, Sacha 15/11/2026). Needs `icon`.

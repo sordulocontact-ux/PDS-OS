@@ -166,6 +166,28 @@ export function proposalOf(output: unknown): DraftProposal | null {
     : null;
 }
 
+/**
+ * Tool output → its drafts, each with the key the card, the review and the
+ * saved link go by: one proposal keeps the call's id; several (a table's
+ * budgets proposed in one call) get `<id>:<n>` and are reviewed in turn.
+ */
+export function draftsOf(
+  toolCallId: string,
+  output: unknown,
+): { toolCallId: string; proposal: DraftProposal }[] {
+  const one = proposalOf(output);
+  if (one) return [{ toolCallId, proposal: one }];
+  if (typeof output !== "object" || output === null) return [];
+  const many = (output as { proposals?: unknown }).proposals;
+  if (!Array.isArray(many)) return [];
+  return many.flatMap((proposal, n) => {
+    const checked = proposalOf({ proposal });
+    return checked
+      ? [{ toolCallId: `${toolCallId}:${n}`, proposal: checked }]
+      : [];
+  });
+}
+
 /** 150050 → "1500,50", the budget field's format. */
 export function centsToEuros(cents: number | null): string {
   if (cents === null) return "";
@@ -173,4 +195,21 @@ export function centsToEuros(cents: number | null): string {
   return Number.isInteger(euros)
     ? String(euros)
     : euros.toFixed(2).replace(".", ",");
+}
+
+/** What a tool of PO saved at once (Sacha, 07/12/2026): a complete,
+ * checked budget or spend asked for by the user, with its link. */
+export type WrittenRecord = {
+  title: string;
+  detail: string;
+  link: { label: string; href: string };
+  // Already there, or lines already there left out (« Déjà là »).
+  note?: string;
+};
+
+/** Tool output → what it saved; empty when nothing. */
+export function writtenOf(output: unknown): WrittenRecord[] {
+  if (typeof output !== "object" || output === null) return [];
+  const written = (output as { written?: unknown }).written;
+  return Array.isArray(written) ? (written as WrittenRecord[]) : [];
 }

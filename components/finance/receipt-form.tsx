@@ -7,6 +7,7 @@ import { FormMessage } from "@/components/auth/form-message";
 import { TextareaField } from "@/components/auth/textarea-field";
 import { ConfirmButton } from "@/components/ui/confirm-button";
 import { DialogFormActions } from "@/components/ui/dialog-form-actions";
+import { FormRows } from "@/components/ui/form-row";
 import { useWriteSubmit } from "@/components/ui/use-write-submit";
 import { remainingCents, type Income } from "@/lib/finance/money-in";
 import {
@@ -118,9 +119,9 @@ export function ReceiptForm({
           ref={root}
           noValidate
           onSubmit={send}
-          className="flex flex-col gap-5"
+          className="flex flex-col gap-6"
         >
-          <div className="grid gap-5 sm:grid-cols-2">
+          <FormRows>
             <Field
               name="receipt-amount"
               label={t.amount}
@@ -142,15 +143,15 @@ export function ReceiptForm({
               error={tried ? errors.receivedOn : undefined}
               onChange={(e) => setReceivedOn(e.target.value)}
             />
-          </div>
-          <Field
-            name="receipt-note"
-            label={t.note}
-            maxLength={500}
-            autoComplete="off"
-            value={note}
-            onChange={(e) => setNote(e.target.value)}
-          />
+            <Field
+              name="receipt-note"
+              label={t.note}
+              maxLength={500}
+              autoComplete="off"
+              value={note}
+              onChange={(e) => setNote(e.target.value)}
+            />
+          </FormRows>
           {submit.error && (
             <FormMessage kind="error">{submit.error}</FormMessage>
           )}

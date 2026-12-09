@@ -373,6 +373,8 @@ export const legalClearance = {
     read: "Lire la réponse",
     reading: "Lecture…",
     understood: "Ce que PO a compris",
+    // PO could not read their reply: the person copies the conditions.
+    byHand: "PO n'a pas pu lire leur réponse : recopiez leurs conditions",
     termsRead: "Conditions de leur réponse, lues par PO et relues par l'équipe",
     verbatim:
       "Rien n'est gardé qui ne soit mot pour mot dans leur réponse. Corrigez si besoin.",
@@ -390,6 +392,12 @@ export const legalClearance = {
     atDirection: "valider les conditions",
     validate: "Valider les conditions",
     counter: "Demander une contre-proposition",
+    // Asked in the modal after the click (proto validé le 07/12/2026).
+    counterWhat: "Votre proposition",
+    counterSend: "Envoyer la contre-proposition",
+    counterDone: "Contre-proposition demandée",
+    counteredWith: (by: string, proposal: string) =>
+      `${by} propose : « ${proposal} ». Faites-leur cette contre-proposition, puis collez leur nouvelle réponse.`,
     validateNote:
       "Rien n'engage PDS avant votre validation. Valider prépare le contrat d'autorisation, prêt à envoyer.",
     refused: "Ils refusent",

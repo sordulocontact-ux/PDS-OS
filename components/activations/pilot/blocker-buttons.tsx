@@ -20,12 +20,7 @@ export function AddBlockerButton(props: {
   members: Member[];
 }) {
   return (
-    <DialogButton
-      label={t.add}
-      icon={IconPlus}
-      title={t.addTitle}
-      description={t.addDescription}
-    >
+    <DialogButton label={t.add} icon={IconPlus} title={t.addTitle}>
       {(close) => <BlockerForm {...props} onDone={close} />}
     </DialogButton>
   );
@@ -39,12 +34,7 @@ export function ResolveBlockerButton({
   blockerId: string;
 }) {
   return (
-    <DialogButton
-      label={t.resolve}
-      size="xs"
-      title={t.resolveTitle}
-      description={t.resolveDescription}
-    >
+    <DialogButton label={t.resolve} size="xs" title={t.resolveTitle}>
       {(close) => (
         <ReasonForm
           label={t.resolution}

@@ -2,9 +2,8 @@ import { notFound } from "next/navigation";
 
 import { DesignWhoDoesWhatButton } from "@/components/design/roles/design-roles";
 import { ContactLinksSection } from "@/components/portal/contact-links-section";
-import { ProjectHeader } from "@/components/projects/project-header";
-import { JourneyLayout } from "@/components/shell/journey/journey-layout";
-import { JourneySpine } from "@/components/shell/journey/journey-spine";
+import { JourneyFrieze } from "@/components/marketing/plan/journey-frieze";
+import { ObjectPage } from "@/components/marketing/plan/object-page";
 import {
   StepPanel,
   type StepSlots,
@@ -18,10 +17,11 @@ import { designJourneyContext } from "@/lib/design/journey-context";
 import type { DesignStepKey } from "@/lib/design/journey";
 import { designJourney } from "@/lib/i18n/fr/design-journey";
 import { designSteps } from "@/lib/i18n/fr/design-steps";
+import { marketingActions } from "@/lib/i18n/fr/marketing-actions";
 import { stepChoiceKey, type StepRef } from "@/lib/step-tools/model";
 import { isLocked } from "@/lib/ui/journey";
 
-const fr = { designJourney, designSteps };
+const fr = { designJourney, designSteps, marketingActions };
 
 const t = fr.designJourney;
 
@@ -53,39 +53,31 @@ export async function DesignStepFrame({
     label: s.title,
   }));
   const open = data.stage?.state === "in_progress";
+  // The Direction créative: the Conception's global steps; the Fiches are
+  // in the actions (Marketing par action, 03/12/2026).
+  const points = steps.filter((s) => s.key !== "sheets");
   return (
-    <JourneyLayout
-      spine={<JourneySpine steps={steps} openKey={stepKey} />}
-      head={
-        <>
-          <ProjectHeader
-            projectId={projectId}
-            steps={steps}
-            head={step}
-            actions={
-              <DesignWhoDoesWhatButton
-                projectId={projectId}
-                scope="direction"
-                sheetId={null}
-                people={people.direction}
-                ownerName={ctx.project.ownerName}
-                members={people.members}
-                suggestions={people.suggestions}
-                canAssign={ctx.isOwner && open}
-                canEditValidators={ctx.isOwner && open}
-                responsibleLabel={t.roles.creative}
-                personLinks={<ContactLinksSection projectId={projectId} />}
-              />
-            }
-          />
-          <ModuleAttention
-            stepRef={stepRef}
-            modules={["design"]}
-            steps={choices}
-          />
-        </>
+    <ObjectPage
+      projectId={projectId}
+      title={fr.marketingActions.page.creative}
+      frieze={<JourneyFrieze steps={points} open={stepKey} />}
+      actions={
+        <DesignWhoDoesWhatButton
+          projectId={projectId}
+          scope="direction"
+          sheetId={null}
+          people={people.direction}
+          ownerName={ctx.project.ownerName}
+          members={people.members}
+          suggestions={people.suggestions}
+          canAssign={ctx.isOwner && open}
+          canEditValidators={ctx.isOwner && open}
+          responsibleLabel={t.roles.creative}
+          personLinks={<ContactLinksSection projectId={projectId} />}
+        />
       }
     >
+      <ModuleAttention stepRef={stepRef} modules={["design"]} steps={choices} />
       <StepPanel
         step={step}
         steps={steps}
@@ -111,6 +103,6 @@ export async function DesignStepFrame({
       >
         {children}
       </StepPanel>
-    </JourneyLayout>
+    </ObjectPage>
   );
 }

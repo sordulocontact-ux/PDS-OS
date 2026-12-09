@@ -2,12 +2,19 @@
 // kind of deal, with the shape of each value. Ibé's Excel will adjust them:
 // add, remove or reorder a term here, nothing else (the database checks only
 // the key's form, 20261111231101_deal_terms.sql). Labels are in
-// lib/i18n/fr/deals.ts under `terms`. Client-safe.
+// lib/i18n/fr/deals.ts under `terms`. Beside them, the terms a person adds
+// (« Compte YouTube », Ibé 30/11/2026): a key `custom_…`, the label in the
+// value. Client-safe.
 
 import { z } from "zod";
 
+import {
+  partiesRead,
+  partiesValue,
+  splitRead,
+  splitValue,
+} from "@/lib/deals/term-shares";
 import type { DealKind } from "@/lib/deals/types";
-import { SPLIT_ROLES } from "@/lib/legal/splits/shares";
 
 /** How a term's value is typed and stored. */
 export type TermFormat =
@@ -21,8 +28,13 @@ export type TermFormat =
   | "amount"
   // Yes or no, with a detail (exclusivity: on what, how long).
   | "yesno"
-  // Shares by role, with the Juridique's roles (legal_split_entries.role).
-  | "split";
+  // A split between named parties, exactly 100 % (lib/deals/term-shares.ts).
+  | "parties"
+  // The same, each line with its role, the Juridique's roles
+  // (legal_split_entries.role).
+  | "split"
+  // A term a person added: its label and what is agreed, in words.
+  | "custom";
 
 export type TermDefinition = { key: string; format: TermFormat };
 
@@ -32,7 +44,7 @@ export type TermDefinition = { key: string; format: TermFormat };
 export const DEAL_TERMS: Record<DealKind, readonly TermDefinition[]> = {
   music: [
     { key: "songwriting_split", format: "split" },
-    { key: "master_split", format: "percent" },
+    { key: "master_split", format: "parties" },
     { key: "royalties", format: "percent" },
     { key: "advance", format: "money" },
     { key: "credits", format: "text" },
@@ -72,8 +84,25 @@ export const DEAL_TERMS: Record<DealKind, readonly TermDefinition[]> = {
   ],
 };
 
+// A term added by a person: « custom_ » and a short id (the database takes
+// `^[a-z][a-z0-9_]{0,39}$`).
+const CUSTOM_KEY = /^custom_[a-z0-9]{6,24}$/;
+export const isCustomTermKey = (key: string) => CUSTOM_KEY.test(key);
+
+/** A new key for a term a person adds: the instant first (eight base-36
+ * digits until 2059), so the keys sort in the order the terms were added,
+ * then four random ones. */
+export const newCustomTermKey = () =>
+  `custom_${Date.now().toString(36).padStart(8, "0")}${crypto
+    .randomUUID()
+    .replace(/-/g, "")
+    .slice(0, 4)}`;
+
+/** A configured term of the deal's kind, or a term a person added. */
 export function termOf(kind: DealKind, key: string): TermDefinition | null {
-  return DEAL_TERMS[kind].find((term) => term.key === key) ?? null;
+  const configured = DEAL_TERMS[kind].find((term) => term.key === key);
+  if (configured) return configured;
+  return isCustomTermKey(key) ? { key, format: "custom" } : null;
 }
 
 /** Where a term stands in the negotiation. */
@@ -88,10 +117,12 @@ export type TermState = (typeof TERM_STATES)[number];
 // 100 % in units (ten-thousandths of a percent).
 const FULL = 1_000_000;
 const units = z.number().int().positive().max(FULL);
+const words = z.string().trim().min(1).max(1000);
 
-/** The stored value of each format. */
+/** The value of each format as it is written: the database keeps what
+ * passes here (set_deal_term checks only its size). */
 export const TERM_VALUES = {
-  text: z.object({ text: z.string().trim().min(1).max(1000) }),
+  text: z.object({ text: words }),
   percent: z.object({ units }),
   money: z.object({
     mode: z.enum(["advance", "fee"]),
@@ -104,21 +135,22 @@ export const TERM_VALUES = {
     yes: z.boolean(),
     detail: z.string().trim().max(1000).nullable(),
   }),
-  split: z.object({
-    entries: z
-      .array(z.object({ role: z.enum(SPLIT_ROLES), units }))
-      .min(1)
-      .max(SPLIT_ROLES.length)
-      .refine(
-        (entries) =>
-          new Set(entries.map((e) => e.role)).size === entries.length &&
-          entries.reduce((sum, e) => sum + e.units, 0) <= FULL,
-      ),
-  }),
+  parties: partiesValue,
+  split: splitValue,
+  custom: z.object({ label: z.string().trim().min(1).max(80), text: words }),
 } as const satisfies Record<TermFormat, z.ZodType>;
 
-export type TermValue<F extends TermFormat = TermFormat> = z.infer<
-  (typeof TERM_VALUES)[F]
+/** The value of each format as it is read back: as written, or a split
+ * written before 02/12/2026 or read by PO with some parties unknown
+ * (lib/deals/term-shares.ts). */
+export const TERM_READS = {
+  ...TERM_VALUES,
+  parties: partiesRead,
+  split: splitRead,
+} as const satisfies Record<TermFormat, z.ZodType>;
+
+export type TermValue<F extends TermFormat = TermFormat> = z.output<
+  (typeof TERM_READS)[F]
 >;
 
 /** A term of a deal as the page reads it; never written: `value` null and

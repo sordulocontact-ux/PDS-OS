@@ -43,7 +43,6 @@ export function AudioReviewButtons({
       <DialogButton
         label={t.requestChanges}
         title={t.requestChangesTitle(label)}
-        description={t.requestChangesHint}
       >
         {(close) => (
           <ReasonForm

@@ -3,13 +3,18 @@ import { MeetingFacts } from "@/components/calls/meeting/meeting-facts";
 import { MeetingSummaryBlock } from "@/components/calls/meeting/meeting-summary-block";
 import { MeetingSummaryFor } from "@/components/calls/meeting/meeting-summary-for";
 import { CallPrepForm } from "@/components/calls/prep/call-prep-form";
+import { CancelExchangeButton } from "@/components/calls/prep/cancel-exchange-button";
+import { ContinueWithoutReportButton } from "@/components/calls/prep/continue-without-report-button";
 import { PlannedCallInPlace } from "@/components/calls/prep/planned-call-in-place";
 import { ToneCallout } from "@/components/ui/tone-callout";
-import { summaryDraft } from "@/lib/calls/meeting/draft";
+import { routes } from "@/lib/auth/redirects";
+import { summaryDraft, summaryHasContent } from "@/lib/calls/meeting/draft";
 import { loadCallSummaries, loadMeeting } from "@/lib/calls/meeting/queries";
 import type { MeetingLine } from "@/lib/calls/meeting/types";
 import { productionCall } from "@/lib/i18n/fr/production-call";
+import { callWhen } from "@/lib/calls/prep/dates";
 import { productionCallDefaults } from "@/lib/production/call-prep-defaults";
+import { openProductionSheet } from "@/lib/production/sheet-actions";
 import type { CallItem, PreprodData } from "@/lib/production/preprod/types";
 import type { ProductionSheetData } from "@/lib/production/sheet";
 
@@ -93,6 +98,30 @@ export async function CallStepHead({
         waiting={
           canOrganize ? null : { name: data.ownerName ?? "—", what: t.hold }
         }
+        // Never a dead end (Sacha 04/12/2026): planned, cancelled (its form
+        // again, « Qui produit ? » still changes the way); failed, the
+        // preparation goes on with PO, the call kept in Notes.
+        beside={
+          <CancelExchangeButton
+            callId={call.callId}
+            noun="call"
+            when={callWhen(call.occurredAt)}
+          />
+        }
+        fallback={
+          <ContinueWithoutReportButton
+            go={openProductionSheet.bind(null, {
+              projectId,
+              deliverableId: data.deliverable.id,
+              mode: "direct",
+            })}
+            href={routes.projectProductionStep(
+              projectId,
+              data.deliverable.id,
+              "call",
+            )}
+          />
+        }
       />
     );
   const meeting = await loadMeeting(call.callId, {
@@ -133,7 +162,11 @@ export async function CallStepSummary({
     loadCallSummaries(call.callId),
   ]);
   if (!meeting) return null;
-  const settled = items.every((i) => i.status !== "proposed");
+  // Only when something said can be given (Sacha 04/12/2026: a mail never
+  // announces a content it does not have).
+  const settled =
+    items.every((i) => i.status !== "proposed") &&
+    summaryHasContent(meeting.lines);
   if (!canOrganize)
     return (
       <MeetingSummaryFor summary={summaries[0] ?? null} callId={call.callId} />

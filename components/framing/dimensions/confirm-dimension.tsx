@@ -73,7 +73,6 @@ export function ConfirmDimension({
     <DimensionConfirm
       label={t.dimensions.confirmAll(count)}
       pendingLabel={fr.framingIntel.guide.confirming}
-      hint={t.dimensions.confirmAllHint(count)}
       pending={pending}
       onConfirm={confirm}
     />

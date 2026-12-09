@@ -29,12 +29,7 @@ export function DeclareEvidenceButton({
   label?: string;
 }) {
   return (
-    <DialogButton
-      label={label}
-      icon={IconPlus}
-      title={t.declareTitle}
-      description={t.declareDescription}
-    >
+    <DialogButton label={label} icon={IconPlus} title={t.declareTitle}>
       {(close) => (
         <EvidenceForm
           scope={scope}

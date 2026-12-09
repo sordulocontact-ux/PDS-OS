@@ -6,7 +6,7 @@ import { routes } from "@/lib/auth/redirects";
 import { legalDemarches } from "@/lib/i18n/fr/legal-demarches";
 import { demarcheOfItem } from "@/lib/legal/demarches/build";
 import { legalJourneyContext } from "@/lib/legal/journey-context";
-import { scopeEntry } from "@/lib/legal/title-groups";
+import { scopeEntryHref } from "@/lib/legal/points";
 import { legalProjectTitles } from "@/lib/legal/title-contracts";
 import { legalTitleLayout } from "@/lib/legal/title-layout";
 import { legalTitlePlanKey } from "@/lib/ui/legal-steps";
@@ -39,8 +39,8 @@ export async function TitlePlanStep({
   const scope = layout.scopes.find((s) => s.titleId === titleId);
   const step = scope?.steps.find((s) => s.key === key);
   if (!scope || !step || ctx.tracking.state !== "tracking") {
-    const first = scope && scopeEntry(scope);
-    redirect(first?.href ?? routes.projectLegal(projectId));
+    const first = scope && scopeEntryHref(layout, scope);
+    redirect(first || routes.projectLegal(projectId));
   }
   const t = fr.legalDemarches.titlePlan;
   const masterId = titles.find((title) => title.id === titleId)?.master?.id;

@@ -45,44 +45,45 @@ export function CallSide({
   ];
   return (
     <div className="flex min-w-0 flex-col gap-6">
-      <PageSection
-        id="call-participants"
-        title={`${p.participants} (${people.length})`}
-        card
-      >
-        {people.length === 0 ? (
-          <p className="text-sm text-muted-foreground">{t.nobody}</p>
-        ) : (
-          <ul className="flex flex-col">
-            {people.map((person) => (
-              <li
-                key={person.key}
-                className="flex min-h-12 min-w-0 items-center gap-3"
-              >
-                <Avatar name={person.name} pictureUrl={null} />
-                <span className="flex min-w-0 flex-col">
-                  <span className="truncate text-sm font-medium">
-                    {person.name}
+      {/* Nobody else (a meeting recorded from the Mac app): no card to read,
+          only the button to add them for whoever works on the call. */}
+      {(people.length > 0 || canEditPeople) && (
+        <PageSection
+          id="call-participants"
+          title={
+            people.length > 0
+              ? `${p.participants} (${people.length})`
+              : p.participants
+          }
+          card
+        >
+          {people.length > 0 && (
+            <ul className="flex flex-col">
+              {people.map((person) => (
+                <li
+                  key={person.key}
+                  className="flex min-h-12 min-w-0 items-center gap-3"
+                >
+                  <Avatar name={person.name} pictureUrl={null} />
+                  <span className="flex min-w-0 flex-col">
+                    <span className="truncate text-sm font-medium">
+                      {person.name}
+                    </span>
+                    <span className="truncate text-xs text-muted-foreground">
+                      {person.detail}
+                    </span>
                   </span>
-                  <span className="truncate text-xs text-muted-foreground">
-                    {person.detail}
-                  </span>
-                </span>
-              </li>
-            ))}
-          </ul>
-        )}
-        {canEditPeople && (
-          <CallParticipantsButton
-            callId={call.id}
-            isProject={call.projectId !== null}
-          />
-        )}
-      </PageSection>
+                </li>
+              ))}
+            </ul>
+          )}
+          {canEditPeople && <CallParticipantsButton callId={call.id} />}
+        </PageSection>
+      )}
       {call.prepared && <PreparedCallDetails prepared={call.prepared} />}
       {call.audioPath && (
         <PageSection id="call-audio" title={p.recording} card>
-          <CallAudio call={call} audioUrls={audioUrls} />
+          <CallAudio audioUrls={audioUrls} />
         </PageSection>
       )}
       {(call.meetingUrl || canEditLink) && (

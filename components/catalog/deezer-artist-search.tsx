@@ -77,7 +77,7 @@ export function DeezerArtistSearch({
     trimmed.length < MIN_QUERY ? { status: "idle" } : search;
   const message =
     shown.status === "idle"
-      ? t.hint
+      ? null
       : shown.status === "loading"
         ? t.searching
         : shown.status === "error"

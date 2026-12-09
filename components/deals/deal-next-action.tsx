@@ -8,6 +8,7 @@ import { EmptyNote } from "@/components/shell/empty-state";
 import { Button } from "@/components/ui/button";
 import { DialogFormActions } from "@/components/ui/dialog-form-actions";
 import { FormDialog } from "@/components/ui/form-dialog";
+import { FormRows } from "@/components/ui/form-row";
 import { useWriteSubmit } from "@/components/ui/use-write-submit";
 import { documentCardClass } from "@/components/ui/document-card-classes";
 import { setDealNextAction } from "@/lib/deals/actions";
@@ -67,25 +68,26 @@ export function NextActionForm({
         );
       }}
     >
-      <Field
-        id={`deal-${deal.id}-next`}
-        name="nextAction"
-        label={t.action}
-        maxLength={500}
-        defaultValue={proposal?.action ?? deal.nextAction ?? ""}
-      />
-      <Field
-        id={`deal-${deal.id}-remind-on`}
-        name="remindOn"
-        type="date"
-        label={t.remindOn}
-        hint={t.remindHint}
-        defaultValue={
-          (proposal
-            ? proposal.on
-            : remindDay(deal.nextActionOn, deal.followUpOn)) ?? ""
-        }
-      />
+      <FormRows>
+        <Field
+          id={`deal-${deal.id}-next`}
+          name="nextAction"
+          label={t.action}
+          maxLength={500}
+          defaultValue={proposal?.action ?? deal.nextAction ?? ""}
+        />
+        <Field
+          id={`deal-${deal.id}-remind-on`}
+          name="remindOn"
+          type="date"
+          label={t.remindOn}
+          defaultValue={
+            (proposal
+              ? proposal.on
+              : remindDay(deal.nextActionOn, deal.followUpOn)) ?? ""
+          }
+        />
+      </FormRows>
       {error && <FormMessage kind="error">{error}</FormMessage>}
       <DialogFormActions
         pending={pending}
@@ -170,7 +172,6 @@ export function DealNextAction({
         open={open}
         onOpenChange={setOpen}
         title={t.editTitle}
-        description={t.editDescription}
         closeLabel={fr.dialogs.close}
       >
         {open && <NextActionForm deal={deal} onDone={() => setOpen(false)} />}

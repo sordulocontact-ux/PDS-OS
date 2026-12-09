@@ -5,10 +5,12 @@ import { useState } from "react";
 import { Field } from "@/components/auth/field";
 import { FormMessage } from "@/components/auth/form-message";
 import { Button } from "@/components/ui/button";
-import { ChoiceCards } from "@/components/ui/choice-cards";
+import { ChipChoice } from "@/components/ui/chip-choice";
 import { DialogButton } from "@/components/ui/dialog-button";
 import { DialogFormActions } from "@/components/ui/dialog-form-actions";
+import { FormRows } from "@/components/ui/form-row";
 import { MailCard } from "@/components/ui/mail-card";
+import { ToneCallout } from "@/components/ui/tone-callout";
 import { useWriteSubmit } from "@/components/ui/use-write-submit";
 import { todayInParis } from "@/lib/contracts/types";
 import { contracts } from "@/lib/i18n/fr/contracts";
@@ -61,9 +63,7 @@ export function ContractSend({
           added={{ open: fr.contracts.now.auto.open }}
         />
       ) : (
-        <p className="text-[length:var(--type-body-sm)] leading-[var(--type-body-sm-lh)] text-[color:var(--text-secondary)]">
-          {t.sendNote(person)}
-        </p>
+        <ToneCallout tone="info">{t.sendNote(person)}</ToneCallout>
       )}
       <FormMessage kind="error">{submit.error}</FormMessage>
       <div className="flex flex-wrap gap-2">
@@ -84,12 +84,7 @@ export function ContractSend({
           {t.sendTo(person)}
         </Button>
         {/* A gesture that asks for something opens a dialog (proto v3). */}
-        <DialogButton
-          label={t.other}
-          variant="outline"
-          title={t.other}
-          description={t.otherBody(person)}
-        >
+        <DialogButton label={t.other} variant="outline" title={t.other}>
           {(close) => (
             <SentOtherwiseForm
               projectId={projectId}
@@ -138,27 +133,27 @@ function SentOtherwiseForm({
         );
       }}
     >
-      <ChoiceCards
-        name={`send-how-${contractId}`}
-        legend={t.howLegend}
-        required
-        variant="list"
-        value={how}
-        onChange={setHow}
-        choices={t.ways.map((w) => ({ value: w, label: w }))}
-      />
-      {howError && <FormMessage kind="error">{howError}</FormMessage>}
-      <Field
-        name={`send-on-${contractId}`}
-        type="date"
-        label={t.on}
-        aria-required
-        max={today}
-        value={on}
-        error={onError}
-        onChange={(event) => setOn(event.target.value)}
-        className="h-10 w-fit"
-      />
+      <FormRows>
+        <ChipChoice
+          name={`send-how-${contractId}`}
+          legend={t.howLegend}
+          required
+          options={t.ways.map((w) => ({ value: w, label: w }))}
+          value={how}
+          onChange={setHow}
+          error={howError}
+        />
+        <Field
+          name={`send-on-${contractId}`}
+          type="date"
+          label={t.on}
+          aria-required
+          max={today}
+          value={on}
+          error={onError}
+          onChange={(event) => setOn(event.target.value)}
+        />
+      </FormRows>
       <FormMessage kind="error">{submit.error}</FormMessage>
       <DialogFormActions
         pending={submit.pending}

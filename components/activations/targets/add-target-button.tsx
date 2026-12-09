@@ -26,7 +26,6 @@ export function AddTargetButton({
       icon={IconPlus}
       variant="default"
       title={t.addTitle}
-      description={t.addDescription}
       wide
     >
       {(close) => (

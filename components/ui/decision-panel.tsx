@@ -5,6 +5,10 @@ import { useState } from "react";
 import { FormMessage } from "@/components/auth/form-message";
 import { TextareaField } from "@/components/auth/textarea-field";
 import { Button } from "@/components/ui/button";
+import { DialogButton } from "@/components/ui/dialog-button";
+import { ReasonForm } from "@/components/ui/reason-form";
+import { RowActions } from "@/components/ui/row-actions";
+import { IconXmark } from "nucleo-sharp-essential";
 import { useWriteSubmit } from "@/components/ui/use-write-submit";
 import { decisions } from "@/lib/i18n/fr/decisions";
 import type { WriteResult } from "@/lib/utils/write-result";
@@ -50,6 +54,7 @@ export function DecisionPanel({
   fields,
   check,
   onDone,
+  reasonInDialog = false,
 }: {
   id?: string;
   outcomes: DecisionOutcome[];
@@ -67,6 +72,10 @@ export function DecisionPanel({
   // Before deciding: false stops it (the step shows its own error).
   check?: (kind: DecisionOutcomeKind) => boolean;
   onDone?: () => void;
+  // At rest, the buttons alone; an outcome that needs a reason opens a
+  // modal asking it (ReasonForm), as the Brief de sortie (a document, its
+  // decision at its foot: audit du parcours Marketing, 05/12/2026).
+  reasonInDialog?: boolean;
 }) {
   const [comment, setComment] = useState("");
   const [missing, setMissing] = useState(false);
@@ -95,6 +104,89 @@ export function DecisionPanel({
     run(() => onDecide(outcome.kind, comment.trim()), outcome.done);
   };
 
+  if (reasonInDialog)
+    return (
+      <div className="flex flex-col gap-3">
+        {title && <h3 className="text-body-md font-semibold">{title}</h3>}
+        {fields}
+        <FormMessage kind="error">{error}</FormMessage>
+        <div className="flex flex-wrap items-center gap-2">
+          {outcomes.slice(0, 2).map((outcome, index) => {
+            const label = outcome.label ?? t.outcomes[outcome.kind];
+            if (outcome.kind === "approve")
+              return (
+                <Button
+                  key={outcome.kind}
+                  type="button"
+                  variant={index === 0 ? "default" : "outline"}
+                  disabled={pending}
+                  aria-busy={(pending && deciding === outcome.kind) || undefined}
+                  onClick={() => {
+                    if (check && !check(outcome.kind)) return;
+                    setDeciding(outcome.kind);
+                    run(() => onDecide(outcome.kind, ""), outcome.done);
+                  }}
+                >
+                  {pending && deciding === outcome.kind
+                    ? t.pending[outcome.kind]
+                    : label}
+                </Button>
+              );
+            return (
+              <DialogButton
+                key={outcome.kind}
+                label={label}
+                title={label}
+                size="default"
+                variant={index === 0 ? "default" : "outline"}
+              >
+                {(close) => (
+                  <ReasonForm
+                    label={commentLabel}
+                    submitLabel={label}
+                    doneMessage={outcome.done ?? t.decided}
+                    run={(reason) => onDecide(outcome.kind, reason)}
+                    onDone={() => {
+                      close();
+                      onDone?.();
+                    }}
+                  />
+                )}
+              </DialogButton>
+            );
+          })}
+          {/* Never three text buttons side by side (docs/DESIGN.md « Rangée
+              de boutons »): the rarer outcomes (« Refuser ») in « ⋯ ». */}
+          <RowActions
+            label={t.more}
+            size="icon-lg"
+            actions={outcomes.slice(2).map((outcome) => {
+              const label = outcome.label ?? t.outcomes[outcome.kind];
+              return {
+                key: outcome.kind,
+                label,
+                icon: IconXmark,
+                dialog: {
+                  title: label,
+                  body: (close) => (
+                    <ReasonForm
+                      label={commentLabel}
+                      submitLabel={label}
+                      doneMessage={outcome.done ?? t.decided}
+                      run={(reason) => onDecide(outcome.kind, reason)}
+                      onDone={() => {
+                        close();
+                        onDone?.();
+                      }}
+                    />
+                  ),
+                },
+              };
+            })}
+          />
+        </div>
+      </div>
+    );
   return (
     <div className="flex flex-col gap-3">
       {title && <h3 className="text-body-md font-semibold">{title}</h3>}

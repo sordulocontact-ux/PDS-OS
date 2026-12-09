@@ -17,7 +17,7 @@ const fr = { legalDocuments };
 const t = fr.legalDocuments.contract;
 
 /**
- * « Modifier une clause · Crée une nouvelle version du document » (proto
+ * « Modifier une clause » (proto
  * « Projet complet », the person's step): which clause, its new wording in
  * the document's text, and why. A value is never changed here: it is
  * corrected at its source and the contract follows.
@@ -42,14 +42,9 @@ export function ClauseForm({
   const sameText = text.trim() === body.trim();
 
   return (
-    <Fold
-      summary={
-        <span className="flex flex-wrap items-baseline gap-x-2">
-          <span>{t.revise}</span>
-          <span className="font-medium">{t.reviseHint}</span>
-        </span>
-      }
-    >
+    // Only on a draft (ContractPanel): nothing is signed yet, so no word
+    // of a signature for PDS under it (it spoke of one even on a draft).
+    <Fold summary={t.revise}>
       <form
         noValidate
         className="flex flex-col gap-3"

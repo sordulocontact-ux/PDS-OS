@@ -6,10 +6,12 @@ import { useState } from "react";
 import { Field } from "@/components/auth/field";
 import { FormMessage } from "@/components/auth/form-message";
 import { TextareaField } from "@/components/auth/textarea-field";
-import { OptionSelect } from "@/components/projects/option-select";
+import { ChipChoice } from "@/components/ui/chip-choice";
 import { DialogFormActions } from "@/components/ui/dialog-form-actions";
 import { FactList } from "@/components/ui/fact-list";
 import { FormDialog } from "@/components/ui/form-dialog";
+import { FormMore } from "@/components/ui/form-more";
+import { FormRows } from "@/components/ui/form-row";
 import { RowActions, type RowAction } from "@/components/ui/row-actions";
 import { useWriteSubmit } from "@/components/ui/use-write-submit";
 import { dialogs } from "@/lib/i18n/fr/dialogs";
@@ -84,7 +86,6 @@ export function WaiverActions({
         open={dialog?.kind === "grant"}
         onOpenChange={close}
         title={t.grant.title(artist, title)}
-        description={t.grant.description}
         closeLabel={fr.dialogs.close}
       >
         {dialog?.kind === "grant" && (
@@ -104,7 +105,6 @@ export function WaiverActions({
             ? t.revoke.title(t.scopeOf[dialog.waiver.scope], artist)
             : ""
         }
-        description={t.revoke.description}
         closeLabel={fr.dialogs.close}
       >
         {dialog?.kind === "revoke" && (
@@ -176,50 +176,55 @@ function GrantForm({
         );
       }}
     >
-      <OptionSelect
-        id={`waiver-scope-${participationId}`}
-        name="scope"
-        label={t.grant.scope}
-        required
-        items={Object.fromEntries(
-          WAIVER_SCOPES.filter((s) => grantable.includes(s)).map((s) => [
-            s,
-            t.scopes[s],
-          ]),
-        )}
-        defaultValue={scope}
-        onValueChange={(next) =>
-          setScope(next === "release" ? "release" : "shoot")
-        }
-      />
-      <TextareaField
-        id={`waiver-reason-${participationId}`}
-        name="reason"
-        label={t.grant.reason}
-        placeholder={t.grant.reasonPlaceholder}
-        aria-required
-        maxLength={2000}
-        rows={3}
-        error={missing.reason ? t.errors.reasonRequired : undefined}
-      />
-      <TextareaField
-        id={`waiver-risk-${participationId}`}
-        name="risk"
-        label={t.grant.risk}
-        placeholder={t.grant.riskPlaceholder}
-        maxLength={2000}
-        rows={2}
-      />
-      <Field
-        id={`waiver-due-${participationId}`}
-        name="dueOn"
-        type="date"
-        label={t.grant.due}
-        hint={t.grant.dueHint}
-        aria-required
-        min={todayIso()}
-        error={missing.due ? t.errors.dueRequired : undefined}
-      />
+      <FormRows>
+        <ChipChoice
+          name="scope"
+          legend={t.grant.scope}
+          required
+          options={WAIVER_SCOPES.filter((s) => grantable.includes(s)).map(
+            (s) => ({ value: s, label: t.scopes[s] }),
+          )}
+          value={scope}
+          onChange={(next) => next && setScope(next)}
+        />
+        <TextareaField
+          id={`waiver-reason-${participationId}`}
+          name="reason"
+          label={t.grant.reason}
+          placeholder={t.grant.reasonPlaceholder}
+          aria-required
+          maxLength={2000}
+          rows={3}
+          error={missing.reason ? t.errors.reasonRequired : undefined}
+        />
+        <Field
+          id={`waiver-due-${participationId}`}
+          name="dueOn"
+          type="date"
+          label={t.grant.due}
+          aria-required
+          min={todayIso()}
+          error={missing.due ? t.errors.dueRequired : undefined}
+        />
+        <FormMore
+          items={[
+            {
+              key: "risk",
+              label: t.grant.risk,
+              content: (
+                <TextareaField
+                  id={`waiver-risk-${participationId}`}
+                  name="risk"
+                  label={t.grant.risk}
+                  placeholder={t.grant.riskPlaceholder}
+                  maxLength={2000}
+                  rows={2}
+                />
+              ),
+            },
+          ]}
+        />
+      </FormRows>
       {error && <FormMessage kind="error">{error}</FormMessage>}
       <DialogFormActions
         pending={pending}
@@ -271,13 +276,15 @@ function RevokeForm({
           },
         ]}
       />
-      <TextareaField
-        id={`waiver-revoke-${waiver.id}`}
-        name="reason"
-        label={t.revoke.reason}
-        maxLength={2000}
-        rows={2}
-      />
+      <FormRows>
+        <TextareaField
+          id={`waiver-revoke-${waiver.id}`}
+          name="reason"
+          label={t.revoke.reason}
+          maxLength={2000}
+          rows={2}
+        />
+      </FormRows>
       {error && <FormMessage kind="error">{error}</FormMessage>}
       <DialogFormActions
         pending={pending}

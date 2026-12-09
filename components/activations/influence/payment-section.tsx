@@ -9,7 +9,7 @@ import { activationInfluence } from "@/lib/i18n/fr/activation-influence";
 import { activations } from "@/lib/i18n/fr/activations";
 import { formatDate } from "@/lib/release/format";
 
-import { PaymentButtons } from "./payment-forms";
+import { PaymentButtons, PaymentDecisionButton } from "./payment-forms";
 
 const fr = { activations, activationInfluence };
 
@@ -32,6 +32,7 @@ export function PaymentSection({
   payment,
   files,
   canWrite,
+  canValidate = false,
   canSeeBudget,
 }: {
   scope: ActivationScope;
@@ -39,6 +40,8 @@ export function PaymentSection({
   payment: InfluenceData["payments"][number] | null;
   files: Map<string, ActivationFile>;
   canWrite: boolean;
+  // The direction: its « bon à payer » and verification (B4).
+  canValidate?: boolean;
   canSeeBudget: boolean;
 }) {
   if (!canSeeBudget)
@@ -61,10 +64,12 @@ export function PaymentSection({
     <ActivationSection
       id="payment"
       title={t.title}
-      description={t.description}
       action={
-        canWrite && (
+        canWrite ? (
           <PaymentButtons scope={scope} targetId={targetId} payment={payment} />
+        ) : (
+          canValidate &&
+          payment && <PaymentDecisionButton scope={scope} payment={payment} />
         )
       }
     >

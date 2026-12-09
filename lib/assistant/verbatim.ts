@@ -20,6 +20,8 @@ const fold = (text: string) =>
     .normalize("NFD")
     .replace(/[̀-ͯ]/g, "")
     .replace(/[\s  ]+/g, " ")
+    // « 10 000 » typed, « 10000 » read in a joined spreadsheet: one number.
+    .replace(/(\d) (?=\d)/g, "$1")
     .trim()
     .toLowerCase();
 
@@ -197,6 +199,24 @@ export function parseSaidBudgetStatus(
   const text = fold(quote);
   if (/\bpaye(e|s)?\b|regle/.test(text)) return "paid";
   if (/engage|signe|commande/.test(text)) return "committed";
+  if (/prevu|estime|previsionnel/.test(text)) return "planned";
+  return null;
+}
+
+/**
+ * The five states of a spend in the user's words or a table's « Statut »
+ * cell: "payé", "facturé", "engagé", "devis", "estimé". Apart from
+ * parseSaidBudgetStatus, which the Cadrage reads (a quote is never a
+ * commitment there).
+ */
+export function parseSaidSpendStatus(
+  quote: string,
+): "planned" | "proposed" | "committed" | "invoiced" | "paid" | null {
+  const text = fold(quote);
+  if (/\bpaye(e|s|es)?\b|regle/.test(text)) return "paid";
+  if (/factur/.test(text)) return "invoiced";
+  if (/engage|signe|command/.test(text)) return "committed";
+  if (/devis|propose/.test(text)) return "proposed";
   if (/prevu|estime|previsionnel/.test(text)) return "planned";
   return null;
 }

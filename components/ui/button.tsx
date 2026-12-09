@@ -40,6 +40,19 @@ const buttonVariants = cva(
         // No red in the system: a destructive action reads as a full-ink control.
         destructive: "border-transparent bg-destructive text-destructive-foreground hover:bg-[var(--control-primary-bg-hover)]",
         link: "border-transparent text-foreground underline underline-offset-4",
+        // On a floating window of the Mac app (--surface-floating, always dark):
+        // a control, the main action, and the red stop of a recording.
+        floating:
+          "border-transparent bg-[var(--surface-floating-raised)] text-[color:var(--text-on-dark)] hover:bg-[var(--surface-floating-hover)]",
+        "floating-primary":
+          "border-transparent bg-[var(--text-on-dark)] text-[color:var(--surface-floating)] hover:bg-[var(--po-grey-150)]",
+        record:
+          "border-transparent bg-[var(--control-record-bg)] text-[color:var(--control-record-fg)] hover:bg-[var(--control-record-hover)]",
+        // Text alone (a card's « Alertes → », Sacha 30/11/2026): no ground; it
+        // grows and its label rolls as every button's, and an underline draws
+        // itself from the left under it.
+        underline:
+          "relative h-auto border-transparent px-0 text-[color:var(--text-secondary)] hover:text-foreground focus-visible:text-foreground after:pointer-events-none after:absolute after:inset-x-0 after:bottom-0 after:h-px after:origin-left after:scale-x-0 after:bg-current after:transition-[scale] after:duration-[var(--duration-base)] after:ease-[var(--ease-out)] hover:after:scale-x-100 focus-visible:after:scale-x-100 motion-reduce:after:transition-none",
       },
       size: {
         default: "h-[var(--density-control-h)] gap-1.5 px-[var(--density-control-pad-x)]",
@@ -52,6 +65,8 @@ const buttonVariants = cva(
         "icon-xs": "size-6 rounded-lg [&_svg:not([class*='size-'])]:size-3",
         "icon-sm": "size-8 rounded-lg",
         "icon-lg": "size-10 rounded-lg",
+        // Round, as the controls of the Mac app's recording pill.
+        "icon-round": "size-8 rounded-pill",
       },
     },
     defaultVariants: {

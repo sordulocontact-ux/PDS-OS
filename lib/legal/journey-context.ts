@@ -7,13 +7,15 @@ import { can } from "@/lib/auth/access";
 import { requireApproved } from "@/lib/auth/dal";
 import { fr } from "@/lib/i18n/fr";
 import { loadClearances } from "@/lib/legal/clearance/queries";
+import { readGuestTemplate } from "@/lib/legal/confirmation/guest-template";
 import { loadConfirmation } from "@/lib/legal/confirmation/queries";
 import { loadAgreements } from "@/lib/legal/contracts/queries";
+import { isToDecide } from "@/lib/legal/contracts/decision-view";
 import {
-  isToDecide,
-  undecidedAgreements,
-} from "@/lib/legal/contracts/decision-view";
-import { loadTemplateRequests } from "@/lib/legal/contracts/template-requests";
+  latestRequestOf,
+  loadTemplateRequests,
+} from "@/lib/legal/contracts/template-requests";
+import type { AgreementRow } from "@/lib/legal/contracts/mapping";
 import { withInvoices } from "@/lib/legal/invoices/journey";
 import { loadInvoiceStates } from "@/lib/invoices/states";
 import {
@@ -25,6 +27,13 @@ import {
 import { loadFormalities } from "@/lib/legal/formalities/queries";
 import { loadForms } from "@/lib/legal/forms/queries";
 import { loadIntake } from "@/lib/legal/intake/queries";
+import { readInventoryRows } from "@/lib/legal/inventory-rows";
+import {
+  isMainArtist,
+  mainArtistFicheMasters,
+  mainArtistOf,
+} from "@/lib/legal/main-artist";
+import { CREATOR_ROLES } from "@/lib/legal/plan/proposal-titles";
 import { loadLegalInventory } from "@/lib/legal/inventory";
 import { legalJourney } from "@/lib/legal/journey";
 import { planBoard } from "@/lib/legal/plan/board";
@@ -64,7 +73,7 @@ async function validatorName(organizationId: string | null) {
  * like every page of the section. Read only: nothing is generated here.
  */
 export const legalJourneyContext = trackedCache(
-  byProjectVersion("legal-context", async (projectId: string) => {
+  byProjectVersion("legal-context-12", async (projectId: string) => {
     const [access, launched] = await allInOrder([
       requireApproved(),
       requireLaunchedProject(projectId),
@@ -83,7 +92,7 @@ export const legalJourneyContext = trackedCache(
       confirmation,
       plan,
       tracking,
-      forms,
+      allForms,
       agreements,
       splits,
       clearances,
@@ -113,6 +122,31 @@ export const legalJourneyContext = trackedCache(
         data?.launched_at ? loadReadinessInputs(project, access) : null,
       ),
     ]);
+    // A collective's main artist (Sacha, 03/12/2026): their fiche only for
+    // the sons whose SACEM needs it, never in « Projet »; none otherwise.
+    const main = mainArtistOf(project);
+    const mainFicheMasters = main
+      ? mainArtistFicheMasters(
+          main,
+          (
+            await readInventoryRows(
+              project.id,
+              project.masters,
+              can(access, "manage_catalog"),
+            )
+          ).creditsOf,
+          Object.fromEntries(
+            confirmation.titles.map((title) => [title.masterId, title.sacem]),
+          ),
+          CREATOR_ROLES,
+        )
+      : [];
+    const forms =
+      main && mainFicheMasters.length === 0
+        ? allForms.filter(
+            (f) => !isMainArtist(main, { artistId: f.artistId, name: f.name }),
+          )
+        : allForms;
     const ownerPerson = project.ownerPersonId
       ? { personId: project.ownerPersonId, name: project.ownerName ?? "—" }
       : { personId: access.personId, name: viewerName };
@@ -145,7 +179,32 @@ export const legalJourneyContext = trackedCache(
       },
       owner: ownerPerson,
       validatorName: direction,
+      titleCreators:
+        tracking.state === "tracking"
+          ? new Map(
+              Object.entries(tracking.titleCreators).map(([m, keys]) => [
+                m,
+                new Set(keys),
+              ]),
+            )
+          : undefined,
       toDecide: new Set(agreements.rows.filter(isToDecide).map((r) => r.key)),
+      templateAsks: new Map(
+        withRequestedTemplates(agreements.rows, templateRequests).flatMap(
+          (r) =>
+            r.requestedTemplate || r.refusedTemplate
+              ? [
+                  [
+                    r.key,
+                    {
+                      requested: r.requestedTemplate ?? undefined,
+                      refused: r.refusedTemplate ?? undefined,
+                    },
+                  ] as const,
+                ]
+              : [],
+        ),
+      ),
       pendingContracts: new Set(
         tracking.state === "tracking"
           ? tracking.addedKeys.flatMap((key) =>
@@ -162,7 +221,12 @@ export const legalJourneyContext = trackedCache(
             projectId,
             items: tracking.items,
             forms,
-            agreements: agreements.rows,
+            // A template asked of the direction for a person: their
+            // contract waits for it (audit du Juridique, BL4).
+            agreements: withRequestedTemplates(
+              agreements.rows,
+              templateRequests,
+            ),
             splits,
             clearances: clearances.items,
             formalities,
@@ -208,19 +272,23 @@ export const legalJourneyContext = trackedCache(
           ),
         })
       : null;
+    // A collective's guests wait for the participation's template the
+    // direction chooses at the Confirmation (Sacha, 03/12/2026).
+    const guestTemplateToChoose =
+      project.collective &&
+      can(access, "validate_contracts") &&
+      agreements.rows.some((r) => r.featuring) &&
+      (await readGuestTemplate(projectId)) === null;
     const steps = legalJourney({
       projectId,
+      collective: project.collective,
+      guestTemplateToChoose,
       owner: {
         name: ownerPerson.name ?? "—",
         viewer: ownerPerson.personId === access.personId,
         viaLink: false,
       },
       ownerRole: fr.legalJourney.owner,
-      inventory: {
-        known: inventory.counts.known,
-        toConfirm: inventory.counts.to_confirm,
-        missing: inventory.counts.missing,
-      },
       questions: {
         total: intake.questions.length,
         answered: intake.questions.filter((q) => q.answered).length,
@@ -231,9 +299,8 @@ export const legalJourneyContext = trackedCache(
       },
       plan: {
         launched: plan.state === "launched",
-        items: plan.state === "launched" ? plan.items.length : 0,
-        contractsToConfirm: undecidedAgreements(agreements.rows).length > 0,
-        // Templates asked of the direction: its decision, in this step.
+        // Templates asked of the direction: its decision, at the
+        // Confirmation of a project of its own.
         templatesToValidate: templateRequests
           .filter((r) => r.status === "draft")
           .map((r) => r.name),
@@ -278,6 +345,23 @@ export const legalJourneyContext = trackedCache(
       viewerName,
       direction,
       templateRequests,
+      mainFicheMasters,
     };
   }),
 );
+
+/** Each agreement without a template whose person has one asked of the
+ * direction, still to validate: its name (the contract waits for it). */
+function withRequestedTemplates(
+  rows: AgreementRow[],
+  requests: Awaited<ReturnType<typeof loadTemplateRequests>>,
+): AgreementRow[] {
+  const latest = latestRequestOf(requests);
+  return rows.map((row) => {
+    const request = latest.get(row.key);
+    if (!request || row.template || row.contract) return row;
+    if (request.status === "draft")
+      return { ...row, requestedTemplate: request.name };
+    return request.refusal ? { ...row, refusedTemplate: request.name } : row;
+  });
+}

@@ -227,6 +227,43 @@ export async function saveAgreementFee(
     : result;
 }
 
+const valueSchema = z.object({
+  projectId: catalogIdSchema,
+  key: z.string().min(1).max(200),
+  field: z.string().regex(/^deal\.[a-z_]{1,40}$/),
+  value: z.string().max(2000),
+});
+
+/** A value no source of a project gives (a deal's term: duration,
+ * exclusivity…) written at its place in the contract before it is generated
+ * (audit du Juridique du 04/12/2026, lot 3: a « Contrat d'artiste » said
+ * « Durée manque » with no gesture); set_legal_agreement_value. The contract
+ * is generated at once when it was the last value missing. */
+export async function saveAgreementValue(
+  input: z.input<typeof valueSchema>,
+): Promise<WriteResult> {
+  const parsed = valueSchema.safeParse(input);
+  if (!parsed.success)
+    return { ok: false, error: fr.legalContracts.agreements.errors.failed };
+  const loaded = await loadFor(parsed.data.projectId);
+  const row = loaded?.agreements.rows.find((r) => r.key === parsed.data.key);
+  if (!loaded || !row?.needId || row.contract)
+    return { ok: false, error: fr.auth.errors.forbidden };
+  const supabase = await createClient();
+  const { error } = await supabase.rpc("set_legal_agreement_value", {
+    p_need_id: row.needId,
+    p_field: parsed.data.field,
+    p_value: parsed.data.value,
+  });
+  if (error) {
+    console.error("saveAgreementValue:", error.message);
+    return { ok: false, error: errorOf(error.message) };
+  }
+  await loadAgreementsGenerated(loaded.project, loaded.access);
+  revalidatePath(routes.projectLegal(loaded.project.id), "layout");
+  return { ok: true, done: fr.legalDemarches.cards.valueSaved };
+}
+
 /** « Justine valide ou corrige la cartographie en une fois ». */
 export async function approveContractMapping(
   input: z.input<typeof mappingSchema>,

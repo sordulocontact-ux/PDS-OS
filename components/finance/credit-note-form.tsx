@@ -7,6 +7,7 @@ import { FormMessage } from "@/components/auth/form-message";
 import { TextareaField } from "@/components/auth/textarea-field";
 import { FinanceFileField } from "@/components/finance/finance-file-field";
 import { DialogFormActions } from "@/components/ui/dialog-form-actions";
+import { FormRows } from "@/components/ui/form-row";
 import { useWriteSubmit } from "@/components/ui/use-write-submit";
 import { addCreditNote } from "@/lib/finance/invoice-actions";
 import { remainingCents, type Income } from "@/lib/finance/money-in";
@@ -138,9 +139,9 @@ export function CreditNoteForm({
           ref={root}
           noValidate
           onSubmit={send}
-          className="flex flex-col gap-5"
+          className="flex flex-col gap-6"
         >
-          <div className="grid gap-5 sm:grid-cols-2">
+          <FormRows>
             <Field
               name="credit-number"
               label={t.number}
@@ -161,37 +162,37 @@ export function CreditNoteForm({
               error={shown("issuedOn")}
               onChange={(e) => setIssuedOn(e.target.value)}
             />
-          </div>
-          <Field
-            name="credit-amount"
-            label={t.amount}
-            suffix="€"
-            required
-            inputMode="decimal"
-            autoComplete="off"
-            hint={t.remaining(amount(rest))}
-            value={value}
-            error={shown("amount")}
-            onChange={(e) => setValue(e.target.value)}
-          />
-          <TextareaField
-            name="credit-reason"
-            label={t.reason}
-            required
-            maxLength={1000}
-            rows={2}
-            value={reason}
-            error={shown("reason")}
-            onChange={(e) => setReason(e.target.value)}
-          />
-          <FinanceFileField
-            id="credit-file"
-            label={t.file}
-            hint={t.fileHint}
-            kept={null}
-            file={file}
-            onFile={setFile}
-          />
+            <Field
+              name="credit-amount"
+              label={t.amount}
+              suffix="€"
+              required
+              inputMode="decimal"
+              autoComplete="off"
+              hint={t.remaining(amount(rest))}
+              value={value}
+              error={shown("amount")}
+              onChange={(e) => setValue(e.target.value)}
+            />
+            <TextareaField
+              name="credit-reason"
+              label={t.reason}
+              required
+              maxLength={1000}
+              rows={2}
+              value={reason}
+              error={shown("reason")}
+              onChange={(e) => setReason(e.target.value)}
+            />
+            <FinanceFileField
+              id="credit-file"
+              label={t.file}
+              joinLabel={t.fileJoin}
+              kept={null}
+              file={file}
+              onFile={setFile}
+            />
+          </FormRows>
           {tried && missing > 0 && (
             <FormMessage kind="error">
               {fr.treasury.incomeForm.errors.missing(missing)}

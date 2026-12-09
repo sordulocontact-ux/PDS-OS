@@ -248,6 +248,7 @@ export const financeBudgets = {
     center: "Budget créé",
     renamed: "Budget renommé",
     revised: "Budget révisé",
+    filed: "Dépense rangée dans le budget",
     share: "Part PDS enregistrée",
     template: "Modèle enregistré",
     partAdded: "Sous-budget ajouté",

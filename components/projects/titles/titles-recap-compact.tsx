@@ -18,6 +18,7 @@ import {
   DataTableLink,
   DataTableRow,
 } from "@/components/ui/data-table";
+import { todayInParis } from "@/lib/contracts/types";
 import { projectTitles } from "@/lib/i18n/fr/project-titles";
 import type { TitleRecap } from "@/lib/projects/recap-rules";
 
@@ -69,6 +70,7 @@ export function TitlesRecapCompact({
     links: { master: masterHref, distribution: null, tracks: true },
     title: !oneTitle,
     compact: true,
+    today: todayInParis(new Date()),
   });
 
   return (

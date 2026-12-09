@@ -9,6 +9,8 @@ import {
   creditOf,
   type BoardContext,
   type BoardRow,
+  type InvitedOn,
+  type MoveTarget,
 } from "@/components/projects/titles/board-rows";
 import {
   TitleDialogs,
@@ -51,6 +53,7 @@ export function TitleArtistSheet({
   ctx,
   artists,
   invitedOn,
+  moveOf,
   masterOptions,
 }: {
   // Every row of the table, in its own order.
@@ -62,7 +65,9 @@ export function TitleArtistSheet({
   ctx: BoardContext;
   artists: ArtistChoices;
   // Where each artist is already invited, for « Ajouter un artiste ».
-  invitedOn: (titleId: string) => Record<string, string[]>;
+  invitedOn: (titleId: string) => InvitedOn;
+  // « Déplacer sur un son » of a row (who writes the titles only).
+  moveOf?: (row: BoardRow) => { targets: MoveTarget[]; alone: boolean };
   masterOptions: Record<string, string>;
 }) {
   // The title's modals, opened from the sheet (inside it: a modal opened
@@ -94,6 +99,7 @@ export function TitleArtistSheet({
             canManage={ctx.canManage}
             call={ctx.call}
             onTitleDialog={setDialog}
+            move={moveOf ? moveOf(row) : null}
           />
         ),
       }}

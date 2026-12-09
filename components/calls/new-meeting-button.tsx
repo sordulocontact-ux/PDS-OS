@@ -70,7 +70,6 @@ export function MeetingComposerProvider({
         open={open}
         onOpenChange={setOpen}
         title={t.title}
-        description={t.description}
         closeLabel={fr.calls.link.close}
         size="wide"
       >
@@ -137,12 +136,10 @@ export function MeetingForm({
       defaultMemberIds={defaults?.attendeeIds ?? []}
       defaultContactIds={defaultContactIds}
       contacts={contacts}
-      participantsHint={fr.calls.schedule.participantsHint}
       googleMeet={googleMeet}
       defaultUrl={defaults?.meetingUrl || undefined}
       submitLabel={t.submit}
       pendingLabel={t.pending}
-      cancelLabel={t.cancel}
       onCancel={onCancel}
       onSaved={onSaved}
     />

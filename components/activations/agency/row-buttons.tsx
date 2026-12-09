@@ -2,12 +2,12 @@
 
 import { useState, useTransition, type FormEvent } from "react";
 import { toast } from "@/components/ui/toast";
+import { DialogFormActions } from "@/components/ui/dialog-form-actions";
 
 import { FormMessage } from "@/components/auth/form-message";
 import { TextareaField } from "@/components/auth/textarea-field";
 import { PersonPickerField } from "@/components/network/person-picker-field";
 import { usePickerLoad } from "@/components/network/use-picker-load";
-import { Button } from "@/components/ui/button";
 import { ChipChoice } from "@/components/ui/chip-choice";
 import { DialogButton } from "@/components/ui/dialog-button";
 import { useWriteSubmit } from "@/components/ui/use-write-submit";
@@ -86,14 +86,12 @@ function DecisionForm({
         defaultValue={note ?? ""}
       />
       {error && <FormMessage kind="error">{error}</FormMessage>}
-      <div className="flex flex-wrap justify-end gap-2">
-        <Button type="button" variant="outline" size="lg" onClick={onDone}>
-          {fr.activations.cancel}
-        </Button>
-        <Button type="submit" size="lg" disabled={pending}>
-          {pending ? fr.activations.saving : t.decide}
-        </Button>
-      </div>
+      <DialogFormActions
+        pending={pending}
+        submitLabel={t.decide}
+        pendingLabel={fr.activations.saving}
+        onCancel={onDone}
+      />
     </form>
   );
 }
@@ -147,14 +145,12 @@ function LinkForm({
         required
         error={error ?? undefined}
       />
-      <div className="flex flex-wrap justify-end gap-2">
-        <Button type="button" variant="outline" size="lg" onClick={onDone}>
-          {fr.activations.cancel}
-        </Button>
-        <Button type="submit" size="lg" disabled={pending}>
-          {pending ? fr.activations.saving : t.link}
-        </Button>
-      </div>
+      <DialogFormActions
+        pending={pending}
+        submitLabel={t.link}
+        pendingLabel={fr.activations.saving}
+        onCancel={onDone}
+      />
     </form>
   );
 }
@@ -181,12 +177,7 @@ export function RowButtons(props: {
         {(close) => <DecisionForm {...props} onDone={close} />}
       </DialogButton>
       {!props.linked && (
-        <DialogButton
-          label={t.link}
-          size="xs"
-          title={t.linkTitle}
-          description={t.linkDescription}
-        >
+        <DialogButton label={t.link} size="xs" title={t.linkTitle}>
           {(close) => <LinkForm {...props} onDone={close} />}
         </DialogButton>
       )}

@@ -69,7 +69,7 @@ export async function GET(request: NextRequest) {
   }
 
   const access = await fetchAccess(supabase);
-  target.pathname = destinationFor(access.state);
+  target.pathname = destinationFor(access.state, access.permissions);
   return NextResponse.redirect(target);
 }
 

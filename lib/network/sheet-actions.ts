@@ -12,6 +12,7 @@ import { loadSheetInvoices } from "@/lib/invoices/sheet";
 import { loadContactHistory } from "@/lib/network/contact-history";
 import { loadContactProjects } from "@/lib/network/contact-projects";
 import { loadNetworkFiche } from "@/lib/network/fiche";
+import { loadLastContact } from "@/lib/network/list-follow";
 import { getNetworkContact } from "@/lib/network/queries";
 import type { ContactSheetData } from "@/lib/network/sheet-types";
 import { masterPage } from "@/lib/i18n/fr/master-page";
@@ -33,20 +34,29 @@ export async function loadContactSheet(
   const supabase = await createClient();
   const today = todayInParis();
 
-  const [contact, projects, history, deals, created, invoices, fiche] =
-    await Promise.all([
-      getNetworkContact(contactId),
-      loadContactProjects(contactId),
-      loadContactHistory(contactId),
-      loadDeals(access),
-      supabase
-        .from("network_contacts")
-        .select("created_at")
-        .eq("id", contactId)
-        .maybeSingle(),
-      loadSheetInvoices({ contactId }),
-      loadNetworkFiche(contactId),
-    ]);
+  const [
+    contact,
+    projects,
+    history,
+    deals,
+    created,
+    invoices,
+    fiche,
+    lastContact,
+  ] = await Promise.all([
+    getNetworkContact(contactId),
+    loadContactProjects(contactId),
+    loadContactHistory(contactId),
+    loadDeals(access),
+    supabase
+      .from("network_contacts")
+      .select("created_at")
+      .eq("id", contactId)
+      .maybeSingle(),
+    loadSheetInvoices({ contactId }),
+    loadNetworkFiche(contactId),
+    loadLastContact(contactId, access.personId),
+  ]);
   if (!contact) return null;
 
   // A private contact's exchanges stay with whoever may read it.
@@ -91,6 +101,8 @@ export async function loadContactSheet(
     instagram: contact.instagram,
     fiche: contact.archived ? null : fiche,
     canEmailFiche: emailEnabled() && Boolean(contact.email),
+    // A private contact's lists stay with whoever may read them (RLS).
+    lastContact: contact.privacy.hidden ? null : lastContact,
     calls: {
       lastOn: past[0]?.occurredAt ?? null,
       next: next

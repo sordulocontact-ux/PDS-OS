@@ -36,7 +36,6 @@ export function RightsButtons({
       size="xs"
       variant={decision === "accepted" ? "default" : "ghost"}
       title={t.kinds[kind]}
-      description={t.formDescription}
     >
       {(close) => (
         <ReasonForm
@@ -63,7 +62,6 @@ export function RightsButtons({
         label={!current ? t.define : proposed ? t.edit : t.newVersion}
         size="xs"
         title={t.kinds[kind]}
-        description={t.formDescription}
         wide
       >
         {(close) => (

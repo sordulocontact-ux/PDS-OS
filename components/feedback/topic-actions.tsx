@@ -110,7 +110,6 @@ export function TopicActions({
             open={editing}
             onOpenChange={setEditing}
             title={t.edit.title}
-            description={t.edit.description}
             closeLabel={t.edit.close}
           >
             <TopicEditForm

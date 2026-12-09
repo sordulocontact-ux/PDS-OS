@@ -1,6 +1,7 @@
 "use client";
 
-import { SheetFacts, SheetHead } from "@/components/ui/side-sheet";
+import { SheetFactBlocks } from "@/components/ui/record-sheet";
+import { SheetHead } from "@/components/ui/side-sheet";
 import { ReasonChips } from "@/components/finance/reason-chips";
 import { proofFrom } from "@/components/finance/receipts/receipt-card";
 import { ReceiptGestures } from "@/components/finance/receipts/receipt-gestures";
@@ -15,6 +16,7 @@ import {
   type ValueSource,
 } from "@/lib/finance/proofs";
 import { financeReceipts } from "@/lib/i18n/fr/finance-receipts";
+import type { ColumnIcon } from "@/lib/ui/column-icons";
 import { proofStateTone } from "@/lib/ui/state-tones";
 import { formatDay } from "@/lib/utils/day";
 import { formatAmount } from "@/lib/utils/money";
@@ -24,6 +26,14 @@ const s = t.sheet;
 /** Figures and dates in Geist Mono; names and references stay text. */
 const NUMERIC = new Set<ProofValue>(["amount", "vat", "issuedOn"]);
 const amount = (cents: number) => formatAmount(cents, { ht: false });
+/** The icon of each value read, the one of the same column in the tables. */
+const valueIcons: Record<ProofValue, ColumnIcon> = {
+  vendor: "contact",
+  amount: "amount",
+  vat: "amount",
+  issuedOn: "date",
+  reference: "item",
+};
 
 function sourceText(source: ValueSource) {
   switch (source.kind) {
@@ -99,9 +109,9 @@ function Status({ row }: { row: ProofRow }) {
 
 /**
  * A proof in Finance's side sheet (proto, page Justificatifs): who sent it
- * and when, its supplier and amount, the document itself, « Ce que PDS OS a
- * lu » with where each value comes from, the proposal and the gestures,
- * then its history.
+ * and when, its supplier and amount, then the proposal and the gestures
+ * right under the head, the document itself, « Ce que PDS OS a lu » with
+ * where each value comes from.
  */
 export function ReceiptSheet({
   row,
@@ -153,34 +163,6 @@ export function ReceiptSheet({
           </>
         }
       />
-      <ReceiptPreview proof={proof} />
-      <section className="flex flex-col gap-3">
-        <h3 className="text-caption font-semibold text-[color:var(--text-secondary)]">
-          {dominant === "text"
-            ? s.readIn.text
-            : dominant === "photo"
-              ? s.readIn.photo
-              : s.read}
-        </h3>
-        <SheetFacts
-          facts={shown.map(({ key, value, source }) => ({
-            label: s.values[key],
-            value: (
-              <span className="flex flex-col gap-0.5">
-                <span className={NUMERIC.has(key) ? "tabular-nums" : undefined}>
-                  {value || "—"}
-                </span>
-                {(source.kind !== dominant ||
-                  (dominant !== "text" && dominant !== "photo")) && (
-                  <span className="text-caption text-[color:var(--text-tertiary)]">
-                    {sourceText(source)}
-                  </span>
-                )}
-              </span>
-            ),
-          }))}
-        />
-      </section>
       {row.state === "proposed" && row.matches[0] ? (
         // The proposal and its gestures in one box (proto, « Correspond à »).
         <section className="flex flex-col gap-4 rounded-[var(--radius-lg)] border border-[color:var(--selection)] p-4">
@@ -193,6 +175,38 @@ export function ReceiptSheet({
           {canManage && <ReceiptGestures row={row} choices={choices} />}
         </>
       )}
+      <ReceiptPreview proof={proof} />
+      <SheetFactBlocks
+        blocks={[
+          {
+            title:
+              dominant === "text"
+                ? s.readIn.text
+                : dominant === "photo"
+                  ? s.readIn.photo
+                  : s.read,
+            lines: shown.map(({ key, value, source }) => ({
+              icon: valueIcons[key],
+              label: s.values[key],
+              value: (
+                <span className="flex flex-col gap-0.5">
+                  <span
+                    className={NUMERIC.has(key) ? "tabular-nums" : undefined}
+                  >
+                    {value || "—"}
+                  </span>
+                  {(source.kind !== dominant ||
+                    (dominant !== "text" && dominant !== "photo")) && (
+                    <span className="text-caption text-[color:var(--text-tertiary)]">
+                      {sourceText(source)}
+                    </span>
+                  )}
+                </span>
+              ),
+            })),
+          },
+        ]}
+      />
     </>
   );
 }

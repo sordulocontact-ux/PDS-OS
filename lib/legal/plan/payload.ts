@@ -1,4 +1,5 @@
 import type { PlanItem } from "@/lib/legal/plan/proposal";
+import { masterOfFichesKey } from "@/lib/legal/plan/proposal-titles";
 
 // What launch_legal_plan and add_legal_plan_items store for an action,
 // built on the server from the proposal: only the person's choices come
@@ -14,8 +15,15 @@ export function planItemPayload(
   keys: Set<string>,
   choice: PlanChoiceInput | undefined,
 ) {
-  // An action left out of the plan no longer holds the others back.
-  const dependsOn = item.dependsOn.filter((key) => keys.has(key));
+  // An action left out of the plan no longer holds the others back. A
+  // title's own creators' fiches (`fiches:<master>`, B2) are no action of
+  // the plan: kept while the fiches are in it (« onboarding »), else the
+  // split went out before its creators' fiches (Verre clair, 07/12/2026).
+  const dependsOn = item.dependsOn.filter(
+    (key) =>
+      keys.has(key) ||
+      (masterOfFichesKey(key) !== null && keys.has("onboarding")),
+  );
   const freed = item.status === "blocked" && dependsOn.length === 0;
   return {
     key: item.key,

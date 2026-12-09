@@ -305,6 +305,51 @@ export function designJourney(i: DesignJourneyInput): JourneyStep[] {
 export function designLanding(steps: JourneyStep[]): DesignStepKey {
   const mine = steps.find((s) => s.actor?.viewer);
   const open = steps.find((s) => s.status !== "done" && s.status !== "blocked");
-  const key = (mine ?? open ?? steps[steps.length - 1]).key;
+  // A locked module opens on its first step, the one that says what it
+  // waits for — never on its last (audit du 03/12/2026, B4).
+  const locked = steps.find((s) => s.status === "blocked");
+  const key = (mine ?? open ?? locked ?? steps[steps.length - 1]).key;
   return isDesignStep(key) ? key : "home";
+}
+
+/**
+ * The Direction créative in two points (audit du parcours Marketing,
+ * 04/12/2026, lot 5; decision of Sacha 05/12): « Démarrer » (who carries
+ * it, how it starts) and « Brief créatif », one document — intention, tone,
+ * references — written by the responsible créatif and validated by the
+ * direction in one decision. The six steps above stay what the code and
+ * the database follow (intentions, references, the direction's submission,
+ * the versioned brief); this is what is shown and listed in Travail.
+ */
+export function creativePoints(
+  detail: JourneyStep[],
+  i: Pick<DesignJourneyInput, "projectId" | "creative" | "validator" | "direction">,
+): JourneyStep[] {
+  const home = detail[0];
+  const direction = detail.find((s) => s.key === "direction");
+  const brief = detail.find((s) => s.key === "brief");
+  if (!direction || !brief) return detail;
+  const homeDone = home.status === "done";
+  const d = i.direction;
+  const done = d === "approved";
+  const pending = d === "pending";
+  const returned = d === "changes_requested" || d === "rejected";
+  const point: JourneyStep = {
+    ...brief,
+    href: routes.projectDesignStep(i.projectId, "brief"),
+    title: t.steps.brief.title,
+    why: t.steps.brief.why,
+    status: !homeDone ? "blocked" : done ? "done" : pending ? "waiting" : "current",
+    prereq: ["home"],
+    roles: direction.roles,
+    next: [],
+    actor: !homeDone || done
+      ? null
+      : pending
+        ? actorOf(i.validator, t.todo.validateBrief, true)
+        : actorOf(i.creative, returned ? t.todo.fixBrief : t.todo.writeBrief),
+    alert: homeDone && pending ? "decision" : undefined,
+    summary: done ? t.summary.briefValidated : null,
+  };
+  return linkLockedSteps([{ ...home, next: ["brief"] }, point]);
 }

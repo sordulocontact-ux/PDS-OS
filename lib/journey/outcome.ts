@@ -91,6 +91,7 @@ export function outcomeOf(
             wasLocked.has(id(j.label + (j.part?.key ?? ""), s.key, s.href)),
         )
         .map((s) => ({
+          key: id(j.label + (j.part?.key ?? ""), s.key, s.href),
           step: s.title,
           who: s.actor?.name ?? null,
           todo: s.actor?.todo ?? null,

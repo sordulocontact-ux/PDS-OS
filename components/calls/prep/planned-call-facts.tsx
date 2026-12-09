@@ -10,25 +10,25 @@ const fr = { callPrep };
  * The call once prepared, in its step (Figma PDS OS 304:20801, screen 5,
  * Sacha 29/10/2026): its name, then in one block when and who organizes it,
  * the video link to open or copy, the participants, the agenda beside the
- * objective (CallPlanBlock, as the summary before it); then how it is
- * recorded, then `action`: the recorder in place (PlannedCallInPlace, every
+ * objective (CallPlanBlock, as the summary before it); then `action`: the recorder in place (PlannedCallInPlace, every
  * module since 07/11/2026, never a detour by the call's page).
  * `waiting`: what someone else than the owner reads instead of the buttons
  * (« En attente de Lina Haddad : … »).
  */
 export function PlannedCallFacts({
   call,
-  noun,
   goal,
   waiting,
   action,
+  bare = false,
 }: {
   call: PlannedCall;
-  noun: "exchange" | "call";
   // The objective, when the module keeps it (framing_calls.purpose).
   goal?: string | null;
   waiting?: { name: string; what: string } | null;
   action: React.ReactNode;
+  // In a card: the block without its frame (CallPlanBlock `bare`).
+  bare?: boolean;
 }) {
   const t = fr.callPrep.planned;
   return (
@@ -41,10 +41,8 @@ export function PlannedCallFacts({
         people={call.people}
         agenda={call.agenda.map((point) => point.topic)}
         goal={goal}
+        bare={bare}
       />
-      <p className="text-caption text-[color:var(--text-tertiary)]">
-        {t.note[noun]}
-      </p>
       {waiting ? (
         <p className="text-caption text-[color:var(--text-tertiary)]">
           {t.waiting(waiting.name, waiting.what)}

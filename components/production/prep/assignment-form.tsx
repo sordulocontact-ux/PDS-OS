@@ -2,9 +2,10 @@
 
 import { useState } from "react";
 
-import { FieldError, FormMessage } from "@/components/auth/form-message";
+import { FormMessage } from "@/components/auth/form-message";
 import { TextareaField } from "@/components/auth/textarea-field";
-import { Label } from "@/components/ui/label";
+import { FieldFrame } from "@/components/ui/form-layout";
+import { FormRows } from "@/components/ui/form-row";
 import {
   Select,
   SelectContent,
@@ -90,53 +91,55 @@ export function AssignmentForm({
   return (
     <form
       noValidate
-      className="flex flex-col gap-5"
+      className="flex flex-col gap-6"
       onSubmit={(event) => {
         event.preventDefault();
         submit(event.currentTarget);
       }}
     >
-      <div className="flex flex-col gap-1.5">
-        <Label htmlFor={id} required>
-          {t.assign.holder}
-        </Label>
-        <Select
-          items={items}
-          value={holder}
-          onValueChange={(next) => {
-            if (typeof next !== "string") return;
-            setHolder(next);
-            setMissing(false);
-          }}
+      <FormRows>
+        <FieldFrame
+          label={t.assign.holder}
+          htmlFor={id}
+          required
+          error={missing ? t.missing.holder : null}
+          errorId={`${id}-error`}
         >
-          <SelectTrigger
-            id={id}
-            aria-required
-            aria-invalid={missing || undefined}
-            aria-describedby={missing ? `${id}-error` : undefined}
-            className="w-full text-base data-[size=default]:h-10 md:text-sm"
+          <Select
+            items={items}
+            value={holder}
+            onValueChange={(next) => {
+              if (typeof next !== "string") return;
+              setHolder(next);
+              setMissing(false);
+            }}
           >
-            <SelectValue placeholder={t.holders.placeholder} />
-          </SelectTrigger>
-          <SelectContent>
-            {group(t.holders.known, groups.known)}
-            {group(t.holders.members, groups.members)}
-            {group(t.holders.network, groups.network)}
-          </SelectContent>
-        </Select>
-        {missing && (
-          <FieldError id={`${id}-error`}>{t.missing.holder}</FieldError>
-        )}
-      </div>
-      <AvailabilityChoices name="availability" defaultValue="to_confirm" />
-      <TextareaField
-        id={`${id}-note`}
-        name="note"
-        label={t.assignment.note}
-        rows={2}
-        maxLength={500}
-        placeholder={t.assignment.notePlaceholder}
-      />
+            <SelectTrigger
+              id={id}
+              aria-required
+              aria-invalid={missing || undefined}
+              aria-describedby={missing ? `${id}-error` : undefined}
+              className="w-full text-base data-[size=default]:h-10 md:text-sm"
+            >
+              <SelectValue placeholder={t.holders.placeholder} />
+            </SelectTrigger>
+            <SelectContent>
+              {group(t.holders.known, groups.known)}
+              {group(t.holders.members, groups.members)}
+              {group(t.holders.network, groups.network)}
+            </SelectContent>
+          </Select>
+        </FieldFrame>
+        <AvailabilityChoices name="availability" defaultValue="to_confirm" />
+        <TextareaField
+          id={`${id}-note`}
+          name="note"
+          label={t.assignment.note}
+          rows={2}
+          maxLength={500}
+          placeholder={t.assignment.notePlaceholder}
+        />
+      </FormRows>
       <FormMessage kind="error">{error}</FormMessage>
       <DialogFormActions
         pending={pending}

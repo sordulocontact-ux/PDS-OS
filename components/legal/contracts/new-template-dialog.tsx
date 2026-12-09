@@ -1,6 +1,9 @@
 "use client";
 
-import { TemplateForm } from "@/components/contracts/templates/template-form";
+import {
+  TemplateForm,
+  type TemplateDraft,
+} from "@/components/contracts/templates/template-form";
 import { FormDialog } from "@/components/ui/form-dialog";
 import { legalContracts } from "@/lib/i18n/fr/legal-contracts";
 import { legalDocuments } from "@/lib/i18n/fr/legal-documents";
@@ -22,6 +25,8 @@ export function NewTemplateDialog({
   organizationId,
   roles,
   request,
+  series = null,
+  from = null,
   onDone,
 }: {
   open: boolean;
@@ -30,6 +35,10 @@ export function NewTemplateDialog({
   roles: FormRole[];
   // The project and the person it is made for: asked of the direction.
   request: { projectId: string; key: string; name: string };
+  // A new version of a refused template: its series and its name, and
+  // what it said (type, roles, text…), so nothing is typed again.
+  series?: { id: string; name: string } | null;
+  from?: Partial<TemplateDraft> | null;
   // Sent: the caller reads the person's line again (« Nouveau contrat »).
   onDone?: () => void;
 }) {
@@ -38,21 +47,25 @@ export function NewTemplateDialog({
     <FormDialog
       open={open}
       onOpenChange={onOpenChange}
-      title={t.agreements.plan.newTemplate}
-      description={fr.legalDocuments.template.modalBody}
+      title={
+        series
+          ? fr.legalDocuments.template.newVersion
+          : t.agreements.plan.newTemplate
+      }
       closeLabel={t.templates.close}
       size="document"
     >
       <TemplateForm
         organizationId={organizationId}
         initial={{
-          seriesId: null,
-          name: "",
+          seriesId: series?.id ?? null,
+          name: series?.name ?? "",
           type: "other",
           roles,
           usage: "",
           body: "",
           source: null,
+          ...from,
         }}
         request={request}
         submitLabel={fr.legalDocuments.template.send}

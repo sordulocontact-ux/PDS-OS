@@ -7,6 +7,7 @@ import { loadCreativeBriefs } from "@/lib/design/brief-store";
 import { loadConception } from "@/lib/design/conception";
 import { loadDirection } from "@/lib/design/direction";
 import {
+  creativePoints,
   designJourney,
   type DirectionPhase,
   type JourneySheet,
@@ -55,7 +56,9 @@ async function loadStart(projectId: string) {
   const [workspace, strategy, assignment] = await Promise.all([
     supabase
       .from("design_workspaces")
-      .select("start_path, start_path_by, start_path_at, started_at")
+      .select(
+        "start_path, start_path_by, start_path_at, started_at, creative_writes_sheets",
+      )
       .eq("project_id", projectId)
       .maybeSingle(),
     supabase
@@ -88,6 +91,8 @@ async function loadStart(projectId: string) {
       ? { version: strategy.data.version, at: strategy.data.decided_at }
       : null,
     creativeBy: assignment.data?.assigned_by ?? null,
+    // « Elle écrit aussi les fiches » (assign_design_creative).
+    writesSheets: w?.creative_writes_sheets ?? false,
   };
 }
 
@@ -121,7 +126,8 @@ export function phaseOf(f: SheetFacts): SheetPhaseView {
 // Kept per project version: plain data only, so `nameOf` (a function) is
 // added below, on every read (byProjectVersion never keeps a function).
 const readDesignContext = byProjectVersion(
-  "design-context",
+  // « -2 »: two points and their `detail` (Direction créative, 06/12/2026).
+  "design-context-2",
   async (projectId: string) => {
     const [access, project] = await allInOrder([
       requireApproved(),
@@ -197,7 +203,7 @@ const readDesignContext = byProjectVersion(
       project.stages,
       "launch_strategy",
     );
-    const steps = designJourney({
+    const detail = designJourney({
       projectId,
       strategy: {
         validated: strategyValidated,
@@ -224,6 +230,14 @@ const readDesignContext = byProjectVersion(
       brief: briefs[0]?.number ?? null,
       sheets: journeySheets,
     });
+    // Two points shown (Démarrer, Brief créatif: lot 5 of 05/12/2026); the
+    // six steps stay the code's (`detail`).
+    const steps = creativePoints(detail, {
+      projectId,
+      creative,
+      validator,
+      direction: directionPhase,
+    });
     const isOwner = me !== null && project.ownerPersonId === me;
     return {
       access,
@@ -233,6 +247,7 @@ const readDesignContext = byProjectVersion(
       start,
       call,
       briefs,
+      detail,
       direction,
       latestDirection,
       directionPhase,

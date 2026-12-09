@@ -7,7 +7,6 @@ import { ContentFormatForm } from "@/components/projects/content-format-form";
 import {
   Dialog,
   DialogContent,
-  DialogDescription,
   DialogHeader,
   DialogTitle,
 } from "@/components/ui/dialog";
@@ -76,9 +75,6 @@ export function ContentFormatField({
         <DialogContent closeLabel={t.contentFormatForm.close}>
           <DialogHeader>
             <DialogTitle>{t.contentFormatForm.title}</DialogTitle>
-            <DialogDescription>
-              {t.contentFormatForm.description}
-            </DialogDescription>
           </DialogHeader>
           {creating !== null && (
             <ContentFormatForm

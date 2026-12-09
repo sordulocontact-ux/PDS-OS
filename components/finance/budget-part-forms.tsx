@@ -6,6 +6,8 @@ import { Field } from "@/components/auth/field";
 import { FormMessage } from "@/components/auth/form-message";
 import { CheckboxField } from "@/components/ui/checkbox-field";
 import { DialogFormActions } from "@/components/ui/dialog-form-actions";
+import { FormHeadTitle } from "@/components/ui/form-head";
+import { FormRows } from "@/components/ui/form-row";
 import { useWriteSubmit } from "@/components/ui/use-write-submit";
 import {
   saveBudgetPart,
@@ -46,7 +48,7 @@ export function PartForm({
   return (
     <form
       noValidate
-      className="flex flex-col gap-5"
+      className="flex flex-col gap-6"
       onSubmit={(event) => {
         event.preventDefault();
         setTried(true);
@@ -56,27 +58,28 @@ export function PartForm({
         );
       }}
     >
-      <Field
+      <FormHeadTitle
         name="part-name"
         label={t.name}
-        required
+        aria-required
         maxLength={120}
-        autoComplete="off"
         value={name}
         error={tried ? errors.name : undefined}
         onChange={(e) => setName(e.target.value)}
       />
-      <Field
-        name="part-amount"
-        label={t.amount}
-        suffix="€"
-        required
-        inputMode="decimal"
-        autoComplete="off"
-        value={value}
-        error={tried ? errors.amount : undefined}
-        onChange={(e) => setValue(e.target.value)}
-      />
+      <FormRows>
+        <Field
+          name="part-amount"
+          label={t.amount}
+          suffix="€"
+          required
+          inputMode="decimal"
+          autoComplete="off"
+          value={value}
+          error={tried ? errors.amount : undefined}
+          onChange={(e) => setValue(e.target.value)}
+        />
+      </FormRows>
       {submit.error && <FormMessage kind="error">{submit.error}</FormMessage>}
       <DialogFormActions
         pending={submit.pending}
@@ -155,6 +158,7 @@ export function AttachSpendsForm({
         {candidates.map((c) => (
           <CheckboxField
             key={c.id}
+            pick
             label={`${c.label} · ${amount(c.cents)}`}
             hint={
               c.partId && c.partId !== part.id && c.partName

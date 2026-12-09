@@ -22,6 +22,7 @@ export function BoardCards({
   artist,
   menu,
   abandonedHead,
+  select = null,
 }: {
   live: BoardRow[];
   abandoned: BoardRow[];
@@ -29,6 +30,8 @@ export function BoardCards({
   artist: (row: BoardRow) => ReactNode;
   menu: ((row: BoardRow) => ReactNode) | null;
   abandonedHead: ReactNode;
+  // A row's checkbox before its name (BoardTable's).
+  select?: ((row: BoardRow) => ReactNode) | null;
 }) {
   const card = (row: BoardRow) => (
     <div
@@ -37,6 +40,7 @@ export function BoardCards({
       className="relative flex min-w-0 flex-col gap-3 rounded-xl border border-[color:var(--border-default)] bg-card p-4 text-[length:var(--type-body-md)] font-medium"
     >
       <div className="flex min-w-0 items-start gap-2">
+        {select && <div className="-my-2 flex shrink-0">{select(row)}</div>}
         <div className="min-w-0 flex-1">{artist(row)}</div>
         {menu && <div className="-mt-1.5 -mr-2 shrink-0">{menu(row)}</div>}
       </div>

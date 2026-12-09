@@ -232,12 +232,15 @@ insert into k values ('d:joss', public.create_deal(
   p_next_action => 'Confirmer le split avec son manager', p_next_action_on => current_date + 3));
 create temp table slot as
   select starts_at, ends_at from public.negotiator_free_slots(pg_temp.k('bm')) order by starts_at limit 1;
+-- The business manager plans his call himself (PDS MIC, 20261204100101).
+select pg_temp.as_user((select email from who));
 insert into k values ('call:joss', public.plan_deal_negotiation_call(
   'Call · Joss Barelle · Assurance 30',
   (select starts_at from slot), (select ends_at from slot),
   p_deal_id => pg_temp.k('d:joss'),
   p_guests => '[{"email": "roch.delmas@management.test", "name": "Roch Delmas"}]'::jsonb,
   p_agenda => '[{"topic": "Split et crédits sur le titre", "minutes": 10}]'::jsonb));
+select pg_temp.as_user('lina.haddad@preprod.pds');
 
 -- Elio: « D'accord », title on a Catalogue master, accord validated, split 50 % --
 select pg_temp.as_user('claire.morel@preprod.pds');

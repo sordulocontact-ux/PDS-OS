@@ -14,12 +14,18 @@ export type Fact = {
 export function FactList({
   facts,
   emptyLabel,
+  hideEmpty = false,
   className,
 }: {
   facts: Fact[];
   emptyLabel?: string;
+  // Never « Non renseigné » (PRINCIPES 3): an empty fact is left out, and
+  // nothing is drawn when they all are.
+  hideEmpty?: boolean;
   className?: string;
 }) {
+  const shown = hideEmpty ? facts.filter((f) => f.value !== null && f.value !== "") : facts;
+  if (shown.length === 0) return null;
   return (
     <dl
       className={cn(
@@ -28,7 +34,7 @@ export function FactList({
         className,
       )}
     >
-      {facts.map((fact) => (
+      {shown.map((fact) => (
         <div key={fact.label} className="flex flex-col gap-0.5">
           <dt className="text-xs text-muted-foreground">{fact.label}</dt>
           <dd

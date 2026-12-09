@@ -8,7 +8,10 @@ import { FormMessage } from "@/components/auth/form-message";
 import { TextareaField } from "@/components/auth/textarea-field";
 import { DialogButton } from "@/components/ui/dialog-button";
 import { DialogFormActions } from "@/components/ui/dialog-form-actions";
+import { FormMore } from "@/components/ui/form-more";
+import { FormRows } from "@/components/ui/form-row";
 import { useWriteSubmit } from "@/components/ui/use-write-submit";
+import { RecordFormHead } from "@/components/production/record-form-head";
 import { productionQuotes } from "@/lib/i18n/fr/production-quotes";
 import { addQuote } from "@/lib/production/quotes/actions";
 
@@ -21,17 +24,15 @@ const t = fr.productionQuotes;
 export function AddQuoteButton({
   projectId,
   sheetId,
+  label = t.add,
 }: {
   projectId: string;
   sheetId: string;
+  // « Déposer le devis à sa place » in the company's waiting card.
+  label?: string;
 }) {
   return (
-    <DialogButton
-      label={t.add}
-      icon={IconPlus}
-      title={t.addTitle}
-      description={t.addDescription}
-    >
+    <DialogButton label={label} icon={IconPlus} title={t.addTitle}>
       {(close) => (
         <AddQuoteForm projectId={projectId} sheetId={sheetId} onDone={close} />
       )}
@@ -87,42 +88,51 @@ function AddQuoteForm({
     );
   }
   return (
-    <form noValidate className="flex flex-col gap-5" onSubmit={submit}>
-      <Field
-        name="label"
-        label={t.fields.label}
-        hint={t.fields.labelHint}
-        required
-        maxLength={200}
-        error={errors.label}
+    <form noValidate className="flex flex-col gap-6" onSubmit={submit}>
+      <RecordFormHead
+        idPrefix="quote"
+        nameLabel={t.fields.label}
+        nameError={errors.label}
+        amountName="amount"
+        amountLabel={t.fields.amount}
+        amountError={errors.amount}
+        requiredAmount
       />
-      <div className="grid gap-4 sm:grid-cols-2">
-        <Field
-          name="amount"
-          label={t.fields.amount}
-          required
-          inputMode="decimal"
-          suffix="€"
-          error={errors.amount}
-        />
+      <FormRows>
         <Field name="loc" label={t.fields.loc} inputMode="decimal" suffix="€" />
-      </div>
-      <Field name="deliveryOn" label={t.fields.delivery} type="date" />
-      <Field
-        name="url"
-        label={t.fields.url}
-        hint={t.fields.urlHint}
-        type="url"
-        inputMode="url"
-        placeholder="https://"
-        error={errors.url}
-      />
-      <TextareaField
-        name="note"
-        label={t.fields.note}
-        rows={2}
-        maxLength={1000}
-      />
+        <Field name="deliveryOn" label={t.fields.delivery} type="date" />
+        <FormMore
+          items={[
+            {
+              key: "url",
+              label: t.fields.url,
+              content: (
+                <Field
+                  name="url"
+                  label={t.fields.url}
+                  hint={t.fields.urlHint}
+                  type="url"
+                  inputMode="url"
+                  placeholder="https://"
+                  error={errors.url}
+                />
+              ),
+            },
+            {
+              key: "note",
+              label: t.fields.note,
+              content: (
+                <TextareaField
+                  name="note"
+                  label={t.fields.note}
+                  rows={2}
+                  maxLength={1000}
+                />
+              ),
+            },
+          ]}
+        />
+      </FormRows>
       {error && <FormMessage kind="error">{error}</FormMessage>}
       <DialogFormActions
         pending={pending}

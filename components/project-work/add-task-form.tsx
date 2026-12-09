@@ -6,7 +6,10 @@ import { OptionSelect } from "@/components/framing/option-select";
 import { useFramingAction } from "@/components/framing/use-framing-action";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
-import { Label } from "@/components/ui/label";
+import { DialogFormActions } from "@/components/ui/dialog-form-actions";
+import { FormHeadTitle } from "@/components/ui/form-head";
+import { FieldFrame, useFormLayout } from "@/components/ui/form-layout";
+import { FormRows } from "@/components/ui/form-row";
 import { createTask } from "@/lib/framing/actions/points-tasks";
 import type { Member } from "@/lib/framing/related";
 import { projectWork } from "@/lib/i18n/fr/project-work";
@@ -89,11 +92,55 @@ export function TaskForm({
   const { pending, run } = useFramingAction();
   const people = Object.fromEntries(members.map((m) => [m.personId, m.name]));
 
+  const rows = useFormLayout() === "rows";
+  const assigneeField = (
+    <FieldFrame label={t.assignee} htmlFor="new-task-assignee" required>
+      <OptionSelect
+        id="new-task-assignee"
+        required
+        label={t.assignee}
+        options={people}
+        value={assignee}
+        onChange={setAssignee}
+        fill={rows}
+      />
+    </FieldFrame>
+  );
+  const dueField = (
+    <FieldFrame label={t.dueDate} htmlFor="new-task-due" required>
+      <Input
+        id="new-task-due"
+        aria-required
+        required
+        type="date"
+        value={due}
+        onChange={(e) => setDue(e.target.value)}
+        className={rows ? "h-10 w-fit" : "w-auto"}
+      />
+    </FieldFrame>
+  );
+  const deliverableField = deliverables.length > 0 && (
+    <FieldFrame label={t.deliverable} htmlFor="new-task-deliverable">
+      <OptionSelect
+        id="new-task-deliverable"
+        label={t.deliverable}
+        options={{
+          [NO_DELIVERABLE]: t.noDeliverable,
+          ...Object.fromEntries(deliverables.map((d) => [d.id, d.title])),
+        }}
+        value={deliverable}
+        onChange={setDeliverable}
+        fill={rows}
+      />
+    </FieldFrame>
+  );
+
   return (
     <form
       aria-label={t.title}
       className={cn(
         "grid w-full gap-3",
+        rows && "gap-5",
         framed && "rounded-2xl border border-border bg-card p-4",
       )}
       onSubmit={(e) => {
@@ -118,75 +165,68 @@ export function TaskForm({
           <p className="text-xs text-muted-foreground">{t.hint}</p>
         </div>
       )}
-      <div className="grid gap-1">
-        <Label htmlFor="new-task-title" required>
-          {t.label}
-        </Label>
-        <Input
-          id="new-task-title"
-          aria-required
-          value={title}
-          maxLength={300}
-          placeholder={t.placeholder}
-          onChange={(e) => setTitle(e.target.value)}
-          autoFocus
-        />
-      </div>
-      <div className="flex flex-wrap items-end gap-3">
-        <div className="grid gap-1">
-          <Label htmlFor="new-task-assignee" required>
-            {t.assignee}
-          </Label>
-          <OptionSelect
-            id="new-task-assignee"
-            required
-            label={t.assignee}
-            options={people}
-            value={assignee}
-            onChange={setAssignee}
-          />
-        </div>
-        <div className="grid gap-1">
-          <Label htmlFor="new-task-due" required>
-            {t.dueDate}
-          </Label>
-          <Input
-            id="new-task-due"
+      {rows ? (
+        <>
+          <FormHeadTitle
+            id="new-task-title"
+            name="title"
+            label={t.label}
             aria-required
-            type="date"
-            value={due}
-            onChange={(e) => setDue(e.target.value)}
-            className="w-auto"
+            required
+            value={title}
+            maxLength={300}
+            placeholder={t.placeholder}
+            onChange={(e) => setTitle(e.target.value)}
+            autoFocus
           />
-        </div>
-        {deliverables.length > 0 && (
-          <div className="grid gap-1">
-            <Label htmlFor="new-task-deliverable">{t.deliverable}</Label>
-            <OptionSelect
-              id="new-task-deliverable"
-              label={t.deliverable}
-              options={{
-                [NO_DELIVERABLE]: t.noDeliverable,
-                ...Object.fromEntries(deliverables.map((d) => [d.id, d.title])),
-              }}
-              value={deliverable}
-              onChange={setDeliverable}
+          <FormRows>
+            {assigneeField}
+            {dueField}
+            {deliverableField}
+          </FormRows>
+          <DialogFormActions
+            pending={pending}
+            submitLabel={t.submit}
+            onCancel={onCancel}
+          />
+        </>
+      ) : (
+        <>
+          <FieldFrame label={t.label} htmlFor="new-task-title" required>
+            <Input
+              id="new-task-title"
+              aria-required
+              value={title}
+              maxLength={300}
+              placeholder={t.placeholder}
+              onChange={(e) => setTitle(e.target.value)}
+              autoFocus
             />
+          </FieldFrame>
+          <div className="flex flex-wrap items-end gap-3">
+            {assigneeField}
+            {dueField}
+            {deliverableField}
+            <div className="flex gap-2">
+              <Button
+                type="submit"
+                size="sm"
+                disabled={pending || !title.trim() || !assignee || !due}
+              >
+                {t.submit}
+              </Button>
+              <Button
+                type="button"
+                size="sm"
+                variant="ghost"
+                onClick={onCancel}
+              >
+                {t.cancel}
+              </Button>
+            </div>
           </div>
-        )}
-        <div className="flex gap-2">
-          <Button
-            type="submit"
-            size="sm"
-            disabled={pending || !title.trim() || !assignee || !due}
-          >
-            {t.submit}
-          </Button>
-          <Button type="button" size="sm" variant="ghost" onClick={onCancel}>
-            {t.cancel}
-          </Button>
-        </div>
-      </div>
+        </>
+      )}
     </form>
   );
 }

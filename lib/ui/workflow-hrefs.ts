@@ -22,10 +22,9 @@ export function workflowStepHref(
       return step === "source"
         ? routes.projectMaster(projectId)
         : routes.projectMasterStep(projectId, step === "mixing" ? "mix" : step);
+    // The entry opens the step that waits (no Plan d'action page any more).
     case "legal":
-      return step === "plan"
-        ? routes.projectLegalStep(projectId, "plan")
-        : routes.projectLegal(projectId);
+      return routes.projectLegal(projectId);
     case "marketing":
       return step === "conception"
         ? routes.projectDesign(projectId)

@@ -46,7 +46,7 @@ export async function readTreasury(horizon: number): Promise<ReadResult> {
   if (data.error) return readFailed();
   const source = {
     label: fr.assistantReadFinance.sources.treasury,
-    href: routes.financeTreasury,
+    href: routes.finance,
   };
   const treasury = computeTreasury({ ...data, today, horizon: days });
   if (!treasury) return { facts: [t.noStatement], sources: [source] };

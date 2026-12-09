@@ -170,6 +170,7 @@ export async function InfluenceCollaboration({
         email={target.contactEmail}
         members={members}
         canWrite={canWrite}
+          canValidate={canValidate}
         today={today}
       />,
     ],
@@ -240,6 +241,7 @@ export async function InfluenceCollaboration({
         payment={mine(influence.payments)[0] ?? null}
         files={files}
         canWrite={canWrite}
+        canValidate={canValidate}
         canSeeBudget={canSeeBudget}
       />,
     ],

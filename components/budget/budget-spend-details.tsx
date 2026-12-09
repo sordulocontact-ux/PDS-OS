@@ -2,13 +2,11 @@
 
 import { useEffect, useState } from "react";
 
-import { Field } from "@/components/auth/field";
 import { SupplierField } from "@/components/budget/supplier-field";
 import { VatField } from "@/components/budget/vat-field";
-import { CheckboxField } from "@/components/ui/checkbox-field";
-import { FormSection } from "@/components/ui/form-section";
-import { Label } from "@/components/ui/label";
+import { FormRow, FormRowInput } from "@/components/ui/form-row";
 import { SearchSelect } from "@/components/ui/search-select";
+import { SegmentedControl } from "@/components/ui/segmented-control";
 import { loadTaskMembers } from "@/lib/assistant/draft-record-actions";
 import { budget } from "@/lib/i18n/fr/budget";
 
@@ -56,23 +54,24 @@ export function BudgetSpendDetails({
   const set = (patch: Partial<SpendDetails>) =>
     onChange({ ...value, ...patch });
 
+  // Rows of the spend's form, in its sheet's order (30/11/2026): no
+  // « Facturation » block of its own any more.
   return (
-    <FormSection title={t.title}>
-      <div className="grid gap-5 sm:grid-cols-2">
-        <VatField
-          id="spend-vat"
-          value={value.vat}
-          amountCents={amountCents}
-          onChange={(vat) => set({ vat })}
-        />
-        <Field
-          name="spend-due-on"
-          type="date"
-          label={t.dueOn}
-          value={value.dueOn}
-          onChange={(e) => set({ dueOn: e.target.value })}
-        />
-      </div>
+    <>
+      <VatField
+        id="spend-vat"
+        value={value.vat}
+        amountCents={amountCents}
+        onChange={(vat) => set({ vat })}
+      />
+      <FormRowInput
+        id="spend-due-on"
+        name="spend-due-on"
+        type="date"
+        label={t.dueOn}
+        value={value.dueOn}
+        onChange={(e) => set({ dueOn: e.target.value })}
+      />
       <SupplierField
         contactId={value.supplierContactId}
         name={value.supplierName}
@@ -80,8 +79,7 @@ export function BudgetSpendDetails({
           set({ supplierContactId: contactId, supplierName: name })
         }
       />
-      <div className="grid gap-1.5">
-        <Label htmlFor="spend-validator">{t.validator}</Label>
+      <FormRow label={t.validator} htmlFor="spend-validator">
         <SearchSelect
           id="spend-validator"
           label={t.validator}
@@ -95,14 +93,19 @@ export function BudgetSpendDetails({
           emptyLabel={t.noMatch}
           fill
         />
-      </div>
-      <CheckboxField
-        name="spend-rebillable"
-        label={t.rebillable}
-        hint={t.rebillableHint}
-        checked={value.rebillable}
-        onChange={(rebillable) => set({ rebillable })}
-      />
-    </FormSection>
+      </FormRow>
+      <FormRow label={t.rebillable}>
+        <SegmentedControl
+          aria-label={t.rebillable}
+          className="self-start"
+          options={[
+            { value: "no", label: t.rebillableChoices.no },
+            { value: "yes", label: t.rebillableChoices.yes },
+          ]}
+          value={value.rebillable ? "yes" : "no"}
+          onChange={(choice) => set({ rebillable: choice === "yes" })}
+        />
+      </FormRow>
+    </>
   );
 }

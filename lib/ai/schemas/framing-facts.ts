@@ -70,10 +70,23 @@ export const framingFactsSchema = z.object({
       "Montant de l'enveloppe totale du projet tel qu'écrit (ex. « 15 000 euros »). Pas le plafond d'une seule dépense (un clip à 6 000 euros est une contrainte budget). Ne jamais calculer.",
     ),
   deadlines: z
-    .array(z.object({ kind: z.enum(DEADLINE_KINDS), quote }))
+    .array(
+      z.object({
+        kind: z.enum(DEADLINE_KINDS),
+        label: z
+          .string()
+          .nullish()
+          .describe(
+            "Ce qui est dû, en 1 à 4 mots repris de la citation (ex. « Tournage », « Pitch Spotify », « Sortie de Nuit claire »). Jamais la phrase entière.",
+          ),
+        quote: quote.describe(
+          "Extrait recopié mot pour mot qui contient la date ou le délai (au moins cinq mots). Ne jamais convertir ni compléter la date.",
+        ),
+      }),
+    )
     .default([])
     .describe(
-      "Échéances imposées réellement mentionnées : master_final, delivery (livraison au distributeur), release (sortie), promotion, other.",
+      "Échéances imposées : une chose à faire pour une date ou dans un délai dit (« avant le 8 janvier », « le 12/02 », « trois semaines avant sa sortie »). kind : master_final, delivery (livraison au distributeur), release (sortie), promotion, other. Pas une échéance : une phrase sans date ni délai (« les sorties se font son par son, puis la compilation » est un mode de sortie, à mettre dans decisions_made), ni une condition (« si un contrat n'est pas signé le 4 janvier, on décale le tournage » est une contrainte).",
     ),
   needs: z
     .array(

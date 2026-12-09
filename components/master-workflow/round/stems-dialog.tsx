@@ -52,7 +52,6 @@ export function StemsDialog({
       open={open}
       onOpenChange={onOpenChange}
       title={t.title(title)}
-      description={t.description}
       closeLabel={fr.dialogs.close}
     >
       {open && (

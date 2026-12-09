@@ -34,13 +34,15 @@ function statusOf(
 }
 
 /**
- * One version of a round, in the document card design (Sacha, 04/11): the
- * head « Mix V1 », who deposited it, when and on which source, its state;
- * what it corrects on the info strip (« Corrections reçues : répond à la
- * demande sur le Mix V1 »); then the file (its name in the player's
- * border), what the engineer received about it (SentRequest) and the
- * team's feedback. `children`: under the version in listening, its
- * feedback form (VersionFeedback), inside the same card.
+ * One version of a round, one card (audit Master du 04/12/2026, M-G9: a
+ * version is an object): the head « Mix V1 », who deposited it, when and
+ * on which source, its state; what it corrects on the info strip
+ * (« Corrections reçues : répond à la demande sur le Mix V1 »); then the
+ * file, what the engineer received about it (SentRequest) and the team's
+ * feedback. `children`: under the version in listening, its feedback form
+ * (VersionFeedback); `foot`: the decision at the bottom of the card —
+ * « Valider ce mix » / « Demander une modification » for the validator,
+ * « Validé par … » and « Rouvrir le mix » once validated.
  */
 export function RoundVersionCard({
   round,
@@ -48,7 +50,7 @@ export function RoundVersionCard({
   previous = null,
   engineer,
   pending = false,
-  menu = null,
+  foot = null,
   children,
 }: {
   round: RoundStepView;
@@ -58,8 +60,9 @@ export function RoundVersionCard({
   engineer: string;
   // Undecided and listened to now: its feedback comes in `children`.
   pending?: boolean;
-  // The validated version's « ⋯ » (« Rouvrir le mix »).
-  menu?: ReactNode;
+  // The decision, at the bottom of the card (the validated version's
+  // « Rouvrir le mix » with its note).
+  foot?: ReactNode;
   children?: ReactNode;
 }) {
   const label = fr.masterJourney.versionLabel[round.stage];
@@ -67,6 +70,7 @@ export function RoundVersionCard({
   const by = v.createdBy ?? engineer;
   const asked = previous ? sentOf(previous) : null;
   const status = statusOf(v, Boolean(x?.reopenedAt), round.stage);
+  const approved = v.decision === "approved" && !x?.reopenedAt;
   return (
     <DocumentCard
       name={t.versions.name(label, v.number)}
@@ -80,12 +84,7 @@ export function RoundVersionCard({
         x?.source ?? null,
       )}
       icon={IconDisc}
-      action={
-        <span className="flex items-center gap-1.5">
-          <StatusBadge tone={status.tone}>{status.label}</StatusBadge>
-          {menu}
-        </span>
-      }
+      action={<StatusBadge tone={status.tone}>{status.label}</StatusBadge>}
       change={
         asked && previous ? (
           <span className="flex flex-col gap-1">
@@ -93,7 +92,8 @@ export function RoundVersionCard({
               {t.chain.answers(
                 label,
                 previous.number,
-                formatShortDay(asked.at),
+                // « du 04/11 », never « du le 04/11 » (audit du 04/12/2026).
+                formatShortDay(asked.at, { bare: true }),
               )}
             </b>
             <span className="whitespace-pre-wrap">« {asked.text} »</span>
@@ -117,15 +117,6 @@ export function RoundVersionCard({
           // The head already says who deposited it, when and on which source.
           omit={["state", "importedBy", "importedOn"]}
         />
-        {v.decision === "approved" && !x?.reopenedAt && (
-          <p className="text-[length:var(--type-body-sm)] text-[color:var(--text-secondary)]">
-            {t.versions.approvedNote(
-              label,
-              v.decidedBy,
-              v.decidedAt ? formatShortDay(v.decidedAt) : "",
-            )}
-          </p>
-        )}
         <SentRequest version={v} engineer={engineer} />
         {x?.reopenedAt && (
           <p className="text-[length:var(--type-body-sm)]">
@@ -141,6 +132,20 @@ export function RoundVersionCard({
         )}
       </div>
       {children}
+      {(foot || approved) && (
+        <div className="flex flex-col gap-3 border-t border-[color:var(--border-hairline)] p-3.5 modern:p-4">
+          {approved && (
+            <p className="text-[length:var(--type-body-sm)] text-[color:var(--text-secondary)]">
+              {t.versions.approvedNote(
+                label,
+                v.decidedBy,
+                v.decidedAt ? formatShortDay(v.decidedAt) : "",
+              )}
+            </p>
+          )}
+          {foot}
+        </div>
+      )}
     </DocumentCard>
   );
 }

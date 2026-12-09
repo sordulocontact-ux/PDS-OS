@@ -18,7 +18,6 @@ const fr = { productionLight, productionProducer };
 
 const t = fr.productionProducer;
 const tl = fr.productionLight.choices;
-const MODES = ["direct", "call", "import"] as const;
 type Kind = OrganizationKind | "derived";
 
 export type WhoProducesDefaults = {
@@ -30,8 +29,12 @@ export type WhoProducesDefaults = {
 /**
  * « Qui produit ? » (proto pqBody): internal or external — proposed from
  * the Fiche and the Réseau —, the company when external (the one PO
- * proposes first, with why; « Créer la fiche d'une société »), how the
- * preproduction is organised, then « Confirmer ». Nothing goes outside:
+ * proposes first, with why; « Créer la fiche d'une société »), then
+ * « Confirmer ». « Comment organiser la préproduction ? » left the Devis
+ * (audit du parcours Marketing, 04/12/2026, lot 4: a fifth « exchange or
+ * direct » question): the preparation starts with PO's points (« direct »),
+ * a production call is planned from its line in Tournage; a mode chosen
+ * before is kept. Nothing goes outside:
  * the company's private link is made in « Qui fait quoi ». `defaults` (and
  * `stay`, which needs nothing here: the confirmation revalidates and the page
  * stays): opened prefilled by PO.
@@ -68,14 +71,10 @@ export function WhoProducesForm({
             ? "external"
             : "internal"),
   );
-  // A cover and teasers drawn from the clip need no preparation mode.
-  const withMode = !(variant === "cover" || kind === "derived");
   const [company, setCompany] = useState<string | null>(
     defaults?.companyId ?? suggested?.id ?? null,
   );
-  const [mode, setMode] = useState<ProductionMode | null>(
-    defaults?.mode ?? null,
-  );
+  const mode: ProductionMode = defaults?.mode ?? "direct";
   const [creating, setCreating] = useState(false);
   const [errors, setErrors] = useState<Record<string, string>>({});
   const formRef = useRef<HTMLFormElement>(null);
@@ -86,7 +85,6 @@ export function WhoProducesForm({
     const next: Record<string, string> = {};
     if (!kind) next.kind = t.errors.kind;
     if (kind === "external" && !company) next.company = t.errors.company;
-    if (withMode && !mode) next.mode = t.errors.mode;
     setErrors(next);
     const first = Object.keys(next)[0];
     if (first) {
@@ -95,7 +93,7 @@ export function WhoProducesForm({
         ?.focus();
       return;
     }
-    if (!kind || (withMode && !mode)) return;
+    if (!kind) return;
     run(() =>
       chooseProducer({
         projectId,
@@ -103,7 +101,7 @@ export function WhoProducesForm({
         organization: kind,
         companyContactId: kind === "external" ? company : null,
         fromSheetId: kind === "derived" ? (clip?.sheetId ?? null) : null,
-        mode: withMode && mode ? mode : "direct",
+        mode,
       }),
     );
   }
@@ -171,9 +169,6 @@ export function WhoProducesForm({
                   ]
           }
         />
-        <p className="text-[length:var(--type-caption)] leading-[var(--type-caption-lh)] text-[color:var(--text-secondary)]">
-          {t.proposed}
-        </p>
         <FieldError id="producer-kind-error">{errors.kind}</FieldError>
       </div>
       {kind === "external" && (
@@ -223,28 +218,6 @@ export function WhoProducesForm({
               setCompany(id);
             }}
           />
-        </div>
-      )}
-      {withMode && (
-        <div data-field="mode" className="flex flex-col gap-1.5">
-          <ChoiceCards<ProductionMode>
-            name="producer-mode"
-            legend={t.mode.legend}
-            // Required, as the company (recette 23/10, PROD-001).
-            required
-            variant="list"
-            value={mode}
-            onChange={setMode}
-            choices={MODES.map((m) => ({
-              value: m,
-              label: t.mode.choices[m].label,
-              hint: t.mode.choices[m].hint,
-            }))}
-          />
-          <p className="text-[length:var(--type-caption)] leading-[var(--type-caption-lh)] text-[color:var(--text-secondary)]">
-            {t.mode.nothingOutside}
-          </p>
-          <FieldError id="producer-mode-error">{errors.mode}</FieldError>
         </div>
       )}
       {count > 0 && (

@@ -2,6 +2,7 @@ import { StatusBadge } from "@/components/ui/status-badge";
 import { cn } from "@/lib/utils";
 
 import { ModuleCrumbs, type ModuleCrumb } from "./module-crumbs";
+import { ModuleMenuSlot } from "./module-menu-slot";
 import { StepWhyProvider } from "./step-why";
 import { ModuleFacts, type ModuleFact } from "./module-facts";
 import { SubModuleTabs, type SubModuleTab } from "./sub-module-tabs";
@@ -100,15 +101,17 @@ export function ModuleHeader({
           ) : (
             heading
           )}
-          {(meta || status || actions) && (
-            <div className="flex flex-wrap items-center gap-2.5">
-              {meta}
-              {status && (
-                <StatusBadge tone={status.tone}>{status.label}</StatusBadge>
-              )}
-              <StepWhyProvider why={why ?? null}>{actions}</StepWhyProvider>
-            </div>
-          )}
+          {/* After the actions, an empty slot where a step portals its own
+              « ⋯ » (« Signaler un blocage », « Noter une information »:
+              StepTools); the row hides while it holds nothing else. */}
+          <div className="flex flex-wrap items-center gap-2.5 [&:has(>[data-module-menu]:only-child:empty)]:hidden">
+            {meta}
+            {status && (
+              <StatusBadge tone={status.tone}>{status.label}</StatusBadge>
+            )}
+            <StepWhyProvider why={why ?? null}>{actions}</StepWhyProvider>
+            <ModuleMenuSlot />
+          </div>
         </div>
         {/* Right under the title (« Échéance du projet … »), not a block of
             its own 20 px below the line of buttons (Sacha, 29/11/2026). */}

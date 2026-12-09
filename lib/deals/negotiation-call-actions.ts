@@ -89,10 +89,11 @@ async function attachMeet(input: {
 }
 
 /**
- * « Caler le call » (Ibé 18/11/2026): the project's owner plans the call
- * of negotiation between the deal's negotiator and the artist's side, on a
- * deal or on a participation without one (its deal opened and given by the
- * same gesture). The database decides who may and writes the call, its
+ * « Caler le call » (Ibé 18/11/2026): the deal's negotiator or the
+ * direction plans the call of negotiation with the artist's side (never the
+ * project's owner since the PDS MIC process, 20261204100101), on a deal or,
+ * for the direction, on a participation without one (its deal opened and
+ * given by the same gesture). The database decides who may and writes the call, its
  * guests, the deal's stage (plan_deal_negotiation_call); the page stays.
  */
 export async function planNegotiationCall(

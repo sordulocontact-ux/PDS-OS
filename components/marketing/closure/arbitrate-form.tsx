@@ -6,8 +6,8 @@ import { Field } from "@/components/auth/field";
 import { FormMessage } from "@/components/auth/form-message";
 import { TextareaField } from "@/components/auth/textarea-field";
 import { OptionSelect } from "@/components/projects/option-select";
-import { ChoiceCards } from "@/components/ui/choice-cards";
 import { DialogFormActions } from "@/components/ui/dialog-form-actions";
+import { FormRows } from "@/components/ui/form-row";
 import { useWriteSubmit } from "@/components/ui/use-write-submit";
 import { marketingReview } from "@/lib/i18n/fr/marketing-review";
 import { arbitrateReserve } from "@/lib/marketing/closure/reserve-actions";
@@ -59,7 +59,7 @@ export function ArbitrateForm({
 
   return (
     <form
-      className="flex flex-col gap-5"
+      className="flex flex-col gap-4"
       onSubmit={(event) => {
         event.preventDefault();
         const data = new FormData(event.currentTarget);
@@ -79,31 +79,27 @@ export function ArbitrateForm({
         );
       }}
     >
-      <ChoiceCards
-        name="decision"
-        legend={t.decision}
-        value={decision}
-        onChange={setDecision}
-        choices={decisions.map((d) => ({
-          value: d,
-          label: t.decisions[d],
-          hint: t.decisionHints[d],
-        }))}
-      />
-      {decision === "follow_up" && (
-        <>
-          <OptionSelect
-            id={`arbitrate-${reserveId}-person`}
-            name="person"
-            label={t.followUpPerson}
-            required
-            items={{
-              [NONE]: t.choosePerson,
-              ...Object.fromEntries(members.map((m) => [m.personId, m.name])),
-            }}
-            defaultValue={current.personId ?? NONE}
-          />
-          <div className="grid gap-5 sm:grid-cols-2">
+      <FormRows>
+        <OptionSelect
+          name="decision"
+          label={t.decision}
+          items={Object.fromEntries(decisions.map((d) => [d, t.decisions[d]]))}
+          defaultValue={decision}
+          onValueChange={(v) => setDecision(v as ReserveDecision)}
+        />
+        {decision === "follow_up" && (
+          <>
+            <OptionSelect
+              id={`arbitrate-${reserveId}-person`}
+              name="person"
+              label={t.followUpPerson}
+              required
+              items={{
+                [NONE]: t.choosePerson,
+                ...Object.fromEntries(members.map((m) => [m.personId, m.name])),
+              }}
+              defaultValue={current.personId ?? NONE}
+            />
             <Field
               id={`arbitrate-${reserveId}-due`}
               name="dueOn"
@@ -121,32 +117,32 @@ export function ArbitrateForm({
               maxLength={200}
               defaultValue={current.channel ?? ""}
             />
-          </div>
-        </>
-      )}
-      {decision === "duplicate" && (
-        <OptionSelect
-          id={`arbitrate-${reserveId}-duplicate`}
-          name="duplicateOf"
-          label={t.duplicateOf}
-          required
-          items={{
-            [NONE]: t.chooseReserve,
-            ...Object.fromEntries(others.map((o) => [o.id, o.label])),
-          }}
-          defaultValue={NONE}
+          </>
+        )}
+        {decision === "duplicate" && (
+          <OptionSelect
+            id={`arbitrate-${reserveId}-duplicate`}
+            name="duplicateOf"
+            label={t.duplicateOf}
+            required
+            items={{
+              [NONE]: t.chooseReserve,
+              ...Object.fromEntries(others.map((o) => [o.id, o.label])),
+            }}
+            defaultValue={NONE}
+          />
+        )}
+        <TextareaField
+          id={`arbitrate-${reserveId}-reason`}
+          name="reason"
+          label={t.reason}
+          hint={needsReason ? t.reasonRequired : undefined}
+          aria-required={needsReason || undefined}
+          rows={2}
+          maxLength={1000}
+          defaultValue={current.reason ?? ""}
         />
-      )}
-      <TextareaField
-        id={`arbitrate-${reserveId}-reason`}
-        name="reason"
-        label={t.reason}
-        hint={needsReason ? t.reasonRequired : undefined}
-        aria-required={needsReason || undefined}
-        rows={2}
-        maxLength={1000}
-        defaultValue={current.reason ?? ""}
-      />
+      </FormRows>
       <FormMessage kind="error">{error}</FormMessage>
       <DialogFormActions
         pending={pending}

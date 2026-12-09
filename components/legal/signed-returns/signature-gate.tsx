@@ -1,5 +1,8 @@
 "use client";
 
+import { FactSourceHint } from "@/components/ui/fact-source-hint";
+import { formatShortInstant } from "@/lib/utils/day";
+
 import { useState } from "react";
 
 import { FieldError } from "@/components/auth/form-message";
@@ -75,11 +78,27 @@ export function SignatureGate({
   return (
     <div className="flex flex-col gap-3">
       <div className="flex flex-col gap-1">
-        <CheckboxField
-          label={t.checkBox(person)}
-          checked={checked}
-          onChange={setChecked}
-        />
+        <div className="flex items-start gap-1.5">
+          <CheckboxField
+            label={t.checkBox(person)}
+            checked={checked}
+            onChange={setChecked}
+          />
+          {/* What the former grid « Vérification de la signature » said, true
+              by construction (the version sent is the one validated, the
+              signer is the link's, PDS signed), behind its ⓘ (audit du
+              Juridique du 04/12/2026, G10). */}
+          <FactSourceHint
+            label={[
+              t.checkSignerValue(person),
+              t.checkPdsDone(
+                countersign.by ?? direction,
+                formatShortInstant(countersign.at),
+              ),
+              t.checkDevicesValue(person),
+            ].join(" · ")}
+          />
+        </div>
         {tried && !checked && (
           <FieldError id="signature-check">{t.checkMissing}</FieldError>
         )}

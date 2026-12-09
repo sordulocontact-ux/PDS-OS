@@ -38,6 +38,8 @@ export const decisions = {
 
   decision: {
     title: "Votre décision",
+    // The « ⋯ » of the rarer outcomes (DecisionPanel `reasonInDialog`).
+    more: "Autres décisions",
     comment: "Commentaire",
     commentHint: "Obligatoire pour des réserves ou une modification",
     commentRequired:

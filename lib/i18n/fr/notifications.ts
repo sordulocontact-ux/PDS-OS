@@ -227,12 +227,35 @@ export const notifications = {
     deal_memo_changes_requested: (actor: string, project: string) =>
       `${actor} demande des modifications au deal memo${dealOf(project)} : voyez pourquoi.`,
     deal_memo_validated: (actor: string, project: string) =>
-      `${actor} a validé le deal memo${dealOf(project)} : renvoyez l'accord.`,
+      `${actor} vient de valider le deal memo${dealOf(project)}, vous pouvez lancer l'envoi.`,
     deal_memo_sent: (actor: string, project: string) =>
       `${actor} a renvoyé l'accord validé${dealOf(project)}.`,
+    // The counterpart's answer to a memo PDS wrote (20261202150101).
+    deal_memo_replied: (actor: string, project: string) =>
+      `${actor} a noté la réponse au deal memo${dealOf(project)}.`,
+    deal_memo_reply_received: (_actor: string, project: string) =>
+      `Une réponse au deal memo est arrivée par e-mail${dealOf(project)} : à vérifier.`,
+    deal_memo_reminders_done: (_actor: string, project: string) =>
+      `Dernière relance du deal memo envoyée${dealOf(project)} : toujours sans réponse.`,
+    // The negotiation objective (20261201130101).
+    deal_objective_submitted: (actor: string, project: string) =>
+      `${actor} a écrit l'objectif de négociation${dealOf(project)} : à valider.`,
+    deal_objective_validated: (actor: string, project: string) =>
+      `${actor} a validé l'objectif de négociation${dealOf(project)}.`,
+    deal_objective_changes_requested: (actor: string, project: string) =>
+      `${actor} demande une modification de l'objectif de négociation${dealOf(project)} : voyez pourquoi.`,
     // A call of his deal planned by someone else: to the negotiator.
     deal_call_planned: (actor: string, project: string) =>
       `${actor} vous a calé un call pour un deal${dealOf(project)}.`,
+    // The PDS MIC process (20261204100101).
+    deals_transmitted: (actor: string, project: string) =>
+      `${actor} vous transmet des artistes à contacter${dealOf(project)}.`,
+    deal_due_soon: (_actor: string, project: string) =>
+      `Date limite proche pour un deal${dealOf(project)} : le retour est attendu d'ici deux jours.`,
+    deal_overdue: (_actor: string, project: string) =>
+      `Date limite dépassée pour un deal${dealOf(project)} : relancez ou dites où il en est.`,
+    project_contracts_due: (_actor: string, project: string) =>
+      `Échéance des contrats de « ${project} » : tous ne sont pas encore signés avant le tournage.`,
     // A selection of artists handed over (lot 4 of docs/pds-mic-plan.md):
     // no project yet.
     selection_transmitted: (actor: string, selection: string) =>

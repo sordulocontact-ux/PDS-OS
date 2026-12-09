@@ -16,6 +16,14 @@ import {
   QUESTIONS,
   type Dimension,
 } from "@/lib/framing/dimensions";
+import {
+  FIELD_DIMENSION,
+  briefModel,
+  isBriefFieldKey,
+  snapshotFields,
+  type BriefSnapshotField,
+} from "@/lib/framing/brief-form";
+import { deadlineName, deadlineWhenText } from "@/lib/framing/deadline-when";
 import type { FramingKnowledge } from "@/lib/framing/knowledge";
 import { legalPartyBoard } from "@/lib/framing/legal-parties";
 import { partyDocument, partyLineText } from "@/lib/framing/legal-party-words";
@@ -51,7 +59,10 @@ export type BriefSummary = {
 
 export type BriefSnapshot = {
   // 2 (11/10/2026): summary, initial values, qualified legal parties.
-  schema: 1 | 2;
+  // 3 (04/12/2026): `brief`, the lines of the Brief form as sent (the new
+  // Cadrage, lib/framing/brief-form.ts); `dimensions` kept for the readers
+  // of the six dimensions (Stratégie, requests, PDF of older versions).
+  schema: 1 | 2 | 3;
   project: { title: string; kind: string; artist: string };
   dimensions: Array<{
     dimension: Dimension;
@@ -60,6 +71,7 @@ export type BriefSnapshot = {
   }>;
   sources: string[];
   summary?: BriefSummary;
+  brief?: BriefSnapshotField[];
 };
 
 /** The confirmed lines of a list question, in words. */
@@ -100,8 +112,7 @@ export function linesOf(
         .map((c) => c.text);
     case "deadlines":
       return confirmed(k.deadlines).map(
-        (d) =>
-          `${d.kind === "other" && d.label ? d.label : t.deadlineKinds[d.kind as keyof typeof t.deadlineKinds]} · ${d.due_date ? formatBriefDate(d.due_date) : t.guide.deadlines.noDate}${d.confidence === "estimated" ? ` · ${t.guide.deadlines.confidences.estimated.toLowerCase()}` : ""}`,
+        (d) => `${deadlineName(d)} : ${deadlineWhenText(d, { inline: true })}`,
       );
     case "team": {
       const roles = fr.framingGuide.team.roles as Record<string, string>;
@@ -131,17 +142,13 @@ export function linesOf(
     }
     case "parties": {
       // Each party with its contract, its state and its responsible
-      // (PROJ-BUG-03; PDS MIC 3, 02); a role nobody holds is said once,
-      // never turned into a party.
+      // (PROJ-BUG-03; PDS MIC 3, 02); a role nobody holds is never turned
+      // into a party, and is said by the team's « Ressources manquantes »,
+      // not here a second time (Sacha, 03/12/2026).
       const board = legalPartyBoard(k);
       const nameOf = (personId: string) =>
         k.framing.members.find((m) => m.personId === personId)?.name ?? null;
-      return [
-        ...board.lines.map((line) => partyLineText(line, nameOf)),
-        ...(board.unassignedRoles.length
-          ? [t.parties.unassigned(board.unassignedRoles)]
-          : []),
-      ];
+      return board.lines.map((line) => partyLineText(line, nameOf));
     }
     default:
       return [];
@@ -186,8 +193,10 @@ export function buildBriefSnapshot(k: FramingKnowledge): BriefSnapshot {
   }));
   for (const call of k.framing.reports)
     sources.add(fr.framingGuide.brief.callTitle(call.callTitle));
+  const brief = snapshotFields(briefModel(k, assessment));
+  for (const f of brief) if (f.source) sources.add(f.source);
   return {
-    schema: 2,
+    schema: 3,
     project: {
       title: k.project.title,
       kind: projectKindLabel({
@@ -200,6 +209,7 @@ export function buildBriefSnapshot(k: FramingKnowledge): BriefSnapshot {
     dimensions,
     sources: [...sources],
     summary: summaryOf(k, assessment),
+    brief,
   };
 }
 
@@ -301,7 +311,11 @@ function summaryOf(
 /** A stored version's content, read back defensively (it is JSON). */
 export function snapshotOf(content: unknown): BriefSnapshot | null {
   const s = content as Partial<BriefSnapshot> | null;
-  if (!s || (s.schema !== 1 && s.schema !== 2) || !Array.isArray(s.dimensions))
+  if (
+    !s ||
+    (s.schema !== 1 && s.schema !== 2 && s.schema !== 3) ||
+    !Array.isArray(s.dimensions)
+  )
     return null;
   return s as BriefSnapshot;
 }
@@ -333,6 +347,24 @@ export function briefChanges(
   previous: BriefSnapshot,
   next: BriefSnapshot,
 ): BriefChange[] {
+  // Two versions of the Brief form: its lines, as the direction read them.
+  if (previous.brief && next.brief) {
+    const before = new Map(previous.brief.map((f) => [f.key, f]));
+    const none = fr.framingIntel.notProvided;
+    return next.brief.flatMap((f) => {
+      const old = before.get(f.key);
+      if (!isBriefFieldKey(f.key) || (old?.value ?? null) === f.value)
+        return [];
+      return [
+        {
+          dimension: FIELD_DIMENSION[f.key],
+          label: f.label,
+          before: old?.value ?? none,
+          after: f.value ?? none,
+        },
+      ];
+    });
+  }
   return DIMENSIONS.flatMap((dimension) => {
     const before = previous.dimensions.find((d) => d.dimension === dimension);
     const after = next.dimensions.find((d) => d.dimension === dimension);

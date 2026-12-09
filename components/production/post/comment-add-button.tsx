@@ -37,7 +37,6 @@ export function CommentAddButton({
         open={open}
         onOpenChange={setOpen}
         title={t.comments.addTitle(name)}
-        description={t.comments.addDescription}
         closeLabel={t.close}
       >
         <CommentForm

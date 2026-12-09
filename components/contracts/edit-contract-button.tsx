@@ -21,7 +21,6 @@ export function EditContractButton({ contractId }: { contractId: string }) {
       icon={IconPenWriting2}
       variant="outline"
       title={t.editTitle}
-      description={t.editDescription}
       closeLabel={t.close}
       load={() => loadContractEdit(contractId)}
     >

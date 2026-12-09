@@ -6,6 +6,10 @@ import { Field } from "@/components/auth/field";
 import { FieldError } from "@/components/auth/form-message";
 import { OptionSelect } from "@/components/projects/option-select";
 import { Button } from "@/components/ui/button";
+import { FormHeadTitle } from "@/components/ui/form-head";
+import { FormLayoutProvider } from "@/components/ui/form-layout";
+import { FormMore } from "@/components/ui/form-more";
+import { FormRows } from "@/components/ui/form-row";
 import { useWriteSubmit } from "@/components/ui/use-write-submit";
 import { addDesignDeliverable } from "@/lib/design/actions/home";
 import { ADDITION_ORIGINS, type AdditionOrigin } from "@/lib/design/intentions";
@@ -79,79 +83,96 @@ export function AddDeliverableForm({
     );
   };
   return (
-    <form
-      noValidate
-      className="flex flex-col gap-3 rounded-xl bg-[var(--surface-soft)] p-3.5 modern:p-4"
-      onSubmit={(e) => {
-        e.preventDefault();
-        submit(e.currentTarget);
-      }}
-    >
-      <div className="grid gap-3 sm:grid-cols-2">
-        <Field
+    <FormLayoutProvider layout="rows">
+      <form
+        noValidate
+        className="flex flex-col gap-3 rounded-xl bg-[var(--surface-soft)] p-3.5 modern:p-4"
+        onSubmit={(e) => {
+          e.preventDefault();
+          submit(e.currentTarget);
+        }}
+      >
+        <FormHeadTitle
           name="title"
           label={t.name}
           placeholder={t.namePlaceholder}
           defaultValue={initial.title}
-          required
           error={errors.title}
           maxLength={200}
         />
-        <Field
-          name="format"
-          label={t.format}
-          placeholder={t.formatPlaceholder}
-          defaultValue={initial.format}
-          maxLength={200}
-        />
-        <OptionSelect
-          name="origin"
-          label={t.origin}
-          items={Object.fromEntries(
-            ADDITION_ORIGINS.map((o) => [o, t.origins[o]]),
+        <FormRows>
+          <OptionSelect
+            name="origin"
+            label={t.origin}
+            items={Object.fromEntries(
+              ADDITION_ORIGINS.map((o) => [o, t.origins[o]]),
+            )}
+            defaultValue={origin}
+            onValueChange={(v) => setOrigin(v as AdditionOrigin)}
+          />
+          {origin === "call" && (
+            <OptionSelect
+              name="callId"
+              label={t.call}
+              placeholder={t.callPlaceholder}
+              items={Object.fromEntries(calls.map((c) => [c.id, c.title]))}
+              required
+              error={errors.callId}
+            />
           )}
-          defaultValue={origin}
-          onValueChange={(v) => setOrigin(v as AdditionOrigin)}
-        />
-        <Field
-          name="note"
-          label={t.why}
-          placeholder={t.whyPlaceholder}
-          defaultValue={initial.note}
-          required
-          error={errors.note}
-          maxLength={1000}
-        />
-        {origin === "call" && (
-          <OptionSelect
-            name="callId"
-            label={t.call}
-            placeholder={t.callPlaceholder}
-            items={Object.fromEntries(calls.map((c) => [c.id, c.title]))}
+          {origin === "strategy_decision" && (
+            <OptionSelect
+              name="leverId"
+              label={t.lever}
+              placeholder={t.leverPlaceholder}
+              items={Object.fromEntries(levers.map((l) => [l.id, l.label]))}
+              required
+              error={errors.leverId}
+            />
+          )}
+          <Field
+            name="note"
+            label={t.why}
+            placeholder={t.whyPlaceholder}
+            defaultValue={initial.note}
             required
-            error={errors.callId}
+            error={errors.note}
+            maxLength={1000}
           />
-        )}
-        {origin === "strategy_decision" && (
-          <OptionSelect
-            name="leverId"
-            label={t.lever}
-            placeholder={t.leverPlaceholder}
-            items={Object.fromEntries(levers.map((l) => [l.id, l.label]))}
-            required
-            error={errors.leverId}
+          <FormMore
+            items={[
+              {
+                key: "format",
+                label: t.format,
+                filled: Boolean(initial.format),
+                content: (
+                  <Field
+                    name="format"
+                    label={t.format}
+                    placeholder={t.formatPlaceholder}
+                    defaultValue={initial.format}
+                    maxLength={200}
+                  />
+                ),
+              },
+            ]}
           />
-        )}
-      </div>
-      <FieldError id="add-deliverable-error">{error ?? undefined}</FieldError>
-      <div className="flex flex-wrap gap-2">
-        <Button type="submit" size="sm" disabled={pending} aria-busy={pending}>
-          {t.submit}
-        </Button>
-        <Button type="button" variant="ghost" size="sm" onClick={onClose}>
-          {t.cancel}
-        </Button>
-      </div>
-    </form>
+        </FormRows>
+        <FieldError id="add-deliverable-error">{error ?? undefined}</FieldError>
+        <div className="flex flex-wrap gap-2">
+          <Button
+            type="submit"
+            size="sm"
+            disabled={pending}
+            aria-busy={pending}
+          >
+            {t.submit}
+          </Button>
+          <Button type="button" variant="ghost" size="sm" onClick={onClose}>
+            {t.cancel}
+          </Button>
+        </div>
+      </form>
+    </FormLayoutProvider>
   );
 }

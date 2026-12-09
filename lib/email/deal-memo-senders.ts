@@ -79,3 +79,14 @@ export async function filedMemoIds(
   }
   return known;
 }
+
+/** Each deal → its contacts' addresses (the reverse of `dealsBySender`). */
+export function contactsOf(
+  bySender: Map<string, string[]>,
+): Map<string, string[]> {
+  const byDeal = new Map<string, string[]>();
+  for (const [address, dealIds] of bySender)
+    for (const id of dealIds)
+      byDeal.set(id, [...(byDeal.get(id) ?? []), address]);
+  return byDeal;
+}
