@@ -49,12 +49,9 @@ export const pdsMic = {
     },
   },
 
-  // « Transmettre au business manager » from a collective's titles.
+  // The fields of « Modifier les deals » (12/12/2026; its action, title and
+  // toast are deals.editDeals) and the deadline's line.
   transmit: {
-    action: "Transmettre au business manager",
-    // The selection bar on a phone.
-    actionShort: "Transmettre",
-    title: "Transmettre au business manager",
     negotiator: "Business manager",
     negotiatorPlaceholder: "Choisir le business manager",
     dueOn: "Date limite",
@@ -66,9 +63,6 @@ export const pdsMic = {
     // The accord column and the side sheet: the date the negotiator
     // answers by.
     dueLine: "Date limite",
-    submit: "Transmettre",
-    done: (count: number, name: string) =>
-      `${plural(count, "artiste transmis", "artistes transmis")} à ${name}`,
     errors: {
       participationsRequired: "Cochez au moins un artiste.",
       negotiatorRequired: "Choisissez qui négocie.",

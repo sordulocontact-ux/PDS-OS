@@ -16,10 +16,7 @@ import type {
   BoardRow,
 } from "@/components/projects/titles/board-rows";
 import { PlanCallDialog } from "@/components/projects/titles/recap-edits";
-import {
-  AccordStage,
-  accordDue,
-} from "@/components/projects/titles/recap-facts";
+import { AccordStage } from "@/components/projects/titles/recap-facts";
 import { Button } from "@/components/ui/button";
 import {
   SheetBlock,
@@ -30,6 +27,7 @@ import { dealCalls } from "@/lib/i18n/fr/deal-calls";
 import { pdsMic } from "@/lib/i18n/fr/pds-mic";
 import { projectTitles } from "@/lib/i18n/fr/project-titles";
 import type { RecapParticipation } from "@/lib/projects/recap-rules";
+import { negotiationDue } from "@/lib/projects/title-lines-steps-rules";
 import { cn } from "@/lib/utils";
 import { formatDay, formatShortDay } from "@/lib/utils/day";
 
@@ -46,7 +44,10 @@ export function AccordBlock({ row, ctx }: Props & { ctx: BoardContext }) {
   const accord = row.participation.recap.accord;
   const [calling, setCalling] = useState(false);
   const plan = rowPlansCall(row, ctx.call);
-  const due = accord ? accordDue(accord, ctx.today) : null;
+  // The row's Négociation date limit (the deal's, else the project's S-3).
+  const due = accord
+    ? negotiationDue(accord, ctx.steps.schedule, ctx.today)
+    : null;
   if (!accord || (!accord.stage && !plan)) return null;
   const negotiator =
     accord.negotiator ??

@@ -21,10 +21,13 @@ export function FollowFilter({
   listId,
   counts,
   current,
+  params,
 }: {
   listId: string;
   counts: NetworkListCounts;
   current: NetworkListReply | null;
+  // The page's other filter (`?metier=`), kept by each segment.
+  params?: Record<string, string | null>;
 }) {
   const t = fr.networkLists.follow;
   const total = counts.to_contact + counts.contacted + counts.replied;
@@ -40,13 +43,16 @@ export function FollowFilter({
         {
           key: "all",
           label: label(t.all, total),
-          href: networkListRoutes.list(listId),
+          href: viewHref(networkListRoutes.list(listId), { ...params }),
           current: current === null,
         },
         ...NETWORK_LIST_REPLIES.map((reply) => ({
           key: reply,
           label: label(t[reply], counts[reply]),
-          href: viewHref(networkListRoutes.list(listId), { suivi: reply }),
+          href: viewHref(networkListRoutes.list(listId), {
+            ...params,
+            suivi: reply,
+          }),
           current: current === reply,
         })),
       ]}

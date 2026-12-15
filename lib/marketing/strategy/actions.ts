@@ -4,7 +4,13 @@ import { z } from "zod";
 
 import { saveField } from "@/lib/framing/actions/brief";
 import { fr } from "@/lib/i18n/fr";
-import { PLANCHE_TYPES, typeFamily } from "@/lib/marketing/planche/types";
+import {
+  endAfter,
+  PLANCHE_TYPES,
+  TIMING_KINDS,
+  typeFamily,
+  type TimingKind,
+} from "@/lib/marketing/planche/types";
 import { dbWrite } from "@/lib/strategy/write";
 import { createClient } from "@/lib/supabase/server";
 import type { WriteResult } from "@/lib/utils/write-result";
@@ -18,6 +24,7 @@ import {
   ownedProject,
   setEstimate,
   writeDone,
+  type Dates,
   type Target,
 } from "./action-rows";
 
@@ -50,15 +57,47 @@ const Ref = z
     id: z.uuid().optional(),
   })
   .strict();
-const Row = z.object({
-  ref: Ref,
-  name: z.string().trim().min(1).max(200),
-  type: z.enum(PLANCHE_TYPES),
-  releaseId: z.uuid().nullable(),
-  offsetDays: z.number().int().min(-365).max(365).nullable(),
-  budgetCents: z.number().int().min(0).max(100_000_000).nullable(),
-});
+const Offset = z.number().int().min(-365).max(365);
+const Row = z
+  .object({
+    ref: Ref,
+    name: z.string().trim().min(1).max(200),
+    type: z.enum(PLANCHE_TYPES),
+    releaseId: z.uuid().nullable(),
+    offsetDays: Offset.nullable(),
+    // Its sort and a period's end (12/12/2026); left out: kept as stored.
+    timing: z.enum(TIMING_KINDS).optional(),
+    endOffsetDays: Offset.nullable().optional(),
+    budgetCents: z.number().int().min(0).max(100_000_000).nullable(),
+  })
+  .refine(
+    (r) =>
+      r.endOffsetDays == null ||
+      (r.offsetDays !== null && r.endOffsetDays >= r.offsetDays),
+  );
 export type BriefRowInput = z.input<typeof Row>;
+
+/** The days written for an action: its release and J-n, and — when its
+ * sort is given — its sort and a period's end (a dated period without one
+ * runs DEFAULT_PERIOD_DAYS; « À dater », none). */
+function datesOf(
+  releaseId: string | null,
+  offsetDays: number | null,
+  timing?: TimingKind,
+  end?: number | null,
+): Dates {
+  const dates: Dates = {
+    release_id: releaseId,
+    release_offset_days: offsetDays,
+  };
+  if (timing === undefined) return dates;
+  return {
+    ...dates,
+    timing_kind: timing,
+    release_end_offset_days:
+      timing === "period" ? endAfter(offsetDays, end ?? null) : null,
+  };
+}
 
 async function organizationOf(projectId: string) {
   const supabase = await createClient();
@@ -87,7 +126,7 @@ export async function saveBriefAction(
   const p = await organizationOf(projectId);
   if (!p) return invalid;
   const supabase = await createClient();
-  const dates = { release_id: r.releaseId, release_offset_days: r.offsetDays };
+  const dates = datesOf(r.releaseId, r.offsetDays, r.timing, r.endOffsetDays);
   const row = { name: r.name, type: r.type, dates };
   const content = typeFamily(r.type) === "content";
   const id = r.ref.id ?? "";
@@ -195,21 +234,29 @@ export async function saveBriefAction(
 
 /** An action moved on the frieze or from the keyboard (« Annuler » moves it
  * back the same way): its release (« Pour ») and its J-n, null in « À
- * dater ». A need of the Cadrage is kept by saveBriefAction. */
+ * dater »; a period with its end (moved as a block, or stretched). A need
+ * of the Cadrage is kept by saveBriefAction. */
 export async function moveBriefAction(
   projectId: string,
   ref: { kind: "deliverable" | "lever"; id: string },
   releaseId: string | null,
   offsetDays: number | null,
+  timing?: { kind: TimingKind; end: number | null },
 ): Promise<WriteResult> {
+  const day = (n: number | null) =>
+    n === null || (Number.isInteger(n) && Math.abs(n) <= 365);
   const ok =
     uuid.safeParse(ref.id).success &&
     (releaseId === null || uuid.safeParse(releaseId).success) &&
-    (offsetDays === null ||
-      (Number.isInteger(offsetDays) && Math.abs(offsetDays) <= 365));
+    day(offsetDays) &&
+    (timing === undefined ||
+      ((TIMING_KINDS as readonly string[]).includes(timing.kind) &&
+        day(timing.end) &&
+        (timing.end === null ||
+          (offsetDays !== null && timing.end >= offsetDays))));
   if (!ok || !(await ownedProject(projectId))) return invalid;
   const supabase = await createClient();
-  const dates = { release_id: releaseId, release_offset_days: offsetDays };
+  const dates = datesOf(releaseId, offsetDays, timing?.kind, timing?.end);
   const { error } =
     ref.kind === "deliverable"
       ? await supabase

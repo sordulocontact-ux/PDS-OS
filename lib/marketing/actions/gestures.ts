@@ -8,6 +8,7 @@ import { DEFAULT_PITCH_PLATFORMS } from "@/lib/activations/pitch/model";
 import { isPlatform } from "@/lib/design/sheet-fields";
 import { routes } from "@/lib/auth/redirects";
 import { fr } from "@/lib/i18n/fr";
+import { isTimingKind, type TimingKind } from "@/lib/marketing/planche/types";
 import { todayInParis } from "@/lib/insights/dates";
 import { withOutcome } from "@/lib/journey/outcome";
 import { canEditProject } from "@/lib/projects/edit-access";
@@ -29,7 +30,10 @@ const t = fr.marketingActions;
 const invalid = { ok: false as const, error: fr.framing.errors.invalid_input };
 
 async function ownedAction(projectId: string, actionId: string) {
-  if (!z.uuid().safeParse(projectId).success || !z.uuid().safeParse(actionId).success)
+  if (
+    !z.uuid().safeParse(projectId).success ||
+    !z.uuid().safeParse(actionId).success
+  )
     return null;
   const access = await requireApproved();
   const project = await getProject(projectId);
@@ -50,7 +54,9 @@ export async function startActionFiche(
   const { action } = found;
   return withOutcome(projectId, ["marketing"], t.todo.startFiche, async () => {
     const supabase = await createClient();
-    const started = await supabase.rpc("start_design", { p_project_id: projectId });
+    const started = await supabase.rpc("start_design", {
+      p_project_id: projectId,
+    });
     if (started.error) return dbWrite(started.error);
     if (!action.refs.designDeliverableId) {
       const { data: org } = await supabase
@@ -116,7 +122,9 @@ export async function startActionActivation(
           mode: kind === "influence" || kind === "press" ? "internal" : null,
           title: action.name,
           description: action.description,
-          source_kind: action.refs.strategyDeliverableId ? "deliverable" : "lever",
+          source_kind: action.refs.strategyDeliverableId
+            ? "deliverable"
+            : "lever",
           deliverable_id: action.refs.strategyDeliverableId,
           lever_id: action.refs.leverIds[0] ?? null,
           owner_person_id: access.personId,
@@ -147,26 +155,36 @@ export async function startActionActivation(
   );
 }
 
+const dayShift = (n: number | null | undefined) =>
+  n == null || (Number.isInteger(n) && Math.abs(n) <= 365);
+
 /**
  * A card moved on the Marketing page's Planche (decision of 05/12/2026):
  * after the Stratégie's validation the owner dates or moves an action
- * without going back through the direction — its release and its J-n only
- * (move_marketing_action checks the owner and the validated Stratégie).
- * Adding, removing or changing a budget still goes through the Brief.
+ * without going back through the direction — its release and its J-n, its
+ * sort and a period's end (12/12/2026; `timing` undefined keeps its sort,
+ * `endOffsetDays` undefined a period's length). move_marketing_action
+ * checks the owner and the validated Stratégie. Adding, removing or
+ * changing a budget still goes through the Brief.
  */
 export async function moveMarketingAction(
   projectId: string,
   ref: { kind: "deliverable" | "lever"; id: string },
   releaseId: string | null,
   offsetDays: number | null,
+  timing?: TimingKind,
+  endOffsetDays?: number | null,
 ): Promise<WriteResult> {
   const ok =
     z.uuid().safeParse(projectId).success &&
     (ref.kind === "deliverable" || ref.kind === "lever") &&
     z.uuid().safeParse(ref.id).success &&
     (releaseId === null || z.uuid().safeParse(releaseId).success) &&
-    (offsetDays === null ||
-      (Number.isInteger(offsetDays) && Math.abs(offsetDays) <= 365));
+    dayShift(offsetDays) &&
+    dayShift(endOffsetDays) &&
+    (timing === undefined || isTimingKind(timing)) &&
+    (endOffsetDays == null ||
+      (offsetDays !== null && endOffsetDays >= offsetDays));
   if (!ok) return invalid;
   await requireApproved();
   const supabase = await createClient();
@@ -175,6 +193,8 @@ export async function moveMarketingAction(
     p_id: ref.id,
     p_release_id: releaseId,
     p_offset_days: offsetDays,
+    p_end_offset_days: endOffsetDays ?? null,
+    p_timing_kind: timing ?? null,
   });
   if (error) return dbWrite(error);
   revalidatePath(routes.project(projectId), "layout");

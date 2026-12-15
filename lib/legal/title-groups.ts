@@ -437,16 +437,22 @@ export function layoutByTitle(input: {
         hue: title.hue,
         masterId: title.masterId,
         closed: Boolean(input.closed),
-        steps: own.map((step) => ({
-          ...(input.closed ? closedStep(step, input.closed) : step),
-          href: withTitre(step.href, title.id),
-          actor: step.actor?.href
-            ? { ...step.actor, href: withTitre(step.actor.href, title.id) }
-            : step.actor,
-          external: step.external?.map((p) =>
-            p.links ? { ...p, links: p.links.map(keepTitre) } : p,
-          ),
-        })),
+        steps: own.map((step) => {
+          const shown = input.closed ? closedStep(step, input.closed) : step;
+          return {
+            ...shown,
+            href: withTitre(step.href, title.id),
+            actor: step.actor?.href
+              ? { ...step.actor, href: withTitre(step.actor.href, title.id) }
+              : step.actor,
+            // The closed step's own prerequisite (the Dossier to confirm), not
+            // the open step's: it overwrote it, so a closed son's step said
+            // nothing of why it was locked (12/12/2026).
+            external: shown.external?.map((p) =>
+              p.links ? { ...p, links: p.links.map(keepTitre) } : p,
+            ),
+          };
+        }),
       },
     ];
   });

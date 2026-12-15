@@ -25,8 +25,6 @@ export const titleTracks = {
   // The two views of « Titres », above the table.
   views: {
     label: "Vue",
-    byTitle: "Par titre",
-    byArtist: "Par artiste",
   },
   page: {
     artists: "Artistes",

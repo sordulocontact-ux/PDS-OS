@@ -8,7 +8,7 @@ import { designSteps } from "@/lib/i18n/fr/design-steps";
 import { marketingActions } from "@/lib/i18n/fr/marketing-actions";
 import type { PublishFacts as Facts } from "@/lib/marketing/actions/publish";
 import type { MarketingAction } from "@/lib/marketing/actions/types";
-import { formatDay } from "@/lib/utils/day";
+import { actionDays } from "@/lib/marketing/actions/when";
 
 import { PlatformsSlot } from "./platforms-slot";
 
@@ -41,11 +41,7 @@ export function PublishFacts({
         label={diffusion ? t.view.diffusionOn : t.view.publishOn}
         icon={IconCalendarDays}
         badge={<FactSourceHint label={t.action.source} />}
-        value={
-          action.date
-            ? `${formatDay(action.date)}${action.offsetDays !== null ? `, ${t.jn(action.offsetDays)}` : ""}`
-            : t.view.noDate
-        }
+        value={actionDays(action) ?? t.view.noDate}
       />
       {facts.platforms !== null &&
         (facts.platforms.length > 0 ? (

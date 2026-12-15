@@ -14,6 +14,8 @@ import { planche } from "@/lib/i18n/fr/planche";
 import type { BoardMode } from "@/lib/ui/planche/scale";
 import { cn } from "@/lib/utils";
 
+import { PeriodGrips, TimingMarks, timingFrame } from "./board-card-marks";
+import { BoardRowBody } from "./board-row-body";
 import type { BoardItem, BoardKind } from "./model";
 
 const t = planche;
@@ -22,7 +24,10 @@ const t = planche;
  * One action on the Planche. Large view: its type's icon and its J-n, the
  * name on hover and focus (Sacha 04/12/2026: icons on the frieze in the
  * large view only); normal and close: its name, then its day — or, on the
- * Marketing page, where it stands (« À vous · … » in the selection colour).
+ * Marketing page, where it stands (« À vous · … » in the selection colour,
+ * « En retard · … » in red). Its sort by its shape (12/12/2026,
+ * board-card-marks.tsx): a deadline ends on its day, a launch starts on it,
+ * a period is a bar from its start to its end, stretched by its grips.
  * A button that opens its panel (the Brief), a link to its page (the
  * Marketing page), or a focusable block for who only reads.
  */
@@ -43,6 +48,8 @@ export function BoardCard({
   id,
   layout = "frieze",
   when = null,
+  iconOnly = false,
+  onStretch,
 }: {
   item: BoardItem;
   // Its kind's name and icon (the board's `kinds`).
@@ -66,50 +73,23 @@ export function BoardCard({
   // its day said under it (`when`).
   layout?: "frieze" | "row";
   when?: string | null;
+  // A period too short for its words: its type's icon, its name on hover.
+  iconOnly?: boolean;
+  // A period's grips pressed (the board stretches it).
+  onStretch?: (edge: "start" | "end", e: PointerEvent<HTMLElement>) => void;
 }) {
-  const compact = mode === "compact" && layout === "frieze";
+  const compact = (mode === "compact" || iconOnly) && layout === "frieze";
   const row = layout === "row";
+  // Its shape says its sort on the frieze only (« À dater » has no day).
+  const timing = placed && !row ? item.timing : undefined;
+  const late = item.state?.late ?? false;
   // Following the plan (the Marketing page): the state is what one reads,
   // whole, on two lines at most; the name may be cut (whole on hover).
   const follow = item.href !== undefined || item.follow === true;
   const Icon = kind?.icon;
   const mine = item.state?.mine ?? false;
-  // A line of the list (« Liste », and the Marketing page on a phone): read
-  // as text at rest — the name, its type and day, its state at the right.
-  const rowBody = (
-    <>
-      <span className="flex min-w-0 flex-1 flex-col gap-0.5 sm:flex-row sm:items-baseline sm:gap-3">
-        <span className="flex min-w-0 items-center gap-1.5 font-[550]">
-          {item.done && <IconCheck aria-hidden className="size-3.5 shrink-0" />}
-          {item.proposal && <StatusDot tone="warning" label={t.proposal} />}
-          <span className="break-words">{item.name}</span>
-        </span>
-        <span className="text-[length:var(--type-caption)] text-[color:var(--text-tertiary)]">
-          {kind?.label}
-          {when && (
-            <>
-              {" · "}
-              <span className="tabular-nums">{when}</span>
-            </>
-          )}
-        </span>
-      </span>
-      {item.state?.text && (
-        <span
-          className={cn(
-            "text-[length:var(--type-body-sm)] sm:text-right",
-            mine
-              ? "text-[color:var(--selection)]"
-              : "text-[color:var(--text-secondary)]",
-          )}
-        >
-          {item.state.text}
-        </span>
-      )}
-    </>
-  );
   const body = row ? (
-    rowBody
+    <BoardRowBody item={item} kind={kind} when={when} />
   ) : (
     <>
       {compact && Icon ? (
@@ -118,8 +98,18 @@ export function BoardCard({
           className="size-4 shrink-0 text-[color:var(--text-secondary)]"
         />
       ) : null}
+      {!iconOnly && (
       <span
-        className={cn("flex flex-col", compact ? "shrink-0" : "min-w-0 flex-1")}
+        className={cn(
+          "flex flex-col",
+          compact
+            ? "shrink-0"
+            : timing === "period"
+              ? // Its words stay at the visible edge of a bar that starts
+                // (or ends) out of the frame: never « ampagne d'influ… ».
+                "sticky right-2 left-2 w-fit max-w-full min-w-0"
+              : "min-w-0 flex-1",
+        )}
       >
         {!compact && (
           <span className="flex min-w-0 items-center gap-1 text-[length:var(--type-caption)] leading-[18px] font-[550]">
@@ -141,24 +131,36 @@ export function BoardCard({
                 : "truncate",
             // A day in the app's figures; a state in words.
             (!item.state || compact) && "tabular-nums",
-            mine && !compact
-              ? "text-[color:var(--selection)]"
-              : "text-[color:var(--text-tertiary)]",
+            late && !compact
+              ? "text-[color:var(--tone-danger-fg)]"
+              : mine && !compact
+                ? "text-[color:var(--selection)]"
+                : "text-[color:var(--text-tertiary)]",
           )}
         >
           {sub}
         </span>
       </span>
-      {compact && (mine || item.done) && (
+      )}
+      {compact && (mine || late || item.done) && (
         <span
           aria-hidden
           className={cn(
             "ml-auto size-1.5 shrink-0 rounded-full",
-            mine ? "bg-[var(--selection)]" : "bg-[var(--text-tertiary)]",
+            iconOnly && "ml-0",
+            late
+              ? "bg-[var(--tone-danger-fg)]"
+              : mine
+                ? "bg-[var(--selection)]"
+                : "bg-[var(--text-tertiary)]",
           )}
         />
       )}
-      {(compact || follow) && (
+      {timing && <TimingMarks timing={timing} />}
+      {timing === "period" && onStretch && !ghost && (
+        <PeriodGrips shown={selected} onStretch={onStretch} />
+      )}
+      {(compact || follow || timing === "period") && (
         // The name, on hover and focus (never the only way: the label says it).
         <span
           aria-hidden
@@ -182,7 +184,8 @@ export function BoardCard({
     : cn(
         "group/card flex items-center gap-1.5 rounded-[var(--radius-md)] border bg-[var(--surface-page)] px-2.5 text-left text-foreground no-underline select-none",
         placed ? "absolute" : follow ? "relative w-50" : "relative w-40",
-        compact ? "h-9" : follow ? "h-[60px]" : "h-12",
+        mode === "compact" ? "h-9" : follow ? "h-[60px]" : "h-12",
+        iconOnly && "justify-center px-0",
         item.draft
           ? "border-dashed border-[color:var(--selection)]"
           : "border-[color:var(--border-default)]",
@@ -195,8 +198,10 @@ export function BoardCard({
         (onOpen || item.href) &&
           "cursor-pointer transition-[border-color,box-shadow] duration-[var(--duration-fast)] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[color:var(--focus-ring)] [@media(hover:hover)]:hover:border-[color:var(--border-hover)]",
         item.movable && onOpen && "[@media(pointer:fine)]:cursor-grab",
+        timing && timingFrame[timing],
         // A tick over the card marks its day (normal and close views).
         placed &&
+          !timing &&
           !compact &&
           !ghost &&
           "before:absolute before:-top-1.5 before:left-1/2 before:h-[5px] before:w-0.5 before:-translate-x-1/2 before:bg-[var(--text-tertiary)]",
@@ -227,7 +232,9 @@ export function BoardCard({
         aria-label={label}
         aria-keyshortcuts={
           item.movable
-            ? "ArrowLeft ArrowRight Shift+ArrowLeft Shift+ArrowRight"
+            ? `ArrowLeft ArrowRight Shift+ArrowLeft Shift+ArrowRight${
+                item.timing === "period" ? " Alt+ArrowLeft Alt+ArrowRight" : ""
+              }`
             : undefined
         }
         className={frame}

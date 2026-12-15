@@ -1,4 +1,4 @@
-import { notFound } from "next/navigation";
+import { notFound, redirect } from "next/navigation";
 
 import { ProjectDealButton } from "@/components/deals/project-deal-button";
 import { ContractGapsCallout } from "@/components/legal/contract-gaps-notice";
@@ -42,6 +42,7 @@ import { loadTitleLines } from "@/lib/projects/title-lines";
 import { titleBoardChoices } from "@/lib/projects/title-board";
 import type { ProjectDetail } from "@/lib/projects/types";
 import { projectCollectiveHue } from "@/lib/ui/category-hues";
+import { OVERVIEW_PARAM, OVERVIEW_VALUE } from "@/lib/ui/project-sections";
 import { allInOrder } from "@/lib/utils/parallel";
 import { loadWorkflowStates } from "@/lib/workflow-status/load";
 
@@ -59,16 +60,27 @@ import { loadWorkflowStates } from "@/lib/workflow-status/load";
  * shows its recap (retours d'Ibé du 18/11/2026, lot 2): one row per
  * artist, read only, « Tout voir » to « Titres et artistes »; last, since
  * it is long (23/11/2026). Any other project: unchanged.
+ * A launched collective opens on its titles (Ibé 09/12/2026, D9; Sacha
+ * 11/12/2026): « Titres », each title's five steps; its overview stays
+ * here, asked for by name (`?vue=ensemble`, its « Vue d'ensemble » entry,
+ * lib/ui/project-sections.ts).
  */
 export default async function ProjectOverviewPage({
   params,
+  searchParams,
 }: PageProps<"/app/projects/[projectId]">) {
-  const { projectId } = await params;
+  const [{ projectId }, query] = await Promise.all([params, searchParams]);
   const [access, project] = await allInOrder([
     requireApproved(),
     getProject(projectId),
   ]);
   if (!project) notFound();
+  if (
+    project.collective &&
+    project.stages.length > 0 &&
+    query[OVERVIEW_PARAM] !== OVERVIEW_VALUE
+  )
+    redirect(routes.projectTitles(project.id));
 
   if (project.stages.length === 0) {
     const canTransmit = can(access, "assign_projects");

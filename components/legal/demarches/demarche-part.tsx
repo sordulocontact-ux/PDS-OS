@@ -9,6 +9,7 @@ import { PersonLink } from "@/components/portal/person-link";
 import { contractSignerDraft } from "@/lib/contracts/signer-email";
 import { FormalityCard } from "@/components/legal/formalities/formality-card";
 import { ContractPanel } from "@/components/legal/tracking/contract-panel";
+import { FicheMarkSent } from "@/components/legal/tracking/fiche-mark-sent";
 import { FichePanel } from "@/components/legal/tracking/fiche-panel";
 import { SacemDeclaredButton } from "@/components/legal/demarches/sacem-declared-button";
 import {
@@ -69,6 +70,18 @@ export async function DemarchePart({
               projectId={projectId}
               projectTitle={projectTitle}
               contactId={panel.row.contactId}
+              // « Marquer la fiche comme envoyée »: on the link's row, with
+              // its copy and send gestures, not alone below it (Ibé, B2).
+              tools={
+                panel.row.state === "link_generated" &&
+                panel.row.pageLink &&
+                panel.row.formId ? (
+                  <FicheMarkSent
+                    projectId={projectId}
+                    formId={panel.row.formId}
+                  />
+                ) : undefined
+              }
             />
           }
         />

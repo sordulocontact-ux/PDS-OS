@@ -1327,3 +1327,20 @@ commune du tableau (`useGroupedRows`), pas un tableau à part ; une liste reste 
 - **À retenir** : un bandeau de groupe se mérite à deux lignes ; un résumé de groupe est un chiffre sous sa colonne, pas
   une suite de compteurs ; ce qu'un bandeau disait d'une ligne seule prend une colonne (« un fait par colonne »), pas une
   sous-ligne. Règle dans `docs/DESIGN.md`, « Bandeau de groupe ».
+
+## 15/12/2026 — « Nouveau projet » d'un collectif : des sons et des artistes, pas qui participe à quoi
+
+- **Ce que Sacha a dit** : « à quoi sert le bouton plus sur un son ? et pourquoi je peux enlever un artiste d'un son ?
+  je trouve ça extrêmement bizarre comme interaction », puis « on invite les sons, ça invite les artistes
+  automatiquement sur le son. Je pense pas qu'on doit pouvoir modifier les personnes dans un son depuis cette page,
+  elle n'est pas faite pour ça ».
+- **Ce qui n'allait pas** : chaque son était une carte avec « + Invité » et des puces ✕ pré-remplies par le Catalogue ;
+  on ne voyait ni d'où venaient les noms ni qu'une puce ouvre un deal ; le formulaire refaisait en petit les gestes de
+  « Titres ». « Invité sans son », lien caché sous les cartes, était le chemin principal d'un vrai PDS Mic.
+- **Fait** : les sons choisis sont des cartes en lecture seule, leurs crédités écrits dessous (« feat. Mona Lys,
+  Aya Nour »), seul ✕ = retirer le son ; un champ « Artistes invités » à part (« + Artiste ») pour les artistes sans son ;
+  un artiste qu'un son amène n'y est pas proposé (« Mona Lys vient avec Orage lent. ») ; le champ « Sélection
+  d'artistes » n'apparaît plus quand il n'y a aucune sélection.
+- **À retenir** : un formulaire de création fixe le périmètre (quoi, qui), il ne gère pas les relations entre eux :
+  ça se fait sur la page de l'objet créé. Ce que l'app met d'office se montre en texte, avec sa conséquence, pas en
+  puces modifiables qu'on croit avoir choisies.

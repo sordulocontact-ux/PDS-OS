@@ -2,6 +2,7 @@
 
 import {
   IconArrowDottedRotateAnticlockwise,
+  IconImage,
   IconLock,
   IconPenWriting2,
   IconTrash,
@@ -13,6 +14,7 @@ import { useState } from "react";
 import type { PickerOption } from "@/components/catalog/search-picker";
 import { AddPeopleButton } from "@/components/network/lists/add-people-button";
 import { ContactListButton } from "@/components/network/lists/contact-list-button";
+import { ListLookForm } from "@/components/network/lists/list-look-form";
 import { RenameListForm } from "@/components/network/lists/rename-list-form";
 import { Button, buttonVariants, ButtonRoll } from "@/components/ui/button";
 import { ConfirmDialog } from "@/components/ui/confirm-dialog";
@@ -20,6 +22,7 @@ import { FormDialog } from "@/components/ui/form-dialog";
 import { RowActions, type RowAction } from "@/components/ui/row-actions";
 import { useWriteSubmit } from "@/components/ui/use-write-submit";
 import { dialogs } from "@/lib/i18n/fr/dialogs";
+import { networkFolders } from "@/lib/i18n/fr/network-folders";
 import { networkLists } from "@/lib/i18n/fr/network-lists";
 import {
   deleteNetworkList,
@@ -27,9 +30,10 @@ import {
   setNetworkListValidated,
 } from "@/lib/network/lists-actions";
 import type { ContactRecipient } from "@/lib/network/list-contact";
+import type { NetworkListLook } from "@/lib/network/list-look";
 import type { NetworkListState } from "@/lib/network/lists-types";
 
-const fr = { networkLists, dialogs };
+const fr = { networkLists, networkFolders, dialogs };
 
 /**
  * A list's gestures, in its page's head (Ibé, 18/11/2026). « Valider la
@@ -39,7 +43,7 @@ const fr = { networkLists, dialogs };
  * for who keeps it up (in the empty state instead while it is empty), and
  * « Contacter (n) » beside it while someone is « À contacter » (`contact`,
  * then the main gesture, unless the list waits for validation); in
- * « ⋯ »: « Renommer », « Partager avec l'équipe » / « Garder pour moi »,
+ * « ⋯ »: « Renommer », « Changer l'image », « Partager avec l'équipe » / « Garder pour moi »,
  * « Supprimer la liste » for its author, « Retirer la validation » for the
  * direction.
  */
@@ -50,7 +54,13 @@ export function ListActions({
   createProjectHref,
   contact,
 }: {
-  list: { id: string; name: string; shared: boolean; state: NetworkListState };
+  list: {
+    id: string;
+    name: string;
+    shared: boolean;
+    state: NetworkListState;
+    look: NetworkListLook;
+  };
   rights: { people: boolean; author: boolean; validate: boolean };
   // The Réseau to add from and who is already in it; null: empty list.
   people: { options: PickerOption[]; inList: string[] } | null;
@@ -59,7 +69,7 @@ export function ListActions({
   contact: { recipients: ContactRecipient[]; signature: string } | null;
 }) {
   const t = fr.networkLists;
-  const [open, setOpen] = useState<"rename" | "delete" | null>(null);
+  const [open, setOpen] = useState<"rename" | "look" | "delete" | null>(null);
   const validating = useWriteSubmit(undefined, t.validate.done);
   const toggling = useWriteSubmit(undefined, t.share.onDone);
   // Success redirects to « Mes listes » (deleteNetworkList).
@@ -76,6 +86,12 @@ export function ListActions({
             label: t.rename.action,
             icon: IconPenWriting2,
             onSelect: () => setOpen("rename"),
+          },
+          {
+            key: "look",
+            label: fr.networkFolders.look.action,
+            icon: IconImage,
+            onSelect: () => setOpen("look"),
           },
           {
             key: "share",
@@ -165,6 +181,20 @@ export function ListActions({
           <RenameListForm
             listId={list.id}
             name={list.name}
+            onDone={() => setOpen(null)}
+          />
+        )}
+      </FormDialog>
+      <FormDialog
+        open={open === "look"}
+        onOpenChange={(next) => setOpen(next ? "look" : null)}
+        title={fr.networkFolders.look.title}
+        closeLabel={fr.dialogs.close}
+      >
+        {open === "look" && (
+          <ListLookForm
+            listId={list.id}
+            look={list.look}
             onDone={() => setOpen(null)}
           />
         )}

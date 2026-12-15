@@ -5,6 +5,10 @@ import { useState } from "react";
 
 import { FormMessage } from "@/components/auth/form-message";
 import {
+  lookValueOf,
+  saveNewListLook,
+} from "@/components/network/lists/list-look-field";
+import {
   ListPeoplePicker,
   type ListPerson,
 } from "@/components/network/lists/list-people-picker";
@@ -78,6 +82,7 @@ export function AddToListForm({
   );
   const [people, setPeople] = useState(initialPeople ?? null);
   const [missing, setMissing] = useState<Missing>(null);
+  const [look, setLook] = useState(() => lookValueOf(null));
   const { pending, error, run } = useWriteSubmit(onDone, t.new.done);
   const isNew = listId === NEW;
 
@@ -91,6 +96,7 @@ export function AddToListForm({
       contactIds: from ? [] : ids,
     });
     if (!created.ok) return created;
+    await saveNewListLook(created.id, look);
     const saved = { id: created.id, name: form.name };
     if (!from) {
       if (stay) onSaved?.(saved);
@@ -187,6 +193,8 @@ export function AddToListForm({
           onNameFilled={() => setMissing(null)}
           autoFocus={targets.length === 0}
           defaultName={defaultName}
+          look={look}
+          onLook={setLook}
         />
       )}
       {error && <FormMessage kind="error">{error}</FormMessage>}

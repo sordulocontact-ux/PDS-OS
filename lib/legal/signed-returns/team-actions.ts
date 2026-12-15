@@ -73,6 +73,11 @@ export async function sendContract(input: {
         console.error("sendContract:", error.code, m);
         if (m.includes("contact_link_missing"))
           return { ok: false, error: t.errors.noLink };
+        if (m.includes("agreement_not_validated"))
+          return {
+            ok: false,
+            error: t.errors.agreementPending(error.details || null),
+          };
         if (error.code === "23514") return { ok: false, error: t.errors.date };
         if (error.code === "42501" || m.includes("contract_not_allowed"))
           return { ok: false, error: fr.contracts.errors.forbidden };

@@ -72,6 +72,7 @@ import { legalJourney } from "./legal-journey";
 import { legalCollective } from "./legal-collective";
 import { framingJourney } from "./framing-journey";
 import { framingBrief } from "./framing-brief";
+import { talkWords } from "./brief-talk";
 import { designJourney } from "./design-journey";
 import { designSteps } from "./design-steps";
 import { legalReadiness } from "./legal-readiness";
@@ -312,6 +313,7 @@ export const fr = {
   legalCollective,
   framingJourney,
   framingBrief,
+  talkWords,
   designJourney,
   designSteps,
   legalReadiness,

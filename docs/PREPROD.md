@@ -3,6 +3,9 @@
 Une copie de PDS OS où l'équipe (Ibé d'abord) teste **tout ce qui n'est pas encore en production**,
 et s'y déplace comme dans un proto : une barre en bas de l'écran pour **changer de personne** (« Voir
 comme ») et **sauter à un moment du parcours** (« Aller à »). Décision du 26/10/2026.
+La barre **se déplace** (14/12/2026) : on la glisse par sa poignée « Pré-prod » quand elle cache ce
+qu'on teste, elle garde sa place dans ce navigateur, un double-clic sur la poignée la remet en bas
+(`components/preprod/use-preprod-bar-place.ts`).
 
 ---
 
@@ -80,6 +83,34 @@ Vercel de la branche, **et** les comptes en base (`pnpm preprod:reset`, ou la mi
 | Brief envoyé, à valider | Marée basse | Claire |
 | Brief validé, Plan du projet à lancer | Ciel ouvert | Lina |
 | Plan lancé : les huit workflows ouverts, Stratégie à démarrer | Minuit pile | Lina |
+| PDS Mic né d'une liste du Réseau, titres neufs, deals à tous les stades (§ 3 bis) | PDS Mic 7 | Lina |
+
+## 3 bis. Le parcours d'Ibé : « PDS Mic 7 » (12/12/2026)
+
+Le parcours qui a cassé pendant la démo du 09/12 faute d'avoir jamais été joué (ticket
+`.tickets/2026-12-11-reunion-ibe-09-12/`, lot L6) : « la cheffe de projet lance → négociation → contrat →
+récupérer les sons → promo ; on peut ajouter ou retirer un artiste en cours de route ». Dernier bloc de
+`supabase/preprod/seed.sql`, par les vrais gestes :
+
+- **Réseau** : la liste « Artistes PDS Mic 7 » (icône micro), faite par Yann, partagée, validée par Claire, cinq
+  personnes dont deux **repérées** (Lyse Orsini, Ravi Castel : pas au Catalogue) et trois artistes (Sade Moreau, Noé Brandt,
+  Kali Ndiaye).
+- **Projet collectif** « PDS Mic 7 » créé depuis cette liste (`create_collective_project`, PDS artiste principale), tournage
+  dans 35 jours (deals dus à S-3, J+14), un **titre neuf** par artiste du Catalogue : sans audio, sans compositeur ni auteur.
+  Cadrage envoyé par Lina et validé par Claire, plan lancé.
+- **Deals ouverts tout seuls**, à des stades différents : Sade « À contacter » ; Noé « Contacté » (call dans 3 jours) ; Kali
+  en négociation, **date limite dépassée** (« Relancer » dans le « ⋯ » de sa ligne) ; Zia Ferran, **ajoutée en route**, accord
+  de principe proposé par Yann et validé par Claire (le contrat s'ouvre) ; Tao Lenoir, ajouté puis **retiré**
+  (« Retiré du projet »).
+- **Sons** : le titre de Zia est crédité (compositeur, auteur), celui de Sade, sans son, a une session studio à J+21 ; les
+  autres titres restent sans master.
+- **Stratégie en cours** avec trois actions de trois sortes : une échéance (pochette, J-14), un lancement (clip, J-7), une
+  période (influence, J-14 à J-4). La Stratégie n'est **pas validée** : son Brief de sortie est un instantané construit par le
+  code (`buildBriefSnapshot`), que le SQL ne sait pas écrire fidèlement ; valider par l'interface pour glisser les cartes.
+- **Yann Roche** (`yann.roche@preprod.pds`, poste « business », peut négocier) tient les deals : le business manager
+  (Malik) n'existe qu'après ce bloc (jeu Business), et deux business managers feraient ouvrir les deals ajoutés ensuite sans
+  négociateur. Yann n'est pas dans la barre « Voir comme » ; pour agir comme lui, passer par Malik ou Élise.
+- La date limite de Kali est antidatée par un `update` (aucun geste ne date un deal dans le passé).
 
 ## 4. Recommencer
 

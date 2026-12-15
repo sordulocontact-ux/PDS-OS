@@ -69,6 +69,8 @@ export const legalDemarches = {
     title: "Créditer les auteurs",
     summary: "Compositeur, auteur ou arrangeur au Catalogue",
     open: "Ouvrir les crédits du titre",
+    // The credit added here, in a dialog, without leaving the Juridique.
+    add: "Ajouter un compositeur ou un auteur",
     expected: (title: string) =>
       `Ajoutez au moins un compositeur, un auteur ou un arrangeur de « ${title} ».`,
   },

@@ -51,6 +51,7 @@ export function ContactLinkCard({
   canEmail,
   lead,
   badge,
+  tools,
   children,
 }: {
   projectId: string;
@@ -62,6 +63,8 @@ export function ContactLinkCard({
   // Before the link's validity, under the name (« Auteur »).
   lead?: string;
   badge?: ComponentProps<typeof PersonLinkCard>["badge"];
+  // Gestures of the module on the link's row, before « ⋯ » (`PersonLinkCard`).
+  tools?: ReactNode;
   // Under the link: what it carries (a signature of the SACEM bulletin).
   children?: ReactNode;
 }) {
@@ -86,6 +89,7 @@ export function ContactLinkCard({
           .join(" · ") || null
       }
       badge={badge}
+      tools={tools}
       state={state}
       url={url}
       pending={write.pending}

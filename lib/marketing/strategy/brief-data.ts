@@ -9,7 +9,12 @@ import {
   type ActionFamily,
 } from "@/lib/marketing/actions/types";
 import { restOf } from "@/lib/marketing/plan/load";
-import { plancheTypeOf, type PlancheType } from "@/lib/marketing/planche/types";
+import {
+  plancheTypeOf,
+  timingOf,
+  type PlancheType,
+  type TimingKind,
+} from "@/lib/marketing/planche/types";
 import { latestOf } from "@/lib/strategy/documents/model";
 import type { StrategyStepData } from "@/lib/strategy/step-data";
 import { createClient } from "@/lib/supabase/server";
@@ -29,6 +34,10 @@ export type BriefRow = {
   started: boolean;
   releaseId: string | null;
   offsetDays: number | null;
+  // Its sort (échéance, lancement, période) and a period's end in J-n
+  // (12/12/2026, lib/marketing/planche/types.ts).
+  timing: TimingKind;
+  endOffsetDays: number | null;
   date: string | null;
   budgetCents: number;
   // A need or a proposal: not an action yet.
@@ -75,6 +84,8 @@ export async function loadBriefData(projectId: string, ctx: StrategyStepData) {
     started: actionStarted(a),
     releaseId: a.release.id,
     offsetDays: a.offsetDays,
+    timing: a.timing,
+    endOffsetDays: a.endOffsetDays,
     date: a.date,
     budgetCents: costOf(a),
     pending: false,
@@ -82,34 +93,41 @@ export async function loadBriefData(projectId: string, ctx: StrategyStepData) {
   }));
   for (const n of ctx.data.openNeeds) {
     const kind = leverType(n.label);
+    const type = plancheTypeOf(kind.type);
     rows.push({
       ref: { kind: "need", id: n.id },
       name: n.label,
       family: kind.family,
-      type: plancheTypeOf(kind.type),
+      type,
       started: false,
       releaseId: releases.main.id,
       offsetDays: null,
+      timing: timingOf(null, type, null, null),
+      endOffsetDays: null,
       date: null,
       budgetCents: 0,
       pending: false,
       source: "need",
     });
   }
-  for (const p of proposals.data ?? [])
+  for (const p of proposals.data ?? []) {
+    const type = plancheTypeOf(contentType(p.text, null));
     rows.push({
       ref: { kind: "proposal", id: p.id },
       name: p.text,
       family: "content",
-      type: plancheTypeOf(contentType(p.text, null)),
+      type,
       started: false,
       releaseId: releases.main.id,
       offsetDays: p.offset_days,
+      timing: timingOf(null, type, p.offset_days, null),
+      endOffsetDays: null,
       date: null,
       budgetCents: 0,
       pending: true,
       source: p.source_quote,
     });
+  }
   const inActions = new Set(inBrief.flatMap((a) => a.refs.budgetLineIds));
   const others = (budget.data ?? [])
     .filter((l) => !inActions.has(l.id))

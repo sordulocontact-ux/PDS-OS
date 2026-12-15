@@ -17,6 +17,7 @@ export async function PersonLink({
   contactId,
   lead,
   badge,
+  tools,
   fallback = null,
   children,
 }: {
@@ -25,6 +26,8 @@ export async function PersonLink({
   contactId: string | null;
   lead?: string;
   badge?: ComponentProps<typeof ContactLinkCard>["badge"];
+  // On the link's row, before « ⋯ » (a module's own gesture).
+  tools?: ReactNode;
   fallback?: ReactNode;
   children?: ReactNode;
 }) {
@@ -41,6 +44,7 @@ export async function PersonLink({
       canEmail={emailEnabled() && Boolean(row.email)}
       lead={lead}
       badge={badge}
+      tools={tools}
     >
       {children}
     </ContactLinkCard>

@@ -55,7 +55,7 @@ export function BoardList({
       label={labelOf(item)}
       sub={null}
       when={
-        item.offset !== null ? when(item, item.offset, "close") : (item.note ?? null)
+        item.offset !== null ? when(item, item.offset, "row") : (item.note ?? null)
       }
       selected={item.key === selectedKey}
       onOpen={onOpen && (() => onOpen(item))}

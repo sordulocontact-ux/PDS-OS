@@ -31,7 +31,9 @@ import { getProject } from "@/lib/projects/queries";
 import { marketingActions } from "@/lib/i18n/fr/marketing-actions";
 import { actionState } from "@/lib/marketing/actions/href";
 import { loadMarketingActions } from "@/lib/marketing/actions/load";
+import { actionDays } from "@/lib/marketing/actions/when";
 import { marketingPlanche } from "@/lib/i18n/fr/marketing-planche";
+import { planche } from "@/lib/i18n/fr/planche";
 import { plancheTypeOf } from "@/lib/marketing/planche/types";
 import { loadBriefSource } from "@/lib/strategy/documents/brief-source";
 
@@ -66,7 +68,8 @@ const partOf = (journey: ModuleJourney): Part | null => {
       : null;
 };
 
-/** Each action of the rétroplanning: its J-n, its date, where it stands. */
+/** Each action of the rétroplanning: its sort (échéance, lancement,
+ * période), its days, where it stands (« En retard » included). */
 async function actionFacts(projectId: string) {
   const actions = await loadMarketingActions(projectId);
   const today = todayInParis();
@@ -75,8 +78,9 @@ async function actionFacts(projectId: string) {
       t.action(
         a.name,
         marketingPlanche.types[plancheTypeOf(a.type)].label,
-        a.offsetDays !== null ? fr.marketingActions.jn(a.offsetDays) : null,
-        a.date ? formatDay(a.date) : null,
+        // Its sort, then its days (« du 10 au 20 déc., J-14 → J-4 »).
+        planche.timingWord[a.timing],
+        actionDays(a),
         actionState(a, today)?.text ?? null,
       ),
     ),

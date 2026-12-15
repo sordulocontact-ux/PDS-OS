@@ -1,7 +1,10 @@
 import "server-only";
 
 import { REQUEST_KINDS } from "@/lib/notifications/families";
-import { loadParticipationSubjects } from "@/lib/notifications/subjects";
+import {
+  loadDealSubjects,
+  loadParticipationSubjects,
+} from "@/lib/notifications/subjects";
 import {
   isNotificationKind,
   notificationHref,
@@ -177,12 +180,14 @@ export async function loadNotifications(limit = 20): Promise<{
   const validationIds = rows
     .filter((r) => r.kind.startsWith("validation_") && r.subject_id)
     .map((r) => r.subject_id!);
-  const [stageKeys, targets, selections, participations] = await Promise.all([
-    loadStageKeys(supabase, validationIds),
-    loadStepTargets(supabase, rows),
-    loadSelectionNames(supabase, rows),
-    loadParticipationSubjects(supabase, rows),
-  ]);
+  const [stageKeys, targets, selections, participations, dealSubjects] =
+    await Promise.all([
+      loadStageKeys(supabase, validationIds),
+      loadStepTargets(supabase, rows),
+      loadSelectionNames(supabase, rows),
+      loadParticipationSubjects(supabase, rows),
+      loadDealSubjects(supabase, rows),
+    ]);
   return {
     items: rows.flatMap(
       (row) =>
@@ -191,7 +196,10 @@ export async function loadNotifications(limit = 20): Promise<{
           row.subject_id ? (stageKeys.get(row.subject_id) ?? null) : null,
           row.subject_id ? targets.get(row.subject_id) : undefined,
           row.subject_id ? selections.get(row.subject_id) : undefined,
-          row.subject_id ? participations.get(row.subject_id) : undefined,
+          row.subject_id
+            ? (participations.get(row.subject_id) ??
+                dealSubjects.get(row.subject_id))
+            : undefined,
         ) ?? [],
     ),
     unreadCount: unread.count ?? 0,
@@ -210,24 +218,29 @@ export async function loadNotification(
     .maybeSingle();
   if (error || !data) return null;
   const row = data as Row;
-  const [stageKeys, targets, selections, participations] = row.subject_id
-    ? await Promise.all([
-        loadStageKeys(supabase, [row.subject_id]),
-        loadStepTargets(supabase, [row]),
-        loadSelectionNames(supabase, [row]),
-        loadParticipationSubjects(supabase, [row]),
-      ])
-    : [
-        new Map<string, StageKey>(),
-        new Map<string, string>(),
-        new Map<string, string>(),
-        new Map<string, NotificationSubject>(),
-      ];
+  const [stageKeys, targets, selections, participations, dealSubjects] =
+    row.subject_id
+      ? await Promise.all([
+          loadStageKeys(supabase, [row.subject_id]),
+          loadStepTargets(supabase, [row]),
+          loadSelectionNames(supabase, [row]),
+          loadParticipationSubjects(supabase, [row]),
+          loadDealSubjects(supabase, [row]),
+        ])
+      : [
+          new Map<string, StageKey>(),
+          new Map<string, string>(),
+          new Map<string, string>(),
+          new Map<string, NotificationSubject>(),
+          new Map<string, NotificationSubject>(),
+        ];
   return toItem(
     row,
     row.subject_id ? (stageKeys.get(row.subject_id) ?? null) : null,
     row.subject_id ? targets.get(row.subject_id) : undefined,
     row.subject_id ? selections.get(row.subject_id) : undefined,
-    row.subject_id ? participations.get(row.subject_id) : undefined,
+    row.subject_id
+      ? (participations.get(row.subject_id) ?? dealSubjects.get(row.subject_id))
+      : undefined,
   );
 }

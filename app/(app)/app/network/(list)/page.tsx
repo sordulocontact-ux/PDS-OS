@@ -9,6 +9,7 @@ import { LiveViewLink } from "@/components/archive/live-view-link";
 import { FormMessage } from "@/components/auth/form-message";
 import { UrlFilters, type UrlFilterGroup } from "@/components/ui/url-filters";
 import { AddAllToListButton } from "@/components/network/folders/add-all-to-list-button";
+import { FamilyFilter } from "@/components/network/folders/family-filter";
 import { NetworkFolders } from "@/components/network/folders/network-folders";
 import { NetworkList } from "@/components/network/network-list";
 import { NewContactButton } from "@/components/network/new-contact-button";
@@ -27,9 +28,9 @@ import { fr } from "@/lib/i18n/fr";
 import { networkFolders } from "@/lib/i18n/fr/network-folders";
 import { loadContactProjectTitles } from "@/lib/network/contact-projects";
 import {
-  asNetworkCategoryId,
+  categoryOfParams,
   contactsOfCategory,
-  SPOTTED_CATEGORY,
+  rolesHeldInCategory,
 } from "@/lib/network/categories";
 import { listNetworkListOptions, listNetworkLists } from "@/lib/network/lists";
 import { listNetworkContacts } from "@/lib/network/queries";
@@ -75,11 +76,17 @@ export default async function NetworkPage({
   const canArchive = can(access, "archive_records");
   const archived = canArchive && isArchivedView(params.view);
   const tabParam = asNetworkView(params.tab);
-  // The spotted artists are a category, their old address still works.
-  const categoryId = archived
+  // A category is a family of métiers (`?famille=`, then `?metier=` or
+  // `?statut=` inside it); the old addresses still work: `?metier=<role>`
+  // opens its family on that métier, the spotted artists too.
+  const category = archived
     ? null
-    : (asNetworkCategoryId(params.metier) ??
-      (tabParam === "spotted" ? SPOTTED_CATEGORY : null));
+    : (categoryOfParams(params) ??
+      (tabParam === "spotted"
+        ? { id: "artists" as const, scope: { status: "spotted" as const } }
+        : null));
+  const categoryId = category?.id ?? null;
+  const scope = category?.scope ?? {};
   const tab = categoryId ? null : tabParam;
   // Several values per filter: any of them.
   const domain = filterValues(params.domain).flatMap(
@@ -128,20 +135,26 @@ export default async function NetworkPage({
   );
   // A category: its contacts, under the same filters.
   const inCategory = categoryId
-    ? new Set(contactsOfCategory(all, categoryId).map((c) => c.id))
+    ? new Set(contactsOfCategory(all, categoryId, scope).map((c) => c.id))
     : null;
   const scoped = inCategory
     ? filtered.filter((c) => inCategory.has(c.id))
     : filtered;
   const contacts = tab ? scoped.filter((c) => inView(c, tab)) : scoped;
-  const categoryName = categoryId ? fr.network.folders.names[categoryId] : "";
+  const categoryName = categoryId
+    ? fr.network.folders.families[categoryId]
+    : "";
   const action = (
     <div className="flex flex-wrap gap-2">
       {categoryId && lists && (
         <AddAllToListButton
           lists={lists}
-          contactIds={contactsOfCategory(all, categoryId).map((c) => c.id)}
-          categoryName={categoryName}
+          contactIds={contactsOfCategory(all, categoryId, scope).map(
+            (c) => c.id,
+          )}
+          categoryName={
+            scope.role ? fr.network.folders.roles[scope.role] : categoryName
+          }
         />
       )}
       {all.length > 0 && newButton}
@@ -210,7 +223,7 @@ export default async function NetworkPage({
       badge={
         categoryId && (
           <span className="text-body-md text-[color:var(--text-tertiary)] tabular-nums">
-            {contactsOfCategory(all, categoryId).length}
+            {contactsOfCategory(all, categoryId, scope).length}
           </span>
         )
       }
@@ -319,17 +332,30 @@ export default async function NetworkPage({
               searchLabel={folders ? networkFolders.searchAll : undefined}
               filters={
                 folders ? undefined : (
-                  <UrlFilters
-                    path={routes.network}
-                    params={{
-                      tab: tab ?? (params.tab === "all" ? "all" : null),
-                      metier: categoryId,
-                    }}
-                    groups={[
-                      ...filterGroups(ofTab, chosen),
-                      ...(canArchive ? [archiveFilterGroup(archived)] : []),
-                    ]}
-                  />
+                  <>
+                    {categoryId && (
+                      <FamilyFilter
+                        family={categoryId}
+                        roles={rolesHeldInCategory(all, categoryId)}
+                        role={scope.role ?? null}
+                        status={scope.status ?? null}
+                        params={filters}
+                      />
+                    )}
+                    <UrlFilters
+                      path={routes.network}
+                      params={{
+                        tab: tab ?? (params.tab === "all" ? "all" : null),
+                        famille: categoryId,
+                        metier: scope.role ?? null,
+                        statut: scope.status ?? null,
+                      }}
+                      groups={[
+                        ...filterGroups(ofTab, chosen, !categoryId),
+                        ...(canArchive ? [archiveFilterGroup(archived)] : []),
+                      ]}
+                    />
+                  </>
                 )
               }
               empty={empty}
@@ -362,6 +388,8 @@ function ViewIcon({
 function filterGroups(
   contacts: NetworkContactRow[],
   current: { domain: string[]; relation: string[]; city: string[] },
+  // Not inside a family: its own filter (FamilyFilter) is the métier's.
+  withDomain: boolean,
 ): UrlFilterGroup[] {
   const t = fr.network;
   const cities = new Map<string, string>();
@@ -369,15 +397,19 @@ function filterGroups(
     if (c.city && !cities.has(normalizeSearch(c.city)))
       cities.set(normalizeSearch(c.city), c.city);
   return [
-    {
-      key: "domain",
-      label: t.filters.domainLabel,
-      allLabel: t.filters.domainAll,
-      options: NETWORK_DOMAIN_KEYS.filter((key) =>
-        contacts.some((c) => inDomain(c.roles, key)),
-      ).map((key) => ({ value: key, label: t.filters.domains[key] })),
-      current: current.domain,
-    },
+    ...(withDomain
+      ? [
+          {
+            key: "domain",
+            label: t.filters.domainLabel,
+            allLabel: t.filters.domainAll,
+            options: NETWORK_DOMAIN_KEYS.filter((key) =>
+              contacts.some((c) => inDomain(c.roles, key)),
+            ).map((key) => ({ value: key, label: t.filters.domains[key] })),
+            current: current.domain,
+          },
+        ]
+      : []),
     {
       key: "relation",
       label: t.filters.relationLabel,

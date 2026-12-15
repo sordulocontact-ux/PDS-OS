@@ -12,7 +12,10 @@ import { toast } from "@/components/ui/toast";
 import { usePlancheMoves } from "@/components/marketing/planche/use-planche-moves";
 import { useWriteSubmit } from "@/components/ui/use-write-submit";
 import { marketingPlanche } from "@/lib/i18n/fr/marketing-planche";
-import type { PlancheType } from "@/lib/marketing/planche/types";
+import {
+  DEFAULT_TIMING,
+  type PlancheType,
+} from "@/lib/marketing/planche/types";
 import {
   moveBriefAction,
   removeBriefAction,
@@ -62,6 +65,9 @@ export function useBriefPlanche({
     type: r.type,
     lane: laneKey(r.releaseId),
     offset: r.offsetDays,
+    // Its sort by its shape, a period to its end (12/12/2026).
+    timing: r.timing,
+    end: r.endOffsetDays,
     movable: editable && r.ref.kind !== "proposal",
     proposal: r.ref.kind === "proposal",
   }));
@@ -85,6 +91,7 @@ export function useBriefPlanche({
         { kind: row.ref.kind, id: row.ref.id },
         releaseId,
         to.offset,
+        { kind: row.timing, end: to.end ?? null },
       );
     return saveBriefAction(projectId, {
       ref: { kind: row.ref.kind, id: row.ref.id },
@@ -92,6 +99,8 @@ export function useBriefPlanche({
       type: row.type,
       releaseId,
       offsetDays: to.offset,
+      timing: row.timing,
+      endOffsetDays: to.end ?? null,
       budgetCents: null,
     });
   };
@@ -101,7 +110,12 @@ export function useBriefPlanche({
     name: r.name,
     date: r.date,
   }));
-  const { items, move: moveItem, notice, undoNotice } = usePlancheMoves({
+  const {
+    items,
+    move: moveItem,
+    notice,
+    undoNotice,
+  } = usePlancheMoves({
     base,
     lanes,
     write: (item, to) => {
@@ -123,6 +137,8 @@ export function useBriefPlanche({
     lane: laneKey(r.releaseId),
     offset: r.offsetDays,
     budget: r.budgetCents > 0 ? String(r.budgetCents / 100) : "",
+    timing: r.timing,
+    end: r.endOffsetDays,
   });
 
   const open = (item: BoardItem) => {
@@ -155,22 +171,39 @@ export function useBriefPlanche({
         lane: laneKey(releases[0]?.id ?? null),
         offset: null,
         budget: "",
+        timing: DEFAULT_TIMING[type],
+        end: null,
       },
       nameError: false,
       typeLocked: false,
       proposal: null,
       removable: false,
     });
+  // A new action whose type changes takes the new type's sort, unless one
+  // was chosen.
   const change = (next: Partial<PanelValues>) =>
-    setPanel((p) =>
-      p?.step === "form"
-        ? {
-            ...p,
-            values: { ...p.values, ...next },
-            nameError: next.name !== undefined ? false : p.nameError,
-          }
-        : p,
-    );
+    setPanel((p) => {
+      if (p?.step !== "form") return p;
+      const v = p.values;
+      const follows =
+        p.isNew &&
+        next.type !== undefined &&
+        next.timing === undefined &&
+        v.timing === DEFAULT_TIMING[v.type];
+      const timing = follows ? DEFAULT_TIMING[next.type as PlancheType] : null;
+      return {
+        ...p,
+        values: {
+          ...v,
+          ...next,
+          ...(timing && {
+            timing,
+            end: timing === "period" ? v.end : null,
+          }),
+        },
+        nameError: next.name !== undefined ? false : p.nameError,
+      };
+    });
   const close = () => setPanel(null);
 
   const save = () => {
@@ -184,6 +217,8 @@ export function useBriefPlanche({
       type: v.type,
       releaseId: releaseOf(v.lane)?.id ?? null,
       offsetDays: v.offset,
+      timing: v.timing,
+      endOffsetDays: v.end ?? null,
       budgetCents: centsOf(v.budget),
     };
     setRemoveError(null);
@@ -212,6 +247,8 @@ export function useBriefPlanche({
         type: r.type,
         releaseId: r.releaseId,
         offsetDays: r.offsetDays,
+        timing: r.timing,
+        endOffsetDays: r.endOffsetDays,
         budgetCents: r.budgetCents > 0 ? r.budgetCents : null,
       };
       toast(t.removed, {
@@ -239,6 +276,8 @@ export function useBriefPlanche({
           type: form.values.type,
           lane: form.values.lane,
           offset: form.values.offset,
+          timing: form.values.timing ?? i.timing,
+          end: form.values.end ?? null,
         }
       : i,
   );
@@ -249,6 +288,8 @@ export function useBriefPlanche({
       type: form.values.type,
       lane: form.values.lane,
       offset: form.values.offset,
+      timing: form.values.timing,
+      end: form.values.end ?? null,
       movable: false,
       draft: true,
     });

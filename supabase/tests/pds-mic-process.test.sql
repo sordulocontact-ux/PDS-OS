@@ -166,8 +166,11 @@ select throws_ok($$ select public.transmit_participations(pg_temp.id_of('c1'),
   array[pg_temp.id_of('nadia_p'), pg_temp.id_of('kim_p')], pg_temp.id_of('glen_person'),
   current_date + 9) $$,
   'P0001', 'participation_not_in_play', 'an artist who declined is not transmitted (nothing is)');
-select is((select count(*)::int from public.deals where participation_id = pg_temp.id_of('nadia_p')), 0,
-  'all or nothing');
+-- Nadia's deal was opened when she was added (20261212100101), its date following the shoot
+-- (S-3 of « current_date + 40 », then 20 days before « current_date + 30 »).
+select is((select due_on from public.deals
+            where participation_id = pg_temp.id_of('nadia_p') and stage <> 'abandoned'),
+  current_date + 10, 'all or nothing: her deal keeps the date of the accords');
 select is(public.transmit_participations(pg_temp.id_of('c1'),
   array[pg_temp.id_of('nadia_p'), pg_temp.id_of('lou_p'), pg_temp.id_of('nadia_p')],
   pg_temp.id_of('glen_person'), current_date + 9, 'Les trois premiers à appeler cette semaine'),
@@ -193,7 +196,8 @@ select is((select count(*)::int from public.deals where project_id = pg_temp.id_
 reset role;
 select pg_temp.claims_of(pg_temp.id_of('glen'));
 select ok((select bool_and(public.can_plan_negotiation_call(d)) from public.deals d
-            where d.project_id = pg_temp.id_of('c1')), 'and plans their calls');
+            where d.project_id = pg_temp.id_of('c1')
+              and d.assignee_person_id = pg_temp.id_of('glen_person')), 'and plans their calls');
 select pg_temp.claims_of(pg_temp.id_of('owner'));
 select ok((select not bool_or(public.can_plan_negotiation_call(d)) from public.deals d
             where d.project_id = pg_temp.id_of('c1')), 'the project''s owner never');

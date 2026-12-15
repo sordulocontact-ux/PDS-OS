@@ -206,7 +206,8 @@ export const projectTitles = {
         negotiator: "Négociateur",
         fiche: "Fiche",
         contract: "Contrat",
-        mix: "Mix",
+        sound: "Son",
+        declaration: "Déclaration",
         release: "Sortie",
         distribution: "Distribution",
         beatmaker: "Beatmaker",
@@ -245,6 +246,40 @@ export const projectTitles = {
     // compilation's it goes out with.
     distribution: {
       withCompilation: (state: string) => `Avec la compilation · ${state}`,
+    },
+    // A title read in five steps, in the path's order (Ibé 09/12/2026, D9;
+    // Sacha 11/12/2026): one column each, a dot and its word.
+    steps: {
+      negotiation: "Négociation",
+      contract: "Contrat",
+      sound: "Son",
+      declaration: "Déclaration",
+      distribution: "Distribution",
+      // After a step's date limit, for a screen reader.
+      due: "Date limite",
+      late: "en retard",
+      // The Son before its source: no file, a studio session to come.
+      noFile: "Sans fichier",
+      sessionOn: (day: string) => `Session le ${day}`,
+      sessionToDate: "Session à dater",
+      // The Déclaration (the Juridique's Répartition then SACEM): both
+      // done, or not open yet.
+      declarationDone: "Fait",
+      declarationLater: "À venir",
+    },
+    // The two views of « Titres » (12/12/2026): the five steps of each
+    // title, where a collective opens, then each title's journeys.
+    views: {
+      steps: "Suivi",
+      journeys: "Parcours",
+    },
+    // « Relancer » in a late row's « ⋯ »: the person's private page
+    // e-mailed again (their fiche, their contract to sign).
+    nudge: {
+      // The person, their Contrat late (the negotiator's: deals.nudge).
+      person: (artist: string) => `Relancer ${artist}`,
+      failed: "La relance n'est pas partie. Réessayez.",
+      noPerson: "Cet artiste n'a pas de contact dans le Réseau.",
     },
     empty: {
       title: "Aucun titre pour l'instant",
@@ -459,7 +494,9 @@ export const projectTitles = {
     short: {
       signature_pending: "Envoyé",
       countersign: "À contresigner",
-      waitingAgreement: "Attend l'accord",
+      // Before the accord, the Contrat is a step still to come (12/12/2026:
+      // the Négociation beside it already says the accord is not there).
+      waitingAgreement: "À venir",
     },
   },
 
@@ -482,7 +519,6 @@ export const projectTitles = {
     // columns of Ibé's Excel; the fiche's personal data stay in the fiche.
     columns: {
       status: "Statut",
-      accord: "Accord",
       artist: "Artiste",
       // The artist's role, only when the rows do not all have the same.
       role: "Rôle",
@@ -491,17 +527,11 @@ export const projectTitles = {
       // The contact's number, its own column (one fact a column, Sacha
       // 27/11/2026).
       phone: "Téléphone",
-      // The Excel's « TAUX (%) »: the deal's « Part du master ».
-      rate: "Taux",
       // The Excel's « QUESTIONNAIRE REMPLI ».
       fiche: "Fiche de renseignement",
-      // The same column in the overview's recap, narrower.
-      ficheShort: "Fiche",
       contract: "Contrat",
-      mix: "Mix",
       release: "Sortie",
       distribution: "Distribution",
-      beatmaker: "Beatmaker",
       // A line cut short, the whole on hover; written in the side sheet.
       note: "Notes",
     },

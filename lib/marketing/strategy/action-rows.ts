@@ -11,6 +11,7 @@ import {
   plancheTypeOf,
   typeFamily,
   type PlancheType,
+  type TimingKind,
 } from "@/lib/marketing/planche/types";
 import { canEditProject } from "@/lib/projects/edit-access";
 import { getProject } from "@/lib/projects/queries";
@@ -46,6 +47,9 @@ export type Target = { lever_id?: string; deliverable_id?: string };
 export type Dates = {
   release_id: string | null;
   release_offset_days: number | null;
+  // Its sort and a period's end (12/12/2026); left out: kept as stored.
+  timing_kind?: TimingKind;
+  release_end_offset_days?: number | null;
 };
 
 /** A lever's family, as the Stratégie's dimensions read it. */

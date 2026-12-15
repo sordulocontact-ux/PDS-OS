@@ -254,6 +254,11 @@ export const notifications = {
       `Date limite proche pour un deal${dealOf(project)} : le retour est attendu d'ici deux jours.`,
     deal_overdue: (_actor: string, project: string) =>
       `Date limite dépassée pour un deal${dealOf(project)} : relancez ou dites où il en est.`,
+    // A PDS MIC's deal (20261212100201), when its artist is not named.
+    deal_withdrawn: (actor: string, project: string) =>
+      `${actor} a retiré l'artiste du projet : votre deal${dealOf(project)} est arrêté.`,
+    deal_nudged: (actor: string, project: string) =>
+      `${actor} vous relance pour un deal${dealOf(project)}.`,
     project_contracts_due: (_actor: string, project: string) =>
       `Échéance des contrats de « ${project} » : tous ne sont pas encore signés avant le tournage.`,
     // A selection of artists handed over (lot 4 of docs/pds-mic-plan.md):
@@ -321,6 +326,14 @@ export const notifications = {
   },
   // The same, the artist and the title named: « Jay est d'accord pour
   // Titre de Jay (à nommer) · Assurance 30. »
+  // A PDS MIC's deal with its artist named (loadDealSubjects): « Alizée
+  // Martin vous relance pour Nadia · PDS MIC #5. »
+  deal: {
+    deal_withdrawn: (actor: string, artist: string, project: string) =>
+      `${actor} a retiré ${artist} de « ${project} » : votre deal est arrêté.`,
+    deal_nudged: (actor: string, artist: string, project: string) =>
+      `${actor} vous relance pour ${artist} · ${project}.`,
+  },
   participation: {
     participation_confirmed: (artist: string, title: string, project: string) =>
       `${artist} est d'accord pour ${title} · ${project}.`,

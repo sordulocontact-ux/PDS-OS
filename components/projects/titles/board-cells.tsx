@@ -2,29 +2,19 @@ import type { ReactNode } from "react";
 
 import {
   isUnnamed,
-  masterHrefOf,
   titleHrefOf,
   type BoardLinks,
   type BoardRow,
 } from "@/components/projects/titles/board-rows";
-import { releaseValueOf } from "@/components/projects/titles/recap-edits-words";
-import {
-  LinkedPill,
-  MixPill,
-  muted,
-} from "@/components/projects/titles/recap-facts";
+import { LinkedPill, muted } from "@/components/projects/titles/recap-facts";
 import { EMPTY_CELL } from "@/components/ui/data-table";
 import { ViewLink } from "@/components/ui/view-link";
-import { projectTitles } from "@/lib/i18n/fr/project-titles";
-import { titleMixFact } from "@/lib/projects/title-board-rules";
 import { cn } from "@/lib/utils";
 
-// The cells of « Titres » par artiste that are not a state of the artist
-// (board-columns.tsx): one fact each, on one line, cut by « … » (the whole
-// on hover, DataTable's OverflowHintArea). No hook: rendered on the server
-// too.
-
-const fr = { projectTitles };
+// The cells of « Titres » that are not a step of the artist's own
+// (board-columns.tsx; the steps: board-step-cells.tsx): one fact each, on
+// one line, cut by « … » (the whole on hover, DataTable's
+// OverflowHintArea). No hook: rendered on the server too.
 
 // A name that opens its page: the link is the name itself, in the text's
 // ink (the links' own would outshine the artist's name).
@@ -45,9 +35,6 @@ export function Text({
     return <Empty />;
   return <span className={cn("block truncate", className)}>{children}</span>;
 }
-
-/** A fact read in a second ink (a role, a number, a rate, a note). */
-export const SECONDARY = "text-[color:var(--text-secondary)]";
 
 /** The title's name, to its page (its Master before the launch); a title
  * without a name says its guests « (à nommer) », in grey. */
@@ -70,33 +57,6 @@ export function TitleCell({
     <ViewLink href={href} className={cn(NAME_LINK, ink)}>
       {label}
     </ViewLink>
-  );
-}
-
-/** Where the title stands in the Master (« Mix V2 à valider »), to its
- * Master; an abandoned title is out of it (lot 9). */
-export function MixCell({ row, links }: { row: BoardRow; links: BoardLinks }) {
-  const fact =
-    row.title.status === "abandoned"
-      ? null
-      : titleMixFact(row.title.masterState);
-  return (
-    <MixPill
-      label={fact?.label ?? null}
-      status={fact?.status ?? null}
-      href={masterHrefOf(row.title, links)}
-    />
-  );
-}
-
-/** « Sortie » of the title: Oui / Non / Pas décidé, changed in the side
- * sheet. */
-export function ReleaseCell({ row }: { row: BoardRow }) {
-  const t = fr.projectTitles.recap.release;
-  return (
-    <Text className={SECONDARY}>
-      {t[releaseValueOf(row.title.recap.releaseDecision)]}
-    </Text>
   );
 }
 

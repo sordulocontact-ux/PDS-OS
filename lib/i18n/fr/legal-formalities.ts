@@ -410,6 +410,12 @@ export const legalFormalities = {
     version: (n: number) => `Version ${n}`,
     export: "Exporter en PDF",
     signatures: "Signatures",
+    // The block's title says where the signatures stand (Ibé, 09/12/2026, D6).
+    signaturesWaiting: (signed: number, total: number) =>
+      `Signatures attendues · ${signed} signée${signed > 1 ? "s" : ""} sur ${total}`,
+    signaturesDone: "Signé par tous",
+    // Under a signer's link, until they sign: when the bulletin left.
+    sentOn: "Envoyé le",
     // Before the bulletin exists: who will sign it (UX test of 09/10/2026).
     willSign: "Qui signera le bulletin",
     willSignHint:

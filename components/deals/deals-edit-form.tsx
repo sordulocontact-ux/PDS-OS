@@ -10,35 +10,35 @@ import { DialogFormActions } from "@/components/ui/dialog-form-actions";
 import { FieldFrame } from "@/components/ui/form-layout";
 import { useWriteSubmit } from "@/components/ui/use-write-submit";
 import {
-  transmitParticipations,
-  type TransmitParticipationsResult,
-} from "@/lib/deals/transmit-actions";
+  editParticipationDeals,
+  type DealsEditDefaults,
+  type EditParticipationDealsResult,
+} from "@/lib/deals/edit-deals-actions";
 import type { DealNegotiator } from "@/lib/deals/types";
+import { deals } from "@/lib/i18n/fr/deals";
 import { pdsMic } from "@/lib/i18n/fr/pds-mic";
 
-const fr = { pdsMic };
+const fr = { deals, pdsMic };
 
-type Errors = NonNullable<TransmitParticipationsResult["fieldErrors"]>;
+type Errors = NonNullable<EditParticipationDealsResult["fieldErrors"]>;
 
-// The fields in the order they are shown: the first in error takes the
-// focus.
-const FIELD_IDS = {
-  assigneeId: "transmit-negotiator",
-  dueOn: "transmit-due",
-} as const;
+const DUE_ID = "deals-edit-due";
 
 /**
- * « Transmettre au business manager » (PDS MIC, Ibé 02/12/2026): who
- * negotiates (a member holding « negotiate », the only one preselected), the
- * date he answers by (the project's accords deadline when it is still to
- * come), a note, and the artists ticked as a reminder. Every missing field
- * in red at the first try; the database opens or takes each one's deal.
+ * « Modifier les deals » of a PDS MIC (12/12/2026; was « Transmettre au
+ * business manager »): each artist ticked already has his deal. The form
+ * opens on what their deals have in common (`defaults`: the negotiator, the
+ * date, passed or not, shown as it is; the note when one artist is ticked:
+ * « ne jamais faire retaper »), else the only negotiator. Only what was
+ * changed is sent: a date already passed and left as it is never blocks a
+ * change of negotiator; a date changed must be to come, said at the first
+ * try only.
  */
-export function TransmitForm({
+export function DealsEditForm({
   projectId,
   participations,
   negotiators,
-  dueOn,
+  defaults,
   today,
   onDone,
   onCancel,
@@ -47,15 +47,21 @@ export function TransmitForm({
   // The artists ticked: participation id and « Artiste · Titre ».
   participations: { id: string; name: string }[];
   negotiators: DealNegotiator[];
-  // The project's accords deadline (S-3), when it has a shoot.
-  dueOn: string | null;
-  // Paris's day: a past deadline is not proposed.
+  defaults: DealsEditDefaults;
+  // Paris's day: a date changed is to come.
   today: string;
-  // Once sent (the selection empties), or let go.
+  // Once saved (the selection empties), or let go.
   onDone: () => void;
   onCancel: () => void;
 }) {
   const t = fr.pdsMic.transmit;
+  const initial = {
+    assigneeId:
+      defaults.assigneeId ??
+      (negotiators.length === 1 ? negotiators[0].id : null),
+    dueOn: defaults.dueOn,
+    note: defaults.note ?? "",
+  };
   const [errors, setErrors] = useState<Errors>({});
   const { pending, error, run } = useWriteSubmit(onDone, "");
   // The fields still in red, counted above the button (« Manques à la
@@ -67,20 +73,27 @@ export function TransmitForm({
   const submit = (data: FormData) => {
     const assigneeId = String(data.get("assigneeId") ?? "");
     const due = String(data.get("dueOn") ?? "");
+    const note = String(data.get("note") ?? "").trim();
+    // What changed: a negotiator chosen other than the deals' own (the only
+    // one preselected is sent: it may not be theirs yet), a date changed,
+    // a note changed.
+    const sendAssignee =
+      assigneeId && assigneeId !== defaults.assigneeId ? assigneeId : null;
+    const sendDue = due && due !== initial.dueOn ? due : null;
+    const sendNote = note && note !== initial.note ? note : null;
     const next: Errors = {};
-    if (!assigneeId) next.assigneeId = t.errors.negotiatorRequired;
-    if (!due) next.dueOn = t.errors.dueRequired;
-    else if (due < today) next.dueOn = t.errors.duePast;
+    if (sendDue && sendDue < today) next.dueOn = t.errors.duePast;
     setErrors(next);
-    const first = next.assigneeId ? "assigneeId" : next.dueOn ? "dueOn" : null;
-    if (first) return void document.getElementById(FIELD_IDS[first])?.focus();
+    if (next.dueOn) return void document.getElementById(DUE_ID)?.focus();
     run(async () => {
-      const result = await transmitParticipations({
+      if (!sendAssignee && !sendDue && !sendNote)
+        return { ok: false, error: fr.deals.editDeals.nothing };
+      const result = await editParticipationDeals({
         projectId,
         participationIds: participations.map((p) => p.id),
-        assigneeId,
-        dueOn: due,
-        note: String(data.get("note") ?? ""),
+        assigneeId: sendAssignee,
+        dueOn: sendDue,
+        note: sendNote,
       });
       if (!result.ok) setErrors(result.fieldErrors ?? {});
       return result;
@@ -97,28 +110,30 @@ export function TransmitForm({
       }}
     >
       <OptionSelect
-        id={FIELD_IDS.assigneeId}
+        id="deals-edit-negotiator"
         name="assigneeId"
         label={t.negotiator}
-        required
         placeholder={t.negotiatorPlaceholder}
         items={Object.fromEntries(negotiators.map((n) => [n.id, n.name]))}
-        defaultValue={negotiators.length === 1 ? negotiators[0].id : null}
+        defaultValue={initial.assigneeId}
         onValueChange={() => clear("assigneeId")}
         error={errors.assigneeId}
       />
       <Field
-        id={FIELD_IDS.dueOn}
+        id={DUE_ID}
         name="dueOn"
         type="date"
         label={t.dueOn}
-        required
-        min={today}
-        defaultValue={dueOn && dueOn >= today ? dueOn : undefined}
+        defaultValue={initial.dueOn ?? undefined}
         onChange={() => clear("dueOn")}
         error={errors.dueOn}
       />
-      <TextareaField name="note" label={t.note} rows={3} />
+      <TextareaField
+        name="note"
+        label={t.note}
+        rows={3}
+        defaultValue={initial.note}
+      />
       <FieldFrame label={t.artists} error={errors.participationIds}>
         <ul className="flex flex-col gap-1 text-[length:var(--type-body-md)] text-[color:var(--text-primary)]">
           {participations.map((p) => (
@@ -137,7 +152,7 @@ export function TransmitForm({
       )}
       <DialogFormActions
         pending={pending}
-        submitLabel={t.submit}
+        submitLabel={fr.deals.editDeals.submit}
         onCancel={onCancel}
       />
     </form>

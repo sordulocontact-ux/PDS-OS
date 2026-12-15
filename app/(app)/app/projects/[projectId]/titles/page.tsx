@@ -21,6 +21,7 @@ import { canEditProject } from "@/lib/projects/edit-access";
 import { requireLaunchedProject } from "@/lib/projects/queries";
 import { loadTitleRecap } from "@/lib/projects/recap";
 import { titleBoardChoices } from "@/lib/projects/title-board";
+import { loadTitleSteps } from "@/lib/projects/title-lines-steps";
 import { allInOrder } from "@/lib/utils/parallel";
 import { withRelease } from "@/lib/distribution/scope";
 import { PARTICIPATIONS_PARAM } from "@/lib/ui/legal-steps";
@@ -31,15 +32,16 @@ import { loadWorkflowStates } from "@/lib/workflow-status/load";
 export const metadata = { title: fr.titleTracks.title };
 
 /**
- * « Titres » of a launched collective project, « Par artiste » (until
- * 25/11/2026 its own entry, « Titres et artistes »; docs/pds-mic-plan.md,
- * lot 6), the team's recap since the retours d'Ibé du 18/11/2026 (lot 2,
- * loadTitleRecap): its titles (in progress, planned, abandoned), their
- * artists and where each one stands, computed by code. « Par titre »
- * (/tracks) is the other view of the same head (TitlesHeader). Never shown
- * for another project (404, no entry in its navigation). Only its owner
- * writes (the database decides again on each gesture): « Ajouter un
- * titre », « Changer l'artiste principal », and the rows' « ⋯ ».
+ * « Titres » of a launched collective project, « Suivi », where it opens
+ * since 12/12/2026 (Ibé 09/12/2026, D9): each title's five steps,
+ * Négociation → Contrat → Son → Déclaration → Distribution, a late one in
+ * the overdue ink; the team's recap since the retours d'Ibé du 18/11/2026
+ * (lot 2, loadTitleRecap; « Par artiste » until 12/12/2026, its own entry
+ * « Titres et artistes » until 25/11/2026). « Parcours » (/tracks) is the
+ * other view of the same head (TitlesHeader). Never shown for another
+ * project (404, no entry in its navigation). Only its owner writes (the
+ * database decides again on each gesture): « Ajouter un titre », « Changer
+ * l'artiste principal », and the rows' « ⋯ » (« Relancer » a late row).
  */
 export default async function ProjectTitlesPage({
   params,
@@ -66,13 +68,18 @@ export default async function ProjectTitlesPage({
     canTransmit ? loadDealNegotiators() : Promise.resolve([]),
   ]);
   const today = todayInParis(new Date());
-  const { masterOptions, artists } = await titleBoardChoices(
-    project,
-    board.titles,
-    canManage,
-  );
-
   const workflows = flows?.workflows ?? [];
+  const [{ masterOptions, artists }, steps] = await Promise.all([
+    titleBoardChoices(project, board.titles, canManage),
+    // The steps' sessions and Déclaration (the Juridique's points, read
+    // with manage_legal once the project has a Juridique).
+    loadTitleSteps({
+      projectId: project.id,
+      titles: board.titles,
+      legal: board.canReadLegal && workflows.includes("legal"),
+      schedule: schedule?.schedule ?? null,
+    }),
+  ]);
 
   return (
     <div className="flex flex-col gap-6">
@@ -103,6 +110,7 @@ export default async function ProjectTitlesPage({
           )
         }
         today={today}
+        steps={steps}
         transmit={
           canTransmit && negotiators.length > 0
             ? {

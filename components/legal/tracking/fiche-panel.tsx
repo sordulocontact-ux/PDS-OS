@@ -20,7 +20,6 @@ import { legalForms } from "@/lib/i18n/fr/legal-forms";
 import { masterPage } from "@/lib/i18n/fr/master-page";
 import {
   prepareLegalForm,
-  markFicheSent,
   requestLegalFormComplement,
   reviewLegalForm,
 } from "@/lib/legal/forms/actions";
@@ -65,11 +64,6 @@ export function FichePanel({
   const [message, setMessage] = useState<string>(t.emailed.body);
   const publish = usePublishResult();
 
-  const act = (action: () => Promise<{ ok: boolean; error?: string }>) =>
-    startTransition(async () => {
-      const result = await action();
-      if (!result.ok) return void toast.error(result.error ?? t.failed);
-    });
   // A gesture that says what follows (JUR-04, JUR-06): the step's banner.
   const decide = (action: () => Promise<WriteResult>) =>
     startTransition(async () => {
@@ -89,12 +83,6 @@ export function FichePanel({
         return void toast.success(t.emailed.sent(row.name));
       if (result.emailed === "failed") toast.warning(t.emailed.failed);
     });
-  const markSent = () =>
-    act(() =>
-      row.formId
-        ? markFicheSent(projectId, row.formId)
-        : Promise.resolve({ ok: false }),
-    );
 
   // A featured artist not in the Réseau yet: added there, linked to the
   // artist page, before any fiche.
@@ -141,19 +129,7 @@ export function FichePanel({
   if (row.state === "link_generated")
     return (
       // The sentence that says it is under the step's title (`ficheLead`).
-      <div className="flex flex-col gap-3">
-        {personLink}
-        {row.pageLink && (
-          <Button
-            className="self-start"
-            disabled={pending}
-            aria-busy={pending || undefined}
-            onClick={markSent}
-          >
-            {p.markSent}
-          </Button>
-        )}
-      </div>
+      <div className="flex flex-col gap-3">{personLink}</div>
     );
 
   if (

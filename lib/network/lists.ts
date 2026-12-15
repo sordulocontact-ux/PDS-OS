@@ -1,6 +1,11 @@
 import "server-only";
 
 import { trackedCache } from "@/lib/projects/live-deps";
+import {
+  asNetworkListIcon,
+  type NetworkListLook,
+} from "@/lib/network/list-look";
+import { signNetworkPictures } from "@/lib/network/pictures";
 
 import {
   asNetworkListReply,
@@ -23,11 +28,19 @@ import { createClient } from "@/lib/supabase/server";
 type Owner = { first_name: string | null; last_name: string | null } | null;
 
 const LIST_SELECT =
-  "id, name, shared, validated_at, owner_person_id, updated_at, owner:people!network_lists_owner_person_id_fkey(first_name, last_name), network_list_contacts(contact_id, reply, contacted_by, contacted_at, contacted:people!network_list_contacts_contacted_by_fkey(first_name, last_name))";
+  "id, name, shared, validated_at, icon, image_path, owner_person_id, updated_at, owner:people!network_lists_owner_person_id_fkey(first_name, last_name), network_list_contacts(contact_id, reply, contacted_by, contacted_at, contacted:people!network_list_contacts_contacted_by_fkey(first_name, last_name))";
 
 const ownerOf = (id: string, owner: Owner) => ({
   personId: id,
   name: owner ? personName(owner.first_name, owner.last_name) : "",
+});
+
+const lookOf = (
+  row: { icon: string | null; image_path: string | null },
+  signed: Map<string, string>,
+): NetworkListLook => ({
+  icon: asNetworkListIcon(row.icon),
+  imageUrl: row.image_path ? (signed.get(row.image_path) ?? null) : null,
 });
 
 /** Every list the viewer reads, most recently changed first. */
@@ -59,6 +72,9 @@ export async function listNetworkLists(): Promise<{
   if (contactsError)
     console.error("listNetworkLists contacts:", contactsError.message);
   const names = new Map((contacts ?? []).map((c) => [c.id, c.name]));
+  const signed = await signNetworkPictures(
+    data.flatMap((l) => (l.image_path ? [l.image_path] : [])),
+  );
   return {
     error: false,
     lists: data.map((l) => {
@@ -86,6 +102,7 @@ export async function listNetworkLists(): Promise<{
         contactIds: byName.map((c) => c.contact_id),
         replied: counts.replied,
         counts,
+        look: lookOf(l, signed),
         updatedAt: l.updated_at,
       };
     }),
@@ -127,6 +144,9 @@ export const getNetworkList = trackedCache(async function getNetworkList(
     return null;
   }
   if (!data) return null;
+  const signed = await signNetworkPictures(
+    data.image_path ? [data.image_path] : [],
+  );
   return {
     id: data.id,
     name: data.name,
@@ -136,6 +156,7 @@ export const getNetworkList = trackedCache(async function getNetworkList(
       validatedAt: data.validated_at,
     }),
     owner: ownerOf(data.owner_person_id, data.owner),
+    look: lookOf(data, signed),
     members: data.network_list_contacts.map((c) => ({
       contactId: c.contact_id,
       reply: asNetworkListReply(c.reply),

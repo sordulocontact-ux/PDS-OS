@@ -105,7 +105,9 @@ export type Deal = {
   nextAction: string | null;
   nextActionOn: string | null;
   followUpOn: string | null;
-  // The date the negotiator answers by (transmit_participations).
+  // The date the negotiator answers by: the project's accords date when a
+  // PDS MIC's deal opens (12/12/2026), following the shoot, or chosen in
+  // « Modifier les deals » (transmit_participations).
   dueOn: string | null;
   // How it ended once abandoned (null: open, or abandoned before 04/12/2026
   // = « other »); the reason beside it.

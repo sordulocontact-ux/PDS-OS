@@ -10,9 +10,12 @@
 -- leak: a member of the team reads no deal, the business manager reads only
 -- the deals given to him and neither the project nor its participations, a
 -- project manager out of the project reads nothing. No table added.
+-- Since 20261212100101 each artist added has his deal at once (two business managers
+-- here: opened without negotiator); « Ouvrir un dossier » takes it back, and an
+-- abandoned title stops it by itself.
 -- Run with `supabase test db`.
 begin;
-select plan(16);
+select plan(17);
 
 -- Fixtures ------------------------------------------------------------------
 create function pg_temp.new_user(p_email text) returns uuid language plpgsql as $$
@@ -37,12 +40,14 @@ insert into vars select 'tag', substr(md5(random()::text), 1, 8);
 
 insert into ids
 select r.name, pg_temp.new_user(r.name || '-' || (select v from vars where k = 'tag') || '@pds.test')
-  from (values ('director'), ('owner'), ('creative'), ('glen'), ('thibault'), ('otherpm')) as r (name);
+  from (values ('director'), ('owner'), ('creative'), ('glen'), ('thibault'), ('otherpm'),
+               ('glen2')) as r (name);
 insert into ids select 'org', id from public.organizations where slug = 'pds';
 update public.memberships m set status = 'approved', role = r.role
   from (values ('director', 'general_director'), ('owner', 'project_manager'),
                ('creative', 'creative_director'), ('glen', 'business_manager'),
-               ('thibault', 'business'), ('otherpm', 'project_manager')) as r (name, role)
+               ('thibault', 'business'), ('otherpm', 'project_manager'),
+               ('glen2', 'business_manager')) as r (name, role)
  where m.person_id = (select person_id from public.accounts
                        where id = (select id from ids where name = r.name));
 insert into ids select name || '_person', a.person_id
@@ -107,15 +112,16 @@ reset role;
 select pg_temp.act_as(pg_temp.id_of('owner'));
 select is((select array_agg(participation_id order by participation_id) from public.deals
             where project_id = pg_temp.id_of('c1')),
-  (select array_agg(u order by u) from unnest(array[pg_temp.id_of('p_nadia1'), pg_temp.id_of('p_nadia2')]) u),
-  'the owner reads every deal of the project');
+  (select array_agg(u order by u) from unnest(array[pg_temp.id_of('p_nadia1'), pg_temp.id_of('p_nadia2'),
+                                                     pg_temp.id_of('p_lou')]) u),
+  'the owner reads every deal of the project (each artist added has his own)');
 select is((select next_action || ' · ' || (next_action_on - current_date) || ' · ' || (follow_up_on - current_date)
              from public.deals where id = pg_temp.id_of('d1')),
   'Appeler son manager · 2 · -1', 'with its next action, its date and its follow-up');
 reset role;
 select pg_temp.act_as(pg_temp.id_of('director'));
 select is((select count(*)::int from public.deals where project_id = pg_temp.id_of('c1')),
-  2, 'the direction reads them too');
+  3, 'the direction reads them too');
 reset role;
 
 select pg_temp.act_as(pg_temp.id_of('creative'));
@@ -150,8 +156,8 @@ select pg_temp.act_as(pg_temp.id_of('owner'));
 select public.set_title_participation_status(pg_temp.id_of('p_lou'), 'declined');
 select throws_ok($$ select public.create_deal(p_participation_id => pg_temp.id_of('p_lou')) $$,
   'P0001', 'participation_not_in_play', 'a declined participation gets no deal');
-select throws_ok($$ select public.create_deal(p_participation_id => pg_temp.id_of('p_nadia2')) $$,
-  '23505', 'deal_exists', 'one live deal per participation');
+select is(public.create_deal(p_participation_id => pg_temp.id_of('p_nadia2')), pg_temp.id_of('d2'),
+  'one live deal per participation: opened again, it is taken back, never doubled');
 reset role;
 select pg_temp.act_as(pg_temp.id_of('director'));
 select public.abandon_deal(pg_temp.id_of('d2'), 'Pas d''accord sur les parts');
@@ -161,8 +167,9 @@ select lives_ok($$ select public.create_deal(p_participation_id => pg_temp.id_of
   '« Ouvrir un nouveau dossier » after an abandoned deal');
 select public.abandon_project_title(pg_temp.id_of('t1'), 'Pas retenu');
 reset role;
+select is((select (stage, outcome) from public.deals where id = pg_temp.id_of('d1')),
+  ('abandoned'::text, 'withdrawn'::text), 'its title abandoned, its deal stops by itself (« Retiré du projet »)');
 select pg_temp.act_as(pg_temp.id_of('director'));
-select public.abandon_deal(pg_temp.id_of('d1'), 'Titre abandonné');
 select throws_ok($$ select public.create_deal(p_participation_id => pg_temp.id_of('p_nadia1')) $$,
   'P0001', 'participation_not_in_play', 'an abandoned title gets no new deal');
 reset role;

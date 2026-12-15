@@ -1,10 +1,7 @@
 import { waiverTexts } from "@/components/legal/waiver-lines";
 import { routes } from "@/lib/auth/redirects";
 import { projectTitles } from "@/lib/i18n/fr/project-titles";
-import {
-  isActiveParticipation,
-  type ParticipationRole,
-} from "@/lib/projects/participation-rules";
+import { isActiveParticipation } from "@/lib/projects/participation-rules";
 import type {
   ContactState,
   RecapParticipation,
@@ -12,8 +9,9 @@ import type {
   TitleRecap,
 } from "@/lib/projects/recap-rules";
 import type { SharedNegotiationCall } from "@/lib/deals/negotiation-call-rules";
-import { NEGOTIATION_CALL_STAGES } from "@/lib/deals/types";
+import { participationDealEditable } from "@/lib/deals/participation-edit";
 import { contractGap } from "@/lib/projects/title-board-rules";
+import type { TitleSteps } from "@/lib/projects/title-lines-steps-rules";
 import { creditModeOf, masterNameOf } from "@/lib/projects/title-rules";
 import type { Tone } from "@/lib/ui/state-tones";
 
@@ -58,6 +56,8 @@ export type BoardContext = {
   notes: boolean;
   // Paris's day, read by the server (a waiver's due date, lot 12).
   today: string;
+  // What the five steps read besides the recap (loadTitleSteps).
+  steps: TitleSteps;
 };
 
 /** The rows, the abandoned titles last: `live`, then `abandoned` (under
@@ -89,16 +89,6 @@ export function boardRowsOf(
     (out ? abandoned : live).push(...rows);
   }
   return { live, abandoned };
-}
-
-/** The roles said on the board: none when every artist has the same (one
- * column « Rôle » would repeat « Featuring » on each row, Sacha
- * 27/11/2026). */
-export function variedRoles(recap: TitleRecap): boolean {
-  const roles = new Set<ParticipationRole>();
-  for (const title of recap.titles)
-    for (const p of title.participations) roles.add(p.role);
-  return roles.size > 1;
 }
 
 /** A title without a name of its own (its label says its guests). */
@@ -147,18 +137,15 @@ export const isActiveRow = (row: BoardRow) =>
   isActiveParticipation(row.participation.status) &&
   row.title.status !== "abandoned";
 
-/** « Transmettre au business manager » may take the row (PDS MIC, Ibé
- * 02/12/2026): an artist in play whose negotiation has not started on the
- * business side — no live deal, or one still before its accord and never
- * transmitted (a transmitted one says its date in Accord). A deal the
- * reader does not see is left to the database (transmit_participations). */
-export function transmittable(row: BoardRow): boolean {
-  if (!isActiveRow(row)) return false;
-  const deal = row.participation?.deal ?? null;
-  if (!deal || deal.stage === "abandoned") return true;
+/** « Modifier les deals » may take the row (PDS MIC, 12/12/2026: every
+ * artist added has his deal at once): an artist in play whose deal is
+ * still before its accord, or has none yet (participationDealEditable). A
+ * deal the reader does not see is left to the database
+ * (transmit_participations). */
+export function dealEditable(row: BoardRow): boolean {
   return (
-    deal.dueOn === null &&
-    (NEGOTIATION_CALL_STAGES as readonly string[]).includes(deal.stage)
+    isActiveRow(row) &&
+    participationDealEditable(row.participation?.deal ?? null)
   );
 }
 

@@ -37,10 +37,13 @@ export function actionSteps(projectId: string, a: MarketingAction): JourneyStep[
           }
         : null,
       summary: null,
+      // A period's results are due at its end (12/12/2026).
       due:
-        ["publish", "diffusion", "launch", "results", "measure"].includes(p.key)
-          ? a.date
-          : null,
+        p.key === "results" || p.key === "measure"
+          ? (a.endDate ?? a.date)
+          : ["publish", "diffusion", "launch"].includes(p.key)
+            ? a.date
+            : null,
     };
   });
 }

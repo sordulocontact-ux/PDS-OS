@@ -1,11 +1,10 @@
 "use client";
 
-import { IconPlus, IconXmark } from "nucleo-sharp-essential";
+import { IconPlus } from "nucleo-sharp-essential";
 import { useEffect, useRef, useState } from "react";
 
 import { CreateArtistDialog } from "@/components/catalog/create-artist-dialog";
 import { SearchPicker } from "@/components/catalog/search-picker";
-import { IconDisc } from "@/components/icons";
 import { Button } from "@/components/ui/button";
 import { NameChip, NameChips } from "@/components/ui/name-chip";
 import {
@@ -20,42 +19,28 @@ import {
   removeGuest,
   type GuestPlacement,
 } from "@/lib/projects/guest-placements";
-import { cn } from "@/lib/utils";
 
 const fr = { shell, artistSelections };
 
-const cardClass =
-  "flex flex-col gap-2 rounded-lg border border-[color:var(--border-hairline)] bg-[var(--surface-raised)] px-3 py-2.5";
-
 /**
- * The guests of a collective, each on their son (03/12/2026, proto
- * docs/protos/juridique-par-son.html « Proposition », « Nouveau projet »):
- * one small card per title chosen, its guests' names and « + Invité »; at
- * rest a card is only its names (Sacha: the controls show on what is
- * changed), each name's ✕ discreet. « Invité sans son », a text button
- * under them, is the only way to a title « à nommer »: those guests are
- * listed in a card « Sans son »; before any title is chosen, nothing but
- * them. Without titles (a content collective, `titled` false), the guests
- * are all without a son, added by « + Invité ». An artist
- * picked on a son leaves « Sans son »; on another son, they are on both.
- * Never the main artist. Controlled by the form (`placements`).
+ * The artists invited to a collective without a son (Sacha 15/12/2026), its
+ * field « Artistes invités », beside the sons: each becomes a title « à
+ * nommer » with a deal, tied to its son later in « Titres » (« Déplacer sur
+ * un son »). The artists credited on a son chosen come with it
+ * (CollectiveSons) and are not offered here. Their names, each with its ✕,
+ * then « + Artiste », whose search opens in place. Never the main artist.
+ * Controlled by the form (`placements`).
  */
 export function CollectiveGuests({
   sons,
-  onRemoveSon,
   placements,
   onChange,
   artists,
   mainArtistId,
   onArtistCreated,
-  titled = true,
 }: {
-  // The titles chosen, in their order.
+  // The titles chosen: an artist they bring is already invited.
   sons: MasterOption[];
-  // False: a content collective, without titles (its guests all « sans
-  // son », added by « + Invité »).
-  titled?: boolean;
-  onRemoveSon?: (id: string) => void;
   placements: GuestPlacement[];
   onChange: (next: GuestPlacement[]) => void;
   artists: ArtistOption[];
@@ -63,173 +48,89 @@ export function CollectiveGuests({
   onArtistCreated: (artist: ArtistOption) => void;
 }) {
   const t = fr.shell.newProject.collective;
-  // The card whose search is open (a son's id, `loose`), one at a time.
-  const [adding, setAdding] = useState<string | null>(null);
+  const [adding, setAdding] = useState(false);
   const nameOf = new Map(artists.map((a) => [a.id, a.name]));
+  const sonName = new Map(sons.map((s) => [s.id, masterLabel(s)]));
   const shown = placements.filter(
     (p) => p.artistId !== mainArtistId && nameOf.has(p.artistId),
   );
   const loose = shown.filter((p) => p.masterId === null);
-  const sonName = new Map(sons.map((s) => [s.id, masterLabel(s)]));
-  const withSons = titled;
-
-  const adder = (key: string, masterId: string | null, where: string) =>
-    adding === key ? (
-      <GuestSearch
-        artists={artists}
-        // Already on this card, or the main artist: not offered again.
-        excludedIds={
-          new Set([
-            ...(mainArtistId ? [mainArtistId] : []),
-            ...shown
-              .filter((p) =>
-                masterId === null ? true : p.masterId === masterId,
-              )
-              .map((p) => p.artistId),
-          ])
-        }
-        mainArtistId={mainArtistId}
-        whereOf={(id) => {
-          const on = shown.filter((p) => p.artistId === id);
-          if (on.length === 0) return undefined;
-          return on
-            .map((p) =>
-              p.masterId === null
-                ? t.guestLoose
-                : t.guestOn(sonName.get(p.masterId) ?? ""),
-            )
-            .join(", ");
-        }}
-        label={t.addGuestOn(where)}
-        onPick={(artist) => {
-          onChange(placeGuest(placements, artist.id, masterId));
-          setAdding(null);
-        }}
-        onArtistCreated={onArtistCreated}
-        onClose={() => setAdding(null)}
-      />
-    ) : null;
-
-  const names = (list: GuestPlacement[], where: string) =>
-    list.length > 0 ? (
-      <ul aria-label={t.guestsOf(where)}>
-        <NameChips>
-          {list.map((p) => {
-            const name = nameOf.get(p.artistId) ?? "";
-            return (
-              <li key={p.artistId} className="contents">
-                <NameChip
-                  name={name}
-                  onRemove={() =>
-                    onChange(removeGuest(placements, p.artistId, p.masterId))
-                  }
-                  removeLabel={t.removeGuest(name, where)}
-                />
-              </li>
-            );
-          })}
-        </NameChips>
-      </ul>
-    ) : null;
-
-  const addButton = (key: string, where: string) => (
-    <Button
-      type="button"
-      variant="outline"
-      size="sm"
-      aria-expanded={adding === key}
-      aria-label={t.addGuestOn(where)}
-      onClick={() => setAdding(adding === key ? null : key)}
-    >
-      <IconPlus aria-hidden />
-      {t.addGuest}
-    </Button>
-  );
+  // Where an artist already is: the sons that bring them.
+  const sonsOf = (id: string) =>
+    shown
+      .filter((p) => p.artistId === id && p.masterId !== null)
+      .map((p) => sonName.get(p.masterId ?? "") ?? "")
+      .filter(Boolean);
 
   return (
     <div className="flex flex-col gap-2">
-      {sons.map((son) => {
-        const name = masterLabel(son);
-        return (
-          <section key={son.id} aria-label={name} className={cardClass}>
-            <div className="flex min-h-8 items-center gap-2">
-              <IconDisc
-                aria-hidden
-                className="size-4 shrink-0 text-[color:var(--text-tertiary)]"
-              />
-              <span className="min-w-0 flex-1 truncate font-medium">
-                {name}
-              </span>
-              {addButton(son.id, name)}
-              {onRemoveSon && (
-                <Button
-                  type="button"
-                  variant="ghost"
-                  size="icon-sm"
-                  aria-label={t.removeSon(name)}
-                  onClick={() => {
-                    if (adding === son.id) setAdding(null);
-                    onRemoveSon(son.id);
-                  }}
-                >
-                  <IconXmark aria-hidden />
-                </Button>
-              )}
-            </div>
-            {names(
-              shown.filter((p) => p.masterId === son.id),
-              name,
-            )}
-            {adder(son.id, son.id, name)}
-          </section>
-        );
-      })}
-
-      {withSons ? (
-        <>
-          {loose.length > 0 && (
-            <section aria-label={t.loose} className={cardClass}>
-              <span className="flex min-h-8 items-center font-medium">
-                {t.loose}
-              </span>
-              {names(loose, t.loose)}
-            </section>
-          )}
-          {adding === "loose" ? (
-            <div className={cardClass}>{adder("loose", null, t.loose)}</div>
-          ) : sons.length === 0 && loose.length === 0 ? null : (
-            <div>
-              <Button
-                type="button"
-                variant="underline"
-                size="sm"
-                onClick={() => setAdding("loose")}
-              >
-                {t.looseAdd}
-              </Button>
-            </div>
-          )}
-        </>
+      {loose.length > 0 && (
+        <ul aria-label={t.guestsField}>
+          <NameChips>
+            {loose.map((p) => {
+              const name = nameOf.get(p.artistId) ?? "";
+              return (
+                <li key={p.artistId} className="contents">
+                  <NameChip
+                    name={name}
+                    onRemove={() =>
+                      onChange(removeGuest(placements, p.artistId, null))
+                    }
+                    removeLabel={t.removeGuest(name)}
+                  />
+                </li>
+              );
+            })}
+          </NameChips>
+        </ul>
+      )}
+      {adding ? (
+        <GuestSearch
+          artists={artists}
+          excludedIds={
+            new Set([
+              ...(mainArtistId ? [mainArtistId] : []),
+              ...shown.map((p) => p.artistId),
+            ])
+          }
+          excludedNote={(id, name) => {
+            if (id === mainArtistId) return t.guestIsMain(name);
+            const on = sonsOf(id);
+            return on.length > 0
+              ? t.guestWithSon(name, on.join(", "))
+              : t.guestAlready(name);
+          }}
+          label={t.addGuestSearch}
+          onPick={(artist) => {
+            onChange(placeGuest(placements, artist.id, null));
+            setAdding(false);
+          }}
+          onArtistCreated={onArtistCreated}
+          onClose={() => setAdding(false)}
+        />
       ) : (
-        <>
-          {names(loose, t.guestsField)}
-          <div className={cn(adding === "loose" && "hidden")}>
-            {addButton("loose", t.guestsField)}
-          </div>
-          {adder("loose", null, t.guestsField)}
-        </>
+        <div>
+          <Button
+            type="button"
+            variant="outline"
+            size="sm"
+            onClick={() => setAdding(true)}
+          >
+            <IconPlus aria-hidden />
+            {t.addGuest}
+          </Button>
+        </div>
       )}
     </div>
   );
 }
 
-/** The search of « + Invité », open in its card: focused at once, closed
- * by a pick, Escape or leaving it empty. Its last row creates an artist. */
+/** The search of « + Artiste », open in place: focused at once, closed by
+ * a pick, Escape or leaving it empty. Its last row creates an artist. */
 function GuestSearch({
   artists,
   excludedIds,
-  mainArtistId,
-  whereOf,
+  excludedNote,
   label,
   onPick,
   onArtistCreated,
@@ -237,16 +138,14 @@ function GuestSearch({
 }: {
   artists: ArtistOption[];
   excludedIds: ReadonlySet<string>;
-  mainArtistId: string | null;
-  // Where an artist already is (« sur Lignes de fuite », « sans son »).
-  whereOf: (artistId: string) => string | undefined;
+  // Why an artist is not offered (the main artist, brought by a son…).
+  excludedNote: (artistId: string, name: string) => string;
   label: string;
   onPick: (artist: ArtistOption) => void;
   onArtistCreated: (artist: ArtistOption) => void;
   onClose: () => void;
 }) {
   const t = fr.artistSelections.picker;
-  const c = fr.shell.newProject.collective;
   const box = useRef<HTMLDivElement>(null);
   const [dialogName, setDialogName] = useState<string | null>(null);
   const [query, setQuery] = useState("");
@@ -280,15 +179,10 @@ function GuestSearch({
         options={artists.map((a) => ({
           id: a.id,
           label: a.name,
-          detail: whereOf(a.id),
         }))}
         excludedIds={excludedIds}
         uniqueLabels
-        excludedNote={(option) =>
-          option.id === mainArtistId
-            ? c.guestIsMain(option.label)
-            : c.guestOnCard(option.label)
-        }
+        excludedNote={(option) => excludedNote(option.id, option.label)}
         onQueryChange={setQuery}
         onPick={(id) => {
           const artist = artists.find((a) => a.id === id);
@@ -296,7 +190,16 @@ function GuestSearch({
         }}
         onCreate={(name) => setDialogName(name)}
         createLabel={(name) => (name ? t.createNamed(name) : t.create)}
-        noResultLabel={t.noResult}
+        // A name typed that is an artist already invited (brought by a son):
+        // the list says where they are rather than « aucun artiste ».
+        noResultLabel={(query) => {
+          const typed = query.trim().toLowerCase();
+          const held = artists.find(
+            (a) =>
+              excludedIds.has(a.id) && a.name.toLowerCase().includes(typed),
+          );
+          return held ? excludedNote(held.id, held.name) : t.noResult(query);
+        }}
         allSelectedLabel={t.allSelected}
       />
       <CreateArtistDialog

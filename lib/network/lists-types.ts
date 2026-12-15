@@ -64,6 +64,8 @@ export const networkListRoutes = {
   project: (id: string) => `/app/network/lists/${id}/project`,
 };
 
+import type { NetworkListLook } from "@/lib/network/list-look";
+
 type Person = { personId: string; name: string };
 
 /** A row of « Mes listes ». */
@@ -78,6 +80,8 @@ export type NetworkListItem = {
   replied: number;
   // How many stand in each state of the follow-up.
   counts: NetworkListCounts;
+  // Its icon, or its picture (Ibé, 09/12/2026).
+  look: NetworkListLook;
   updatedAt: string;
 };
 
@@ -103,5 +107,6 @@ export type NetworkListDetail = {
   shared: boolean;
   state: NetworkListState;
   owner: Person;
+  look: NetworkListLook;
   members: NetworkListMember[];
 };

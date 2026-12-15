@@ -1,11 +1,15 @@
 import { notFound } from "next/navigation";
 
 import { BriefView } from "@/components/marketing/strategy/brief-view";
+import { ProjectCover } from "@/components/projects/project-cover";
 import { StrategyStepFrame } from "@/components/strategy/journey/strategy-step-frame";
 import { StrategyStartBody } from "@/components/strategy/steps/start-page";
 import { marketingStrategy } from "@/lib/i18n/fr/marketing-strategy";
 import { boardViewOf } from "@/lib/ui/planche/view";
 import { loadBriefData } from "@/lib/marketing/strategy/brief-data";
+import { marketingTalkQuestions } from "@/lib/marketing/strategy/brief-talk";
+import { loadMarketingTalkFacts } from "@/lib/marketing/strategy/brief-talk-load";
+import { projectCoverUrls } from "@/lib/projects/covers";
 import { strategyFrieze } from "@/lib/marketing/strategy/data";
 import { strategyPointOf } from "@/lib/marketing/strategy/steps";
 import { strategyStepData } from "@/lib/strategy/step-data";
@@ -38,6 +42,20 @@ export default async function MarketingStrategyPage({
       />
     );
   const brief = await loadBriefData(projectId, ctx);
+  const project = ctx.project;
+  const [talk, covers] = await Promise.all([
+    loadMarketingTalkFacts(projectId, brief),
+    projectCoverUrls(
+      [
+        {
+          id: project.id,
+          coverPath: project.coverPath,
+          firstMasterId: project.masters[0]?.id ?? null,
+        },
+      ],
+      "thumb",
+    ),
+  ]);
   return (
     <StrategyStepFrame projectId={projectId} stepKey="validation">
       <BriefView
@@ -45,6 +63,17 @@ export default async function MarketingStrategyPage({
         ctx={ctx}
         brief={brief}
         view={boardViewOf(query.vue)}
+        talk={{
+          questions: marketingTalkQuestions(brief, talk.facts),
+          intro: talk.intro,
+        }}
+        cover={
+          <ProjectCover
+            title={project.title}
+            url={covers.get(project.id) ?? null}
+            size="md"
+          />
+        }
       />
     </StrategyStepFrame>
   );

@@ -4,10 +4,7 @@ import {
   type BoardColumn,
 } from "@/components/projects/titles/board-columns";
 import type { BoardRow } from "@/components/projects/titles/board-rows";
-import {
-  ContactStatePill,
-  caption,
-} from "@/components/projects/titles/recap-facts";
+import { caption } from "@/components/projects/titles/recap-facts";
 import { EmptyNote } from "@/components/shell/empty-state";
 import {
   DataTable,
@@ -29,15 +26,13 @@ const fr = { projectTitles };
  * 18/11/2026, lot 2: « une vue récap sur tous les titres qui éviterait
  * d'aller dans chaque module »), and « Artistes » of a title's page: one
  * row per artist in play (a participation neither declined nor withdrawn,
- * on a title not abandoned), read as « Titres » par artiste with fewer
- * columns — the same cells and states (board-columns.tsx, Sacha
- * 27/11/2026: one fact a column, a dot and its word): Artiste, Titre,
- * Statut, Accord (when the reader sees deals), Fiche and Contrat
- * (manage_legal), Mix, hidden under 1280 px as before. Read only: the
- * name opens the artist's side sheet in
- * « Titres » (`?ouvrir=`), each state its module. Rendered on the server.
- * On a phone, the title and the status under the name. `oneTitle`: a
- * title's page, no Titre column.
+ * on a title not abandoned), read as « Titres » with fewer columns — the
+ * same cells and states (board-columns.tsx): Artiste, Titre, then the
+ * first steps — Négociation (when the reader sees deals), Contrat
+ * (manage_legal), Son — the narrower the screen, the fewer. Read only: the
+ * name opens the artist's side sheet in « Titres » (`?ouvrir=`), each state
+ * its page. Rendered on the server. On a phone, the title under the name.
+ * `oneTitle`: a title's page, no Titre column.
  */
 export function TitlesRecapCompact({
   projectId,
@@ -105,11 +100,6 @@ export function TitlesRecapCompact({
                 {!oneTitle && (
                   <span className={`${caption} truncate md:hidden`}>
                     {row.title.recap.label}
-                  </span>
-                )}
-                {row.participation && (
-                  <span className="flex sm:hidden">
-                    <ContactStatePill status={row.participation.status} />
                   </span>
                 )}
               </span>

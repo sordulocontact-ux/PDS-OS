@@ -45,6 +45,7 @@ function parseRoles(raw: string): ContributorRole[] {
 export function ContributorForm({
   masterId,
   titles,
+  roles: allowed,
   contributor,
   initial,
   defaults,
@@ -56,6 +57,9 @@ export function ContributorForm({
   // Opened outside the title page (a project's Juridique): with several
   // titles, the first field chooses which one is credited.
   titles?: Array<{ id: string; title: string }>;
+  // The roles offered (default: all), e.g. the creators' for a title still
+  // to credit in the Juridique.
+  roles?: readonly ContributorRole[];
   // The person edited, with their rows on the title.
   contributor: ContributorGroup | null;
   // A new credit already filled (the Master: the role to credit, and the
@@ -111,6 +115,7 @@ export function ContributorForm({
                   ? contributor.contactId
                   : (initial?.contactId ?? null)
               }
+              allowed={allowed}
               defaultRoles={start}
               defaultDetail={value("detail", contributor?.detail)}
               errors={{
@@ -127,12 +132,14 @@ export function ContributorForm({
 }
 
 function ContributorFields({
+  allowed,
   defaultName,
   defaultContactId,
   defaultRoles,
   defaultDetail,
   errors,
 }: {
+  allowed?: readonly ContributorRole[];
   defaultName: string | null;
   defaultContactId: string | null;
   defaultRoles: ContributorRole[];
@@ -147,7 +154,9 @@ function ContributorFields({
 
   const picked = (option: NetworkPersonOption | null) => {
     if (!option || (roles.length > 0 && origin !== "network")) return;
-    const fromNetwork = creditRolesOf(option.roles);
+    const fromNetwork = creditRolesOf(option.roles).filter(
+      (role) => !allowed || allowed.includes(role),
+    );
     if (fromNetwork.length > 0) {
       setRoles(fromNetwork);
       setOrigin("network");
@@ -172,7 +181,15 @@ function ContributorFields({
         label={t.fields.roles}
         required
         placeholder={t.fields.rolesPlaceholder}
-        items={t.roles}
+        items={
+          allowed
+            ? Object.fromEntries(
+                Object.entries(t.roles).filter(([role]) =>
+                  (allowed as readonly string[]).includes(role),
+                ),
+              )
+            : t.roles
+        }
         value={roles}
         onValueChange={(next) => {
           setRoles(next.filter(isRole));

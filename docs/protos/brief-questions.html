@@ -1,0 +1,1653 @@
+<title>Questions des briefs</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Google+Sans+Flex:wght@400..700&display=swap">
+<style>
+/* PDS OS, nouveau style (Finance partout) : tokens de app/globals.css, Google Sans Flex 15 px en 450, 550 pour ce qui
+   ressort, cartes 8, boutons et champs 6. Huit façons de répondre aux questions d'un brief, un seul moteur. */
+:root{
+  --surface-app:#fbfbfb;--surface-page:#ffffff;--surface-raised:#ffffff;--surface-soft:#f4f4f4;--surface-sunken:#ececec;--surface-solid:#f4f4f4;
+  --surface-inverse:#000000;--text-primary:#000000;--text-secondary:#5e5e5e;--text-tertiary:#767676;--text-muted:#afafaf;--text-on-dark:#ffffff;
+  --border-hairline:#ececec;--border-default:#d4d4d4;--border-field:#dcdcdc;--border-hover:#afafaf;
+  --selection:#155dfc;--selection-bg:rgb(21 93 252 / .07);--selection-bg2:rgb(21 93 252 / .13);
+  --tone-success-bg:#daf3e2;--tone-success-fg:#0d5226;--tone-success-dot:#16a34a;--tone-warning-bg:#fcefd2;--tone-warning-fg:#6e4300;
+  --error:#d92d20;--error-bg:rgb(217 45 32 / .06);--shadow:0 12px 40px rgb(0 0 0 / .14);--shadow-up:0 -8px 32px rgb(0 0 0 / .08);
+  --glass:rgb(18 18 18 / .92);--glass-fg:#ffffff;--glass-2:#b5b5b5;--glass-on:#ffffff;--glass-on-fg:#000000;--glass-line:rgb(255 255 255 / .14);
+  --sans:"Google Sans Flex",ui-sans-serif,system-ui,-apple-system,"Segoe UI",sans-serif;
+  --r-card:8px;--r-ctl:6px;--ease:cubic-bezier(.23,1,.32,1);color-scheme:light;
+}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){
+  --surface-app:#0a0a0a;--surface-page:#0f0f0f;--surface-raised:#161616;--surface-soft:rgb(255 255 255 / .05);--surface-sunken:rgb(255 255 255 / .08);--surface-solid:#1a1a1a;
+  --surface-inverse:#ededed;--text-primary:#ededed;--text-secondary:#a8a8a8;--text-tertiary:#8f8f8f;--text-muted:#5e5e5e;--text-on-dark:#0f0f0f;
+  --border-hairline:rgb(255 255 255 / .08);--border-default:rgb(255 255 255 / .12);--border-field:rgb(255 255 255 / .14);--border-hover:rgb(255 255 255 / .28);
+  --selection:#3b7bff;--selection-bg:rgb(59 123 255 / .14);--selection-bg2:rgb(59 123 255 / .24);
+  --tone-success-bg:#0f2e1c;--tone-success-fg:#7fdca0;--tone-success-dot:#22c55e;--tone-warning-bg:#33260c;--tone-warning-fg:#f5c869;
+  --error:#ff6b61;--error-bg:rgb(255 107 97 / .08);--shadow:0 12px 40px rgb(0 0 0 / .55);--shadow-up:0 -8px 32px rgb(0 0 0 / .5);
+  --glass:rgb(38 38 38 / .94);--glass-on:#ededed;--glass-on-fg:#0f0f0f;color-scheme:dark}}
+:root[data-theme="dark"]{
+  --surface-app:#0a0a0a;--surface-page:#0f0f0f;--surface-raised:#161616;--surface-soft:rgb(255 255 255 / .05);--surface-sunken:rgb(255 255 255 / .08);--surface-solid:#1a1a1a;
+  --surface-inverse:#ededed;--text-primary:#ededed;--text-secondary:#a8a8a8;--text-tertiary:#8f8f8f;--text-muted:#5e5e5e;--text-on-dark:#0f0f0f;
+  --border-hairline:rgb(255 255 255 / .08);--border-default:rgb(255 255 255 / .12);--border-field:rgb(255 255 255 / .14);--border-hover:rgb(255 255 255 / .28);
+  --selection:#3b7bff;--selection-bg:rgb(59 123 255 / .14);--selection-bg2:rgb(59 123 255 / .24);
+  --tone-success-bg:#0f2e1c;--tone-success-fg:#7fdca0;--tone-success-dot:#22c55e;--tone-warning-bg:#33260c;--tone-warning-fg:#f5c869;
+  --error:#ff6b61;--error-bg:rgb(255 107 97 / .08);--shadow:0 12px 40px rgb(0 0 0 / .55);--shadow-up:0 -8px 32px rgb(0 0 0 / .5);
+  --glass:rgb(38 38 38 / .94);--glass-on:#ededed;--glass-on-fg:#0f0f0f;color-scheme:dark}
+
+*{box-sizing:border-box}
+html,body{min-height:100%;margin:0}
+body{background:var(--surface-page);color:var(--text-primary);font-family:var(--sans);font-weight:450;font-size:15px;line-height:22px;letter-spacing:-.01em;-webkit-font-smoothing:antialiased}
+body::before{content:"";position:fixed;inset:0 0 auto;height:env(safe-area-inset-top,0px);z-index:10;background:var(--surface-page)}
+button,input,textarea{font:inherit;color:inherit;letter-spacing:inherit}
+h1,h2,h3,p,ul,ol,dl,dd{margin:0;padding:0;font-weight:inherit}
+ul,ol{list-style:none}
+h1,h2,h3,.qt{text-wrap:balance}
+p{text-wrap:pretty}
+:focus-visible{outline:2px solid var(--selection);outline-offset:2px}
+svg{flex-shrink:0}
+.f2{color:var(--text-secondary)}.f3{color:var(--text-tertiary)}.b{font-weight:550}.num{font-variant-numeric:tabular-nums}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+
+/* Coquille */
+.shell{display:flex;min-height:100dvh}
+.rail{position:sticky;top:0;height:100dvh;width:56px;flex-shrink:0;border-right:1px solid var(--border-hairline);background:var(--surface-app);display:flex;flex-direction:column;align-items:center;gap:4px;padding:12px 0}
+.rail .brand{width:30px;height:30px;border-radius:50%;background:var(--surface-inverse);color:var(--text-on-dark);display:grid;place-items:center;font-weight:650;font-size:13px;margin-bottom:10px}
+.rail span.ri{width:36px;height:36px;border-radius:var(--r-ctl);color:var(--text-tertiary);display:grid;place-items:center}
+.rail span.ri.on{background:var(--surface-sunken);color:var(--text-primary)}
+.rail .me{margin-top:auto;width:30px;height:30px;border-radius:50%;background:var(--surface-sunken);color:var(--text-secondary);font-size:11px;font-weight:600;display:grid;place-items:center}
+.pnav{position:sticky;top:0;height:100dvh;width:200px;flex-shrink:0;border-right:1px solid var(--border-hairline);background:var(--surface-app);padding:12px 8px;display:flex;flex-direction:column;gap:2px;overflow-y:auto}
+.pnav .proj{display:flex;align-items:center;justify-content:space-between;height:36px;padding:0 8px;font-weight:550}
+.pnav .grp{font-size:13px;color:var(--text-tertiary);padding:12px 8px 4px}
+.pnav .it{display:flex;align-items:center;gap:8px;height:36px;padding:0 8px;border-radius:var(--r-ctl);color:var(--text-secondary);font-size:14px}
+.pnav .it[aria-current="page"]{background:var(--surface-sunken);color:var(--text-primary);font-weight:550}
+.pnav .dot{width:6px;height:6px;border-radius:50%;background:var(--text-muted)}
+.pnav .dot.ok{background:var(--tone-success-dot)}.pnav .dot.on{background:var(--selection)}
+.cnt{margin-left:auto;min-width:18px;height:18px;padding:0 5px;border-radius:999px;background:var(--selection);color:#fff;font-size:11px;font-weight:600;display:grid;place-items:center}
+.main{flex:1;min-width:0;display:flex;flex-direction:column}
+.top{position:sticky;top:env(safe-area-inset-top,0px);z-index:6;height:52px;display:flex;align-items:center;gap:8px;border-bottom:1px solid var(--border-hairline);background:var(--surface-page);padding-left:max(24px,env(safe-area-inset-left,0px));padding-right:max(140px,env(safe-area-inset-right,0px))}
+.crumbs{display:flex;align-items:center;gap:6px;min-width:0;overflow:hidden;white-space:nowrap;color:var(--text-secondary);font-size:14px}
+.crumbs .cur{color:var(--text-primary)}.crumbs .sep{color:var(--text-muted)}
+.mbtn{display:none}
+.content{padding-block:28px 120px;padding-left:max(24px,env(safe-area-inset-left,0px));padding-right:max(24px,env(safe-area-inset-right,0px));width:100%;max-width:1080px}
+.content.pad-panel{padding-bottom:440px}
+.obj{display:flex;flex-direction:column;gap:24px;max-width:860px;min-width:0}
+.obj.narrow{max-width:720px}
+.head{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}
+.head h1{font-size:24px;line-height:30px;font-weight:550;letter-spacing:-.02em}
+
+/* Boutons, champs */
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:40px;padding:0 16px;border-radius:var(--r-ctl);border:1px solid var(--surface-inverse);background:var(--surface-inverse);color:var(--text-on-dark);cursor:pointer;white-space:nowrap;font-size:14px;font-weight:550;transition:transform .12s var(--ease)}
+.btn.o{background:var(--surface-page);color:var(--text-primary);border-color:var(--border-default)}
+.btn.g{background:none;border-color:transparent;color:var(--text-secondary)}
+.btn.l{min-height:48px;padding:0 22px;font-size:15px}
+.btn.s{min-height:32px;padding:0 12px}
+.btn.wide{width:100%}
+.btn:active{transform:scale(.97)}
+.icb{width:36px;height:36px;border:1px solid var(--border-default);border-radius:var(--r-ctl);background:var(--surface-page);display:grid;place-items:center;color:var(--text-secondary);cursor:pointer;flex-shrink:0}
+.icb.nb{border-color:transparent;background:none}
+@media (hover:hover) and (pointer:fine){.btn.o:hover{border-color:var(--border-hover)}.btn.g:hover{background:var(--surface-soft);color:var(--text-primary)}.icb:hover{color:var(--text-primary)}}
+.row{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.sp{flex:1}
+.in{width:100%;min-height:44px;padding:0 12px;border:1px solid var(--border-field);border-radius:var(--r-ctl);background:var(--surface-page);color:var(--text-primary);font-size:16px}
+.in.ta{min-height:76px;padding:10px 12px;line-height:24px;resize:vertical}
+.in::placeholder{color:var(--text-tertiary)}
+.in[aria-invalid="true"]{border-color:var(--error)}
+.in[type=date]{max-width:260px}
+.err{color:var(--error);font-size:14px;line-height:20px}
+.err-b{color:var(--error);font-size:14px;line-height:20px;font-weight:550}
+.result{display:flex;align-items:flex-start;gap:8px;padding:12px 14px;border-radius:var(--r-card);background:var(--tone-success-bg);color:var(--tone-success-fg)}
+.result svg{margin-top:4px}
+.waiting{color:var(--selection)}
+
+/* Réponses communes : lignes à toucher, puces, montants, listes */
+.opts{display:flex;flex-direction:column;gap:6px}
+.opt{display:flex;align-items:center;gap:12px;width:100%;min-height:48px;padding:10px 14px;border:1px solid var(--border-default);border-radius:var(--r-card);background:var(--surface-page);text-align:left;cursor:pointer;font-size:15px;line-height:22px;transition:transform .12s var(--ease),border-color .15s ease}
+.opt:active{transform:scale(.985)}
+.opt .k{display:grid;place-items:center;width:24px;height:24px;border-radius:5px;background:var(--surface-sunken);color:var(--text-secondary);font-size:12px;font-weight:600;flex-shrink:0}
+.opt .ot{flex:1;min-width:0;display:flex;flex-direction:column;gap:2px;overflow-wrap:anywhere}
+.opt .ot small{font-size:13px;line-height:18px;color:var(--text-tertiary)}
+.opt .ot ul{display:flex;flex-direction:column;gap:2px}
+.opt .ot li{position:relative;padding-left:12px}
+.opt .ot li::before{content:"";position:absolute;left:1px;top:9px;width:4px;height:4px;border-radius:50%;background:var(--text-tertiary)}
+.opt[aria-pressed="true"]{border-color:var(--selection);background:var(--selection-bg);box-shadow:0 0 0 1px var(--selection)}
+.opt[aria-pressed="true"] .k{background:var(--selection);color:#fff}
+.opt.ghost{border-style:dashed;color:var(--text-secondary)}
+@media (hover:hover) and (pointer:fine){.opt:hover{border-color:var(--border-hover)}.opt[aria-pressed="true"]:hover{border-color:var(--selection)}}
+.av{width:28px;height:28px;border-radius:50%;background:var(--surface-sunken);color:var(--text-secondary);font-size:11px;font-weight:600;display:grid;place-items:center;flex-shrink:0}
+.chips{display:flex;gap:6px;flex-wrap:wrap}
+.chip{display:inline-flex;align-items:center;gap:6px;min-height:36px;padding:0 14px;border-radius:999px;border:1px solid var(--border-default);background:var(--surface-page);cursor:pointer;color:var(--text-primary);font-size:14px}
+.chip[aria-pressed="true"]{border-color:var(--selection);background:var(--selection-bg);color:var(--text-primary);box-shadow:0 0 0 1px var(--selection)}
+.money{display:flex;align-items:center;gap:8px;max-width:280px}
+.money .in{font-size:20px;font-variant-numeric:tabular-nums}
+.money span{font-size:18px;color:var(--text-secondary);white-space:nowrap}
+.wlist{display:flex;flex-direction:column;gap:6px}
+.wli{display:flex;align-items:flex-start;gap:8px;padding:8px 8px 8px 12px;border-radius:var(--r-ctl);background:var(--surface-soft);font-size:15px;line-height:22px}
+.wli span{flex:1;min-width:0;overflow-wrap:anywhere;padding-top:4px}
+.wli .icb{width:32px;height:32px}
+.wadd{display:flex;gap:8px}
+.wrow{display:grid;grid-template-columns:minmax(0,1fr) 170px 36px;gap:8px;align-items:center}
+.meas{display:flex;flex-direction:column;gap:12px}
+.meas .lab{font-size:14px;color:var(--text-secondary)}
+.said{display:flex;gap:8px;align-items:flex-start;font-size:14px;line-height:20px;color:var(--text-secondary)}
+.said svg{margin-top:3px;color:var(--text-tertiary)}
+.said q{font-style:normal;color:var(--text-primary)}
+.said q::before{content:"« "}.said q::after{content:" »"}
+.qx{font-size:14px;line-height:20px;color:var(--text-tertiary)}
+.poav{width:28px;height:28px;border-radius:50%;background:var(--surface-inverse);color:var(--text-on-dark);display:grid;place-items:center;flex-shrink:0}
+.flash{animation:flash 1.4s ease-out}
+@keyframes flash{0%,35%{background:var(--selection-bg2)}100%{background:transparent}}
+
+/* Le Brief relu : un document, pas des cartes */
+.doc{display:flex;flex-direction:column;gap:28px;min-width:0}
+.d-id{display:flex;align-items:center;gap:16px}
+.d-cov{display:grid;grid-template-columns:1fr 1fr;grid-template-rows:1fr 1fr;width:64px;height:64px;border-radius:4px;overflow:hidden;flex-shrink:0}
+.d-cov span:first-child{grid-row:span 2}
+.d-k{font-size:13px;line-height:18px;color:var(--text-tertiary)}
+.d-name{font-size:30px;line-height:36px;font-weight:560;letter-spacing:-.03em}
+.d-ess{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));border-top:1.5px solid var(--text-primary);border-bottom:1px solid var(--border-hairline)}
+.d-ess>.d-it{padding:14px 12px 16px 0}
+.d-ess>.d-it+.d-it{padding-left:20px;border-left:1px solid var(--border-hairline)}
+.d-it{display:flex;flex-direction:column;gap:3px;min-width:0;width:100%;padding:0;border:0;background:none;text-align:left;color:inherit;font:inherit;border-radius:4px}
+button.d-it{cursor:pointer}
+.d-l{font-size:13px;line-height:18px;color:var(--text-tertiary)}
+.d-v{font-size:15px;line-height:22px;font-weight:550;overflow-wrap:anywhere}
+.d-ess .d-v{font-size:22px;line-height:28px;letter-spacing:-.02em;font-variant-numeric:tabular-nums}
+.d-lead .d-v{font-size:20px;line-height:28px;font-weight:500;letter-spacing:-.015em;text-wrap:balance}
+.d-miss{color:var(--selection);font-weight:450}
+.d-none{color:var(--text-tertiary);font-weight:450}
+.d-it.bad .d-miss{color:var(--error)}
+.d-it.cur{background:var(--selection-bg);box-shadow:0 0 0 6px var(--selection-bg)}
+.d-po{display:inline-flex;align-items:center;gap:3px;margin-left:6px;color:var(--text-tertiary);vertical-align:1px}
+.d-sub{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+.d-sub>.d-it{background:var(--surface-soft);border-radius:6px;padding:12px 14px}
+.d-sub>.d-it.cur{background:var(--selection-bg);box-shadow:none}
+.d-cols{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:24px}
+.d-cols>div{display:flex;flex-direction:column;gap:18px;min-width:0}
+.d-ul{display:flex;flex-direction:column;gap:5px}
+.d-ul li{position:relative;padding-left:14px;font-size:15px;line-height:22px;font-weight:450;overflow-wrap:anywhere}
+.d-ul li::before{content:"";position:absolute;left:2px;top:9px;width:4px;height:4px;border-radius:50%;background:var(--text-tertiary)}
+.d-team{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}
+.d-team .d-it{flex-direction:row;align-items:center;gap:10px}
+.d-team b{display:block;font-weight:550;font-size:15px}
+.d-team small{display:block;color:var(--text-tertiary);font-size:13px;line-height:18px}
+.d-h{font-size:13px;line-height:18px;font-weight:550;color:var(--text-tertiary);padding-bottom:8px;border-bottom:1px solid var(--border-hairline)}
+@media (hover:hover) and (pointer:fine){button.d-it:hover{background:var(--surface-soft);box-shadow:0 0 0 6px var(--surface-soft)}.d-sub>button.d-it:hover{box-shadow:none;background:var(--surface-sunken)}}
+
+/* 1 · Panneau de PO, à la place du champ de saisie */
+.qp{position:fixed;z-index:20;bottom:calc(16px + env(safe-area-inset-bottom,0px));left:calc(256px + (100% - 256px) / 2);transform:translateX(-50%);width:min(680px,calc(100% - 256px - 48px));max-height:min(72dvh,620px);display:flex;flex-direction:column;border:1px solid var(--border-default);border-radius:12px;background:var(--surface-raised);box-shadow:var(--shadow)}
+.qp-top{display:flex;align-items:center;gap:8px;padding:12px 12px 0 16px;font-size:13px;color:var(--text-secondary)}
+.qp-top .poav{width:22px;height:22px}
+.qp-b{display:flex;flex-direction:column;gap:12px;padding:10px 16px 16px;overflow-y:auto;overscroll-behavior:contain}
+.qt{font-size:20px;line-height:28px;font-weight:550;letter-spacing:-.015em}
+.qp-in{animation:qpin .2s var(--ease)}
+@keyframes qpin{from{opacity:0;transform:translateY(6px)}}
+.qp-pill{position:fixed;z-index:20;bottom:calc(20px + env(safe-area-inset-bottom,0px));left:calc(256px + (100% - 256px) / 2);transform:translateX(-50%);display:inline-flex;align-items:center;gap:10px;min-height:44px;padding:0 16px 0 8px;border-radius:999px;border:1px solid var(--border-default);background:var(--surface-raised);box-shadow:var(--shadow);cursor:pointer;font-weight:550}
+
+/* 2 et 5 · Plein écran */
+.fs{min-height:100dvh;display:flex;flex-direction:column;background:var(--surface-page)}
+.fs-top{position:sticky;top:env(safe-area-inset-top,0px);z-index:6;display:grid;grid-template-columns:44px 1fr 44px;align-items:center;gap:8px;height:56px;padding-left:max(12px,env(safe-area-inset-left,0px));padding-right:max(12px,env(safe-area-inset-right,0px));background:var(--surface-page)}
+.fs-t{text-align:center;font-size:14px;color:var(--text-secondary);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.fs-prog{height:3px;background:var(--border-hairline)}
+.fs-prog i{display:block;height:100%;background:var(--text-primary);transition:width .3s var(--ease)}
+.segs{display:flex;gap:4px;padding:0 max(16px,env(safe-area-inset-left,0px));max-width:720px;width:100%;margin:0 auto}
+.segs i{flex:1;height:5px;border-radius:3px;background:var(--border-hairline)}
+.segs i.on{background:var(--text-primary)}.segs i.cur{background:var(--selection)}
+.fs-main{flex:1;display:flex;justify-content:center;padding-block:8vh 140px;padding-left:max(20px,env(safe-area-inset-left,0px));padding-right:max(20px,env(safe-area-inset-right,0px))}
+.fs-q{width:100%;max-width:640px;display:flex;flex-direction:column;gap:22px}
+.fs-q.enter{animation:fsin .24s var(--ease)}
+@keyframes fsin{from{opacity:0;transform:translateY(12px)}}
+.fs-n{display:flex;align-items:center;gap:6px;font-size:14px;color:var(--selection);font-weight:550}
+.fs-qt{font-size:32px;line-height:40px;font-weight:550;letter-spacing:-.03em}
+.fs-ex{font-size:17px;line-height:24px;color:var(--text-tertiary);margin-top:-12px}
+.big .in{min-height:56px;font-size:22px;border-width:0 0 2px;border-radius:0;padding:0 2px;background:transparent}
+.big .in.ta{min-height:88px;font-size:20px;line-height:30px;resize:none}
+.big .in:focus-visible{outline:none;border-color:var(--selection)}
+.big .money{max-width:360px}
+.big .money .in{font-size:30px}
+.kbd{font-size:13px;color:var(--text-tertiary)}
+.kbd b{font-weight:550;color:var(--text-secondary)}
+.fs-nav{position:fixed;right:max(20px,env(safe-area-inset-right,0px));bottom:calc(20px + env(safe-area-inset-bottom,0px));display:flex;gap:4px}
+
+/* 3 · Fil de messages */
+.chat{display:flex;flex-direction:column;gap:14px;max-width:680px;width:100%;margin:0 auto;min-width:0}
+.m{display:flex;gap:10px;align-items:flex-end;min-width:0}
+.m .poav{width:28px;height:28px}
+.bub{max-width:min(84%,520px);padding:10px 14px;border-radius:18px 18px 18px 6px;background:var(--surface-sunken);overflow-wrap:anywhere;display:flex;flex-direction:column;gap:4px}
+.bub .qt{font-size:17px;line-height:24px}
+.bub .qx{font-size:14px}
+.m.me{justify-content:flex-end}
+.m.me .bub{border-radius:18px 18px 6px 18px;background:var(--surface-inverse);color:var(--text-on-dark);cursor:pointer;border:0;text-align:left;font:inherit;font-size:15px}
+.m.me .bub ul{display:flex;flex-direction:column;gap:6px}
+.m.me .bub li{position:relative;padding-left:12px}
+.m.me .bub li::before{content:"";position:absolute;left:1px;top:9px;width:4px;height:4px;border-radius:50%;background:currentColor;opacity:.6}
+.m.me .bub small{font-size:12px;opacity:.65}
+.m.gap{margin-left:38px}
+.typing{display:inline-flex;gap:4px;padding:14px 16px;border-radius:18px 18px 18px 6px;background:var(--surface-sunken)}
+.typing i{width:6px;height:6px;border-radius:50%;background:var(--text-tertiary);animation:dot 1s infinite}
+.typing i:nth-child(2){animation-delay:.15s}.typing i:nth-child(3){animation-delay:.3s}
+@keyframes dot{0%,60%,100%{opacity:.3}30%{opacity:1}}
+.dock{max-width:680px;width:100%;margin:0 auto;position:sticky;bottom:0;z-index:5;display:flex;flex-direction:column;gap:10px;padding:16px 0 calc(16px + env(safe-area-inset-bottom,0px));background:linear-gradient(to bottom,transparent,var(--surface-page) 24px)}
+.quick{display:flex;gap:8px;flex-wrap:wrap;justify-content:flex-end}
+.quick .chip{min-height:40px;font-size:15px;padding:0 16px}
+.quick .chip.pri{background:var(--surface-inverse);color:var(--text-on-dark);border-color:var(--surface-inverse)}
+.comp{display:flex;flex-direction:column;gap:10px;padding:10px;border:1px solid var(--border-default);border-radius:14px;background:var(--surface-raised)}
+.comp .row{justify-content:flex-end}
+.comp .in{border-color:transparent;background:transparent;padding:0 4px}
+.comp .in:focus-visible{outline:none}
+.mini-doc{display:flex;flex-direction:column;gap:6px;padding:12px;border-radius:12px;background:var(--surface-page);color:var(--text-primary)}
+.mini-doc .ml{display:grid;grid-template-columns:120px minmax(0,1fr);gap:8px;font-size:14px;line-height:20px}
+.mini-doc .ml span:first-child{color:var(--text-tertiary)}
+
+/* 4 · Parlez, PO coche */
+.talk{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.1fr);gap:40px;align-items:start}
+.mic-zone{position:sticky;top:76px;display:flex;flex-direction:column;align-items:center;gap:16px;padding:32px 20px;border-radius:12px;background:var(--surface-app);border:1px solid var(--border-hairline);text-align:center}
+.mic-big{width:112px;height:112px;border-radius:50%;border:0;background:var(--surface-inverse);color:var(--text-on-dark);display:grid;place-items:center;cursor:pointer;transition:transform .15s var(--ease)}
+.mic-big:active{transform:scale(.96)}
+.mic-big.on{background:var(--error);color:#fff;animation:pulse 1.4s ease-out infinite}
+@keyframes pulse{0%{box-shadow:0 0 0 0 rgb(217 45 32 / .35)}100%{box-shadow:0 0 0 22px rgb(217 45 32 / 0)}}
+.mic-l{font-size:20px;line-height:28px;font-weight:550;letter-spacing:-.015em}
+.heard{font-size:16px;line-height:25px;color:var(--text-secondary);text-align:left;min-height:50px;max-width:420px}
+.heard b{color:var(--text-primary);font-weight:450}
+.topics{display:flex;flex-direction:column}
+.tp{display:flex;align-items:flex-start;gap:12px;width:100%;padding:12px 4px;border:0;border-bottom:1px solid var(--border-hairline);background:none;text-align:left;cursor:pointer;color:inherit;font:inherit;border-radius:0}
+.tp .ck{margin-top:1px}
+.tp .tt{flex:1;min-width:0;display:flex;flex-direction:column;gap:2px}
+.tp .tt b{font-weight:550;font-size:16px}
+.tp .tt span{color:var(--text-secondary);overflow-wrap:anywhere}
+.tp.cur{background:var(--selection-bg)}
+.tgrp{font-size:13px;color:var(--text-tertiary);padding:20px 4px 4px}
+.ask{display:flex;flex-direction:column;gap:12px;padding:16px;border-radius:12px;border:1px solid var(--selection);background:var(--surface-raised);margin:8px 0}
+@media (hover:hover) and (pointer:fine){.tp:hover{background:var(--surface-soft)}}
+.ck{width:24px;height:24px;border-radius:50%;border:1.5px solid var(--border-default);display:grid;place-items:center;flex-shrink:0;color:transparent;transition:background .2s ease,border-color .2s ease}
+.ck.on{background:var(--text-primary);border-color:var(--text-primary);color:var(--surface-page)}
+.ck.popin{animation:pop .35s var(--ease)}
+@keyframes pop{0%{transform:scale(.6)}60%{transform:scale(1.12)}100%{transform:scale(1)}}
+
+/* 5 · Choisir plutôt qu'écrire */
+.tiles{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+.tiles.one{grid-template-columns:minmax(0,1fr)}
+.tile{position:relative;display:flex;flex-direction:column;align-items:flex-start;gap:10px;min-height:96px;padding:16px;border:1.5px solid var(--border-default);border-radius:14px;background:var(--surface-page);text-align:left;cursor:pointer;font-size:16px;line-height:22px;font-weight:550;transition:transform .12s var(--ease),border-color .15s ease}
+.tile:active{transform:scale(.97)}
+.tile .ti{width:36px;height:36px;border-radius:10px;background:var(--surface-sunken);display:grid;place-items:center;color:var(--text-primary)}
+.tile small{font-weight:450;font-size:13px;line-height:18px;color:var(--text-tertiary)}
+.tile ul{font-weight:450;font-size:14px;line-height:20px;display:flex;flex-direction:column;gap:3px}
+.tile[aria-pressed="true"]{border-color:var(--selection);background:var(--selection-bg)}
+.tile[aria-pressed="true"]::after{content:"";position:absolute;top:12px;right:12px;width:20px;height:20px;border-radius:50%;background:var(--selection) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16' fill='none' stroke='white' stroke-width='2'%3E%3Cpath d='M4 8.3 6.8 11 12 5'/%3E%3C/svg%3E") center/14px no-repeat}
+.tile.span{grid-column:1 / -1}
+.pad{display:flex;flex-direction:column;gap:12px;max-width:360px;width:100%}
+.pad-d{font-size:40px;line-height:48px;font-weight:550;letter-spacing:-.03em;font-variant-numeric:tabular-nums;padding:8px 0;border-bottom:2px solid var(--selection);min-height:66px}
+.pad-d.ph{color:var(--text-muted)}
+.keys{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+.key{height:52px;border-radius:12px;border:0;background:var(--surface-soft);font-size:22px;font-weight:500;cursor:pointer;font-variant-numeric:tabular-nums;transition:transform .1s var(--ease)}
+.key:active{transform:scale(.95);background:var(--surface-sunken)}
+.cal{display:flex;flex-direction:column;gap:8px;max-width:380px}
+.cal-h{display:flex;align-items:center;justify-content:space-between;font-weight:550}
+.cal-g{display:grid;grid-template-columns:repeat(7,1fr);gap:4px;text-align:center}
+.cal-g .dn{font-size:12px;color:var(--text-tertiary)}
+.day{height:44px;border-radius:10px;border:0;background:none;cursor:pointer;font-size:16px;font-variant-numeric:tabular-nums;position:relative}
+.day.said::after{content:"";position:absolute;left:50%;bottom:6px;width:4px;height:4px;margin-left:-2px;border-radius:50%;background:var(--selection)}
+.day[aria-pressed="true"]{background:var(--selection);color:#fff}
+@media (hover:hover) and (pointer:fine){.tile:hover{border-color:var(--border-hover)}.tile[aria-pressed="true"]:hover{border-color:var(--selection)}.day:hover{background:var(--surface-soft)}.day[aria-pressed="true"]:hover{background:var(--selection)}}
+.cbar{position:fixed;left:0;right:0;bottom:0;z-index:8;padding:12px max(20px,env(safe-area-inset-right,0px)) calc(16px + env(safe-area-inset-bottom,0px)) max(20px,env(safe-area-inset-left,0px));background:linear-gradient(to bottom,transparent,var(--surface-page) 18px);display:flex;justify-content:center}
+.cbar>div{width:100%;max-width:640px;display:flex;flex-direction:column;gap:8px}
+
+/* 6 · La liste à cocher */
+.cl{display:flex;flex-direction:column;border-top:1px solid var(--border-hairline)}
+.cl-r{border-bottom:1px solid var(--border-hairline);scroll-margin-top:72px}
+.cl-h{display:flex;align-items:center;gap:14px;width:100%;min-height:64px;padding:12px 8px;border:0;background:none;text-align:left;cursor:pointer;color:inherit;font:inherit}
+.cl-h .tt{flex:1;min-width:0;display:flex;flex-direction:column;gap:2px}
+.cl-h .tt b{font-weight:550;font-size:16px;line-height:22px}
+.cl-h .tt span{color:var(--text-secondary);overflow-wrap:anywhere}
+.cl-h .tt span.q{color:var(--selection)}
+.cl-r.bad .cl-h .tt span.q{color:var(--error)}
+.cl-h .tag{font-size:13px;color:var(--text-tertiary);white-space:nowrap}
+.cl-b{display:flex;flex-direction:column;gap:14px;padding:4px 8px 20px 46px}
+.cl-r.open{background:var(--surface-app)}
+.cl-r.open .cl-h{padding-bottom:4px}
+.cl-sum{display:flex;align-items:center;gap:14px}
+.ring{--p:0;width:44px;height:44px;border-radius:50%;background:conic-gradient(var(--text-primary) calc(var(--p) * 1%),var(--border-hairline) 0);display:grid;place-items:center;flex-shrink:0}
+.ring::before{content:"";width:34px;height:34px;border-radius:50%;background:var(--surface-page);grid-area:1/1}
+.ring span{grid-area:1/1;position:relative;font-size:13px;font-weight:550;font-variant-numeric:tabular-nums}
+@media (hover:hover) and (pointer:fine){.cl-h:hover{background:var(--surface-soft)}}
+
+/* 7 · PO propose, vous dites oui ou non */
+.pr{display:flex;flex-direction:column;gap:6px;min-width:0}
+.pr-sec{font-size:13px;line-height:18px;font-weight:550;color:var(--text-tertiary);padding:22px 0 6px}
+.pt{display:grid;grid-template-columns:28px minmax(0,1fr);gap:4px 12px;padding:12px 12px 12px 8px;border-radius:var(--r-card);border:0;background:none;text-align:left;color:inherit;font:inherit;width:100%;scroll-margin-top:84px;scroll-margin-bottom:160px}
+button.pt{cursor:pointer}
+.pt .ck{width:22px;height:22px;margin-top:1px}
+.pt .tt{display:flex;flex-direction:column;gap:2px;min-width:0}
+.pt .tt>span:first-child{font-size:13px;line-height:18px;color:var(--text-tertiary)}
+.pt .pv{font-size:17px;line-height:25px;font-weight:500;overflow-wrap:anywhere}
+.pt .pv.blank,.pt:not(.seen):not(.cur) .pv.blank,.pt.seen .pv.blank{color:var(--selection)}
+.pt.cur{background:var(--selection-bg);box-shadow:inset 0 0 0 1px var(--selection)}
+.pt.cur .pv.blank{color:var(--selection)}
+.pt-a{grid-column:2;display:flex;flex-direction:column;gap:12px;padding-top:10px}
+.pt.seen .pv{color:var(--text-primary)}
+.pt:not(.seen):not(.cur) .pv{color:var(--text-secondary)}
+@media (hover:hover) and (pointer:fine){button.pt:hover{background:var(--surface-soft)}}
+.prog7{position:sticky;top:52px;z-index:4;display:flex;align-items:center;gap:12px;padding:10px 0;background:var(--surface-page);border-bottom:1px solid var(--border-hairline)}
+.prog7 .bar{flex:1;height:4px;border-radius:2px;background:var(--border-hairline);overflow:hidden}
+.prog7 .bar i{display:block;height:100%;background:var(--text-primary);transition:width .3s var(--ease)}
+
+/* 8 · La phrase à compléter */
+.ml-t{display:flex;flex-direction:column;gap:22px;max-width:760px}
+.ml-p{font-size:26px;line-height:44px;font-weight:450;letter-spacing:-.02em;text-wrap:pretty}
+.ml-p.ro{color:var(--text-secondary);font-size:18px;line-height:28px}
+.hole{display:inline;margin:0 1px;color:inherit;background:none;cursor:pointer;box-decoration-break:clone;-webkit-box-decoration-break:clone;border-bottom:2px solid var(--text-primary);border-radius:0;padding:0 2px}
+.hole.empty{color:var(--selection);background:var(--selection-bg);border-bottom:2px dashed var(--selection);border-radius:6px 6px 0 0;padding:0 8px}
+.hole.po{background:var(--surface-soft);border-bottom:2px dotted var(--text-tertiary);border-radius:6px 6px 0 0;padding:0 6px}
+.hole.none{color:var(--text-tertiary);border-bottom:2px solid var(--border-default)}
+.hole.cur{background:var(--selection);color:#fff;border-bottom-color:var(--selection);border-radius:6px;padding:0 8px}
+.hole.bad{color:var(--error);background:var(--error-bg);border-bottom-color:var(--error)}
+.pop{display:flex;flex-direction:column;gap:12px;margin-top:12px;padding:16px;border-radius:12px;border:1px solid var(--border-default);background:var(--surface-raised);box-shadow:var(--shadow);font-size:15px;line-height:22px;letter-spacing:-.01em;animation:qpin .18s var(--ease)}
+.pop .qt{font-size:18px;line-height:26px}
+.ml-bar{position:sticky;bottom:0;z-index:5;display:flex;align-items:center;gap:12px;flex-wrap:wrap;padding:16px 0 calc(16px + env(safe-area-inset-bottom,0px));background:linear-gradient(to bottom,transparent,var(--surface-page) 20px);max-width:760px}
+@media (hover:hover) and (pointer:fine){.hole:hover{background:var(--surface-sunken)}.hole.empty:hover{background:var(--selection-bg2)}.hole.cur:hover{background:var(--selection)}}
+
+/* 9 · Conversation avec PO : le fil seul, le panneau de question à la place de la saisie (comme Claude) */
+.cv9{display:flex;flex-direction:column;max-width:760px;width:100%;margin:0 auto;min-height:calc(100dvh - 52px - 28px)}
+.fil{flex:1;display:flex;flex-direction:column;gap:22px;padding-bottom:28px;min-width:0}
+.po9{font-size:16px;line-height:26px;max-width:660px;display:flex;flex-direction:column;gap:8px}
+.po9 ul{display:flex;flex-direction:column;gap:4px}
+.po9 li{position:relative;padding-left:16px}
+.po9 li::before{content:"";position:absolute;left:3px;top:11px;width:5px;height:5px;border-radius:50%;background:var(--text-tertiary)}
+.po9.qask{color:var(--text-secondary);font-size:15px;line-height:24px}
+.me9{display:flex;justify-content:flex-end}
+.bub9{max-width:min(80%,520px);padding:10px 16px;border-radius:14px;border:0;background:var(--surface-sunken);color:var(--text-primary);font:inherit;font-size:16px;line-height:24px;text-align:left;overflow-wrap:anywhere}
+.bub9 ul{display:flex;flex-direction:column;gap:4px}
+.bub9 li{position:relative;padding-left:12px}
+.bub9 li::before{content:"";position:absolute;left:1px;top:10px;width:4px;height:4px;border-radius:50%;background:var(--text-tertiary)}
+button.bub9{cursor:pointer}
+.doc9{padding:24px;border:1px solid var(--border-hairline);border-radius:12px;background:var(--surface-raised)}
+.cp-wrap{position:sticky;bottom:0;z-index:5;padding-top:20px;padding-bottom:calc(14px + env(safe-area-inset-bottom,0px));background:linear-gradient(to bottom,transparent,var(--surface-page) 20px)}
+.cp{display:flex;flex-direction:column;max-height:calc(100dvh - 52px - 72px);border:1px solid var(--border-default);border-radius:16px;background:var(--surface-raised);box-shadow:0 1px 2px rgb(0 0 0 / .04),0 10px 30px rgb(0 0 0 / .07);padding:4px 8px 8px}
+.cp-h{display:flex;align-items:flex-start;gap:10px;padding:16px 6px 12px 12px}
+.cp-t{flex:1;min-width:0;display:flex;flex-direction:column;gap:2px}
+.cp-q{font-size:19px;line-height:27px;font-weight:550;letter-spacing:-.015em;text-wrap:balance}
+.cp-ex{font-size:14px;line-height:20px;color:var(--text-tertiary)}
+.cp-n{display:flex;align-items:center;color:var(--text-tertiary);font-size:14px;white-space:nowrap;height:28px}
+.cp-n .icb,.cp-h>.icb{width:28px;height:28px}
+.cp-rows{display:flex;flex-direction:column;min-height:0;overflow-y:auto;overscroll-behavior:contain}
+.content.c9pad{padding-bottom:0}
+.cp-row{position:relative;display:flex;align-items:center;gap:14px;width:100%;min-height:56px;padding:8px 12px;border:0;border-radius:10px;background:none;color:inherit;font:inherit;font-size:16px;line-height:22px;text-align:left;cursor:pointer;outline:none}
+.cp-row+.cp-row::before{content:"";position:absolute;left:12px;right:12px;top:0;height:1px;background:var(--border-hairline)}
+.cp-row:focus,.cp-pen:focus-within{background:var(--surface-soft)}
+.cp-row:focus::before,.cp-row:focus+.cp-row::before,.cp-pen:focus-within::before{opacity:0}
+.cp-row:focus-visible{box-shadow:inset 0 0 0 1.5px var(--border-hover)}
+.cp-k{width:32px;height:32px;border-radius:8px;background:var(--surface-sunken);color:var(--text-secondary);display:grid;place-items:center;font-size:14px;font-weight:550;flex-shrink:0;font-variant-numeric:tabular-nums}
+.cp-row.on .cp-k{background:var(--selection);color:#fff}
+.cp-row.okr .cp-l{font-weight:550}
+.cp-l{flex:1;min-width:0;display:flex;flex-direction:column;gap:1px;overflow-wrap:anywhere}
+.cp-l small{font-size:13px;line-height:18px;color:var(--text-tertiary)}
+.cp-go{display:grid;opacity:0;color:var(--text-secondary)}
+.cp-row:focus .cp-go{opacity:1}
+.cp-pen{cursor:text}
+.cp-lab{font-size:16px;color:var(--text-tertiary);white-space:nowrap}
+.cp-in{flex:1;min-width:0;height:40px;border:0;background:transparent;color:var(--text-primary);font-size:16px;outline:none;padding:0}
+.cp-in::placeholder{color:var(--text-tertiary)}
+.cp-in[type=date]{flex:0 1 190px}
+.cp-in[aria-invalid="true"]::placeholder{color:var(--error)}
+.cp-pen .btn{flex-shrink:0}
+.cp-foot{display:flex;justify-content:flex-end;padding:8px 12px 4px}
+.cp-err{color:var(--error);font-size:14px;line-height:20px;padding:4px 12px 6px 58px}
+.cp-help{text-align:center;font-size:13px;line-height:18px;color:var(--text-tertiary);padding-top:10px}
+.cp-resume{display:flex;align-items:center;gap:10px;width:100%;min-height:52px;padding:0 16px;border:1px solid var(--border-default);border-radius:16px;background:var(--surface-raised);color:var(--text-primary);font:inherit;font-weight:550;cursor:pointer;box-shadow:0 1px 2px rgb(0 0 0 / .04),0 10px 30px rgb(0 0 0 / .07)}
+.cp-resume span{flex:1;text-align:left}
+@media (hover:hover) and (pointer:fine){.cp-row:hover{background:var(--surface-soft)}.cp-row:hover::before,.cp-row:hover+.cp-row::before{opacity:0}.cp-row:hover .cp-go{opacity:1}button.bub9:hover{background:var(--surface-solid);box-shadow:inset 0 0 0 1px var(--border-default)}}
+@media (max-width:640px){
+  .cv9{min-height:0}
+  .fil{padding-bottom:var(--cph,360px)}
+  .cp-wrap{position:fixed;left:0;right:0;bottom:0;padding:0;background:none}
+  .cp{border-radius:16px 16px 0 0;border-width:1px 0 0;padding-bottom:calc(8px + env(safe-area-inset-bottom,0px));max-height:78dvh}
+  .cp-resume{border-radius:16px 16px 0 0;border-width:1px 0 0;min-height:56px;padding-bottom:env(safe-area-inset-bottom,0px)}
+  .cp-help{display:none}
+  .cp-row{min-height:52px}
+  .cp-q{font-size:18px;line-height:25px}
+  .doc9{padding:16px}
+}
+
+/* 10 et 11 · Une question à la fois, dans la page : colonne lisible, progression en tête (plus de colonne « Vos réponses » : Sacha, 14/12) */
+.qwide{max-width:960px}
+.qgrid{display:grid;grid-template-columns:minmax(0,600px);align-items:start}
+.qgrid.done{grid-template-columns:minmax(0,860px)}
+.qmain{display:flex;flex-direction:column;gap:24px;min-width:0}
+.qp2{display:flex;align-items:center;gap:12px;font-size:14px;line-height:20px;color:var(--text-secondary)}
+.segs2{flex:1;display:flex;gap:4px;max-width:360px}
+.segs2 i{flex:1;height:4px;border-radius:2px;background:var(--border-hairline)}
+.segs2 i.on{background:var(--text-primary)}.segs2 i.cur{background:var(--selection)}
+.qq{display:flex;flex-direction:column;gap:20px;min-width:0}
+.qq.enter{animation:fsin .22s var(--ease)}
+.qq-t{font-size:26px;line-height:33px;font-weight:550;letter-spacing:-.025em}
+.qq-ex{font-size:16px;line-height:23px;color:var(--text-tertiary);margin-top:-12px}
+.qq .tile{min-height:88px}
+.qa-act{position:sticky;bottom:0;z-index:4;display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin-top:-8px;padding:16px 0 calc(16px + env(safe-area-inset-bottom,0px));background:linear-gradient(to bottom,transparent,var(--surface-page) 16px)}
+.rc-h{font-size:13px;line-height:18px;font-weight:550;color:var(--text-tertiary);margin-bottom:-12px}
+.rc{display:flex;flex-direction:column;border-top:1px solid var(--border-hairline)}
+.rc li{display:grid;grid-template-columns:200px minmax(0,1fr);gap:4px 16px;padding:12px 0;border-bottom:1px solid var(--border-hairline);font-size:16px;line-height:24px}
+.rc li>span{color:var(--text-secondary);font-size:15px}
+.rc li>b{font-weight:500;overflow-wrap:anywhere}
+.rc .d-ul li{display:block;padding:0 0 0 14px;border:0;font-size:16px;line-height:24px}
+.rc .d-ul li::before{top:10px}
+.only-m{display:none}
+@media (max-width:1099px){.qgrid{grid-template-columns:minmax(0,1fr)}}
+@media (max-width:640px){.only-m{display:block}.only-d{display:none}.qq-t{font-size:24px;line-height:30px}.qq-ex{font-size:15px}.qmain{gap:20px}.qa-act .btn[data-act="ok"],.qa-act #send{flex:1}.qa-act .kbd{display:none}.qback{padding:0 14px}.qback span{display:none}.qa-act{flex-wrap:nowrap}.rc li{grid-template-columns:minmax(0,1fr);gap:0}}
+
+/* 12 · La conversation de la 9, avec les réponses de la 10 : des tuiles dans le panneau */
+.cp.c12p{max-height:calc(100dvh - 52px - 150px)}
+.cp-body{display:flex;flex-direction:column;gap:12px;min-height:0;overflow-y:auto;overscroll-behavior:contain;padding:2px 8px 8px}
+.cp .tile{min-height:76px;padding:12px 14px;gap:8px;border-radius:12px;font-size:15px;line-height:21px}
+.cp .tile .ti{width:30px;height:30px;border-radius:8px}
+.cp .tile ul{font-size:14px}
+.cp .tile:focus-visible{outline:2px solid var(--selection);outline-offset:2px}
+.cp .tiles.one .tile{min-height:60px;flex-direction:row;align-items:center}
+.cp .tiles.one .tile>span:not(.ti){flex:1;min-width:0}
+.c12f{display:flex;flex-direction:column;gap:10px}
+.c12f .money{max-width:300px}
+.cp-foot.c12{justify-content:space-between;align-items:center;gap:8px;padding:8px 8px 4px}
+@media (max-width:640px){.cp.c12p{max-height:72dvh}.cp .tile{min-height:68px}.cp .keys .key{height:46px}.cp .pad-d{font-size:32px;line-height:40px;min-height:54px}}
+
+/* 13 · Conversation, finale : le fil se reconstruit des réponses enregistrées ; la fin est une rangée de boutons de l'app */
+.cv9>.head{padding-bottom:16px}
+.me9.col{flex-direction:column;align-items:flex-end;gap:2px}
+.ed9{font-size:12px;line-height:16px;color:var(--text-tertiary);padding-right:6px}
+.po9 li .ed9{padding:0}
+.c13-end{position:sticky;bottom:0;z-index:5;display:flex;gap:8px;flex-wrap:wrap;padding:20px 0 calc(16px + env(safe-area-inset-bottom,0px));background:linear-gradient(to bottom,transparent,var(--surface-page) 20px)}
+.c13s{display:flex;align-items:center;gap:10px;margin-top:6px;min-height:24px}
+.c13s .dots{display:inline-flex;gap:4px}
+.c13s .dots i{width:6px;height:6px;border-radius:50%;background:var(--border-default)}
+.c13s .dots i.on{background:var(--text-primary)}
+.c13b{display:inline-flex;align-items:center;gap:4px;min-height:24px;padding:0 6px;border:0;border-radius:4px;background:none;color:var(--text-secondary);font:inherit;font-size:13px;cursor:pointer}
+@media (hover:hover) and (pointer:fine){.c13b:hover{background:var(--surface-soft);color:var(--text-primary)}}
+@media (max-width:640px){
+  .c13-end{position:fixed;left:0;right:0;bottom:0;flex-wrap:nowrap;padding:12px max(16px,env(safe-area-inset-right,0px)) calc(12px + env(safe-area-inset-bottom,0px)) max(16px,env(safe-area-inset-left,0px));background:var(--surface-page);border-top:1px solid var(--border-hairline)}
+  .c13-end .btn{flex:1;padding:0 12px}.c13-end #send{flex:1.7}
+}
+
+/* Barre du proto : une pastille en haut à droite, seule partie qui n'est pas le produit */
+.pbar{position:fixed;z-index:50;top:calc(10px + env(safe-area-inset-top,0px));right:max(12px,env(safe-area-inset-right,0px))}
+.pbar>button{height:32px;padding:0 12px;border-radius:999px;border:0;background:var(--glass);color:var(--glass-fg);cursor:pointer;font-size:13px;white-space:nowrap;box-shadow:0 6px 20px rgb(0 0 0 / .25);display:inline-flex;align-items:center;gap:6px}
+.pbar>button i{font-style:normal;color:var(--glass-2)}
+.pmenu{position:absolute;top:calc(100% + 8px);right:0;width:min(340px,calc(100vw - 24px));max-height:calc(100dvh - 70px);overflow-y:auto;background:var(--glass);color:var(--glass-fg);border-radius:14px;padding:10px;display:flex;flex-direction:column;gap:10px;box-shadow:0 10px 30px rgb(0 0 0 / .35);backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px)}
+.pmenu .pg{display:flex;flex-direction:column;gap:4px}
+.pmenu .pl{font-size:12px;color:var(--glass-2);padding:0 4px}
+.pmenu .pr2{display:flex;gap:4px;flex-wrap:wrap}
+.pmenu button{min-height:30px;padding:4px 10px;border-radius:8px;border:1px solid var(--glass-line);background:none;color:var(--glass-fg);cursor:pointer;font-size:13px;text-align:left}
+.pmenu .pg.v button{border:0;display:flex;justify-content:space-between;gap:8px}
+.pmenu button[aria-pressed="true"]{background:var(--glass-on);color:var(--glass-on-fg);border-color:var(--glass-on)}
+.pmenu .rec{font-size:11px;opacity:.7}
+.toast{position:fixed;z-index:60;left:50%;transform:translateX(-50%);bottom:calc(24px + env(safe-area-inset-bottom,0px));background:var(--surface-inverse);color:var(--text-on-dark);padding:10px 14px;border-radius:var(--r-card);font-size:14px;box-shadow:var(--shadow);max-width:calc(100% - 32px)}
+
+@media (max-width:1099px){.talk{grid-template-columns:minmax(0,1fr);gap:24px}.mic-zone{position:static}}
+@media (max-width:860px){
+  .rail{display:none}
+  .pnav{position:fixed;left:0;top:0;z-index:40;transform:translateX(-100%);transition:transform .2s var(--ease);padding-top:calc(12px + env(safe-area-inset-top,0px))}
+  .pnav.open{transform:none;box-shadow:var(--shadow)}
+  .mbtn{display:grid;place-items:center;width:36px;height:36px;border:0;background:none;color:var(--text-primary);flex-shrink:0;cursor:pointer}
+  .top{padding-left:max(8px,env(safe-area-inset-left,0px));padding-right:max(96px,env(safe-area-inset-right,0px))}
+  .content{padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px))}
+  .qp,.qp-pill{left:50%;width:calc(100% - 24px)}
+  .qp-pill{width:auto}
+}
+@media (max-width:640px){
+  .qp{bottom:0;width:100%;border-radius:16px 16px 0 0;border-width:1px 0 0;max-height:78dvh;box-shadow:var(--shadow-up)}
+  .qp-b{padding-bottom:calc(16px + env(safe-area-inset-bottom,0px))}
+  .qt{font-size:19px;line-height:26px}
+  .content.pad-panel{padding-bottom:70dvh}
+  .d-name{font-size:26px;line-height:32px}
+  .d-ess .d-v{font-size:19px;line-height:26px}
+  .d-ess>.d-it+.d-it{padding-left:14px}
+  .d-sub,.d-cols,.d-team{grid-template-columns:minmax(0,1fr)}
+  .fs-main{padding-block:28px 160px}
+  .fs-qt{font-size:26px;line-height:33px}
+  .fs-ex{font-size:16px}
+  .big .in{font-size:19px}
+  .big .money .in{font-size:26px}
+  .tiles{gap:8px}
+  .tile{min-height:84px;padding:14px;font-size:15px}
+  .wrow{grid-template-columns:minmax(0,1fr) 36px}
+  .wrow .in[type=date]{grid-column:1;grid-row:2;max-width:none}
+  .wrow .icb{grid-column:2;grid-row:1}
+  .cl-b{padding-left:8px}
+  .ml-p{font-size:21px;line-height:36px}
+  .mini-doc .ml{grid-template-columns:minmax(0,1fr);gap:0}
+  .kbd{display:none}
+  .fs-t{visibility:hidden}
+  .pbar>button .pv{display:none}
+}
+@media (prefers-reduced-motion:reduce){.btn,.opt,.tile,.key,.pnav,.mic-big{transition:none}.btn:active,.opt:active,.tile:active,.key:active{transform:none}.qp-in,.fs-q.enter,.pop{animation:fade .15s ease}.flash,.ck.popin{animation:none}.mic-big.on,.typing i{animation:none}.fs-prog i{transition:none}}
+@keyframes fade{from{opacity:0}}
+</style>
+
+<div id="app"></div>
+
+<script>
+// ——— Données : PDS Mic 6, collectif de PDS, trois sons avec un invité chacun ———
+const P = { cp:{ name:"Lina Haddad", role:"Cheffe de projet", ini:"LH" }, dg:{ name:"Claire Morel", role:"Directrice générale", ini:"CM" } };
+const TITLES = [{ name:"Quai nord", feat:"Aya Nour", hue:[218,268] }, { name:"Lumière froide", feat:"Malo Rive", hue:[18,340] }, { name:"Verre clair", feat:"Nora Vale", hue:[168,205] }];
+const PEOPLE = {
+  members:[{ k:"nadia", name:"Nadia Benali", role:"Directrice créative" }, { k:"lina", name:"Lina Haddad", role:"Cheffe de projet" }, { k:"claire", name:"Claire Morel", role:"Directrice générale" }],
+  net:[{ k:"karim", name:"Karim Haddou", role:"Mix et mastering" }, { k:"lea", name:"Léa Clavier", role:"Mastering" }, { k:"karl", name:"Karl Mixe", role:"Mix" }]
+};
+const WHAT = ["écoutes","vues","abonnés","ventes"], PER = ["1 mois","3 mois","6 mois","1 an"];
+const DAYS = ["dimanche","lundi","mardi","mercredi","jeudi","vendredi","samedi"];
+const MONTHS = ["janvier","février","mars","avril","mai","juin","juillet","août","septembre","octobre","novembre","décembre"];
+const esc = s => String(s == null ? "" : s).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
+const nb = n => Number(n).toLocaleString("fr-FR").replace(/[  \s]/g, " ");
+const cap = s => s ? s.charAt(0).toUpperCase() + s.slice(1) : s;
+const low = s => s && !/^[A-ZÉ][a-zé]+ [A-Z]/.test(s) && !/^(PDS|Aya|Malo|Nora)/.test(s) ? s.charAt(0).toLowerCase() + s.slice(1) : s;
+const ini = n => n.split(" ").map(x => x[0]).join("").slice(0, 2).toUpperCase();
+const fmtLong = iso => { const d = new Date(iso + "T12:00:00"); return `${DAYS[d.getDay()]} ${d.getDate() === 1 ? "1er" : d.getDate()} ${MONTHS[d.getMonth()]} ${d.getFullYear()}`; };
+const andList = a => a.length < 2 ? a.join("") : a.slice(0, -1).join(", ") + " et " + a[a.length - 1];
+const cov = t => `<span style="background:linear-gradient(135deg,hsl(${t.hue[0]} 70% 46%),hsl(${t.hue[1]} 62% 30%))"></span>`;
+
+// Les questions, en mots de tous les jours (lib/framing/brief-form.ts, lib/i18n/fr/framing-brief.ts et les questions de PO
+// d'avant le 04/12, lib/i18n/fr/framing-intel.ts). « po » : ce que PO a compris de l'échange, avec la phrase dite.
+// « known » : ce que PDS OS sait déjà sans PO (pas reposé). Réponses proposées : liste fermée, phrase dite ou choix génériques.
+const BRIEFS = {
+  cad:{
+    name:"Brief de cadrage", crumbs:["Cadrage","Brief de cadrage"], nav:"Cadrage", heard:"l'échange du mardi 8 décembre",
+    sent:"Brief envoyé. En attente de Claire Morel : valider le Brief de cadrage.",
+    wait:"En attente de Lina Haddad : répondre aux questions du Brief de cadrage.",
+    ok:"Brief validé. En attente de Lina Haddad : lancer le Plan du projet.",
+    qs:[
+      { id:"date", topic:"La sortie", ic:"cal", type:"date", req:true, q:"Quand sort le projet ?", ex:"Ex. vendredi 5 mars 2027", hole:"quelle date ?",
+        po:{ v:"2027-02-26", said:"on vise le vendredi 26 février pour la compil" } },
+      { id:"money", topic:"L'argent", ic:"coin", type:"money", req:true, q:"Combien d'argent pour ce projet ?", ex:"Ex. 15 000 €, hors taxes", hole:"combien ?" },
+      { id:"avoid", topic:"Les dates à éviter", ic:"lock", type:"list", none:"Non, aucune", noneTxt:"aucune", q:"Des dates à éviter ou à respecter ?", ex:"Ex. l'artiste est en tournée du 2 au 15 février", hole:"des dates ?",
+        po:{ v:["Aya Nour est en tournée jusqu'au 14 février : pas de tournage de son clip avant le 15", "Pas de sortie le vendredi 12 février, jour de l'album de Malo Rive"], said:"Aya est en tournée jusqu'au 14, on ne tourne pas son clip avant ; et on évite le jour de l'album de Malo" } },
+      { id:"ready", ask:true, topic:"Ce qui doit être prêt à temps", ic:"flag", type:"deadlines", none:"Non, rien de ce genre", noneTxt:"rien", q:"Quelque chose doit‑il être prêt avant une date ?", ex:"Ex. le son final avant le vendredi 5 février", hole:"quoi, et pour quand ?" },
+      { id:"goal", topic:"Le but", ic:"target", type:"text", req:true, q:"Que voulez-vous obtenir avec ce projet ?", ex:"Ex. faire découvrir l'artiste en France et en Belgique", hole:"quel but ?",
+        po:{ v:"Faire connaître les trois voix invitées de PDS", said:"l'idée c'est surtout de faire connaître les trois invités" } },
+      { id:"win", topic:"La réussite", ic:"chart", type:"measure", req:true, q:"À quoi verra-t-on que c'est réussi ?", ex:"Ex. 500 000 écoutes en 3 mois", hole:"combien, de quoi, en combien de temps ?" },
+      { id:"first", topic:"Le plus important", ic:"star", type:"choice", req:true, q:"Si une seule chose compte, laquelle ?", ex:"Ex. tenir la date, quitte à faire moins", hole:"à choisir",
+        opts:[["Tenir la date","cal"],["Tenir le budget","coin"],["La qualité avant tout","star"]] },
+      { id:"make", topic:"Ce qu'il faut fabriquer", ic:"box", type:"multi", req:true, q:"Que faut-il fabriquer ?", ex:"Ex. un clip, des vidéos pour les réseaux", hole:"quoi ?",
+        opts:[["Un clip","film"],["Des vidéos pour les réseaux","phone"],["Une pochette","image"],["Des photos","camera"],["La presse","paper"],["Des influenceurs","people"],["Des playlists","list"],["Un concert","mic"]],
+        po:{ v:["Un clip","Des vidéos pour les réseaux","La presse","L'autorisation d'utiliser l'extrait du documentaire dans « Lumière froide »"], said:"un clip par son, des contenus pour les réseaux, de la presse, et il faut clearer l'extrait du docu dans Lumière froide" } },
+      { id:"art", topic:"L'image et le style", ic:"feather", type:"person", list:"members", req:true, q:"Qui décide de l'image et du style ?", ex:"Ex. la personne qui choisit le réalisateur du clip", hole:"qui ?",
+        known:"nadia" },
+      { id:"sound", master:true, topic:"Le son", ic:"sliders", type:"person", list:"net", none:"Pas encore choisi", noneTxt:"personne pour l'instant", q:"Qui mixe et finalise le son ?", ex:"Ex. l'ingénieur du son du dernier PDS Mic", hole:"qui ?" }
+    ],
+    speech:[["Le budget, c'est 30 000 euros.", { money:30000 }], ["On saura que c'est réussi si on fait un million d'écoutes sur les trois premiers mois.", { win:{ n:1000000, what:"écoutes", per:"3 mois" } }], ["Pour le son, c'est Karim Haddou qui mixe et masterise.", { sound:"karim" }]],
+    mad:[["PDS Mic 6 sort le ", "date", ". On a ", "money", " pour le faire."], ["À éviter : ", "avoid", ". Doit être prêt à temps : ", "ready", "."], ["Le but : ", "goal", ". Ce sera réussi avec ", "win", "."], ["Si une seule chose compte : ", "first", ". Il faut fabriquer ", "make", "."], ["art", " décide de l'image et du style, ", "sound", " s'occupe du son."]]
+  },
+  mk:{
+    name:"Brief de sortie", crumbs:["Marketing","Stratégie"], nav:"Marketing", heard:"l'échange du jeudi 10 décembre",
+    sent:"Brief de sortie envoyé. En attente de Claire Morel : valider la stratégie.",
+    wait:"En attente de Lina Haddad : répondre aux questions du Brief de sortie.",
+    ok:"Stratégie validée. En attente de Lina Haddad : préparer la première action.",
+    facts:[["Les sorties", ["Lumière froide : vendredi 22 janvier 2027","Verre clair : vendredi 5 février 2027","Quai nord : vendredi 19 février 2027","La compilation : vendredi 26 février 2027"]], ["L'argent", "30 000 € HT"], ["Le but", "Faire connaître les trois voix invitées de PDS"], ["La réussite", "1 000 000 écoutes en 3 mois"], ["Le plus important", "Tenir la date"]],
+    qs:[
+      { id:"angle", topic:"Ce qu'on met en avant", ic:"compass", type:"text", req:true, q:"Qu'est-ce qu'on met en avant avec cette sortie ?", ex:"Ex. une nuit en ville, douce et un peu triste", hole:"quoi ?",
+        po:{ v:"Trois voix invitées sur une même nuit de PDS", said:"trois invités, une seule nuit, c'est ça l'histoire du Mic 6" } },
+      { id:"who", topic:"Pour qui", ic:"people", type:"text", req:true, q:"À qui s'adresse cette sortie ?", ex:"Ex. les 18-25 ans qui écoutent du rap, sur TikTok d'abord", hole:"qui ?" }
+    ],
+    speech:[["Ça s'adresse surtout aux 18-25 ans qui écoutent du rap et de la pop urbaine, d'abord sur TikTok, puis au public de chaque invité.", { who:"Les 18-25 ans qui écoutent du rap et de la pop urbaine, d'abord sur TikTok, puis le public de chaque invité" }]],
+    mad:[["Avec cette sortie, on met en avant ", "angle", "."], ["Elle s'adresse à ", "who", "."]]
+  }
+};
+const VERS = [["v1","1 · Panneau de PO"],["v2","2 · Plein écran"],["v3","3 · Messages"],["v4","4 · Parlez"],["v5","5 · Tuiles"],["v6","6 · Liste à cocher"],["v7","7 · Oui ou non"],["v8","8 · Phrase à compléter"],["v9","9 · Conversation avec PO"],["v10","10 · Tuiles dans la page"],["v11","11 · Une question dans la page"],["v12","12 · Conversation en tuiles"],["v13","13 · Conversation, finale"]];
+const RECO = "v13", KEEP = ["v3","v9","v10","v11"];
+
+// Icônes (trait fin, angles vifs, style Nucleo Sharp)
+const sv = (d, s = 16, w = 1.3) => `<svg width="${s}" height="${s}" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="${w}" aria-hidden="true">${d}</svg>`;
+const ID = {
+  cal:'<path d="M2.5 3.5h11v10h-11zM2.5 6.5h11M5.5 2v3M10.5 2v3"/>', coin:'<path d="M2 4.5h12v7H2z"/><circle cx="8" cy="8" r="1.7"/>',
+  lock:'<path d="M3.5 7h9v6.5h-9zM5.5 7V5a2.5 2.5 0 0 1 5 0v2"/>', flag:'<path d="M3.5 14V2.5M3.5 3h8.5l-2 2.75 2 2.75H3.5"/>',
+  target:'<circle cx="8" cy="8" r="6"/><circle cx="8" cy="8" r="3"/><circle cx="8" cy="8" r=".6"/>', chart:'<path d="M2.5 13.5h11M4 11V8.5M7 11V6.5M10 11V8M13 11V3.5"/>',
+  star:'<path d="m8 2 1.8 3.9 4.2.5-3.1 2.9.8 4.2L8 11.4l-3.7 2.1.8-4.2L2 6.4l4.2-.5z"/>', box:'<path d="M2.5 5 8 2.5 13.5 5v6.5L8 14l-5.5-2.5zM2.5 5 8 7.5 13.5 5M8 7.5V14"/>',
+  feather:'<path d="M13 3c-4.5 0-8 3.5-8 8v2M5 11h4.5M7 8.5h4.2C12.5 7 13 5 13 3"/><path d="M3 14 5 12"/>', sliders:'<path d="M4 2.5v11M8 2.5v11M12 2.5v11"/><path d="M2.5 10h3M6.5 5.5h3M10.5 9h3"/>',
+  compass:'<circle cx="8" cy="8" r="6"/><path d="m10.5 5.5-1.5 3.5-3.5 1.5 1.5-3.5z"/>', people:'<circle cx="6" cy="5.5" r="2.2"/><path d="M2 13.5c.4-2.4 2-3.7 4-3.7s3.6 1.3 4 3.7M10.5 3.5a2.1 2.1 0 0 1 0 4M11.8 9.8c1.2.4 2 1.6 2.2 3.7"/>',
+  film:'<path d="M2 3.5h12v9H2zM2 6h12M2 10h12M5 3.5v9M11 3.5v9"/>', phone:'<path d="M4.5 1.5h7v13h-7zM7 12.5h2"/>', image:'<path d="M2 2.5h12v11H2z"/><circle cx="6" cy="6" r="1.2"/><path d="m2 11 3.5-3 3 2.5 2-1.5 3.5 3"/>',
+  camera:'<path d="M2 5h3l1.2-1.8h3.6L11 5h3v8H2z"/><circle cx="8" cy="9" r="2.3"/>', paper:'<path d="M2.5 3h9v10.5h-9zM11.5 6h2v6.5a1 1 0 0 1-2 0M4.5 5.5h5M4.5 8h5M4.5 10.5h3"/>',
+  list:'<path d="M6 4h8M6 8h8M6 12h8M2.5 4h1M2.5 8h1M2.5 12h1"/>', mic:'<path d="M6 2.5h4v6.5H6z"/><path d="M3.5 7.5a4.5 4.5 0 0 0 9 0M8 12v2.5"/>',
+  pen:'<path d="m10.5 3 2.5 2.5-7.5 7.5H3v-2.5z"/>', plus:'<path d="M8 3v10M3 8h10"/>', x:'<path d="m4 4 8 8M12 4l-8 8"/>', check:'<path d="M3 8.3 6.5 11.5 13 4.5"/>',
+  spark:'<path d="M8 1.5 9.4 6.6 14.5 8 9.4 9.4 8 14.5 6.6 9.4 1.5 8 6.6 6.6z"/>', left:'<path d="M10 3 5 8l5 5"/>', right:'<path d="m6 3 5 5-5 5"/>', up:'<path d="m3 10 5-5 5 5"/>', down:'<path d="m3 6 5 5 5-5"/>',
+  arrow:'<path d="M3 8h10M9 4l4 4-4 4"/>', send:'<path d="M8 13V3M3.5 7.5 8 3l4.5 4.5"/>', menu:'<path d="M2.5 4.5h11M2.5 8h11M2.5 11.5h11"/>', back:'<path d="M5 8h9M2 8l3-3M2 8l3 3"/>',
+  home:'<path d="M2.5 7 8 2.5 13.5 7v6.5h-11z"/>', inbox:'<path d="M2.5 9.5 4 3h8l1.5 6.5v4h-11zM2.5 9.5H6l.8 1.5h2.4l.8-1.5h3.5"/>', folder:'<path d="M2 4h4.5L8 5.5h6v8H2z"/>',
+  updown:'<path d="m5 6 3-3 3 3M5 10l3 3 3-3"/>', keyb:'<path d="M1.5 4h13v8h-13zM4 7h1M7 7h1M10 7h2M4 9.5h8"/>', minus:'<path d="M3 8h10"/>'
+};
+const I = (n, s, w) => sv(ID[n] || "", s, w);
+
+// ————— État : seulement ce que les gens ont fait —————
+let S;
+const B = () => BRIEFS[S.brief];
+const QS = () => B().qs;
+const Q = id => QS().find(q => q.id === id);
+const store = { get:k => { try { return localStorage.getItem(k); } catch (e) { return null; } }, set:(k, v) => { try { localStorage.setItem(k, v); } catch (e) {} } };
+function start(keep = {}){
+  clearInterval(listenT);
+  const prev = S || {};
+  S = { brief:keep.brief || prev.brief || "cad", v:keep.v || prev.v || RECO, role:keep.role || "cp", sent:!!keep.sent, valid:false,
+    A:{}, D:null, cur:null, done:false, err:null, hl:null, menu:false, drawer:false, seen:{}, log:[], away:false, fold:false,
+    v4:{ phase:"idle", seg:0, words:0, write:false, notes:"", notesErr:false, popped:[] }, alt:false, reason:"", altErr:false, toast:null, focus:null, anim:true };
+  QS().forEach(q => { if (q.po) S.A[q.id] = { v:clone(q.po.v), st:"po" }; else if (q.known) S.A[q.id] = { v:q.known, st:"ok", src:"Choisie à la création du projet" }; });
+  if (S.sent) QS().forEach(q => { const a = S.A[q.id]; if (!a || a.st === "po") S.A[q.id] = { v:a ? a.v : FULL[q.id], st:FULL[q.id] === null ? "none" : "ok" }; });
+  S.qlist = ((S.v === "v10" || S.v === "v11") ? askOrder() : QS()).filter(pend).map(q => q.id);
+  if (S.v === "v6"){ const f = QS().find(pend); S.cur = f ? f.id : null; }
+  else if (S.v === "v4") S.cur = null;
+  else S.cur = S.qlist[0] || null;
+  if (S.cur) seed(Q(S.cur));
+  if (S.v === "v3" && S.cur) S.log.push({ intro:true });
+  S.c9 = null; if ((S.v === "v9" || S.v === "v12" || S.v === "v13") && !S.sent) c9Init();
+  S.q10 = null; if ((S.v === "v10" || S.v === "v11") && !S.sent){ const rc = QS().some(q => q.po); S.q10 = { phase:rc ? "recap" : "q", ret:null, rsel:0, hasRecap:rc }; if (rc){ S.cur = null; S.D = null; S.focus = "rc"; } else if (!S.cur) S.done = true; }
+}
+const clone = v => v == null ? v : JSON.parse(JSON.stringify(v));
+const FULL = { money:30000, ready:null, win:{ n:1000000, what:"écoutes", per:"3 mois" }, first:"Tenir la date", sound:"karim", who:"Les 18-25 ans qui écoutent du rap et de la pop urbaine, d'abord sur TikTok" };
+
+// ————— Calculs, refaits à chaque rendu —————
+const stOf = q => { const a = S.A[q.id]; if (!a) return q.req ? "todo" : "opt"; return a.st; };
+// Ce qui reste à voir : une proposition de PO à confirmer, un manque, un facultatif jamais vu, une question passée.
+function pend(q){
+  const s = stOf(q);
+  if (S.v === "v7") return !S.seen[q.id];
+  if (S.v === "v6" || S.v === "v4") return s === "todo" || s === "opt" || s === "later";
+  if (S.v === "v10" || S.v === "v11") return q.req ? (s === "todo" || s === "later") : !!q.ask && s === "opt";
+  return s === "todo" || s === "opt" || s === "po" || s === "later";
+}
+const missing = () => QS().filter(q => q.req && !(S.A[q.id] && (S.A[q.id].st === "ok" || S.A[q.id].st === "po")));
+const pos = () => Math.max(1, S.qlist.indexOf(S.cur) + 1);
+function nextFrom(id){
+  const qs = (S.v === "v10" || S.v === "v11") ? askOrder() : QS(), i = qs.findIndex(q => q.id === id);
+  const after = qs.slice(i + 1).find(pend) || qs.slice(0, Math.max(0, i)).find(pend);
+  return after ? after.id : null;
+}
+const isPO = q => S.A[q.id] && S.A[q.id].st === "po";
+// Versions 9 à 12 : les questions posées = les obligatoires sans réponse, puis la facultative « prêt à temps » en dernier ;
+// « le son » n'est pas du Brief de cadrage (il se renseigne dans le Master) : ni posé, ni corrigé, ni ligne vide.
+const ALIGNED = () => ["v9","v10","v11","v12","v13"].includes(S.v);
+const inBrief = q => !(q.master && ALIGNED() && valOf(q) === undefined);
+const askOrder = () => [...QS().filter(q => q.req), ...QS().filter(q => q.ask)];
+const person = (q, k) => PEOPLE[q.list].find(p => p.k === k);
+// Une valeur dite comme on la lit
+function txt(q, v){
+  if (v == null) return q.noneTxt || "";
+  switch (q.type){
+    case "date": return fmtLong(v);
+    case "money": return nb(v) + " € HT";
+    case "measure": return (Array.isArray(v) ? v : [v]).map(m => `${nb(m.n)} ${m.what} en ${m.per}`).join(" ; ");
+    case "person": return person(q, v) ? person(q, v).name : "";
+    case "list": return v.length ? v.map((x, i) => i ? low(x) : x).join(" ; ") : q.noneTxt;
+    case "multi": return andList(v.map(low));
+    case "deadlines": return v.length ? v.map(r => `${r.name} avant le ${fmtLong(r.date)}`).join(" ; ") : q.noneTxt;
+    default: return v;
+  }
+}
+function items(q, v){ if (v == null) return null; if (q.type === "measure") return Array.isArray(v) && v.length > 1 ? v.map(m => `${nb(m.n)} ${m.what} en ${m.per}`) : null; if (q.type === "list" || q.type === "multi") return v.length > 1 ? v : null; if (q.type === "deadlines") return v.length > 1 ? v.map(r => `${r.name} avant le ${fmtLong(r.date)}`) : null; return null; }
+const valOf = q => { const a = S.A[q.id]; if (!a || a.st === "later") return undefined; return a.st === "none" ? null : a.v; };
+function rich(q, v, cls = ""){ const it = items(q, v); return it ? `<ul class="${cls}">${it.map(x => `<li>${esc(x)}</li>`).join("")}</ul>` : `<span>${esc(cap(txt(q, v)))}</span>`; }
+
+// ————— Le brouillon de la question ouverte : un seul modèle pour les huit versions —————
+function seed(q){
+  const a = S.A[q.id], v = a && a.st !== "later" && a.st !== "none" ? a.v : null;
+  const D = { text:"", n:"", what:"", per:"", date:"", pick:null, picks:[], other:"", otherOn:false, list:[], add:"", rows:[], err:null, fix:false, cal:false, sel:null, month:"2027-02" };
+  if (v != null) switch (q.type){
+    case "date": D.date = v; D.month = v.slice(0, 7); break;
+    case "money": D.n = nb(v); break;
+    case "text": D.text = v; break;
+    case "measure": { const m0 = Array.isArray(v) ? v[0] : v; D.n = nb(m0.n); D.what = m0.what; D.per = m0.per; break; }
+    case "choice": { const i = q.opts.findIndex(o => o[0] === v); if (i >= 0) D.pick = i; else { D.otherOn = true; D.other = v; } break; }
+    case "person": D.pick = v; break;
+    case "multi": D.picks = [...v]; break;
+    case "list": D.list = [...v]; break;
+    case "deadlines": D.rows = v.map(r => ({ ...r })); break;
+  }
+  if (a && a.st === "none") D.sel = "none";
+  else if (v != null && (q.type === "list" || q.type === "deadlines")) D.sel = isPO(q) ? "po" : "edit";
+  if (q.type === "deadlines" && !D.rows.length) D.rows = [{ name:"", date:"" }];
+  S.D = D;
+}
+const num = s => Number(String(s).replace(/[\s  ]/g, "").replace(",", "."));
+function readD(q){
+  const D = S.D, E = m => ({ err:m });
+  switch (q.type){
+    case "date": return D.date ? { v:D.date } : E("Choisissez une date.");
+    case "money": { const n = num(D.n); return n > 0 ? { v:Math.round(n) } : E("Écrivez un montant, en chiffres."); }
+    case "text": return D.text.trim() ? { v:D.text.trim() } : E("Écrivez une réponse.");
+    case "measure": { const n = num(D.n); if (!(n > 0)) return E("Écrivez le chiffre à atteindre."); if (!D.what.trim()) return E("Choisissez ce qu'on compte."); if (!D.per.trim()) return E("Choisissez en combien de temps."); return { v:{ n:Math.round(n), what:D.what.trim(), per:D.per.trim() } }; }
+    case "choice": if (D.otherOn) return D.other.trim() ? { v:D.other.trim() } : E("Écrivez votre réponse."); return D.pick != null ? { v:q.opts[D.pick][0] } : E("Choisissez une réponse.");
+    case "person": return D.pick ? { v:D.pick } : E("Choisissez une personne.");
+    case "multi": { const p = [...D.picks]; if (D.other.trim() && !p.includes(D.other.trim())) p.push(D.other.trim()); return p.length ? { v:p } : E("Choisissez au moins une chose."); }
+    case "list": { const l = [...D.list]; if (D.add.trim()) l.push(D.add.trim()); return { v:l }; }
+    case "deadlines": { const r = D.rows.filter(x => x.name.trim() || x.date); if (r.some(x => !x.name.trim() || !x.date)) return E("Donnez un nom et une date à chaque ligne."); return { v:r.map(x => ({ name:x.name.trim(), date:x.date })) }; }
+  }
+}
+const sameAsPO = q => { if (!isPO(q)) return false; const r = readD(q); return !r.err && JSON.stringify(r.v) === JSON.stringify(S.A[q.id].v); };
+
+// ————— Les champs de réponse, communs —————
+const optOther = q => ({ date:"Une autre date…", text:"Le dire autrement…", list:"Corriger…", multi:"Changer la liste…", person:"Quelqu'un d'autre…" })[q.type] || "Corriger…";
+const optBtn = (n, inner, act, o = {}) => `<button type="button" class="opt ${o.ghost ? "ghost" : ""}" data-act="${act}" ${n ? `data-n="${n}"` : ""} ${o.pressed != null ? `aria-pressed="${o.pressed}"` : ""} ${o.id ? `id="${o.id}"` : ""}>${n ? `<span class="k">${n}</span>` : ""}${o.av || ""}<span class="ot">${inner}</span></button>`;
+const said = q => isPO(q) ? `<p class="said">${I("spark", 14, 1.2)}<span>Vous avez dit <q>${esc(q.po.said)}</q></span></p>` : "";
+const errP = () => S.D && S.D.err ? `<p class="err" id="w-err" role="alert">${esc(S.D.err)}</p>` : "";
+const inv = () => S.D && S.D.err ? 'aria-invalid="true" aria-describedby="w-err"' : "";
+const sendErr = q => S.err && q && q.req && missing().some(m => m.id === q.id) ? `<p class="err-b" role="alert">${esc(S.err)}</p>` : "";
+// mode : "plain" (lignes à toucher qui répondent d'un geste), "big" (plein écran : on choisit, puis OK)
+function W(q, mode = "plain"){
+  const D = S.D, instant = mode === "plain";
+  const ph = q.ex.replace(/^Ex\. /, "Ex. ");
+  switch (q.type){
+    case "date": return `<label class="sr" for="w-date">${esc(q.q)}</label><input class="in" type="date" id="w-date" data-w="date" value="${esc(D.date)}" ${inv()}>${errP()}`;
+    case "money": return `<div class="money"><label class="sr" for="w-n">Montant en euros, hors taxes</label><input class="in" id="w-n" data-w="n" inputmode="numeric" autocomplete="off" placeholder="15 000" value="${esc(D.n)}" ${inv()}><span>€ HT</span></div>${errP()}`;
+    case "text": return `<label class="sr" for="w-text">${esc(q.q)}</label><textarea class="in ta" id="w-text" data-w="text" rows="2" placeholder="${esc(ph)}" ${inv()}>${esc(D.text)}</textarea>${errP()}`;
+    case "measure": return `<div class="meas"><div class="money"><label class="sr" for="w-n">Chiffre à atteindre</label><input class="in" id="w-n" data-w="n" inputmode="numeric" autocomplete="off" placeholder="500 000" value="${esc(D.n)}" ${inv()}></div>
+      <span class="lab">De quoi ?</span><div class="chips" role="group" aria-label="De quoi">${WHAT.map((w, i) => `<button type="button" class="chip" data-act="what:${i}" aria-pressed="${D.what === w}">${w}</button>`).join("")}</div>
+      <span class="lab">En combien de temps ?</span><div class="chips" role="group" aria-label="En combien de temps">${PER.map((w, i) => `<button type="button" class="chip" data-act="per:${i}" aria-pressed="${D.per === w}">${w}</button>`).join("")}</div></div>${errP()}`;
+    case "choice": return `<div class="opts">${q.opts.map((o, i) => optBtn(instant ? i + 1 : String.fromCharCode(65 + i), esc(o[0]), "pick:" + i, { pressed:instant ? null : !D.otherOn && D.pick === i })).join("")}
+      ${D.otherOn ? `<label class="sr" for="w-other">Autre chose</label><input class="in" id="w-other" data-w="other" placeholder="Écrivez votre réponse" value="${esc(D.other)}" ${inv()}>` : optBtn(instant ? q.opts.length + 1 : String.fromCharCode(65 + q.opts.length), "Autre chose…", "other", { ghost:true })}</div>${errP()}`;
+    case "person": return `<div class="opts">${PEOPLE[q.list].map((p, i) => optBtn(instant ? i + 1 : String.fromCharCode(65 + i), `${esc(p.name)}<small>${esc(p.role)}</small>`, "pick:" + p.k, { pressed:instant ? null : D.pick === p.k, av:`<span class="av">${ini(p.name)}</span>` })).join("")}
+      ${q.none ? optBtn(instant ? PEOPLE[q.list].length + 1 : String.fromCharCode(65 + PEOPLE[q.list].length), esc(q.none), "none", { ghost:true }) : ""}</div>${errP()}`;
+    case "multi": { const all = [...q.opts.map(o => o[0]), ...D.picks.filter(x => !q.opts.some(o => o[0] === x))];
+      return `<div class="chips" role="group" aria-label="${esc(q.q)}">${all.map((o, i) => `<button type="button" class="chip" data-act="tog:${i}" aria-pressed="${D.picks.includes(o)}">${D.picks.includes(o) ? I("check", 12, 1.6) : ""}${esc(o)}</button>`).join("")}</div>
+      <div class="wadd"><label class="sr" for="w-other">Autre chose à fabriquer</label><input class="in" id="w-other" data-w="other" placeholder="Autre chose à fabriquer" value="${esc(D.other)}"><button type="button" class="btn o" data-act="tog-add">Ajouter</button></div>${errP()}`; }
+    case "list": return `<div class="wlist">${D.list.map((x, i) => `<div class="wli"><span>${esc(x)}</span><button type="button" class="icb nb" data-act="li-del:${i}" aria-label="Retirer">${I("x", 14, 1.4)}</button></div>`).join("")}
+      <div class="wadd"><label class="sr" for="w-add">Ajouter</label><input class="in" id="w-add" data-w="add" placeholder="${esc(ph)}" value="${esc(D.add)}"><button type="button" class="btn o" data-act="li-add">Ajouter</button></div></div>${errP()}`;
+    case "deadlines": return `<div class="wlist">${D.rows.map((r, i) => `<div class="wrow"><label class="sr" for="w-r${i}n">Ce qui doit être prêt</label><input class="in" id="w-r${i}n" data-w="r.${i}.name" placeholder="Ex. le son final" value="${esc(r.name)}"><label class="sr" for="w-r${i}d">Avant le</label><input class="in" type="date" id="w-r${i}d" data-w="r.${i}.date" value="${esc(r.date)}">${D.rows.length > 1 ? `<button type="button" class="icb nb" data-act="row-del:${i}" aria-label="Retirer">${I("x", 14, 1.4)}</button>` : "<span></span>"}</div>`).join("")}
+      <div><button type="button" class="btn o s" data-act="row-add">${I("plus", 14, 1.4)}Autre chose</button></div></div>${errP()}`;
+  }
+}
+// Le bouton qui valide : « C'est juste » tant qu'on n'a rien changé à ce que PO a compris.
+const okLabel = (q, def = "Répondre") => isPO(q) && sameAsPO(q) ? "C'est juste" : def;
+
+// ————— Gestes communs —————
+function commit(q, v, st = "ok"){
+  if ((q.type === "list" || q.type === "deadlines") && Array.isArray(v) && !v.length){ v = null; st = "none"; }
+  S.A[q.id] = { v, st };
+}
+function advance(q){
+  S.err = null; S.hl = q.id; S.seen[q.id] = true;
+  if (S.q10 && S.q10.phase === "fix"){ const r = S.q10.ret; S.q10.rsel = 0; S.q10.phase = r === "done" ? "q" : r; S.cur = null; S.D = null; S.done = r === "done"; S.focus = r === "done" ? "send" : "rc"; setTimeout(() => { S.hl = null; }, 1500); return; }
+  if (S.v === "v3"){ S.log = S.log.filter(e => e.ask !== q.id && e.me !== q.id); S.log.push({ ask:q.id }, { me:q.id }); S.redo = false; }
+  if (S.v === "v4"){ const m = S.v4.phase === "done" ? missing()[0] : null; S.cur = m ? m.id : null; }
+  else S.cur = nextFrom(q.id);
+  if (S.cur) seed(Q(S.cur)); else { S.D = null; S.done = true; S.focus = "send"; }
+  if (S.cur) S.focus = "w";
+  setTimeout(() => { S.hl = null; }, 1500);
+}
+function doYes(){ const q = Q(S.cur); if (!q) return; const a = S.A[q.id];
+  if (S.v === "v7" && (!a || a.st === "later") && !q.req){ commit(q, null, "none"); return advance(q); }
+  if (!a || a.v == null){ if (S.v === "v7" && a && a.st === "none") return advance(q); return doOk(); }
+  S.A[q.id] = { ...a, st:"ok" }; advance(q); }
+function doOk(){
+  const q = Q(S.cur); if (!q) return;
+  if ((S.v === "v5" || S.v === "v10") && (q.type === "list" || q.type === "deadlines")){
+    if (S.D.sel === "none"){ commit(q, null, "none"); return advance(q); }
+    if (!S.D.sel){ S.D.err = "Choisissez une réponse."; return; }
+  }
+  if ((S.v === "v5" || S.v === "v10") && q.type === "person" && S.D.pick === "none"){ commit(q, null, "none"); return advance(q); }
+  const r = readD(q);
+  if (r.err){ S.D.err = r.err; S.focus = "w"; return; }
+  commit(q, r.v); advance(q);
+}
+function doNone(){ const q = Q(S.cur); if (!q) return; commit(q, null, "none"); advance(q); }
+function doLater(){ const q = Q(S.cur); if (!q) return; if (!q.req) return doNone();
+  if (!S.A[q.id] || S.A[q.id].st !== "po") S.A[q.id] = { v:null, st:"later" };
+  if (S.v === "v3"){ S.log = S.log.filter(e => e.ask !== q.id && e.me !== q.id); S.log.push({ ask:q.id }, { me:q.id }); S.redo = false; }
+  S.err = null; S.seen[q.id] = true; const nx = nextFrom(q.id); S.cur = nx === q.id ? null : nx; if (S.cur) seed(Q(S.cur)); else { S.done = true; S.D = null; S.focus = "send"; } }
+function openQ(id){ const q = Q(id); if (!q || q.ro) return; S.cur = id; S.done = false; seed(q); S.fold = false; S.away = false; S.focus = "w"; S.scrollQ = id; }
+function trySend(){
+  const m = missing();
+  if (m.length){
+    S.err = m.length > 1 ? `Il manque ${m.length} réponses pour envoyer.` : "Il manque cette réponse pour envoyer.";
+    S.done = false; S.fold = false; S.away = false; S.cur = m[0].id; seed(m[0]); S.focus = "w"; S.scrollQ = m[0].id; if (S.q10) S.q10.phase = "q";
+    if (S.v === "v8" || S.v === "v6") S.err = m.length > 1 ? `Il manque ${m.length} réponses pour envoyer.` : "Il manque une réponse pour envoyer.";
+    return;
+  }
+  QS().forEach(q => { const a = S.A[q.id]; if (a && a.st === "po") a.st = "ok"; });
+  S.sent = true; S.cur = null; S.done = false; S.err = null; S.flash = B().sent; scrollTo(0, 0);
+}
+
+// ————— Le Brief relu : un document hiérarchisé (Ibé D3) —————
+function dIt(q, o = {}){
+  const v = valOf(q), a = S.A[q.id], click = o.click && !q.ro;
+  const cur = S.cur === q.id && o.click, bad = S.err && q.req && missing().some(m => m.id === q.id);
+  let val;
+  if (v === undefined) val = q.req ? `<span class="d-miss">À répondre</span>` : `<span class="d-none">Rien pour l'instant</span>`;
+  else if (v === null) val = `<span class="d-none">${esc(cap(q.noneTxt || "Rien"))}</span>`;
+  else val = o.list && items(q, v) ? `<ul class="d-ul">${items(q, v).map(x => `<li>${esc(x)}</li>`).join("")}</ul>` : esc(cap(txt(q, v)));
+  const po = a && a.st === "po" && o.click ? `<span class="d-po" title="Compris par PO pendant ${esc(B().heard)}">${I("spark", 12, 1.2)}</span>` : "";
+  const inner = `<span class="d-l">${esc(o.label || q.topic)}${po}</span><span class="d-v">${val}</span>`;
+  const cls = `d-it ${cur ? "cur" : ""} ${bad ? "bad" : ""} ${S.hl === q.id ? "flash" : ""}`;
+  return click ? `<button type="button" class="${cls}" id="d-${q.id}" data-act="goq:${q.id}">${inner}</button>` : `<div class="${cls}" id="d-${q.id}">${inner}</div>`;
+}
+function docHTML(o = {}){
+  const c = { click:!!o.click }, g = id => dIt(Q(id), c), gl = id => dIt(Q(id), { ...c, list:true });
+  const idt = `<div class="d-id"><span class="d-cov" aria-hidden="true">${TITLES.map(cov).join("")}</span><div><p class="d-k">${S.brief === "mk" ? "Brief de sortie · collectif de PDS" : "Brief de cadrage · collectif de PDS · 3 titres"}</p><h2 class="d-name">PDS Mic 6</h2></div></div>`;
+  if (S.brief === "mk"){
+    const F = B().facts, fi = (l, v) => `<div class="d-it"><span class="d-l">${l}</span><span class="d-v">${Array.isArray(v) ? `<ul class="d-ul">${v.map(x => `<li>${esc(x)}</li>`).join("")}</ul>` : esc(v)}</span></div>`;
+    return `<article class="doc" aria-label="Brief de sortie, PDS Mic 6">${idt}
+      <div class="d-ess"><div class="d-it"><span class="d-l">La compilation sort le</span><span class="d-v">Vendredi 26 février 2027</span></div><div class="d-it"><span class="d-l">L'argent</span><span class="d-v">30 000 € HT</span></div></div>
+      <div class="d-lead">${dIt(Q("angle"), { ...c, label:"Ce qu'on met en avant" })}</div>
+      <div class="d-sub">${g("who")}${fi("Le plus important", F[4][1])}</div>
+      <section class="d-cols"><div><h3 class="d-h">Décidé au Cadrage</h3>${fi(F[0][0], F[0][1])}</div><div><h3 class="d-h">&nbsp;</h3>${fi(F[2][0], F[2][1])}${fi(F[3][0], F[3][1])}</div></section></article>`;
+  }
+  const team = [`<div class="d-it"><span class="av">LH</span><span><b>Lina Haddad</b><small>Responsable</small></span></div>`,
+    ...["art","sound"].filter(id => inBrief(Q(id))).map(id => { const q = Q(id), v = valOf(q), p = v ? person(q, v) : null, cur = S.cur === id && c.click, bad = S.err && q.req && missing().some(m => m.id === id);
+      const inner = `<span class="av">${p ? ini(p.name) : "?"}</span><span><b>${p ? esc(p.name) : `<span class="${v === undefined && q.req ? "d-miss" : "d-none"}">${v === null ? "Personne pour l'instant" : q.req ? "À choisir" : "Rien pour l'instant"}</span>`}</b><small>${esc(q.topic)}</small></span>`;
+      const cls = `d-it ${cur ? "cur" : ""} ${bad ? "bad" : ""} ${S.hl === id ? "flash" : ""}`;
+      return c.click ? `<button type="button" class="${cls}" id="d-${id}" data-act="goq:${id}">${inner}</button>` : `<div class="${cls}" id="d-${id}">${inner}</div>`; })];
+  return `<article class="doc" aria-label="Brief de cadrage, PDS Mic 6">${idt}
+    <div class="d-ess">${g("date")}${g("money")}</div>
+    <div class="d-lead">${g("goal")}</div>
+    <div class="d-sub">${gl("win")}${g("first")}</div>
+    <section class="d-cols"><div>${gl("make")}</div><div>${gl("avoid")}${gl("ready")}</div></section>
+    <section><h3 class="d-h">L'équipe</h3><div class="d-team" style="margin-top:12px">${team.join("")}</div></section></article>`;
+}
+
+// ————— 1 · Panneau de PO —————
+function v1Body(q){
+  const D = S.D;
+  let h;
+  if (isPO(q) && !D.fix) h = `${said(q)}<div class="opts">${optBtn(1, rich(q, S.A[q.id].v), "yes")}${optBtn(2, optOther(q), "fix", { ghost:true })}</div>`;
+  else if (q.type === "choice" || q.type === "person") h = W(q, "plain");
+  else if (!q.req && !D.fix && (q.type === "list" || q.type === "deadlines")) h = `<div class="opts">${optBtn(1, esc(q.none), "none")}${optBtn(2, "Oui…", "fix", { ghost:true })}</div>`;
+  else h = `${isPO(q) ? said(q) : ""}${W(q, "plain")}<div class="row"><button type="button" class="btn" data-act="ok" id="w-ok">${okLabel(q)}</button>${!q.req ? `<button type="button" class="btn o" data-act="none">${esc(q.none)}</button>` : ""}</div>`;
+  return h;
+}
+function v1Panel(){
+  if (S.fold) return `<button type="button" class="qp-pill" data-act="unfold"><span class="poav" aria-hidden="true">${I("spark", 14, 1.2)}</span>${S.done ? "Envoyer le brief" : `${QS().filter(pend).length} questions de PO`}</button>`;
+  if (S.done || !S.cur){
+    const m = missing().length;
+    return `<section class="qp" aria-label="Question de PO"><div class="qp-top"><span class="poav" aria-hidden="true">${I("spark", 12, 1.2)}</span><span>PO</span><span class="sp"></span><button type="button" class="icb nb" data-act="fold" aria-label="Réduire">${I("down", 14, 1.4)}</button></div>
+      <div class="qp-b qp-in"><p class="qt">${m ? "Il reste une réponse à donner." : "C'est complet."}</p><div class="row"><button type="button" class="btn l" id="send" data-act="send">Envoyer à Claire Morel</button><button type="button" class="btn o l" data-act="fold">Relire d'abord</button></div></div></section>`;
+  }
+  const q = Q(S.cur);
+  return `<section class="qp" aria-label="Question de PO" aria-live="polite"><div class="qp-top"><span class="poav" aria-hidden="true">${I("spark", 12, 1.2)}</span><span class="num">Question ${pos()} sur ${S.qlist.length}</span><span class="sp"></span>
+      <button type="button" class="icb nb" data-act="prev" aria-label="Question précédente">${I("left", 14, 1.4)}</button><button type="button" class="icb nb" data-act="later" aria-label="Passer">${I("right", 14, 1.4)}</button><button type="button" class="icb nb" data-act="fold" aria-label="Réduire">${I("down", 14, 1.4)}</button></div>
+    <div class="qp-b ${S.anim ? "qp-in" : ""}" id="qp-${q.id}"><p class="qt">${esc(q.q)}</p><p class="qx">${esc(q.ex)}</p>${sendErr(q)}${v1Body(q)}</div></section>`;
+}
+function v1(){ return `<div class="obj"><div class="head"><h1>${B().name}</h1></div>${docHTML({ click:true })}</div>`; }
+
+// ————— 2 · Une question, tout l'écran —————
+function v2(){
+  const n = S.qlist.length, done = S.qlist.filter(id => !pend(Q(id))).length;
+  if (S.done || !S.cur) return focusFrame(`<div class="fs-q enter"><h1 class="fs-qt">Votre brief est prêt.</h1>${docHTML({ click:true })}<div class="row"><button type="button" class="btn l" id="send" data-act="send">Envoyer à Claire Morel</button></div></div>`, 100);
+  const q = Q(S.cur);
+  const main = `<div class="fs-q ${S.anim ? "enter" : ""}" id="fs-${q.id}"><span class="fs-n num">${pos()} ${I("arrow", 14, 1.4)}</span><h1 class="fs-qt">${esc(q.q)}${q.req ? "" : ""}</h1><p class="fs-ex">${esc(q.ex)}</p>${sendErr(q)}${said(q)}
+    ${!q.req && !S.D.fix && !isPO(q) && (q.type === "list" || q.type === "deadlines")
+      ? `<div class="opts">${optBtn("A", esc(q.none), "none")}${optBtn("B", "Oui", "fix")}</div>`
+      : `<div class="big">${W(q, "big")}</div>
+    <div class="row"><button type="button" class="btn l" data-act="ok" id="w-ok">${okLabel(q, "OK")} ${I("check", 14, 1.6)}</button>${q.req ? `<button type="button" class="btn g" data-act="later">Plus tard</button>` : `<button type="button" class="btn o l" data-act="none">${esc(q.none)}</button>`}<span class="kbd">ou <b>Entrée ↵</b></span></div>`}</div>`;
+  return focusFrame(main, Math.round(done / n * 100)) + `<div class="fs-nav"><button type="button" class="icb" data-act="prev" aria-label="Question précédente">${I("up", 14, 1.4)}</button><button type="button" class="icb" data-act="later" aria-label="Question suivante">${I("down", 14, 1.4)}</button></div>`;
+}
+function focusFrame(main, pct, segs){
+  return `<div class="fs"><header class="fs-top"><button type="button" class="icb nb" data-act="away" aria-label="Fermer">${I("x", 16, 1.4)}</button><span class="fs-t">PDS Mic 6 · ${B().name}</span><span></span></header>
+    ${segs != null ? segs : `<div class="fs-prog" role="progressbar" aria-valuenow="${pct}" aria-valuemin="0" aria-valuemax="100" aria-label="Avancement"><i style="width:${pct}%"></i></div>`}<main class="fs-main">${main}</main></div>`;
+}
+
+// ————— 3 · Le fil de messages —————
+const poM = body => `<div class="m"><span class="poav" aria-hidden="true">${I("spark", 14, 1.2)}</span><div class="bub">${body}</div></div>`;
+function meText(q){ const v = valOf(q); if (v === undefined) return "Je ne sais pas encore"; if (v === null) return q.none || "Rien"; const it = items(q, v); return it ? `<ul>${it.map(x => `<li>${esc(x)}</li>`).join("")}</ul>` : esc(cap(txt(q, v))); }
+function v3Quick(q){
+  const D = S.D;
+  if (isPO(q) && !D.fix) return [["Oui, c'est ça", "yes", true], ["Non, je corrige", "fix"]];
+  if (q.type === "choice") return [...q.opts.map((o, i) => [o[0], "pick:" + i]), ["Autre chose…", "other"]];
+  if (q.type === "person") return [...PEOPLE[q.list].map(p => [p.name, "pick:" + p.k]), ...(q.none ? [[q.none, "none"]] : [])];
+  if (!q.req && !D.fix && (q.type === "list" || q.type === "deadlines")) return [[q.none, "none"], ["Oui", "fix"]];
+  if (q.req && !isPO(q)) return [["Je ne sais pas encore", "later"]];
+  return [];
+}
+function v3Comp(q){
+  const D = S.D;
+  if (isPO(q) && !D.fix) return "";
+  if (q.type === "person" || (!q.req && !D.fix && (q.type === "list" || q.type === "deadlines"))) return "";
+  if (q.type === "choice" && !D.otherOn) return "";
+  const body = q.type === "choice" ? `<label class="sr" for="w-other">Votre réponse</label><input class="in" id="w-other" data-w="other" placeholder="Écrivez votre réponse" value="${esc(D.other)}">${errP()}` : W(q, "plain");
+  return `<div class="comp">${body}<div class="row">${!q.req ? `<button type="button" class="btn o s" data-act="none">${esc(q.none)}</button>` : ""}<button type="button" class="btn s" data-act="ok" id="w-ok" aria-label="Envoyer la réponse">${I("send", 14, 1.6)}</button></div></div>`;
+}
+function v3(){
+  const log = [];
+  S.log.forEach(e => {
+    if (e.intro) log.push(poM(`<span>Bonjour Lina. J'ai écouté ${esc(B().heard)}. Il me reste quelques questions.</span>`));
+    else if (e.ask){ const q = Q(e.ask); log.push(poM(`<p class="qt">${esc(q.q)}</p>`)); }
+    else if (e.me){ const q = Q(e.me); log.push(`<div class="m me"><button type="button" class="bub ${S.hl === q.id ? "" : ""}" data-act="goq:${q.id}" aria-label="Corriger : ${esc(q.topic)}">${meText(q)}</button></div>`); }
+  });
+  let tail = "", dock = "";
+  if (S.done || !S.cur){
+    const m = missing();
+    tail = poM(`<p class="qt">Voilà votre brief.</p><div class="mini-doc">${QS().map(q => `<div class="ml"><span>${esc(q.topic)}</span><span>${valOf(q) === undefined ? `<span class="d-miss">À répondre</span>` : esc(cap(txt(q, valOf(q))))}</span></div>`).join("")}</div>`)
+      + `<div class="m gap"><button type="button" class="btn l" id="send" data-act="send">Envoyer à Claire Morel</button></div>`;
+  } else {
+    const q = Q(S.cur), ex = `<p class="qx">${esc(q.ex)}</p>`;
+    tail = poM(`${S.redo ? `<span class="qx">On corrige.</span>` : ""}<p class="qt">${esc(q.q)}</p>${ex}${isPO(q) ? `<p class="qx">Vous avez dit <q>${esc(q.po.said)}</q> : ${esc(txt(q, S.A[q.id].v))}.</p>` : ""}${sendErr(q)}`);
+    const quick = v3Quick(q), comp = v3Comp(q);
+    dock = `<div class="dock">${quick.length ? `<div class="quick">${quick.map(([l, a, pri]) => `<button type="button" class="chip ${pri ? "pri" : ""}" data-act="${a}">${esc(l)}</button>`).join("")}</div>` : ""}${comp}</div>`;
+  }
+  return `<div class="obj narrow" style="margin:0 auto;width:100%"><div class="chat" aria-live="polite">${log.join("")}${tail}</div>${dock}</div>`;
+}
+
+// ————— 4 · Parlez, PO coche —————
+let listenT = null;
+const segWords = () => B().speech.map(s => s[0].split(" "));
+function v4Heard(){ const segs = segWords(), out = []; let w = S.v4.words; for (let i = 0; i < segs.length && w > 0; i++){ out.push(segs[i].slice(0, w).join(" ")); w -= segs[i].length; } return out.join(" "); }
+function startMic(){
+  if (S.v4.phase === "listen"){ clearInterval(listenT); return finishTalk(); }
+  S.v4.phase = "listen"; S.v4.words = 0; S.v4.seg = 0; S.cur = null;
+  const segs = segWords(), total = segs.flat().length;
+  listenT = setInterval(() => {
+    S.v4.words++;
+    let acc = 0;
+    segs.forEach((s, i) => { acc += s.length; if (S.v4.words === acc) applyTicks(B().speech[i][1]); });
+    if (S.v4.words >= total){ clearInterval(listenT); finishTalk(); }
+    render();
+  }, 70);
+}
+function applyTicks(t){ Object.entries(t).forEach(([id, v]) => { const q = Q(id); if (!S.A[id] || S.A[id].st !== "ok"){ commit(q, clone(v)); S.v4.popped.push(id); } }); }
+function finishTalk(){ S.v4.phase = "done"; const m = missing()[0]; S.cur = m ? m.id : null; if (S.cur){ seed(Q(S.cur)); S.focus = "w"; } }
+function v4Topic(q){
+  const v = valOf(q), on = v !== undefined, a = S.A[q.id];
+  const open = S.cur === q.id && S.v4.phase !== "listen";
+  const val = on ? (v === null ? esc(cap(q.noneTxt)) : rich(q, v, "d-ul")) : "";
+  const row = `<button type="button" class="tp ${open ? "cur" : ""} ${S.hl === q.id ? "flash" : ""}" data-act="goq:${q.id}" id="tp-${q.id}"><span class="ck ${on ? "on" : ""} ${S.v4.popped.includes(q.id) ? "popin" : ""}">${I("check", 14, 1.8)}</span><span class="tt"><b>${esc(q.topic)}${a && a.st === "po" ? ` <span class="d-po" title="Compris pendant ${esc(B().heard)}">${I("spark", 12, 1.2)}</span>` : ""}</b>${val ? `<span>${val}</span>` : open ? "" : `<span class="f3">${esc(q.ex)}</span>`}</span></button>`;
+  if (!open) return row;
+  return row + `<div class="ask" id="ask-${q.id}"><p class="qt">${esc(q.q)}</p><p class="qx">${esc(q.ex)}</p>${sendErr(q)}${W(q, "plain")}${["choice","person"].includes(q.type) ? "" : `<div class="row"><button type="button" class="btn" data-act="ok" id="w-ok">Répondre</button>${!q.req ? `<button type="button" class="btn o" data-act="none">${esc(q.none)}</button>` : ""}<button type="button" class="btn g" data-act="close">Fermer</button></div>`}</div>`;
+}
+function v4(){
+  const V = S.v4, req = QS().filter(q => q.req || q.po), opt = QS().filter(q => !q.req && !q.po);
+  const left = V.write
+    ? `<p class="mic-l">Écrivez le projet</p><label class="sr" for="notes">Vos notes</label><textarea class="in ta" id="notes" data-bind="notes" rows="6" placeholder="${esc(B().speech.map(s => s[0]).join(" ").slice(0, 80))}…" ${V.notesErr ? 'aria-invalid="true"' : ""}>${esc(V.notes)}</textarea>${V.notesErr ? `<p class="err" role="alert">Écrivez quelques phrases sur le projet.</p>` : ""}
+       <div class="row"><button type="button" class="btn" data-act="fillnotes">Remplir</button><button type="button" class="btn o" data-act="write">${I("mic", 14)}Parler plutôt</button></div>`
+    : `<button type="button" class="mic-big ${V.phase === "listen" ? "on" : ""}" data-act="mic" aria-pressed="${V.phase === "listen"}" aria-label="${V.phase === "listen" ? "Arrêter" : "Parler"}">${I(V.phase === "listen" ? "minus" : "mic", 40, 1.2)}</button>
+       <p class="mic-l">${V.phase === "listen" ? "Je vous écoute…" : V.phase === "done" ? "Encore quelque chose ?" : "Racontez le projet"}</p>
+       ${V.words ? `<p class="heard" aria-live="polite"><b>${esc(v4Heard())}</b></p>` : ""}
+       ${V.phase === "listen" ? `<button type="button" class="btn o" data-act="mic">Arrêter</button>` : `<button type="button" class="btn g" data-act="write">${I("keyb", 14)}Écrire plutôt</button>`}`;
+  const m = missing();
+  const sendRow = V.phase !== "listen" ? `<div class="row" style="margin-top:20px"><button type="button" class="btn l ${S.cur || m.length ? "o" : ""}" id="send" data-act="send">Envoyer à Claire Morel</button>${m.length && !S.cur ? `<span class="f2">Reste ${m.length} à dire</span>` : ""}</div>` : "";
+  return `<div class="obj"><div class="head"><h1>${B().name}</h1></div><div class="talk"><div class="mic-zone">${left}</div>
+    <div><div class="topics" aria-live="polite">${req.map(v4Topic).join("")}${opt.length ? `<p class="tgrp">Si besoin</p>${opt.map(v4Topic).join("")}` : ""}</div>${sendRow}</div></div></div>`;
+}
+
+// ————— 5 · Choisir plutôt qu'écrire —————
+function tile(inner, act, pressed, o = {}){ return `<button type="button" class="tile ${o.span ? "span" : ""}" data-act="${act}" aria-pressed="${pressed}" ${o.id ? `id="${o.id}"` : ""}>${o.ic ? `<span class="ti">${o.ic}</span>` : ""}${inner}</button>`; }
+function keypad(){ const D = S.D; const shown = D.n ? D.n : "0";
+  return `<div class="pad"><p class="pad-d ${D.n ? "" : "ph"}" aria-live="polite" id="pad-d">${esc(shown)}${S.D.unit ? ` <span class="f3">${S.D.unit}</span>` : ""}</p><div class="keys">${["1","2","3","4","5","6","7","8","9","000","0","⌫"].map(k => `<button type="button" class="key" data-act="key:${k === "⌫" ? "back" : k}" aria-label="${k === "⌫" ? "Effacer" : k}">${k}</button>`).join("")}</div></div>`; }
+function calendar(){
+  const D = S.D, [y, mo] = D.month.split("-").map(Number), first = new Date(y, mo - 1, 1), days = new Date(y, mo, 0).getDate(), off = (first.getDay() + 6) % 7, q = Q(S.cur);
+  const saidDay = q.po ? q.po.v : null;
+  let cells = ""; for (let i = 0; i < off; i++) cells += "<span></span>";
+  for (let d = 1; d <= days; d++){ const iso = `${y}-${String(mo).padStart(2, "0")}-${String(d).padStart(2, "0")}`; cells += `<button type="button" class="day ${iso === saidDay ? "said" : ""}" data-act="day:${iso}" aria-pressed="${D.date === iso}" aria-label="${fmtLong(iso)}">${d}</button>`; }
+  return `<div class="cal"><div class="cal-h"><button type="button" class="icb nb" data-act="month:-1" aria-label="Mois précédent">${I("left", 14, 1.4)}</button><span>${cap(MONTHS[mo - 1])} ${y}</span><button type="button" class="icb nb" data-act="month:1" aria-label="Mois suivant">${I("right", 14, 1.4)}</button></div>
+    <div class="cal-g">${["L","M","M","J","V","S","D"].map(x => `<span class="dn">${x}</span>`).join("")}${cells}</div></div>`;
+}
+function v5Body(q){
+  const D = S.D, a = S.A[q.id];
+  switch (q.type){
+    case "date": { const po = q.po; const onPO = po && D.date === po.v && !D.cal;
+      return `${po ? `<div class="tiles one">${tile(`${esc(cap(fmtLong(po.v)))}<small>Vous l'avez dit</small>`, "tdate-po", onPO, { ic:I("cal", 18) })}${tile("Une autre date", "tdate-cal", !!D.cal || (D.date && D.date !== po.v), { ic:I("pen", 18) })}</div>` : ""}${!po || D.cal || (D.date && D.date !== po.v) ? calendar() : ""}${errP()}`; }
+    case "money": S.D.unit = "€ HT"; return keypad() + errP();
+    case "measure": S.D.unit = D.what || ""; return `${keypad()}<p class="b">De quoi ?</p><div class="tiles">${WHAT.map((w, i) => tile(cap(w), "what:" + i, D.what === w)).join("")}</div><p class="b">En combien de temps ?</p><div class="tiles">${PER.map((w, i) => tile(w, "per:" + i, D.per === w)).join("")}</div>${errP()}`;
+    case "text": { if (q.po && !D.fix) return `<div class="tiles one">${tile(`${esc(q.po.v)}<small>Vous l'avez dit</small>`, "noop", true, { ic:I("spark", 18, 1.2) })}${tile("L'écrire autrement", "fix", false, { ic:I("pen", 18) })}</div>`;
+      return `<div class="big">${W(q, "big")}</div>`; }
+    case "choice": return `<div class="tiles">${q.opts.map((o, i) => tile(esc(o[0]), "pick:" + i, !D.otherOn && D.pick === i, { ic:I(o[1], 18) })).join("")}${tile("Autre chose", "other", D.otherOn, { ic:I("pen", 18) })}</div>${D.otherOn ? `<label class="sr" for="w-other">Autre chose</label><input class="in" id="w-other" data-w="other" placeholder="Écrivez votre réponse" value="${esc(D.other)}">` : ""}${errP()}`;
+    case "multi": { const all = [...q.opts, ...D.picks.filter(x => !q.opts.some(o => o[0] === x)).map(x => [x, "spark"])];
+      return `<div class="tiles">${all.map((o, i) => tile(esc(o[0]), "tog:" + i, D.picks.includes(o[0]), { ic:I(o[1], 18, o[1] === "spark" ? 1.2 : 1.3), span:o[0].length > 40 })).join("")}</div><div class="wadd"><label class="sr" for="w-other">Autre chose à fabriquer</label><input class="in" id="w-other" data-w="other" placeholder="Autre chose à fabriquer" value="${esc(D.other)}"><button type="button" class="btn o" data-act="tog-add">Ajouter</button></div>${errP()}`; }
+    case "person": return `<div class="tiles">${PEOPLE[q.list].map(p => tile(`${esc(p.name)}<small>${esc(p.role)}</small>`, "pick:" + p.k, D.pick === p.k, { ic:`<span class="av">${ini(p.name)}</span>` })).join("")}${q.none ? tile(esc(q.none), "pick:none", D.pick === "none", { ic:I("minus", 18) }) : ""}</div>${errP()}`;
+    case "list": case "deadlines": {
+      const po = q.po && a && a.st === "po";
+      const t = [ ...(po ? [tile(`Oui${rich(q, q.po.v)}`, "sel:po", D.sel === "po", { ic:I("spark", 18, 1.2), span:true })] : []),
+        tile(esc(q.none), "sel:none", D.sel === "none", { ic:I("minus", 18) }), tile(po ? "Changer" : "Oui", "sel:edit", D.sel === "edit", { ic:I(po ? "pen" : "plus", 18) }) ];
+      return `<div class="tiles">${t.join("")}</div>${D.sel === "edit" ? W(q, "plain") : errP()}`; }
+  }
+}
+function v5(){
+  const ids = S.qlist;
+  const segs = `<div class="segs" aria-label="Avancement">${ids.map(id => `<i class="${S.cur === id ? "cur" : !pend(Q(id)) ? "on" : ""}"></i>`).join("")}</div>`;
+  if (S.done || !S.cur) return focusFrame(`<div class="fs-q enter"><h1 class="fs-qt">Votre brief est prêt.</h1>${docHTML({ click:true })}</div>`, 0, segs) + `<div class="cbar"><div><button type="button" class="btn l wide" id="send" data-act="send">Envoyer à Claire Morel</button></div></div>`;
+  const q = Q(S.cur);
+  return focusFrame(`<div class="fs-q ${S.anim ? "enter" : ""}" id="fs-${q.id}"><h1 class="fs-qt">${esc(q.q)}</h1><p class="fs-ex">${esc(q.ex)}</p>${sendErr(q)}${v5Body(q)}</div>`, 0, segs)
+    + `<div class="cbar"><div><button type="button" class="btn l wide" data-act="ok" id="w-ok">Continuer</button>${q.req && !isPO(q) ? `<button type="button" class="btn g wide" data-act="later">Plus tard</button>` : ""}</div></div>`;
+}
+
+// ————— 6 · La liste à cocher —————
+function v6Row(q){
+  const v = valOf(q), on = v !== undefined, open = S.cur === q.id, a = S.A[q.id], bad = S.err && q.req && missing().some(m => m.id === q.id);
+  const sub = on ? (v === null ? esc(cap(q.noneTxt)) : rich(q, v, "d-ul")) : `<span class="q">${esc(q.q)}</span>`;
+  const head = `<button type="button" class="cl-h" data-act="${open ? "close" : "goq:" + q.id}" aria-expanded="${open}" id="cl-${q.id}"><span class="ck ${on ? "on" : ""}">${I("check", 14, 1.8)}</span><span class="tt"><b>${esc(q.topic)}${a && a.st === "po" ? ` <span class="d-po" title="Compris pendant ${esc(B().heard)}">${I("spark", 12, 1.2)}</span>` : ""}</b>${open && !on ? "" : on ? `<span>${sub}</span>` : sub}</span>${!q.req && !on ? `<span class="tag">Si besoin</span>` : ""}${I(open ? "up" : "down", 14, 1.4)}</button>`;
+  if (!open) return `<li class="cl-r ${bad ? "bad" : ""} ${S.hl === q.id ? "flash" : ""}" id="r-${q.id}">${head}</li>`;
+  const body = `<p class="qt">${esc(q.q)}</p><p class="qx">${esc(q.ex)}</p>${sendErr(q)}${said(q)}${W(q, "plain")}${["choice","person"].includes(q.type) ? "" : `<div class="row"><button type="button" class="btn" data-act="ok" id="w-ok">${okLabel(q, "Valider")}</button>${!q.req ? `<button type="button" class="btn o" data-act="none">${esc(q.none)}</button>` : ""}</div>`}`;
+  return `<li class="cl-r open ${bad ? "bad" : ""}" id="r-${q.id}">${head}<div class="cl-b">${body}</div></li>`;
+}
+function v6(){
+  const qs = QS(), done = qs.filter(q => valOf(q) !== undefined).length, m = missing().length;
+  return `<div class="obj narrow"><div class="head"><h1>${B().name}</h1></div>
+    <p class="b" style="font-size:17px">${m ? `Reste ${m} ${m > 1 ? "réponses" : "réponse"}` : "Tout est prêt"}</p>
+    <ul class="cl">${qs.map(v6Row).join("")}</ul>
+    <div class="row">${S.err && !S.cur ? `<p class="err-b" role="alert">${esc(S.err)}</p>` : ""}<button type="button" class="btn l ${m || S.cur ? "o" : ""}" id="send" data-act="send">Envoyer à Claire Morel</button></div></div>`;
+}
+
+// ————— 7 · PO propose, vous dites oui ou non —————
+function v7Point(q){
+  const a = S.A[q.id], v = valOf(q), cur = S.cur === q.id, seen = S.seen[q.id], D = S.D;
+  const blank = v === undefined && q.req;
+  const shown = v === undefined ? (q.req ? (cur ? esc(q.q) : "À répondre") : "Rien de prévu") : v === null ? esc(cap(q.noneTxt)) : rich(q, v, "d-ul");
+  let acts = "";
+  if (cur){
+    if (blank || D.fix) acts = `${blank ? `<p class="qx">${esc(q.ex)}</p>` : ""}${sendErr(q)}${W(q, "plain")}${["choice","person"].includes(q.type) ? "" : `<div class="row"><button type="button" class="btn" data-act="ok" id="w-ok">Valider</button>${q.req ? (blank ? `<button type="button" class="btn g" data-act="later">Plus tard</button>` : `<button type="button" class="btn o" data-act="unfix">Annuler</button>`) : `<button type="button" class="btn o" data-act="none">${esc(q.none)}</button>`}</div>`}`;
+    else acts = `${a && a.st === "po" ? said(q) : ""}<div class="row"><button type="button" class="btn l" data-act="yes" id="w-yes">${I("check", 14, 1.6)}C'est bon</button><button type="button" class="btn o l" data-act="fix">Corriger</button></div>`;
+  }
+  const inner = `<span class="ck ${seen && !cur && v !== undefined ? "on" : ""}">${I("check", 12, 1.8)}</span><span class="tt"><span>${esc(q.topic)}</span><span class="pv ${blank ? "blank" : ""}">${shown}</span></span>`;
+  return cur ? `<div class="pt cur" id="pt-${q.id}" aria-current="step">${inner}<div class="pt-a">${acts}</div></div>` : `<button type="button" class="pt ${seen ? "seen" : ""} ${S.hl === q.id ? "flash" : ""}" id="pt-${q.id}" data-act="goq:${q.id}">${inner}</button>`;
+}
+function v7(){
+  const qs = QS(), n = qs.filter(q => S.seen[q.id]).length;
+  const secs = S.brief === "mk" ? [["Ce que PO propose", qs]] : [["Le projet", qs.slice(0, 4)], ["Le but", qs.slice(4, 8)], ["L'équipe", qs.slice(8)]];
+  const facts = S.brief === "mk" ? `<p class="pr-sec">Décidé au Cadrage</p><p class="f2" style="padding:0 8px">${esc(B().facts.slice(1).map(f => f[1]).join(" · "))}</p>` : "";
+  const end = !S.cur ? `<div class="row" style="padding-top:20px">${S.err ? `<p class="err-b" role="alert">${esc(S.err)}</p>` : ""}<button type="button" class="btn l" id="send" data-act="send">Envoyer à Claire Morel</button></div>` : "";
+  return `<div class="obj narrow"><div class="head"><h1>${B().name}</h1></div>
+    <div class="prog7"><span class="num b">${n} sur ${qs.length}</span><span class="bar"><i style="width:${Math.round(n / qs.length * 100)}%"></i></span></div>
+    <div class="pr">${facts}${secs.map(([t, l]) => `<p class="pr-sec">${t}</p>${l.map(v7Point).join("")}`).join("")}</div>${end}</div>`;
+}
+
+// ————— 8 · La phrase à compléter —————
+function hole(id){
+  const q = Q(id), v = valOf(q), a = S.A[id], cur = S.cur === id, bad = S.err && q.req && missing().some(m => m.id === id);
+  let t, cls;
+  if (v === undefined){ t = q.hole; cls = "empty"; }
+  else if (v === null){ t = q.noneTxt; cls = "none"; }
+  else { t = q.type === "person" ? txt(q, v) : low(txt(q, v)); cls = a.st === "po" ? "po" : ""; }
+  if (id === "art" && v) t = txt(q, v);
+  return `<span role="button" tabindex="0" class="hole ${cls} ${cur ? "cur" : ""} ${bad ? "bad" : ""}" data-act="${cur ? "close" : "goq:" + id}" id="h-${id}" aria-expanded="${cur}" aria-label="${esc(q.topic)} : ${esc(t)}">${esc(t)}</span>`;
+}
+function v8Pop(q){
+  const D = S.D;
+  const po = isPO(q) && !D.fix;
+  const body = po ? `${said(q)}<div class="row"><button type="button" class="btn" data-act="yes" id="w-yes">C'est juste</button><button type="button" class="btn o" data-act="fix">Corriger</button></div>`
+    : `${W(q, "plain")}${["choice","person"].includes(q.type) ? "" : `<div class="row"><button type="button" class="btn" data-act="ok" id="w-ok">OK</button>${!q.req ? `<button type="button" class="btn o" data-act="none">${esc(q.none)}</button>` : `<button type="button" class="btn g" data-act="later">Plus tard</button>`}</div>`}`;
+  return `<div class="pop" role="dialog" aria-label="${esc(q.q)}" id="pop-${q.id}"><p class="qt">${esc(q.q)}</p><p class="qx">${esc(q.ex)}</p>${sendErr(q)}${body}</div>`;
+}
+function v8(){
+  const paras = B().mad.map(p => {
+    const ids = p.filter((x, i) => QS().some(q => q.id === x) && (p.indexOf(x) === i));
+    const html = p.map(x => QS().some(q => q.id === x) ? hole(x) : esc(x)).join("");
+    const curHere = ids.includes(S.cur);
+    return `<div><p class="ml-p">${html}</p>${curHere ? v8Pop(Q(S.cur)) : ""}</div>`;
+  });
+  const left = QS().filter(q => pend(q) && !isPO(q)).length, m = missing().length;
+  const ro = S.brief === "mk" ? `<p class="ml-p ro">PDS Mic 6 sort en quatre fois, du vendredi 22 janvier au vendredi 26 février 2027, avec 30 000 € HT pour faire connaître les trois voix invitées de PDS.</p>` : "";
+  const bar = `<div class="ml-bar">${S.cur ? `<span class="f2">${left ? `Reste ${left} à compléter` : "Tout est complété"}</span>` : left ? `<span class="f2">Reste ${left} à compléter</span><button type="button" class="btn l" data-act="nexthole">Suivant</button><button type="button" class="btn o l" id="send" data-act="send">Envoyer à Claire Morel</button>` : `<button type="button" class="btn l" id="send" data-act="send">Envoyer à Claire Morel</button>`}${S.err && !S.cur ? `<p class="err-b" role="alert">${esc(S.err)}</p>` : ""}</div>`;
+  return `<div class="obj"><div class="head"><h1>${B().name}</h1></div><div class="ml-t">${ro}${paras.join("")}</div>${bar}</div>`;
+}
+
+// ————— 9 · Conversation avec PO (le panneau de question de Claude, dans les mots et les tokens de PDS OS) —————
+const W9 = ["aucune","une","deux","trois","quatre","cinq","six"];
+const short = (s, n = 90) => s.length > n ? s.slice(0, n - 1).trimEnd() + "…" : s;
+const deW = w => /^[aeiouéèh]/i.test(w) ? "d'" + w : "de " + w;
+function c9Init(){
+  const po = QS().filter(q => isPO(q)), miss = S.v === "v13" ? askOrder().filter(q => !q.po && !q.known).map(q => q.id) : [...missing(), ...QS().filter(q => q.ask && valOf(q) === undefined)].map(q => q.id);
+  S.c9 = { phase:po.length ? "recap" : "q", list:miss, i:0, n0:miss.length, log:[{ intro:true }], closed:false, ret:null, ret0:null, sub:0, err:null, rec2:false, pickAll:false, keepK:null, asked:new Set(), recapOk:false, repose:false, ended:false };
+  S.cur = S.c9.phase === "q" ? miss[0] || null : null;
+  if (S.cur) seed(Q(S.cur));
+  if (!po.length && !miss.length) c9End();
+  S.focus = "c9";
+}
+const c9Focus = () => { S.focus = "c9"; };
+function c9Label(q, v){ if (q.type === "date") return cap(fmtLong(v)); if (q.type === "list") return v.length ? v.join(" ; ") : cap(q.noneTxt); return cap(txt(q, v)); }
+function c9QModel(q){
+  const C = S.c9, D = S.D, inQ = C.phase === "q";
+  const V13 = S.v === "v13", fixing = C.phase === "fix";
+  const m = { title:q.q, ex:q.ex, counter:inQ && !(V13 && C.repose) ? { i:C.i + 1, n:C.list.length } : null, rows:[], pencil:null, skipLabel:inQ ? "Passer" : "Annuler", step:V13 && q.type === "measure" ? C.sub : null };
+  const cur = valOf(q), vals = [], same = (a, b) => JSON.stringify(a) === JSON.stringify(b), isCur = x => V13 && cur !== undefined && same(x, cur), now = V13 && fixing ? "Réponse actuelle" : null;
+  if (q.po) vals.push({ v:q.po.v, sub:"Vous l'avez dit" });
+  if (cur != null && JSON.stringify(cur) !== JSON.stringify(q.po ? q.po.v : undefined) && !(Array.isArray(cur) && !cur.length)) vals.push({ v:cur, sub:"Votre réponse" });
+  if (q.po) m.ex = null;
+  const valRows = () => vals.map(x => ({ label:c9Label(q, x.v), sub:x.sub, cur:isCur(x.v), run:() => c9Answer(q, clone(x.v)) }));
+  switch (q.type){
+    case "date": m.rows = valRows(); m.pencil = { kind:"date", ph:vals.length ? "Une autre date" : "La date" }; break;
+    case "money": m.rows = valRows(); m.pencil = { kind:"money", ph:vals.length ? "Un autre montant, en euros" : "Écrivez le montant, en euros" }; break;
+    case "text": m.rows = valRows(); m.pencil = { kind:"text", ph:vals.length ? "Le dire autrement…" : "Écrivez votre réponse…" }; break;
+    case "list": m.rows = [...valRows(), { label:"Aucune", cur:V13 && cur === null, run:() => c9Answer(q, []) }]; m.pencil = { kind:"text", ph:"Ajouter une date à éviter…", add:true }; break;
+    case "deadlines": m.rows = [...valRows(), { label:q.none, cur:V13 && cur === null, run:() => c9Answer(q, []) }, { label:"Oui…", run:() => { C.keepK = "in"; } }]; m.pencil = { kind:"deadline", ph:"Ce qui doit être prêt…" }; break;
+    case "choice": m.rows = q.opts.map(o => ({ label:o[0], sub:isCur(o[0]) ? now : null, cur:isCur(o[0]), run:() => c9Answer(q, o[0]) })); m.pencil = { kind:"text", ph:"Autre chose…" }; break;
+    case "person": m.rows = [...PEOPLE[q.list].map(p => ({ label:p.name, sub:isCur(p.k) && now ? `${p.role} · ${now}` : p.role, cur:isCur(p.k), run:() => c9Answer(q, p.k) })), ...(q.none ? [{ label:q.none, run:() => c9Answer(q, null) }] : [])]; break;
+    case "multi": { const all = [...q.opts.map(o => o[0]), ...D.picks.filter(x => !q.opts.some(o => o[0] === x))];
+      m.rows = [...all.map((o, i) => ({ label:o, check:true, on:D.picks.includes(o), run:() => { D.picks = D.picks.includes(o) ? D.picks.filter(x => x !== o) : [...D.picks, o]; C.keepK = i; } })),
+        { label:`Valider${D.picks.length ? ` (${D.picks.length})` : ""}`, ok:true, valid:true, cur:V13 && fixing, run:() => { if (!D.picks.length){ C.err = "Choisissez au moins une chose."; C.keepK = all.length; return; } c9Answer(q, [...D.picks]); } }];
+      m.pencil = { kind:"text", ph:"Autre chose à fabriquer…", addMulti:true }; break; }
+    case "measure":
+      if (C.sub === 0){ if (V13 && D.adding) m.title = "Quelle autre mesure ?";
+        m.rows = WHAT.map(w => ({ label:`Un nombre ${deW(w)}`, cur:V13 && !D.adding && D.what === w, run:() => { D.what = w; C.sub = 1; } }));
+        if (V13 && fixing && !D.adding && cur !== undefined) m.rows.push({ label:"Ajouter une autre mesure", run:() => { D.adding = true; D.what = ""; D.n = ""; D.per = ""; } });
+        m.pencil = { kind:"text", ph:"Autre chose à compter…", what:true }; }
+      else if (C.sub === 1){ m.title = `Combien ${deW(D.what)} ?`; m.ex = "Ex. 500 000"; m.pencil = { kind:"number", ph:"Écrivez le chiffre", val:V13 ? D.n : "" }; }
+      else { m.title = "En combien de temps ?"; m.ex = null; m.rows = PER.map(p => ({ label:p, cur:V13 && D.per === p, run:() => c9Answer(q, { n:num(D.n), what:D.what, per:p }) })); m.pencil = { kind:"text", ph:"Autre durée, ex. 2 mois", per:true }; }
+      break;
+  }
+  return m;
+}
+function c9Model(){
+  const C = S.c9;
+  if (C.phase === "recap") return { title:C.rec2 ? "Le reste est juste ?" : "C'est bien ça ?", rows:[{ label:"Oui, c'est ça", run:c9RecapYes }, { label:C.rec2 ? "Corriger autre chose…" : "Corriger…", run:() => c9Pick(false) }] };
+  if (C.phase === "pick"){ const ts = C.pickAll ? QS().filter(inBrief) : QS().filter(q => q.po);
+    return { title:C.pickAll ? (S.v === "v13" ? "Que voulez-vous modifier ?" : "Que voulez-vous corriger ?") : "Qu'est-ce qui n'est pas juste ?", rows:ts.map(q => { const v = valOf(q); return { label:q.topic, sub:v === undefined ? "À répondre" : short(c9Label(q, v)), run:() => c9Fix(q.id, C.ret0) }; }), skipLabel:"Annuler" }; }
+  if (C.phase === "end") return { title:"Tout est prêt. On l'envoie ?", rows:[{ label:"Envoyer à Claire Morel", ok:true, run:c9Send }, { label:"Corriger quelque chose", run:() => c9Pick(true) }] };
+  return c9QModel(Q(S.cur));
+}
+function c9Answer(q, v){
+  let edited = false;
+  if (S.v === "v13"){ const C = S.c9, prev = S.A[q.id], before = prev ? (prev.st === "later" ? undefined : prev.st === "none" ? null : prev.v) : undefined;
+    if (q.type === "measure" && v && !Array.isArray(v)){ const arr = Array.isArray(before) ? before : before ? [before] : []; v = S.D && S.D.adding ? [...arr, v] : arr.length > 1 ? [v, ...arr.slice(1)] : v; }
+    const nv = v === null || (Array.isArray(v) && !v.length && (q.type === "list" || q.type === "deadlines")) ? null : v;
+    edited = !!(prev && prev.edited) || (before !== undefined && JSON.stringify(nv) !== JSON.stringify(before));
+    if (C.list.includes(q.id)) C.asked.add(q.id); }
+  if (v === null) commit(q, null, "none"); else commit(q, v);
+  if (edited) S.A[q.id].edited = true;
+  const C = S.c9; C.log = C.log.filter(e => e.ans !== q.id && e.skip !== q.id); C.log.push({ ans:q.id }); C.err = null; C.sub = 0; S.err = null; S.hl = q.id;
+  setTimeout(() => { S.hl = null; }, 1500);
+  c9Next();
+}
+function c9Next(){
+  const C = S.c9; C.sub = 0; C.keepK = null;
+  if (C.phase === "fix"){ const r = C.ret;
+    if (r === "recap"){ C.phase = "recap"; C.rec2 = true; S.cur = null; }
+    else if (r === "end") return c9End();
+    else { C.phase = "q"; S.cur = C.list[C.i]; if (S.cur) seed(Q(S.cur)); else return c9After(); }
+    return c9Focus(); }
+  if (S.v === "v13") return c13Next();
+  C.i++;
+  if (C.i < C.list.length){ S.cur = C.list[C.i]; seed(Q(S.cur)); return c9Focus(); }
+  c9After();
+}
+// 13 : la prochaine question jamais posée ; sinon la fin (après avoir reposé une obligatoire passée).
+function c13Next(){
+  const C = S.c9; let j = C.list.findIndex((id, k) => k > C.i && !C.asked.has(id)); if (j < 0) j = C.list.findIndex(id => !C.asked.has(id));
+  if (j >= 0){ C.i = j; S.cur = C.list[j]; seed(Q(S.cur)); return c9Focus(); }
+  c9After();
+}
+// Fin de la liste : PO repose ce qui a été passé, sinon montre le Brief relu.
+function c9After(){
+  const C = S.c9, m = missing();
+  if (m.length && S.v === "v13"){ C.repose = true; C.phase = "q"; S.cur = m[0].id; C.i = Math.max(0, C.list.indexOf(S.cur)); seed(m[0]); S.err = "missing"; return c9Focus(); }
+  if (m.length){ C.log.push({ po:`Avant d'envoyer, il me manque encore ${m.length > 1 ? W9[m.length] + " réponses" : "une réponse"}.` }); C.phase = "q"; C.list = m.map(x => x.id); C.i = 0; S.cur = C.list[0]; seed(Q(S.cur)); S.err = "missing"; return c9Focus(); }
+  c9End();
+}
+function c9End(){ const C = S.c9; C.phase = "end"; S.cur = null; C.log = C.log.filter(e => !e.doc); C.log.push({ doc:true }); c9Focus(); if (S.v === "v13"){ C.ended = true; C.repose = false; C.closed = false; S.focus = "send"; } }
+function c9RecapYes(){ const C = S.c9; C.log.push({ say:"Oui, c'est ça" }); QS().forEach(q => { const a = S.A[q.id]; if (a && a.st === "po") a.st = "ok"; });
+  if (S.v === "v13"){ C.recapOk = true; C.phase = "q"; C.i = -1; return c13Next(); }
+  C.phase = "q"; C.i = 0; S.cur = C.list[0] || null; if (S.cur){ seed(Q(S.cur)); c9Focus(); } else c9After(); }
+function c9Pick(all){ const C = S.c9; C.log.push({ say:all ? "Corriger quelque chose" : "Corriger" }); C.phase = "pick"; C.pickAll = all; C.ret0 = all ? "end" : "recap"; S.cur = null; c9Focus(); }
+function c9Fix(id, ret){ const C = S.c9; C.phase = "fix"; C.ret = ret; C.sub = 0; C.err = null; S.cur = id; seed(Q(id)); c9Focus(); }
+function c9Skip(silent){
+  const C = S.c9;
+  if (C.phase === "q"){ const q = Q(S.cur); if (valOf(q) === undefined) S.A[q.id] = { v:null, st:"later" }; if (S.v === "v13" && C.list.includes(q.id)) C.asked.add(q.id);
+    if (!silent){ C.log = C.log.filter(e => e.ans !== q.id && e.skip !== q.id); C.log.push({ skip:q.id }); } C.err = null; return c9Next(); }
+  if (C.phase === "fix"){ C.err = null; return c9Next(); }
+  if (C.phase === "pick"){ if (C.ret0 === "end") return c9End(); C.phase = "recap"; return c9Focus(); }
+  C.closed = true;
+}
+function c9Prev(){ const C = S.c9; if (C.phase !== "q" || C.i === 0) return; C.i--; S.cur = C.list[C.i]; seed(Q(S.cur)); C.sub = 0; C.err = null; c9Focus(); }
+function c9Send(){ const m = missing(); if (m.length) return c9After(); S.c9.log.push({ say:"Envoyer à Claire Morel" }); trySend(); }
+function c9Pen(){
+  const C = S.c9, m = c9Model(), p = m.pencil, q = Q(S.cur), el = document.getElementById("c9-in"), val = el ? el.value.trim() : "";
+  if (!p) return; C.err = null;
+  if (p.addMulti){ if (!val) return m.rows[m.rows.length - 1].run(); if (!S.D.picks.includes(val)) S.D.picks.push(val); C.keepK = "in"; return; }
+  if (!val){ C.err = p.kind === "date" ? "Choisissez une date, ou passez." : "Écrivez votre réponse, ou passez."; return; }
+  switch (p.kind){
+    case "date": return c9Answer(q, val);
+    case "money": { const n = num(val); if (!(n > 0)){ C.err = "Écrivez un montant en chiffres, par exemple 15 000."; return; } return c9Answer(q, Math.round(n)); }
+    case "number": { const n = num(val); if (!(n > 0)){ C.err = "Écrivez un chiffre, par exemple 500 000."; return; } S.D.n = nb(Math.round(n)); C.sub = 2; return c9Focus(); }
+    case "deadline": { const d = document.getElementById("c9-in2").value; if (!d){ C.err = "Choisissez la date."; return; } return c9Answer(q, [...(valOf(q) || []), { name:val, date:d }]); }
+  }
+  if (p.what){ S.D.what = val; C.sub = 1; return c9Focus(); }
+  if (p.per) return c9Answer(q, { n:num(S.D.n), what:S.D.what, per:val });
+  if (p.add) return c9Answer(q, [...(valOf(q) || []), val]);
+  c9Answer(q, val);
+}
+function c9Intro(){
+  const po = QS().filter(q => q.po), n = S.c9.n0;
+  return `<div class="po9">${po.length ? `<p>J'ai écouté ${esc(B().heard)}. Voici ce que j'ai compris :</p><ul>${po.map(q => `<li><span class="f2">${esc(q.topic)} :</span> ${esc(low(txt(q, q.po.v)))}</li>`).join("")}</ul>` : ""}<p>${n ? `Il me manque ${W9[n]} ${n > 1 ? "réponses" : "réponse"}.` : "Il ne me manque rien."}</p></div>`;
+}
+function c9Fil(){
+  return S.c9.log.map(e => {
+    if (e.intro) return c9Intro();
+    if (e.ans){ const q = Q(e.ans); return `<p class="po9 qask">${esc(q.q)}</p><div class="me9"><button type="button" class="bub9 ${S.hl === q.id ? "flash" : ""}" data-act="c9fix:${q.id}" aria-label="Corriger : ${esc(q.topic)}">${meText(q)}</button></div>`; }
+    if (e.skip){ const q = Q(e.skip); return `<p class="po9 qask">${esc(q.q)}</p><div class="me9"><p class="bub9">Je passe</p></div>`; }
+    if (e.say) return `<div class="me9"><p class="bub9">${esc(e.say)}</p></div>`;
+    if (e.po) return `<p class="po9">${esc(e.po)}</p>`;
+    if (e.doc) return `<p class="po9">Voici votre brief.</p><div class="doc9">${docHTML({ click:true })}</div>`;
+    return "";
+  }).join("");
+}
+function c9Panel(){
+  const C = S.c9;
+  if (C.closed){ const n = S.v === "v13" ? (C.list.filter(id => !C.asked.has(id)).length || missing().length) : C.phase === "q" ? C.list.length - C.i : 0;
+    return `<div class="cp-wrap"><button type="button" class="cp-resume" data-act="c9open">${I("spark", 14, 1.2)}<span>Reprendre les questions${n ? ` · reste ${n}` : ""}</span>${I("up", 14, 1.4)}</button></div>`; }
+  const m = c9Model(), p = m.pencil;
+  const rows = m.rows.map((r, i) => `<button type="button" class="cp-row ${r.on ? "on" : ""} ${r.ok ? "okr" : ""} ${r.cur ? "cur" : ""}" data-act="c9row:${i}" data-n="${i + 1}" ${r.check ? `role="checkbox" aria-checked="${!!r.on}"` : ""}><span class="cp-k" aria-hidden="true">${r.check && r.on ? I("check", 14, 1.8) : r.valid ? I("check", 14, 1.8) : i + 1}</span><span class="cp-l">${esc(r.label)}${r.sub ? `<small>${esc(r.sub)}</small>` : ""}</span><span class="cp-go" aria-hidden="true">${I("arrow", 14, 1.4)}</span></button>`).join("");
+  const num = p && ["money","number"].includes(p.kind);
+  const pen = p ? `<div class="cp-row cp-pen"><span class="cp-k" aria-hidden="true">${I("pen", 14)}</span>${p.kind === "date"
+      ? `<label class="cp-lab" for="c9-in">${esc(p.ph)}</label><input class="cp-in" type="date" id="c9-in" ${C.err ? 'aria-invalid="true"' : ""}>`
+      : `<label class="sr" for="c9-in">${esc(p.ph)}</label><input class="cp-in" id="c9-in" ${num ? 'inputmode="numeric"' : ""} autocomplete="off" enterkeyhint="send" placeholder="${esc(p.ph)}" value="${esc(p.val || "")}" ${C.err ? 'aria-invalid="true" aria-describedby="cp-err"' : ""}>`}${p.kind === "deadline" ? `<label class="sr" for="c9-in2">Avant le</label><input class="cp-in" type="date" id="c9-in2">` : ""}<button type="button" class="btn o s" data-act="c9pk" id="c9-pk">${p.val ? "Répondre" : m.skipLabel || "Passer"}</button></div>` : "";
+  const foot = !p && m.skipLabel ? `<div class="cp-foot"><button type="button" class="btn o s" data-act="c9pk" id="c9-pk">${m.skipLabel}</button></div>` : "";
+  const step = m.step != null ? `<p class="c13s"><span class="dots" aria-label="Étape ${m.step + 1} sur 3">${[0,1,2].map(k => `<i class="${k <= m.step ? "on" : ""}"></i>`).join("")}</span>${m.step > 0 ? `<button type="button" class="c13b" data-act="c13sub">${I("left", 12, 1.4)}Étape précédente</button>` : ""}</p>` : "";
+  const head = `<div class="cp-h"><div class="cp-t"><p class="cp-q" id="cp-q">${esc(m.title)}</p>${m.ex ? `<p class="cp-ex">${esc(m.ex)}</p>` : ""}${step}</div>${m.counter ? `<div class="cp-n"><button type="button" class="icb nb" data-act="c9prev" aria-label="Question précédente">${I("left", 14, 1.4)}</button><span class="num">${m.counter.i} sur ${m.counter.n}</span><button type="button" class="icb nb" data-act="c9next" aria-label="Question suivante">${I("right", 14, 1.4)}</button></div>` : ""}<button type="button" class="icb nb" data-act="c9close" aria-label="Fermer">${I("x", 16, 1.4)}</button></div>`;
+  return `<div class="cp-wrap"><section class="cp" aria-labelledby="cp-q">${head}<div class="cp-rows">${rows}${pen}</div>${foot}${C.err ? `<p class="cp-err" id="cp-err" role="alert">${esc(C.err)}</p>` : ""}</section><p class="cp-help">↑↓ pour naviguer · Entrée pour choisir · Échap pour passer</p></div>`;
+}
+function v9(){
+  if (S.v === "v13") return `<div class="cv9"><div class="head"><h1>${B().name}</h1></div><div class="fil" aria-live="polite">${c13Fil()}</div>${S.c9.phase === "end" ? c13End() : c9Panel()}</div>`;
+  return `<div class="cv9"><div class="fil" aria-live="polite">${c9Fil()}</div>${S.v === "v12" ? c12Panel() : c9Panel()}</div>`; }
+const v13 = v9;
+// 13 : le fil n'est pas un journal ; il se reconstruit à chaque fois depuis les réponses enregistrées. Une réponse modifiée
+// remplace sa bulle à sa place (« modifié »), le récapitulatif montre les valeurs actuelles, un seul Brief relu, en bas.
+function c13Intro(){
+  const po = QS().filter(q => q.po), n = S.c9.n0;
+  return `<div class="po9">${po.length ? `<p>J'ai écouté ${esc(B().heard)}. Voici ce que j'ai compris :</p><ul>${po.map(q => `<li id="rc9-${q.id}"><span class="f2">${esc(q.topic)} :</span> ${esc(low(txt(q, valOf(q))))}${S.A[q.id] && S.A[q.id].edited ? ` <span class="ed9">modifié</span>` : ""}</li>`).join("")}</ul>` : ""}<p>${n ? `Il me manque ${W9[n]} ${n > 1 ? "réponses" : "réponse"}.` : "Il ne me manque rien."}</p></div>`;
+}
+function c13Fil(){
+  const C = S.c9, out = [c13Intro()];
+  if (C.recapOk && QS().some(q => q.po)) out.push(`<div class="me9"><p class="bub9">Oui, c'est ça</p></div>`);
+  C.list.filter(id => C.asked.has(id)).forEach(id => { const q = Q(id), a = S.A[id], skipped = !a || a.st === "later";
+    out.push(`<p class="po9 qask">${esc(q.q)}</p><div class="me9 col"><button type="button" class="bub9 ${S.hl === id ? "flash" : ""}" id="b9-${id}" data-act="c9fix:${id}" aria-label="${skipped ? "Répondre" : "Modifier"} : ${esc(q.topic)}">${skipped ? "Je passe" : meText(q)}</button>${a && a.edited ? `<span class="ed9">modifié</span>` : ""}</div>`); });
+  const m = missing().length;
+  if (C.repose && C.phase === "q" && m) out.push(`<p class="po9">Avant d'envoyer, il me manque encore ${m > 1 ? W9[m] + " réponses" : "une réponse"}.</p>`);
+  if (C.ended) out.push(`<p class="po9">Voici le Brief.</p><div class="doc9">${docHTML({ click:true })}</div>`);
+  return out.join("");
+}
+const c13End = () => `<div class="c13-end"><button type="button" class="btn l" id="send" data-act="c13send">Envoyer à Claire Morel</button><button type="button" class="btn o l" data-act="c13mod">Modifier</button></div>`;
+// 13 : revenir plus tard sur la page = rien de rejoué, le fil et la question en cours se déduisent des réponses enregistrées.
+function c13Resume(){
+  const C = S.c9; C.recapOk = !QS().some(isPO); C.asked = new Set(C.list.filter(id => S.A[id] && S.A[id].st !== "po"));
+  S.anim = false;
+  if (!C.recapOk){ C.phase = "recap"; S.cur = null; return c9Focus(); }
+  C.phase = "q"; C.i = -1; c13Next();
+}
+const v12 = v9;
+
+// ————— 12 · Le corps du panneau en tuiles (la 10) ; le fil, la tête et l'enchaînement sont ceux de la 9 —————
+function c12QModel(q){
+  const C = S.c9, D = S.D, inQ = C.phase === "q";
+  const m = { title:q.q, ex:q.ex, counter:inQ ? { i:C.i + 1, n:C.list.length } : null, tiles:[], field:null, primary:null, skipLabel:inQ ? "Passer" : "Annuler", cols:2 };
+  const cur = valOf(q), vals = [];
+  if (q.po) vals.push({ v:q.po.v, said:true });
+  if (cur != null && JSON.stringify(cur) !== JSON.stringify(q.po ? q.po.v : undefined) && !(Array.isArray(cur) && !cur.length)) vals.push({ v:cur });
+  if (q.po) m.ex = null;
+  const vt = () => vals.map(x => ({ html:q.type === "list" && x.v.length > 1 ? `Oui<ul>${x.v.map(y => `<li>${esc(y)}</li>`).join("")}</ul>` : esc(c9Label(q, x.v)), sub:x.said ? "Vous l'avez dit" : "Votre réponse", ic:x.said ? "spark" : "check", pressed:!D.open && (x.said || !q.po), run:() => c9Answer(q, clone(x.v)) }));
+  const pen = label => ({ html:esc(label), ic:"pen", pressed:!!D.open, run:() => { D.open = true; C.keepK = "field"; } });
+  const field = (kind, label) => { m.field = kind; m.primary = { label:label || "Répondre", run:() => c12Submit(q, kind) }; };
+  switch (q.type){
+    case "date": m.cols = 1; m.tiles = vals.length ? [...vt(), pen("Une autre date")] : []; if (D.open || !vals.length) m.field = "cal"; break;
+    case "money": m.cols = 1; m.tiles = vt(); if (vals.length && !D.open) m.tiles.push(pen("Un autre montant")); else field("money"); break;
+    case "text": m.cols = 1; m.tiles = vt(); if (vals.length && !D.open) m.tiles.push(pen("Le dire autrement")); else field("text"); break;
+    case "choice": m.tiles = [...q.opts.map(o => ({ html:esc(o[0]), ic:o[1], run:() => c9Answer(q, o[0]) })), pen("Autre chose")]; if (D.open) field("other"); break;
+    case "person": m.tiles = [...PEOPLE[q.list].map(p => ({ html:esc(p.name), sub:p.role, av:ini(p.name), run:() => c9Answer(q, p.k) })), ...(q.none ? [{ html:esc(q.none), ic:"minus", run:() => c9Answer(q, null) }] : [])]; break;
+    case "multi": { const all = [...q.opts, ...D.picks.filter(x => !q.opts.some(o => o[0] === x)).map(x => [x, "spark"])];
+      m.tiles = all.map((o, i) => ({ html:esc(o[0]), ic:o[1], check:true, pressed:D.picks.includes(o[0]), wide:o[0].length > 40, run:() => { D.picks = D.picks.includes(o[0]) ? D.picks.filter(x => x !== o[0]) : [...D.picks, o[0]]; C.keepK = i; } }));
+      m.field = "add"; m.primary = { label:`Valider${D.picks.length ? ` (${D.picks.length})` : ""}`, run:() => c12Submit(q, "multi") }; break; }
+    case "list": m.cols = 1; m.tiles = [...vt(), { html:"Aucune", ic:"minus", run:() => c9Answer(q, []) }, pen(vals.length ? "Changer" : "Oui, en ajouter")]; if (D.open) field("list"); break;
+    case "deadlines": m.cols = 1; m.tiles = [...vt(), { html:esc(q.none), ic:"minus", run:() => c9Answer(q, []) }, pen("Oui…")]; if (D.open) field("list"); break;
+    case "measure":
+      if (C.sub === 0){ m.tiles = [...WHAT.map(w => ({ html:esc(`Un nombre ${deW(w)}`), ic:"chart", run:() => { D.what = w; C.sub = 1; D.open = false; } })), pen("Autre chose")]; if (D.open) field("what", "Continuer"); }
+      else if (C.sub === 1){ m.title = `Combien ${deW(D.what)} ?`; m.ex = "Ex. 500 000"; field("number", "Continuer"); }
+      else { m.title = "En combien de temps ?"; m.ex = null; m.tiles = [...PER.map(p => ({ html:esc(p), ic:"cal", run:() => c9Answer(q, { n:num(D.n), what:D.what, per:p }) })), pen("Autre durée")]; if (D.open) field("per"); }
+      break;
+  }
+  return m;
+}
+function c12Model(){
+  const C = S.c9;
+  if (C.phase === "recap") return { title:C.rec2 ? "Le reste est juste ?" : "C'est bien ça ?", tiles:[{ html:"Oui, c'est ça", ic:"check", run:c9RecapYes }, { html:C.rec2 ? "Corriger autre chose" : "Corriger…", ic:"pen", run:() => c9Pick(false) }], cols:2 };
+  if (C.phase === "pick"){ const ts = C.pickAll ? QS().filter(inBrief) : QS().filter(q => q.po);
+    return { title:C.pickAll ? "Que voulez-vous corriger ?" : "Qu'est-ce qui n'est pas juste ?", tiles:ts.map(q => { const v = valOf(q); return { html:esc(q.topic), sub:v === undefined ? "À répondre" : short(c9Label(q, v), 60), ic:q.ic, run:() => c9Fix(q.id, C.ret0) }; }), cols:2, skipLabel:"Annuler" }; }
+  if (C.phase === "end") return { title:"Tout est prêt. On l'envoie ?", cols:2, tiles:[{ html:"Envoyer à Claire Morel", ic:"send", pressed:true, run:c9Send }, { html:"Corriger quelque chose", ic:"pen", run:() => c9Pick(true) }] };
+  return c12QModel(Q(S.cur));
+}
+function c12Submit(q, kind){
+  const C = S.c9, D = S.D, E = m => { C.err = m; C.keepK = "field"; };
+  switch (kind){
+    case "money": { const n = num(D.n); return n > 0 ? c9Answer(q, Math.round(n)) : E("Écrivez un montant en chiffres, par exemple 15 000."); }
+    case "text": return D.text.trim() ? c9Answer(q, D.text.trim()) : E("Écrivez votre réponse, ou passez.");
+    case "other": return D.other.trim() ? c9Answer(q, D.other.trim()) : E("Écrivez votre réponse, ou passez.");
+    case "multi": { const p = [...D.picks]; if (D.other.trim() && !p.includes(D.other.trim())) p.push(D.other.trim()); return p.length ? c9Answer(q, p) : E("Choisissez au moins une chose."); }
+    case "list": { const r = readD(q); return r.err ? E(r.err) : c9Answer(q, r.v); }
+    case "what": if (!D.other.trim()) return E("Écrivez ce qu'on compte."); D.what = D.other.trim(); D.other = ""; D.open = false; C.sub = 1; return;
+    case "number": { const n = num(D.n); if (!(n > 0)) return E("Écrivez un chiffre, par exemple 500 000."); D.n = nb(Math.round(n)); C.sub = 2; D.open = false; return; }
+    case "per": return D.other.trim() ? c9Answer(q, { n:num(D.n), what:D.what, per:D.other.trim() }) : E("Écrivez une durée, par exemple 2 mois.");
+  }
+}
+function c12Field(m, q){
+  const D = S.D, C = S.c9, bad = C.err ? 'aria-invalid="true" aria-describedby="cp-err"' : "";
+  switch (m.field){
+    case "cal": return calendar();
+    case "money": case "number": D.unit = m.field === "money" ? "€ HT" : D.what;
+      return `<div class="only-d"><div class="money"><label class="sr" for="w-n">${m.field === "money" ? "Montant en euros, hors taxes" : "Chiffre à atteindre"}</label><input class="in" id="w-n" data-w="n" inputmode="numeric" autocomplete="off" enterkeyhint="send" placeholder="${m.field === "money" ? "15 000" : "500 000"}" value="${esc(D.n)}" ${bad}>${m.field === "money" ? "<span>€ HT</span>" : ""}</div></div><div class="only-m">${keypad()}</div>`;
+    case "text": return `<label class="sr" for="w-text">${esc(q.q)}</label><textarea class="in ta" id="w-text" data-w="text" rows="2" placeholder="${esc(q.ex)}" ${bad}>${esc(D.text)}</textarea>`;
+    case "other": case "what": case "per": return `<label class="sr" for="w-other">Autre chose</label><input class="in" id="w-other" data-w="other" autocomplete="off" enterkeyhint="send" placeholder="${m.field === "per" ? "Ex. 2 mois" : m.field === "what" ? "Ex. téléchargements" : "Écrivez votre réponse"}" value="${esc(D.other)}" ${bad}>`;
+    case "add": return `<div class="wadd"><label class="sr" for="w-other">Autre chose à fabriquer</label><input class="in" id="w-other" data-w="other" placeholder="Autre chose à fabriquer" value="${esc(D.other)}"><button type="button" class="btn o" data-act="tog-add">Ajouter</button></div>`;
+    case "list": return W(q, "plain");
+  }
+  return "";
+}
+function c12Panel(){
+  const C = S.c9;
+  if (C.closed){ const n = C.phase === "q" ? C.list.length - C.i : 0;
+    return `<div class="cp-wrap"><button type="button" class="cp-resume" data-act="c9open">${I("spark", 14, 1.2)}<span>Reprendre les questions${n ? ` · reste ${n}` : ""}</span>${I("up", 14, 1.4)}</button></div>`; }
+  const m = c12Model(), q = S.cur ? Q(S.cur) : null;
+  const tiles = m.tiles.length ? `<div class="tiles ${m.cols === 1 ? "one" : ""}" id="c12-grid">${m.tiles.map((t, i) => `<button type="button" class="tile ${t.wide ? "span" : ""}" data-act="c12t:${i}" data-n="${i + 1}" aria-pressed="${!!t.pressed}" ${t.check ? 'role="checkbox" aria-checked="' + !!t.pressed + '"' : ""}><span class="ti">${t.av ? `<span class="av">${t.av}</span>` : I(t.ic, 18, t.ic === "spark" ? 1.2 : 1.4)}</span><span>${t.html}${t.sub ? `<small>${esc(t.sub)}</small>` : ""}</span></button>`).join("")}</div>` : "";
+  const field = m.field ? `<div class="c12f">${c12Field(m, q)}</div>` : "";
+  const foot = m.skipLabel || m.primary ? `<div class="cp-foot c12">${m.skipLabel ? `<button type="button" class="btn o s" data-act="c9pk" id="c9-pk">${m.skipLabel}</button>` : "<span></span>"}${m.primary ? `<button type="button" class="btn" data-act="c12p" id="c12-p">${esc(m.primary.label)}</button>` : ""}</div>` : "";
+  const head = `<div class="cp-h"><div class="cp-t"><p class="cp-q" id="cp-q">${esc(m.title)}</p>${m.ex ? `<p class="cp-ex">${esc(m.ex)}</p>` : ""}</div>${m.counter ? `<div class="cp-n"><button type="button" class="icb nb" data-act="c9prev" aria-label="Question précédente">${I("left", 14, 1.4)}</button><span class="num">${m.counter.i} sur ${m.counter.n}</span><button type="button" class="icb nb" data-act="c9next" aria-label="Question suivante">${I("right", 14, 1.4)}</button></div>` : ""}<button type="button" class="icb nb" data-act="c9close" aria-label="Fermer">${I("x", 16, 1.4)}</button></div>`;
+  return `<div class="cp-wrap"><section class="cp c12p" aria-labelledby="cp-q">${head}<div class="cp-body">${tiles}${field}${C.err ? `<p class="err" id="cp-err" role="alert">${esc(C.err)}</p>` : ""}</div>${foot}</section><p class="cp-help">Flèches pour naviguer · Entrée pour choisir · Échap pour passer</p></div>`;
+}
+// Le clavier de la 12 : flèches dans la grille de tuiles (et dans le calendrier), chiffres, Entrée, Échap.
+function c12Key(e){
+  const t = e.target, field = t.tagName === "INPUT" || t.tagName === "TEXTAREA";
+  if (e.key === "Escape"){ e.preventDefault(); act("c9esc"); return true; }
+  if (e.key === "Enter" && field && !e.shiftKey){
+    e.preventDefault();
+    if (t.id === "w-add") return act("li-add"), true;
+    if (t.id === "w-other" && Q(S.cur) && Q(S.cur).type === "multi"){ act(t.value.trim() ? "tog-add" : "c12p"); return true; }
+    act("c12p"); return true;
+  }
+  if (/^Arrow/.test(e.key) && !field){
+    const grid = t.closest && (t.closest(".tiles") || t.closest(".cal-g"));
+    const items = grid ? [...grid.querySelectorAll(grid.classList.contains("cal-g") ? ".day" : ".tile")] : [...document.querySelectorAll(".cp .tile")];
+    if (!items.length) return false;
+    const cols = grid && grid.classList.contains("cal-g") ? 7 : grid ? getComputedStyle(grid).gridTemplateColumns.split(" ").length : 1;
+    let i = items.indexOf(t);
+    const step = { ArrowRight:1, ArrowLeft:-1, ArrowDown:cols, ArrowUp:-cols }[e.key];
+    if (i < 0) i = 0; else i = i + step;
+    e.preventDefault();
+    if (i >= items.length){ const f = document.querySelector(".cp-body input, .cp-body textarea, #c12-p"); if (f) f.focus(); return true; }
+    items[Math.max(0, i)].focus(); return true;
+  }
+  if (/^Arrow(Up)$/.test(e.key) && field && t.tagName === "INPUT" && t.type !== "date"){ const l = [...document.querySelectorAll(".cp .tile")].pop(); if (l){ e.preventDefault(); l.focus(); return true; } }
+  if (/^[1-9]$/.test(e.key) && !field){ const b = document.querySelector(`.cp .tile[data-n="${e.key}"]`); if (b){ e.preventDefault(); b.click(); } return true; }
+  return false;
+}
+function c9PkLabel(){ const b = document.getElementById("c9-pk"), el = document.getElementById("c9-in"); if (!b || !el) return; const m = c9Model(); b.textContent = el.value.trim() ? "Répondre" : (m.skipLabel || "Passer"); if (S.c9.err){ S.c9.err = null; const er = document.getElementById("cp-err"); if (er) er.remove(); el.removeAttribute("aria-invalid"); } }
+// Le clavier du panneau : ↑↓ entre les lignes, 1 à 9, Entrée, Échap pour passer.
+function c9Key(e){
+  if ((S.v !== "v9" && S.v !== "v12" && S.v !== "v13") || S.role !== "cp" || S.sent || !S.c9 || S.c9.closed || S.menu) return false;
+  if (S.v === "v13" && S.c9.phase === "end") return false;
+  if (S.v === "v12"){ const t = e.target; if ((t.tagName === "INPUT" || t.tagName === "TEXTAREA") && !(t.closest && t.closest(".cp"))) return false; return c12Key(e); }
+  const t = e.target, inPanel = t.closest && t.closest(".cp"), field = t.tagName === "INPUT" || t.tagName === "TEXTAREA";
+  if (field && !inPanel) return false;
+  if ((e.key === "ArrowDown" || e.key === "ArrowUp") && t.type !== "date"){
+    e.preventDefault();
+    const rows = [...document.querySelectorAll(".cp .cp-row")].map(r => r.classList.contains("cp-pen") ? r.querySelector("input") : r);
+    let i = rows.indexOf(t.id === "c9-in2" ? document.getElementById("c9-in") : t);
+    i = i < 0 ? 0 : e.key === "ArrowDown" ? Math.min(rows.length - 1, i + 1) : Math.max(0, i - 1);
+    rows[i].focus(); return true;
+  }
+  if (e.key === "Escape"){ e.preventDefault(); act("c9esc"); return true; }
+  if (/^[1-9]$/.test(e.key) && !field){ const b = document.querySelector(`.cp [data-n="${e.key}"]`); if (b){ e.preventDefault(); b.click(); } return true; }
+  if (e.key === "Enter" && (t.id === "c9-in" || t.id === "c9-in2")){ e.preventDefault(); act("c9pen"); return true; }
+  return false;
+}
+
+// ————— 10 et 11 · Une question à la fois, dans la page —————
+function qFrame(inner){
+  const ids = S.qlist, i = ids.indexOf(S.cur);
+  const prog = S.done || !S.cur || S.q10.phase !== "q" || i < 0 ? "" : `<div class="qp2"><span class="num">${i >= 0 ? `Question ${i + 1} sur ${ids.length}` : esc(Q(S.cur).topic)}</span><span class="segs2" aria-hidden="true">${ids.map(id => `<i class="${S.cur === id ? "cur" : !pend(Q(id)) ? "on" : ""}"></i>`).join("")}</span></div>`;
+  const done = (S.done || !S.cur) && S.q10.phase !== "recap" && S.q10.phase !== "pick";
+  return `<div class="obj qwide"><div class="head"><h1>${B().name}</h1></div><div class="qgrid ${done ? "done" : ""}"><div class="qmain">${prog}${inner}</div></div></div>`;
+}
+const qBack = () => S.q10.phase === "pick" || S.q10.phase === "fix" || S.qlist.indexOf(S.cur) > 0 || (S.q10.phase === "q" && S.q10.hasRecap && S.cur) ? `<button type="button" class="btn o l qback" data-act="prev" aria-label="Question précédente">${I("left", 14, 1.4)}<span>Précédente</span></button>` : "";
+// Les facultatives ne sont pas posées : elles s'ajoutent d'un geste à la relecture.
+const qReview = () => `<div class="qq enter"><h2 class="qq-t">Votre brief est prêt.</h2>${docHTML({ click:true })}<div class="qa-act"><button type="button" class="btn l" id="send" data-act="send">Envoyer à Claire Morel</button></div></div>`;
+// Le récapitulatif : ce que le Cadrage a décidé (Marketing) et ce que PO a compris, puis « Oui, c'est ça » ou « Corriger… ».
+function q10Recap(){
+  const po = QS().filter(q => q.po), n = S.qlist.filter(id => pend(Q(id))).length;
+  const facts = B().facts ? `<p class="rc-h">Décidé au Cadrage</p><ul class="rc">${B().facts.map(([l, v]) => `<li><span>${esc(l)}</span><b>${Array.isArray(v) ? `<ul class="d-ul">${v.map(x => `<li>${esc(x)}</li>`).join("")}</ul>` : esc(v)}</b></li>`).join("")}</ul><p class="rc-h">Compris pendant l'échange</p>` : "";
+  const list = `<ul class="rc">${po.map(q => `<li class="${S.hl === q.id ? "flash" : ""}"><span>${esc(q.topic)}</span><b>${rich(q, valOf(q), "d-ul")}</b></li>`).join("")}</ul>`;
+  const head = `<div class="qq ${S.anim ? "enter" : ""}" id="qq-recap"><h2 class="qq-t">Voici ce que j'ai compris</h2><p class="qq-ex">D'après ${esc(B().heard)}${n ? `. Ensuite, ${W9[n]} ${n > 1 ? "questions" : "question"}` : ""}.</p>${facts}${list}`;
+  if (S.v === "v10") return `${head}<div class="tiles">${tile("Oui, c'est ça", "rc-yes", false, { ic:I("check", 18, 1.6), id:"rc-yes" })}${tile("Corriger…", "rc-fix", false, { ic:I("pen", 18) })}</div></div>`;
+  return `${head}<div class="opts">${optBtn("A", "Oui, c'est ça", "rc-sel:0", { pressed:S.q10.rsel === 0 })}${optBtn("B", "Corriger…", "rc-sel:1", { pressed:S.q10.rsel === 1 })}</div></div>
+    <div class="qa-act"><span class="sp"></span><span class="kbd">ou <b>Entrée ↵</b></span><button type="button" class="btn l" data-act="rc-go" id="rc-go">Suivant</button></div>`;
+}
+function q10Pick(){
+  const po = QS().filter(q => q.po);
+  const head = `<div class="qq ${S.anim ? "enter" : ""}" id="qq-pick"><h2 class="qq-t">Qu'est-ce qui n'est pas juste ?</h2>`;
+  if (S.v === "v10") return `${head}<div class="tiles">${po.map(q => tile(`${esc(q.topic)}<small>${esc(short(c9Label(q, valOf(q)), 60))}</small>`, "goq:" + q.id, false, { ic:I(q.ic, 18) })).join("")}</div></div><div class="qa-act">${qBack()}</div>`;
+  return `${head}<div class="opts">${po.map((q, i) => optBtn(String.fromCharCode(65 + i), `${esc(q.topic)}<small>${esc(short(c9Label(q, valOf(q)), 70))}</small>`, "rc-sel:" + i, { pressed:S.q10.rsel === i })).join("")}</div></div>
+    <div class="qa-act">${qBack()}<span class="sp"></span><span class="kbd">ou <b>Entrée ↵</b></span><button type="button" class="btn l" data-act="rc-go" id="rc-go">Suivant</button></div>`;
+}
+function q10Yes(){ QS().forEach(q => { const a = S.A[q.id]; if (a && a.st === "po") a.st = "ok"; }); S.q10.phase = "q"; const f = askOrder().find(pend); if (f){ S.cur = f.id; seed(f); S.focus = "w"; } else { S.cur = null; S.done = true; S.focus = "send"; } }
+function q10Fix(id, ret){ S.q10.phase = "fix"; S.q10.ret = ret; S.cur = id; S.done = false; seed(Q(id)); S.focus = "w"; S.err = null; }
+// Le montant : un champ sur ordinateur, le pavé seulement sur téléphone.
+function v10Body(q){
+  const D = S.D;
+  if (q.type === "money"){ D.unit = "€ HT"; return `<div class="only-d big">${W(q, "big")}</div><div class="only-m">${keypad()}${D.err ? `<p class="err" role="alert">${esc(D.err)}</p>` : ""}</div>`; }
+  if (q.type === "measure"){ D.unit = D.what || "";
+    return `<div class="only-d big"><div class="money"><label class="sr" for="w-n">Chiffre à atteindre</label><input class="in" id="w-n" data-w="n" inputmode="numeric" autocomplete="off" placeholder="500 000" value="${esc(D.n)}" ${inv()}></div></div><div class="only-m">${keypad()}</div>
+      <p class="b">De quoi ?</p><div class="tiles">${WHAT.map((w, i) => tile(cap(w), "what:" + i, D.what === w)).join("")}</div><p class="b">En combien de temps ?</p><div class="tiles">${PER.map((w, i) => tile(w, "per:" + i, D.per === w)).join("")}</div>${errP()}`; }
+  return v5Body(q);
+}
+function v10(){
+  if (S.q10.phase === "recap") return qFrame(q10Recap());
+  if (S.q10.phase === "pick") return qFrame(q10Pick());
+  if (S.done || !S.cur) return qFrame(qReview());
+  const q = Q(S.cur);
+  return qFrame(`<div class="qq ${S.anim ? "enter" : ""}" id="qq-${q.id}"><h2 class="qq-t">${esc(q.q)}</h2><p class="qq-ex">${esc(q.ex)}</p>${sendErr(q)}${v10Body(q)}</div>
+    <div class="qa-act">${qBack()}<span class="sp"></span>${q.req && !isPO(q) ? `<button type="button" class="btn g l" data-act="later">Plus tard</button>` : !q.req ? `<button type="button" class="btn g l" data-act="later">Passer</button>` : ""}<button type="button" class="btn l" data-act="ok" id="w-ok">Continuer</button></div>`);
+}
+function v11(){
+  if (S.q10.phase === "recap") return qFrame(q10Recap());
+  if (S.q10.phase === "pick") return qFrame(q10Pick());
+  if (S.done || !S.cur) return qFrame(qReview());
+  const q = Q(S.cur), yn = !q.req && !S.D.fix && !isPO(q) && (q.type === "list" || q.type === "deadlines");
+  const body = yn ? `<div class="opts">${optBtn("A", esc(q.none), "none")}${optBtn("B", "Oui", "fix")}</div>` : `<div class="big">${W(q, "big")}</div>`;
+  const acts = yn ? (qBack() ? `<div class="qa-act">${qBack()}</div>` : "")
+    : `<div class="qa-act">${qBack()}<span class="sp"></span><span class="kbd">ou <b>Entrée ↵</b></span>${q.req ? `<button type="button" class="btn g l" data-act="later">Plus tard</button>` : `<button type="button" class="btn o l" data-act="none">${esc(q.none)}</button>`}<button type="button" class="btn l" data-act="ok" id="w-ok">${okLabel(q, "Suivant")}</button></div>`;
+  return qFrame(`<div class="qq ${S.anim ? "enter" : ""}" id="qq-${q.id}"><h2 class="qq-t">${esc(q.q)}</h2><p class="qq-ex">${esc(q.ex)}</p>${sendErr(q)}${said(q)}${body}</div>${acts}`);
+}
+
+// ————— Après l'envoi, et pour la direction —————
+function readPage(){
+  const pre = S.flash ? `<div class="result" role="status">${I("check", 14, 1.6)}<span>${esc(S.flash)}</span></div>` : "";
+  if (!S.sent) return `<div class="obj"><div class="head"><h1>${B().name}</h1></div><p class="waiting">${esc(B().wait)}</p></div>`;
+  let dec = "";
+  if (S.role === "dg" && !S.valid) dec = S.alt
+    ? `<div class="obj narrow" style="gap:12px"><label class="b" for="why">Ce qu'il faut modifier *</label><textarea class="in ta" id="why" data-bind="reason" ${S.altErr ? 'aria-invalid="true"' : ""}>${esc(S.reason)}</textarea>${S.altErr ? `<p class="err" role="alert">Dites ce qu'il faut modifier.</p>` : ""}<div class="row"><button type="button" class="btn" data-act="altgo">Envoyer la demande</button><button type="button" class="btn o" data-act="altno">Annuler</button></div></div>`
+    : `<div class="row"><button type="button" class="btn l" data-act="validate">Valider le brief</button><button type="button" class="btn o l" data-act="alt">Demander une modification</button></div>`;
+  return `<div class="obj"><div class="head"><h1>${B().name}</h1></div>${pre}${S.role === "cp" && !S.valid && !S.flash ? `<p class="waiting">En attente de Claire Morel : valider.</p>` : ""}${docHTML()}${dec}</div>`;
+}
+function awayPage(){
+  return `<div class="obj"><div class="head"><h1>${B().name}</h1><button type="button" class="btn" data-act="resume">Reprendre les questions</button></div>${docHTML({ click:true })}</div>`;
+}
+
+// ————— Coquille —————
+function rail(){ const b = (ic, on) => `<span class="ri ${on ? "on" : ""}">${I(ic, 18)}</span>`; return `<nav class="rail" aria-label="Navigation principale"><div class="brand">P</div>${b("home")}${b("inbox")}${b("folder", true)}${b("people")}${b("coin")}<div class="me">${P[S.role].ini}</div></nav>`; }
+function pnav(){
+  const mk = S.brief === "mk", mine = S.role === "cp" && !S.sent ? 1 : S.role === "dg" && S.sent && !S.valid ? 1 : 0;
+  const it = (l, o = {}) => `<span class="it" ${o.cur ? 'aria-current="page"' : ""}>${o.dot != null ? `<span class="dot ${o.dot}"></span>` : ""}${l}${o.n ? `<span class="cnt">${o.n}</span>` : ""}</span>`;
+  return `<nav class="pnav ${S.drawer ? "open" : ""}" aria-label="Projet"><div class="proj">PDS Mic 6 ${I("updown", 12)}</div>${it("Vue d'ensemble")}${it("Titres")}${it("Cadrage", { cur:!mk, dot:mk ? "ok" : "on", n:mk ? 0 : mine })}
+    <div class="grp">Workflows</div>${it("Master", { dot:mk ? "on" : "" })}${it("Juridique", { dot:mk ? "on" : "" })}${it("Marketing", { cur:mk, dot:mk ? "on" : "", n:mk ? mine : 0 })}${it("Distribution", { dot:"" })}
+    <div class="grp">Pilotage</div>${it("Travail")}${it("Notes")}${it("Validations", { n:S.role === "dg" && S.sent && !S.valid ? 1 : 0 })}${it("Budget")}</nav>`;
+}
+function topBar(){ const c = B().crumbs; return `<header class="top"><button type="button" class="mbtn" data-act="drawer" aria-label="Ouvrir la navigation du projet">${I("menu", 18, 1.4)}</button><nav class="crumbs" aria-label="Fil d'Ariane"><span>${c[0]}</span><span class="sep">/</span><span class="cur">${c[1]}</span></nav></header>`; }
+function pbar(){
+  const th = document.documentElement.getAttribute("data-theme"), vn = VERS.find(x => x[0] === S.v)[1];
+  const g = (l, inner, cls = "") => `<div class="pg ${cls}"><span class="pl">${l}</span><div class="pr2">${inner}</div></div>`;
+  const b = (act, label, on, extra = "") => `<button type="button" data-act="${act}" aria-pressed="${on}">${label}${extra}</button>`;
+  const menu = S.menu ? `<div class="pmenu" role="dialog" aria-label="Commandes du prototype">
+    ${g("Version", VERS.map(([k, l]) => b("ver:" + k, l, S.v === k, k === RECO ? '<span class="rec">Recommandée</span>' : KEEP.includes(k) ? '<span class="rec">Retenue</span>' : "")).join(""), "v")}
+    ${g("Brief", b("brief:cad", "Cadrage", S.brief === "cad") + b("brief:mk", "Marketing", S.brief === "mk"))}
+    ${g("Voir comme", b("as:cp", "Lina Haddad", S.role === "cp") + b("as:dg", "Claire Morel", S.role === "dg"))}
+    ${g("Aller à", b("goto:draft", "Questions à répondre", !S.sent) + (S.v === "v13" ? b("goto:later", "Revenir plus tard sur la page", false) : "") + b("goto:sent", "Brief envoyé", S.sent))}
+    ${g("Affichage", b("theme", th === "dark" ? "Sombre" : th === "light" ? "Clair" : "Thème auto", false) + b("reset", "Recommencer", false))}</div>` : "";
+  return `<div class="pbar"><button type="button" data-act="menu" aria-expanded="${S.menu}">Proto<span class="pv"> · ${esc(vn)}</span> <i>${S.brief === "mk" ? "Marketing" : "Cadrage"}</i> ${I("down", 12, 1.4)}</button>${menu}</div>`;
+}
+function page(){
+  if (S.role !== "cp" || S.sent) return readPage();
+  if (S.away) return awayPage();
+  return ({ v1, v3, v4, v6, v7, v8, v9, v10, v11, v12, v13 })[S.v]();
+}
+function render(){
+  const focus = S.role === "cp" && !S.sent && !S.away && (S.v === "v2" || S.v === "v5");
+  const panel = S.role === "cp" && !S.sent && !S.away && S.v === "v1";
+  const body = focus ? (S.v === "v2" ? v2() : v5()) : `<div class="shell">${rail()}${pnav()}<div class="main">${topBar()}<div class="content ${panel ? "pad-panel" : ""} ${(S.v === "v9" || S.v === "v12" || S.v === "v13") && S.c9 && !S.sent && S.role === "cp" ? "c9pad" : ""}">${page()}</div></div></div>${panel ? v1Panel() : ""}`;
+  document.getElementById("app").innerHTML = body + pbar() + (S.toast ? `<div class="toast" role="status">${esc(S.toast)}</div>` : "");
+  S.anim = false;
+  if (S.scrollQ){ const el = document.getElementById("d-" + S.scrollQ) || document.getElementById("r-" + S.scrollQ) || document.getElementById("pt-" + S.scrollQ) || document.getElementById("h-" + S.scrollQ) || document.getElementById("tp-" + S.scrollQ); if (el) el.scrollIntoView({ block:"center" }); S.scrollQ = null; }
+  else if (S.v === "v1" && S.cur){ const el = document.getElementById("d-" + S.cur); if (el && innerWidth > 640){ const r = el.getBoundingClientRect(); if (r.bottom > innerHeight - 360 || r.top < 60) el.scrollIntoView({ block:"start" }); } }
+  if (S.v === "v9" || S.v === "v12" || S.v === "v13"){ const w = document.querySelector(".cp-wrap, .c13-end"); if (w) document.documentElement.style.setProperty("--cph", (w.offsetHeight + 24) + "px"); }
+  if ((S.v === "v3" || S.v === "v9" || S.v === "v12" || S.v === "v13") && !S.sent && S.role === "cp") window.scrollTo(0, document.body.scrollHeight);
+  if (S.focus === "c9" && S.v === "v13" && S.c9 && S.c9.phase === "end") S.focus = "send";
+  if (S.focus === "send" && S.v === "v13"){ const b = document.getElementById("send"); if (b) b.focus({ preventScroll:true }); S.focus = null; }
+  if (S.focus === "c9"){ const C = S.c9; let el = null;
+    if (C && C.keepK === "in") el = document.getElementById("c9-in");
+    else if (C && C.keepK != null) el = document.querySelector(`.cp [data-n="${C.keepK + 1}"]`);
+    if (!el && C && C.err) el = document.getElementById("c9-in");
+    if (!el && S.v === "v13") el = document.querySelector(".cp .cp-row.cur");
+    if (!el && C && C.keepK === "field") el = document.querySelector(".cp-body input:not([type=date]), .cp-body textarea, .cp-body .day");
+    if (!el) el = document.querySelector('.cp .tile[aria-pressed="true"]:not([role=checkbox])') || document.querySelector('.cp .tile') || document.querySelector('.cp-body input, .cp-body textarea');
+    if (el && el.offsetParent === null) el = null;
+    if (!el) el = document.querySelector('.cp .cp-row[data-n="1"]') || document.getElementById("c9-in") || document.querySelector(".cp-resume");
+    if (el) el.focus({ preventScroll:true }); S.focus = null; }
+  if (S.v === "v7" && S.cur){ const el = document.getElementById("pt-" + S.cur); if (el){ const r = el.getBoundingClientRect(); if (r.top < 100 || r.bottom > innerHeight - 40) el.scrollIntoView({ block:"center" }); } }
+  if (S.focus){
+    let el = null;
+    if (S.focus === "w") el = document.querySelector('[aria-invalid="true"]') || document.querySelector("#w-n, #w-text, #w-date, #w-add, #w-r0n, #w-other") || document.querySelector("#w-yes, .qp [data-n='1'], .pop .opt, .ask .opt, .cl-b .opt, .pt-a .opt, .quick .chip, .tile[aria-pressed='true'], .tile, #w-ok");
+    else if (S.focus === "rc") el = S.v === "v11" ? document.getElementById("rc-go") : document.querySelector(".qq .tile");
+    else el = document.getElementById(S.focus);
+    if (el && (S.v !== "v3" || el.closest(".dock"))) el.focus({ preventScroll:S.v === "v1" || S.v === "v3" });
+    if (el && el.setSelectionRange && el.tagName !== "BUTTON" && el.type !== "date"){ try { const n = el.value.length; el.setSelectionRange(n, n); } catch (e) {} }
+    S.focus = null;
+  }
+}
+let toastT;
+function toast(t){ S.toast = t; clearTimeout(toastT); toastT = setTimeout(() => { S.toast = null; render(); }, 2600); }
+
+// ————— Saisie —————
+document.addEventListener("input", e => {
+  const t = e.target, w = t.dataset && t.dataset.w;
+  if (t.id === "c9-in" || t.id === "c9-in2"){ if (t.id === "c9-in" && t.inputMode === "numeric"){ const raw = t.value.replace(/[^\d]/g, ""); const f = raw ? nb(raw) : ""; if (t.value !== f) t.value = f; } c9PkLabel(); return; }
+  if (t.dataset && t.dataset.bind === "notes"){ S.v4.notes = t.value; return; }
+  if (t.dataset && t.dataset.bind === "reason"){ S.reason = t.value; return; }
+  if (!w || !S.D) return;
+  if (w.startsWith("r.")){ const [, i, c] = w.split("."); S.D.rows[+i][c] = t.value; }
+  else if (w === "n"){ const raw = t.value.replace(/[^\d]/g, ""); S.D.n = raw ? nb(raw) : ""; if (t.value !== S.D.n){ t.value = S.D.n; } }
+  else { S.D[w] = t.value; if (w === "other" && Q(S.cur) && Q(S.cur).type === "choice") S.D.otherOn = true; }
+  if (S.D.err){ S.D.err = null; t.removeAttribute("aria-invalid"); const er = document.getElementById("w-err"); if (er) er.remove(); }
+  const ok = document.getElementById("w-ok"), q = Q(S.cur);
+  if (ok && q && isPO(q) && (S.v === "v1" || S.v === "v2" || S.v === "v6" || S.v === "v11")){ const def = S.v === "v2" ? "OK" : S.v === "v6" ? "Valider" : S.v === "v11" ? "Suivant" : "Répondre"; ok.firstChild.textContent = okLabel(q, def) + (S.v === "v2" ? " " : ""); }
+});
+document.addEventListener("keydown", e => {
+  if (c9Key(e)) return;
+  if (e.key === "Escape"){
+    if (S.menu || S.drawer){ S.menu = false; S.drawer = false; return render(); }
+    if (S.role !== "cp" || S.sent) return;
+    if (S.v === "v1" && !S.fold){ S.fold = true; return render(); }
+    if ((S.v === "v2" || S.v === "v5") && !S.away){ S.away = true; return render(); }
+    if ((S.v === "v6" || S.v === "v8" || S.v === "v4") && S.cur){ const id = S.cur; S.cur = null; S.focus = (S.v === "v6" ? "cl-" : S.v === "v8" ? "h-" : "tp-") + id; return render(); }
+    if ((S.v === "v3" || S.v === "v7") && S.D && S.D.fix){ S.D.fix = false; S.D.err = null; return render(); }
+    return;
+  }
+  if (S.role !== "cp" || S.sent || e.metaKey || e.ctrlKey || e.altKey) return;
+  if ((e.key === "Enter" || e.key === " ") && e.target.getAttribute && e.target.getAttribute("role") === "button"){ e.preventDefault(); return e.target.click(); }
+  if (S.v === "v5" && S.cur && ["money","measure"].includes(Q(S.cur).type) && e.target.tagName !== "INPUT"){ if (/^[0-9]$/.test(e.key)){ e.preventDefault(); return act("key:" + e.key); } if (e.key === "Backspace"){ e.preventDefault(); return act("key:back"); } }
+  const tag = e.target.tagName, inField = tag === "INPUT" || tag === "TEXTAREA";
+  if (e.key === "Enter" && !e.shiftKey){
+    if (e.target.id === "w-add"){ e.preventDefault(); return act("li-add"); }
+    if (e.target.id === "w-other" && Q(S.cur) && Q(S.cur).type === "multi"){ e.preventDefault(); return act("tog-add"); }
+    if (e.target.id === "notes") return;
+    if (inField && S.cur){ e.preventDefault(); return primary(); }
+    if (!inField && tag !== "BUTTON" && S.cur && ["v2","v5","v7","v10","v11"].includes(S.v)){ e.preventDefault(); return primary(); }
+    if (S.v === "v11" && S.q10 && (S.q10.phase === "recap" || S.q10.phase === "pick") && !inField){ e.preventDefault(); return act("rc-go"); }
+  }
+  // 1, 2, 3… choisissent une réponse du panneau, comme le panneau de question de PO de l'app.
+  if (S.v === "v1" && !inField && /^[1-9]$/.test(e.key)){ const b = document.querySelector(`.qp [data-n="${e.key}"]`); if (b){ e.preventDefault(); b.click(); } }
+  if (S.v === "v11" && S.q10 && (S.q10.phase === "recap" || S.q10.phase === "pick") && !inField && /^[a-hA-H]$/.test(e.key)){ const b = document.querySelector(`.qq .opts > .opt:nth-child(${e.key.toLowerCase().charCodeAt(0) - 96})`); if (b){ e.preventDefault(); b.click(); } return; }
+  if ((S.v === "v2" || S.v === "v11") && !inField && /^[a-dA-D]$/.test(e.key) && S.cur){ const q = Q(S.cur); if (q.type === "choice" || q.type === "person"){ const b = document.querySelector(`.fs-q [data-act^="pick"]:nth-child(${e.key.toLowerCase().charCodeAt(0) - 96}), .qq [data-act^="pick"]:nth-child(${e.key.toLowerCase().charCodeAt(0) - 96})`); if (b){ e.preventDefault(); b.click(); } } }
+});
+function primary(){ const q = Q(S.cur); if (!q) return; if (S.v === "v5" || S.v === "v10") return act("ok");
+  if (S.v === "v7" && !S.D.fix && valOf(q) !== undefined) return act("yes");
+  if (S.v === "v7" && !S.D.fix && !q.req) return act("yes");
+  if (isPO(q) && !S.D.fix && !["text","money","date","measure"].includes(q.type) && S.v !== "v2" && S.v !== "v6" && S.v !== "v11") return act("yes");
+  act("ok"); }
+document.addEventListener("click", e => {
+  const el = e.target.closest("[data-act]");
+  if (!el){ let ch = false; if (S.menu && !e.target.closest(".pmenu")){ S.menu = false; ch = true; } if (S.drawer && !e.target.closest(".pnav")){ S.drawer = false; ch = true; } if (ch) render(); return; }
+  act(el.dataset.act);
+});
+function act(a){
+  const [c0, c1] = a.split(/:(.*)/s);
+  if (c0 !== "menu" && !el_inMenu(c0)) S.menu = false;
+  const q = S.cur ? Q(S.cur) : null, D = S.D;
+  switch (c0){
+    case "yes": doYes(); S.anim = true; break;
+    case "ok": doOk(); S.anim = true; break;
+    case "none": doNone(); S.anim = true; break;
+    case "later": doLater(); S.anim = true; break;
+    case "fix": D.fix = true; if (q.type === "text" && (S.v === "v5" || S.v === "v10")) D.text = ""; if (q.type === "choice") D.otherOn = true; if ((q.type === "list" || q.type === "deadlines") && !isPO(q)) D.sel = "edit"; S.focus = "w"; break;
+    case "unfix": seed(q); break;
+    case "noop": break;
+    case "pick": {
+      if (q.type === "person") D.pick = c1; else { D.pick = +c1; D.otherOn = false; }
+      D.err = null;
+      if (["v2","v5","v10","v11"].includes(S.v)) break;
+      doOk(); S.anim = true; break; }
+    case "other": D.otherOn = true; D.pick = null; S.focus = "w-other"; break;
+    case "tog": { const all = [...q.opts.map(o => o[0]), ...D.picks.filter(x => !q.opts.some(o => o[0] === x))], o = all[+c1]; D.picks = D.picks.includes(o) ? D.picks.filter(x => x !== o) : [...D.picks, o]; D.err = null; break; }
+    case "tog-add": { const t = D.other.trim(); if (t && !D.picks.includes(t)) D.picks.push(t); D.other = ""; S.focus = "w-other"; break; }
+    case "what": D.what = WHAT[+c1]; D.err = null; break;
+    case "per": D.per = PER[+c1]; D.err = null; break;
+    case "li-add": { const t = D.add.trim(); if (t) D.list.push(t); D.add = ""; S.focus = "w-add"; break; }
+    case "li-del": D.list.splice(+c1, 1); break;
+    case "row-add": D.rows.push({ name:"", date:"" }); S.focus = `w-r${D.rows.length - 1}n`; break;
+    case "row-del": D.rows.splice(+c1, 1); break;
+    case "key": { let s = D.n.replace(/\s/g, ""); if (c1 === "back") s = s.slice(0, -1); else if (s.length < 10) s = (s === "0" ? "" : s) + c1; s = s.replace(/^0+/, ""); D.n = s ? nb(s) : ""; D.err = null; break; }
+    case "tdate-po": D.date = q.po.v; D.cal = false; D.err = null; break;
+    case "tdate-cal": D.cal = true; if (D.date === (q.po && q.po.v)) D.date = ""; break;
+    case "day": if (S.v === "v12" && S.c9){ c9Answer(Q(S.cur), c1); if (!S.sent) S.focus = "c9"; break; } D.date = c1; D.err = null; break;
+    case "c13mod": { const C = S.c9; C.phase = "pick"; C.pickAll = true; C.ret0 = "end"; C.closed = false; S.cur = null; c9Focus(); break; }
+    case "c13send": c9Send(); break;
+    case "c13sub": { const C = S.c9; C.sub = Math.max(0, C.sub - 1); C.err = null; c9Focus(); break; }
+    case "c12t": { const C = S.c9, t = c12Model().tiles[+c1]; if (t){ C.err = null; C.keepK = null; t.run(); if (!S.sent) S.focus = "c9"; } break; }
+    case "c12p": { const m = c12Model(); if (m.primary){ S.c9.err = null; S.c9.keepK = null; m.primary.run(); if (!S.sent) S.focus = "c9"; } break; }
+    case "month": { const [y, m] = D.month.split("-").map(Number), d = new Date(y, m - 1 + Number(c1), 1); D.month = `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}`; break; }
+    case "sel": D.sel = c1; D.err = null; if (c1 === "po") D.list = clone(q.po.v); if (c1 === "edit" && q.type === "list" && !D.list.length && q.po) D.list = clone(q.po.v); break;
+    case "c9row": { const C = S.c9, r = c9Model().rows[+c1]; if (r){ C.err = null; C.keepK = null; r.run(); if (S.focus !== "c9" && !S.sent) S.focus = "c9"; } break; }
+    case "c9pen": c9Pen(); if (!S.sent) S.focus = "c9"; break;
+    case "c9pk": { const el = document.getElementById("c9-in"); if (el && el.value.trim()) c9Pen(); else c9Skip(false); if (!S.sent) S.focus = "c9"; break; }
+    case "c9esc": c9Skip(false); S.focus = "c9"; break;
+    case "c9next": if (S.c9.phase === "q") c9Skip(true); break;
+    case "c9prev": c9Prev(); break;
+    case "c9close": S.c9.closed = true; S.focus = "c9"; break;
+    case "c9open": S.c9.closed = false; S.focus = "c9"; break;
+    case "c9fix": { const C = S.c9, ret = C.phase === "pick" ? C.ret0 : C.phase === "fix" ? C.ret : C.phase; C.closed = false; c9Fix(c1, ret); break; }
+    case "rc-yes": q10Yes(); S.anim = true; break;
+    case "rc-fix": S.q10.phase = "pick"; S.q10.rsel = 0; S.anim = true; S.focus = "rc"; break;
+    case "rc-sel": S.q10.rsel = +c1; break;
+    case "rc-go": if (S.q10.phase === "recap"){ if (S.q10.rsel === 0) q10Yes(); else { S.q10.phase = "pick"; S.q10.rsel = 0; S.focus = "rc"; } }
+      else { const po = QS().filter(q => q.po)[S.q10.rsel]; if (po) q10Fix(po.id, "recap"); } S.anim = true; break;
+    case "goq": if (S.q10){ q10Fix(c1, S.q10.phase === "pick" || S.q10.phase === "recap" ? "recap" : "done"); S.anim = true; break; }
+      if (S.v === "v9" || S.v === "v12" || S.v === "v13"){ const C = S.c9, ret = C.phase === "pick" ? C.ret0 : C.phase === "fix" ? C.ret : C.phase; C.closed = false; c9Fix(c1, ret); break; }
+      if (S.v === "v3"){ openQ(c1); S.redo = true; S.anim = true; break; } openQ(c1); S.anim = true; break;
+    case "close": S.cur = null; S.D = null; break;
+    case "prev": if (S.q10){ const P = S.q10.phase;
+        if (P === "fix"){ S.q10.rsel = 0; S.q10.phase = S.q10.ret === "done" ? "q" : S.q10.ret; S.done = S.q10.ret === "done"; S.cur = null; S.D = null; S.focus = S.done ? "send" : "rc"; S.anim = true; break; }
+        if (P === "pick"){ S.q10.phase = "recap"; S.q10.rsel = 0; S.focus = "rc"; S.anim = true; break; }
+        if (P === "q" && S.qlist.indexOf(S.cur) <= 0 && S.q10.hasRecap){ S.q10.phase = "recap"; S.q10.rsel = 0; S.cur = null; S.D = null; S.done = false; S.focus = "rc"; S.anim = true; break; } }
+    { const ids = S.qlist, i = ids.indexOf(S.cur); const p = i > 0 ? ids[i - 1] : S.done ? ids[ids.length - 1] : null; if (p){ openQ(p); S.scrollQ = null; } break; }
+    case "fold": S.fold = true; break;
+    case "unfold": S.fold = false; S.focus = "w"; break;
+    case "away": S.away = true; break;
+    case "resume": S.away = false; if (!S.cur && !S.done){ const p = QS().find(pend); if (p) openQ(p.id); else S.done = true; } S.anim = true; break;
+    case "nexthole": { const p = QS().find(pend); if (p) openQ(p.id); S.anim = true; break; }
+    case "send": trySend(); S.anim = true; break;
+    case "mic": startMic(); break;
+    case "write": S.v4.write = !S.v4.write; S.v4.notesErr = false; S.focus = S.v4.write ? "notes" : null; break;
+    case "fillnotes": if (!S.v4.notes.trim()){ S.v4.notesErr = true; S.focus = "notes"; break; } B().speech.forEach(s => applyTicks(s[1])); S.v4.write = false; S.v4.words = 0; finishTalk(); toast(`${B().speech.length} ${B().speech.length > 1 ? "réponses notées" : "réponse notée"}`); break;
+    case "validate": S.valid = true; S.flash = B().ok; break;
+    case "alt": S.alt = true; S.altErr = false; S.focus = "why"; break;
+    case "altno": S.alt = false; S.reason = ""; break;
+    case "altgo": if (!S.reason.trim()){ S.altErr = true; S.focus = "why"; break; } S.alt = false; S.flash = "Modification demandée. En attente de Lina Haddad : modifier le brief."; S.valid = true; break;
+    case "menu": S.menu = !S.menu; break;
+    case "ver": store.set("bq-v4", c1); start({ v:c1 }); S.anim = true; break;
+    case "brief": start({ brief:c1 }); S.anim = true; break;
+    case "as": { const keep = { A:S.A, sent:S.sent, flash:S.flash }; S.role = c1; S.flash = null; S.alt = false; break; }
+    case "goto": if (c1 === "later"){ start({}); QS().forEach(q => { const a = S.A[q.id]; if (a && a.st === "po") a.st = "ok"; }); if (S.brief === "cad") S.A.money = { v:30000, st:"ok" }; c13Resume(); break; }
+      { const r = S.role; start({ sent:c1 === "sent" }); S.role = r; if (c1 === "sent" && r === "cp") S.flash = null; break; }
+    case "reset": start({}); S.anim = true; break;
+    case "drawer": S.drawer = !S.drawer; break;
+    case "theme": { const r = document.documentElement, t = r.getAttribute("data-theme"); const nx = !t ? "light" : t === "light" ? "dark" : null; if (nx) r.setAttribute("data-theme", nx); else r.removeAttribute("data-theme"); break; }
+  }
+  render();
+}
+function el_inMenu(c0){ return ["theme"].includes(c0); }
+
+// Départ : la dernière version regardée
+(() => { const v = store.get("bq-v4"); start({ v:VERS.some(x => x[0] === v) ? v : RECO }); })();
+render();
+</script>

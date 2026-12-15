@@ -4660,3 +4660,134 @@ retenue, avec le projet dans une colonne). Aucune migration.
   d'un en-tête ; sous `lg` le projet revient sous le nom.
 - Un deal seul dans son projet reprend dans « Échéance » la date des accords du projet quand il n'a pas la sienne.
 - Un nom de deal très long est coupé (320 px) au lieu de faire défiler le tableau. Guide de PO mis à jour.
+
+## Corrections du Juridique et puces des briefs (12/12/2026)
+
+Retours d'Ibé du 09/12 (B1, B2, B3, D6, D2), lot L5 du ticket `.tickets/2026-12-11-reunion-ibe-09-12/`.
+
+- **B1, survol des cartes d'Accords** : aucun fantôme ni pont ne capte le clic (`pointer-events: none`) ; durcissement de
+  `CardTabs` : fantômes d'une animation interrompue retirés au montage, au démontage et par un délai de secours, classe
+  `is-fading` jamais gardée. Cause exacte non prouvée sans navigateur : à rejouer à l'écran.
+- **B2** : « Marquer la fiche comme envoyée » (`FicheMarkSent`) passe dans la carte du lien, à droite, sous la rangée du lien.
+- **B3** : « Créditer les auteurs » ajoute le compositeur ou l'auteur sur place (`TitleCreditsAdd`, `ContributorForm` du
+  Catalogue en modale) puis ajoute les démarches du titre au plan lancé (`addLegalPlanItems`) : plus d'étape « Ajouter au plan »
+  juste après.
+- **D6** : le bloc « Signatures » du bulletin SACEM dit l'état (« Signatures attendues · n signées sur m », « Signé par tous ») et
+  chaque signataire non signé montre « Envoyé le … » quand son lien privé a été envoyé.
+- **D2** : une valeur longue d'une carte de brief (Cadrage, Stratégie) s'affiche en puces quand elle a plusieurs éléments
+  (`bulletItems` / `BulletText`, test `scripts/bullet-items.test.mjs`).
+
+## Réseau : familles et image des listes (12/12/2026)
+
+Retours d'Ibé du 09/12 (D13), lot L3 du ticket `.tickets/2026-12-11-reunion-ibe-09-12/`.
+
+- **Familles** à la place d'une tuile par métier : Artistes, Création musicale, Image, Médias et influence, Business et
+  juridique, Structures, Autres (`lib/network/families.ts`), en **tuiles rondes** (`RoundFolderTile`) ; une famille ouverte
+  = le tableau avec un filtre par métier (`FamilyFilter`), « Artistes » avec Tous / Repérés / Signés ; les anciennes
+  adresses `?metier=<rôle>` marchent.
+- **Image d'une liste** : migration `20261212110101` (`icon`, `image_path`, `set_network_list_look`, policy d'insertion du
+  bucket `network-pictures`), « Changer l'image » dans le « ⋯ » et choix à la création.
+- **Dans une liste** : filtre par métier (si elle en mélange plusieurs), tri par en-tête (déjà celui du `DataTable`, la
+  colonne Suivi trie dans l'ordre du suivi). « Créer un projet » proposé dès qu'une personne a le rôle artiste.
+- Reste : migration à jouer et `network-list-look.test.sql` à passer (Docker éteint pendant le lot), écrans à regarder à
+  1280 et 390 px.
+
+## Vue par titre d'un collectif (12/12/2026)
+
+Retours d'Ibé du 09/12 (D8, D9), lot L2 du ticket `.tickets/2026-12-11-reunion-ibe-09-12/`.
+
+- **Un collectif lancé s'ouvre sur ses titres** : la page du projet redirige vers « Titres » (`/titles`), la Vue
+  d'ensemble reste dans la navigation (`?vue=ensemble`, `projectOverviewHref`) ; l'entrée « Titres » ouvre `/titles`.
+  Vues renommées et remises dans l'ordre : « Suivi » (`/titles`) puis « Parcours » (`/tracks`). Projet simple et
+  collectif non lancé inchangés.
+- **Cinq étapes par titre**, dans l'ordre du chemin : Négociation → Contrat → Son → Déclaration → Distribution, une
+  pastille par étape vers sa page (deal, démarche, Master du titre, Juridique du son, sortie) ; une étape en retard
+  dit sa date limite dépassée dessous, en rouge (S-3 des accords, S-1 des contrats). Son : séance à venir, « Son attendu »,
+  « Sans fichier », puis les mots du Master. Déclaration : Répartition puis SACEM, lus des points du Juridique.
+- **Colonnes** : Artiste, Titre, les cinq étapes et « ⋯ », sans défilement à 1280 px double barre ouverte (largeurs
+  calculées dans `board-columns.tsx`). Statut, Contact, Téléphone, Rôle, Notes, Taux, Fiche, Sortie et Beatmaker passent
+  dans la fiche latérale (qui lit aussi Son et Déclaration). Contrat avant l'accord : « À venir ». Récap compact
+  (Vue d'ensemble, page d'un titre) : Titre, Négociation, Contrat, Son.
+- **« Relancer »** dans le « ⋯ » d'une ligne dont le Contrat est en retard et où la personne doit signer ou remplir sa
+  fiche : son lien privé renvoyé (`nudgeTitleParticipation` → `remindContactLink`). Pas de relance de la négociation
+  (aucune n'existe ; le négociateur reçoit déjà `deal_overdue` chaque jour).
+- Code : `lib/projects/title-lines-steps(-rules).ts`, `lib/projects/title-nudge-actions.ts`,
+  `components/projects/titles/board-step-cells.tsx`. Pas de migration. Reste : regarder l'écran à 1280 et 390 px.
+
+## Deals automatiques d'un PDS MIC (12/12/2026)
+
+Retours d'Ibé du 09/12 (D8, D9 : « dès qu'un artiste est ajouté, il rentre dans la machine »), lot L1 du ticket
+`.tickets/2026-12-11-reunion-ibe-09-12/`. Règles : `docs/CONTEXTE-PROJET.md` « PDS MIC : deals automatiques ».
+
+- **Un deal par artiste ajouté** à un collectif (création du projet, liste du Réseau, ajout sur un titre) : « À contacter »,
+  confié au business manager (sans négociateur s'il y en a zéro ou plusieurs), date limite = date des accords (S-3), qui
+  suit le tournage. Une notification groupée par geste. Rattrapage des projets existants dans la migration.
+- **« Transmettre au business manager » disparaît** : les cases des Titres ouvrent « Modifier les deals » (qui négocie,
+  date limite, note) ; `create_deal` reprend le deal vivant d'une participation au lieu de refuser.
+- **Artiste retiré** (ou titre abandonné) : deal arrêté « Retiré du projet » ; refusé : « Refusé » ; signé : rien ne bouge ;
+  remis sur le titre : nouveau deal.
+- **Contrat fermé avant l'accord validé** : préparation (déjà) et envoi pour signature (nouveau) refusés en base ; le
+  Juridique dit « En attente de <négociateur> : à contacter / en négociation », ou quoi faire d'un deal arrêté.
+- Code : migration `20261212100101_participation_deals_automatic.sql`, `lib/deals/edit-deals-actions.ts`,
+  `lib/deals/participation-edit.ts`, `components/deals/deals-edit-selection.tsx` / `deals-edit-form.tsx`,
+  `lib/legal/participation-tracking-rules.ts` (`negotiationWaits`), `lib/legal/title-layout.ts`. Tests
+  `supabase/tests/deals-automatic.test.sql`, `deals.test.sql` et `pds-mic-process.test.sql` adaptés.
+- **Finitions** : le négociateur est prévenu d'un deal arrêté par un retrait ; « Relancer <négociateur> » dans le « ⋯ »
+  d'une ligne dont la Négociation est en retard (une fois par 24 h, en base ; migration `20261212100201`) ; les cases
+  des Titres suivent `dealEditable` ; l'envoi d'un contrat sans accord validé dit pourquoi ; textes morts retirés.
+- Reste : jouer les deux migrations et les tests pgTAP (Docker éteint pendant le lot) ; regarder les Titres et le
+  Juridique d'un collectif à 1280 et 390 px.
+
+## Rétroplanning : échéance, lancement, période (12/12/2026)
+
+Ibé, réunion du 09/12 (D11) : on ne savait pas si une carte du rétroplanning était une date limite ou un début. Décision
+de Sacha (11/12) : trois sortes d'actions, **distinguées par la forme, la couleur reste à l'état**.
+
+- **Forme** (`components/ui/planche/board-card-marks.tsx`) : une échéance finit sur son jour (bord droit carré, un trait
+  d'arrivée qui dépasse au-dessus) ; un lancement commence sur son jour (bord gauche carré, un point de départ) ; une
+  période est une barre teintée `--surface-soft` du début à la fin, avec un repère à chaque bout. Légende de trois
+  signes sous la frise (`BoardLegend`), seulement quand les cartes ont une sorte. Les échéances du Cadrage, sans sorte,
+  restent centrées sur leur jour (inchangées).
+- **Gestes** : une période se glisse d'un bloc (longueur gardée) et s'étire par ses poignées aux deux bouts
+  (`usePeriodResize`, souris et stylet) ; au clavier, flèches = la déplacer, Alt + flèches = sa fin ; dans le panneau,
+  « Sorte » puis « Début » et « Fin » en J-n (‹ ›, raccourcis) ou en date (champ date de l'app) (`ActionDates`).
+- **État** calculé à la lecture : « En retard · … » en rouge (dernier jour passé, l'action pas encore sortie :
+  `actionLate`), « En cours » entre le début et la fin d'une période programmée ; les Résultats d'une période s'ouvrent à
+  sa fin.
+- **Partout** : Planning, Liste (« échéance J-7 · sam. 28/11 », « du 10 au 20 déc. · J-14 → J-4 »), liste mobile, page
+  de l'action (« Pour le », « Période »), PDF (colonne de la sorte), guide de PO.
+- **Modèle** : migration `20261212120101_marketing_action_timing` (`timing_kind`, `release_end_offset_days` sur
+  `strategy_deliverables` et `levers`, contraintes, droits colonne ; `move_marketing_action` prend la fin et la sorte,
+  garde la longueur d'une période déplacée). Nul = la sorte par défaut du type (`DEFAULT_TIMING`). Test pgTAP
+  `supabase/tests/marketing-actions.test.sql` (20).
+- Brief de sortie (`lib/marketing/strategy/`, `use-brief-planche.ts`) : sorte et fin écrites et lues ; PO lit la sorte et
+  les jours ; Résultats d'une période dus à sa fin (`lib/journey/marketing.ts`).
+- Reste : jouer la migration et les tests (Docker éteint) ; essayer les gestes dans un vrai navigateur.
+
+### Brief en conversation (14/12/2026)
+
+Ticket `.tickets/2026-12-14-brief-conversation/` (Ibé 09/12, D1, D2, D10 ; proto `brief-questions.html` v13 retenu par
+Sacha le 14/12).
+
+- [x] **Moteur commun** `lib/brief-talk/` : `TalkQuestion` en données, `talkState` pur (récapitulatif, questions,
+      état, fil recalculé des réponses enregistrées), modèle du panneau (`panel.ts`, `panel-steps.ts`, `pencil.ts`),
+      `fieldHistory` ; test `scripts/brief-talk.test.mjs` (10).
+- [x] **Panneau de question partagé** `components/ui/question-panel/` : PO (`ask_user`, `AskUserPanel`) et les briefs ;
+      lignes numérotées, cases + « Valider (n) », ligne crayon, étapes, compteur, état réduit, clavier local, focus.
+      Bulle et texte de PO extraits (`UserBubble`, `PoText`), utilisés par le chat et le fil.
+- [x] **C1, Brief de cadrage** : la conversation remplace la Planche de cartes (`BriefTalkView`), écritures par les
+      actions existantes ; « Oui, c'est ça » = `confirmBriefUnderstood` (les propositions confirmées), « Passer » =
+      `dismissQuestion` ; aucune migration. Document lu = le même Brief relu (`BriefSheet` / `FramingSheet`).
+- [x] **C2, Brief de sortie** : la conversation en haut (`MarketingBriefTalk`, « Décidé au Cadrage »), la Planche
+      dessous inchangée, l'envoi reste le bouton du bas ; `confirmBriefTexts`, `passBriefText` (`passField`) ;
+      `BriefReadDoc` lit `MarketingSheet`.
+- [x] Corrections de la passe à l'écran (14/12) : défilement de la fenêtre (`useTalkFrame`), colonne centrée, rangée de fin
+      après le Brief relu, panneau à hauteur bornée (seule la liste défile), bulle de PO effacée sur téléphone, fil sans
+      « Je passe » fantôme (marqueur et date de « Passer », `isTalkPass`), « Plus tard » sur la dernière question
+      reposée, puces depuis les listes, un seul bandeau après l'envoi ; 15 tests.
+- [x] **Tuiles dans la page** (retour de Sacha du 14/12 : « tout est vide sauf en bas ») : seconde présentation du même
+      moteur, active (`BRIEF_LOOK = "tiles"`, `lib/brief-talk/look.ts`) ; la conversation reste, rebranchable
+      (`"thread"`). `BriefTalkTiles`, `AnswerTiles`, réponses proposées partagées avec le panneau (`panelModel`).
+- [ ] Reste : passe à l'écran des tuiles, le PDF du Brief de cadrage au gabarit du Brief relu, la
+      dictée dans la ligne crayon (le bandeau d'écoute de `VoiceFieldControl` prend la largeur d'un champ), les autres
+      briefs (Master, Fiche) sur le même moteur s'il le faut.

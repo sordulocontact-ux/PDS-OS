@@ -12,8 +12,12 @@ import {
   DropdownMenuRadioItem,
   DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu";
+import { IconGrip } from "@/components/icons";
 import { preprod } from "@/lib/i18n/fr/preprod";
 import { switchPreprodAccount } from "@/lib/preprod/actions";
+import { cn } from "@/lib/utils";
+
+import { usePreprodBarPlace } from "./use-preprod-bar-place";
 
 const fr = { preprod };
 
@@ -29,7 +33,8 @@ const TRIGGER =
  * The proto's control bar on the real app (docs/protos/projet.html):
  * « Voir comme » signs in as another test account and stays on the page,
  * « Aller à » opens a prepared moment of the seeded projects. Rendered only
- * in pre-production (lib/preprod/config.ts).
+ * in pre-production (lib/preprod/config.ts). Its handle drags it anywhere on
+ * the screen when it hides what is being tested (usePreprodBarPlace).
  */
 export function PreprodBar({
   accounts,
@@ -43,24 +48,41 @@ export function PreprodBar({
   const pathname = usePathname();
   const [pending, startTransition] = useTransition();
   const current = accounts.find((account) => account.key === currentKey);
+  const { ref, offset, dragging, handle } = usePreprodBarPlace();
+  const atHome = offset === null;
 
-  // A list's selection bar floats at the same place: it rises above this one
-  // while it is shown (SelectionBar reads --preprod-bar-clearance).
+  // A list's selection bar floats at the bar's home: it rises above this one
+  // while the bar is there (SelectionBar reads --preprod-bar-clearance).
   useEffect(() => {
+    if (!atHome) return;
     const root = document.documentElement;
     root.style.setProperty("--preprod-bar-clearance", "3rem");
     return () => {
       root.style.removeProperty("--preprod-bar-clearance");
     };
-  }, []);
+  }, [atHome]);
 
   return (
     <div
+      ref={ref}
       role="region"
       aria-label={t.region}
-      className="surface-glass fixed inset-x-0 bottom-[calc(1rem+env(safe-area-inset-bottom,0px))] z-40 mx-auto flex w-fit max-w-[calc(100%-2rem)] items-center gap-1 rounded-full border border-[color:var(--border-hairline)] bg-[var(--surface-glass)] p-1 shadow-elevation-2 backdrop-blur-[var(--glass-panel-blur)] print:hidden"
+      // The only value that cannot be a class: where the tester dropped it.
+      style={offset ? { translate: `${offset.x}px ${offset.y}px` } : undefined}
+      className={cn(
+        "surface-glass fixed inset-x-0 bottom-[calc(1rem+env(safe-area-inset-bottom,0px))] z-40 mx-auto flex w-fit max-w-[calc(100%-2rem)] items-center gap-1 rounded-full border border-[color:var(--border-hairline)] bg-[var(--surface-glass)] p-1 shadow-elevation-2 backdrop-blur-[var(--glass-panel-blur)] print:hidden",
+        dragging && "select-none",
+      )}
     >
-      <span className="px-2.5 text-caption font-semibold text-[color:var(--text-tertiary)]">
+      <span
+        {...handle}
+        title={t.move}
+        className={cn(
+          "flex h-9 touch-none items-center gap-1 rounded-full pr-2.5 pl-2 text-caption font-semibold text-[color:var(--text-tertiary)] select-none hover:bg-[var(--control-bg-hover)]",
+          dragging ? "cursor-grabbing" : "cursor-grab",
+        )}
+      >
+        <IconGrip aria-hidden className="size-3.5" />
         {t.badge}
       </span>
 

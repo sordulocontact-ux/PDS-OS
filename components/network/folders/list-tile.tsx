@@ -1,5 +1,4 @@
-import { IconUnorderedList } from "nucleo-sharp-essential";
-
+import { networkListIconOf } from "@/components/network/lists/list-icons";
 import { AvatarStack, FolderTile } from "@/components/ui/folder-tile";
 import { networkFolders } from "@/lib/i18n/fr/network-folders";
 import { networkListRoutes } from "@/lib/network/lists-types";
@@ -32,7 +31,8 @@ export function ListTile({
   return (
     <FolderTile
       href={networkListRoutes.list(list.id)}
-      icon={IconUnorderedList}
+      icon={networkListIconOf(list.look.icon)}
+      image={list.look.imageUrl}
       name={list.name}
       meta={state}
       faces={<AvatarStack people={faces} />}

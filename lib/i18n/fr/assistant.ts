@@ -161,6 +161,7 @@ export const assistant = {
     own: "Autre réponse…",
     send: "Répondre",
     answered: "Votre réponse",
+    empty: "Écrivez votre réponse.",
   },
   drafts: {
     badge: "Proposition de PO",

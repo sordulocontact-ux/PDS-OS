@@ -1,5 +1,6 @@
 import { marketingActions } from "@/lib/i18n/fr/marketing-actions";
 import { marketingStrategy } from "@/lib/i18n/fr/marketing-strategy";
+import { planche } from "@/lib/i18n/fr/planche";
 import type { MarketingAction } from "@/lib/marketing/actions/types";
 import type { BriefData } from "@/lib/marketing/strategy/brief-data";
 import { escapeHtml as esc } from "@/lib/strategy/documents/brief-html";
@@ -8,6 +9,22 @@ import { formatAmount } from "@/lib/utils/money";
 
 const t = marketingStrategy;
 const a = marketingActions;
+const p = planche;
+
+// Its days (12/12/2026): a period from its start to its end, « du 10 au 20
+// déc. » and « J-14 → J-4 »; its sort in words beside them.
+const dayCell = (x: MarketingAction) =>
+  !x.date
+    ? "—"
+    : x.timing === "period" && x.endDate
+      ? p.span(x.date, x.endDate)
+      : formatDay(x.date);
+const jnCell = (x: MarketingAction) =>
+  x.offsetDays === null
+    ? "—"
+    : x.timing === "period" && x.endOffsetDays !== null
+      ? p.spanJn(x.offsetDays, x.endOffsetDays)
+      : a.jn(x.offsetDays);
 
 /**
  * The Brief de sortie and its rétroplanning as one printable page: the
@@ -23,9 +40,15 @@ export function marketingPlanHtml(
     `<tr><th>${esc(k)}</th><td>${esc(v)}</td></tr>`;
   const facts = [
     ...brief.releases.map((r) =>
-      row(brief.releases.length > 1 ? r.name : t.facts.releaseOn, r.date ? formatDay(r.date) : "—"),
+      row(
+        brief.releases.length > 1 ? r.name : t.facts.releaseOn,
+        r.date ? formatDay(r.date) : "—",
+      ),
     ),
-    row(t.facts.envelope, brief.envelopeCents !== null ? formatAmount(brief.envelopeCents) : "—"),
+    row(
+      t.facts.envelope,
+      brief.envelopeCents !== null ? formatAmount(brief.envelopeCents) : "—",
+    ),
     ...(brief.objective ? [row(t.facts.objective, brief.objective)] : []),
     ...(brief.priority ? [row(t.facts.priority, brief.priority)] : []),
     row(t.facts.positioning, brief.positioning?.value ?? "—"),
@@ -34,10 +57,12 @@ export function marketingPlanHtml(
   const retro = brief.releases
     .map((r) => {
       const list = actions
-        .filter((x) => !x.cancelled && (x.release.id ?? null) === (r.id ?? null))
+        .filter(
+          (x) => !x.cancelled && (x.release.id ?? null) === (r.id ?? null),
+        )
         .map(
           (x) =>
-            `<tr><td>${x.date ? esc(formatDay(x.date)) : "—"}</td><td>${x.offsetDays !== null ? esc(a.jn(x.offsetDays)) : "—"}</td><td>${esc(x.name)}</td><td>${esc(a.types[x.type])}</td></tr>`,
+            `<tr><td>${esc(dayCell(x))}</td><td>${esc(jnCell(x))}</td><td>${esc(p.timing[x.timing])}</td><td>${esc(x.name)}</td><td>${esc(a.types[x.type])}</td></tr>`,
         )
         .join("");
       return list

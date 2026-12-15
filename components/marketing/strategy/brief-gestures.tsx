@@ -13,6 +13,7 @@ import { sendMarketingBrief } from "@/lib/marketing/strategy/send";
 import { decideBriefOut } from "@/lib/strategy/actions/brief-out";
 
 import { useBriefErrors, type BriefMissing } from "./brief-errors";
+import { BRIEF_TALK_DOCK } from "./brief-talk-view";
 
 const t = marketingStrategy;
 
@@ -35,7 +36,11 @@ export function BriefSend({
     errors.show(missing);
     if (missing.length > 0) {
       const first = missing[0] === "proposals" ? "actions" : missing[0];
-      document.getElementById(`brief-missing-${first}`)?.focus();
+      // The positioning and the public are asked by PO's panel, above.
+      (
+        document.getElementById(`brief-missing-${first}`) ??
+        document.getElementById(BRIEF_TALK_DOCK)
+      )?.focus();
       return;
     }
     run(() => sendMarketingBrief(projectId));

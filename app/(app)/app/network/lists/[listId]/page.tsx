@@ -25,9 +25,10 @@ import {
   networkListRoutes,
 } from "@/lib/network/lists-types";
 import { listNetworkContacts } from "@/lib/network/queries";
-import { rolesText } from "@/lib/network/types";
+import { NETWORK_ROLES, networkRolesOf, rolesText } from "@/lib/network/types";
 import { personName } from "@/lib/projects/types";
 import { networkListStateTone } from "@/lib/ui/state-tones";
+import { filterValues } from "@/lib/ui/filter-options";
 import { allInOrder } from "@/lib/utils/parallel";
 
 // « Contacter » sends one e-mail per person (50 at most) from a server
@@ -60,6 +61,8 @@ export default async function NetworkListPage({
   const follow = asFollowFilter(
     Array.isArray(query.suivi) ? query.suivi[0] : query.suivi,
   );
+  // The métiers asked for (`?metier=`): any of them.
+  const metiers = networkRolesOf(filterValues(query.metier));
   const [access, list, network] = await allInOrder([
     requireApproved(),
     getNetworkList(listId),
@@ -139,9 +142,15 @@ export default async function NetworkListPage({
       };
     })
     .sort((a, b) => a.name.localeCompare(b.name, "fr"));
-  const contacts = follow
-    ? everyone.filter((c) => c.reply === follow)
-    : everyone;
+  const contacts = everyone.filter(
+    (c) =>
+      (!follow || c.reply === follow) &&
+      (metiers.length === 0 || c.roles.some((r) => metiers.includes(r))),
+  );
+  // The métiers its people hold, in the order of the Réseau's.
+  const held = NETWORK_ROLES.filter((role) =>
+    everyone.some((c) => c.roles.includes(role)),
+  );
   const people = rights.people
     ? {
         options: (network ?? []).map((c) => ({
@@ -164,7 +173,8 @@ export default async function NetworkListPage({
       }
     : null;
   const createProjectHref =
-    can(access, "create_projects") && everyone.some((c) => c.artistId)
+    can(access, "create_projects") &&
+    everyone.some((c) => c.artistId || c.roles.includes("artist"))
       ? networkListRoutes.project(list.id)
       : null;
 
@@ -217,6 +227,7 @@ export default async function NetworkListPage({
           contacts={contacts}
           counts={counts}
           follow={follow}
+          metiers={{ held, current: metiers }}
           viewer={viewer}
           canWrite={rights.people}
           lists={lists}

@@ -27,6 +27,8 @@ import {
   NeedsEditor,
 } from "@/components/framing/brief/brief-team-editors";
 import { IconDisc } from "@/components/icons";
+import { bulletItems } from "@/components/ui/bullet-items";
+import { BulletText } from "@/components/ui/bullet-text";
 import { FactCard, FactSlot } from "@/components/ui/fact-card";
 import { People, peopleOf } from "@/components/framing/brief/brief-people";
 import { FactSourceHint } from "@/components/ui/fact-source-hint";
@@ -156,13 +158,23 @@ export function BriefCard({
 
   const length = field.value.length;
   const people = peopleOf(field);
+  // Several elements in a long text: a list, not one block (D2).
+  const bullets = WORDS.has(field.key) && bulletItems(field.value) !== null;
   return (
     <FactCard
       id={briefTokenId(field.key)}
       label={label}
       icon={icon}
-      value={people ? <People people={people} /> : field.value}
-      prose={WORDS.has(field.key) && length > PROSE_AFTER}
+      value={
+        people ? (
+          <People people={people} />
+        ) : bullets ? (
+          <BulletText text={field.value} />
+        ) : (
+          field.value
+        )
+      }
+      prose={WORDS.has(field.key) && (length > PROSE_AFTER || bullets)}
       className={cn(
         people
           ? null

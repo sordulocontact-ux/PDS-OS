@@ -3,14 +3,6 @@
 import { useRef, type KeyboardEvent, type ReactNode } from "react";
 
 import { planche } from "@/lib/i18n/fr/planche";
-import { offsetOf } from "@/lib/ui/planche/days";
-import {
-  GHOST_WIDTH,
-  OFFSET_BOUNDS,
-  stepDay,
-  xOf,
-} from "@/lib/ui/planche/scale";
-import { stackRows } from "@/lib/ui/planche/stack";
 import type { BoardView } from "@/lib/ui/planche/view";
 import { cn } from "@/lib/utils";
 
@@ -18,12 +10,23 @@ import { Button } from "@/components/ui/button";
 import { SegmentedControl } from "@/components/ui/segmented-control";
 
 import { BoardCard } from "./board-card";
+import { BoardAxis } from "./board-lane";
+import { BoardLanes } from "./board-lanes";
+import { BoardLegend } from "./board-legend";
 import { BoardList } from "./board-list";
-import { cardTexts } from "./card-text";
-import { BoardAxis, BoardLaneRow, TODAY_BAND } from "./board-lane";
 import { BoardTray } from "./board-tray";
+import { cardTexts } from "./card-text";
 import type { BoardItem, BoardKinds, BoardLane, BoardMove } from "./model";
+import {
+  boardOffsets,
+  ghostBox,
+  keyMove,
+  PERIOD_ICON_ONLY,
+  type Span,
+} from "./spans";
 import { useBoardDrag } from "./use-board-drag";
+import { usePeriodResize } from "./use-period-resize";
+import { useRevealCard } from "./use-reveal-card";
 import { useBoardView } from "./use-board-view";
 import { useBoardZoom } from "./use-board-zoom";
 
@@ -39,7 +42,10 @@ export const cardId = (key: string) => `planche-${key}`;
  * drag on the axis of the days, pinched or keyed; « Planning » or « Liste »
  * (Sacha 04/12/2026), kept in the address. The same board for writing the plan (the Brief: a card
  * opens its panel, moves by dragging or the arrows) and following it (the
- * Marketing page: a card opens its page and says where it stands).
+ * Marketing page: a card opens its page and says where it stands). A card
+ * with a sort (12/12/2026) says it by its shape — a deadline ends on its
+ * day, a launch starts on it, a period runs over its days and is stretched
+ * by its grips or Alt + arrows —, with three signs under the frieze.
  */
 export function PlancheBoard({
   title,
@@ -86,7 +92,7 @@ export function PlancheBoard({
   trayDrop?: boolean;
 }) {
   const tray = useRef<HTMLDivElement>(null);
-  const offsets = items.flatMap((i) => (i.offset === null ? [] : [i.offset]));
+  const offsets = boardOffsets(items);
   const { chosen, narrow, choose } = useBoardView(asked);
   // No view asked on the Marketing page: the frieze, a list on a phone, both
   // drawn and one hidden by CSS (no jump while it hydrates).
@@ -104,29 +110,47 @@ export function PlancheBoard({
     geo,
     onDrop: (item, to) => onMove?.(item, to),
   });
+  const resize = usePeriodResize({
+    geo,
+    onDone: (item, to) => onMove?.(item, to),
+  });
+  const stretch = resize.stretch;
+  // A period being stretched is drawn at its new days while held.
+  const shownItems = stretch
+    ? items.map((i) =>
+        i.key === stretch.key
+          ? { ...i, offset: stretch.offset, end: stretch.end }
+          : i,
+      )
+    : items;
+  // The card whose panel is open stays in sight, the panel narrowing the
+  // board or its days changing.
+  const chosenItem = selectedKey
+    ? shownItems.find((i) => i.key === selectedKey)
+    : undefined;
+  useRevealCard(
+    frame,
+    chosenItem ? cardId(chosenItem.key) : null,
+    chosenItem
+      ? `${chosenItem.lane}:${chosenItem.offset}:${chosenItem.end}:${geo.px}`
+      : "",
+  );
   const { when, labelOf } = cardTexts(lanes, kinds);
   const open = (item: BoardItem) =>
     onOpen &&
     (() => {
-      if (!swallowClick()) onOpen(item);
+      if (!swallowClick() && !resize.swallowClick()) onOpen(item);
     });
   const keys = (item: BoardItem) => (e: KeyboardEvent<HTMLElement>) => {
-    if (!onMove || !item.movable || item.offset === null) return;
-    if (e.key !== "ArrowLeft" && e.key !== "ArrowRight") return;
+    if (!onMove || !item.movable) return;
+    const to = keyMove(item, e.key, e.altKey, e.shiftKey);
+    if (!to) return;
     e.preventDefault();
-    onMove(item, {
-      lane: item.lane,
-      offset: stepDay(
-        item.offset,
-        e.key === "ArrowRight" ? 1 : -1,
-        e.shiftKey,
-        OFFSET_BOUNDS,
-      ),
-    });
+    onMove(item, to);
   };
   const card = (
     item: BoardItem,
-    placed: { left: number; top: number } | null,
+    placed: { span: Span; top: number } | null,
   ) => (
     <BoardCard
       key={item.key}
@@ -135,9 +159,23 @@ export function PlancheBoard({
       kind={kinds[item.type]}
       mode={placed ? geo.mode : "normal"}
       placed={placed !== null}
+      iconOnly={
+        placed !== null &&
+        item.timing === "period" &&
+        placed.span.width < PERIOD_ICON_ONLY
+      }
+      onStretch={
+        onMove && item.movable && item.timing === "period"
+          ? (edge, e) => resize.begin(item, edge, e)
+          : undefined
+      }
       style={
         placed
-          ? { left: placed.left, top: placed.top, width: geo.cardWidth }
+          ? {
+              left: placed.span.left,
+              top: placed.top,
+              width: placed.span.width,
+            }
           : undefined
       }
       // The large view says the J-n only (the state's colour is a dot).
@@ -156,6 +194,15 @@ export function PlancheBoard({
     />
   );
   const dragged = drag ? items.find((i) => i.key === drag.key) : null;
+  const target: BoardMove | null =
+    drag?.target ??
+    (stretch
+      ? {
+          lane: items.find((i) => i.key === stretch.key)?.lane ?? "",
+          offset: stretch.offset,
+          end: stretch.end,
+        }
+      : null);
   const single = lanes.length === 1 ? (lanes[0]?.date ?? null) : null;
   const planning = chosen === "planning" || chosen === null;
   const list = chosen === "list" || auto;
@@ -217,45 +264,14 @@ export function PlancheBoard({
             className="touch-pan-x touch-pan-y overflow-x-auto overscroll-x-contain rounded-xl border border-[color:var(--border-hairline)] bg-card focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[color:var(--focus-ring)]"
           >
             <div className="relative pt-1" style={{ width: geo.width }}>
-              {lanes.map((lane) => {
-                const dated = items.filter(
-                  (i) => i.lane === lane.key && i.offset !== null,
-                );
-                const lefts = dated.map((i) => ({
-                  key: i.key,
-                  left: xOf(i.offset as number, geo) - geo.anchor,
-                }));
-                const { rows, count } = stackRows(lefts, geo.cardWidth);
-                return (
-                  <BoardLaneRow
-                    key={lane.key}
-                    lane={lane}
-                    geo={geo}
-                    rows={count}
-                    today={today ? offsetOf(lane.date, today) : null}
-                    guide={
-                      drag?.target?.lane === lane.key
-                        ? drag.target.offset
-                        : null
-                    }
-                  >
-                    {lefts.map(({ key, left }) => {
-                      const item = dated.find(
-                        (i) => i.key === key,
-                      ) as BoardItem;
-                      return card(item, {
-                        left,
-                        top:
-                          (rows.get(key) ?? 0) * geo.rowHeight +
-                          6 +
-                          (today && offsetOf(lane.date, today) !== null
-                            ? TODAY_BAND
-                            : 0),
-                      });
-                    })}
-                  </BoardLaneRow>
-                );
-              })}
+              <BoardLanes
+                lanes={lanes}
+                items={shownItems}
+                geo={geo}
+                today={today}
+                target={target}
+                card={(item, span, top) => card(item, { span, top })}
+              />
               <BoardAxis
                 geo={geo}
                 releaseDay={single}
@@ -263,6 +279,9 @@ export function PlancheBoard({
               />
             </div>
           </div>
+          {items.some((i) => i.timing) && (
+            <BoardLegend className="justify-end" />
+          )}
           <BoardTray
             ref={tray}
             items={items.filter((i) => i.offset === null)}
@@ -291,16 +310,11 @@ export function PlancheBoard({
                     { ...dragged, lane: drag.target.lane },
                     drag.target.offset,
                     "close",
+                    drag.target.end,
                   )
               : when(dragged, dragged.offset, geo.mode)
           }
-          style={{
-            // Wider than the card, centred on the same day.
-            left:
-              drag.left - (Math.max(drag.width, GHOST_WIDTH) - drag.width) / 2,
-            top: drag.top,
-            width: Math.max(drag.width, GHOST_WIDTH),
-          }}
+          style={ghostBox(dragged, drag)}
         />
       )}
     </section>

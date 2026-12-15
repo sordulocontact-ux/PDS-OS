@@ -156,6 +156,14 @@ export function revealDetail(root: HTMLElement) {
   if (top < limit) window.scrollBy({ top: top - limit - 12 });
 }
 
+/** Ghosts left by a run that was interrupted (a click or a hover-driven
+ * navigation before its end): none may stay over the cards. */
+export function clearGhosts(root: HTMLElement) {
+  listOf(root)
+    ?.querySelectorAll(":scope > .card-tabs-ghost")
+    .forEach((node) => node.remove());
+}
+
 /** A tab drawn over the list while two cards trade places. */
 export function ghost(
   root: HTMLElement,
@@ -175,6 +183,8 @@ export function ghost(
     left: `${box.left}px`,
     width: `${box.w}px`,
     height: `${box.h}px`,
+    // Never in the way of a click, whatever the stylesheet says.
+    pointerEvents: "none",
   });
   for (const side of ["l", "r"]) {
     const corner = document.createElement("span");
@@ -202,6 +212,9 @@ export function ghost(
   });
   a.finished.catch(() => null).then(() => node.remove());
   a.oncancel = () => node.remove();
+  // A last resort if the end is never reported (a hidden tab, a stalled
+  // frame): the ghost goes anyway.
+  setTimeout(() => node.remove(), duration + 250);
   return a;
 }
 

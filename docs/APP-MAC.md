@@ -104,6 +104,15 @@ cd desktop/src-tauri && cargo test   # tests de la chaîne audio et de la détec
 
 L'adresse est fixée à la compilation (`PDS_OS_URL`, sinon localhost en debug et la prod en release).
 
+## Navigateurs reconnus
+
+Un navigateur qui prend le micro n'est regardé que s'il est dans `BROWSERS` et `MAC_BROWSERS`
+(`call_apps.rs`) : Chrome, Arc, **Dia**, Edge, Brave, Chromium, Vivaldi, Opera, Safari, Firefox (sans
+onglets). Tout autre navigateur est ignoré sans rien dire : un Meet n'y est jamais proposé. C'était le cas
+de Dia, navigateur par défaut de Sacha, jusqu'au 14/12/2026 (appel avec Ibé non détecté). Un navigateur de
+plus = une ligne dans chaque liste, après avoir vérifié son bundle id et son dictionnaire AppleScript
+(`sdef /Applications/<Nom>.app`).
+
 ## Reste à faire
 
 - **Compte Apple Developer** (organisation, numéro D-U-N-S) pour signer et notariser : sans lui, macOS bloque

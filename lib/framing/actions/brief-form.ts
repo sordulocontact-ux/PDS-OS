@@ -114,6 +114,22 @@ async function confirmPrefilled(projectId: string): Promise<ActionResult> {
 }
 
 /**
+ * « Oui, c'est ça » under PO's recap (Brief in conversation, proto
+ * brief-questions v13, 14/12/2026): what PO understood (the exchange, the
+ * notes, the creation) confirmed now, exactly as the send would
+ * (`confirmPrefilled`, re-read on the server), so the page coming back does
+ * not ask it again. Nothing new is stored: the proposals become confirmed.
+ */
+export async function confirmBriefUnderstood(
+  projectId: string,
+): Promise<ActionResult> {
+  if (!id.safeParse(projectId).success) return fail("invalid_input");
+  const result = await confirmPrefilled(projectId);
+  if (result.ok) revalidatePath(routes.project(projectId), "layout");
+  return result;
+}
+
+/**
  * « Envoyer à X » (proto): refused with the lines missing, each said in red
  * by the page; else every pre-filled line confirmed, the version written by
  * the server and sent to the direction in one gesture. Nothing changed

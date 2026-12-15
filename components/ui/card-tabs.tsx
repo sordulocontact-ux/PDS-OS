@@ -5,6 +5,7 @@ import { useEffect, useLayoutEffect, useRef } from "react";
 
 import {
   cardsOf,
+  clearGhosts,
   detailOf,
   easeOut,
   fadeIn,
@@ -83,6 +84,7 @@ export function CardTabs({
   useLayoutEffect(() => {
     const root = ref.current;
     if (!root) return;
+    clearGhosts(root);
     markEdges(root);
     keepOpenInList(root);
     // Read, then forgotten a moment later: a second run of the effect (React's
@@ -150,6 +152,10 @@ export function CardTabs({
           if (!stopped) root.classList.remove("is-fading");
         },
       );
+      // Never left « fading » (cards redrawn under a ghost) if an end is lost.
+      setTimeout(() => {
+        if (!stopped) root.classList.remove("is-fading");
+      }, 600);
     }
     // The column sticks while the page scrolls: where it meets the detail
     // changes, its corners follow.
@@ -168,6 +174,7 @@ export function CardTabs({
       running.forEach((a) => a.cancel());
       clipped.forEach((el) => (el.style.overflow = ""));
       root.classList.remove("is-fading");
+      clearGhosts(root);
       cancelAnimationFrame(frame);
       observer.disconnect();
       list?.removeEventListener("scroll", edges);

@@ -3,6 +3,7 @@
 import {
   IconBoxArchive,
   IconCalendarStar,
+  IconClipboardCheck,
   IconPaperPlane2,
   IconPenWriting2,
   IconUsers2,
@@ -13,7 +14,6 @@ import { useOptimistic, useTransition } from "react";
 import { IconDisc } from "@/components/icons";
 import {
   isUnnamed,
-  masterHrefOf,
   titleHrefOf,
   type BoardContext,
   type BoardRow,
@@ -23,7 +23,11 @@ import {
   releaseValueOf,
   type ReleaseValue,
 } from "@/components/projects/titles/recap-edits-words";
-import { MixPill, PILL_LINK } from "@/components/projects/titles/recap-facts";
+import {
+  DeclarationCell,
+  SoundPill,
+} from "@/components/projects/titles/board-step-cells";
+import { PILL_LINK } from "@/components/projects/titles/recap-facts";
 import type { TitleDialog } from "@/components/projects/titles/title-dialogs";
 import { Button } from "@/components/ui/button";
 import { IconAction } from "@/components/ui/icon-action";
@@ -37,7 +41,6 @@ import { toast } from "@/components/ui/toast";
 import { ViewLink } from "@/components/ui/view-link";
 import { projectTitles } from "@/lib/i18n/fr/project-titles";
 import { setTitleRelease } from "@/lib/projects/title-actions";
-import { titleMixFact } from "@/lib/projects/title-board-rules";
 import { cn } from "@/lib/utils";
 import { formatShortDay } from "@/lib/utils/day";
 
@@ -86,8 +89,8 @@ export function SheetIdentity({
  * « Titre »: its name (to its page; « Nommer » while it has none, Ibé
  * 18/11, 37:03), why it was abandoned, then what the title's rows share and
  * the table no longer repeats on each artist (one fact a column, Sacha
- * 27/11/2026): its Mix (to its Master), its Sortie (changed here), its
- * Distribution, its beatmakers. Renamed by the pencil of the block.
+ * 27/11/2026): its Son (to its Master) and Déclaration as the row says
+ * them, its Sortie (changed here), its Distribution, its beatmakers. Renamed by the pencil of the block.
  */
 export function TitleBlock({
   row,
@@ -106,7 +109,6 @@ export function TitleBlock({
   const unnamed = isUnnamed(title);
   const label = title.recap.label;
   const href = titleHrefOf(ctx.projectId, title, ctx.links);
-  const mix = abandoned ? null : titleMixFact(title.masterState);
   const distribution = ctx.links.distribution?.[title.id] ?? null;
   const beatmakers = title.recap.beatmakers.map((b) => b.name).join(", ");
   const [release, setRelease] = useOptimistic(title.recap.releaseDecision);
@@ -173,13 +175,14 @@ export function TitleBlock({
             )}
           </SheetLine>
         )}
-        {mix && (
-          <SheetLine icon={IconVolumeUp} label={l.mix}>
-            <MixPill
-              label={mix.label}
-              status={mix.status}
-              href={masterHrefOf(title, ctx.links)}
-            />
+        {!abandoned && (
+          <SheetLine icon={IconVolumeUp} label={l.sound}>
+            <SoundPill row={row} links={ctx.links} steps={ctx.steps} />
+          </SheetLine>
+        )}
+        {!abandoned && ctx.steps.declaration?.[title.id] && (
+          <SheetLine icon={IconClipboardCheck} label={l.declaration}>
+            <DeclarationCell row={row} steps={ctx.steps} />
           </SheetLine>
         )}
         <SheetLine icon={IconCalendarStar} label={l.release}>

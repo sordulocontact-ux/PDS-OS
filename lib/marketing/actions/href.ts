@@ -47,7 +47,9 @@ export const actionPointHref = (
  * else the first not done, else the last. */
 export function entryPoint(a: MarketingAction): ActionPointKey {
   const p =
-    a.points.find((x) => x.actor?.viewer && !isLocked(x.status) && x.status !== "done") ??
+    a.points.find(
+      (x) => x.actor?.viewer && !isLocked(x.status) && x.status !== "done",
+    ) ??
     a.points.find((x) => ["current", "waiting", "rework"].includes(x.status)) ??
     a.points.find((x) => x.status !== "done" && x.status !== "obsolete") ??
     a.points.at(-1);
@@ -62,28 +64,72 @@ export function actorAnchor(actor: JourneyActor | null): string | null {
   return hash >= 0 ? href.slice(hash + 1) : null;
 }
 
+export type ActionState = { text: string; mine: boolean; late?: boolean };
+
+/**
+ * Late, computed at each reading (never stored, 12/12/2026): its last day —
+ * a period's end, else its day — is past and it has not gone out yet (its
+ * current point comes before its results). A deadline or a launch is late
+ * the day after; a period, the day after its end.
+ */
+export function actionLate(
+  a: Pick<
+    MarketingAction,
+    "done" | "cancelled" | "date" | "endDate" | "points"
+  >,
+  today: string,
+): boolean {
+  const last = a.endDate ?? a.date;
+  if (a.done || a.cancelled || !last || last >= today) return false;
+  const cur = a.points.find(
+    (p) => p.status !== "done" && p.status !== "obsolete",
+  );
+  return Boolean(cur && cur.key !== "results" && cur.key !== "measure");
+}
+
 /** What a row of the rétroplanning says (proto aState): « À vous · … » in
  * the selection colour, else who acts and on what, else whether it is
- * programmed or launched while its results wait for their day. */
+ * programmed or launched (a period between its start and its end: « En
+ * cours ») while its results wait for their day; late first, in red. */
 export function actionState(
   a: MarketingAction,
   today: string,
-): { text: string; mine: boolean } | null {
+): ActionState | null {
+  const state = baseState(a, today);
+  if (!actionLate(a, today)) return state;
+  return {
+    text: t.states.late(state?.text ?? null),
+    mine: state?.mine ?? false,
+    late: true,
+  };
+}
+
+function baseState(a: MarketingAction, today: string): ActionState | null {
   if (a.cancelled) return { text: t.states.cancelled, mine: false };
   if (a.done) return { text: t.states.done, mine: false };
-  const cur = a.points.find((p) => p.status !== "done" && p.status !== "obsolete");
+  const cur = a.points.find(
+    (p) => p.status !== "done" && p.status !== "obsolete",
+  );
   if (!cur) return null;
-  if (cur.status === "upcoming" && cur.lockedBy && "day" in cur.lockedBy)
+  if (cur.status === "upcoming" && cur.lockedBy && "day" in cur.lockedBy) {
+    const started = a.date !== null && today >= a.date;
     return {
-      text: a.date && today >= a.date ? t.states.launched : t.states.scheduled,
+      text: !started
+        ? t.states.scheduled
+        : a.timing === "period" && a.endDate && today <= a.endDate
+          ? t.states.running
+          : t.states.launched,
       mine: false,
     };
+  }
   const open = a.points.find(
-    (p) => p.actor?.viewer && ["current", "waiting", "rework"].includes(p.status),
+    (p) =>
+      p.actor?.viewer && ["current", "waiting", "rework"].includes(p.status),
   );
   if (open?.actor) return { text: t.states.mine(open.actor.todo), mine: true };
   if (cur.status === "blocked" && cur.lockedBy && "strategy" in cur.lockedBy)
     return null;
-  if (cur.actor) return { text: t.states.someone(cur.actor.name, cur.label), mine: false };
+  if (cur.actor)
+    return { text: t.states.someone(cur.actor.name, cur.label), mine: false };
   return null;
 }

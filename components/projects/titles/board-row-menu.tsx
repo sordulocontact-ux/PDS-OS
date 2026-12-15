@@ -2,6 +2,8 @@
 
 import {
   creditOf,
+  isActiveRow,
+  type BoardContext,
   type BoardRow,
   type MoveTarget,
 } from "@/components/projects/titles/board-rows";
@@ -12,6 +14,11 @@ import { useTitleActions } from "@/components/projects/titles/use-title-actions"
 import { RowActions } from "@/components/ui/row-actions";
 import type { SharedNegotiationCall } from "@/lib/deals/negotiation-call-rules";
 import { projectTitles } from "@/lib/i18n/fr/project-titles";
+import {
+  contractDue,
+  negotiationNudge,
+  nudgeable,
+} from "@/lib/projects/title-lines-steps-rules";
 
 const fr = { projectTitles };
 
@@ -25,9 +32,43 @@ export const rowPlansCall = (
   row.participation?.recap.accord != null &&
   plansCall(call, row.participation.recap.accord);
 
+/** Who a late row may « Relancer », for its owner and an artist in play
+ * (Ibé 02/12 and 09/12/2026): the person, whose Contrat is late with
+ * something to do (nudgeable, read in the Juridique); the negotiator,
+ * whose Négociation is late (negotiationNudge). */
+export type RowNudges = {
+  person: boolean;
+  negotiator: { dealId: string; name: string } | null;
+};
+
+export function rowNudges(
+  row: BoardRow,
+  ctx: Pick<BoardContext, "canManage" | "canReadLegal" | "steps" | "today">,
+): RowNudges | null {
+  const p = row.participation;
+  if (!p || !ctx.canManage || !isActiveRow(row)) return null;
+  const contract = p.recap.contract?.state ?? null;
+  const person =
+    ctx.canReadLegal &&
+    nudgeable({
+      contract,
+      fiche: p.recap.fiche,
+      due: contract
+        ? contractDue(contract, ctx.steps.schedule, ctx.today)
+        : null,
+    });
+  const negotiator = negotiationNudge(
+    p.recap.accord,
+    ctx.steps.schedule,
+    ctx.today,
+  );
+  return person || negotiator ? { person, negotiator } : null;
+}
+
 /**
  * « ⋯ » of a row (Maël 25/11/2026: no button in the table): « Caler le
- * call » when the row may plan it, the artist's gestures, then its title's
+ * call » when the row may plan it, « Relancer » when it is late
+ * (`nudge`, rowNudges), the artist's gestures, then its title's
  * (`onTitleDialog` opens a title's modal, once for the board); a title
  * without an artist, its title's gestures alone. The same in the row's
  * side sheet, its bar.
@@ -39,6 +80,7 @@ export function BoardRowMenu({
   call,
   onTitleDialog,
   move = null,
+  nudge = null,
 }: {
   projectId: string;
   row: BoardRow;
@@ -47,6 +89,8 @@ export function BoardRowMenu({
   onTitleDialog: (dialog: TitleDialog) => void;
   // « Déplacer sur un son » (moveTargetsOf).
   move?: { targets: MoveTarget[]; alone: boolean } | null;
+  // « Relancer » (rowNudges).
+  nudge?: RowNudges | null;
 }) {
   const { title, participation } = row;
   const label = title.recap.label;
@@ -71,6 +115,7 @@ export function BoardRowMenu({
       call={rowPlansCall(row, call) ? call : null}
       titleActions={titleActions}
       move={move}
+      nudge={nudge}
     />
   );
 }
