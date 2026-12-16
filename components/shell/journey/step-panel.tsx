@@ -1,9 +1,6 @@
 import { IconLock } from "nucleo-sharp-essential";
 
-import {
-  ResultBanner,
-  StepResultProvider,
-} from "@/components/shell/module/result-banner";
+import { StepResultProvider } from "@/components/shell/module/result-banner";
 import { buttonVariants } from "@/components/ui/button";
 import { StatusBadge } from "@/components/ui/status-badge";
 import { ToneCallout } from "@/components/ui/tone-callout";
@@ -28,16 +25,15 @@ const t = fr.journey;
 /**
  * The parts of an open step, in the order the proto shows them, each only
  * if given (docs/VISION-UX.md § 4): the reason of a return (signed), the
- * reported blockers, « À revoir après un changement », PO's box, the result
- * banner of the last gesture (just above the content, where the gesture
- * is; ResultBanner by default), the step's content (facts, what is missing, the action), its final
+ * reported blockers, « À revoir après un changement », PO's box, the step's
+ * content (facts, what is missing, the action), its final
  * result, the noted informations, the tools (« Signaler un blocage »,
  * « Noter une information »).
  *
  * `lead`: the viewer's gesture, given when the step's page puts it first
  * (lot 4 of Ibé's feedback: « l'action attendue en tête de page, les
  * informations secondaires repliées »), anchored (`#a-vous`, where Travail
- * opens it); the result banner moves above it. No « À vous · … » line above
+ * opens it). No « À vous · … » line above
  * it: the gesture's own button says it, the journey marks the step « À vous »
  * (Sacha, 06 and 10/11/2026).
  */
@@ -47,7 +43,6 @@ export type StepSlots = {
   blockers?: React.ReactNode;
   review?: React.ReactNode;
   po?: React.ReactNode;
-  flash?: React.ReactNode;
   result?: React.ReactNode;
   notes?: React.ReactNode;
   tools?: React.ReactNode;
@@ -102,7 +97,6 @@ export function StepPanel({
     slots.lead && !struck && (!locked || step.actor?.viewer)
       ? slots.lead
       : null;
-  const banner = slots.flash ?? <ResultBanner />;
   const waits =
     !locked && ["current", "waiting", "rework"].includes(step.status);
   return (
@@ -119,7 +113,6 @@ export function StepPanel({
         {waits && <StepWaiting step={step} auto />}
         {lead && (
           <>
-            {banner}
             <section
               id={LEAD_ANCHOR}
               aria-label={step.actor?.todo ?? t.now.mine}
@@ -150,7 +143,7 @@ export function StepPanel({
                     // page (audit du Juridique du 04/12/2026, B4).
                     className={cn(
                       buttonVariants({ variant: "outline", size: "sm" }),
-                      "h-auto min-h-8 max-w-full shrink whitespace-normal py-1.5 text-left",
+                      "h-auto min-h-8 max-w-full shrink py-1.5 text-left whitespace-normal",
                     )}
                   >
                     {link.label}
@@ -167,8 +160,6 @@ export function StepPanel({
         {slots.blockers}
         {slots.review}
         {slots.po}
-        {/* The last gesture's result, just above where it was made. */}
-        {!lead && banner}
         {children &&
           (readOnly ? (
             // Readable, never actionable (VISION-UX § 4); what only repeats
