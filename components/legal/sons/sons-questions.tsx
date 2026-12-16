@@ -16,6 +16,7 @@ import {
   focusFirstMissing,
 } from "@/components/legal/sons/focus";
 import { addSlotId, SonCard } from "@/components/legal/sons/son-card";
+import type { SonLineId } from "@/lib/legal/intake/son-questions";
 import { SonsDictate } from "@/components/legal/sons/sons-dictate";
 import { mergeRead } from "@/components/legal/sons/sons-merge";
 import { SonsYesNo } from "@/components/legal/sons/sons-yes-no";
@@ -36,7 +37,7 @@ import { listNetworkPeople } from "@/lib/network/people-actions";
 
 const fr = { legalCollective };
 
-type Open = { masterId: string; key: string };
+type Open = { masterId: string; key: string; line: SonLineId };
 const personId = (open: Open) => cardId("sons-person", open.masterId, open.key);
 
 /**
@@ -103,7 +104,7 @@ export function SonsQuestions({
         ),
       );
     setOpen(null);
-    focusCard(personId(open), false, addSlotId(open.masterId));
+    focusCard(personId(open), false, addSlotId(open.masterId, open.line));
   };
   // Échap closes the card open, wherever the focus is.
   const onEscape = useEffectEvent(close);
@@ -121,7 +122,7 @@ export function SonsQuestions({
     setOpen(next);
     focusCard(personId(next), true);
   };
-  const add = (masterId: string) => {
+  const add = (masterId: string, line: SonLineId) => {
     close();
     seq.current += 1;
     const person: SonPerson = {
@@ -137,8 +138,8 @@ export function SonsQuestions({
         s.masterId === masterId ? { ...s, people: [...s.people, person] } : s,
       ),
     );
-    setOpen({ masterId, key: person.key });
-    focusCard(personId({ masterId, key: person.key }), true);
+    setOpen({ masterId, key: person.key, line });
+    focusCard(personId({ masterId, key: person.key, line }), true);
   };
   // « Enregistrer » of a card: closed when it has its person and a role,
   // else its error shows at once.
@@ -205,9 +206,15 @@ export function SonsQuestions({
           son={son}
           coverUrl={covers[son.masterId] ?? null}
           editable={form.editable}
-          openKey={open?.masterId === son.masterId ? open.key : null}
+          open={
+            open?.masterId === son.masterId
+              ? { key: open.key, line: open.line }
+              : null
+          }
           errors={errors}
-          onOpen={(key) => openCard({ masterId: son.masterId, key })}
+          onOpen={(key, line) =>
+            openCard({ masterId: son.masterId, key, line })
+          }
           onClose={close}
           onSave={save}
           onChange={(people) =>
@@ -217,7 +224,7 @@ export function SonsQuestions({
               ),
             )
           }
-          onAdd={() => add(son.masterId)}
+          onAdd={(line) => add(son.masterId, line)}
           load={load}
           noun={form.noun}
         />

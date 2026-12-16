@@ -4881,3 +4881,9 @@ Rôle (si les rôles diffèrent), Titre, Statut, Contact, Téléphone, Négociat
 Sortie, Distribution, Beatmaker, Notes (`components/projects/titles/board-columns.tsx`, cellules `ReleaseCell`,
 `ContactStatePill`, `FichePill` remises). Le tableau redéfile dans son cadre (Artiste et « ⋯ » fixes) ; la Vue
 d'ensemble (`compact`) garde Titre + 3 étapes. Écart voulu avec la décision du 11/12 « rien d'autre en colonne ».
+
+### 17/12/2026 : Questions sur les sons, une ligne par question
+- Retour de Sacha (« le juridique n'est pas très clair ») : la page s'appelait « Questions » sans en poser. Proto « Lignes par
+  question » retenu ; chaque son pose trois questions en lignes (écrit/composé, chante/joue, enregistré/mixé/masterisé), les
+  personnes en pastilles. `lib/legal/intake/son-questions.ts`, `SonLine`, `SonCard` réécrit ; `SonPersonCard` retiré.
+- Pas de réponse « Personne d'autre » ni de question obligatoire par ligne (il faudrait stocker la réponse) : à trancher.

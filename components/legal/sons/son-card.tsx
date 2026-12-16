@@ -2,9 +2,16 @@
 
 import { cardId } from "@/components/legal/sons/focus";
 import { SonGroup } from "@/components/legal/sons/son-group";
-import { SonPersonCard } from "@/components/legal/sons/son-person";
-import { FactSlot } from "@/components/ui/fact-card";
+import { SonLine, SonLineEditor } from "@/components/legal/sons/son-line";
 import { legalCollective } from "@/lib/i18n/fr/legal-collective";
+import {
+  isUnset,
+  peopleOn,
+  rolesIn,
+  SON_QUESTIONS,
+  type SonLineId,
+  type SonQuestionId,
+} from "@/lib/legal/intake/son-questions";
 import {
   roleErrorKey,
   type DossierNoun,
@@ -15,23 +22,27 @@ import type { NetworkPersonOption } from "@/lib/network/people-actions";
 
 const fr = { legalCollective };
 
-/** The id of the « Ajouter une personne » slot of a son (focus comes back
- * to it when a person just added is dropped). */
-export const addSlotId = (masterId: string) =>
-  cardId("sons-add", masterId, "slot");
+/** The id of the « Ajouter » of a line of a son (focus comes back to it
+ * when a person just added is dropped). */
+export const addSlotId = (masterId: string, line: SonLineId) =>
+  cardId("sons-add", masterId, line);
+
+/** The person open on a son, and the line it was opened from. */
+export type OpenLine = { key: string; line: SonLineId };
 
 /**
- * A son of « Questions sur les sons » (proto « Cartes », 04/12/2026): its
- * cover, title and guests, a card per person (one open at most, `openKey`),
- * then the dashed « Ajouter une personne » that adds someone from the
- * Réseau (the new card opens on the choice, then their roles); hidden while
- * that new card is open.
+ * A son of « Questions sur les sons » (Sacha, 17/12/2026, proto
+ * « juridique-questions-sons », « Lignes par question »): its cover, title
+ * and guests, then its three questions as lines (who wrote or composed, who
+ * sings or plays, who recorded, mixed or mastered), the people who answer
+ * each as pills. One person open at most (`open`), across its line. People
+ * with no role yet get a fourth line, « Rôle à choisir ».
  */
 export function SonCard({
   son,
   coverUrl,
   editable,
-  openKey,
+  open,
   errors,
   onOpen,
   onClose,
@@ -45,15 +56,14 @@ export function SonCard({
   noun: DossierNoun;
   coverUrl: string | null;
   editable: boolean;
-  openKey: string | null;
+  open: OpenLine | null;
   errors: Record<string, string>;
-  onOpen: (key: string) => void;
-  // After « Retirer de ce son » (« de ce titre »): nothing open, the focus
-  // on the slot.
+  onOpen: (key: string, line: SonLineId) => void;
+  // After « Retirer … »: nothing open, the focus on the line's add.
   onClose: () => void;
   onSave: () => void;
   onChange: (people: SonPerson[]) => void;
-  onAdd: () => void;
+  onAdd: (line: SonLineId) => void;
   load: (fresh?: boolean) => Promise<NetworkPersonOption[]>;
 }) {
   const t = fr.legalCollective.people;
@@ -68,44 +78,82 @@ export function SonCard({
     .filter((p) => p.kind === "guest")
     .map((p) => p.name)
     .join(", ");
-  const adding = people.some(
-    (p) => p.key === openKey && p.kind === "added" && !p.name.trim(),
+  const errorOf = (key: string) => errors[roleErrorKey(son.masterId, key)];
+  const lineErrors = (list: SonPerson[]) =>
+    Object.fromEntries(list.map((p) => [p.key, errorOf(p.key)]));
+
+  const remove = (person: SonPerson, line: SonLineId) => {
+    // On a question's line only that question's roles go; the person leaves
+    // the son when none is left. A person saved before is removed at the
+    // save; a new one, now.
+    const left =
+      line === "unset"
+        ? []
+        : person.roles.filter((r) => !rolesIn(person, line).includes(r));
+    if (left.length > 0) set(person.key, { ...person, roles: left });
+    else
+      set(
+        person.key,
+        person.itemIds.length > 0 ? { ...person, removed: true } : null,
+      );
+    onClose();
+  };
+
+  // A person added with no role yet sits on the line they were opened from;
+  // the others without a role, on « Rôle à choisir ».
+  const unset = people.filter(
+    (p) => isUnset(p) && !(open?.key === p.key && open.line !== "unset"),
   );
+  const lines: Array<{ line: SonLineId; people: SonPerson[] }> = [
+    ...SON_QUESTIONS.map((q) => ({
+      line: q.id as SonLineId,
+      people: peopleOn(people, q.id as SonQuestionId, open),
+    })),
+    ...(unset.length > 0
+      ? [{ line: "unset" as SonLineId, people: unset }]
+      : []),
+  ];
+
   return (
-    <SonGroup label={son.label} coverUrl={coverUrl} guests={guests || null}>
-      {people.map((person) => (
-        <SonPersonCard
-          key={person.key}
-          id={cardId("sons-person", son.masterId, person.key)}
-          person={person}
-          open={openKey === person.key}
-          error={errors[roleErrorKey(son.masterId, person.key)]}
+    <SonGroup
+      label={son.label}
+      coverUrl={coverUrl}
+      guests={guests || null}
+      lines
+    >
+      {lines.map(({ line, people: onLine }) => (
+        <SonLine
+          key={line}
+          line={line}
+          title={t.lines[line]}
+          people={onLine}
+          openKey={open?.line === line ? open.key : null}
           editable={editable}
-          onOpen={() => onOpen(person.key)}
-          onSave={onSave}
-          onChange={(next) => set(person.key, next)}
-          onRemove={() => {
-            // A person saved before is removed at the save; a new one, now.
-            set(
-              person.key,
-              person.itemIds.length > 0 ? { ...person, removed: true } : null,
-            );
-            onClose();
-          }}
-          load={load}
-          removeLabel={fr.legalCollective.nouns[noun].remove}
+          errors={lineErrors(onLine)}
+          personId={(key) => cardId("sons-person", son.masterId, key)}
+          addId={addSlotId(son.masterId, line)}
+          addLabel={t.addLabel(son.label)}
+          onOpen={(key) => onOpen(key, line)}
+          onAdd={() => onAdd(line)}
+          renderEditor={(person) => (
+            <SonLineEditor
+              person={person}
+              line={line}
+              error={errorOf(person.key)}
+              errorId={`${cardId("sons-person", son.masterId, person.key)}-error`}
+              removeLabel={
+                line === "unset"
+                  ? fr.legalCollective.nouns[noun].remove
+                  : t.removeFromLine
+              }
+              onChange={(next) => set(person.key, next)}
+              onSave={onSave}
+              onRemove={() => remove(person, line)}
+              load={load}
+            />
+          )}
         />
       ))}
-      {editable && !adding && (
-        <FactSlot
-          id={addSlotId(son.masterId)}
-          label={t.add}
-          actionText={t.addAction}
-          emptyLabel={t.addAction}
-          actionLabel={t.addLabel(son.label)}
-          onClick={onAdd}
-        />
-      )}
     </SonGroup>
   );
 }

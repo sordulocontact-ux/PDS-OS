@@ -29,8 +29,11 @@ export function PersonRolesEditor({
   onRemove,
   load,
   removeLabel,
+  choices,
 }: {
   person: SonPerson;
+  // The roles to tick (a question's family); all the credit roles when absent.
+  choices?: readonly ContributorRole[];
   // « Retirer de ce son » / « Retirer de ce titre » (DossierNoun).
   removeLabel: string;
   error: string | undefined;
@@ -79,7 +82,7 @@ export function PersonRolesEditor({
         aria-describedby={error && !choose ? errorId : undefined}
         className="flex flex-wrap gap-1.5"
       >
-        {roleChoices(person.roles).map((role) => (
+        {(choices ?? roleChoices(person.roles)).map((role) => (
           <FilterChip
             key={role}
             pressed={person.roles.includes(role)}
