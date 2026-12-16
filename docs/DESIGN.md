@@ -1136,7 +1136,7 @@ et la frise, dans une colonne lisible (`max-w-xl`, ~576 px) **alignée à gauche
   pendant l'échange »), deux grandes tuiles « Oui, c'est ça » / « Corriger… » ; « Corriger… » = les sujets en tuiles,
   puis la question, puis le récapitulatif mis à jour. **Rien à récapituler** : la première question directement, en
   haut de la page (« Décidé au Cadrage » reste au-dessus de la première question du Brief de sortie).
-- **Une question par écran** : « Question 1 sur n » et la fine barre en segments (fait = encre, en cours = sélection),
+- **Une question par écran** : la fine barre en segments, sans « Question 1 sur n » (fait = encre, en cours = sélection ; un segment fait rouvre sa question, son sujet en infobulle, Sacha 16/12/2026),
   la question en `text-display-md`, l'exemple, le manque en rouge, les réponses en **tuiles** (`AnswerTiles` : icône,
   libellé, « Vous l'avez dit » / « Votre réponse », coche sur la tuile choisie, deux colonnes quand les choix sont
   courts, une rangée chacune au-delà de six, tuiles à cocher pour un choix multiple, tuile crayon « Autre chose » qui

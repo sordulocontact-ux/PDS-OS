@@ -15,8 +15,8 @@ import type { Talk } from "./use-talk";
 import { useTilesStep } from "./use-tiles-step";
 
 /**
- * One question, one screen (proto brief-questions, version 10): « Question
- * 1 sur n » and its thin bar of segments, the question large, its example,
+ * One question, one screen (proto brief-questions, version 10): the thin bar
+ * of segments (an answered one opens its question again), the question large, its example,
  * what is missing in red, the answers in tiles (or the field alone), and
  * the row « ‹ Précédente » · « Passer » · « Continuer ». A question in
  * steps (the measure, the deadline) shows its steps on the same screen,
@@ -101,9 +101,10 @@ export function TilesQuestion({
     >
       {counted && (
         <TilesProgress
-          text={w.tiles.progress(at + 1, state.list.length)}
           list={state.list}
           current={q.key}
+          label={w.tiles.progress}
+          onGo={talk.goTo}
         />
       )}
       <div className="flex flex-col gap-2" aria-live="polite">

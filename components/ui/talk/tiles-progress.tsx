@@ -1,33 +1,82 @@
+"use client";
+
+import {
+  Tooltip,
+  TooltipContent,
+  TooltipTrigger,
+} from "@/components/ui/tooltip";
 import { isAsked } from "@/lib/brief-talk/engine";
 import type { TalkQuestion } from "@/lib/brief-talk/types";
 import { cn } from "@/lib/utils";
 
-/** « Question 1 sur n » and its thin bar of segments (proto brief-questions,
- * version 10): answered in ink, the current one in the selection. */
+/** The thin bar of segments above a question (Sacha 16/12/2026, Figma
+ * « Barre de progression », variant C): one segment per question, the width
+ * of the column; answered in ink, the current one in the selection. An
+ * answered segment is a button that opens its question again, its topic in
+ * a tooltip; the questions to come are not. No « Question 1 sur n »: the
+ * bar says it. */
 export function TilesProgress({
-  text,
   list,
   current,
+  label,
+  onGo,
 }: {
-  text: string;
   list: TalkQuestion[];
   current: string;
+  label: (i: number, n: number) => string;
+  onGo: (key: string) => void;
 }) {
   return (
-    <div className="flex items-center gap-3 text-body-sm text-[color:var(--text-secondary)]">
-      <span className="tabular-nums">{text}</span>
-      <span aria-hidden className="flex max-w-90 flex-1 gap-1">
-        {list.map((x) => (
+    <ol className="flex gap-1">
+      {list.map((x, i) => {
+        const here = x.key === current;
+        const go = isAsked(x) && !here;
+        const bar = (
           <i
-            key={x.key}
+            aria-hidden
             className={cn(
-              "h-1 flex-1 rounded-full bg-[var(--border-hairline)]",
+              "block h-[3px] w-full rounded-full bg-[var(--border-hairline)] transition-[height] duration-150",
               isAsked(x) && "bg-[var(--text-primary)]",
-              x.key === current && "bg-[var(--selection)]",
+              here && "bg-[var(--selection)]",
+              go &&
+                "group-hover/seg:h-[5px] group-focus-visible/seg:h-[5px]",
             )}
           />
-        ))}
-      </span>
-    </div>
+        );
+        return (
+          <li key={x.key} className="flex-1">
+            {go ? (
+              <Tooltip>
+                <TooltipTrigger
+                  render={
+                    <button
+                      type="button"
+                      onClick={() => onGo(x.key)}
+                      aria-label={`${label(i + 1, list.length)} : ${x.topic}`}
+                      className="group/seg flex h-4 w-full cursor-pointer items-center rounded-sm outline-none focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-[var(--selection)]"
+                    >
+                      {bar}
+                    </button>
+                  }
+                />
+                <TooltipContent side="top" sideOffset={4}>
+                  {x.topic}
+                </TooltipContent>
+              </Tooltip>
+            ) : (
+              <span
+                aria-current={here ? "step" : undefined}
+                aria-label={
+                  here ? `${label(i + 1, list.length)} : ${x.topic}` : undefined
+                }
+                className="flex h-4 w-full items-center"
+              >
+                {bar}
+              </span>
+            )}
+          </li>
+        );
+      })}
+    </ol>
   );
 }
