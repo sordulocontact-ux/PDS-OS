@@ -16,6 +16,8 @@ export const SPLIT_ROLES = [
   "composer",
   "author_composer",
   "arranger",
+  // Spec PDS of 15/12/2026, § 5: adapts a text, on the words' side.
+  "adapter",
   "publisher",
   "other",
 ] as const;
@@ -27,6 +29,7 @@ export const CREATOR_ROLES = [
   "composer",
   "author_composer",
   "arranger",
+  "adapter",
 ] as const satisfies readonly SplitRole[];
 export type CreatorRole = (typeof CREATOR_ROLES)[number];
 export const isCreatorRole = (role: SplitRole): role is CreatorRole =>

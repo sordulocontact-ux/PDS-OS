@@ -1,5 +1,7 @@
 "use client";
 
+import Link from "next/link";
+
 import { Field } from "@/components/auth/field";
 import { OptionSelect } from "@/components/projects/option-select";
 import { FactRows } from "@/components/ui/fact-row";
@@ -19,6 +21,7 @@ import {
   readPublishers,
 } from "@/lib/legal/formalities/participants";
 import type { TitleFormality } from "@/lib/legal/formalities/types";
+import { legalDemarcheHref } from "@/lib/ui/legal-steps";
 
 import { BorrowingLine } from "./borrowing-line";
 import { CategoryShares } from "./category-shares";
@@ -274,9 +277,32 @@ export function DossierSection({
       {borrowings && (
         <BorrowingLine projectId={projectId} borrowings={title.borrowings} />
       )}
-      {others.map((o) => (
-        <BulletinRow key={o.key} state="missing" label={o.label} />
-      ))}
+      {others.map((o) =>
+        // The title's Répartition, confirmed by everyone (spec PDS du
+        // 15/12/2026 § 9): what it waits for, answered on its own page.
+        o.key.startsWith("split_") ? (
+          <BulletinRow
+            key={o.key}
+            state="missing"
+            label={t.page.split}
+            value={
+              o.key === "split_disputed"
+                ? t.page.splitDisputed
+                : t.page.splitAwaited(o.key.split(":")[1] ?? "")
+            }
+            side={
+              <Link
+                href={legalDemarcheHref(projectId, "split", title.masterId)}
+                className="text-sm underline underline-offset-4"
+              >
+                {t.page.openSplit}
+              </Link>
+            }
+          />
+        ) : (
+          <BulletinRow key={o.key} state="missing" label={o.label} />
+        ),
+      )}
     </FactRows>
   );
   return bare ? (

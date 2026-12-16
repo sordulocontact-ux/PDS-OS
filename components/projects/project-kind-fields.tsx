@@ -11,6 +11,8 @@ import {
   CollectiveSelectionField,
 } from "@/components/projects/collective-fields";
 import { CollectiveGuests } from "@/components/projects/collective-guests";
+import { CollectiveSons } from "@/components/projects/collective-sons";
+import { OptionSelect } from "@/components/projects/option-select";
 import { ContentFormatField } from "@/components/projects/content-format-field";
 import { ProjectArtistField } from "@/components/projects/project-artist-field";
 import { ChipChoice } from "@/components/ui/chip-choice";
@@ -62,9 +64,10 @@ export type CollectiveMode = "choose" | "holder" | "fixed";
  * and forth loses nothing; the server drops what the type does not use.
  * A collective (ticked under the type): the PDS Mic model proposed (content,
  * PDS Mic), its main artist (PDS proposed) in place of the content's
- * artist, the selection of artists it copies and its guests, each on their
- * son (03/12/2026): the titles chosen show as cards with « + Invité »
- * (CollectiveGuests), a content collective lists its guests without a son.
+ * artist, its artists invited without a son (CollectiveGuests) and the
+ * selection it copies. Its titles show as cards bringing their credited
+ * artists, read only (CollectiveSons, Sacha 15/12/2026): who takes part in
+ * a son changes in « Titres », once the project is created.
  */
 export function ProjectKindFields({
   type,
@@ -92,6 +95,7 @@ export function ProjectKindFields({
     contentFormatId: string | null;
     artistId: string | null;
     mainArtistId?: string | null;
+    dealNegotiatorId?: string | null;
     masterIds: string[];
     guestArtistIds?: string[];
     guestPlacements?: GuestPlacement[];
@@ -247,16 +251,12 @@ export function ProjectKindFields({
           renderChosen={
             collective && inviting
               ? (sons, removeSon) => (
-                  <CollectiveGuests
+                  <CollectiveSons
                     sons={sons}
                     onRemoveSon={removeSon}
                     placements={placements}
-                    onChange={setPlacements}
-                    artists={allArtists}
+                    artistNames={new Map(allArtists.map((a) => [a.id, a.name]))}
                     mainArtistId={mainArtistId}
-                    onArtistCreated={(artist) =>
-                      setCreatedArtists((current) => [...current, artist])
-                    }
                   />
                 )
               : undefined
@@ -333,6 +333,50 @@ export function ProjectKindFields({
             }}
             error={errorOf("mainArtistId")}
           />
+          {/* The artists without a son (15/12/2026): those a son brings come
+              with it, above. */}
+          {collectiveMode === "choose" && (
+            <FieldFrame
+              label={c.guestsField}
+              error={
+                type === "music_release"
+                  ? errors.guestArtistIds
+                  : (errors.guestPlacements ?? errors.guestArtistIds)
+              }
+              className="gap-2"
+            >
+              <CollectiveGuests
+                sons={type === "music_release" ? chosenMasters : []}
+                placements={placements}
+                onChange={setPlacements}
+                artists={allArtists}
+                mainArtistId={mainArtistId}
+                onArtistCreated={(artist) =>
+                  setCreatedArtists((current) => [...current, artist])
+                }
+              />
+            </FieldFrame>
+          )}
+          {/* Who negotiates their deals (15/12/2026): the only business
+              manager proposed, none when there are several. */}
+          {collectiveMode !== "fixed" &&
+            collectiveContext &&
+            collectiveContext.negotiators.length > 0 && (
+              <OptionSelect
+                id="project-deal-negotiator"
+                name="dealNegotiatorId"
+                label={c.dealNegotiator}
+                placeholder={c.dealNegotiatorPlaceholder}
+                items={Object.fromEntries(
+                  collectiveContext.negotiators.map((n) => [n.id, n.name]),
+                )}
+                defaultValue={
+                  defaults.dealNegotiatorId ??
+                  onlyBusinessManager(collectiveContext.negotiators)
+                }
+                error={errors.dealNegotiatorId}
+              />
+            )}
           {collectiveMode !== "fixed" && collectiveContext && (
             <CollectiveSelectionField
               selections={collectiveContext.selections}
@@ -346,26 +390,6 @@ export function ProjectKindFields({
               required={collectiveMode === "holder"}
               error={errorOf("selectionId")}
             />
-          )}
-          {/* Without titles (a content), the guests are all « sans son ». */}
-          {collectiveMode === "choose" && type !== "music_release" && (
-            <FieldFrame
-              label={c.guestsField}
-              error={errors.guestPlacements ?? errors.guestArtistIds}
-              className="gap-2"
-            >
-              <CollectiveGuests
-                sons={[]}
-                titled={false}
-                placements={placements}
-                onChange={setPlacements}
-                artists={allArtists}
-                mainArtistId={mainArtistId}
-                onArtistCreated={(artist) =>
-                  setCreatedArtists((current) => [...current, artist])
-                }
-              />
-            </FieldFrame>
           )}
           {collectiveMode === "choose" && (
             <input
@@ -386,4 +410,12 @@ export function ProjectKindFields({
       )}
     </>
   );
+}
+
+/** The negotiator proposed: the business manager when there is only one. */
+function onlyBusinessManager(
+  negotiators: CollectiveContext["negotiators"],
+): string | null {
+  const managers = negotiators.filter((n) => n.role === "business_manager");
+  return managers.length === 1 ? managers[0].id : null;
 }

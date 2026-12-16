@@ -9,8 +9,8 @@ import type { StrategyDocument } from "@/lib/strategy/documents/queries";
 import type { Tone } from "@/lib/ui/state-tones";
 
 import { BriefDecide } from "./brief-gestures";
-import { BriefFacts } from "./brief-facts";
 import { BriefPlanche } from "./brief-planche";
+import { MarketingSheet } from "./marketing-sheet";
 
 const t = marketingStrategy;
 
@@ -27,7 +27,8 @@ const stateTone: Record<StrategyDocument["state"], Tone> = {
  * lui mettre en composant document à Claire Morel »), by who validates it,
  * then by everyone once it is sent or validated: the shared `BriefDocument`
  * — its name, its state, « Exporter en PDF » in its head —, inside it the
- * same facts in cards and the same Planche as the author's page, read only
+ * Brief read back as its author saw it (MarketingSheet, the hierarchised
+ * document of Ibé's D3, 14/12/2026) and the same Planche, read only
  * (zoomable, nothing moves: proto « Planche 3 », côté Claire), and under the
  * reading the decision (« Valider la stratégie », « Demander une
  * modification » with its reason) when it is the viewer's to take.
@@ -39,6 +40,7 @@ export function BriefReadDoc({
   document: latest,
   mineToDecide,
   view = null,
+  cover,
 }: {
   projectId: string;
   projectTitle: string;
@@ -46,6 +48,7 @@ export function BriefReadDoc({
   document: StrategyDocument;
   mineToDecide: boolean;
   view?: BoardView | null;
+  cover: React.ReactNode;
 }) {
   const changes =
     latest.state === "changes_requested" && latest.changeComment
@@ -90,7 +93,7 @@ export function BriefReadDoc({
         }
       >
         <div className="flex min-w-0 flex-col gap-6 py-3">
-          <BriefFacts projectId={projectId} brief={brief} editable={false} />
+          <MarketingSheet brief={brief} cover={cover} name={projectTitle} />
           <BriefPlanche
             projectId={projectId}
             rows={brief.rows}

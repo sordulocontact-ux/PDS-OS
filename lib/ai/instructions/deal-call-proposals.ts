@@ -23,7 +23,7 @@ Répartitions (les termes dont la forme est « répartition ») : "parts" donne 
 - "party" : pds pour PDS, artist pour l'artiste du deal, sinon le nom de la personne ou de la structure tel qu'il est dit.
 - « 50-50 », « moitié-moitié », « fifty-fifty » sans autre nom : deux lignes, pds 50 et artist 50.
 - Ne donne que les parts dites : ne calcule jamais le reste, n'ajoute aucune partie qui n'est pas nommée.
-- Pour songwriting_split, "role" dit le rôle de chaque partie.
+- songwriting_split ne porte que la position de l'artiste du deal : sa ligne (party artist) avec son rôle dans "role" (author, composer, author_composer, arranger, adapter) et sa part sur 100, et, si elle est dite, la ligne de son éditeur (party pds ou le nom de l'éditeur, role publisher) avec sa part. Ne relève aucun autre auteur ni compositeur.
 - "quote" contient toutes les parts dites de la répartition.
 
 Règles :
@@ -42,5 +42,6 @@ export const DEAL_TERM_FORMAT_HINTS: Record<string, string> = {
   amount: "montant",
   yesno: "oui ou non",
   parties: "répartition entre parties",
-  split: "répartition entre parties, avec le rôle de chacune",
+  rights:
+    "répartition : la part de l'artiste sur 100 avec son rôle, et celle de son éditeur",
 };

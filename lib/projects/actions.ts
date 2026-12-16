@@ -16,7 +16,7 @@ import {
   shapeError,
 } from "@/lib/projects/errors";
 import { createProjectSchema } from "@/lib/projects/schemas";
-import type { CreateProjectState } from "@/lib/projects/types";
+import { personName, type CreateProjectState } from "@/lib/projects/types";
 import { createClient } from "@/lib/supabase/server";
 
 // Creates a project in one database call, with the user's session: RLS
@@ -87,6 +87,7 @@ export async function createProject(
           p_main_artist_id: input.mainArtistId,
           p_assignee_person_id: input.assigneePersonId,
           p_selection_id: input.selectionId ?? undefined,
+          p_deal_negotiator: input.dealNegotiatorId ?? undefined,
           p_guest_artist_ids:
             input.guestArtistIds.length > 0 ? input.guestArtistIds : undefined,
           // Each guest on their son, or on none (03/12/2026).
@@ -155,9 +156,40 @@ export async function createProject(
   revalidatePath(routes.app, "layout");
   // From a side panel (a PO draft), the page behind stays; with a cover,
   // the form files it before opening the project (CreateProjectForm).
+  // A collective tells its deals once created (toast of the form): how many
+  // and who negotiates them, so the page is not left by a redirect.
+  const deals = input.collective ? await openedDeals(projectId) : null;
   const intent = formData.get("intent");
-  if (intent === "dialog" || intent === "cover") {
-    return { status: "saved", project: { id: projectId, title: input.title } };
+  if (intent === "dialog" || intent === "cover" || (deals && deals.count > 0)) {
+    return {
+      status: "saved",
+      project: { id: projectId, title: input.title },
+      deals,
+    };
   }
   redirect(routes.project(projectId));
+}
+
+/** The deals a collective opened at its creation, and their negotiator when
+ * they share one (null: none, or several). Read with the creator's session. */
+async function openedDeals(
+  projectId: string,
+): Promise<{ count: number; negotiator: string | null }> {
+  const supabase = await createClient();
+  const { data, error } = await supabase
+    .from("deals")
+    .select(
+      "assignee_person_id, assignee:people!deals_assignee_person_id_fkey(first_name, last_name)",
+    )
+    .eq("project_id", projectId)
+    .neq("stage", "abandoned");
+  if (error) console.error("createProject:", error.message);
+  const rows = data ?? [];
+  const ids = new Set(rows.map((r) => r.assignee_person_id));
+  const first = rows[0]?.assignee;
+  const negotiator =
+    ids.size === 1 && first
+      ? personName(first.first_name, first.last_name)
+      : null;
+  return { count: rows.length, negotiator };
 }

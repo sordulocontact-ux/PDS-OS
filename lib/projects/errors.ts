@@ -44,6 +44,8 @@ export function collectiveError(
     return { fieldErrors: { guestPlacements: pe.invalidGuests } };
   if (message.includes("artist_not_found"))
     return { fieldErrors: { mainArtistId: pe.invalidMainArtist } };
+  if (message.includes("assignee_cannot_negotiate"))
+    return { fieldErrors: { dealNegotiatorId: pe.invalidDealNegotiator } };
   if (message.includes("selection_not_found"))
     return { fieldErrors: { selectionId: pe.selectionNotFound } };
   // The selection changed hands meanwhile (or was never theirs).

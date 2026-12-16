@@ -26,3 +26,16 @@ export function dealName(
   if (deal.artistName && what) return t.join(deal.artistName, what);
   return deal.artistName ?? what ?? t.fallback;
 }
+
+/** Who negotiates a deal, in a list or its facts: « À affecter » only while
+ * it is open; a closed deal (signed, stopped) without one has nobody to
+ * give it to (12/12/2026). */
+export function negotiatorLabel(
+  deal: Pick<Deal, "assignee" | "stage">,
+  none: string,
+): string {
+  if (deal.assignee) return deal.assignee.name;
+  return deal.stage === "signed" || deal.stage === "abandoned"
+    ? none
+    : deals.page.info.unassigned;
+}

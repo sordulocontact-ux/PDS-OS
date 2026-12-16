@@ -743,7 +743,7 @@ export const legal = {
       totalLabel: "Total",
       changeSplit: "Modifier la répartition",
       sendInfo: (names: string[]) =>
-        `Un lien par personne, valable 30 jours, sur sa page : ${names.join(", ")}. PDS Éditions, c'est vous. Confirmer n'est pas signer un contrat. Le total doit faire exactement 100 %.`,
+        `Un lien par personne, valable 30 jours, sur sa page : ${names.join(", ")}. PDS Éditions, c'est vous. Confirmer n'est pas signer un contrat. Le total doit faire exactement 100 % et chaque personne avoir une adresse e-mail.`,
     },
     sacem: {
       waits: "Le bulletin attend d'autres démarches",

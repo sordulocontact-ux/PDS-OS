@@ -24,13 +24,16 @@ const CALL_APP_WORDS: &[&str] = &[
 
 /// Navigateurs, reconnus par leur nom exact.
 const BROWSERS: &[&str] = &[
-    "chrome", "msedge", "firefox", "brave", "opera", "vivaldi", "arc", "chromium", "safari",
+    "chrome", "msedge", "firefox", "brave", "opera", "vivaldi", "arc", "dia", "chromium", "safari",
 ];
 
 /// Navigateurs Mac dont le bundle id ne finit pas par le nom court (`company.thebrowser.Browser` = Arc),
 /// et bundle id à interroger pour lire leurs onglets (`browser_bundle_id`).
 const MAC_BROWSERS: &[(&str, &str)] = &[
     ("company.thebrowser.Browser", "arc"),
+    // Dia (The Browser Company), même dictionnaire AppleScript que Chrome et Arc. Absent de la liste
+    // jusqu'au 14/12/2026 : un Meet ouvert dans Dia n'était jamais proposé.
+    ("company.thebrowser.dia", "dia"),
     ("com.google.Chrome", "chrome"),
     ("com.microsoft.edgemac", "msedge"),
     ("com.brave.Browser", "brave"),
@@ -232,6 +235,7 @@ mod tests {
             "TheBrowserCompany.Arc_ttt1ap7aakyb4",
             "com.google.Chrome",
             "company.thebrowser.Browser",
+            "company.thebrowser.dia",
             "com.microsoft.edgemac",
             "com.brave.Browser",
             "com.apple.Safari",
@@ -258,6 +262,8 @@ mod tests {
         assert_eq!(short_name("com.google.Chrome"), "chrome");
         assert_eq!(browser_bundle_id("arc"), Some("company.thebrowser.Browser"));
         assert_eq!(browser_bundle_id("safari"), Some("com.apple.Safari"));
+        assert_eq!(short_name("company.thebrowser.dia"), "dia");
+        assert_eq!(browser_bundle_id("dia"), Some("company.thebrowser.dia"));
         assert_eq!(browser_bundle_id("discord"), None);
         // Discord dans Arc : le titre de l'onglet donne le service.
         assert_eq!(

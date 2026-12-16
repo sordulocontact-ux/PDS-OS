@@ -3,8 +3,7 @@
 import type { UIMessage } from "ai";
 import { useState, type ReactNode } from "react";
 
-import { Button } from "@/components/ui/button";
-import { Input } from "@/components/ui/input";
+import { QuestionPanel } from "@/components/ui/question-panel/question-panel";
 import {
   ASK_USER,
   pendingQuestion,
@@ -18,9 +17,11 @@ const fr = { assistant };
 /**
  * A question of PO (ask_user), in the composer's place until it is answered
  * (Sacha, 07/12/2026: « comme Claude, la fenêtre qui remplace le chat »):
- * its answers to choose from, or one's own.
+ * the shared QuestionPanel — its answers as numbered rows (1 to 9 at the
+ * keyboard), one's own in the pencil line. No counter and no « Passer »: PO
+ * asks only when it cannot go on without the answer (docs/ASSISTANT.md).
  */
-export function QuestionPanel({
+export function AskUserPanel({
   question,
   onAnswer,
 }: {
@@ -28,50 +29,27 @@ export function QuestionPanel({
   onAnswer: (answer: string) => void;
 }) {
   const t = fr.assistant.ask;
-  const [own, setOwn] = useState("");
-
+  const [error, setError] = useState<string | null>(null);
   return (
-    <section
-      aria-label={t.label}
-      className="grid gap-3 rounded-xl border border-[color:var(--border-default)] bg-background p-3"
-    >
-      <p className="px-1 text-sm font-medium">{question.question}</p>
-      <div className="grid gap-1.5">
-        {question.options.map((option, i) => (
-          <Button
-            key={option}
-            variant="outline"
-            autoFocus={i === 0}
-            className="h-auto justify-start py-2 text-left font-normal whitespace-normal"
-            onClick={() => onAnswer(option)}
-          >
-            <span className="text-caption text-muted-foreground">{i + 1}</span>
-            {option}
-          </Button>
-        ))}
-      </div>
-      <form
-        className="flex items-center gap-2"
-        onSubmit={(event) => {
-          event.preventDefault();
-          if (own.trim()) onAnswer(own.trim());
-        }}
-      >
-        <label htmlFor="po-own-answer" className="sr-only">
-          {t.own}
-        </label>
-        <Input
-          id="po-own-answer"
-          value={own}
-          maxLength={500}
-          placeholder={t.own}
-          onChange={(e) => setOwn(e.target.value)}
-        />
-        <Button type="submit" variant="outline" disabled={!own.trim()}>
-          {t.send}
-        </Button>
-      </form>
-    </section>
+    <QuestionPanel
+      label={t.label}
+      title={question.question}
+      rows={question.options.map((option, i) => ({
+        key: `${i}-${option}`,
+        label: option,
+        onSelect: () => onAnswer(option),
+      }))}
+      field={{
+        kind: "text",
+        placeholder: t.own,
+        submitLabel: t.send,
+        invalid: Boolean(error),
+        maxLength: 500,
+        onSubmit: (value) =>
+          value.trim() ? onAnswer(value.trim()) : setError(t.empty),
+      }}
+      error={error}
+    />
   );
 }
 
@@ -97,7 +75,7 @@ export function QuestionOrComposer({
   const waiting = busy ? null : pendingQuestion(messages);
   if (!waiting) return children;
   return (
-    <QuestionPanel
+    <AskUserPanel
       // A new panel per question: its own answer starts empty.
       key={waiting.toolCallId}
       question={waiting}

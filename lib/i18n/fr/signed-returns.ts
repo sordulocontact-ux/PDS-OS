@@ -134,6 +134,12 @@ export const signedReturns = {
       how: "Choisissez comment vous l'avez remis.",
       date: "Indiquez le jour de la remise (aujourd'hui au plus tard).",
       failed: "L'envoi n'a pas abouti. Réessayez.",
+      // A guest of a collective whose deal is back in negotiation
+      // (agreement_not_validated, 20261212100101): the titles in DETAIL.
+      agreementPending: (titles: string | null) =>
+        titles
+          ? `L'accord n'est pas encore validé pour ${titles} : le contrat ne peut pas partir.`
+          : "L'accord n'est pas encore validé : le contrat ne peut pas partir.",
     },
   },
   sacem: {

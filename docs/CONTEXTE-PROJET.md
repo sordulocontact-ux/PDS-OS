@@ -319,7 +319,8 @@ plus la chef de projet qui va caler les calls. » Décisions prises sans questio
 - **Transmission** : depuis les Titres d'un collectif, la responsable coche des artistes (participations en jeu, pas déjà
   confiées) puis « Transmettre au business manager » : un négociateur (membre qui négocie), une date limite (pré-remplie
   avec S-3, à venir), une note facultative. Un deal par participation (le deal vivant repris s'il existe), confié au
-  négociateur avec sa date limite (`deals.due_on`). **Une seule notification groupée** au négociateur.
+  négociateur avec sa date limite (`deals.due_on`). **Une seule notification groupée** au négociateur. **Remplacé le
+  11/12/2026** par les deals automatiques (section suivante) : le bouton disparaît, le formulaire devient « Modifier les deals ».
 - **Issue d'un deal arrêté** : Refusé, Sans réponse, Retiré du projet ou Autre ; le motif libre n'est demandé que pour
   « Autre ». Un deal abandonné avant le 04/12 n'a pas d'issue et se lit « Autre ».
 - **Liste des deals** : regroupée par projet dans toutes les vues (en-tête : nom du projet, compteurs calculés — accords, en
@@ -330,6 +331,70 @@ plus la chef de projet qui va caler les calls. » Décisions prises sans questio
 - **À trancher avec Ibé** : fiche artiste en trois parties et statuts business détaillés, « Mes deals » sur plusieurs projets,
   notification d'accord à la responsable et retour au business manager en renégociation (propositions du PDF, non reprises
   telles quelles).
+
+### Brief en conversation avec PO : décisions du 14/12/2026
+
+Source : réunion avec Ibé du 09/12/2026 (D1 « il n'y a pas d'accompagnement », D10 « garder les questions ») ; Sacha
+(14/12) retient la version 13 du proto `docs/protos/brief-questions.html` et demande de la coder.
+
+- Le Brief de cadrage et le haut du Brief de sortie s'écrivent **en conversation avec PO** : récapitulatif de ce qu'il a
+  compris, ses questions une à une, le Brief relu, puis l'envoi. La grille de cartes à remplir quitte l'écran
+  d'écriture.
+- **Mix et mastering ne sont plus demandés dans le Brief de cadrage** (Sacha) : ils se renseignent dans le Master. La
+  donnée reste en base et se lit dans l'équipe du Brief si elle existe ; rien n'est supprimé.
+- **L'échéance est facultative et posée en dernier** (« Quelque chose doit-il être prêt avant une date ? », « Non, rien
+  de ce genre » / « Oui… ») ; une par passage, d'autres par « Modifier ». Passer ne bloque pas l'envoi.
+- Les questions posées sont décidées par le code (les obligatoires non comprises, puis l'échéance), jamais par l'IA ;
+  les réponses proposées : une liste fermée, ce qui a été dit, ou un choix générique, jamais un chiffre inventé.
+- « Oui, c'est ça » confirme ce que PO a compris (comme l'envoi le faisait) ; « Passer » est enregistré (la question
+  mise de côté) ; décidé : aucune table nouvelle, l'historique des réponses suffit à dire « compris par PO »,
+  « modifié » et « passée ».
+- Décidé : au Brief de sortie, la conversation n'a pas son propre « Envoyer » (le Brief part avec ses actions par le
+  bouton du bas de page) ; sa fin ne montre que « Modifier ».
+
+### PDS MIC : deals automatiques, contrat fermé avant l'accord (décision du 11/12/2026, livré le 12/12/2026)
+
+Source : réunion avec Ibé du 09/12/2026 (`docs/reunions/2026-12-09-ibe.md`, D8 et D9) : « le plus simple, ce serait de
+l'automatiser », « dès qu'un artiste est ajouté, il rentre dans la machine » ; « le Juridique d'un titre dit « En
+négociation » tant que le business manager n'a pas fini ». Décisions de Sacha (11/12) et, pour les cas qu'elles ne
+tranchaient pas, prises sans question (marquées « décidé ») :
+
+- **Un deal par artiste ajouté** à un projet collectif (une participation en jeu), dès son ajout : à la création du projet
+  (sélection, liste du Réseau, invités placés sur leur son) ou plus tard sur un titre. « À contacter », confié au business
+  manager, date limite = date des accords du projet (S-3 avant le tournage ; aucune sans date de tournage). L'artiste
+  principal n'est pas une participation : il n'a pas de deal. **Décidé** : un artiste qui a déjà accepté (participation
+  « confirmée » à l'ajout) commence « En négociation », règle d'Ibé du 12/11 déjà appliquée par « Nouveau deal ». Un
+  artiste sur deux titres a deux deals (un par participation, comme avant).
+- **Le business manager** = le membre approuvé et actif au poste `business_manager`. **Décidé** : s'il n'y en a aucun, ou
+  plusieurs, le deal s'ouvre **sans négociateur** ; la responsable du projet ou la direction le confie (« Changer » dans
+  « Informations » du deal, ou « Modifier les deals » depuis les Titres) ; le Juridique dit alors « En attente de
+  <responsable> : confier le deal à un négociateur ». Le négociateur reçoit **une notification par geste** (« … vous
+  transmet des artistes à contacter »), jamais une par artiste.
+- **La transmission à la main disparaît** de l'écran. **Décidé** : le formulaire reste, renommé « Modifier les deals »
+  (mêmes cases dans les Titres, même formulaire : qui négocie, date limite, note), pour les deals pas encore conclus ; le
+  négociateur n'est prévenu que si un deal change de mains. Projets existants : chaque participation en jeu sans aucun
+  deal et sans contrat reçoit le sien (rattrapage de la migration, sans notification ; un deal arrêté par le business
+  manager n'est jamais rouvert).
+- **Date limite** (**décidé**) : elle suit la date des accords du projet (tournage, écart) tant qu'on ne l'a pas changée ;
+  une date choisie dans « Modifier les deals » reste.
+- **Artiste retiré** du projet (participation retirée, ou titre abandonné) : son deal est arrêté, issue « Retiré du
+  projet » ; **décidé** : un artiste qui refuse (participation « a refusé ») arrête son deal en « Refusé ». Un deal signé
+  ne bouge pas. **Décidé** : un artiste remis sur le titre (ou un titre réactivé) reçoit un nouveau deal, l'arrêté reste à
+  côté.
+- **La négociation ne ferme que le contrat** de la personne sur ce titre : tant que l'accord du deal n'est pas validé, ce
+  contrat ne se prépare pas (déjà refusé en base depuis le 21/11) **et ne s'envoie pas** pour signature (nouveau : un deal
+  revenu en négociation après la préparation du contrat). **Décidé** : « l'accord » = l'accord de principe **validé par la
+  direction** (règle en place depuis le 21/11, qui suit Ibé : « une fois l'accord validé, la cheffe de projet lance les
+  contrats »), pas seulement proposé. La fiche de renseignements, le son, le Master et le marketing ne sont pas fermés.
+- **Ce que dit le Juridique** (« Accord de X ») : « En attente de <négociateur> : à contacter » ou « : en négociation »
+  (« accord proposé, à valider par la direction » une fois proposé). Deal arrêté alors que l'artiste est encore sur le
+  titre (refusé, sans réponse) : « En attente de <responsable> : ouvrir un nouveau deal ou retirer l'artiste du titre
+  (deal arrêté : refusé) » : le titre n'est jamais bloqué sans dire quoi faire.
+- **Prévenir et relancer le négociateur** (12/12, Ibé 02/12 : « Alizée peut suivre et relancer même depuis
+  l'application ») : il est prévenu quand son deal s'arrête parce que l'artiste est retiré (pas quand l'artiste refuse :
+  c'est en général lui qui l'a appris). « Relancer <négociateur> » dans le « ⋯ » d'une ligne des Titres dont la
+  négociation a passé sa date limite, avant l'accord validé. **Décidé** : responsable du projet ou direction, une relance
+  par deal et par 24 h au plus (refusée en base), jamais sur un deal conclu ou arrêté, ni sans négociateur.
 
 ### Contrats : business manager et langue (réunion d'Ibé du 18/11/2026)
 

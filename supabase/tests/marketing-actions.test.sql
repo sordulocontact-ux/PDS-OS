@@ -1,9 +1,11 @@
 -- Marketing par action (20261203210101): an action of the Brief is dated in
 -- J-n of ITS release (release_id + release_offset_days, same project only),
 -- and a content activation goes live only once its content is delivered
--- (marketing_activation_content_gate, audit B7). Rolled back.
+-- (marketing_activation_content_gate, audit B7). Its sort (20261212120101):
+-- a deadline, a launch, or a period with an end never before its start,
+-- moved as a block or stretched by move_marketing_action. Rolled back.
 begin;
-select plan(9);
+select plan(20);
 
 create temp table ids (name text primary key, id uuid) on commit drop;
 insert into ids select 'org', id from public.organizations where slug = 'pds';
@@ -84,6 +86,113 @@ select lives_ok($$
   update public.marketing_activations set status = 'cancelled', status_reason = 'abandon'
    where id = (select id from ids where name = 'loose')
 $$, 'cancelling stays possible');
+
+-- Its sort (20261212120101): échéance, lancement, période.
+select lives_ok($$
+  insert into public.levers (organization_id, project_id, label, family, state, release_offset_days,
+                             release_end_offset_days, timing_kind, no_deliverables)
+  select (select id from ids where name = 'org'), (select id from ids where name = 'p1'), 'Influence',
+         'promotion_distribution', 'selected', -14, -4, 'period', true
+$$, 'a period runs from its start to its end');
+
+select throws_ok($$
+  insert into public.levers (organization_id, project_id, label, family, state, release_offset_days,
+                             release_end_offset_days, timing_kind)
+  select (select id from ids where name = 'org'), (select id from ids where name = 'p1'), 'À l''envers',
+         'promotion_distribution', 'selected', -4, -14, 'period'
+$$, '23514', null, 'its end never before its start');
+
+select throws_ok($$
+  insert into public.strategy_deliverables (organization_id, project_id, title, release_offset_days, timing_kind)
+  select (select id from ids where name = 'org'), (select id from ids where name = 'p1'), 'Sans fin', -7, 'period'
+$$, '23514', null, 'a dated period has an end');
+
+select throws_ok($$
+  insert into public.strategy_deliverables (organization_id, project_id, title, release_offset_days,
+                                            release_end_offset_days, timing_kind)
+  select (select id from ids where name = 'org'), (select id from ids where name = 'p1'), 'Capsule', -7, -2, 'launch'
+$$, '23514', null, 'an end only for a period');
+
+select lives_ok($$
+  insert into public.strategy_deliverables (organization_id, project_id, title, timing_kind)
+  select (select id from ids where name = 'org'), (select id from ids where name = 'p1'), 'Plus tard', 'period'
+$$, 'a period « À dater » has neither start nor end');
+
+select throws_ok($$
+  insert into public.strategy_deliverables (organization_id, project_id, title, timing_kind)
+  select (select id from ids where name = 'org'), (select id from ids where name = 'p1'), 'Autre', 'someday'
+$$, '23514', null, 'three sorts only');
+
+-- After the Stratégie's validation, its owner moves it (move_marketing_action).
+create function pg_temp.new_user(p_email text) returns uuid language plpgsql as $$
+declare v_id uuid := gen_random_uuid();
+begin
+  insert into auth.users (id, instance_id, aud, role, email, email_confirmed_at, raw_user_meta_data)
+  values (v_id, '00000000-0000-0000-0000-000000000000', 'authenticated', 'authenticated',
+          p_email, now(), jsonb_build_object('first_name', split_part(p_email, '@', 1)));
+  return v_id;
+end $$;
+create function pg_temp.act_as(p_user uuid) returns void language plpgsql as $$
+begin
+  perform set_config('request.jwt.claims', json_build_object('sub', p_user, 'role', 'authenticated')::text, true);
+  execute 'set local role authenticated';
+end $$;
+grant all on ids to authenticated;
+create function pg_temp.id_of(p text) returns uuid language sql as $$ select id from ids where name = p $$;
+grant execute on function pg_temp.id_of(text) to authenticated;
+insert into ids values
+  ('director', pg_temp.new_user('ma-director-' || md5(random()::text) || '@pds.test')),
+  ('pm', pg_temp.new_user('ma-owner-' || md5(random()::text) || '@pds.test'));
+update public.memberships m set status = 'approved', role = r.role
+  from (values ('director', 'general_director'), ('pm', 'project_manager')) as r (name, role)
+ where m.person_id = (select person_id from public.accounts where id = pg_temp.id_of(r.name));
+insert into ids select 'pm_person', a.person_id from public.accounts a where a.id = pg_temp.id_of('pm');
+select pg_temp.act_as(pg_temp.id_of('director'));
+insert into ids select 'p3', public.create_project(pg_temp.id_of('org'), 'MT ' || md5(random()::text), 'content');
+insert into ids select 'a3', public.transmit_project(pg_temp.id_of('p3'), pg_temp.id_of('pm_person'));
+reset role;
+select pg_temp.act_as(pg_temp.id_of('pm'));
+select public.respond_to_assignment(pg_temp.id_of('a3'), 'accepted');
+reset role;
+update public.project_stages s set state = 'validated'
+  from public.stage_definitions d
+ where d.id = s.stage_definition_id and s.project_id = pg_temp.id_of('p3')
+   and d.key in ('framing', 'launch_strategy');
+with x as (insert into public.levers (organization_id, project_id, label, family, state, release_offset_days,
+                                      release_end_offset_days, timing_kind, no_deliverables)
+           values (pg_temp.id_of('org'), pg_temp.id_of('p3'), 'Influence', 'promotion_distribution',
+                   'selected', -14, -4, 'period', true) returning id)
+insert into ids select 'period', id from x;
+
+select pg_temp.act_as(pg_temp.id_of('pm'));
+select public.move_marketing_action('lever', pg_temp.id_of('period'), null, -10);
+reset role;
+select is((select array[release_offset_days, release_end_offset_days] from public.levers
+            where id = pg_temp.id_of('period')),
+          array[-10, 0], 'moved as a block, a period keeps its length');
+
+select pg_temp.act_as(pg_temp.id_of('pm'));
+select public.move_marketing_action('lever', pg_temp.id_of('period'), null, -10, 5);
+reset role;
+select is((select release_end_offset_days from public.levers where id = pg_temp.id_of('period')),
+          5, 'stretched, its end follows');
+
+select pg_temp.act_as(pg_temp.id_of('pm'));
+select throws_ok($$ select public.move_marketing_action('lever', pg_temp.id_of('period'), null, -10, -12) $$,
+                 '23514', 'invalid_input', 'never an end before its start');
+reset role;
+
+select pg_temp.act_as(pg_temp.id_of('pm'));
+select public.move_marketing_action('lever', pg_temp.id_of('period'), null, -10, null, 'launch');
+reset role;
+select is((select array[timing_kind, coalesce(release_end_offset_days::text, 'none')] from public.levers
+            where id = pg_temp.id_of('period')),
+          array['launch', 'none'], 'become a launch, it loses its end');
+
+select pg_temp.act_as(pg_temp.id_of('director'));
+select throws_ok($$ select public.move_marketing_action('lever', pg_temp.id_of('period'), null, -3) $$,
+                 '42501', 'not_the_project_owner', 'only its owner moves it');
+reset role;
 
 select * from finish();
 rollback;

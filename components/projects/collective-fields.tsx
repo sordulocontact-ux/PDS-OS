@@ -85,12 +85,8 @@ export function CollectiveSelectionField({
     guests: found.guests.filter((a) => !placedIds?.has(a.id)),
   };
 
-  if (selections.length === 0)
-    return (
-      <FieldFrame label={t.selection}>
-        <p className="text-xs text-muted-foreground">{t.noSelection}</p>
-      </FieldFrame>
-    );
+  // No selection in the Catalogue: nothing to offer, the field is not shown.
+  if (selections.length === 0) return null;
 
   return (
     <div className="flex flex-col gap-1">

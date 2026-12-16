@@ -72,7 +72,7 @@ export const dealCallProposalsSchema = z.object({
                 .string()
                 .default("")
                 .describe(
-                  "Pour songwriting_split seulement : author, composer, author_composer, arranger, publisher ou other ; sinon vide.",
+                  "Pour songwriting_split seulement : le rôle de l'artiste (author, composer, author_composer, arranger, adapter) sur sa ligne, publisher sur la ligne de son éditeur ; sinon vide.",
                 ),
               percent: z.string().describe("La part dite (« 50 »)."),
             }),

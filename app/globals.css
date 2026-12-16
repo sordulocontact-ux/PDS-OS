@@ -768,8 +768,12 @@
   right: calc(var(--tab-r) * -1);
 }
 /* Collé au bord du détail : le bord de la carte prolonge le sien, droit. */
-.card-tabs :is([data-tab-open], .card-tabs-ghost)[data-edge-l] > [data-tab-corner="l"],
-.card-tabs :is([data-tab-open], .card-tabs-ghost)[data-edge-r] > [data-tab-corner="r"] {
+.card-tabs
+  :is([data-tab-open], .card-tabs-ghost)[data-edge-l]
+  > [data-tab-corner="l"],
+.card-tabs
+  :is([data-tab-open], .card-tabs-ghost)[data-edge-r]
+  > [data-tab-corner="r"] {
   display: none;
 }
 .card-tabs [data-tab-detail] {
@@ -782,7 +786,7 @@
   background: var(--tab-bg);
 }
 .card-tabs [data-tab-detail]:has(> [data-tab-close]) {
-  --tab-close-room: 2.5rem;
+  --tab-close-room: 2rem;
 }
 .card-tabs [data-tab-detail][data-edge-l] {
   border-top-left-radius: 0;
@@ -866,8 +870,12 @@
   .card-tabs[data-tabs="column"] [data-tab-corner="r"]::before {
     top: 0;
   }
-  .card-tabs[data-tabs="column"] :is([data-tab-open], .card-tabs-ghost)[data-edge-t] > [data-tab-corner="l"],
-  .card-tabs[data-tabs="column"] :is([data-tab-open], .card-tabs-ghost)[data-edge-b] > [data-tab-corner="r"] {
+  .card-tabs[data-tabs="column"]
+    :is([data-tab-open], .card-tabs-ghost)[data-edge-t]
+    > [data-tab-corner="l"],
+  .card-tabs[data-tabs="column"]
+    :is([data-tab-open], .card-tabs-ghost)[data-edge-b]
+    > [data-tab-corner="r"] {
     display: none;
   }
   .card-tabs[data-tabs="column"] [data-tab-detail][data-edge-t] {
@@ -1263,6 +1271,29 @@ button[data-busy]::before {
 @keyframes busy-reveal {
   from {
     opacity: 0;
+  }
+}
+
+/* Une zone montrée par « Maintenant » (showZone, components/shell/journey/
+   show-zone.ts) : un contour bleu qui s'efface, sans bouger la mise en page. */
+.zone-flash {
+  border-radius: var(--radius-xl);
+  outline: 2px solid var(--selection);
+  outline-offset: 6px;
+  animation: zone-flash 1.6s var(--ease-out) both;
+}
+@keyframes zone-flash {
+  0%,
+  45% {
+    outline-color: var(--selection);
+  }
+  100% {
+    outline-color: transparent;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .zone-flash {
+    animation-duration: 2.4s;
   }
 }
 
@@ -1988,6 +2019,19 @@ details[open]::details-content {
   from {
     opacity: 0;
     scale: 0.6;
+  }
+}
+/* Sur téléphone, un panneau collé en bas de l'écran tient lieu de saisie
+   (conversation de brief, docs/DESIGN.md « Conversation de brief ») : la
+   bulle s'efface tant qu'il est à l'écran, comme sur la page de PO ; au-dessus
+   d'une rangée de boutons collée en bas, elle monte de sa hauteur
+   (usePoBubbleAside). */
+@media (width < 40rem) {
+  :root[data-po-bubble-aside] .po-bubble {
+    display: none;
+  }
+  :root .po-bubble {
+    translate: 0 calc(-1 * var(--po-bubble-lift, 0px));
   }
 }
 @media (prefers-reduced-motion: reduce) {

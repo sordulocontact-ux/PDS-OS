@@ -1,17 +1,15 @@
 import "server-only";
 
 import type { SupabaseClient } from "@supabase/supabase-js";
-import { z } from "zod";
-
 import { settleProposal } from "@/lib/deals/call-settle";
 import { dealFailure } from "@/lib/deals/errors";
-import { TERM_STATES, TERM_VALUES, termOf } from "@/lib/deals/terms";
+import { TERM_VALUES, WRITTEN_STATE, termOf } from "@/lib/deals/terms";
 import type { DealKind } from "@/lib/deals/types";
 import type { Database, Json } from "@/lib/supabase/database.types";
 
 /**
- * Writes every term PO read and the deal still shows as read — value and
- * state — with the caller's session (set_deal_term decides who writes and
+ * Writes every term PO read and the deal still shows as read — its value,
+ * the term written (no state chosen since 15/12/2026) — with the caller's session (set_deal_term decides who writes and
  * keeps who and when). A term read twice (two calls): the latest wins, the
  * older is set aside. Each one is checked again by its term's format; one
  * the deal no longer knows how to read stays proposed, for a person.
@@ -46,14 +44,14 @@ export async function applyTermProposals(
   let applied = 0;
   for (const row of latest.values()) {
     const term = termOf(kind, row.term_key ?? "");
-    const state = z.enum(TERM_STATES).safeParse(row.term_state);
     const value = term && TERM_VALUES[term.format].safeParse(row.value);
-    if (!term || !state.success || !value?.success) continue;
+    if (!term || !value?.success) continue;
     const { error: failed } = await supabase.rpc("set_deal_term", {
       p_deal_id: dealId,
       p_term_key: term.key,
       p_value: value.data as Json,
-      p_state: state.data,
+      // Who said it is kept on the proposal; the term is written (15/12/2026).
+      p_state: WRITTEN_STATE,
     });
     if (failed) return { ok: false, error: dealFailure("applyTerms", failed) };
     await settleProposal(supabase, row.id, "applied");

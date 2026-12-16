@@ -19,7 +19,12 @@ import { cardId, PlancheBoard } from "@/components/ui/planche/planche-board";
 import { useWriteSubmit } from "@/components/ui/use-write-submit";
 import { marketingPlanche } from "@/lib/i18n/fr/marketing-planche";
 import { moveMarketingAction } from "@/lib/marketing/actions/gestures";
-import type { PlancheType } from "@/lib/marketing/planche/types";
+import {
+  DEFAULT_TIMING,
+  endAfter,
+  type PlancheType,
+  type TimingKind,
+} from "@/lib/marketing/planche/types";
 import type { BoardView } from "@/lib/ui/planche/view";
 
 const t = marketingPlanche;
@@ -32,8 +37,9 @@ export type ActionRef = { kind: "deliverable" | "lever"; id: string };
  * Stratégie is validated (decision of 05/12/2026), a card she may move —
  * one written in the Brief as a deliverable or a lever — is dragged, moved
  * by the arrows, or opened in the panel anchored at the right: its date and
- * its release, « Ouvrir l'action » beside « Enregistrer »; « Déplacée à
- * J-12 · Annuler » after a move. Adding, removing or changing a budget
+ * its release, its sort and a period's end (12/12/2026), « Ouvrir
+ * l'action » beside « Enregistrer »; « Déplacée à J-12 · Annuler » after a
+ * move, a period dragged as a block or stretched by its grips. Adding, removing or changing a budget
  * stays a revision of the Brief.
  */
 export function MarketingPlanche({
@@ -57,14 +63,18 @@ export function MarketingPlanche({
 }) {
   const movable = (i: BoardItem) => canMove && !i.done && Boolean(refs[i.key]);
   const hrefs = Object.fromEntries(base.map((i) => [i.key, i.href ?? ""]));
-  const write = (item: BoardItem, to: BoardMove) => {
+  // A move on the board keeps its sort; the panel may change it.
+  const write = (item: BoardItem, to: BoardMove, timing?: TimingKind) => {
     const ref = refs[item.key];
     if (!ref) return Promise.resolve({ ok: false as const, error: "" });
+    const period = (timing ?? item.timing) === "period";
     return moveMarketingAction(
       projectId,
       ref,
       to.lane === "project" ? null : to.lane,
       to.offset,
+      timing,
+      period ? (to.end ?? endAfter(to.offset, null)) : null,
     );
   };
   const moves = usePlancheMoves({
@@ -91,6 +101,9 @@ export function MarketingPlanche({
         lane: item.lane,
         offset: item.offset,
         budget: "",
+        // Its sort is written here too (move_marketing_action).
+        timing: item.timing ?? DEFAULT_TIMING[item.type as PlancheType],
+        end: item.end ?? null,
       },
       nameError: false,
       typeLocked: true,
@@ -106,14 +119,21 @@ export function MarketingPlanche({
     if (!form) return;
     const item = moves.items.find((i) => i.key === form.key);
     if (!item) return;
+    const v = form.values;
     saving.run(() =>
-      write(item, { lane: form.values.lane, offset: form.values.offset }),
+      write(item, { lane: v.lane, offset: v.offset, end: v.end }, v.timing),
     );
   };
   // What the panel changes shows on its card at once.
   const items = moves.items.map((i) =>
     form && form.key === i.key
-      ? { ...i, lane: form.values.lane, offset: form.values.offset }
+      ? {
+          ...i,
+          lane: form.values.lane,
+          offset: form.values.offset,
+          timing: form.values.timing ?? i.timing,
+          end: form.values.end ?? null,
+        }
       : i,
   );
   return (

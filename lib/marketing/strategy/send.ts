@@ -49,6 +49,8 @@ export async function sendMarketingBrief(
         type: r.type,
         releaseId: r.releaseId,
         offsetDays: r.offsetDays,
+        timing: r.timing,
+        endOffsetDays: r.endOffsetDays,
         budgetCents: null,
       });
       if (!res.ok) return res;
@@ -73,6 +75,8 @@ export async function sendMarketingBrief(
         type: r.type,
         releaseId: r.releaseId,
         offsetDays: r.offsetDays,
+        timing: r.timing,
+        endOffsetDays: r.endOffsetDays,
         date: r.date,
         budgetCents: r.budgetCents,
       })),

@@ -122,6 +122,8 @@ const projectFields = {
     .transform((value) => value === "on" || value === "true"),
   mainArtistId: optionalUuid(pe.invalidMainArtist),
   selectionId: optionalUuid(pe.selectionNotFound),
+  // Who negotiates the deals of a collective's guests (15/12/2026).
+  dealNegotiatorId: optionalUuid(pe.invalidDealNegotiator),
   // The guests named without a son (drafts and calls before 03/12/2026),
   // as a selection's.
   guestArtistIds: uuidListSchema(pe.invalidGuests, 50),

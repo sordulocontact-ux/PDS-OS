@@ -10,10 +10,11 @@ import { legalParticipationsHref } from "@/lib/ui/legal-steps";
 const fr = { projectTitles, titleTracks };
 
 // « Titres » of a collective (Maël 25/11/2026): one entry, two views of
-// the same titles — « Par titre » (/tracks: each title's journeys, the way
-// into its page) and « Par artiste » (/titles: the team's recap, where the
-// titles and their artists are edited). Both pages share this head and
-// these views, so that switching view changes the table alone.
+// the same titles — « Suivi » (/titles: each title's five steps, where a
+// collective opens since 12/12/2026, and where the titles and their artists
+// are edited) and « Parcours » (/tracks: each title's journeys, the way into
+// its page). Both pages share this head and these views, so that switching
+// view changes the table alone.
 
 /**
  * The head of « Titres », the same on both views: the main artist, the
@@ -65,26 +66,27 @@ export function TitlesHeader({
   );
 }
 
-// « Par titre » (/tracks) and « Par artiste » (/titles).
+// « Suivi » (/titles), where a collective opens, then « Parcours »
+// (/tracks).
 type TitleView = "tracks" | "artists";
 
 function titleViews(projectId: string, current: TitleView) {
-  const t = fr.titleTracks.views;
+  const t = fr.projectTitles.board.views;
   return [
     {
-      href: routes.projectTracks(projectId),
-      label: t.byTitle,
-      current: current === "tracks",
+      href: routes.projectTitles(projectId),
+      label: t.steps,
+      current: current === "artists",
     },
     {
-      href: routes.projectTitles(projectId),
-      label: t.byArtist,
-      current: current === "artists",
+      href: routes.projectTracks(projectId),
+      label: t.journeys,
+      current: current === "tracks",
     },
   ];
 }
 
-/** « Par titre » and « Par artiste » above the table, each its own page. */
+/** « Suivi » and « Parcours » above the table, each its own page. */
 export function TitlesViews({
   projectId,
   current,
@@ -105,7 +107,7 @@ export function TitlesViews({
 }
 
 /** The two views alone, for a list that puts its filter button beside
- * them (« Par artiste », TitlesBoard `views`). */
+ * them (« Suivi », TitlesBoard `views`). */
 export function TitlesViewsSwitch({
   projectId,
   current,

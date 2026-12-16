@@ -112,8 +112,9 @@ insert into ids select 'd1', public.create_deal(
 select is((pg_temp.deal('d1')).project_id, pg_temp.id_of('c1'), 'the participation names the project');
 select is((pg_temp.deal('d1')).artist_id, pg_temp.id_of('nadia'), 'and the artist');
 select is((pg_temp.deal('d1')).stage, 'to_contact', 'a deal starts « à contacter »');
-select throws_ok($$ select public.create_deal(p_participation_id => pg_temp.id_of('p1')) $$,
-  '23505', 'deal_exists', 'one live deal per participation');
+-- Its deal was opened when Nadia was added (20261212100101): « Nouveau deal » takes it back.
+select is(public.create_deal(p_participation_id => pg_temp.id_of('p1')), pg_temp.id_of('d1'),
+  'one live deal per participation: opened again, it is taken back, never doubled');
 reset role;
 
 select pg_temp.act_as(pg_temp.id_of('director'));

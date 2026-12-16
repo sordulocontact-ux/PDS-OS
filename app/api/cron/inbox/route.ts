@@ -9,7 +9,7 @@ import { sendPendingPushes } from "@/lib/notifications/push";
 import { createAdminClient } from "@/lib/supabase/admin";
 
 /**
- * Every 10 minutes (pg_cron → public.poll_inbox, secrets in Vault): the
+ * Every 30 minutes of the working day (pg_cron → public.poll_inbox, secrets in Vault): the
  * replies to the authorisation requests read in PO's mailbox and filed in
  * their journal (lib/legal/clearance/inbox-replies.ts), their responsible
  * told; then the tickets and invoices sent to po+justificatifs@, filed in

@@ -44,8 +44,9 @@ export function CardTabCorners() {
 }
 
 /** The detail of the open card, named by its card. `close`: a discreet ×
- * at its top right, back to the row with nothing open (the detail's head
- * keeps room for it: `--tab-close-room`). */
+ * at its top right, back to the row with nothing open, level with the
+ * detail's first row, whose end keeps room for it (`--tab-close-room`, read
+ * by the head: `PersonCardBody`) so the two never overlap. */
 export function CardTabDetail({
   tabKey,
   label,
@@ -78,7 +79,7 @@ export function CardTabDetail({
           data-tab-close=""
           className={cn(
             buttonVariants({ variant: "ghost", size: "icon-sm" }),
-            "absolute top-3 right-3 z-[1] text-[color:var(--text-secondary)]",
+            "absolute top-5 right-3 z-[1] text-[color:var(--text-secondary)] max-sm:top-4",
           )}
         >
           <IconXmark aria-hidden className="size-4" />

@@ -1,13 +1,14 @@
 "use client";
 
 import { FieldError } from "@/components/auth/form-message";
-import { SegmentedControl } from "@/components/ui/segmented-control";
 import { CheckboxField } from "@/components/ui/checkbox-field";
+import { ChoiceCards } from "@/components/ui/choice-cards";
 import { legalFormalities } from "@/lib/i18n/fr/legal-formalities";
-import type {
-  Creator,
-  PhonoSplit,
-  Publisher,
+import {
+  DEP_DR_CHOICES,
+  type Creator,
+  type PhonoSplit,
+  type Publisher,
 } from "@/lib/legal/formalities/definition";
 import type { DossierErrors } from "@/lib/legal/formalities/field-errors";
 import { CURRENT_SHARING_RULE } from "@/lib/legal/formalities/sharing-rule";
@@ -48,19 +49,22 @@ export function DepDrField({
     // 12 px around the preview's card (Sacha, 10/11/2026: « la carte
     // au-dessus et le texte vérifié les parts sont un peu trop collés »).
     <div className="flex flex-col gap-3">
-      {/* Two choices: side by side, the chosen one's background
-          sliding (Sacha, 09/11/2026). */}
+      {/* Two choices side by side (Sacha, 09/11/2026), each said in full
+          with what it keeps: a sentence, never a sigle alone (spécification
+          PDS du 15/12/2026 § 6). */}
       <div className="flex flex-col gap-1.5">
-        <SegmentedControl
-          aria-label={label}
-          fill
-          options={Object.entries(t.depDrSegments).map(([v, l]) => ({
+        <ChoiceCards
+          name={`${id}-dep-dr`}
+          legend={label}
+          hideLegend
+          columns={2}
+          choices={DEP_DR_CHOICES.map((v) => ({
             value: v,
-            label: l,
+            label: t.depDrChoices[v].label,
+            hint: t.depDrChoices[v].hint,
           }))}
-          value={value.choice || null}
+          value={DEP_DR_CHOICES.find((v) => v === value.choice) ?? null}
           onChange={(v) =>
-            v &&
             onChange({
               choice: v,
               // The rule the preview used is kept with the dossier: a later

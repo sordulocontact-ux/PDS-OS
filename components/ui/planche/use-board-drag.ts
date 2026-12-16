@@ -9,9 +9,15 @@ import {
   type RefObject,
 } from "react";
 
-import { dayAt, xOf, type Geometry } from "@/lib/ui/planche/scale";
+import {
+  dayAt,
+  OFFSET_BOUNDS,
+  xOf,
+  type Geometry,
+} from "@/lib/ui/planche/scale";
 
 import type { BoardItem, BoardMove } from "./model";
+import { anchorOf } from "./spans";
 
 export type DragState = {
   key: string;
@@ -29,7 +35,9 @@ export type DragState = {
  * the panel moves an action. Past 5 px the card lifts, a ghost follows the
  * pointer and snaps to the day under it in the lane under it, or to « À
  * dater »; on release `onDrop` is called once, and the click that follows
- * is swallowed.
+ * is swallowed. A card snaps by its point on its day (a deadline by its
+ * right edge, a launch and a period by their left one: spans.ts); a period
+ * moves as a block, its length kept.
  */
 export function useBoardDrag({
   enabled,
@@ -52,6 +60,8 @@ export function useBoardDrag({
     dx: number;
     dy: number;
     width: number;
+    // A period dated before: its length, kept as it moves.
+    length: number | null;
     on: boolean;
   } | null>(null);
   const last = useRef<DragState | null>(null);
@@ -79,6 +89,7 @@ export function useBoardDrag({
       const s = start.current;
       if (!s) return;
       const g = geoRef.current;
+      const anchor = anchorOf(s.item, g);
       let left = x - s.dx;
       const top = y - s.dy;
       let target: BoardMove | null = null;
@@ -94,12 +105,20 @@ export function useBoardDrag({
         const track = lane?.querySelector<HTMLElement>("[data-track]");
         if (lane && track) {
           const trackLeft = track.getBoundingClientRect().left;
-          const day = dayAt(left + g.anchor - trackLeft, g);
-          target = { lane: lane.dataset.lane ?? "", offset: day };
-          left = trackLeft + xOf(day, g) - g.anchor;
+          const day = dayAt(left + anchor - trackLeft, g);
+          target = {
+            lane: lane.dataset.lane ?? "",
+            offset: day,
+            ...(s.length !== null && {
+              end: Math.min(OFFSET_BOUNDS.max, day + s.length),
+            }),
+          };
+          left = trackLeft + xOf(day, g) - anchor;
         }
       }
-      last.current = { key: s.item.key, left, top, width: g.cardWidth, target };
+      // A period keeps its own length; any other card the scale's width.
+      const width = s.item.timing === "period" ? s.width : g.cardWidth;
+      last.current = { key: s.item.key, left, top, width, target };
       setDrag(last.current);
     };
     // Against an edge of the frame, the frieze scrolls under the card (the
@@ -157,9 +176,11 @@ export function useBoardDrag({
       last.current = null;
       setDrag(null);
       if (!target) return;
-      // « À dater » keeps its lane (« Pour »).
-      const to =
-        target.offset === null ? { lane: s.item.lane, offset: null } : target;
+      // « À dater » keeps its lane (« Pour »), and a period loses its end.
+      const to: BoardMove =
+        target.offset === null
+          ? { lane: s.item.lane, offset: null, end: null }
+          : target;
       if (to.lane !== s.item.lane || to.offset !== s.item.offset)
         dropRef.current(s.item, to);
     };
@@ -203,6 +224,10 @@ export function useBoardDrag({
       dx: e.clientX - r.left,
       dy: e.clientY - r.top,
       width: r.width,
+      length:
+        item.timing === "period" && item.offset !== null && item.end != null
+          ? item.end - item.offset
+          : null,
       on: false,
     };
   };

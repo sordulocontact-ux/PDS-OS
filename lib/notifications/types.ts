@@ -208,6 +208,10 @@ export const NOTIFICATION_KINDS = [
   "deal_due_soon",
   "deal_overdue",
   "project_contracts_due",
+  // The deals of a PDS MIC (20261212100201): to the negotiator, his deal
+  // stopped as its artist left the project; nudged by the project's owner.
+  "deal_withdrawn",
+  "deal_nudged",
   // A selection of artists handed over (lot 4 of docs/pds-mic-plan.md): its
   // page in the Catalogue, no project (the subject is the selection).
   "selection_transmitted",
@@ -244,7 +248,7 @@ export type NotificationItem = {
 
 /** What a notification is about, named when its text needs it: a
  * collective's participation, its artist and title (loadParticipation
- * Subjects). */
+ * Subjects); a PDS MIC's deal, its artist and project (loadDealSubjects). */
 export type NotificationSubject = { artist: string; title: string };
 
 // The text is written here, from the kind and the linked objects: the
@@ -266,6 +270,9 @@ export function notificationText(
       about.title,
       projectTitle ?? t.aProject,
     );
+  // « Alizée Martin vous relance pour Nadia · PDS MIC #5. »
+  if (about && (kind === "deal_withdrawn" || kind === "deal_nudged"))
+    return t.deal[kind](actorName || t.someone, about.artist, about.title);
   // A selection of artists has no project: its own name, else a plain text.
   const subject =
     kind === "selection_transmitted" ? projectTitle || "" : projectTitle;

@@ -8,12 +8,8 @@
 
 import { z } from "zod";
 
-import {
-  partiesRead,
-  partiesValue,
-  splitRead,
-  splitValue,
-} from "@/lib/deals/term-shares";
+import { rightsRead, rightsValue } from "@/lib/deals/term-rights";
+import { partiesRead, partiesValue } from "@/lib/deals/term-shares";
 import type { DealKind } from "@/lib/deals/types";
 
 /** How a term's value is typed and stored. */
@@ -30,9 +26,11 @@ export type TermFormat =
   | "yesno"
   // A split between named parties, exactly 100 % (lib/deals/term-shares.ts).
   | "parties"
-  // The same, each line with its role, the Juridique's roles
-  // (legal_split_entries.role).
-  | "split"
+  // The artist's author rights and publishing (lib/deals/term-rights.ts):
+  // its role, its PHONO points out of 100, its publisher, its status; the
+  // rest « Non attribué » (spec PDS of 15/12/2026). Was « split », the
+  // work's whole split, until then.
+  | "rights"
   // A term a person added: its label and what is agreed, in words.
   | "custom";
 
@@ -43,7 +41,7 @@ export type TermDefinition = { key: string; format: TermFormat };
  * « Dossier Influence »), 18/11/2026. */
 export const DEAL_TERMS: Record<DealKind, readonly TermDefinition[]> = {
   music: [
-    { key: "songwriting_split", format: "split" },
+    { key: "songwriting_split", format: "rights" },
     { key: "master_split", format: "parties" },
     { key: "royalties", format: "percent" },
     { key: "advance", format: "money" },
@@ -105,7 +103,10 @@ export function termOf(kind: DealKind, key: string): TermDefinition | null {
   return isCustomTermKey(key) ? { key, format: "custom" } : null;
 }
 
-/** Where a term stands in the negotiation. */
+/** Where a term stands, as the database keeps it. Since 15/12/2026 only
+ * « written » or « to define » matter (Sacha: what confirms an agreement is
+ * the counterpart's answer to the deal memo): a written term is stored
+ * WRITTEN_STATE; the other values are those written before. */
 export const TERM_STATES = [
   "pds_proposal",
   "counter_proposal",
@@ -113,6 +114,11 @@ export const TERM_STATES = [
   "to_define",
 ] as const;
 export type TermState = (typeof TERM_STATES)[number];
+export const WRITTEN_STATE = "pds_proposal" satisfies TermState;
+
+/** A term with a value: anything but « to define ». */
+export const isWritten = (term: { state: TermState }) =>
+  term.state !== "to_define";
 
 // 100 % in units (ten-thousandths of a percent).
 const FULL = 1_000_000;
@@ -136,17 +142,18 @@ export const TERM_VALUES = {
     detail: z.string().trim().max(1000).nullable(),
   }),
   parties: partiesValue,
-  split: splitValue,
+  rights: rightsValue,
   custom: z.object({ label: z.string().trim().min(1).max(80), text: words }),
 } as const satisfies Record<TermFormat, z.ZodType>;
 
 /** The value of each format as it is read back: as written, or a split
  * written before 02/12/2026 or read by PO with some parties unknown
- * (lib/deals/term-shares.ts). */
+ * (lib/deals/term-shares.ts), the artist's rights read by PO in part or
+ * written as a whole split before 15/12/2026 (lib/deals/term-rights.ts). */
 export const TERM_READS = {
   ...TERM_VALUES,
   parties: partiesRead,
-  split: splitRead,
+  rights: rightsRead,
 } as const satisfies Record<TermFormat, z.ZodType>;
 
 export type TermValue<F extends TermFormat = TermFormat> = z.output<
@@ -154,7 +161,7 @@ export type TermValue<F extends TermFormat = TermFormat> = z.output<
 >;
 
 /** A term of a deal as the page reads it; never written: `value` null and
- * « to_define ». */
+ * « to_define ». `state` is never shown (15/12/2026): written or not. */
 export type DealTerm = {
   key: string;
   format: TermFormat;

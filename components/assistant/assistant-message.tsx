@@ -12,6 +12,7 @@ import { LinkChips } from "@/components/assistant/link-chips";
 import { WrittenCard } from "@/components/assistant/written-card";
 import { evidenceOf } from "@/components/assistant/tool-output";
 import { ImageGallery } from "@/components/ui/image-gallery";
+import { UserBubble } from "@/components/ui/talk/user-bubble";
 import { answeredQuestions, isAskUserPart } from "@/lib/assistant/ask-user";
 import { displayOf } from "@/lib/assistant/display";
 import { splitBatch } from "@/lib/assistant/draft-batch";
@@ -98,11 +99,7 @@ export function AssistantMessage({
           />
         )}
         <SheetChips sheets={sheets} className="justify-end" />
-        {text && (
-          <div className="rounded-2xl bg-muted px-4 py-2 text-sm whitespace-pre-wrap">
-            {text}
-          </div>
-        )}
+        {text && <UserBubble>{text}</UserBubble>}
         {/* The records it linked (« + » and « @ »), each opening its page. */}
         <LinkChips links={linksOf(message.metadata)} className="justify-end" />
       </div>

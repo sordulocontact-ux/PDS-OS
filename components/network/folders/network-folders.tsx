@@ -1,7 +1,7 @@
 import { CategoryTile } from "@/components/network/folders/category-tile";
 import { ListTile } from "@/components/network/folders/list-tile";
 import { NewListButton } from "@/components/network/lists/new-list-button";
-import { FolderTileGrid } from "@/components/ui/folder-tile";
+import { FolderTileGrid, RoundFolderRow } from "@/components/ui/folder-tile";
 import { ViewLink } from "@/components/ui/view-link";
 import { networkFolders } from "@/lib/i18n/fr/network-folders";
 import { networkCategories } from "@/lib/network/categories";
@@ -17,7 +17,7 @@ const LISTS_SHOWN = 6;
 /**
  * The Réseau's entry (Ibé, 30/11/2026, « comme Google Drive, on arrive sur
  * des dossiers et on rentre dedans »): the lists the viewer reads, then the
- * categories, one per métier. Shown while the search is empty (NetworkList).
+ * categories, one disc per family of métiers. Shown while the search is empty (NetworkList).
  */
 export function NetworkFolders({
   contacts,
@@ -74,11 +74,11 @@ export function NetworkFolders({
         >
           {t.categories.title}
         </h2>
-        <FolderTileGrid>
+        <RoundFolderRow>
           {categories.map((category) => (
             <CategoryTile key={category.id} category={category} />
           ))}
-        </FolderTileGrid>
+        </RoundFolderRow>
       </section>
     </div>
   );

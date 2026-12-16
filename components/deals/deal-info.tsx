@@ -1,9 +1,11 @@
 import type { ReactNode } from "react";
 
 import { AssignDealButton } from "@/components/deals/assign-deal-button";
+import { EMPTY_CELL } from "@/components/ui/data-table";
 import { FactRow, FactRows } from "@/components/ui/fact-row";
 import { ViewLink } from "@/components/ui/view-link";
 import { routes } from "@/lib/auth/redirects";
+import { negotiatorLabel } from "@/lib/deals/names";
 import { awaitsAccord } from "@/lib/deals/project-groups";
 import type { Deal } from "@/lib/deals/types";
 import { deals } from "@/lib/i18n/fr/deals";
@@ -104,7 +106,7 @@ export function DealInfo({
         <FactRow
           icon="person"
           label={t.assignee}
-          value={deal.assignee?.name ?? t.unassigned}
+          value={negotiatorLabel(deal, EMPTY_CELL)}
           side={
             deal.canAssign && negotiators ? (
               <AssignDealButton

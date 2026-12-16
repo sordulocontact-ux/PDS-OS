@@ -8,9 +8,7 @@ import {
   sharesProblem,
   type PartiesValue,
   type SharesProblem,
-  type SplitValue,
   type TermParty,
-  type TermShare,
 } from "@/lib/deals/term-shares";
 import type { TermValue } from "@/lib/deals/terms";
 import { dealTerms } from "@/lib/i18n/fr/deal-terms";
@@ -19,20 +17,19 @@ import {
   exactShare,
   formatShare,
   unitsOf,
-  type SplitRole,
 } from "@/lib/legal/splits/shares";
 
 const t = dealTerms;
 
-export type SplitFormat = "parties" | "split";
+// The master's share; the songwriting split was one too until 15/12/2026.
+export type SplitFormat = "parties";
 
 /** A line of the form: its party (null: to choose), the caption under its
- * name, its role (a songwriting split), its share as typed. */
+ * name, its share as typed. */
 export type ShareRow = {
   id: string;
   party: TermParty | null;
   caption: string | null;
-  role: SplitRole | null;
   share: string;
 };
 
@@ -49,30 +46,24 @@ const captionOf = (party: TermParty | null): string | null =>
 export const rowOf = (
   party: TermParty | null,
   caption: string | null = captionOf(party),
-): ShareRow => ({ id: rowId(), party, caption, role: null, share: "" });
+): ShareRow => ({ id: rowId(), party, caption, share: "" });
 
 /** The lines to start from: the value written, else PDS Records and the
- * artist for the master, the artist alone for the songwriting. A master
- * with PDS's line only (written before 02/12/2026, or PO read only it)
- * gets the artist's line, its share to give. */
+ * artist. A master with PDS's line only (written before 02/12/2026, or PO
+ * read only it) gets the artist's line, its share to give. */
 export function startRows(
   format: SplitFormat,
   value: TermValue | null,
   artist: string,
 ): ShareRow[] {
   const theArtist: TermParty = { kind: "artist", name: artist };
-  const shares = (value as PartiesValue | SplitValue | null)?.shares ?? [];
-  if (shares.length === 0)
-    return format === "parties"
-      ? [rowOf({ kind: "pds" }), rowOf(theArtist)]
-      : [{ ...rowOf(theArtist), role: "author_composer" }];
+  const shares = (value as PartiesValue | null)?.shares ?? [];
+  if (shares.length === 0) return [rowOf({ kind: "pds" }), rowOf(theArtist)];
   const rows = shares.map((s) => ({
     ...rowOf(s.party),
-    role: (s as TermShare).role ?? null,
     share: exactShare(s.units),
   }));
-  return format === "parties" &&
-    rows.length < MIN_SHARES.parties &&
+  return rows.length < MIN_SHARES[format] &&
     !rows.some((r) => r.party?.kind === "artist")
     ? [...rows, rowOf(theArtist)]
     : rows;
@@ -93,15 +84,11 @@ export function sharesFromRows(
     party: r.party,
     units: unitsOf(r.share),
   }));
-  const problem =
-    format === "split" && rows.some((r) => r.role === null)
-      ? ({ kind: "role" } as const)
-      : sharesProblem(lines, MIN_SHARES[format]);
+  const problem = sharesProblem(lines, MIN_SHARES[format]);
   if (problem) return { problem };
   const shares = rows.map((r) => ({
     party: r.party as TermParty,
     units: unitsOf(r.share) as number,
-    ...(format === "split" ? { role: r.role as SplitRole } : {}),
   }));
   return { value: { shares } as TermValue };
 }
@@ -114,8 +101,6 @@ export function sharesMessage(problem: SharesProblem): string {
       return t.errors.few(problem.min);
     case "party":
       return t.errors.party;
-    case "role":
-      return t.errors.role;
     case "share":
       return t.errors.share;
     case "twice":

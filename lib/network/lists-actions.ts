@@ -12,6 +12,7 @@ import {
   networkListRoutes,
   type NetworkListReply,
 } from "@/lib/network/lists-types";
+import { NETWORK_PICTURE_BUCKET } from "@/lib/network/picture-rules";
 import { createClient } from "@/lib/supabase/server";
 import type { WriteResult } from "@/lib/utils/write-result";
 
@@ -223,10 +224,20 @@ export async function deleteNetworkList(input: {
   if (!listId.success) return { ok: false, error: t.errors.failed };
 
   const supabase = await createClient();
+  const { data: list } = await supabase
+    .from("network_lists")
+    .select("image_path")
+    .eq("id", listId.data)
+    .maybeSingle();
   const { error } = await supabase.rpc("delete_network_list", {
     p_list_id: listId.data,
   });
   if (error) return { ok: false, error: listError("deleteNetworkList", error) };
+  // Its picture goes with it.
+  if (list?.image_path)
+    await supabase.storage
+      .from(NETWORK_PICTURE_BUCKET)
+      .remove([list.image_path]);
   refresh();
   redirect(networkListRoutes.lists);
 }

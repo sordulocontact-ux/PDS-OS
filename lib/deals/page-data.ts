@@ -48,7 +48,7 @@ export async function callFormFor(
     }),
     googleMeet: googleMeetConfigured(),
     defaultOccurredAt: nextRoundHourInput(new Date()),
-    topics: dealCallTopics(deal, terms),
+    topics: dealCallTopics(terms),
     negotiator: deal.assignee,
     // His free slots when someone else plans the call (the direction).
     slots:

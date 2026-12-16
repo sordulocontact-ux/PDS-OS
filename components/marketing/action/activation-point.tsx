@@ -6,6 +6,7 @@ import { loadLevers } from "@/lib/activations/levers";
 import { loadActivationPeople } from "@/lib/activations/people";
 import { requireApproved } from "@/lib/auth/dal";
 import { loadPublishFacts } from "@/lib/marketing/actions/publish";
+import { actionDays, actionDaysLabel } from "@/lib/marketing/actions/when";
 import { canEditProject } from "@/lib/projects/edit-access";
 import { getProject } from "@/lib/projects/queries";
 import { marketingActions } from "@/lib/i18n/fr/marketing-actions";
@@ -13,7 +14,6 @@ import type {
   ActionPoint,
   MarketingAction,
 } from "@/lib/marketing/actions/types";
-import { formatDay } from "@/lib/utils/day";
 
 import { BriefFact } from "@/components/marketing/strategy/brief-lines";
 
@@ -49,13 +49,9 @@ export async function ActivationPoint({
             ? t.view.diffusionOn
             : point.key === "publish"
               ? t.view.publishOn
-              : t.view.launchOn
+              : actionDaysLabel(action, t.view.launchOn)
         }
-        value={
-          action.date
-            ? `${formatDay(action.date)}${action.offsetDays !== null ? `, ${t.jn(action.offsetDays)}` : ""}`
-            : t.view.noDate
-        }
+        value={actionDays(action) ?? t.view.noDate}
         source={t.action.source}
       />
     </div>

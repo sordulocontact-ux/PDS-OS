@@ -6,31 +6,42 @@ import type { BoardView } from "@/lib/ui/planche/view";
 import type { BriefData } from "@/lib/marketing/strategy/brief-data";
 import type { StrategyStepData } from "@/lib/strategy/step-data";
 
+import type { TalkOrigin, TalkQuestion } from "@/lib/brief-talk/types";
+import { talkWords } from "@/lib/i18n/fr/brief-talk";
+
 import { BriefErrorsProvider, type BriefMissing } from "./brief-errors";
-import { BriefFacts } from "./brief-facts";
 import { BriefSend } from "./brief-gestures";
 import { BriefPlanche } from "./brief-planche";
 import { BriefReadDoc } from "./brief-read-doc";
+import { MarketingBriefTalk } from "./brief-talk-view";
+import { MarketingSheet } from "./marketing-sheet";
 
 const t = marketingStrategy;
 
 /**
- * The Brief de sortie on its page, as a Planche (proto briefs-moins-algo,
- * « Planche 3 », Sacha 04/12/2026): a change asked said above; the facts in
- * cards (what the Cadrage decided, read with ⓘ; the positioning and the
- * public, slots filled on the spot); the actions on the rétroplanning; then
- * « Envoyer à … » for the owner and the PDF. Who does not write, and everyone
- * once it is sent, reads it as a document (`BriefReadDoc`).
+ * The Brief de sortie on its page (proto brief-questions, Sacha 14/12/2026;
+ * the Planche of briefs-moins-algo): for the owner who writes it, PO's
+ * questions alone while they are asked (what the Cadrage decided, what PO
+ * understood of the positioning and the public, the questions), then the
+ * Brief read back, the planning as the next step (its instruction as title)
+ * and « Envoyer à … » with the PDF — a change asked said first. Who does not
+ * write yet (Stratégie not started) or any more (sent) reads the facts and
+ * the Planche; who decides reads it as a document (`BriefReadDoc`).
  */
 export function BriefView({
   projectId,
   ctx,
   brief,
   view = null,
+  talk,
+  cover,
 }: {
   projectId: string;
   ctx: StrategyStepData;
   brief: BriefData;
+  // The conversation's questions and PO's first sentence.
+  talk: { questions: TalkQuestion[]; intro: TalkOrigin };
+  cover: React.ReactNode;
   // « Planning » or « Liste » asked in the address (?vue=).
   view?: BoardView | null;
 }) {
@@ -43,10 +54,13 @@ export function BriefView({
       (r) => r.personId === ctx.access.personId && r.state === "pending",
     );
   const returned = latest?.state === "changes_requested" ? latest : null;
-  const editable = ctx.canEdit;
   // « Envoyer » only once the Stratégie is started (its « Démarrer » done):
   // before, the Brief is locked and the gesture is « Démarrer la stratégie ».
   const started = ctx.steps.find((s) => s.key === "start")?.status === "done";
+  // Written only once started: before, StepPanel makes the step inert, so
+  // « + Action » or « Écrire le positionnement » would look active and not
+  // answer (12/12/2026). Read as it will be, nothing to press.
+  const editable = ctx.canEdit && started;
   const missing: BriefMissing[] = [
     ...(!brief.positioning?.value ? (["positioning"] as const) : []),
     ...(!brief.audience.value ? (["audience"] as const) : []),
@@ -55,7 +69,7 @@ export function BriefView({
       ? (["proposals"] as const)
       : []),
   ];
-  if (latest && !editable)
+  if (latest && !ctx.canEdit)
     return (
       <BriefReadDoc
         projectId={projectId}
@@ -64,47 +78,85 @@ export function BriefView({
         document={latest}
         mineToDecide={Boolean(mineToDecide)}
         view={view}
+        cover={cover}
       />
     );
+  // Sent or validated, the Brief is read; returned or never sent, written.
+  const writing =
+    editable && !(latest && ["sent", "approved"].includes(latest.state));
+  const changeBy =
+    returned?.reviews.find((r) => r.state === "changes_requested")?.name ??
+    direction;
+  // The planning and the send: under the Brief read back once the
+  // questions are answered (`after`), never while PO asks (Sacha 14/12).
+  const undated = brief.rows.filter(
+    (r) => r.offsetDays === null && !r.date,
+  ).length;
+  const step = talkWords.marketing.planning(brief.rows.length, undated);
+  const planning = (
+    <div className="flex min-w-0 flex-col gap-6">
+      {writing && step && (
+        <h2 className="text-display-sm text-balance">{step}</h2>
+      )}
+      <BriefPlanche
+        projectId={projectId}
+        rows={brief.rows}
+        releases={brief.releases}
+        editable={editable}
+        view={view}
+      />
+      <div className="flex flex-wrap items-start gap-3">
+        {editable && (
+          <BriefSend
+            projectId={projectId}
+            label={returned ? t.todo.resend(direction) : t.todo.send(direction)}
+            missing={missing}
+          />
+        )}
+        <PdfExportButton
+          href={routes.projectMarketingPdf(projectId)}
+          fileName={t.pdf.fileName(ctx.project.title)}
+          label={t.export}
+          pendingLabel={t.pdf.pending}
+          failedLabel={t.pdf.failed}
+          variant="outline"
+        />
+      </div>
+    </div>
+  );
   return (
     <BriefErrorsProvider>
       <div className="flex min-w-0 flex-col gap-6">
-        {returned?.changeComment && (
+        {returned?.changeComment && !writing && (
           <ToneCallout tone="warning" role="note">
-            {t.note(
-              returned.reviews.find((r) => r.state === "changes_requested")
-                ?.name ?? direction,
-              returned.changeComment,
-            )}
+            {t.note(changeBy, returned.changeComment)}
           </ToneCallout>
         )}
-        <BriefFacts projectId={projectId} brief={brief} editable={editable} />
-        <BriefPlanche
-          projectId={projectId}
-          rows={brief.rows}
-          releases={brief.releases}
-          editable={editable}
-          view={view}
-        />
-        <div className="flex flex-wrap items-start gap-3">
-          {editable && started && (
-            <BriefSend
-              projectId={projectId}
-              label={
-                returned ? t.todo.resend(direction) : t.todo.send(direction)
-              }
-              missing={missing}
-            />
-          )}
-          <PdfExportButton
-            href={routes.projectMarketingPdf(projectId)}
-            fileName={t.pdf.fileName(ctx.project.title)}
-            label={t.export}
-            pendingLabel={t.pdf.pending}
-            failedLabel={t.pdf.failed}
-            variant="outline"
+        {writing ? (
+          <MarketingBriefTalk
+            projectId={projectId}
+            brief={brief}
+            questions={talk.questions}
+            intro={talk.intro}
+            lead={
+              returned?.changeComment
+                ? talkWords.thread.change(changeBy, returned.changeComment)
+                : null
+            }
+            after={planning}
+            cover={cover}
+            name={ctx.project.title}
           />
-        </div>
+        ) : (
+          <>
+            <MarketingSheet
+              brief={brief}
+              cover={cover}
+              name={ctx.project.title}
+            />
+            {planning}
+          </>
+        )}
       </div>
     </BriefErrorsProvider>
   );

@@ -142,8 +142,8 @@ function FreeSlotPicker({
 /**
  * The slot of a deal's call, in the call form (Sacha 21/11/2026: « les
  * dispos direct ici »): the business manager's free slots as in Calendly in
- * place of the day and times; « Autre horaire » gives the fields back for a
- * slot of one's own. His slots unreadable: the fields, and why.
+ * place of the day and times; no « Autre horaire » (Sacha 15/12/2026: the
+ * free slots are the choice). His slots unreadable: the fields, and why.
  */
 export function DealSlotField({
   idPrefix,
@@ -159,32 +159,17 @@ export function DealSlotField({
   errors: SlotErrors;
 }) {
   const t = fr.dealCalls.negotiation;
-  const [manual, setManual] = useState(negotiator.error);
   const missing = errors.date ?? errors.start ?? errors.end;
-  if (manual)
+  if (negotiator.error)
     return (
       <div className="flex flex-col gap-3">
-        {negotiator.error && (
-          <ToneCallout tone="warning">{t.slotsError}</ToneCallout>
-        )}
+        <ToneCallout tone="warning">{t.slotsError}</ToneCallout>
         <CallSlotFields
           idPrefix={idPrefix}
           slot={slot}
           onChange={onChange}
           errors={errors}
         />
-        {!negotiator.error && (
-          <div>
-            <Button
-              type="button"
-              variant="outline"
-              size="sm"
-              onClick={() => setManual(false)}
-            >
-              {t.back}
-            </Button>
-          </div>
-        )}
       </div>
     );
   const selected =
@@ -211,16 +196,6 @@ export function DealSlotField({
       {missing && (
         <FieldError id={`${idPrefix}-slot-error`}>{t.slotMissing}</FieldError>
       )}
-      <div>
-        <Button
-          type="button"
-          variant="outline"
-          size="sm"
-          onClick={() => setManual(true)}
-        >
-          {t.other}
-        </Button>
-      </div>
     </fieldset>
   );
 }

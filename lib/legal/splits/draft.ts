@@ -9,7 +9,6 @@ import type { SplitLine } from "@/lib/legal/splits/queries";
 import {
   FULL,
   exactShare,
-  formatShare,
   isCreatorRole,
   shareOf,
   totalUnits,
@@ -40,6 +39,9 @@ export type CreatorDraft = {
   coedition: boolean;
   // « Proposé : … », under the choice.
   source: string | null;
+  // « Issu du deal »: taken from the artist's deal (deal-import.ts); kept
+  // when its share is changed, lost when another person is picked.
+  fromDeal: boolean;
 };
 
 export type PublisherDraft = {
@@ -56,6 +58,8 @@ export type SplitDraft = {
   creators: CreatorDraft[];
   // Each publisher's part, by its key.
   publisherShares: Record<string, string>;
+  // The publishers (by key) whose line came from a deal.
+  publishersFromDeal: string[];
   note: string;
 };
 
@@ -64,7 +68,7 @@ export const HOUSE_KEY = "house";
 /** Who wrote the words / who made the music, from a creator's role: a
  * person who did both is one line (author and composer), in both lists. */
 export const isLyricRole = (role: CreatorRole | null) =>
-  role === "author" || role === "author_composer";
+  role === "author" || role === "author_composer" || role === "adapter";
 export const isMusicRole = (role: CreatorRole | null) =>
   role === "composer" || role === "arranger" || role === "author_composer";
 
@@ -76,9 +80,14 @@ export function mergeRoles(
   const lyric = isLyricRole(a) || isLyricRole(b);
   const music = isMusicRole(a) || isMusicRole(b);
   if (lyric && music) return "author_composer";
-  if (lyric) return "author";
+  if (lyric) return a === "author" || b === "author" ? "author" : "adapter";
   return a === "arranger" || b === "arranger" ? "arranger" : (a ?? b);
 }
+
+/** Two lists' lines of one person become one line, unless one adapted the
+ * words: there is no « adaptateur-compositeur » role, they stay two lines. */
+export const canMergeRoles = (a: CreatorRole | null, b: CreatorRole | null) =>
+  !((a === "adapter" && isMusicRole(b)) || (b === "adapter" && isMusicRole(a)));
 
 /** The publishers that follow from each creator's publishing: the house
  * first, then each publisher of the Réseau once. */
@@ -124,23 +133,29 @@ export function draftOf(
   const by = (line: SplitLine) =>
     publishers.filter((p) => p.represents?.includes(positionOf.get(line)!));
   const publisherShares: Record<string, string> = {};
+  const publishersFromDeal: string[] = [];
   for (const p of publishers) {
     const key = p.house ? HOUSE_KEY : `contact:${p.contactId}`;
     if (p.units > 0) publisherShares[key] = exactShare(p.units);
+    if (p.origin === "deal") publishersFromDeal.push(key);
   }
+  // A version written says who has no publisher; a proposal (a deal's
+  // publisher only, deal-import.ts) leaves the others to what PDS OS knows.
+  const decided = publishers.length > 0 && lines.some((l) => l.id !== null);
   return {
     note: "",
     publisherShares,
+    publishersFromDeal,
     creators: creators.map((line, key) => {
       const theirs = by(line);
       const other = theirs.find((p) => !p.house && p.contactId);
       const inHouse = theirs.some((p) => p.house);
-      const hint = publishers.length === 0 ? hintOf(line) : null;
+      const hint = decided || theirs.length > 0 ? null : hintOf(line);
       const mode: PublishingMode | null = other
         ? "other"
         : inHouse
           ? "house"
-          : publishers.length > 0
+          : decided
             ? "none"
             : (hint?.mode ?? null);
       return {
@@ -155,7 +170,8 @@ export function draftOf(
           ? { contactId: other.contactId!, name: other.name }
           : null,
         coedition: other ? inHouse : (hint?.coedition ?? false),
-        source: publishers.length > 0 ? null : (hint?.source ?? null),
+        source: hint?.source ?? null,
+        fromDeal: line.origin === "deal",
       };
     }),
   };
@@ -227,9 +243,11 @@ export function draftErrors(
       shareMissing = true;
       out.count += 1;
     }
+  // Under 100 %, a draft is saved with what is left to give (spec PDS of
+  // 15/12/2026, § 5); above, refused with the points too many.
   const total = totalOf(draft);
-  if (!shareMissing && total !== FULL) {
-    out.total = t.totalOff(formatShare(total));
+  if (!shareMissing && total > FULL) {
+    out.total = t.totalOver(pointsOf(total - FULL));
     out.count += 1;
   }
   if (withNote && !draft.note.trim()) {
@@ -238,6 +256,10 @@ export function draftErrors(
   }
   return out;
 }
+
+/** « 12,5 points », exact: what is left to give, or too many. */
+export const pointsOf = (units: number) =>
+  fr.legalSplits.editor.points(exactShare(units), units >= 20_000);
 
 export function totalOf(draft: SplitDraft): number {
   const publishers = publishersOf(draft.creators);
@@ -260,6 +282,7 @@ export function entriesOf(draft: SplitDraft) {
       creditId: c.creditId,
       represents: null,
       house: false,
+      origin: c.fromDeal ? ("deal" as const) : null,
     })),
     ...publishersOf(draft.creators).map((p) => ({
       name: p.name,
@@ -269,6 +292,9 @@ export function entriesOf(draft: SplitDraft) {
       creditId: null,
       represents: p.represents.map((k) => position.get(k)!),
       house: p.house,
+      origin: draft.publishersFromDeal.includes(p.key)
+        ? ("deal" as const)
+        : null,
     })),
   ];
 }

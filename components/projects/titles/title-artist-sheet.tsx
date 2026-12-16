@@ -4,7 +4,10 @@ import { IconMicrophone } from "nucleo-sharp-essential";
 import { Fragment, useState } from "react";
 
 import { IconDisc } from "@/components/icons";
-import { BoardRowMenu } from "@/components/projects/titles/board-row-menu";
+import {
+  BoardRowMenu,
+  rowNudges,
+} from "@/components/projects/titles/board-row-menu";
 import {
   creditOf,
   type BoardContext,
@@ -100,6 +103,7 @@ export function TitleArtistSheet({
             call={ctx.call}
             onTitleDialog={setDialog}
             move={moveOf ? moveOf(row) : null}
+            nudge={rowNudges(row, ctx)}
           />
         ),
       }}

@@ -4,6 +4,8 @@ import { IconUsers2 } from "nucleo-sharp-essential";
 import { useState } from "react";
 
 import { IconCompass } from "@/components/icons";
+import { bulletItems } from "@/components/ui/bullet-items";
+import { BulletText } from "@/components/ui/bullet-text";
 import { Button } from "@/components/ui/button";
 import { FactCard, FactSlot } from "@/components/ui/fact-card";
 import { Textarea } from "@/components/ui/textarea";
@@ -126,7 +128,8 @@ export function BriefTextCard({
     <FactCard
       label={f.label}
       icon={f.icon}
-      value={value}
+      value={<BulletText text={value} />}
+      prose={bulletItems(value) !== null}
       note={
         note ? (
           <span className="text-[length:var(--type-micro)] text-[color:var(--text-tertiary)]">

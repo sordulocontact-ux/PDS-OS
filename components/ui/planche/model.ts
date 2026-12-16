@@ -31,6 +31,12 @@ export type BoardItem = {
   lane: string;
   // J-n of its lane's release; null: « À dater ».
   offset: number | null;
+  // Its sort, said by its shape (12/12/2026): a deadline ends on its day, a
+  // launch starts on it, a period runs from `offset` to `end`. Undefined:
+  // a card centred on its day (the deadlines of the Cadrage, unchanged).
+  timing?: BoardTiming;
+  // A period's last day in J-n (null when « À dater »).
+  end?: number | null;
   // May be moved (dragged, the arrows of the keyboard).
   movable: boolean;
   // Being created in the panel, not written yet: dashed.
@@ -42,12 +48,21 @@ export type BoardItem = {
   // Read as the Marketing page's (its state, the larger card) while it
   // opens a panel instead of its page (its owner may move it).
   follow?: boolean;
-  state?: { text: string; mine: boolean } | null;
+  // Late: its text in red (computed by the code, never stored).
+  state?: { text: string; mine: boolean; late?: boolean } | null;
   done?: boolean;
   // Said instead of « À dater » when it has a day the axis cannot place (a
   // date without a release day to count from).
   note?: string;
 };
 
-/** A move asked: to a lane and a J-n, or to « À dater » (null). */
-export type BoardMove = { lane: string; offset: number | null };
+/** The sort of a card, by its shape (lib/marketing/planche/types.ts). */
+export type BoardTiming = "deadline" | "launch" | "period";
+
+/** A move asked: to a lane and a J-n, or to « À dater » (null); a period
+ * says its end too (moved as a block, or stretched by one of its ends). */
+export type BoardMove = {
+  lane: string;
+  offset: number | null;
+  end?: number | null;
+};

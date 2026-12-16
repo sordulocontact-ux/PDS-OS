@@ -198,6 +198,9 @@ function DealNowBlock({
           dealId={deal.id}
           page={circuit}
           toCheck={termsToCheck(data)}
+          written={terms
+            .filter((term) => term.state !== "to_define")
+            .map((term) => term.key)}
           objective={
             data.objective?.current?.status === "validated"
               ? data.objective.current

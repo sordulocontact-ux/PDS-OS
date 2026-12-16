@@ -29,7 +29,7 @@ import {
   splitDealRowGroups,
   type DealProjectHead,
 } from "@/lib/deals/list-groups";
-import { dealName } from "@/lib/deals/names";
+import { dealName, negotiatorLabel } from "@/lib/deals/names";
 import type { Deal } from "@/lib/deals/types";
 import { deals } from "@/lib/i18n/fr/deals";
 import { pdsMic } from "@/lib/i18n/fr/pds-mic";
@@ -161,7 +161,7 @@ export function DealsTable({
         )}
         {showAssignee && (
           <DataTableCell hideBelow="lg" fill>
-            {deal.assignee?.name ?? t.unassigned}
+            {negotiatorLabel(deal, EMPTY_CELL)}
           </DataTableCell>
         )}
       </DataTableRow>

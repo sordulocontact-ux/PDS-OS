@@ -110,6 +110,23 @@ export async function confirmField(
   });
 }
 
+/** « Passer » a question of a brief in conversation (14/12/2026): an empty
+ * field set aside (a rejected row), so the page coming back does not ask
+ * it again; a required one still holds the send. */
+export async function passField(
+  projectId: string,
+  deliverable: TextDeliverable,
+  fieldKey: string,
+): Promise<ActionResult> {
+  if (!fieldInput.safeParse({ projectId, deliverable, fieldKey }).success)
+    return fail("invalid_input");
+  return append(projectId, deliverable, fieldKey, {
+    value: "",
+    status: "rejected",
+    keepSource: false,
+  });
+}
+
 export async function rejectField(
   projectId: string,
   deliverable: TextDeliverable,

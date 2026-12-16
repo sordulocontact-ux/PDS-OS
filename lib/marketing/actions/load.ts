@@ -46,7 +46,9 @@ async function loadFiches(projectId: string) {
       done: FICHE_DONE.has(s.phase.phase),
       doneAt:
         approved?.decisions.at(-1)?.decidedAt ?? approved?.submittedAt ?? null,
-      actor: journey ? sheetAction(journey, { owner: ctx.owner, validator }) : null,
+      actor: journey
+        ? sheetAction(journey, { owner: ctx.owner, validator })
+        : null,
     });
   }
   return out;
@@ -76,12 +78,16 @@ async function readActions(projectId: string): Promise<MarketingAction[]> {
     loadMarketingReleases(projectId),
     supabase
       .from("levers")
-      .select("id, label, state, release_id, release_offset_days, action_type")
+      .select(
+        "id, label, state, release_id, release_offset_days, action_type, timing_kind, release_end_offset_days",
+      )
       .eq("project_id", projectId)
       .order("created_at"),
     supabase
       .from("strategy_deliverables")
-      .select("id, title, lever_id, due_date, release_id, release_offset_days, action_type")
+      .select(
+        "id, title, lever_id, due_date, release_id, release_offset_days, action_type, timing_kind, release_end_offset_days",
+      )
       .eq("project_id", projectId)
       .order("created_at"),
     supabase
@@ -121,10 +127,15 @@ async function readActions(projectId: string): Promise<MarketingAction[]> {
     strategyValidated ? loadFiches(projectId) : Promise.resolve(new Map()),
   ]);
   const failed =
-    levers.error ?? deliverables.error ?? designDeliverables.error ?? sheets.error;
+    levers.error ??
+    deliverables.error ??
+    designDeliverables.error ??
+    sheets.error;
   if (failed) console.error("loadMarketingActions:", failed.message);
 
-  const delivered = new Set((deliveries.data ?? []).map((d) => d.deliverable_id));
+  const delivered = new Set(
+    (deliveries.data ?? []).map((d) => d.deliverable_id),
+  );
   const titleOf = new Map<string, string>();
   const perDeliverable = new Map<string, string[]>();
   for (const row of scopes.data ?? [])
@@ -137,7 +148,9 @@ async function readActions(projectId: string): Promise<MarketingAction[]> {
     if (titles.length === 1) titleOf.set(id, titles[0]);
 
   // Each production opened: its journey, the one the Production computes.
-  const titleById = new Map((deliverables.data ?? []).map((d) => [d.id, d.title]));
+  const titleById = new Map(
+    (deliverables.data ?? []).map((d) => [d.id, d.title]),
+  );
   const productions = new Map<string, ProductionInput>();
   const sheetToDeliverable = new Map<string, string>();
   await Promise.all(
@@ -145,7 +158,8 @@ async function readActions(projectId: string): Promise<MarketingAction[]> {
       sheetToDeliverable.set(s.id, s.deliverable_id);
       const ctx = await journeyContext(projectId, s.deliverable_id);
       const derived = Boolean(s.derived_from_sheet_id);
-      const light = derived || isArtworkTitle(titleById.get(s.deliverable_id) ?? "");
+      const light =
+        derived || isArtworkTitle(titleById.get(s.deliverable_id) ?? "");
       productions.set(s.deliverable_id, {
         sheetId: s.id,
         steps: ctx.steps,
@@ -192,7 +206,7 @@ async function readActions(projectId: string): Promise<MarketingAction[]> {
 export const loadMarketingActions = trackedCache(
   // « -2 »: the points changed (frieze in six points, 05/12/2026); a kept
   // view of the former shape is never served again.
-  byProjectVersion("marketing-actions-5", readActions),
+  byProjectVersion("marketing-actions-6", readActions),
 );
 
 /** One action by any of its pieces' ids (its Brief line, a lever folded

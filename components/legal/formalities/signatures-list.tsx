@@ -4,6 +4,7 @@ import { Button } from "@/components/ui/button";
 import { ConfirmButton } from "@/components/ui/confirm-button";
 import { DialogButton } from "@/components/ui/dialog-button";
 import { Fold } from "@/components/ui/fold";
+import { Timestamp } from "@/components/ui/timestamp";
 import { legalFormalities } from "@/lib/i18n/fr/legal-formalities";
 import { signedReturns } from "@/lib/i18n/fr/signed-returns";
 import {
@@ -81,10 +82,20 @@ function SignedPdf({ s }: { s: Signature }) {
 }
 
 /** Under a signer's link: how they signed and the bulletin they gave
- * back, or « A signé autrement » while the version waits. */
-export function SignatureFooter(props: Gesture) {
+ * back, or « A signé autrement » while the version waits, with the day the
+ * bulletin was sent to them (`sentAt`, D6 of the 09/12/2026 meeting). */
+export function SignatureFooter({
+  sentAt = null,
+  ...props
+}: Gesture & { sentAt?: string | null }) {
   const { s, open } = props;
-  const how = signatureHow(s);
+  const how =
+    signatureHow(s) ??
+    (sentAt && open ? (
+      <span>
+        {fr.legalFormalities.page.sentOn} <Timestamp iso={sentAt} show="day" />
+      </span>
+    ) : null);
   const action =
     s.status === "signed" ? (
       <SignedPdf s={s} />

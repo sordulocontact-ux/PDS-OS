@@ -430,8 +430,6 @@ export const shell = {
         `Aucune sélection ne s'appelle « ${query} ».`,
       selectionAllSelected: "Aucune autre sélection.",
       selectionRemove: (name: string) => `Retirer ${name}`,
-      noSelection:
-        "Aucune sélection d'artistes au Catalogue : invitez les artistes sur leurs titres, ou ajoutez-les ensuite dans le projet.",
       // Under the selection chosen: who comes, and how.
       guests: (count: number) =>
         count === 1 ? "1 artiste importé" : `${count} artistes importés`,
@@ -453,20 +451,27 @@ export const shell = {
       // was created without them), beside or instead of a selection.
       guestsField: "Artistes invités",
       guestIsMain: (name: string) => `${name} est l'artiste principal.`,
-      // Each guest on their son (03/12/2026): a card per title chosen.
-      addGuest: "Invité",
-      addGuestOn: (where: string) => `Ajouter un invité sur ${where}`,
-      guestsOf: (where: string) => `Invités sur ${where}`,
-      removeGuest: (name: string, where: string) =>
-        `Retirer ${name} de ${where}`,
+      // A son chosen brings its credited artists, read only (15/12/2026).
+      sonGuests: (names: string[]) => `feat. ${names.join(", ")}`,
       removeSon: (title: string) => `Retirer ${title}`,
-      guestOnCard: (name: string) => `${name} est déjà ici.`,
-      // Where an artist already is, in the search of « + Invité ».
-      guestOn: (title: string) => `sur ${title}`,
-      guestLoose: "sans son",
-      // The only way to a title « à nommer ».
-      loose: "Sans son",
-      looseAdd: "Invité sans son",
+      // « Artistes invités »: the artists without a son (15/12/2026).
+      addGuest: "Artiste",
+      addGuestSearch: "Inviter un artiste",
+      removeGuest: (name: string) => `Retirer ${name}`,
+      guestAlready: (name: string) => `${name} est déjà invité.`,
+      guestWithSon: (name: string, sons: string) =>
+        `${name} vient avec ${sons}.`,
+      // Who negotiates the deals of the guests (15/12/2026).
+      dealNegotiator: "Négocié par",
+      dealNegotiatorPlaceholder: "Choisir qui négocie",
+      // The toast once the collective is created: its deals and who has them.
+      dealsOpened: (count: number, negotiator: string | null) => {
+        const deals = count === 1 ? "1 deal ouvert" : `${count} deals ouverts`;
+        return negotiator
+          ? `${deals}, confié${count === 1 ? "" : "s"} à ${negotiator}.`
+          : `${deals}, à confier : personne ne les négocie encore.`;
+      },
+      dealsOpenedLink: "Voir les deals",
     },
     // Creating transmits it to the chosen project manager (submitHint).
     submit: "Créer le projet",
@@ -548,6 +553,8 @@ export const shell = {
         "Un invité est sur un titre retiré du projet. Retirez-le ou placez-le sur un titre choisi.",
       selectionNotFound:
         "Cette sélection n'existe plus. Choisissez-en une autre.",
+      invalidDealNegotiator:
+        "Cette personne ne négocie pas les deals. Choisissez-en une autre.",
       notSelectionHolder:
         "Cette sélection n'est plus à vous : seuls son responsable et la direction en créent le projet.",
     },

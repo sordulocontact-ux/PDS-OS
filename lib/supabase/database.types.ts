@@ -10289,6 +10289,7 @@ export type Database = {
           id: string
           name: string
           organization_id: string
+          origin: string | null
           position: number
           represents: number[] | null
           role: string
@@ -10302,6 +10303,7 @@ export type Database = {
           id?: string
           name: string
           organization_id: string
+          origin?: string | null
           position: number
           represents?: number[] | null
           role: string
@@ -10315,6 +10317,7 @@ export type Database = {
           id?: string
           name?: string
           organization_id?: string
+          origin?: string | null
           position?: number
           represents?: number[] | null
           role?: string
@@ -10437,6 +10440,7 @@ export type Database = {
           organization_id: string
           project_id: string
           proposed_label: string | null
+          release_end_offset_days: number | null
           release_id: string | null
           release_offset_days: number | null
           review_status: string
@@ -10445,6 +10449,7 @@ export type Database = {
           source_start_seconds: number | null
           source_type: string
           state: string
+          timing_kind: string | null
           updated_at: string
         }
         Insert: {
@@ -10461,6 +10466,7 @@ export type Database = {
           organization_id: string
           project_id: string
           proposed_label?: string | null
+          release_end_offset_days?: number | null
           release_id?: string | null
           release_offset_days?: number | null
           review_status?: string
@@ -10469,6 +10475,7 @@ export type Database = {
           source_start_seconds?: number | null
           source_type?: string
           state?: string
+          timing_kind?: string | null
           updated_at?: string
         }
         Update: {
@@ -10485,6 +10492,7 @@ export type Database = {
           organization_id?: string
           project_id?: string
           proposed_label?: string | null
+          release_end_offset_days?: number | null
           release_id?: string | null
           release_offset_days?: number | null
           review_status?: string
@@ -10493,6 +10501,7 @@ export type Database = {
           source_start_seconds?: number | null
           source_type?: string
           state?: string
+          timing_kind?: string | null
           updated_at?: string
         }
         Relationships: [
@@ -14406,7 +14415,9 @@ export type Database = {
       network_lists: {
         Row: {
           created_at: string
+          icon: string | null
           id: string
+          image_path: string | null
           name: string
           organization_id: string
           owner_person_id: string
@@ -14418,7 +14429,9 @@ export type Database = {
         }
         Insert: {
           created_at?: string
+          icon?: string | null
           id?: string
+          image_path?: string | null
           name: string
           organization_id: string
           owner_person_id: string
@@ -14430,7 +14443,9 @@ export type Database = {
         }
         Update: {
           created_at?: string
+          icon?: string | null
           id?: string
+          image_path?: string | null
           name?: string
           organization_id?: string
           owner_person_id?: string
@@ -19882,8 +19897,10 @@ export type Database = {
           production_lead_days: number | null
           project_id: string
           quantity: number | null
+          release_end_offset_days: number | null
           release_id: string | null
           release_offset_days: number | null
+          timing_kind: string | null
           title: string
           updated_at: string
           upstream_risk_accepted_at: string | null
@@ -19893,6 +19910,7 @@ export type Database = {
         }
         Insert: {
           action_type?: string | null
+          release_end_offset_days?: number | null
           release_id?: string | null
           release_offset_days?: number | null
           assignee_person_id?: string | null
@@ -19907,6 +19925,7 @@ export type Database = {
           production_lead_days?: number | null
           project_id: string
           quantity?: number | null
+          timing_kind?: string | null
           title: string
           updated_at?: string
           upstream_risk_accepted_at?: string | null
@@ -19928,8 +19947,10 @@ export type Database = {
           production_lead_days?: number | null
           project_id?: string
           quantity?: number | null
+          release_end_offset_days?: number | null
           release_id?: string | null
           release_offset_days?: number | null
+          timing_kind?: string | null
           title?: string
           updated_at?: string
           upstream_risk_accepted_at?: string | null
@@ -24371,6 +24392,19 @@ export type Database = {
           title_position: number
         }[]
       }
+      // 20261212100301_edit_participation_deals.sql (added by hand).
+      edit_participation_deals: {
+        Args: {
+          p_assignee?: string
+          p_due_on?: string
+          p_note?: string
+          p_participation_ids: string[]
+          p_project_id: string
+        }
+        Returns: number
+      }
+      // 20261212100201_deal_nudge_and_stop_notice.sql (added by hand).
+      nudge_deal_negotiator: { Args: { p_deal_id: string }; Returns: undefined }
       // 20261121120101_call_planner_arranges.sql (added by hand).
       can_arrange_call: { Args: { p_call_id: string }; Returns: boolean }
       // 20261121110101_reschedule_call.sql (added by hand).
@@ -24815,6 +24849,7 @@ export type Database = {
           p_budget_cents?: number
           p_content_format_id?: string
           p_creative_person_ids?: string[]
+          p_deal_negotiator?: string
           p_due_date?: string
           p_guest_artist_ids?: string[]
           p_guest_placements?: Json
@@ -24902,6 +24937,10 @@ export type Database = {
       rename_network_list: {
         Args: { p_list_id: string; p_name: string }
         Returns: undefined
+      }
+      set_network_list_look: {
+        Args: { p_icon: string; p_image_path: string; p_list_id: string }
+        Returns: string
       }
       mark_network_list_replies: {
         Args: {
@@ -25078,6 +25117,10 @@ export type Database = {
         Returns: undefined
       }
       mark_split_confirmation_sent: {
+        Args: { p_confirmation_id: string }
+        Returns: undefined
+      }
+      remind_split_confirmation: {
         Args: { p_confirmation_id: string }
         Returns: undefined
       }
@@ -26517,7 +26560,7 @@ export type Database = {
       confirm_design_target_proposals: { Args: { p_deliverable_id: string | null; p_project_id: string }; Returns: number }
       assign_design_responsible: { Args: { p_person_id: string; p_project_id: string; p_scope: string; p_sheet_id: string | null }; Returns: string }
       assign_design_creative: { Args: { p_person_id: string; p_project_id: string; p_writes_sheets: boolean }; Returns: undefined }
-      move_marketing_action: { Args: { p_id: string; p_kind: string; p_offset_days: number | null; p_release_id: string | null }; Returns: undefined }
+      move_marketing_action: { Args: { p_end_offset_days?: number | null; p_id: string; p_kind: string; p_offset_days: number | null; p_release_id: string | null; p_timing_kind?: string | null }; Returns: undefined }
       set_design_validators: { Args: { p_people: string[]; p_project_id: string; p_scope: string; p_sheet_id: string | null }; Returns: undefined }
       set_design_validation_mode: { Args: { p_mode: string; p_project_id: string }; Returns: undefined }
       design_is_done: { Args: { p_project_id: string }; Returns: boolean }

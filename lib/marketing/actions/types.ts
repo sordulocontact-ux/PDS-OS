@@ -4,6 +4,7 @@
 // (the Brief's line, its Fiche, its production, its activation), never a
 // table of its own. Client-safe.
 
+import type { TimingKind } from "@/lib/marketing/planche/types";
 import type { JourneyActor, JourneyStatus } from "@/lib/ui/journey";
 
 /** With a content to produce (Fiche → production → publication →
@@ -79,6 +80,11 @@ export type MarketingAction = {
   offsetDays: number | null;
   // ISO day: its release's date + its offset, else the date it carries.
   date: string | null;
+  // Its sort (timingOf: chosen, else its type's) and, for a period, its
+  // end in J-n of the same release and its day (12/12/2026).
+  timing: TimingKind;
+  endOffsetDays: number | null;
+  endDate: string | null;
   // Its estimate in the Brief (budget lines), and the approved quote that
   // replaces it once there.
   estimateCents: number;
@@ -100,8 +106,9 @@ export type MarketingAction = {
 
 /** What an action costs in the one computation of the rest: its approved
  * quote, else its estimate. */
-export const costOf = (a: Pick<MarketingAction, "estimateCents" | "quoteCents">) =>
-  a.quoteCents ?? a.estimateCents;
+export const costOf = (
+  a: Pick<MarketingAction, "estimateCents" | "quoteCents">,
+) => a.quoteCents ?? a.estimateCents;
 
 /** An action already started: its Fiche, its production (or its quote) or
  * its activation exists. Its type is then said, never changed (the Planche
@@ -111,7 +118,7 @@ export const actionStarted = (
 ) =>
   Boolean(
     a.refs.designSheetId ||
-      a.refs.productionSheetId ||
-      a.refs.activationId ||
-      a.quoteCents !== null,
+    a.refs.productionSheetId ||
+    a.refs.activationId ||
+    a.quoteCents !== null,
   );

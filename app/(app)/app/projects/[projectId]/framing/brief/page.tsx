@@ -1,28 +1,33 @@
 import { notFound } from "next/navigation";
 
-import { BriefFormView } from "@/components/framing/brief/brief-form-view";
 import { BriefDecide } from "@/components/framing/brief/brief-decide";
+import { BriefNotes } from "@/components/framing/brief/brief-notes";
 import { BriefRead } from "@/components/framing/brief/brief-read";
+import { BriefTalkView } from "@/components/framing/brief/brief-talk-view";
+import { BriefVersionsFold } from "@/components/framing/brief/brief-versions-fold";
 import { BriefVersionDoc } from "@/components/framing/brief/brief-version-doc";
 import { FramingStepFrame } from "@/components/framing/framing-step-frame";
 import { BriefActions } from "@/components/framing/guide/brief-actions";
 import { BriefRequestsSection } from "@/components/framing/requests/brief-requests-section";
 import { BriefDocument } from "@/components/ui/brief-document";
-import { Fold } from "@/components/ui/fold";
+import { ProjectCover } from "@/components/projects/project-cover";
 import { ToneCallout } from "@/components/ui/tone-callout";
 import { can } from "@/lib/auth/access";
 import { routes } from "@/lib/auth/redirects";
 import {
-  fieldOf,
   isBriefFieldKey,
   modelFromSnapshot,
   type BriefFieldKey,
 } from "@/lib/framing/brief-form";
+import { framingTalkQuestions } from "@/lib/framing/brief-talk";
+import { loadFramingTalk } from "@/lib/framing/brief-talk-load";
 import { briefFileName } from "@/lib/framing/brief-pdf";
 import { loadBriefRequests } from "@/lib/framing/brief-requests";
 import { briefChanges, snapshotOf } from "@/lib/framing/brief-snapshot";
 import { framingJourneyContext } from "@/lib/framing/journey-context";
 import { fr } from "@/lib/i18n/fr";
+import { projectCoverUrls } from "@/lib/projects/covers";
+import { projectKindLabel } from "@/lib/projects/labels";
 import { briefVersionTone } from "@/lib/ui/state-tones";
 
 const first = (value: string | string[] | undefined) =>
@@ -36,15 +41,13 @@ const LINE_OF: Record<string, BriefFieldKey> = {
 };
 
 /**
- * Cadrage › Brief de cadrage (proto « cadrage-simple.html » v2, Sacha
- * 04/12/2026): the Brief IS the form, a Planche of cards (Sacha 04/12: « en
- * planche comme le marketing »). Its author reads one card per fact, what
- * PDS OS knows already there (creation, Catalogue, Réseau, the exchange),
- * opens a card to change it, places the deadlines on the axis of the days
- * and sends it in one gesture.
- * The direction reads the version sent as a document, on the same page,
- * and decides at its bottom. Once sent or validated, everyone reads the
- * document; the versions before are folded.
+ * Cadrage › Brief de cadrage (proto brief-questions.html, version 13, Sacha
+ * 14/12/2026): its author writes it in conversation with PO — the recap of
+ * what PO understood (the exchange, notes, the creation), its questions one
+ * at a time, the Brief read back at the end, sent in one gesture.
+ * The direction reads the version sent as the same document, on the same
+ * page, and decides at its bottom. Once sent or validated, everyone reads
+ * the document; the versions before are folded.
  */
 export default async function FramingBriefPage({
   params,
@@ -64,7 +67,44 @@ export default async function FramingBriefPage({
     loadBriefRequests(projectId),
   ]);
   if (!ctx) notFound();
-  const { k, stage, canEdit, access, project, model } = ctx;
+  const { k, stage, canEdit, access, project } = ctx;
+  const [talk, covers] = await Promise.all([
+    loadFramingTalk(ctx),
+    projectCoverUrls(
+      [
+        {
+          id: project.id,
+          coverPath: project.coverPath,
+          firstMasterId: project.masters[0]?.id ?? null,
+        },
+      ],
+      "thumb",
+    ),
+  ]);
+  // The Brief as the conversation reads it (fresh when the kept view
+  // missed a write of the same gesture).
+  const model = talk.model;
+  // The Brief read back: the project's cover and name, its kind.
+  const sheet = {
+    cover: (
+      <ProjectCover
+        title={project.title}
+        url={covers.get(project.id) ?? null}
+        size="md"
+      />
+    ),
+    name: project.title,
+    kind: fr.talkWords.framing.kind([
+      projectKindLabel({
+        type: project.type,
+        musicFormat: project.musicFormat,
+        contentFormatName: project.contentFormat?.name ?? null,
+      }),
+      ...(k.titles.length > 1
+        ? [fr.talkWords.framing.titles(k.titles.length)]
+        : []),
+    ]),
+  };
   const t = fr.framingBrief;
   const ti = fr.framingIntel;
   const requests = loadedRequests ?? [];
@@ -105,23 +145,25 @@ export default async function FramingBriefPage({
   else if (writes) {
     const returned = latest?.state === "changes_requested" ? latest : null;
     body = (
-      <div className="flex flex-col gap-5">
-        {returned?.change_comment && (
-          <ToneCallout tone="warning" role="note">
-            {t.note(
-              returned.decidedByName ?? validatorName,
-              returned.change_comment,
-            )}
-          </ToneCallout>
-        )}
-        <BriefFormView
-          projectId={projectId}
-          model={model}
-          validatorName={validatorName}
-          resend={Boolean(returned)}
-          initialOpen={initialOpen}
-        />
-      </div>
+      <BriefTalkView
+        projectId={projectId}
+        model={model}
+        questions={framingTalkQuestions(model, talk.facts)}
+        intro={talk.intro}
+        lead={
+          returned?.change_comment
+            ? fr.talkWords.thread.change(
+                returned.decidedByName ?? validatorName,
+                returned.change_comment,
+              )
+            : null
+        }
+        initialKey={initialOpen}
+        validatorName={validatorName}
+        resend={Boolean(returned)}
+        {...sheet}
+        head={<BriefNotes projectId={projectId} />}
+      />
     );
   } else if (shown) {
     const snap = snapshotOf(shown.content);
@@ -147,28 +189,17 @@ export default async function FramingBriefPage({
       <BriefDecide projectId={projectId} validationId={pending.id} />
     ) : null;
     const title = t.versionTitle(shown.version);
-    // Sent or validated, the Cadrage is frozen (RLS): its deadlines are the
-    // version's, placed on the Planche; a version sent back reads as sent.
-    const live = fieldOf(model, "target_date")?.editor;
-    const frozen =
-      shown === latest && shown.state !== "changes_requested"
-        ? {
-            items: k.deadlines,
-            release: live?.kind === "date" ? live.value : null,
-          }
-        : null;
     // A version sent before 04/12/2026 has no lines of the form: it reads
     // as it was sent, by its six dimensions.
     body = snap?.brief ? (
       <BriefRead
-        projectId={projectId}
         model={modelFromSnapshot(snap.brief)}
         title={title}
         status={status}
         actions={actions}
         changes={changesOf()}
         footer={footer}
-        deadlines={frozen}
+        {...sheet}
       />
     ) : snap ? (
       <BriefDocument
@@ -187,45 +218,19 @@ export default async function FramingBriefPage({
       <div className="flex flex-col gap-4">
         <ToneCallout tone="neutral">{t.legacy}</ToneCallout>
         <BriefRead
-          projectId={projectId}
           model={{ ...model, missing: [] }}
           title={fr.framingJourney.steps.brief.title}
           status={{
             tone: briefVersionTone.approved ?? "success",
             label: ti.brief.states.approved,
           }}
+          {...sheet}
         />
       </div>
     );
 
   // Every version but the one shown, folded, with the direction's return.
   const older = sent.filter((b) => b !== shown);
-  const previous = older.length > 0 && (
-    <Fold summary={t.previous(older.length)}>
-      <ul className="flex flex-col gap-2">
-        {older.map((b) => (
-          <li
-            key={b.id}
-            className="flex flex-col gap-1 rounded-lg border border-[color:var(--border-hairline)] bg-card px-3 py-3 text-body-sm"
-          >
-            <span>
-              <span className="font-semibold">{t.versionTitle(b.version)}</span>
-              <span className="text-[color:var(--text-secondary)]">
-                {" · "}
-                {(ti.brief.states as Record<string, string>)[b.state] ??
-                  b.state}
-              </span>
-            </span>
-            {b.change_comment && (
-              <span className="text-caption text-[color:var(--text-secondary)]">
-                {t.note(b.decidedByName ?? "—", b.change_comment)}
-              </span>
-            )}
-          </li>
-        ))}
-      </ul>
-    </Fold>
-  );
 
   return (
     <FramingStepFrame projectId={projectId} stepKey="brief">
@@ -244,7 +249,7 @@ export default async function FramingBriefPage({
           canAnswer={canEdit && working}
           viewerPersonId={access.personId}
         />
-        {previous}
+        <BriefVersionsFold versions={older} />
       </div>
     </FramingStepFrame>
   );

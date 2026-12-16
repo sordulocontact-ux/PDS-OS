@@ -9,10 +9,7 @@ export const dealCalls = {
   prepare: {
     title: (name: string) => `Call · ${name}`,
     agendaTitle: "Ordre du jour",
-    contextTopic: "Où en est le deal",
-    contextStage: (stage: string) => `Étape : ${stage}`,
-    lastSaid: (state: string, value: string) => `${state} : ${value}`,
-    nothingToNegotiate: "Tous les termes sont confirmés.",
+    nothingToNegotiate: "Tous les termes sont écrits.",
     cancel: "Annuler",
   },
   // « Caler le call » (Ibé 18/11/2026): the project's owner plans the call
@@ -25,8 +22,6 @@ export const dealCalls = {
     another: "Caler un autre call",
     // In the head of « Calls » (Sacha 23/11/2026): one call among others.
     one: "Caler un call",
-    description: (who: string | null) =>
-      `Avec ${who ?? "le business manager"} et le manager de l'artiste.`,
     who: "Business manager",
     noNegotiator:
       "Aucun membre ne négocie : la direction donne le poste de business manager dans Équipe.",
@@ -35,8 +30,6 @@ export const dealCalls = {
     slotsError: "Ses créneaux n'ont pas pu être lus.",
     slotsOf: (day: string) => `Créneaux du ${day}`,
     slot: (day: string, hour: string) => `${day} à ${hour}`,
-    other: "Autre horaire",
-    back: "Créneaux libres",
     slotMissing: "Choisissez un créneau.",
     titlePlaceholder: "Call avec le manager",
     submit: "Caler le call",
@@ -51,8 +44,7 @@ export const dealCalls = {
     // The call a passage comes from, opening its transcript (ProposalSource).
     call: (call: string, day: string) => `${call}, ${day}`,
     said: (who: string) => `${who} :`,
-    term: (label: string, value: string, state: string) =>
-      `${label} : ${value} (${state})`,
+    term: (label: string, value: string) => `${label} : ${value}`,
     // Under the section « Prochaine action »: not said again (Sacha
     // 23/11/2026).
     next: (action: string, day: string | null) =>

@@ -225,8 +225,14 @@ Demande de Sacha : « je voudrais pouvoir ajouter une image dans une conversatio
   second « Valider » ou le même tableau redemandé n'ajoutent donc rien.
 - **Les questions de PO : `ask_user` (Sacha, 07/12/2026 : « comme Claude, la fenêtre qui remplace le chat »)** : outil
   sans `execute` (`lib/assistant/ask-user-tool.ts`) : une question, 2 à 4 réponses. Le tour s'arrête dessus ;
-  `QuestionOrComposer` (`components/assistant/question-panel.tsx`) met `QuestionPanel` à la place de l'input (page PO
-  et bulle) : les réponses en boutons, « Autre réponse… ». La réponse part par `addToolOutput` et le `Chat` renvoie
+  `QuestionOrComposer` (`components/assistant/question-panel.tsx`) met `AskUserPanel` à la place de l'input (page PO
+  et bulle) : **le `QuestionPanel` partagé avec les briefs en conversation** (`components/ui/question-panel/`,
+  14/12/2026) — les réponses en lignes numérotées (chiffres au clavier, ↑↓, Entrée), « Autre réponse… » en ligne
+  crayon avec « Répondre » (un envoi vide dit « Écrivez votre réponse. », jamais un bouton grisé). **Ni compteur, ni
+  « Passer », ni croix** pour `ask_user` : PO ne pose une question que s'il ne peut pas avancer sans elle (règle
+  ci-dessous), la passer laisserait le tour sans suite ; écrire autre chose dans la saisie reste possible une fois la
+  réponse donnée. Les briefs (Cadrage, Brief de sortie) utilisent le même panneau avec compteur, « Passer », étapes et
+  croix (`docs/DESIGN.md` « Conversation de brief ») ; leurs questions sont décidées par le code, pas par le modèle. La réponse part par `addToolOutput` et le `Chat` renvoie
   aussitôt (`sendAutomaticallyWhen: answeredQuestionWaiting`, `lib/assistant/ask-user.ts` : seulement quand la réponse
   se termine sur une question répondue, jamais une boucle sur d'autres outils). Dans le fil, la question reste avec la
   réponse en une ligne. Une question restée sans réponse est ignorée à l'envoi (`ignoreIncompleteToolCalls`). Règle

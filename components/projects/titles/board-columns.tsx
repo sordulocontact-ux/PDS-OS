@@ -2,11 +2,6 @@ import type { ReactNode } from "react";
 
 import {
   DistributionCell,
-  Empty,
-  MixCell,
-  ReleaseCell,
-  SECONDARY,
-  Text,
   TitleCell,
 } from "@/components/projects/titles/board-cells";
 import type {
@@ -14,22 +9,29 @@ import type {
   BoardRow,
 } from "@/components/projects/titles/board-rows";
 import {
-  AccordCell,
-  ContactStatePill,
-  ContractFacts,
-  FichePill,
-  muted,
-} from "@/components/projects/titles/recap-facts";
+  ContractStepCell,
+  DeclarationCell,
+  NegotiationCell,
+  SoundPill,
+} from "@/components/projects/titles/board-step-cells";
 import { projectTitles } from "@/lib/i18n/fr/project-titles";
 import type { TitleRecap } from "@/lib/projects/recap-rules";
+import {
+  NO_TITLE_STEPS,
+  type TitleSteps,
+} from "@/lib/projects/title-lines-steps-rules";
 import type { ColumnIcon } from "@/lib/ui/column-icons";
 
-// The columns of « Titres » par artiste after Artiste, the columns of Ibé's
-// Excel (Sacha 27/11/2026: one fact a column with its icon, every state a
-// dot and its word, nothing edited in a cell), shared by the board's table
-// and phone cards (TitlesBoard) and the overview's compact recap
+// The columns of « Titres » after Artiste (Ibé 09/12/2026, D9; Sacha
+// 11/12/2026): the title, then its five steps in the path's order —
+// Négociation, Contrat, Son, Déclaration, Distribution — each a dot and its
+// word to its page (board-step-cells.tsx). Nothing else: the five steps are
+// read at a glance, without scrolling, at 1280 px with both sidebars open
+// (12/12/2026); Statut, Contact, Téléphone, Rôle, Notes, Taux, Fiche,
+// Sortie and Beatmaker are read in the side sheet. Shared by the board's
+// table and phone cards (TitlesBoard) and the compact recap
 // (TitlesRecapCompact): the same cells, the same states. Each cell says one
-// thing on one line; a state opens its module. No hook: rendered on the
+// thing on one line; nothing is edited in a cell. No hook: rendered on the
 // server too.
 
 const fr = { projectTitles };
@@ -40,33 +42,34 @@ export type BoardColumn = {
   key: string;
   label: string;
   icon: ColumnIcon;
-  // The compact recap only: hidden under a breakpoint (the board scrolls
-  // sideways instead, nothing hidden).
+  // The compact recap only: hidden under a breakpoint.
   hideBelow?: Hide;
   // Shares what is left of the width (the compact recap's title).
   fill?: boolean;
   // Its width, on the head and each cell, wide enough for its head (icon,
-  // label, sort arrow) never to be cut; its text cut instead. Literal
-  // classes: Tailwind only generates what it reads in full.
+  // label) never to be cut; its text cut instead. Literal classes: Tailwind
+  // only generates what it reads in full.
   className: string;
   cell: (row: BoardRow) => ReactNode;
 };
 
+// The widths, padding included (border-box), computed for 1280 px with
+// both sidebars open (12/12/2026): the board's frame is 932 px (1280 − 68 −
+// 200 of sidebars − 2 × 40 of page margins), 930 inside its border, about
+// 8 for the column rules. Artiste 132 (board-table.tsx) + Titre 128 +
+// Négociation 124 + Contrat 108 + Son 132 + Déclaration 120 + Distribution
+// 120 + « ⋯ » 56 = 920. Each head (16 px icon, 6 px gap, its word) fits;
+// the cells' padding narrowed to 10 px a side (`px-2.5`), so that the
+// longest usual states fit too (« Mix V2 à valider », « Négociation »).
+// Rarer long ones (« Contractualisation », « À contresigner ») are cut by
+// « … », whole on hover.
 const W = {
-  role: "w-32 min-w-32 max-w-32",
-  title: "w-64 min-w-64 max-w-64",
-  status: "w-36 min-w-36 max-w-36",
-  contact: "w-44 min-w-44 max-w-44",
-  phone: "w-40 min-w-40 max-w-40",
-  accord: "w-44 min-w-44 max-w-44",
-  rate: "w-28 min-w-28 max-w-28",
-  fiche: "w-36 min-w-36 max-w-36",
-  contract: "w-36 min-w-36 max-w-36",
-  mix: "w-40 min-w-40 max-w-40",
-  release: "w-32 min-w-32 max-w-32",
-  distribution: "w-44 min-w-44 max-w-44",
-  beatmaker: "w-44 min-w-44 max-w-44",
-  note: "w-64 min-w-64 max-w-64",
+  title: "px-2.5 w-32 min-w-32 max-w-32",
+  negotiation: "px-2.5 w-31 min-w-31 max-w-31",
+  contract: "px-2.5 w-27 min-w-27 max-w-27",
+  sound: "px-2.5 w-33 min-w-33 max-w-33",
+  declaration: "px-2.5 w-30 min-w-30 max-w-30",
+  distribution: "px-2.5 w-30 min-w-30 max-w-30",
 } as const;
 
 // The names of the compact recap (Artiste, Titre) share what is left, cut
@@ -74,50 +77,38 @@ const W = {
 export const NAME_COLUMN = "min-w-36 max-w-0";
 
 /**
- * The columns after Artiste, as the reader may read them. The board:
- * Rôle when the rows do not all have the same (`roles`), Titre, Statut,
- * Contact, Téléphone, Accord and Taux when the reader sees deals, Fiche and
- * Contrat with manage_legal, Mix, Sortie, Distribution once the project has
- * the workflow (`links.distribution`), Beatmaker, Notes (`notes`, none on
- * an overview). The compact recap (`compact`): Titre (none on a title's
- * page, `title` false), Statut, Accord, Fiche, Contrat, Mix, hidden under
- * a breakpoint.
+ * The columns after Artiste, as the reader may read them. The board: Titre;
+ * Négociation when the reader sees deals; Contrat with manage_legal; Son;
+ * Déclaration once the steps carry it (manage_legal and a Juridique,
+ * `steps.declaration`); Distribution once the project has the workflow
+ * (`links.distribution`). The compact recap (`compact`): Titre (none on a title's page,
+ * `title` false), Négociation, Contrat, Son, hidden under a breakpoint.
  */
 export function boardColumns({
   recap,
   projectId,
   links,
-  roles = false,
+  steps = NO_TITLE_STEPS,
   title = true,
-  notes = false,
   compact = false,
   today,
 }: {
   recap: Pick<TitleRecap, "dealReach" | "canReadLegal">;
   projectId: string;
   links: BoardLinks;
-  roles?: boolean;
+  // The deadlines, sessions and Déclaration of the steps (loadTitleSteps).
+  steps?: TitleSteps;
   title?: boolean;
-  notes?: boolean;
   compact?: boolean;
-  // Paris's day: a deal's date limit passed (AccordCell).
+  // Paris's day: a step's date limit passed.
   today: string;
 }): BoardColumn[] {
   const c = fr.projectTitles.recap.columns;
-  const t = fr.projectTitles;
-  const accord = recap.dealReach !== "none";
+  const s = fr.projectTitles.board.steps;
+  const deals = recap.dealReach !== "none";
   const legal = recap.canReadLegal;
   const board = !compact;
   const columns: (BoardColumn | false)[] = [
-    roles && {
-      key: "role",
-      label: c.role,
-      icon: "role",
-      className: W.role,
-      cell: ({ participation: p }) => (
-        <Text className={SECONDARY}>{p && t.participations.roles[p.role]}</Text>
-      ),
-    },
     title && {
       key: "title",
       label: c.title,
@@ -129,130 +120,44 @@ export function boardColumns({
         <TitleCell row={row} projectId={projectId} links={links} />
       ),
     },
-    {
-      key: "status",
-      label: c.status,
-      icon: "status",
-      hideBelow: compact ? "sm" : undefined,
-      className: W.status,
-      cell: ({ participation: p }) =>
-        p ? <ContactStatePill status={p.status} /> : <Empty />,
-    },
-    board && {
-      key: "contact",
-      label: c.contact,
-      icon: "contact",
-      className: W.contact,
-      cell: ({ participation: p }) => <Text>{p?.recap.contact?.name}</Text>,
-    },
-    board && {
-      key: "phone",
-      label: c.phone,
-      icon: "phone",
-      className: W.phone,
-      cell: ({ participation: p }) =>
-        p?.recap.contact?.hidden ? (
-          <Text className={muted}>{t.recap.contact.hidden}</Text>
-        ) : (
-          <Text className={SECONDARY}>{p?.recap.contact?.phone}</Text>
-        ),
-    },
-    accord && {
-      key: "accord",
-      label: c.accord,
+    deals && {
+      key: "negotiation",
+      label: s.negotiation,
       icon: "deal",
-      hideBelow: compact ? "xl" : undefined,
-      className: W.accord,
-      cell: ({ participation: p }) =>
-        p?.recap.accord ? (
-          <AccordCell
-            accord={p.recap.accord}
-            artist={p.artist.name}
-            today={today}
-          />
-        ) : (
-          <Empty />
-        ),
-    },
-    accord &&
-      board && {
-        key: "rate",
-        label: c.rate,
-        icon: "rate",
-        className: W.rate,
-        cell: ({ participation: p }) => (
-          <Text className={SECONDARY}>{p?.recap.accord?.rate}</Text>
-        ),
-      },
-    legal && {
-      key: "fiche",
-      label: c.ficheShort,
-      icon: "fiche",
-      hideBelow: compact ? "xl" : undefined,
-      className: W.fiche,
-      cell: ({ participation: p }) =>
-        p?.recap.fiche ? (
-          <FichePill fiche={p.recap.fiche} name={p.artist.name} />
-        ) : (
-          <Empty />
-        ),
+      className: W.negotiation,
+      cell: (row) => <NegotiationCell row={row} steps={steps} today={today} />,
     },
     legal && {
       key: "contract",
-      label: c.contract,
+      label: s.contract,
       icon: "contract",
-      hideBelow: compact ? "xl" : undefined,
+      hideBelow: compact ? "lg" : undefined,
       className: W.contract,
-      cell: ({ participation: p }) =>
-        p?.recap.contract ? (
-          <ContractFacts contract={p.recap.contract} />
-        ) : (
-          <Empty />
-        ),
+      cell: (row) => <ContractStepCell row={row} steps={steps} today={today} />,
     },
     {
-      key: "mix",
-      label: c.mix,
+      key: "sound",
+      label: s.sound,
       icon: "audio",
       hideBelow: compact ? "xl" : undefined,
-      className: W.mix,
-      cell: (row) => <MixCell row={row} links={links} />,
+      className: W.sound,
+      cell: (row) => <SoundPill row={row} links={links} steps={steps} />,
     },
-    board && {
-      key: "release",
-      label: c.release,
-      icon: "release",
-      className: W.release,
-      cell: (row) => <ReleaseCell row={row} />,
-    },
+    board &&
+      steps.declaration !== null && {
+        key: "declaration",
+        label: s.declaration,
+        icon: "decision",
+        className: W.declaration,
+        cell: (row) => <DeclarationCell row={row} steps={steps} />,
+      },
     board &&
       links.distribution !== null && {
         key: "distribution",
-        label: c.distribution,
+        label: s.distribution,
         icon: "distribution",
         className: W.distribution,
         cell: (row) => <DistributionCell row={row} links={links} />,
-      },
-    board && {
-      key: "beatmaker",
-      label: c.beatmaker,
-      icon: "people",
-      className: W.beatmaker,
-      cell: ({ title: tt }) => (
-        <Text className={SECONDARY}>
-          {tt.recap.beatmakers.map((person) => person.name).join(", ")}
-        </Text>
-      ),
-    },
-    board &&
-      notes && {
-        key: "note",
-        label: c.note,
-        icon: "note",
-        className: W.note,
-        cell: ({ participation: p }) => (
-          <Text className={SECONDARY}>{p?.recap.note}</Text>
-        ),
       },
   ];
   return columns.filter((column) => column !== false);

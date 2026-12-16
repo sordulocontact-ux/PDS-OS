@@ -63,7 +63,6 @@ export function TermCustomForm({
         ? setDealTerm({
             dealId,
             key: term.key,
-            state: "confirmed",
             value: { label, text },
           })
         : addCustomDealTerm({ dealId, label, text }),
@@ -118,7 +117,6 @@ export function TermCustomForm({
               const result = await setDealTerm({
                 dealId,
                 key: term.key,
-                state: "to_define",
                 value: null,
               });
               if (result.ok) onDone();

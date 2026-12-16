@@ -85,7 +85,7 @@ export const legalFormalities = {
     iswc: "Seulement s'il est déjà connu : jamais inventé.",
     territories: "« Monde », ou les territoires exacts de la cession.",
     dep_dr:
-      "DEP : droits d'exécution publique (radio, télé, concerts, lieux publics). DR : droits de reproduction (disques, streaming). Ils suivent les parts Phono, ou se partagent à égalité dans chaque catégorie (auteurs, compositeurs, éditeurs), comme le prévoit le Règlement général de la SACEM. Un choix explicite, jamais déduit.",
+      "DEP : droits d'exécution publique (radio, télé, concerts, lieux publics). DR : droits de reproduction (disques, streaming). Les catégories (auteurs, compositeurs, éditeurs) et la part de chacune restent celles du Règlement général de la SACEM : seul le partage entre les personnes d'une même catégorie se choisit. Un choix explicite, jamais déduit.",
     creators:
       "Chaque personne qui a écrit, composé ou interprété le titre, choisie dans le Réseau : son identité et son IPI viennent de sa fiche. Dites ses rôles ; les parts se répartissent ensuite par catégorie, en « 4. Répartition ». Cinq créateurs au plus sur le bulletin.",
     phonoFromSplit:
@@ -135,8 +135,9 @@ export const legalFormalities = {
     // read beside a third of the DEP each looked like a lie (07/12/2026).
     depDr: {
       follow_phono:
-        "DEP et DR : entre catégories selon le Règlement général, dans chaque catégorie comme les parts Phono.",
-      statutory: "DEP et DR : partage égal du Règlement général de la SACEM.",
+        "DEP et DR : entre catégories selon le Règlement général, au sein de chaque catégorie les mêmes proportions que la répartition PHONO.",
+      statutory:
+        "DEP et DR : entre catégories selon le Règlement général, à parts égales au sein de chaque catégorie.",
     } as Record<string, string>,
     firstOn: (day: string) => `Première exploitation le ${day}`,
     territories: (where: string) => `territoires : ${where}`,
@@ -155,15 +156,19 @@ export const legalFormalities = {
     arranger: "Arrangeur",
     adapter: "Adaptateur",
   },
-  // Rubrique D of the bulletin.
-  // Two choices side by side (`SegmentedControl`, Sacha 09/11/2026).
-  depDrSegments: {
-    follow_phono: "Comme les parts Phono",
-    statutory: "Partage égal SACEM",
-  },
+  // Rubrique D of the bulletin: two choices, each said in full, never a
+  // sigle alone (spécification PDS du 15/12/2026 § 6, « UX recommandée »).
   depDrChoices: {
-    follow_phono: "Comme les parts Phono",
-    statutory: "Partage égal du Règlement général de la SACEM",
+    follow_phono: {
+      label:
+        "Appliquer, au sein de chaque catégorie, les mêmes proportions que la répartition PHONO",
+      hint: "Les catégories réglementaires restent conservées : seul le partage entre les personnes d'une même catégorie suit leurs parts Phono.",
+    },
+    statutory: {
+      label:
+        "Partager à parts égales au sein de chaque catégorie, comme le prévoit le Règlement général de la SACEM",
+      hint: "Les catégories réglementaires restent conservées : chaque personne d'une catégorie reçoit la même part, quelles que soient ses parts Phono.",
+    },
   },
   // JUR-23: what the rubrique D does to the DEP and DR, computed by the code.
   // « 4. Répartition »: each category shared on its own.
@@ -332,6 +337,12 @@ export const legalFormalities = {
     publishing_contract: "Le contrat d'édition (seuls les éditeurs signent)",
     rubric_g: "La date du contrat d'édition (copie non jointe, rubrique G)",
     borrowing: (work: string) => `L'autorisation d'utilisation de « ${work} »`,
+    // Spécification PDS du 15/12/2026 § 9: the title's Répartition
+    // confirmed by every rightholder of its version.
+    split_unconfirmed: (awaited: string) =>
+      `La Répartition confirmée par tous les ayants droit : ${awaited === "1" ? "1 réponse attendue" : `${awaited} réponses attendues`}`,
+    split_disputed:
+      "La Répartition confirmée par tous les ayants droit : elle est contestée, à corriger puis renvoyer",
     to_verify: (field: string) => `À vérifier : ${field}`,
   },
   // Said under the field that misses, once « Valider le dossier » is tried.
@@ -366,7 +377,7 @@ export const legalFormalities = {
     phono_split:
       "Donnez une part à chaque catégorie présente, aucune aux autres, pour un total de 100 %.",
     dep_dr:
-      "Dites si le partage des DEP et DR suit les parts Phono : jamais déduit de la répartition.",
+      "Choisissez comment partager les DEP et DR au sein de chaque catégorie : jamais déduit de la répartition.",
     arrangement:
       "Un arrangeur est crédité : dites pour quelles exploitations l'arrangement est autorisé.",
     publishing_contract:
@@ -403,6 +414,12 @@ export const legalFormalities = {
         ? "Une information manque : elle est en rouge."
         : `${n} informations manquent : elles sont en rouge.`,
     openClearances: "Ouvrir l'autorisation",
+    openSplit: "Ouvrir la Répartition",
+    // Its line in « 4. Répartition » (spec PDS du 15/12/2026 § 9).
+    split: "Répartition du titre",
+    splitAwaited: (awaited: string) =>
+      `À faire confirmer par tous les ayants droit : ${awaited === "1" ? "1 réponse attendue" : `${awaited} réponses attendues`}`,
+    splitDisputed: "Contestée : à corriger, puis à renvoyer pour validation",
     update: "Enregistrer les modifications",
     borrowings: "Œuvre préexistante",
     noBorrowing: "Aucune",
@@ -410,6 +427,12 @@ export const legalFormalities = {
     version: (n: number) => `Version ${n}`,
     export: "Exporter en PDF",
     signatures: "Signatures",
+    // The block's title says where the signatures stand (Ibé, 09/12/2026, D6).
+    signaturesWaiting: (signed: number, total: number) =>
+      `Signatures attendues · ${signed} signée${signed > 1 ? "s" : ""} sur ${total}`,
+    signaturesDone: "Signé par tous",
+    // Under a signer's link, until they sign: when the bulletin left.
+    sentOn: "Envoyé le",
     // Before the bulletin exists: who will sign it (UX test of 09/10/2026).
     willSign: "Qui signera le bulletin",
     willSignHint:

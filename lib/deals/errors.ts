@@ -37,6 +37,9 @@ const MESSAGES: Record<string, string> = {
   next_action_unchanged: t.nextActionUnchanged,
   term_unchanged: t.termUnchanged,
   term_value_required: t.termValueRequired,
+  // The artist's rights over 100 points (20261215130101): the form and the
+  // action say the exact excess first.
+  term_share_over: t.termShareOver,
   text_too_long: t.textTooLong,
   template_not_validated: t.templateNotValidated,
   contract_fields_missing: t.contractFieldsMissing,

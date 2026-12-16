@@ -131,7 +131,7 @@ export async function loadDealNegotiationCall(
     contacts,
     guests,
     googleMeet: googleMeetConfigured(),
-    topics: dealCallTopics(deal, terms),
+    topics: dealCallTopics(terms),
   };
 }
 
@@ -164,7 +164,7 @@ export async function loadParticipationNegotiationCall(
     contacts,
     guests,
     googleMeet: googleMeetConfigured(),
-    topics: dealCallTopics({ stage: "to_contact" }, blankDealTerms()),
+    topics: dealCallTopics(blankDealTerms()),
   };
 }
 

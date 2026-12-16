@@ -8,9 +8,10 @@ import {
 } from "@/lib/legal/demarches/build";
 import { readInventoryRows } from "@/lib/legal/inventory-rows";
 import { CREATOR_ROLES } from "@/lib/legal/plan/proposal-titles";
-import { legalCollective } from "@/lib/i18n/fr/legal-collective";
+import { deals } from "@/lib/i18n/fr/deals";
 import { legalJourneyContext } from "@/lib/legal/journey-context";
 import { isMainArtist, mainArtistOf } from "@/lib/legal/main-artist";
+import { negotiationWaits } from "@/lib/legal/participation-tracking-rules";
 import { guestAccordsFirst } from "@/lib/legal/son-lines";
 import { legalClearanceRows } from "@/lib/legal/shared-rows";
 import {
@@ -25,11 +26,10 @@ import {
   loadAwaitingAgreements,
 } from "@/lib/legal/title-contracts";
 import { trackedCache } from "@/lib/projects/live-deps";
-import { personName } from "@/lib/projects/types";
 import { createClient } from "@/lib/supabase/server";
 import type { JourneyStep } from "@/lib/ui/journey";
 
-const fr = { legalCollective };
+const fr = { deals };
 
 /**
  * The Juridique's journey of a collective, one group per title
@@ -48,7 +48,7 @@ export const legalTitleLayout = trackedCache(
   async (projectId: string): Promise<TitleLayout | null> => {
     const ctx = await legalJourneyContext(projectId);
     if (!ctx.project.collective) return null;
-    const [titles, clearances, awaiting, rows, deals] = await Promise.all([
+    const [titles, clearances, awaiting, rows, dealRows] = await Promise.all([
       legalProjectTitles(projectId),
       legalClearanceRows(projectId),
       loadAwaitingAgreements(projectId),
@@ -59,19 +59,19 @@ export const legalTitleLayout = trackedCache(
         can(ctx.access, "manage_catalog"),
       ),
       // Who carries each guest's negotiation (the accord a contract waits
-      // for), read with the viewer's session.
+      // for) and where it stands, read with the viewer's session.
       createClient().then((supabase) =>
         supabase
           .from("deals")
           .select(
-            "participation_id, stage, assignee_person_id, assignee:people!deals_assignee_person_id_fkey(first_name, last_name)",
+            "participation_id, stage, outcome, stage_changed_at, assignee_person_id, assignee:people!deals_assignee_person_id_fkey(first_name, last_name)",
           )
           .eq("project_id", projectId)
           .not("participation_id", "is", null),
       ),
     ]);
-    if (deals.error)
-      console.error("legalTitleLayout deals:", deals.error.message);
+    if (dealRows.error)
+      console.error("legalTitleLayout deals:", dealRows.error.message);
     // A title with a composer, an author or an arranger: its split and its
     // SACEM can be proposed.
     const credited = (masterId: string | null) =>
@@ -158,22 +158,20 @@ export const legalTitleLayout = trackedCache(
           }),
         ]),
     );
-    // A guest whose accord is awaited: their « Accord de X » waits for whom
-    // carries the deal (« En attente de Malik Durand : conclure
-    // l'accord »), and comes first in their son.
+    // A guest whose accord is awaited: their « Accord de X » says where
+    // their deal stands (12/12/2026: every guest has one from the moment
+    // they are added; the contract waits for its accord) and comes first in
+    // their son.
     const awaitingArtists = new Set(awaiting.guests.map((g) => g.artistId));
-    const carrierOf = new Map<string, { name: string; viewer: boolean }>();
-    for (const title of titles)
-      for (const p of title.participations) {
-        const deal = (deals.data ?? []).find(
-          (row) => row.participation_id === p.id && row.stage !== "abandoned",
-        );
-        if (deal?.assignee)
-          carrierOf.set(p.artist.id, {
-            name: personName(deal.assignee.first_name, deal.assignee.last_name),
-            viewer: deal.assignee_person_id === ctx.access.personId,
-          });
-      }
+    const waitOf = negotiationWaits(titles, dealRows.data ?? [], {
+      viewer: ctx.access.personId,
+      giver: owner
+        ? { name: owner.name, viewer: owner.viewer }
+        : {
+            name: fr.deals.legalAccord.direction,
+            viewer: can(ctx.access, "validate"),
+          },
+    });
     const accordOf = new Map<string, string>();
     for (const a of anchors)
       if (a.kind === "person" && a.key.startsWith("person:"))
@@ -182,18 +180,11 @@ export const legalTitleLayout = trackedCache(
     const steps = ctx.steps.map((step): JourneyStep => {
       const artistId = accordOf.get(step.key);
       if (!artistId || step.status === "done" || step.actor) return step;
-      const carrier = carrierOf.get(artistId);
-      return carrier
-        ? {
-            ...step,
-            status: "waiting",
-            actor: {
-              name: carrier.name,
-              viewer: carrier.viewer,
-              viaLink: false,
-              todo: fr.legalCollective.son.conclude,
-            },
-          }
+      const actor = waitOf.get(artistId);
+      // The viewer's own gesture (give the deal, decide after a stopped
+      // one) is current; anyone else's is awaited.
+      return actor
+        ? { ...step, status: actor.viewer ? "current" : "waiting", actor }
         : step;
     });
     const layout = layoutByTitle({

@@ -1876,6 +1876,37 @@ dimensions » quitte l'écran (ses tables restent : `field_values`, `needs`, `pr
   prochaines étapes, sinon rien ; et `summaryHasContent(lignes du compte rendu)` conditionne l'offre du résumé
   (Cadrage, Stratégie, Direction créative, Production) et l'étape « Envoyer le résumé » de la page d'un call
   (`lib/calls/page-data.ts`) : un compte rendu vide ou en échec = aucun mail.
+- **Deux présentations, tuiles actives (Sacha 14/12/2026).** `BriefTalk` (`components/ui/talk/brief-talk.tsx`) crée le
+  contrôleur commun (`useTalk`) et rend `BriefTalkTiles` (proto v10, un écran à la fois dans la page) ou
+  `BriefTalkThread` (la conversation ci-dessous) selon **`BRIEF_LOOK`** (`lib/brief-talk/look.ts`, `"tiles"`) ;
+  revenir à la conversation = `"thread"`. Les réponses proposées des tuiles sont les lignes du panneau
+  (`panelModel`) ; une tuile se choisit, « Continuer » l'enregistre (`useTilesStep`). Pourquoi : `docs/DESIGN.md`
+  « Conversation de brief ».
+- **Brief en conversation avec PO (14/12/2026, proto `brief-questions.html` v13, `.tickets/2026-12-14-brief-conversation/`).**
+  L'écran d'écriture du Brief de cadrage n'est plus la Planche de cartes : `page.tsx` (`writes`) rend `BriefNotes`
+  (« Dicter ou coller des notes », `readBriefNotes` inchangé) et `BriefTalkView`, une conversation sur le **moteur
+  commun** `lib/brief-talk/` (rien de propre au Cadrage) : `TalkQuestion` en données, `talkState` (fonction pure,
+  `scripts/brief-talk.test.mjs`) calcule depuis les réponses enregistrées le récapitulatif, la liste des questions
+  (obligatoires non comprises par PO, puis l'échéance facultative en dernier), l'état (`recap` / `question` / `end`),
+  la question à poser, ce qui manque et le fil — **jamais un journal, jamais l'IA** (règle 6). L'adaptateur
+  `lib/framing/brief-talk.ts` (`framingTalkQuestions(model, facts)`, client) lit `briefModel` (valeurs, `proposed`,
+  `missing`) ; `lib/framing/brief-talk-load.ts` (serveur, session, RLS) lit ce que le modèle ne dit pas : l'historique
+  de `field_values` (une ligne venue d'un échange, de notes ou d'un import = **comprise par PO**, dans le récapitulatif
+  même corrigée ; deux valeurs différentes = **« modifié »**), les lignes de `needs`, `framing_deadlines` et
+  `project_team_members` (rejetées comprises), la directrice créative nommée à la création, `QuestionState.dismissed`
+  (**« passée »**), et la phrase d'ouverture (jour du call de cadrage `framing_calls` quand une proposition du
+  récapitulatif en vient, `provenance.callId`). **Rien de nouveau n'est stocké** : « Passer » = `dismissQuestion`
+  (ligne rejetée, la question reste manquante si obligatoire) ; « Oui, c'est ça » = `confirmBriefUnderstood`
+  (`actions/brief-form.ts`, même `confirmPrefilled` que l'envoi : les propositions deviennent confirmées, la page qui
+  revient ne repose rien ; une échéance proposée sans jour attend toujours une personne et ne compte pas comme
+  proposition à confirmer). Écritures : uniquement les actions existantes (`answerText`, `answerDate`, `answerMoney`,
+  `answerNone`, `answerMeasures`, `saveBriefNeeds`, `saveBriefConstraints`, `assignRole`, `addDeadline`), puis
+  `sendBrief` inchangé (`brief_unchanged` : raison demandée au-dessus des boutons). Mix et mastering ne sont plus
+  demandés (décision de Sacha : le Master) ; leur ligne reste dans le modèle et se lit dans l'équipe si elle a une
+  valeur. `?ligne=<clé>` ouvre la question de la ligne. Le document lu par la direction (`BriefRead`) est le même
+  `BriefSheet` que la fin de la conversation (`FramingSheet`). ~~`BriefFormView`, `BriefCards`, `BriefDeadlines`,
+  `use-deadline-planche.ts`, `lib/framing/deadline-planche.ts`~~ supprimés ; le paragraphe suivant décrit la
+  présentation en Planche, pour mémoire.
 - **Le Brief, modèle et présentation (frontière à tenir).** `lib/framing/brief-form.ts` calcule le **modèle de vue**
   du Brief (`briefModel(k)`) : sections (Le projet, L'objectif, L'équipe) et lignes `BriefField` (clé, libellé,
   valeur, `phrase` dans une phrase, source en mots, obligatoire, `proposed` = pré-rempli non confirmé, `error` =
@@ -4346,6 +4377,27 @@ liste » choisit ses personnes dans le formulaire (`ListPeoplePicker`). PO prép
 (`propose_network_list_people`). La vue « Dossiers » n'est plus un onglet : `ViewToggle` à deux icônes (Dossiers /
 Tableau) dans la ligne d'outils, les onglets Tout / Personnes / Organisations restent ceux du tableau.
 
+**Familles et image des listes** (Ibé, réunion du 09/12/2026, D13 ; `…20261212110101_network_list_look.sql`, test
+`network-list-look.test.sql`). Les catégories ne sont plus un métier chacune : **sept familles** (Artistes, Création
+musicale, Image, Médias et influence, Business et juridique, Structures, Autres), une table unique rôle → famille
+(`lib/network/families.ts`, `Record<NetworkRole, …>` : un rôle de plus ne compile pas sans famille), calculées par
+`lib/network/categories.ts` (une famille vide n'apparaît pas ; un contact est dans chaque famille de ses rôles, sans rôle
+dans « Autres »). Tuiles **rondes** (`RoundFolderTile`, `ui/folder-tile.tsx`), les listes restent des `FolderTile`
+rectangulaires. Une famille ouverte = le tableau filtré `?famille=<id>` avec `FamilyFilter` (segments dans l'URL) :
+`?statut=spotted|signed` pour Artistes (repérés = rôle artiste sans fiche Catalogue, signés = avec), `?metier=<rôle>` pour
+les autres. Les anciennes adresses marchent (`categoryOfParams` : `?metier=<rôle>` ouvre sa famille sur ce métier,
+`?metier=spotted` ou `?tab=spotted` les artistes repérés). **Image d'une liste** : `network_lists.icon` (série fermée,
+`lib/network/list-look.ts`) et `image_path` (bucket `network-pictures`, `<org>/lists/<liste>/<uuid>.jpg`, recadrée carrée
+dans le navigateur) ; jamais les deux (l'image remplace l'icône) ; écriture par `set_network_list_look` seule (auteur de
+la liste, refuse le chemin d'une autre liste, renvoie l'ancienne image que l'action supprime) ; l'insertion dans le
+bucket a sa propre policy (`network_pictures_insert_lists`, l'auteur de la liste), lecture et suppression : celles des
+photos du Réseau (**limite connue** : l'image d'une liste privée est lisible par tout membre qui en devinerait le chemin,
+un uuid). Action `lib/network/list-look-actions.ts` (FormData), « Changer l'image » dans le « ⋯ » de la liste et choix à
+la création (`ListLookField`). Dans une liste : filtre `?metier=` (`ListRoleFilter`, quand elle mélange plusieurs
+métiers) à côté de `?suivi=` ; le tri par en-tête est celui de tout `DataTable` (la colonne Suivi trie dans l'ordre À
+contacter → Contacté → A répondu). « Créer un projet » est proposé dès qu'une personne de la liste a le rôle artiste
+(avant : seulement une fiche reliée au Catalogue, ce qui cachait le bouton pour des artistes repérés).
+
 Ajouts du MVP du 15 octobre (`…260929000101` à `…000301`, tests
 `supabase/tests/network-contracts-meetings.test.sql`).
 
@@ -4681,6 +4733,45 @@ qui suit le décrit pour l'historique quand il en parle.
     dans la fiche, le contrat d'édition prévu au plan, « Pas d'accord nécessaire » ; sinon
     « À choisir ». Une répartition de la fiche du titre qui a un éditeur passe par l'éditeur
     (on ne sait pas qui il représente).
+  - *Brouillon, envoi et relance* (spécification PDS du 15/12/2026, § 5 et § 8, migration
+    `20261215140101_split_drafts_adapter`, test pgTAP `legal-split-drafts`) : rôle **`adapter`**
+    (« Adaptation », côté paroles : `isLyricRole`, choix Auteur·rice / Adaptateur·rice sous
+    « Qui a écrit les paroles ? » ; un adaptateur qui compose reste deux lignes,
+    `canMergeRoles` ; la fiche du titre le lit comme auteur, `title-split.ts`). Un **brouillon
+    s'enregistre sous 100 %** : « Reste à attribuer : N points » est calculé (`pointsOf`, éditeur
+    et cartes), jamais stocké (`share > 0` gardé) ; au-dessus, refus « N points en trop »
+    (`draftErrors`, `saveSplitDraft`, SQL `split_total_over_100`). **L'envoi** exige 100 % pile
+    et une adresse e-mail lisible pour chaque ayant droit hors PDS Éditions
+    (`lib/legal/splits/send-check.ts`, vérifié côté serveur par `missesOf` de `contact-emails.ts` avant
+    `propose_split_version`, qui garde `split_total_not_100`) : le bouton reste actif, l'essai
+    liste chaque manque ; une carte de brouillon dit « Pas dans le Réseau » / « Sans adresse
+    e-mail » (`SplitLine.reachable`). **Relance** (`remindSplitLink`, `RemindSplitButton` sous
+    la carte du lien) : le même lien renvoyé par e-mail (`emailContact` → `lib/email/send.ts`),
+    sans nouvelle version ; jamais deux relances à la même personne en moins de 24 h (vérifié
+    avant l'e-mail, puis `remind_split_confirmation`, événement `split.reminded`). Le « Relancer »
+    en `mailto:` de `PrivateLinkCard` n'est plus passé pour une répartition. L'empreinte des
+    versions (`split_version_content`) ne change pas.
+  - *Import du deal, « Issu du deal »* (spécification PDS du 15/12/2026, § 1 question 2, § 5, § 11 ;
+    migration `20261215160101_split_entries_from_deal`, test pgTAP `legal-split-deal-import`) :
+    `lib/legal/splits/deal-import.ts`. `loadDealPositions` lit, avec la session (RLS : un deal
+    illisible n'importe rien), le deal `music` non abandonné de chaque participation vivante d'un
+    titre du projet (`title_participations` → `deals.participation_id`) et son terme
+    `songwriting_split` (format `rights`, unités identiques à la Répartition : 1 000 000 = 100 %).
+    `withDealPositions` ne s'applique qu'à la **proposition initiale tirée des crédits** (ni
+    brouillon, ni version, ni parts complètes de la fiche du titre `fromTitle`, saisies par une
+    personne) : l'artiste (sa fiche du Réseau liée par `network_contacts.artist_id`, sinon son nom)
+    prend le rôle et la part du deal ; déjà crédité sur le titre (même contact ou même nom), c'est
+    sa ligne qui les prend, sans doublon, et le rôle du deal l'emporte ; rôle « À confirmer » → le
+    rôle de ses crédits, sinon « Paroles et musique ». Éditeur PDS → ligne PDS Éditions (`house`),
+    contact → cet éditeur, chacun représentant l'artiste avec la part éditoriale ; aucun ou « à
+    confirmer » → pas de ligne. Le statut du terme n'est jamais recopié (la confirmation reste celle
+    des ayants droit). L'origine vit dans `SplitLine.origin`, `CreatorDraft.fromDeal`,
+    `SplitDraft.publishersFromDeal`, puis `legal_split_entries.origin = 'deal'` (enregistrée par
+    `save_split_draft`) : l'étiquette `FromDealBadge` suit la ligne dans le brouillon et les
+    versions, **même si sa part est changée** ; elle tombe si une autre personne est choisie sur la
+    ligne. `split_version_content` (et l'empreinte) n'inclut pas l'origine. Dans une proposition,
+    les créateurs non représentés par l'éditeur du deal gardent ce que PDS OS sait de leur éditeur
+    (`draftOf` ne les dit « sans éditeur » que pour une version déjà écrite).
   - *Lot 6a, bulletin SACEM* (JUR-02, JUR-03, migration `20261024000401_sacem_checks`, test
     `legal-formalities`) : cinq sections numérotées (`FORMALITY_SECTIONS` : 1. Œuvre,
     2. Créateurs, 3. Éditeurs, 4. Répartition, 5. Exploitation ; plus de section
@@ -5780,6 +5871,16 @@ la personne (`/c/`). Migration `20261020070101_signed_returns.sql`, pgTAP `signe
   « Dossier validé » par personne et demi-heure (migration `20261110120101`). Les manques d'un
   participant ou d'un éditeur se disent sous leur champ, plus en ligne à part ; le refus de
   « Générer » compte « à compléter » et « à confirmer » séparément et mène au premier.
+- **Répartition confirmée avant le bulletin (spec PDS du 15/12/2026 § 9, migration
+  `20261215150101`)** : quand la feuille de Répartition du titre **dans le projet de la formalité**
+  a une version active (ni brouillon ni remplacée), `formality_missing` ajoute
+  `split_unconfirmed:<n>` (n réponses attendues, la ligne maison n'en attend aucune) ou
+  `split_disputed` tant qu'elle n'est pas `confirmed` ; `generate_formality_document` refuse donc.
+  Un titre sans Répartition proposée (aucune feuille, ou un brouillon) n'est pas retenu par cette
+  règle. Le trigger `z_formality_split_settle` sur `legal_split_versions` rejuge
+  (`formality_settle`) les formalités du titre à chaque changement d'état d'une version. À l'écran,
+  la ligne se dit en « 4. Répartition » avec « Ouvrir la Répartition » (`DossierSection`). Le choix
+  DEP/DR est en deux cartes côte à côte (`ChoiceCards`), libellés en toutes lettres (§ 6 de la spec).
 - **SACEM (JUR-24, JUR-26)** : `formality_missing` exige aussi le genre, un prénom ou un
   pseudonyme par créateur et la dénomination de chaque éditeur (migration `20261012100401`,
   dossiers non générés rejugés) ; l'IPI / COAD reste facultatif (un créateur non membre n'en a
@@ -6333,6 +6434,26 @@ Ticket `PDSMIC-retours-ibe-18-11.md`. Migrations `20261121200101_collective_reca
   dans le fil d'Ariane seulement (la pastille avant le h1 des étapes d'un titre est retirée le 28/11/2026, comme au
   Master). Depuis le 28/11 : une question à deux réponses (`ChoiceCards`), le titre du Catalogue choisi sur place ou
   l'audio déposé sur place (titre créé par `startTitleWork`, état demandé par `AddFilesDialog`).
+- **Vue par titre d'un collectif** (12/12/2026, Ibé 09/12 D9, Sacha 11/12) : un collectif **lancé** s'ouvre sur
+  « Titres » : `/app/projects/[id]` redirige vers `/titles` sauf `?vue=ensemble` (`OVERVIEW_PARAM` /
+  `OVERVIEW_VALUE`, `projectOverviewHref`, `lib/ui/project-sections.ts`), adresse de l'entrée « Vue d'ensemble » d'un
+  collectif ; l'entrée « Titres » ouvre `/titles`. Un collectif non lancé et un projet simple ne changent pas. Vues :
+  « Suivi » (`/titles`) puis « Parcours » (`/tracks`). Chaque ligne lit cinq étapes, calculées, jamais stockées
+  (`lib/projects/title-lines-steps-rules.ts`) : Négociation (étape du deal de la participation ; date limite = celle du
+  deal, sinon S-3 du projet, tant que l'accord n'est pas validé), Contrat (S-1 tant que le contrat reste à venir), Son
+  (`soundStep` : séance à venir avant la source, lue dans `master_session_titles` × `master_sessions` par
+  `sessionStateOf`, sinon `titleMixFact`, « Sans fichier » sans master), Déclaration (`declarationStep` : points
+  `split` puis `sacem` de `scopePoints(legalTitleLayout)`, `manage_legal` et un Juridique), Distribution (dépôt de la
+  sortie). `loadTitleSteps` (`lib/projects/title-lines-steps.ts`) lit séances et Déclaration (une requête, la mise en
+  page du Juridique en cache par requête), la page Titres passe l'échéancier (`loadProjectDealSchedule`). Une date
+  limite passée est en retard, dite sous l'état de l'étape (contrairement à `DealScheduleLine`, la ligne reste en retard
+  après le tournage). Seules Artiste, Titre, les cinq étapes et « ⋯ » sont en colonnes (tiennent à 1280 px) ; le reste
+  est dans la fiche latérale.
+  **Relancer** (`nudgeTitleParticipation`, `lib/projects/title-nudge-actions.ts`) : Contrat en retard et personne qui
+  doit agir (contrat envoyé non revenu, fiche en attente) → son lien privé renvoyé par `remindContactLink` (seule
+  relance existante, e-mail par `emailContact` → `lib/email/send.ts`) ; personne = `network_contacts.artist_id` le plus
+  ancien. Pas de relance de la négociation : `flag_deal_deadlines` prévient déjà le négociateur chaque jour
+  (`deal_overdue`).
 - **Récap des titres** : `loadTitleRecap` (`lib/projects/recap.ts`, règles dans `recap-rules.ts`), lu par la page Titres
   et par la Vue d'ensemble (`planCalls: false` pour la Vue d'ensemble). Contact retenu : celui de la participation, sinon
   le manager principal de l'artiste au Catalogue ; lu sous RLS, un contact privé est masqué (aucune fonction
@@ -7355,6 +7476,48 @@ Le dernier retour d'Ibé fait foi sur ses tickets précédents. Migrations `2026
   foi ; le texte ne dit plus « pas encore déclarée » quand les cinq sont vérifiées.
 
 ## 8 nonies bis. Marketing par action (03/12/2026, proto `marketing-action.html`)
+
+**Brief de sortie en conversation (14/12/2026, proto `brief-questions` v13).** En haut de `BriefView`, pour l'auteur
+qui écrit (Stratégie démarrée, Brief ni envoyé ni validé), `MarketingBriefTalk` : le moteur `lib/brief-talk/` sur les
+deux champs à remplir (`positioning`, `audiences`), adaptateur `lib/marketing/strategy/brief-talk.ts`
+(`marketingTalkQuestions`, `decidedFacts` = « Décidé au Cadrage » : sortie(s), argent et reste, but, réussite, plus
+important, lus de `BriefData`) et `brief-talk-load.ts` (historique `field_values` du livrable `strategy` par
+`fieldHistory`, jour du call de la proposition). Écritures : `saveBriefText` (réponse), `confirmBriefTexts` (« Oui,
+c'est ça » : `confirmField`) et `passBriefText` (« Passer » : `passField`, une ligne rejetée vide, nouvelle action de
+`lib/framing/actions/brief.ts`) dans `lib/marketing/strategy/talk-actions.ts`, mêmes garde-fous (`ownedProject`, RLS).
+**La Planche n'est rendue qu'à la fin** (14/12, Sacha) : `BriefView` passe la planche, `BriefSend` et l'export en
+`after` à `BriefTalk`, rendu seulement quand les questions sont répondues (sous le Brief relu, consigne d'étape
+`talkWords.marketing.planning`) ; hors écriture (Stratégie non démarrée, Brief envoyé), faits et planche comme avant. L'envoi reste le seul `BriefSend` du bas de page (il exige des actions
+et aucune proposition de PO restante, `sendMarketingBrief`) : la fin de la conversation ne montre que « Modifier » et,
+tant qu'il n'y a pas d'action, « Reste à poser les actions sur le planning. » ; s'il manque une réponse, « Envoyer »
+focalise le panneau (`BRIEF_TALK_DOCK`). Le document de la direction (`BriefReadDoc`) lit `MarketingSheet` (le même
+`BriefSheet` que le Cadrage) au-dessus de la Planche en lecture. ~~`BriefFacts`~~ supprimé.
+
+
+**Sorte d'une action : échéance, lancement, période (12/12/2026, Ibé 09/12 D11, décision de Sacha du 11/12).**
+Colonnes `timing_kind` (`deadline` / `launch` / `period`, nulle = la sorte par défaut de son type) et
+`release_end_offset_days` (fin d'une période en J-n de la même sortie, ±365, nulle hors période, jamais avant le début ;
+une période « À dater » n'a ni début ni fin) sur `strategy_deliverables` et `levers`, migration
+`20261212120101_marketing_action_timing` (droits colonne insert / update comme `release_offset_days`).
+`move_marketing_action(p_kind, p_id, p_release_id, p_offset_days, p_end_offset_days default null, p_timing_kind default
+null)` remplace la version à quatre arguments : sorte nulle = gardée, fin nulle = longueur d'une période gardée (déplacée
+d'un bloc), « À dater » efface la fin ; mêmes garde-fous (responsable, Stratégie validée). Jours jamais stockés :
+`compose.ts` lit `timing`, `endOffsetDays`, `endDate` de `MarketingAction` (`timingOf` : sorte choisie, sinon
+`DEFAULT_TIMING` du type ; une période sans fin connue se lit comme son lancement) ; les Résultats d'une période
+s'ouvrent à sa fin (`actionPoints date = endDate ?? date`). État : `actionLate` (`href.ts`, dernier jour passé et point
+courant avant les Résultats) → « En retard · … » en rouge ; « En cours » entre le début et la fin d'une période
+programmée. Texte : `lib/marketing/actions/when.ts` (`actionDays`, `actionDaysLabel`) pour la page d'une action, le
+PDF (`pdf-html.ts`, colonne de la sorte). Planche : `BoardItem.timing` / `end`, `components/ui/planche/spans.ts`,
+`usePeriodResize`, `BoardLegend` (`docs/COMPOSANTS.md`). Page Marketing : `MarketingPlanche` écrit la sorte et la fin
+par `moveMarketingAction`. Vue gardée : `marketing-actions-6`. Test : `supabase/tests/marketing-actions.test.sql` (20).
+**Brief de sortie** : `BriefRow.timing` / `endOffsetDays` (`brief-data.ts`), `saveBriefAction` et `moveBriefAction`
+écrivent la sorte et la fin (`datesOf` d'`actions.ts`, `Dates` d'`action-rows.ts` ; une période datée sans fin dure
+`DEFAULT_PERIOD_DAYS`), `use-brief-planche.ts` donne `PanelValues.timing` (le panneau montre alors « Sorte ») et suit
+le type d'une nouvelle action tant qu'on n'a pas choisi de sorte ; le contenu envoyé (`send.ts`, `v: 2`) garde la sorte
+et la fin. **Propositions de PO** (`strategy_proposals`) : elles ne proposent pas de sorte, la sorte par défaut du type
+s'applique (`timingOf(null, type, …)`) quand on les garde. PO lit la sorte et les jours de chaque action
+(`lib/assistant/read/marketing.ts`, `actionDays`) ; l'échéance des points Résultats / Mesurer d'une période est sa fin
+(`lib/journey/marketing.ts`).
 
 **Retours de Sacha du 07/12/2026 sur le proto (cinq changements, `.tickets/2026-12-04-marketing-parcours/SUIVI.md`).**
 Devis sans cases (`submit_production_quote` n'exige plus les points cochés, 20261207100101 ; `QuoteDocument`) ;
@@ -9229,8 +9392,9 @@ Postes `business_manager` et `business`, permission `negotiate` : BIZ 1 (`202611
   des invités du Réseau ou par e-mail. Il ne s'ouvre que par la porte Calls (`/app/calls/<id>`, la porte
   projet le cherche par `project_id` et ne le trouve pas). « Préparer un call » (page du deal,
   `DealCallButton` → `createDealCall`, `planCall` avec `deal`) : le formulaire de call de Calls, ordre du
-  jour écrit par le code (`lib/deals/call-prep.ts` : où en est le deal, puis chaque terme non confirmé avec
-  ce qui a été dit) ; un deal « À contacter » passe à « Call prévu » par le même geste. Après le compte
+  jour écrit par le code (`lib/deals/call-prep.ts` : chaque terme non confirmé avec
+  ce qui a été dit ; plus de point « Où en est le deal », ni de phrase « Avec … et le manager de l'artiste », ni
+  d'« Autre horaire » : les créneaux libres suffisent, Sacha 15/12/2026) ; un deal « À contacter » passe à « Call prévu » par le même geste. Après le compte
   rendu, la route `extract` ne touche à aucun module du projet : `proposeFromDealCall`
   (`lib/deals/call-proposals.ts`) lit la transcription (donnée dans `<data>`, jamais une consigne,
   `lib/ai/instructions/deal-call-proposals.ts`) et écrit des **propositions** `deal_call_proposals`
@@ -9603,8 +9767,8 @@ Ibé : « 50 % du master, ça ne veut rien dire, il faudrait dire pour qui ». M
 - **Format `parties`** (`lib/deals/term-shares.ts`, schémas zod `termPartySchema`, `PartiesValue`) : chaque ligne nomme sa
   partie : `{ kind: "pds" }`, `{ kind: "artist", name }`, `{ kind: "contact", contactId, name }` (le Réseau, par son id, son nom
   gardé à côté pour qu'un memo relu le dise). **Exactement 100 %** (`FULL`), une partie une fois (`partyKey`), 12 lignes au plus
-  (`MAX_SHARES`), **aucun « reste » implicite**. Vaut pour la part du master ; la répartition auteur-compositeur (`split`)
-  garde le rôle de chaque ligne **et** nomme sa partie. Une valeur écrite avant le 02/12 se relit avec ses parties inconnues
+  (`MAX_SHARES`), **aucun « reste » implicite**. Vaut pour la part du master (la répartition auteur-compositeur, format
+  `split`, a été remplacée le 15/12 par le format `rights`, ci-dessous). Une valeur écrite avant le 02/12 se relit avec ses parties inconnues
   (`named: false`, `shareLines`), jamais perdue.
 - **Parties nommées par la base, pas par le formulaire** (`lib/deals/term-parties.ts`) : l'artiste vient du deal
   (`dealArtistName`), un contact est relu dans le Réseau avec la session de l'utilisateur (un contact qu'il ne voit pas est refusé).
@@ -9617,6 +9781,38 @@ Ibé : « 50 % du master, ça ne veut rien dire, il faudrait dire pour qui ». M
   et son PDF ; « Retirer le terme ». Tout code qui lisait `fr.deals.terms.labels[key]` passe par `termLabel`.
 - Interface : `TermDialog`, `TermValue`, `TermShareList`, `TermSplitFields`, `SplitPartyButton`, `TermProposalCard`.
   Test : `supabase/tests/deal-terms-parties.test.sql` (7).
+
+### Termes sans état, droits d'auteur de l'artiste (15/12/2026)
+
+Spec PDS du 15/12 (`docs/reunions/2026-12-15-specification-sacem-pds-mic.md`, § 4 et § 12) et Sacha (« l'état ne sert à rien »).
+Migration `20261215130101_deal_terms_written_and_rights.sql`, test `supabase/tests/deal-terms-rights.test.sql` (7).
+- **Plus d'état à choisir** : un terme est **écrit ou vide** (« À définir »). Ce qui confirme l'accord, c'est la réponse de la
+  contrepartie au deal memo. `setDealTerm({ dealId, key, value, proposalId? })` : une valeur écrit le terme avec l'état fixe
+  `WRITTEN_STATE` (`pds_proposal`), `null` le vide (« Effacer le terme » dans `TermForm`, toast « Terme effacé »). La colonne
+  `deal_terms.state` et ses quatre valeurs restent (rien de destructif) ; `isWritten(term)` remplace tout test sur
+  `confirmed`. Aucun état affiché (cartes, memo, PDF, PO, ordre du jour). `set_deal_stage` demande un terme **écrit** pour
+  l'accord de principe (il demandait `confirmed` : sans la migration aucun deal ne l'atteignait plus). L'ordre du jour d'un call
+  liste les termes **encore vides** (« Tous les termes sont écrits. »). `changedSince` (memo) compare les valeurs seules. Les
+  propositions de PO gardent leur `stance` dans `deal_call_proposals.term_state`, appliquées en terme écrit.
+- **`songwriting_split` = « Droits d'auteur et édition de l'artiste »**, format `rights` (`lib/deals/term-rights.ts`, saisie
+  `term-rights-input.ts`, `TermRightsFields`, lecture `TermRightsView`) : seulement la position de l'artiste, jamais toute la
+  répartition de l'œuvre. Valeur stockée (parts en unités, 1 000 000 = 100 points PHONO, deux décimales au plus = multiple de 100) :
+  `{ role: "author"|"composer"|"author_composer"|"arranger"|"adapter"|"to_confirm", creatorUnits: number,
+  publisher: {kind:"none"}|{kind:"pds"}|{kind:"contact",contactId,name}|{kind:"to_confirm"}, publisherUnits: number|null,
+  status: "provisional"|"to_confirm"|"validated" }`. `publisherUnits` facultatif, `null` si `publisher.kind = "none"`.
+  « Reste à attribuer » = `rightsRest` (100 − créateur − éditorial), calculé, jamais stocké, affiché « Non attribué »,
+  jamais donné à PDS ni à l'artiste. Sous 100 : jamais bloqué ; au-dessus : refusé dans le formulaire, par l'action
+  (`rightsRefusal`) **et** par `set_deal_term` (`term_share_over`), avec les points de trop. L'éditeur « Autre » est un contact du
+  Réseau (`PersonPickerField`), nommé par la base (`withPartyNames`). Le statut est **dans la valeur**, pas dans `state`, et
+  s'affiche comme état de la carte (`rightsStatusTone`). Les valeurs écrites avant (répartition par partie et rôle, ou par rôle)
+  sont **converties à la lecture** (`rightsRead`) : la ligne de l'artiste (ou la seule ligne sans partie), la ligne éditeur
+  (PDS, un contact, sinon « à confirmer »), statut Prévisionnel ; les lignes des autres auteurs sont laissées au Juridique.
+  PO lit dans un call la ligne de l'artiste (son rôle) et celle de son éditeur (`rightsOf`, `term-from-call.ts`).
+  Importé dans la Répartition du titre, lignes « Issu du deal » (lot L2, § 8 sexies, `lib/legal/splits/deal-import.ts`).
+- **Décisions prises sans la spec** : la part de l'artiste est obligatoire pour écrire le terme (sans elle, il reste « À
+  définir ») ; la part éditoriale n'a pas de champ quand l'éditeur est « Aucun » ; « À confirmer » comme éditeur garde une part
+  éditoriale possible ; une conversion de pourcentage de catégorie (point à confirmer du § 12) n'est pas faite : tout est en
+  points sur 100.
 
 ### Lecture du call (PO) (02/12/2026)
 
@@ -9704,13 +9900,79 @@ Règles : `docs/CONTEXTE-PROJET.md` « PDS MIC : nouveau processus » ; ticket `
   (`deals-table.tsx`, `deal-project-group-row.tsx` sur `DataTableGroupFold` + `useFoldedGroups`, `deal-due-cell.tsx` colonne
   « Échéance », filtre « Sans projet » dans `lib/deals/filters.ts`). Titres d'un collectif : ligne « Tournage · Accords avant ·
   Contrats signés avant » (`deal-schedule-line.tsx`, formulaire `deal-schedule-form.tsx`), cases (`SelectAllBox` /
-  `SelectRowBox`, `titles/board-select.tsx`) et `transmit-selection.tsx` → `transmit-form.tsx`. `--preprod-bar-clearance`
+  `SelectRowBox`, `titles/board-select.tsx`) et `deals-edit-selection.tsx` → `deals-edit-form.tsx` (« Modifier les deals »
+  depuis le 12/12/2026, ex-`transmit-selection` / `transmit-form`). `--preprod-bar-clearance`
   (posée par la barre de pré-prod) remonte la `SelectionBar` au-dessus d'elle.
 - **Rappels** : `flag_deal_deadlines()` (security definer), appelée par `app/api/cron/detect-releases/route.ts` après les
   relances de deals : date limite à J-2 ou dépassée, avant l'accord (`to_contact`, `call_planned`, `negotiation`) →
   négociateur et responsable, une fois par jour (`deals.due_notified_on`) ; contrats non tous signés de S-1 au tournage →
   responsable, une fois par jour (la notification du jour sert de marque, aucune colonne sur `projects`).
 - **PO** : guide `lib/assistant/guide/topics/business.ts` ; `lib/assistant/read/deals.ts` lit la date limite et l'issue.
+
+### Deals automatiques d'un PDS MIC (12/12/2026)
+
+Règles : `docs/CONTEXTE-PROJET.md` « PDS MIC : deals automatiques » (Ibé 09/12, D8 et D9 ; décisions de Sacha du 11/12).
+Migration `20261212100101_participation_deals_automatic.sql`, test `supabase/tests/deals-automatic.test.sql`.
+
+**« Négocié par » à la création d'un collectif (Sacha, 15/12/2026).** Avec deux business managers (cas de la pré-prod),
+la règle « un seul business manager » ne confiait les deals à personne et rien ne le disait. `create_collective_project`
+prend `p_deal_negotiator` (dernier paramètre, facultatif ; `check_deal_assignee` : un membre qui négocie, sinon
+`assignee_cannot_negotiate`), posé pour la transaction dans le réglage `pds.deal_negotiator` ; `open_participation_deal`
+confie le deal à `p_assignee`, sinon à ce négociateur, sinon au business manager. Le négociateur est prévenu une fois,
+jamais le business manager entre-temps. Formulaire : `OptionSelect` « Négocié par » (`collectiveContext.negotiators`,
+`list_deal_negotiators`), pré-rempli quand il n'y a qu'un business manager. Une fois créé, l'action renvoie `deals`
+(nombre, négociateur commun) au lieu de rediriger, et le formulaire affiche le toast « 2 deals ouverts, confiés à … »
+(« à confier » sans négociateur) avec « Voir les deals ». Migration `20261215110101_collective_deal_negotiator.sql`,
+test `supabase/tests/collective-deal-negotiator.test.sql`.
+
+- **Ouverture** : trigger `z_open_deal` (`after insert on title_participations`) → `open_participation_deal(participation,
+  assignee?, notify?)` (interne, security definer : le droit est celui du geste qui ajoute l'artiste,
+  `add_title_participation` / `create_collective_project`, jamais le service role). Participation en jeu (ni refusée ni
+  retirée, titre non abandonné, artiste non archivé, collectif non archivé) sans deal vivant : deal `music`, `to_contact`
+  (`negotiation` si la participation est confirmée), `assignee_person_id` = `organization_business_manager(org)` (le seul
+  membre approuvé et actif au poste `business_manager`, sinon nul), `due_on` = `project_deals_due_on(shoot_on,
+  deals_due_offset_days)` (même calcul que `dealScheduleOf`). Journal `created` et `assigned` avec `detail.automatic` et
+  `detail.transmitted` (pas de `deal_assigned` par deal) ; `notify_deals_transmitted` : un `deals_transmitted` par
+  transaction, destinataire et projet (`created_at = now()`, l'instant de la transaction). Jamais deux deals vivants
+  (`deals_open_participation_key`, `unique_violation` rattrapé).
+- **Suivi** : `deal_follows_participation` (trigger `z_deal_follows` existant) : refusée → `stop_participation_deal(…,
+  'refused')`, retirée → `'withdrawn'`, de nouveau en jeu → nouveau deal, confirmée → `negotiation` (inchangé).
+  `z_participation_deals` sur `project_titles` (`after update of status`) : abandonné → deals arrêtés `withdrawn`, réactivé →
+  nouveaux deals. Un deal signé ne bouge jamais. `z_deals_follow_shoot` sur `projects` (`after update of shoot_on,
+  deals_due_offset_days`) : un deal avant l'accord dont la date était l'ancienne date des accords (ou nulle) prend la
+  nouvelle.
+- **« Modifier les deals »** : `transmit_participations` garde son nom et ses droits ; il ouvre un deal manquant par
+  `open_participation_deal`, ne prévient le négociateur que si un deal change de mains. `create_deal` sur une participation
+  qui a son deal vivant le **reprend** (négociateur donné, prochaine action) au lieu de `deal_exists` (sauf deal signé).
+  Lib : `lib/deals/edit-deals-actions.ts` (`editParticipationDeals`) ; `lib/deals/participation-edit.ts`
+  (`participationDealEditable`, les cases des Titres) ; textes `deals.editDeals` (les champs gardent `pdsMic.transmit`).
+- **Contrat fermé avant l'accord** : préparation déjà refusée (`generate_legal_contract`, `b_agreement_before_contract`) ;
+  envoi refusé par `b_send_after_accord` (`before update of status on contracts`, passage à `sent`) tant que
+  `contract_pending_accords(contract)` trouve une participation couverte (liée, ou de l'artiste de la personne du besoin
+  juridique) en jeu sans accord validé : `agreement_not_validated`, titres en DETAIL.
+- **Juridique** : `negotiationWaits` (`lib/legal/participation-tracking-rules.ts`), lu par `legalTitleLayout` : l'« Accord
+  de X » d'un invité dont l'accord est attendu dit « En attente de <négociateur> : à contacter / en négociation / accord
+  proposé… », « confier le deal à un négociateur » (responsable du projet, sinon la direction) sans négociateur, ou
+  « ouvrir un nouveau deal ou retirer l'artiste du titre (deal arrêté : …) » ; textes `deals.legalAccord`.
+- **Rattrapage** : la migration ouvre le deal de chaque participation en jeu sans aucun deal ni contrat, sans notification.
+- **« Modifier les deals » pré-rempli** (`20261212100301_edit_participation_deals.sql`) : `loadDealsEditDefaults` lit ce que
+  les deals cochés ont en commun (négociateur, date même passée, note du dernier changement pour un seul artiste) ;
+  le formulaire n'envoie que ce qui a changé et `edit_participation_deals` garde le négociateur et la date de chaque
+  deal quand ils ne sont pas donnés (une date donnée n'est jamais passée, `nothing_to_change` sinon).
+  `transmit_participations` reste pour ses anciens appelants. Liste des deals : un groupe dont les lignes sont toutes
+  arrêtées se compte sur ces lignes seules (`headOfRows`, jamais « Accords en retard ») ; un deal clos sans négociateur
+  lit « — », plus « À affecter » (`negotiatorLabel`).
+- **Prévenir et relancer le négociateur** (`20261212100201_deal_nudge_and_stop_notice.sql`) : trigger `z_notify_negotiator`
+  sur `deal_events` → `deal_withdrawn` (deal arrêté par `stop_participation_deal`, cause `participation_withdrawn` ou
+  `title_abandoned`) et `deal_nudged`. `nudge_deal_negotiator(deal)` : responsable du projet ou direction ; refusé si le
+  deal est conclu (accord validé, contractualisation, signé) ou arrêté (`deal_closed`), sans négociateur
+  (`negotiator_required`) ou relancé depuis moins de 24 h (`nudge_too_soon`, garde-fou en base) ; journal `nudged`.
+  Action `lib/deals/nudge-actions.ts` (`nudgeDealNegotiator`, push ensuite) ; règle `negotiationNudge`
+  (`lib/projects/title-lines-steps-rules.ts` : Négociation en retard et un négociateur) ; `rowNudges` renvoie
+  `{ person, negotiator }` et le « ⋯ » d'une ligne des Titres offre « Relancer <négociateur> » / « Relancer <artiste> ».
+  Texte des notifications : l'artiste et le projet nommés par `loadDealSubjects` (`lib/notifications/subjects.ts`, le
+  projet par `read_deal_context`, le négociateur ne voyant pas le projet). L'envoi d'un contrat refusé
+  (`agreement_not_validated`) se dit « L'accord n'est pas encore validé pour … » (`signedReturns.team.errors`).
 
 ## 8 quindecies. Mails : la boîte de PDS OS (`/app/mail`, `lib/mailbox/`, `components/mailbox/`)
 

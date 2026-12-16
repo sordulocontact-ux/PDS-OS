@@ -16,16 +16,15 @@ import { displayTermValue, termLabel } from "@/lib/deals/term-format";
 import { termOf, type DealTerm } from "@/lib/deals/terms";
 import type { Deal } from "@/lib/deals/types";
 import { dealCalls } from "@/lib/i18n/fr/deal-calls";
-import { deals } from "@/lib/i18n/fr/deals";
 import { dialogs } from "@/lib/i18n/fr/dialogs";
 import { formatDay } from "@/lib/utils/day";
 import { formatInstantDay } from "@/lib/utils/instant";
 
-const fr = { dealCalls, deals, dialogs };
+const fr = { dealCalls, dialogs };
 const t = fr.dealCalls.proposals;
 
-/** The proposal in words: « Avance ou cachet : Avance de 2 000 € HT
- * (Contre-proposition) », « Prochaine action : … ». */
+/** The proposal in words: « Avance ou cachet : Avance de 2 000 € HT »,
+ * « Prochaine action : … » (no state since 15/12/2026). */
 function textOf(deal: Deal, p: DealCallProposal): string {
   if (p.kind === "next_action")
     return t.next(p.action, p.on ? formatDay(p.on) : null);
@@ -35,7 +34,6 @@ function textOf(deal: Deal, p: DealCallProposal): string {
       ? termLabel({ key: p.termKey, format: term.format, value: p.value })
       : p.termKey,
     (term && displayTermValue(term.format, p.value)) ?? "",
-    fr.deals.terms.states[p.state],
   );
 }
 

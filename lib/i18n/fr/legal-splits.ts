@@ -7,6 +7,7 @@ export const legalSplits = {
     composer: "Musique",
     author_composer: "Paroles et musique",
     arranger: "Arrangement",
+    adapter: "Adaptation",
     publisher: "Éditeur",
     other: "Autre",
   },
@@ -26,6 +27,8 @@ export const legalSplits = {
     revoked: "Lien révoqué",
     expired: "Lien expiré",
   },
+  // Spec PDS of 15/12/2026, § 5: a line taken from the artist's deal.
+  fromDeal: "Issu du deal",
   // JUR-29: the version comparator.
   changes: {
     title: (n: number) => `Changé depuis la v${n}`,
@@ -93,6 +96,11 @@ export const legalSplits = {
       composer: "Compositeur·rice",
       arranger: "Arrangeur·se",
     },
+    // Spec PDS of 15/12/2026, § 5: an adapter adapts a text.
+    lyricRoles: {
+      author: "Auteur·rice",
+      adapter: "Adaptateur·rice",
+    },
     share: "Part",
     sharePlaceholder: "0",
     add: "Ajouter une personne",
@@ -131,8 +139,14 @@ export const legalSplits = {
     saving: "Enregistrement…",
     totalOk: "Total : 100 %",
     total: (value: string) => `Total : ${value}`,
-    totalOff: (value: string) =>
-      `Le total fait ${value} : il faut 100 % tout juste.`,
+    // Under 100 % a draft is saved; above, refused (spec PDS, § 5).
+    remaining: (points: string) => `Reste à attribuer : ${points}`,
+    totalOver: (points: string) =>
+      `${points} en trop : le total ne peut pas dépasser 100 %.`,
+    points: (value: string, many: boolean) =>
+      `${value} ${many ? "points" : "point"}`,
+    nameOnly:
+      "Pas dans le Réseau : la répartition ne pourra pas lui être envoyée.",
     invalid: "Vérifiez les noms et les parts (un nombre, 4 décimales au plus).",
     personMissing:
       "Choisissez la personne dans le Réseau, ou gardez seulement son nom.",
@@ -146,9 +160,45 @@ export const legalSplits = {
     noteMissing: "Dites ce qui change par rapport à la version précédente.",
     missingCount: (n: number) =>
       n === 1
-        ? "1 point à corriger avant d'enregistrer."
-        : `${n} points à corriger avant d'enregistrer.`,
+        ? "1 manque à corriger avant d'enregistrer."
+        : `${n} manques à corriger avant d'enregistrer.`,
     notInNetwork: "pas encore dans le Réseau",
+  },
+  // « Envoyer pour confirmation » (spec PDS of 15/12/2026, § 5 and § 8):
+  // exactly 100 %, and an address for each right holder.
+  send: {
+    blocked: (n: number) =>
+      n === 1 ? "1 manque avant l'envoi :" : `${n} manques avant l'envoi :`,
+    under: (points: string) =>
+      `Le total ne fait pas 100 % : il reste ${points} à attribuer.`,
+    over: (points: string) => `Le total dépasse 100 % de ${points}.`,
+    noContact: (name: string) =>
+      `${name} n'est pas dans le Réseau : choisissez la fiche de cette personne dans la répartition.`,
+    noEmail: (name: string) =>
+      `${name} n'a pas d'adresse e-mail dans le Réseau : ajoutez-la sur sa fiche.`,
+    note: {
+      noContact: "Pas dans le Réseau : son lien ne pourra pas lui être envoyé.",
+      noEmail: "Sans adresse e-mail : son lien ne pourra pas lui être envoyé.",
+    },
+  },
+  // « Relancer » a person who has not answered (spec PDS, § 8): the same
+  // link, by e-mail, nothing else changes.
+  remind: {
+    label: "Relancer par e-mail",
+    pending: "Relance…",
+    done: (name: string) => `Relance envoyée par e-mail à ${name}`,
+    tooSoon: (when: string) =>
+      `Déjà relancé il y a moins de 24 h : prochaine relance possible le ${when}.`,
+    noEmail:
+      "Pas d'adresse e-mail dans le Réseau pour cette personne : copiez son lien et envoyez-le-lui.",
+    disabled:
+      "PDS OS n'envoie pas d'e-mail ici : copiez le lien et envoyez-le vous-même.",
+    failed:
+      "L'e-mail de relance n'est pas parti. Réessayez dans un instant, ou copiez le lien.",
+    subject: (title: string) =>
+      `Rappel · « ${title} » : votre part à confirmer`,
+    body: (title: string) =>
+      `Petit rappel : la répartition des droits de « ${title} » attend toujours votre réponse. Relisez-la, puis confirmez-la ou contestez-la.`,
   },
   links: {
     // JUR-27: the person keeps the link already sent.
@@ -178,6 +228,7 @@ export const legalSplits = {
   },
   errors: {
     total: "La répartition doit faire exactement 100 % pour être envoyée.",
+    over: "Le total dépasse 100 % : retirez les points en trop.",
     closed: "Cette version n'est plus active.",
     contactInvalid:
       "Une personne n'est plus dans le Réseau : choisissez-la de nouveau.",

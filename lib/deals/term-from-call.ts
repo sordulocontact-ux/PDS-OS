@@ -8,6 +8,11 @@ import { locateQuote } from "@/lib/ai/provenance";
 import type { Transcript } from "@/lib/ai/schemas/transcript";
 import { parseSaidEuros } from "@/lib/assistant/verbatim";
 import { figuresFrom, quoteInText, saidFigures } from "@/lib/deals/term-said";
+import {
+  RIGHTS_ROLES,
+  type RightsPublisher,
+  type RightsValue,
+} from "@/lib/deals/term-rights";
 import { partyKey, type TermParty } from "@/lib/deals/term-shares";
 import {
   TERM_READS,
@@ -15,7 +20,7 @@ import {
   type TermDefinition,
   type TermValue,
 } from "@/lib/deals/terms";
-import { SPLIT_ROLES, unitsOf } from "@/lib/legal/splits/shares";
+import { unitsOf } from "@/lib/legal/splits/shares";
 import { normalizeSearch } from "@/lib/utils/search";
 
 type Said = DealCallProposalsOutput["terms"][number];
@@ -69,33 +74,69 @@ function halves(said: Said, quote: string): Said["parts"] {
     : [];
 }
 
+/** A part said, its party named for sure and its share taken from the
+ * quote; null when either is not sure. */
+function partOf(part: Said["parts"][number], quote: string, parties: Parties) {
+  const [figure] = saidFigures(part.percent);
+  const units = figure ? unitsOf(figure) : null;
+  const party = partyOf(part.party, parties);
+  return units === null || !party || !figuresFrom(part.percent, quote)
+    ? null
+    : { party, units };
+}
+
 /** A split as said, each line a party named for sure and its share taken
- * from the quote; a line that is not sure (its party, its share, its role)
- * is left out, never guessed. Never completed: the share not said stays to
- * give by a person (the card shows the total). */
-function sharesOf(
-  format: "parties" | "split",
+ * from the quote; a line that is not sure (its party, its share) is left
+ * out, never guessed. Never completed: the share not said stays to give by
+ * a person (the card shows the total). */
+function sharesOf(said: Said, quote: string, parties: Parties) {
+  const parts = said.parts.length === 0 ? halves(said, quote) : said.parts;
+  const seen = new Set<string>();
+  const lines = parts.flatMap((part) => {
+    const line = partOf(part, quote, parties);
+    if (!line || seen.has(partyKey(line.party))) return [];
+    seen.add(partyKey(line.party));
+    return [line];
+  });
+  return lines.length > 0 ? { shares: lines } : null;
+}
+
+/** The artist's rights as said (spec PDS of 15/12/2026): the artist's line
+ * with its role, its publisher's line (« publisher »: PDS or a contact of
+ * the Réseau), each share taken from the quote. Provisional; what is not
+ * said stays to give, never guessed. */
+function rightsOf(
   said: Said,
   quote: string,
   parties: Parties,
-) {
-  const parts =
-    said.parts.length === 0 && format === "parties"
-      ? halves(said, quote)
-      : said.parts;
-  const seen = new Set<string>();
-  const lines = parts.flatMap((part) => {
-    const [figure] = saidFigures(part.percent);
-    const units = figure ? unitsOf(figure) : null;
-    const party = partyOf(part.party, parties);
-    const role = SPLIT_ROLES.find((r) => r === part.role.trim()) ?? null;
-    if (units === null || !party || !figuresFrom(part.percent, quote))
-      return [];
-    if ((format === "split" && !role) || seen.has(partyKey(party))) return [];
-    seen.add(partyKey(party));
-    return [{ party, units, ...(format === "split" ? { role } : {}) }];
-  });
-  return lines.length > 0 ? { shares: lines } : null;
+): RightsValue | null {
+  let creator: { units: number; role: RightsValue["role"] } | null = null;
+  let publisher: { party: TermParty; units: number } | null = null;
+  for (const part of said.parts) {
+    const line = partOf(part, quote, parties);
+    const role = part.role.trim();
+    if (!line) continue;
+    if (role === "publisher" && line.party.kind !== "artist" && !publisher)
+      publisher = line;
+    const creatorRole = RIGHTS_ROLES.find((r) => r === role);
+    if (creatorRole && line.party.kind === "artist" && !creator)
+      creator = { units: line.units, role: creatorRole };
+  }
+  if (!creator && !publisher) return null;
+  const p = publisher?.party;
+  const named: RightsPublisher =
+    p?.kind === "pds"
+      ? { kind: "pds" }
+      : p?.kind === "contact"
+        ? p
+        : { kind: "to_confirm" };
+  return {
+    role: creator?.role ?? "to_confirm",
+    creatorUnits: creator?.units ?? null,
+    publisher: named,
+    publisherUnits: publisher?.units ?? null,
+    status: "provisional",
+  };
 }
 
 /** The value said, in its term's shape, every figure taken from the quote.
@@ -107,7 +148,7 @@ export function valueOf(
   parties: Parties,
 ): TermValue | null {
   const value = said.value.trim();
-  const split = term.format === "parties" || term.format === "split";
+  const split = term.format === "parties" || term.format === "rights";
   if (!split && (!value || !figuresFrom(value, quote))) return null;
   const parsed = (() => {
     switch (term.format) {
@@ -138,8 +179,9 @@ export function valueOf(
           : null;
       }
       case "parties":
-      case "split":
-        return sharesOf(term.format, said, quote, parties);
+        return sharesOf(said, quote, parties);
+      case "rights":
+        return rightsOf(said, quote, parties);
     }
   })();
   const checked = (split ? TERM_READS : TERM_VALUES)[term.format].safeParse(

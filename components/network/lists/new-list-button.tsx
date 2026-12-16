@@ -10,6 +10,10 @@ import {
   type ListPerson,
 } from "@/components/network/lists/list-people-picker";
 import {
+  lookValueOf,
+  saveNewListLook,
+} from "@/components/network/lists/list-look-field";
+import {
   NEW_LIST_NAME_ID,
   NewListFields,
   readNewList,
@@ -90,6 +94,7 @@ export function NewListForm({
   const [contacts, setContacts] = useState<ListPerson[]>(
     initial?.contacts ?? [],
   );
+  const [look, setLook] = useState(() => lookValueOf(null));
   const { pending, error, run } = useWriteSubmit(onDone, t.done);
   return (
     <form
@@ -108,6 +113,7 @@ export function NewListForm({
             contactIds: contacts.map((c) => c.id),
           });
           if (result.ok) {
+            await saveNewListLook(result.id, look);
             if (stay) onSaved?.(result.id);
             else router.push(networkListRoutes.list(result.id));
           }
@@ -120,6 +126,8 @@ export function NewListForm({
         onNameFilled={() => setMissing(false)}
         autoFocus={!initial}
         defaultName={initial?.name}
+        look={look}
+        onLook={setLook}
       />
       <ListPeoplePicker people={contacts} onChange={setContacts} />
       {error && <FormMessage kind="error">{error}</FormMessage>}

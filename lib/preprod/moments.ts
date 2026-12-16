@@ -9,4 +9,5 @@ export const PREPROD_MOMENTS = [
   { key: "brief", title: "Marée basse", path: "/framing" },
   { key: "plan", title: "Ciel ouvert", path: "/framing" },
   { key: "launched", title: "Minuit pile", path: "/marketing" },
+  { key: "mic", title: "PDS Mic 7", path: "" },
 ] as const;

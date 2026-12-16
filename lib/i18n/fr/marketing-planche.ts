@@ -25,6 +25,10 @@ export const marketingPlanche = {
   movedFor: (when: string, release: string) =>
     `Déplacée à ${when} pour « ${release} »`,
   toTray: "Placée dans « À dater »",
+  // A period moved or stretched (12/12/2026).
+  spanned: (span: string) => `Période ${span}`,
+  spannedFor: (span: string, release: string) =>
+    `Période ${span} pour « ${release} »`,
   undo: "Annuler",
   sheet: {
     newTitle: "Nouvelle action",
@@ -33,6 +37,14 @@ export const marketingPlanche = {
     nameError: "Nommez l'action.",
     pour: "Pour",
     date: "Date",
+    // Its sort (Ibé 09/12/2026): a limit, a day it goes out, days it runs.
+    timing: "Sorte",
+    start: "Début",
+    end: "Fin",
+    endEarlier: "Finir un jour plus tôt",
+    endLater: "Finir un jour plus tard",
+    // The day itself, typed or chosen in the calendar (beside the J-n).
+    dayField: (what: string) => `${what}, en date`,
     earlier: "Un jour plus tôt",
     later: "Un jour plus tard",
     budget: "Budget estimé (€ HT)",

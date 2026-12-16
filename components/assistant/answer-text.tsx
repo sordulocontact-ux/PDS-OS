@@ -1,6 +1,7 @@
 import { AnswerTable } from "@/components/assistant/answer-table";
 import { plainText } from "@/components/assistant/tool-output";
 import { MarkedText } from "@/components/ui/marked-text";
+import { PoText } from "@/components/ui/talk/po-text";
 import type { Source } from "@/lib/assistant/sources";
 
 type Block =
@@ -66,7 +67,7 @@ export function AnswerText({
   links?: Source[];
 }) {
   return (
-    <div className="grid gap-3 text-sm leading-relaxed">
+    <PoText>
       {blocksOf(plainText(text)).map((block, i) => {
         if (block.kind === "table")
           return <AnswerTable key={i} rows={block.rows} links={links} />;
@@ -94,6 +95,6 @@ export function AnswerText({
           </List>
         );
       })}
-    </div>
+    </PoText>
   );
 }

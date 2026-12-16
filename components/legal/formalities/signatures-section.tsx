@@ -1,4 +1,5 @@
 import { PersonLink } from "@/components/portal/person-link";
+import { loadContactLinks } from "@/lib/portal/contact-links";
 import { ToneCallout } from "@/components/ui/tone-callout";
 import { legalFormalities } from "@/lib/i18n/fr/legal-formalities";
 import { signedReturns } from "@/lib/i18n/fr/signed-returns";
@@ -28,7 +29,7 @@ const fr = { legalFormalities, signedReturns };
  * makes them « Ne vaut plus »; the versions replaced stay folded (JUR-03).
  * Before the bulletin exists, who will sign it (UX test of 09/10/2026).
  */
-export function SignaturesSection({
+export async function SignaturesSection({
   projectId,
   projectTitle,
   f,
@@ -64,10 +65,22 @@ export function SignaturesSection({
   // « Signatures » alone: the count is each card's, the version said only
   // from the second (une information une fois, audit du 04/12/2026).
   const version = latest?.version ?? 1;
+  // When the bulletin left for each signer (their private link, sent).
+  const { rows } = await loadContactLinks(projectId);
+  const sentOf = new Map(
+    rows.map((r) => [r.contactId, r.link?.sentAt ?? null]),
+  );
+  // The title says where it stands: waiting, or all signed (Ibé, D6).
+  const current = f.signatures.filter((s) => !s.superseded);
+  const signed = current.filter((s) => s.status === "signed").length;
+  const done = current.length > 0 && signed === current.length;
+  const heading = done
+    ? t.signaturesDone
+    : t.signaturesWaiting(signed, current.length);
   return (
     <section className="flex flex-col gap-3">
       <h3 className="font-medium">
-        {version > 1 ? `${t.signatures} · ${t.version(version)}` : t.signatures}
+        {version > 1 ? `${heading} · ${t.version(version)}` : heading}
       </h3>
       {f.signatures.some((s) => s.superseded) && (
         <ToneCallout tone="info">{r.supersededNote}</ToneCallout>
@@ -85,7 +98,10 @@ export function SignaturesSection({
             badge={signatureBadge(s)}
             fallback={row(s)}
           >
-            <SignatureFooter {...gesture(s)} />
+            <SignatureFooter
+              {...gesture(s)}
+              sentAt={s.contactId ? (sentOf.get(s.contactId) ?? null) : null}
+            />
           </PersonLink>
         ),
       )}

@@ -6,7 +6,7 @@ import { NowFrame } from "@/components/shell/journey/now-card";
 import { FactCard, FactCards } from "@/components/ui/fact-card";
 import { StatusBadge } from "@/components/ui/status-badge";
 import { displayTermValue, termLabel } from "@/lib/deals/term-format";
-import type { DealTerm } from "@/lib/deals/terms";
+import { isWritten, type DealTerm } from "@/lib/deals/terms";
 import { isClosedStage, type Deal } from "@/lib/deals/types";
 import { deals } from "@/lib/i18n/fr/deals";
 import { myValidationTone } from "@/lib/ui/state-tones";
@@ -30,7 +30,8 @@ export const NEXT_STAGE: Partial<Record<Deal["stage"], Deal["stage"]>> = {
  * makes it true (Ibé 18/11/2026: a button that only moved to the next
  * stage let a deal go from « À contacter » to « Signé » in a few clicks).
  * « À contacter »: the call is prepared (`lead`), never declared; the
- * negotiation: the accord once a term is confirmed; contracting: « Signé »
+ * negotiation: the accord once a term is written (no state is chosen since
+ * 15/12/2026: the counterpart's answer to the memo confirms); contracting: « Signé »
  * comes with the signed contract (20261120110101). A deal whose terms
  * already hold before its negotiation started goes straight to its accord
  * de principe — one gesture, not two (UX test of 12/11/2026).
@@ -40,38 +41,32 @@ function nextStageOf(
   terms: DealTerm[],
   callHeld: boolean,
 ): Deal["stage"] | null {
-  const confirmed = terms.some((term) => term.state === "confirmed");
+  const written = terms.some(isWritten);
   const early = deal.stage === "to_contact" || deal.stage === "call_planned";
-  if (early && confirmed) return "agreement";
+  if (early && written) return "agreement";
   if (deal.stage === "to_contact" || deal.stage === "contracting") return null;
   // The negotiation follows a call that took place (Sacha 21/11/2026,
   // negotiation_needs_call).
   if (deal.stage === "call_planned" && !callHeld) return null;
-  if (deal.stage === "negotiation" && !confirmed) return null;
+  if (deal.stage === "negotiation" && !written) return null;
   return NEXT_STAGE[deal.stage] ?? null;
 }
 
-/** The confirmed terms, recalled above the direction's decision. */
+/** The written terms, recalled above the direction's decision. */
 function TermsRecap({ terms }: { terms: DealTerm[] }) {
   const t = fr.deals.page;
-  const confirmed = terms.filter((term) => term.state === "confirmed");
-  const others = terms.filter(
-    (term) => term.state !== "confirmed" && term.state !== "to_define",
-  ).length;
-  if (confirmed.length === 0) return <p className={secondary}>{t.recapNone}</p>;
+  const written = terms.filter(isWritten);
+  if (written.length === 0) return <p className={secondary}>{t.recapNone}</p>;
   return (
-    <div className="flex flex-col gap-2">
-      <FactCards>
-        {confirmed.map((term) => (
-          <FactCard
-            key={term.key}
-            label={termLabel(term)}
-            value={displayTermValue(term.format, term.value) ?? ""}
-          />
-        ))}
-      </FactCards>
-      {others > 0 && <p className={secondary}>{t.recapOthers(others)}</p>}
-    </div>
+    <FactCards>
+      {written.map((term) => (
+        <FactCard
+          key={term.key}
+          label={termLabel(term)}
+          value={displayTermValue(term.format, term.value) ?? ""}
+        />
+      ))}
+    </FactCards>
   );
 }
 

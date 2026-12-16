@@ -75,7 +75,6 @@ export function DealCallButton({
         open={open}
         onOpenChange={setOpen}
         title={t.dialogTitle}
-        description={t.description(negotiator?.name ?? null)}
         closeLabel={fr.dialogs.close}
         size="wide"
       >

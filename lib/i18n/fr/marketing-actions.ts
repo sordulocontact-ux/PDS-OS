@@ -21,8 +21,7 @@ export const marketingActions = {
     locked: "Le rétroplanning se remplit à la validation de la Stratégie.",
     noDate: "Date à fixer",
     mineCount: (n: number) => `À vous · ${n}`,
-    envelope: (envelope: string, rest: string) =>
-      `${envelope} · reste ${rest}`,
+    envelope: (envelope: string, rest: string) => `${envelope} · reste ${rest}`,
     noEnvelope: "Enveloppe à fixer",
     others: "Autres dépenses du projet",
     quoteApproved: "devis validé",
@@ -80,6 +79,10 @@ export const marketingActions = {
     mine: (todo: string) => `À vous · ${todo}`,
     someone: (name: string, what: string) => `${name} · ${what}`,
     launched: "Lancée",
+    // A period between its start and its end (12/12/2026).
+    running: "En cours",
+    // Its last day past and not gone out: said first, in red.
+    late: (rest: string | null) => (rest ? `En retard · ${rest}` : "En retard"),
     scheduled: "Programmée",
     cancelled: "Annulée",
     done: "Terminée",
@@ -147,12 +150,16 @@ export const marketingActions = {
     started: "Fiche commencée",
   },
   view: {
-    waitingStart: (name: string) => `En attente de ${name} : commencer la fiche.`,
+    waitingStart: (name: string) =>
+      `En attente de ${name} : commencer la fiche.`,
     waitingOwner: (name: string, todo: string) =>
       `En attente de ${name} : ${todo.charAt(0).toLowerCase()}${todo.slice(1)}.`,
     publishOn: "Publication le",
     diffusionOn: "Diffusion le",
     launchOn: "Le",
+    // Its sort said by its label (12/12/2026): a deadline, a period.
+    dueOn: "Pour le",
+    periodOn: "Période",
     noDate: "Date à fixer dans le Brief de sortie",
     pressKit: "Dossier de presse",
   },

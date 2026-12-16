@@ -7,6 +7,7 @@ import { ContactListButton } from "@/components/network/lists/contact-list-butto
 import { FollowDealCell } from "@/components/network/lists/follow-deal-cell";
 import { FollowFilter } from "@/components/network/lists/follow-filter";
 import { FollowPersonCell } from "@/components/network/lists/follow-person-cell";
+import { ListRoleFilter } from "@/components/network/lists/list-role-filter";
 import { ListSelectionBar } from "@/components/network/lists/list-selection-bar";
 import { ReplyToggle } from "@/components/network/lists/reply-toggle";
 import { EmptyNote } from "@/components/shell/empty-state";
@@ -38,12 +39,18 @@ import type {
   ListContactManager,
 } from "@/lib/network/list-follow-types";
 import { removeContactFromNetworkList } from "@/lib/network/lists-actions";
-import type {
-  NetworkListCounts,
-  NetworkListOption,
-  NetworkListReply,
+import {
+  NETWORK_LIST_REPLIES,
+  type NetworkListCounts,
+  type NetworkListOption,
+  type NetworkListReply,
 } from "@/lib/network/lists-types";
-import { rolesText, type NetworkContactRow } from "@/lib/network/types";
+import { filterParamOf } from "@/lib/ui/filter-options";
+import {
+  rolesText,
+  type NetworkContactRow,
+  type NetworkRole,
+} from "@/lib/network/types";
 
 const fr = { networkLists, records };
 
@@ -73,6 +80,7 @@ export function ListContacts({
   contacts,
   counts,
   follow,
+  metiers,
   viewer,
   canWrite,
   lists,
@@ -84,6 +92,9 @@ export function ListContacts({
   contacts: ListContact[];
   counts: NetworkListCounts;
   follow: NetworkListReply | null;
+  // The métiers its people hold, and those chosen (`?metier=`): the filter
+  // shows when the list mixes several.
+  metiers: { held: NetworkRole[]; current: NetworkRole[] };
   viewer: FollowAuthor;
   canWrite: boolean;
   // The lists the ticked people can move to (who keeps the list up).
@@ -103,7 +114,22 @@ export function ListContacts({
       placeholder={t.search.placeholder}
       noResult={t.search.noResult}
       filters={
-        <FollowFilter listId={listId} counts={counts} current={follow} />
+        <>
+          <FollowFilter
+            listId={listId}
+            counts={counts}
+            current={follow}
+            params={{ metier: filterParamOf(metiers.current) }}
+          />
+          {metiers.held.length > 1 && (
+            <ListRoleFilter
+              listId={listId}
+              roles={metiers.held}
+              current={metiers.current}
+              follow={follow}
+            />
+          )}
+        </>
       }
       empty={<EmptyNote>{t.follow.empty[follow ?? "to_contact"]}</EmptyNote>}
     >
@@ -148,7 +174,10 @@ export function ListContacts({
                     contact.phone ??
                     (contact.tiktok ? `@${contact.tiktok}` : EMPTY_CELL)}
                 </DataTableCell>
-                <DataTableCell fill={!deals}>
+                <DataTableCell
+                  fill={!deals}
+                  sort={NETWORK_LIST_REPLIES.indexOf(contact.reply)}
+                >
                   <ReplyToggle
                     listId={listId}
                     contactId={contact.id}

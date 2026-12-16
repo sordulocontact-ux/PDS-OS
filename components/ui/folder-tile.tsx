@@ -11,6 +11,11 @@ export const folderTileClass = cn(
   "[@media(hover:hover)]:hover:border-[color:var(--border-hover)]",
 );
 
+export type FolderIcon = ComponentType<{
+  className?: string;
+  "aria-hidden"?: boolean;
+}>;
+
 /** The class of the dashed tile that makes a new folder (« Nouvelle liste »). */
 export const newFolderTileClass = cn(
   folderTileClass,
@@ -61,13 +66,16 @@ export function AvatarStack({
 export function FolderTile({
   href,
   icon: Icon,
+  image,
   name,
   meta,
   faces,
   footer,
 }: {
   href: string;
-  icon: ComponentType<{ className?: string; "aria-hidden"?: boolean }>;
+  icon: FolderIcon;
+  // A picture that replaces the icon (a list that « images the group »).
+  image?: string | null;
   name: string;
   meta: string;
   faces?: ReactNode;
@@ -76,7 +84,21 @@ export function FolderTile({
   return (
     <ViewLink href={href} className={folderTileClass}>
       <span className="flex items-center justify-between gap-2">
-        <Icon aria-hidden className="size-5 text-[color:var(--text-tertiary)]" />
+        {image ? (
+          // A plain <img>: a signed storage address, no optimisation pipeline.
+          // eslint-disable-next-line @next/next/no-img-element
+          <img
+            src={image}
+            alt=""
+            loading="lazy"
+            className="size-7 shrink-0 rounded-md object-cover"
+          />
+        ) : (
+          <Icon
+            aria-hidden
+            className="size-5 text-[color:var(--text-tertiary)]"
+          />
+        )}
         {faces}
       </span>
       <span className="mt-auto flex min-w-0 flex-col gap-0.5">
@@ -88,6 +110,48 @@ export function FolderTile({
         </span>
       </span>
       {footer}
+    </ViewLink>
+  );
+}
+
+/** Round folders in a compact row: the families of the Réseau, which must
+ * not look like its (rectangular) lists. */
+export function RoundFolderRow({ children }: { children: ReactNode }) {
+  return <div className="flex flex-wrap gap-x-4 gap-y-5">{children}</div>;
+}
+
+/**
+ * A folder as a disc: its icon in a circle, its name and one quiet line
+ * under, centred. The whole tile is the link. Same use as `FolderTile`,
+ * for categories rather than things made by hand.
+ */
+export function RoundFolderTile({
+  href,
+  icon: Icon,
+  name,
+  meta,
+}: {
+  href: string;
+  icon: FolderIcon;
+  name: string;
+  meta: string;
+}) {
+  return (
+    <ViewLink
+      href={href}
+      className="group flex w-24 min-w-0 flex-col items-center gap-2 rounded-xl p-1 text-center no-underline focus-visible:ring-3 focus-visible:ring-ring/50 focus-visible:outline-none sm:w-28"
+    >
+      <span className="flex size-16 items-center justify-center rounded-[var(--radius-circle)] border border-[color:var(--border-hairline)] bg-[var(--surface-raised)] text-[color:var(--text-secondary)] [@media(hover:hover)]:group-hover:border-[color:var(--border-hover)] [@media(hover:hover)]:group-hover:text-[color:var(--text-primary)]">
+        <Icon aria-hidden className="size-6" />
+      </span>
+      <span className="flex min-w-0 flex-col gap-0.5">
+        <span className="text-body-sm font-semibold text-balance [overflow-wrap:anywhere] text-[color:var(--text-primary)]">
+          {name}
+        </span>
+        <span className="text-body-sm text-[color:var(--text-secondary)] tabular-nums">
+          {meta}
+        </span>
+      </span>
     </ViewLink>
   );
 }

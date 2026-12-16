@@ -1,5 +1,9 @@
 "use client";
 
+import {
+  ListLookField,
+  type ListLookValue,
+} from "@/components/network/lists/list-look-field";
 import { CheckboxField } from "@/components/ui/checkbox-field";
 import { FormHeadTitle } from "@/components/ui/form-head";
 import { FormRows } from "@/components/ui/form-row";
@@ -16,6 +20,8 @@ export function NewListFields({
   onNameFilled,
   autoFocus = false,
   defaultName,
+  look,
+  onLook,
 }: {
   // The name was left empty on submit (docs/DESIGN.md « Manques à la
   // validation »).
@@ -24,6 +30,9 @@ export function NewListFields({
   autoFocus?: boolean;
   // A name proposed (the category a list is made from).
   defaultName?: string;
+  // Its icon or picture (Ibé, 09/12/2026).
+  look: ListLookValue;
+  onLook: (look: ListLookValue) => void;
 }) {
   const t = fr.networkLists.new;
   return (
@@ -42,6 +51,7 @@ export function NewListFields({
         error={missing ? t.nameRequired : undefined}
       />
       <FormRows>
+        <ListLookField value={look} onChange={onLook} currentImageUrl={null} />
         <CheckboxField name="shared" label={t.share} />
       </FormRows>
     </>

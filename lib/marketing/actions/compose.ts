@@ -11,7 +11,13 @@
 // Nothing is copied: each piece stays in its table. Pure, client-safe.
 
 import type { ActivationSummary } from "@/lib/activations/types";
-import { actionTypeOf, storedType, typeFamily } from "@/lib/marketing/planche/types";
+import {
+  actionTypeOf,
+  plancheTypeOf,
+  storedType,
+  timingOf,
+  typeFamily,
+} from "@/lib/marketing/planche/types";
 import { addDays, dayOffset } from "@/lib/strategy/calendar";
 import type { JourneyPerson, JourneyStep } from "@/lib/ui/journey";
 
@@ -35,6 +41,9 @@ export type LeverRow = {
   release_offset_days: number | null;
   // The type a person chose on the Planche (null: read from its words).
   action_type: string | null;
+  // Its sort and a period's end (null: its type's sort, no end).
+  timing_kind: string | null;
+  release_end_offset_days: number | null;
 };
 export type DeliverableRow = {
   id: string;
@@ -44,6 +53,8 @@ export type DeliverableRow = {
   release_id: string | null;
   release_offset_days: number | null;
   action_type: string | null;
+  timing_kind: string | null;
+  release_end_offset_days: number | null;
 };
 export type DesignDeliverableRow = {
   id: string;
@@ -92,13 +103,19 @@ function releaseOf(
 ): ActionRelease {
   const byId = (id: string | null) =>
     id ? r.list.find((x: MarketingRelease) => x.id === id) : undefined;
-  const byTitle = titleId ? r.list.find((x) => x.titleId === titleId) : undefined;
+  const byTitle = titleId
+    ? r.list.find((x) => x.titleId === titleId)
+    : undefined;
   const found = byId(releaseId) ?? byTitle ?? r.main;
   return { id: found.id, name: found.name, date: found.date };
 }
 
 /** Its date: its release's + its offset, else the date it carries. */
-function dated(release: ActionRelease, offset: number | null, own: string | null) {
+function dated(
+  release: ActionRelease,
+  offset: number | null,
+  own: string | null,
+) {
   if (offset !== null && release.date)
     return { date: addDays(release.date, offset), offsetDays: offset };
   const date = own;
@@ -127,11 +144,14 @@ export function composeActions(i: ComposeInput): MarketingAction[] {
   const usedActivations = new Set<string>();
   const sdByLever = new Map<string, number>();
   for (const d of i.deliverables)
-    if (d.lever_id) sdByLever.set(d.lever_id, (sdByLever.get(d.lever_id) ?? 0) + 1);
+    if (d.lever_id)
+      sdByLever.set(d.lever_id, (sdByLever.get(d.lever_id) ?? 0) + 1);
   const leverById = new Map(i.levers.map((l) => [l.id, l]));
   const ddBySd = new Map(
     i.designDeliverables.flatMap((d) =>
-      d.strategy_deliverable_id ? [[d.strategy_deliverable_id, d] as const] : [],
+      d.strategy_deliverable_id
+        ? [[d.strategy_deliverable_id, d] as const]
+        : [],
     ),
   );
   const take = (pred: (a: ActivationSummary) => boolean) => {
@@ -147,16 +167,45 @@ export function composeActions(i: ComposeInput): MarketingAction[] {
     };
   };
   const build = (
-    base: Omit<MarketingAction, "points" | "done" | "cancelled" | "date" | "offsetDays">,
+    base: Omit<
+      MarketingAction,
+      | "points"
+      | "done"
+      | "cancelled"
+      | "date"
+      | "offsetDays"
+      | "timing"
+      | "endOffsetDays"
+      | "endDate"
+    >,
     opts: {
       offset: number | null;
+      // Its sort as stored, and a period's end in J-n (null: none).
+      timing?: string | null;
+      end?: number | null;
       own: string | null;
       fiche: FicheInput | null;
       production: ProductionInput | null;
       activation: ActivationSummary | null;
     },
   ): MarketingAction => {
-    const { date, offsetDays } = dated(base.release, opts.offset, opts.own ?? opts.activation?.dueOn ?? null);
+    const { date, offsetDays } = dated(
+      base.release,
+      opts.offset,
+      opts.own ?? opts.activation?.dueOn ?? null,
+    );
+    const timing = timingOf(
+      opts.timing,
+      plancheTypeOf(base.type),
+      offsetDays,
+      opts.end ?? null,
+    );
+    const endOffsetDays =
+      timing === "period" && offsetDays !== null ? (opts.end ?? null) : null;
+    const endDate =
+      endOffsetDays !== null && base.release.date
+        ? addDays(base.release.date, endOffsetDays)
+        : null;
     const derived = opts.production?.derived ?? false;
     const keys = pointsOf(base.family, base.type, base.name, derived);
     const points = actionPoints({
@@ -168,7 +217,8 @@ export function composeActions(i: ComposeInput): MarketingAction[] {
       delivered: opts.production?.delivered ?? false,
       light: keys.includes("versions"),
       activation: opts.activation,
-      date,
+      // A period's results open at its end.
+      date: endDate ?? date,
       today: i.today,
       pitch: base.type === "pitch",
       releaseDate: base.release.date,
@@ -178,6 +228,9 @@ export function composeActions(i: ComposeInput): MarketingAction[] {
       ...base,
       date,
       offsetDays,
+      timing,
+      endOffsetDays,
+      endDate,
       points,
       cancelled,
       done: cancelled || points.every((p) => p.status === "done"),
@@ -193,8 +246,14 @@ export function composeActions(i: ComposeInput): MarketingAction[] {
     const alone = d.lever_id && sdByLever.get(d.lever_id) === 1;
     const activation =
       take((a) => a.deliverableId === d.id) ??
-      (alone ? take((a) => a.kind === "content" && a.leverId === d.lever_id) : null);
-    const release = releaseOf(i.releases, d.release_id, i.titleOf.get(d.id) ?? null);
+      (alone
+        ? take((a) => a.kind === "content" && a.leverId === d.lever_id)
+        : null);
+    const release = releaseOf(
+      i.releases,
+      d.release_id,
+      i.titleOf.get(d.id) ?? null,
+    );
     const budget = budgetOf(
       (b) =>
         b.deliverable_id === d.id ||
@@ -221,7 +280,15 @@ export function composeActions(i: ComposeInput): MarketingAction[] {
             budgetLineIds: budget.budgetLineIds,
           },
         },
-        { offset: d.release_offset_days, own: d.due_date, fiche, production, activation },
+        {
+          offset: d.release_offset_days,
+          own: d.due_date,
+          timing: d.timing_kind,
+          end: d.release_end_offset_days,
+          fiche,
+          production,
+          activation,
+        },
       ),
     );
   }
@@ -278,8 +345,12 @@ export function composeActions(i: ComposeInput): MarketingAction[] {
     const ids = new Set(g.map((l) => l.id));
     const { family, type } = kindOfLeverRow(head);
     const activation =
-      take((a) => a.leverId !== null && ids.has(a.leverId) && a.kind === activationKindOf(type)) ??
-      take((a) => a.leverId !== null && ids.has(a.leverId));
+      take(
+        (a) =>
+          a.leverId !== null &&
+          ids.has(a.leverId) &&
+          a.kind === activationKindOf(type),
+      ) ?? take((a) => a.leverId !== null && ids.has(a.leverId));
     const longer = sorted.slice(1).map((l) => l.label);
     const budget = budgetOf(
       (b) =>
@@ -294,7 +365,10 @@ export function composeActions(i: ComposeInput): MarketingAction[] {
           type,
           name: shortName(head.label),
           description:
-            [head.label !== shortName(head.label) ? head.label : null, ...longer]
+            [
+              head.label !== shortName(head.label) ? head.label : null,
+              ...longer,
+            ]
               .filter(Boolean)
               .join(" · ") || null,
           release: releaseOf(i.releases, head.release_id, null),
@@ -310,7 +384,15 @@ export function composeActions(i: ComposeInput): MarketingAction[] {
           },
           estimateCents: budget.estimateCents,
         },
-        { offset: head.release_offset_days, own: null, fiche: null, production: null, activation },
+        {
+          offset: head.release_offset_days,
+          own: null,
+          timing: head.timing_kind,
+          end: head.release_end_offset_days,
+          fiche: null,
+          production: null,
+          activation,
+        },
       ),
     );
   }
@@ -341,11 +423,19 @@ export function composeActions(i: ComposeInput): MarketingAction[] {
           },
           estimateCents: budget.estimateCents,
         },
-        { offset: null, own: a.dueOn, fiche: null, production: null, activation: a },
+        {
+          offset: null,
+          own: a.dueOn,
+          fiche: null,
+          production: null,
+          activation: a,
+        },
       ),
     );
   }
   return out.sort(
-    (a, b) => (a.date ?? "9999").localeCompare(b.date ?? "9999") || a.name.localeCompare(b.name),
+    (a, b) =>
+      (a.date ?? "9999").localeCompare(b.date ?? "9999") ||
+      a.name.localeCompare(b.name),
   );
 }

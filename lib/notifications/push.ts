@@ -8,7 +8,10 @@ import { fetchAccess } from "@/lib/auth/access";
 import { getPublicEnv } from "@/lib/env-public";
 import { getServerEnv } from "@/lib/env";
 import { fr } from "@/lib/i18n/fr";
-import { loadParticipationSubjects } from "@/lib/notifications/subjects";
+import {
+  loadDealSubjects,
+  loadParticipationSubjects,
+} from "@/lib/notifications/subjects";
 import {
   isNotificationKind,
   notificationHref,
@@ -60,19 +63,26 @@ export async function sendPendingPushes(
         ),
       ),
     ];
-    const [{ data: projects }, access, { data: validations }, participations] =
-      await Promise.all([
-        supabase.from("projects").select("id, title").in("id", projectIds),
-        fetchAccess(supabase),
-        validationIds.length
-          ? supabase
-              .from("validations")
-              .select("id, project_stages!inner(stage_definitions!inner(key))")
-              .in("id", validationIds)
-          : Promise.resolve({ data: [] }),
-        // A collective's participation: its artist and title, named.
-        loadParticipationSubjects(supabase, deliveries),
-      ]);
+    const [
+      { data: projects },
+      access,
+      { data: validations },
+      participations,
+      dealSubjects,
+    ] = await Promise.all([
+      supabase.from("projects").select("id, title").in("id", projectIds),
+      fetchAccess(supabase),
+      validationIds.length
+        ? supabase
+            .from("validations")
+            .select("id, project_stages!inner(stage_definitions!inner(key))")
+            .in("id", validationIds)
+        : Promise.resolve({ data: [] }),
+      // A collective's participation: its artist and title, named.
+      loadParticipationSubjects(supabase, deliveries),
+      // A PDS MIC's deal: its artist and project, named.
+      loadDealSubjects(supabase, deliveries),
+    ]);
     const titles = new Map((projects ?? []).map((p) => [p.id, p.title]));
     const actor = personName(access.firstName, access.lastName) || null;
     const stageKeys = new Map<string, StageKey>();
@@ -92,7 +102,11 @@ export async function sendPendingPushes(
             d.kind,
             actor,
             d.project_id ? (titles.get(d.project_id) ?? null) : null,
-            d.subject_id ? participations.get(d.subject_id) : null,
+            d.subject_id
+              ? (participations.get(d.subject_id) ??
+                  dealSubjects.get(d.subject_id) ??
+                  null)
+              : null,
           ),
           url: notificationHref(
             d.kind,

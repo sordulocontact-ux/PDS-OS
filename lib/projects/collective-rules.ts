@@ -1,6 +1,7 @@
 // Creating a collective project (lot 5 of docs/pds-mic-plan.md): what the
 // form proposes and who may convert a selection. Client-safe, pure.
 
+import type { DealNegotiator } from "@/lib/deals/types";
 import { can, type Access } from "@/lib/auth/access";
 import type { ContentFormatOption } from "@/lib/projects/types";
 
@@ -27,6 +28,8 @@ export type CollectiveContext = {
   // The format of the PDS Mic model, when it exists.
   modelFormatId: string | null;
   holder: { personId: string; name: string } | null;
+  // Who may negotiate its deals (list_deal_negotiators), for « Négocié par ».
+  negotiators: DealNegotiator[];
 };
 
 /**

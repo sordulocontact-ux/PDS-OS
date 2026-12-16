@@ -42,6 +42,7 @@ export function BoardLaneRow({
   rows,
   today,
   guide,
+  guideEnd = null,
   children,
 }: {
   lane: BoardLane;
@@ -49,8 +50,10 @@ export function BoardLaneRow({
   rows: number;
   // Today in J-n of this lane's release.
   today: number | null;
-  // The day a card being moved would land on, in this lane.
+  // The day a card being moved would land on, in this lane, and a
+  // period's end.
   guide: number | null;
+  guideEnd?: number | null;
   children: ReactNode;
 }) {
   const showToday = today !== null && today > geo.min && today < geo.max;
@@ -91,12 +94,16 @@ export function BoardLaneRow({
             style={{ left: xOf(today, geo) }}
           />
         )}
-        {guide !== null && (
-          <span
-            aria-hidden
-            className="pointer-events-none absolute inset-y-0 z-[1] -ml-px w-0.5 bg-[var(--selection)]"
-            style={{ left: xOf(guide, geo) }}
-          />
+        {[guide, guideEnd].map(
+          (day, i) =>
+            day !== null && (
+              <span
+                key={i}
+                aria-hidden
+                className="pointer-events-none absolute inset-y-0 z-[1] -ml-px w-0.5 bg-[var(--selection)]"
+                style={{ left: xOf(day, geo) }}
+              />
+            ),
         )}
         {children}
       </div>

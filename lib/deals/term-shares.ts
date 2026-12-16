@@ -2,13 +2,13 @@
 // 30/11/2026: « 50 % du master, ça ne veut rien dire, il faudrait dire pour
 // qui »): PDS Records itself, the deal's artist, or a person or a structure
 // of the Réseau (its id, never a free name; its name kept beside it so a
-// memo's photo still reads it). Exactly 100 %, no rest left implicit. The
-// master's share names parties only; the songwriting split also gives each
-// line its role (the Juridique's roles). Client-safe.
+// memo's photo still reads it). Exactly 100 %, no rest left implicit: the
+// master's share. (The songwriting split was one too until 15/12/2026: it
+// is now the artist's rights only, lib/deals/term-rights.ts.) Client-safe.
 
 import { z } from "zod";
 
-import { FULL, SPLIT_ROLES, type SplitRole } from "@/lib/legal/splits/shares";
+import { FULL } from "@/lib/legal/splits/shares";
 
 const name = z.string().trim().min(1).max(200);
 
@@ -32,7 +32,6 @@ export const MAX_SHARES = 12;
 export type SharesProblem =
   | { kind: "few"; min: number }
   | { kind: "party" }
-  | { kind: "role" }
   | { kind: "share" }
   | { kind: "twice" }
   | { kind: "missing"; units: number }
@@ -56,35 +55,25 @@ export function sharesProblem(
   return null;
 }
 
-// The fewest lines: the master is shared (PDS and at least one other); a
-// songwriting split may name its only writer.
-export const MIN_SHARES = { parties: 2, split: 1 } as const;
+// The fewest lines: the master is shared (PDS and at least one other).
+export const MIN_SHARES = { parties: 2 } as const;
 
 const holds =
   (min: number) => (shares: { party: TermParty; units: number }[]) =>
     sharesProblem(shares, min) === null;
 
-/** The written values: every line named, exactly 100 %. */
+/** The written value: every line named, exactly 100 %. */
 export const partiesValue = z.object({
   shares: z
     .array(z.object({ party: termPartySchema, units }))
     .max(MAX_SHARES)
     .refine(holds(MIN_SHARES.parties)),
 });
-export const splitValue = z.object({
-  shares: z
-    .array(
-      z.object({ party: termPartySchema, role: z.enum(SPLIT_ROLES), units }),
-    )
-    .max(MAX_SHARES)
-    .refine(holds(MIN_SHARES.split)),
-});
 
 // Read back: a split PO read in a call may name only some parties (« on
 // garde 60 % du master »), and the values written before 02/12/2026 named
 // none: the master's share was one figure, PDS's (the objective compared it
-// to PDS's range), the songwriting split a share by role (its party
-// unknown, null). Never completed by the code.
+// to PDS's range). Never completed by the code.
 const readShare = z.object({
   party: termPartySchema.nullable(),
   units,
@@ -98,26 +87,8 @@ export const partiesRead = z.union([
     shares: [{ party: { kind: "pds" } as TermParty | null, units }],
   })),
 ]);
-export const splitRead = z.union([
-  z.object({
-    shares: anyShares(readShare.extend({ role: z.enum(SPLIT_ROLES) })),
-  }),
-  z
-    .object({
-      entries: anyShares(z.object({ role: z.enum(SPLIT_ROLES), units })),
-    })
-    .transform(({ entries }) => ({
-      shares: entries.map((e) => ({ ...e, party: null })),
-    })),
-]);
-
 export type PartiesValue = z.output<typeof partiesRead>;
-export type SplitValue = z.output<typeof splitRead>;
-export type TermShare = {
-  party: TermParty | null;
-  role?: SplitRole;
-  units: number;
-};
+export type TermShare = { party: TermParty | null; units: number };
 
 /** PDS's share of the master, for the objective and the Excel recap. */
 export function pdsUnitsOf(value: PartiesValue): number | null {

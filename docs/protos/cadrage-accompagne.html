@@ -1,0 +1,1331 @@
+<title>Cadrage accompagné</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Google+Sans+Flex:wght@400..700&display=swap">
+<style>
+/* PDS OS, nouveau style (style de Finance partout) : tokens de app/globals.css, Google Sans Flex 15 px en 450, 550 pour ce
+   qui ressort, cartes 8, boutons et champs 6. Coquille : rail, navigation du projet, fil d'Ariane, titre et frise. */
+:root{
+  --surface-app:#fbfbfb;--surface-page:#ffffff;--surface-raised:#ffffff;--surface-soft:#f4f4f4;--surface-sunken:#ececec;--surface-solid:#f4f4f4;
+  --surface-inverse:#000000;--text-primary:#000000;--text-secondary:#5e5e5e;--text-tertiary:#767676;--text-muted:#afafaf;--text-on-dark:#ffffff;
+  --border-hairline:#ececec;--border-default:#d4d4d4;--border-field:#dcdcdc;--border-hover:#afafaf;
+  --selection:#155dfc;--selection-bg:rgb(21 93 252 / .07);
+  --tone-neutral-bg:#ececec;--tone-neutral-fg:#111111;--tone-info-bg:#e2eefc;--tone-info-fg:#0b3d8c;
+  --tone-warning-bg:#fcefd2;--tone-warning-fg:#6e4300;--tone-success-bg:#daf3e2;--tone-success-fg:#0d5226;--tone-success-dot:#16a34a;
+  --error:#d92d20;--shadow:0 12px 40px rgb(0 0 0 / .14);
+  --viewer:#ececec;--paper:#ffffff;--paper-ink:#111111;--paper-ink2:#4a4a4a;--paper-ink3:#7a7a7a;--paper-rule:#e4e4e4;--paper-soft:#f5f5f4;
+  --glass:rgb(18 18 18 / .92);--glass-fg:#ffffff;--glass-2:#b5b5b5;--glass-on:#ffffff;--glass-on-fg:#000000;--glass-line:rgb(255 255 255 / .14);
+  --sans:"Google Sans Flex",ui-sans-serif,system-ui,-apple-system,"Segoe UI",sans-serif;
+  --r-card:8px;--r-ctl:6px;color-scheme:light;
+}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){
+  --surface-app:#0a0a0a;--surface-page:#0f0f0f;--surface-raised:#161616;--surface-soft:rgb(255 255 255 / .05);--surface-sunken:rgb(255 255 255 / .08);--surface-solid:#1a1a1a;
+  --surface-inverse:#ededed;--text-primary:#ededed;--text-secondary:#a8a8a8;--text-tertiary:#8f8f8f;--text-muted:#5e5e5e;--text-on-dark:#0f0f0f;
+  --border-hairline:rgb(255 255 255 / .08);--border-default:rgb(255 255 255 / .12);--border-field:rgb(255 255 255 / .14);--border-hover:rgb(255 255 255 / .28);
+  --selection:#3b7bff;--selection-bg:rgb(59 123 255 / .16);
+  --tone-neutral-bg:#262626;--tone-neutral-fg:#d4d4d4;--tone-info-bg:#12233d;--tone-info-fg:#9ec5ff;
+  --tone-warning-bg:#33260c;--tone-warning-fg:#f5c869;--tone-success-bg:#0f2e1c;--tone-success-fg:#7fdca0;--tone-success-dot:#22c55e;
+  --error:#ff6b61;--shadow:0 12px 40px rgb(0 0 0 / .55);--viewer:#1c1c1c;
+  --glass:rgb(38 38 38 / .94);--glass-on:#ededed;--glass-on-fg:#0f0f0f;color-scheme:dark}}
+:root[data-theme="dark"]{
+  --surface-app:#0a0a0a;--surface-page:#0f0f0f;--surface-raised:#161616;--surface-soft:rgb(255 255 255 / .05);--surface-sunken:rgb(255 255 255 / .08);--surface-solid:#1a1a1a;
+  --surface-inverse:#ededed;--text-primary:#ededed;--text-secondary:#a8a8a8;--text-tertiary:#8f8f8f;--text-muted:#5e5e5e;--text-on-dark:#0f0f0f;
+  --border-hairline:rgb(255 255 255 / .08);--border-default:rgb(255 255 255 / .12);--border-field:rgb(255 255 255 / .14);--border-hover:rgb(255 255 255 / .28);
+  --selection:#3b7bff;--selection-bg:rgb(59 123 255 / .16);
+  --tone-neutral-bg:#262626;--tone-neutral-fg:#d4d4d4;--tone-info-bg:#12233d;--tone-info-fg:#9ec5ff;
+  --tone-warning-bg:#33260c;--tone-warning-fg:#f5c869;--tone-success-bg:#0f2e1c;--tone-success-fg:#7fdca0;--tone-success-dot:#22c55e;
+  --error:#ff6b61;--shadow:0 12px 40px rgb(0 0 0 / .55);--viewer:#1c1c1c;
+  --glass:rgb(38 38 38 / .94);--glass-on:#ededed;--glass-on-fg:#0f0f0f;color-scheme:dark}
+
+*{box-sizing:border-box}
+html,body{min-height:100%;margin:0}
+body{background:var(--surface-page);color:var(--text-primary);font-family:var(--sans);font-weight:450;font-size:15px;line-height:22px;letter-spacing:-.01em;-webkit-font-smoothing:antialiased}
+button,input,textarea{font:inherit;color:inherit;letter-spacing:inherit}
+h1,h2,h3,p,ul,ol,dl,dd{margin:0;padding:0;font-weight:inherit}
+ul,ol{list-style:none}
+h1,h2,h3{text-wrap:balance}
+p{text-wrap:pretty}
+:focus-visible{outline:2px solid var(--selection);outline-offset:2px}
+svg{flex-shrink:0}
+.f2{color:var(--text-secondary)}.f3{color:var(--text-tertiary)}.sm{font-size:14px;line-height:20px}.cap{font-size:13px;line-height:18px}.b{font-weight:550}
+.num{font-variant-numeric:tabular-nums}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+
+/* Coquille */
+.shell{display:flex;min-height:100dvh}
+.rail{position:sticky;top:0;height:100dvh;width:56px;flex-shrink:0;border-right:1px solid var(--border-hairline);background:var(--surface-app);display:flex;flex-direction:column;align-items:center;gap:4px;padding:12px 0}
+.rail .brand{width:30px;height:30px;border-radius:50%;background:var(--surface-inverse);color:var(--text-on-dark);display:grid;place-items:center;font-weight:650;font-size:13px;margin-bottom:10px}
+.rail span.ri{width:36px;height:36px;border-radius:var(--r-ctl);color:var(--text-tertiary);display:grid;place-items:center}
+.rail span.ri.on{background:var(--surface-sunken);color:var(--text-primary)}
+.rail .me{margin-top:auto;width:30px;height:30px;border-radius:50%;background:var(--surface-sunken);color:var(--text-secondary);font-size:11px;font-weight:600;display:grid;place-items:center}
+.pnav{position:sticky;top:0;height:100dvh;width:200px;flex-shrink:0;border-right:1px solid var(--border-hairline);background:var(--surface-app);padding:12px 8px;display:flex;flex-direction:column;gap:2px;overflow-y:auto}
+.pnav .proj{display:flex;align-items:center;justify-content:space-between;height:36px;padding:0 8px;font-weight:550}
+.pnav .grp{font-size:13px;color:var(--text-tertiary);padding:12px 8px 4px}
+.pnav .it{display:flex;align-items:center;gap:8px;height:36px;padding:0 8px;border-radius:var(--r-ctl);color:var(--text-secondary);font-size:14px}
+.pnav .it.dim{opacity:.55}
+.pnav .it[aria-current="page"]{background:var(--surface-sunken);color:var(--text-primary);font-weight:550}
+.pnav .dot{width:6px;height:6px;border-radius:50%;background:var(--text-muted)}
+.pnav .dot.ok{background:var(--tone-success-dot)}.pnav .dot.on{background:var(--selection)}
+.cnt{margin-left:auto;min-width:18px;height:18px;padding:0 5px;border-radius:999px;background:var(--selection);color:#fff;font-size:11px;font-weight:600;display:grid;place-items:center}
+.main{flex:1;min-width:0;display:flex;flex-direction:column}
+.top{position:sticky;top:env(safe-area-inset-top,0px);z-index:6;height:52px;display:flex;align-items:center;gap:8px;border-bottom:1px solid var(--border-hairline);background:var(--surface-page);padding-left:max(24px,env(safe-area-inset-left,0px));padding-right:max(24px,env(safe-area-inset-right,0px))}
+.crumbs{display:flex;align-items:center;gap:6px;min-width:0;overflow:hidden;white-space:nowrap;color:var(--text-secondary);font-size:14px}
+.crumbs .cur{color:var(--text-primary)}
+.crumbs .sep{color:var(--text-muted)}
+.mbtn{display:none}
+.content{padding-block:28px 380px;padding-left:max(24px,env(safe-area-inset-left,0px));padding-right:max(24px,env(safe-area-inset-right,0px));width:100%;max-width:1180px}
+
+/* Boutons, champs */
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;height:40px;padding:0 16px;border-radius:var(--r-ctl);border:1px solid var(--surface-inverse);background:var(--surface-inverse);color:var(--text-on-dark);cursor:pointer;white-space:nowrap;font-size:14px;font-weight:550;transition:transform .12s cubic-bezier(.23,1,.32,1)}
+.btn.o{background:var(--surface-page);color:var(--text-primary);border-color:var(--border-default)}
+.btn.g{background:none;border-color:transparent;color:var(--text-primary)}
+.btn.s{height:32px;padding:0 12px}
+.btn:active{transform:scale(.97)}
+.btn[aria-busy="true"]{opacity:.7}
+.icb{width:32px;height:32px;border:1px solid var(--border-default);border-radius:var(--r-ctl);background:var(--surface-page);display:grid;place-items:center;color:var(--text-secondary);cursor:pointer;flex-shrink:0}
+@media (hover:hover) and (pointer:fine){.btn.o:hover{border-color:var(--border-hover)}.btn.g:hover{background:var(--surface-soft)}.icb:hover{color:var(--text-primary)}}
+.row{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.row.end{justify-content:flex-end}
+.sp{flex:1}
+.chip{display:inline-flex;align-items:center;gap:6px;min-height:32px;padding:0 12px;border-radius:999px;border:1px solid var(--border-default);background:var(--surface-page);cursor:pointer;color:var(--text-secondary);font-size:14px;text-align:left}
+.chip[aria-pressed="true"]{border-color:var(--text-primary);background:var(--surface-sunken);color:var(--text-primary);font-weight:550}
+.chips{display:flex;gap:6px;flex-wrap:wrap}
+.fl{display:flex;flex-direction:column;gap:6px;min-width:0}
+.lbl{font-size:14px;line-height:20px;font-weight:550}
+.lbl.q{font-size:16px;line-height:24px}
+.tx-in{width:100%;height:40px;padding:0 10px;border:1px solid var(--border-field);border-radius:var(--r-ctl);background:var(--surface-page);color:var(--text-primary);font-size:15px}
+.tx-in.short{max-width:220px}
+.ta{width:100%;min-height:76px;padding:9px 10px;border:1px solid var(--border-field);border-radius:var(--r-ctl);background:var(--surface-page);color:var(--text-primary);resize:vertical;line-height:22px;font-size:15px}
+.tx-in::placeholder,.ta::placeholder{color:var(--text-tertiary)}
+.tx-in[aria-invalid="true"],.ta[aria-invalid="true"]{border-color:var(--error)}
+.err{color:var(--error);font-size:13px;line-height:18px}
+.fmsg{color:var(--error);font-size:14px;line-height:20px}
+.suf{display:flex;align-items:center;gap:8px}
+.info{display:inline-grid;place-items:center;width:24px;height:24px;margin:-4px -6px -4px 0;color:var(--text-tertiary);border-radius:4px}
+.psrc{display:flex;gap:6px;align-items:flex-start;font-size:13px;line-height:18px;color:var(--text-tertiary)}
+.psrc svg{margin-top:2px}
+
+/* Page, frise */
+.obj{display:flex;flex-direction:column;gap:24px;max-width:1040px}
+.obj .head{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}
+.obj h1{font-size:24px;line-height:30px;font-weight:550;letter-spacing:-.02em}
+.view{display:flex;flex-direction:column;gap:24px;min-width:0}
+.frz{display:flex;list-style:none;margin:-6px;padding:6px;overflow-x:auto}
+.frz li{position:relative;flex:1;min-width:110px;display:flex;flex-direction:column;gap:6px}
+.frz li::before{content:"";position:absolute;top:9px;left:20px;right:0;height:2px;background:var(--border-hairline)}
+.frz li:last-child::before{display:none}
+.frz li.done::before{background:var(--text-primary)}
+.frz .pt{position:relative;z-index:1;width:20px;height:20px;border-radius:50%;border:1.5px solid var(--border-default);background:var(--surface-page);display:grid;place-items:center}
+.frz li.done .pt{background:var(--text-primary);border-color:var(--text-primary);color:var(--surface-page)}
+.frz li.cur .pt{border-color:var(--selection);box-shadow:0 0 0 4px var(--selection-bg)}
+.frz li.cur .pt::after{content:"";width:8px;height:8px;border-radius:50%;background:var(--selection)}
+.frz .nm{font-size:13px;line-height:18px;color:var(--text-secondary);padding-right:8px;display:flex;flex-direction:column}
+.frz .nm small{font-size:12px;line-height:16px;color:var(--text-tertiary)}
+.frz li.cur .nm{font-weight:550;color:var(--selection)}
+.result{display:flex;align-items:flex-start;gap:8px;padding:12px 14px;border-radius:var(--r-card);background:var(--tone-success-bg);color:var(--tone-success-fg)}
+.result svg{margin-top:4px}
+.note{padding:12px 14px;border-radius:var(--r-card);background:var(--tone-warning-bg);color:var(--tone-warning-fg)}
+.waiting{color:var(--selection)}
+.menu{position:absolute;z-index:30;top:calc(100% + 4px);right:0;min-width:280px;border:1px solid var(--border-default);border-radius:var(--r-card);background:var(--surface-raised);box-shadow:var(--shadow);padding:4px;display:flex;flex-direction:column}
+.menu .mi{display:flex;flex-direction:column;gap:1px;padding:8px 10px}
+.pick{position:relative}
+
+/* Brief en cartes */
+.bsec{display:flex;flex-direction:column;gap:12px;min-width:0}
+.bsec>.sh{display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap}
+.bsec h2{font-size:16px;line-height:24px;font-weight:550}
+.cq{container-type:inline-size}
+.fgrid{display:grid;grid-template-columns:minmax(0,1fr);gap:12px}
+@container (min-width:448px){.fgrid{grid-template-columns:repeat(2,minmax(0,1fr))}.fc.w2{grid-column:span 2}}
+@container (min-width:768px){.fgrid{grid-template-columns:repeat(3,minmax(0,1fr))}}
+.fc{position:relative;display:flex;flex-direction:column;gap:6px;min-width:0;padding:16px;border:1px solid var(--border-hairline);border-radius:var(--r-card);background:var(--surface-raised);text-align:left;color:inherit;font:inherit;width:100%}
+button.fc{cursor:pointer;transition:border-color .15s ease}
+.fc.full,.fc.open{grid-column:1 / -1}
+.fc,#send{scroll-margin-top:72px}
+.fc .fh{display:flex;align-items:center;justify-content:space-between;gap:8px;min-height:20px}
+.fc .k{display:flex;align-items:center;gap:6px;font-size:13px;line-height:18px;color:var(--text-secondary)}
+.fc .v{font-size:15px;line-height:22px;font-weight:550;overflow-wrap:anywhere}
+.fc .v.prose{font-weight:450;white-space:pre-line}
+.fc .v.ph{color:var(--text-muted);font-weight:450}
+.bul{display:flex;flex-direction:column;gap:4px}
+.bul li{position:relative;padding-left:14px;font-size:15px;line-height:22px;font-weight:450;overflow-wrap:anywhere}
+.bul li::before{content:"";position:absolute;left:2px;top:9px;width:5px;height:5px;border-radius:50%;background:var(--text-tertiary)}
+.ppl{display:flex;flex-direction:column;gap:8px}
+.person{display:flex;align-items:center;gap:8px;font-weight:550}
+.av{width:28px;height:28px;border-radius:50%;background:var(--surface-sunken);color:var(--text-secondary);font-size:11px;font-weight:600;display:grid;place-items:center;flex-shrink:0}
+.person small{font-weight:450;color:var(--text-secondary);font-size:13px}
+/* Emplacement vide (aujourd'hui : pointillé + « + Écrire l'objectif ») */
+.slot{min-height:112px;border:1.5px dashed var(--border-default);background:transparent}
+.slot .add{margin-top:auto;display:flex;align-items:center;gap:6px;padding-top:4px;font-size:14px;line-height:20px;font-weight:550;color:var(--text-secondary)}
+.slot.bad{border-color:var(--error)}
+.slot.bad .add,.slot .add.bad{color:var(--error)}
+.slot .ro0{margin-top:auto;font-size:14px;color:var(--text-tertiary)}
+@media (hover:hover) and (pointer:fine){button.fc:hover{border-color:var(--border-hover)}button.slot:hover{background:var(--surface-soft)}}
+.more{display:flex;flex-wrap:wrap;gap:8px}
+/* Versions accompagnées */
+.slot .q{font-size:15px;line-height:22px;font-weight:550;color:var(--text-primary)}
+.slot .ex{font-size:13px;line-height:18px;color:var(--text-tertiary)}
+.go{margin-top:auto;align-self:flex-start;display:inline-flex;align-items:center;gap:6px;height:32px;padding:0 12px;margin-top:auto;border:1px solid var(--border-default);border-radius:var(--r-ctl);background:var(--surface-page);font-size:14px;font-weight:550;color:var(--text-primary)}
+.slot.next{border-color:var(--selection);background:var(--selection-bg)}
+.slot.next .go{background:var(--surface-inverse);border-color:var(--surface-inverse);color:var(--text-on-dark)}
+.slot.bad .go{display:none}
+.slot .errt{margin-top:auto;color:var(--error);font-size:14px;line-height:20px;font-weight:550}
+.fc.ro{background:var(--surface-soft);border-color:transparent}
+.pen{position:absolute;right:10px;bottom:10px;width:24px;height:24px;display:grid;place-items:center;color:var(--text-tertiary)}
+.fc.haspen .v,.fc.haspen .bul,.fc.haspen .ppl{padding-right:22px}
+.po{display:inline-flex;align-items:center;gap:4px;height:22px;padding:0 7px;border-radius:999px;background:var(--surface-sunken);color:var(--text-secondary);font-size:13px;line-height:18px;font-weight:550;white-space:nowrap}
+.fc.cur{border-color:var(--selection);box-shadow:0 0 0 3px var(--selection-bg)}
+.fc.open{border-color:var(--selection);cursor:default;gap:12px}
+@media (hover:hover) and (pointer:fine){button.fc.haspen:hover .pen{color:var(--text-primary)}}
+.halo{animation:halo 1.6s ease-out}
+@keyframes halo{0%,40%{box-shadow:0 0 0 3px var(--selection)}100%{box-shadow:0 0 0 3px transparent}}
+.restbar{display:flex;align-items:center;justify-content:space-between;gap:8px 12px;flex-wrap:wrap}
+.rest{font-size:15px;line-height:22px}
+.rest b{font-weight:550}
+.mgrid{display:grid;grid-template-columns:minmax(0,.9fr) minmax(0,1fr) minmax(0,1.4fr) 32px;gap:8px;align-items:end}
+.mgrid .fl{gap:4px}
+.dict{display:flex;flex-direction:column;gap:12px;max-width:680px;padding:14px;border:1px solid var(--border-hairline);border-radius:var(--r-card);background:var(--surface-solid)}
+.dict.stick{position:sticky;top:64px;z-index:4}
+.taw{position:relative}
+.taw .ta{padding-right:48px}
+.mic{position:absolute;right:8px;bottom:8px}
+.mic[aria-pressed="true"]{background:var(--surface-inverse);color:var(--text-on-dark);border-color:var(--surface-inverse)}
+.listen{display:flex;align-items:center;gap:6px;font-size:13px;color:var(--text-secondary)}
+.listen i{width:8px;height:8px;border-radius:50%;background:var(--error);animation:blink 1s ease-in-out infinite}
+@keyframes blink{50%{opacity:.25}}
+.sendrow{display:flex;align-items:center;gap:8px 16px;flex-wrap:wrap}
+
+/* Panneau ancré à droite (PageAside) : sans ombre ni voile */
+.aside{position:fixed;z-index:20;top:calc(52px + env(safe-area-inset-top,0px));right:0;bottom:0;width:400px;display:flex;flex-direction:column;background:var(--surface-page);border-left:1px solid var(--border-hairline);padding-right:env(safe-area-inset-right,0px)}
+.ash{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:14px 20px;border-bottom:1px solid var(--border-hairline)}
+.ash .k{display:flex;align-items:center;gap:6px;font-size:13px;color:var(--text-secondary)}
+.asb{flex:1;overflow-y:auto;overscroll-behavior:contain;padding:20px;display:flex;flex-direction:column;gap:14px}
+.asb h2{font-size:18px;line-height:26px;font-weight:550;letter-spacing:-.01em}
+.asb .ex{font-size:14px;line-height:20px;color:var(--text-tertiary);margin-top:-8px}
+.asf{display:flex;align-items:center;gap:8px;padding:14px 20px calc(14px + env(safe-area-inset-bottom,0px));border-top:1px solid var(--border-hairline)}
+@media (min-width:1100px){body.has-aside .main{padding-right:400px}}
+@media (min-width:641px){body.has-aside .pbar{left:calc((100% - 400px) / 2);width:min(820px,calc(100% - 424px))}}
+
+/* Brief en document : aujourd'hui */
+.doccard{border:1px solid var(--border-hairline);border-radius:var(--r-card);background:var(--surface-raised);overflow:hidden}
+.dch{display:flex;align-items:center;gap:8px 10px;flex-wrap:wrap;padding:10px 14px;background:var(--surface-soft)}
+.dch .nm{flex:1 1 12rem;min-width:0;font-weight:550}
+.badge{display:inline-flex;align-items:center;height:22px;padding:0 8px;border-radius:999px;font-size:13px;font-weight:550;white-space:nowrap}
+.badge.info{background:var(--tone-info-bg);color:var(--tone-info-fg)}
+.badge.ok{background:var(--tone-success-bg);color:var(--tone-success-fg)}
+.badge.warn{background:var(--tone-warning-bg);color:var(--tone-warning-fg)}
+.chg{display:flex;gap:10px;align-items:flex-start;padding:10px 14px;background:var(--tone-info-bg);color:var(--tone-info-fg);font-size:14px;line-height:20px}
+.chg svg{margin-top:3px}
+.dcb{padding:6px 14px 14px;display:flex;flex-direction:column}
+.dsec{display:flex;flex-direction:column;gap:12px;padding:16px 0;border-top:1px solid var(--border-hairline)}
+.dsec:first-child{border-top:0}
+.dsec h3{font-size:15px;line-height:22px;font-weight:550}
+.decide{display:flex;flex-direction:column;gap:12px}
+
+/* Brief en document : un gabarit, le même à l'écran et en PDF */
+.doctool{display:flex;align-items:center;gap:8px 10px;flex-wrap:wrap}
+.doctool .nm{font-weight:550}
+.viewer{background:var(--viewer);border-radius:var(--r-card);padding:28px 24px}
+.paper{--ink:var(--paper-ink);--ink2:var(--paper-ink2);--ink3:var(--paper-ink3);--rule:var(--paper-rule);--soft:var(--paper-soft);--avbg:#ececeb;
+  max-width:794px;margin:0 auto;background:var(--paper);color:var(--ink);padding:52px 60px 40px;border-radius:2px;box-shadow:0 1px 2px rgb(0 0 0 / .08),0 6px 24px rgb(0 0 0 / .06);display:flex;flex-direction:column;gap:28px;color-scheme:light}
+.paper.flat{--ink:var(--text-primary);--ink2:var(--text-secondary);--ink3:var(--text-tertiary);--rule:var(--border-hairline);--soft:var(--surface-soft);--avbg:var(--surface-sunken);
+  max-width:none;margin:0;background:none;padding:0;box-shadow:none;border-radius:0;color-scheme:inherit}
+.p-top{display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap;font-size:12px;line-height:16px;color:var(--ink3)}
+.p-top b{color:var(--ink);font-weight:600}
+.p-id{display:flex;align-items:center;gap:20px}
+.p-cov{display:grid;grid-template-columns:1fr 1fr;grid-template-rows:1fr 1fr;width:92px;height:92px;border-radius:4px;overflow:hidden;flex-shrink:0}
+.p-cov span:first-child{grid-row:span 2}
+.p-k{font-size:13px;line-height:18px;color:var(--ink3)}
+.p-name{font-size:38px;line-height:42px;font-weight:560;letter-spacing:-.035em;margin-top:2px}
+.p-ess{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));border-top:1.5px solid var(--ink);border-bottom:1px solid var(--rule)}
+.p-ess>div{padding:14px 0 16px;display:flex;flex-direction:column;gap:2px}
+.p-ess>div+div{padding-left:20px;border-left:1px solid var(--rule)}
+.p-ess dt{font-size:12px;line-height:16px;color:var(--ink3)}
+.p-ess dd{font-size:24px;line-height:30px;font-weight:550;letter-spacing:-.02em;font-variant-numeric:tabular-nums}
+.p-obj{display:flex;flex-direction:column;gap:14px}
+.p-lead{font-size:22px;line-height:30px;font-weight:500;letter-spacing:-.015em;text-wrap:balance}
+.p-sub{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+.p-sub>div{background:var(--soft);border-radius:6px;padding:12px 14px;display:flex;flex-direction:column;gap:2px}
+.p-sub dt{font-size:12px;line-height:16px;color:var(--ink3)}
+.p-sub dd{font-size:15px;line-height:21px;font-weight:550}
+.p-h{font-size:12px;line-height:16px;font-weight:600;color:var(--ink3);padding-bottom:8px;margin-bottom:10px;border-bottom:1px solid var(--rule)}
+.p-cols{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:28px}
+.p-ul{display:flex;flex-direction:column;gap:6px}
+.p-ul li{position:relative;padding-left:14px;font-size:14px;line-height:20px;overflow-wrap:anywhere}
+.p-ul li::before{content:"";position:absolute;left:2px;top:8px;width:4px;height:4px;border-radius:50%;background:var(--ink3)}
+.p-tl{display:flex;flex-direction:column}
+.p-tl li{display:grid;grid-template-columns:28px minmax(0,1fr) auto;gap:4px 12px;align-items:baseline;padding:8px 0;border-bottom:1px solid var(--rule);font-size:14px;line-height:20px}
+.p-tl li:last-child{border-bottom:0}
+.p-tl .n{font-size:12px;color:var(--ink3);font-variant-numeric:tabular-nums}
+.p-tl b{font-weight:550}
+.p-tl .ft{color:var(--ink2)}
+.p-team{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}
+.p-team li{display:flex;align-items:center;gap:10px;min-width:0;font-size:14px;line-height:19px}
+.p-team .av{background:var(--avbg);color:var(--ink2)}
+.p-team b{display:block;font-weight:550}
+.p-team small{display:block;color:var(--ink3);font-size:12px;line-height:16px}
+.p-foot{display:flex;justify-content:space-between;gap:12px;font-size:11px;line-height:16px;color:var(--ink3);padding-top:12px;border-top:1px solid var(--rule);margin-top:4px}
+.docin{display:grid;grid-template-columns:minmax(0,1fr) 180px;gap:32px;align-items:start}
+.thumb{position:sticky;top:76px;display:flex;flex-direction:column;gap:10px}
+.mini{width:180px;height:255px;overflow:hidden;border:1px solid var(--border-default);border-radius:4px;background:var(--paper);position:relative}
+.mini .paper{position:absolute;left:0;top:0;width:794px;max-width:none;transform:scale(.2267);transform-origin:0 0;box-shadow:none}
+.thumb .fn{font-size:13px;line-height:18px;color:var(--text-secondary);overflow-wrap:anywhere}
+
+
+/* Questions en formulaire (v5, v6) */
+.qf{display:flex;flex-direction:column;gap:8px;min-width:0;scroll-margin-top:72px;border-radius:var(--r-card)}
+.qlbl{display:flex;align-items:center;gap:6px 8px;flex-wrap:wrap;font-size:15px;line-height:22px;font-weight:550}
+.req{color:var(--text-secondary);margin-left:-4px}
+.qhint{display:flex;gap:6px;align-items:flex-start;font-size:13px;line-height:18px;color:var(--text-tertiary)}
+.qhint svg{margin-top:2px}
+.ta.auto{min-height:64px}
+.qf.bad .chips .chip{border-color:var(--error)}
+.mgrid.dl{grid-template-columns:minmax(0,1.4fr) minmax(0,1fr) 32px}
+.op-facts{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px 24px;padding:14px 16px;border-radius:var(--r-card);background:var(--surface-soft)}
+.op-facts>div{display:flex;flex-direction:column;gap:2px;min-width:0}
+.op-facts>div.w2{grid-column:1 / -1}
+.op-facts dt{display:flex;align-items:center;gap:4px;font-size:13px;line-height:18px;color:var(--text-secondary)}
+.op-facts dd{font-size:15px;line-height:22px;font-weight:550;overflow-wrap:anywhere}
+.op-facts .info{margin:0}
+.op{display:grid;grid-template-columns:minmax(0,680px) 220px;gap:48px;align-items:start}
+.op-main{display:flex;flex-direction:column;gap:36px;min-width:0}
+.op-sec{display:flex;flex-direction:column;gap:22px;scroll-margin-top:72px;min-width:0}
+.op-sec>h2{font-size:18px;line-height:26px;font-weight:550;letter-spacing:-.01em;padding-bottom:10px;border-bottom:1px solid var(--border-hairline)}
+.op-toc{position:sticky;top:76px;display:flex;flex-direction:column;gap:2px}
+.toc-it{display:flex;align-items:center;justify-content:space-between;gap:8px;min-height:36px;padding:6px 10px;border:0;border-radius:var(--r-ctl);background:none;color:var(--text-primary);text-align:left;cursor:pointer;font-size:14px;line-height:20px}
+.toc-it .st{font-size:13px;color:var(--selection);white-space:nowrap}
+.toc-it.ok .st{color:var(--text-tertiary)}
+.toc-sep{height:12px}
+.op-toc .btn{align-self:flex-start}
+.op-rest{display:none;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap}
+@media (hover:hover) and (pointer:fine){.toc-it:hover{background:var(--surface-soft)}}
+@media (max-width:1099px){.op{grid-template-columns:minmax(0,1fr)}.op-toc{display:none}.op-rest{display:flex}}
+/* Pas à pas */
+.wbar{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;list-style:none;margin:0;padding:0}
+.wbar button{display:flex;flex-direction:column;align-items:flex-start;gap:6px;width:100%;border:0;background:none;padding:0 0 4px;text-align:left;color:var(--text-secondary);cursor:pointer;font-size:14px;line-height:20px;border-radius:4px}
+.wbar i{display:block;width:100%;height:4px;border-radius:2px;background:var(--border-hairline)}
+.wbar .past i,.wbar .on i{background:var(--text-primary)}
+.wbar .on button{color:var(--text-primary);font-weight:550}
+.wbar .wt{display:flex;align-items:center;gap:4px}
+.wbar small{font-size:13px;line-height:18px;color:var(--selection);font-weight:450;min-height:18px}
+.wscreen{display:flex;flex-direction:column;gap:24px;max-width:680px}
+.wscreen.wide{max-width:none}
+.wh{display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap}
+.wh h2{font-size:20px;line-height:28px;font-weight:550;letter-spacing:-.01em}
+@media (max-width:640px){.wbar{gap:6px}.wbar button{font-size:13px;line-height:18px}.wbar small{font-size:12px;line-height:16px}}
+/* Conversation */
+.cv{display:grid;grid-template-columns:minmax(0,1fr) 320px;gap:32px;align-items:start}
+.thread{display:flex;flex-direction:column;gap:20px;min-width:0;max-width:640px}
+.th-head{font-size:14px;line-height:20px;color:var(--text-secondary)}
+.msg{display:flex;gap:12px;align-items:flex-start;min-width:0}
+.poav{width:28px;height:28px;border-radius:50%;background:var(--surface-inverse);color:var(--text-on-dark);display:grid;place-items:center;flex-shrink:0}
+.msg .body{display:flex;flex-direction:column;gap:10px;min-width:0;flex:1;padding-top:3px}
+.msg.past .qtitle{font-size:15px;line-height:22px}
+.msg.past .qex{display:none}
+.msg.me{justify-content:flex-end}
+.bub{max-width:min(80%,460px);background:var(--surface-sunken);padding:9px 13px;border-radius:12px 12px 4px 12px;overflow-wrap:anywhere}
+.vo{display:inline-flex;vertical-align:-3px;margin-right:6px;color:var(--text-secondary)}
+.qeye{display:flex;align-items:center;gap:6px;font-size:13px;line-height:18px;color:var(--text-tertiary)}
+.qtitle{font-size:18px;line-height:26px;font-weight:550;letter-spacing:-.01em;text-wrap:balance}
+.qex{font-size:14px;line-height:20px;color:var(--text-tertiary);margin-top:-6px}
+.recap{display:flex;flex-direction:column;border:1px solid var(--border-hairline);border-radius:var(--r-card);background:var(--surface-raised);overflow:hidden}
+.rl{position:relative;display:grid;grid-template-columns:150px minmax(0,1fr);gap:4px 12px;padding:10px 40px 10px 14px;border:0;border-top:1px solid var(--border-hairline);background:none;text-align:left;color:inherit;font:inherit;width:100%}
+.rl:first-child{border-top:0}
+button.rl{cursor:pointer}
+.rl.open{display:block;padding:8px}
+.rl.open .fc{border:0;padding:8px}
+.rk{font-size:13px;line-height:22px;color:var(--text-secondary)}
+.rv{font-weight:550;min-width:0}
+.rv .bul li{font-weight:550}
+.composer{display:flex;flex-direction:column;gap:10px;margin-left:40px;padding:12px;border:1px solid var(--border-default);border-radius:var(--r-card);background:var(--surface-raised)}
+.composer .draft{font-size:15px;line-height:22px;min-height:22px}
+.bcol{position:sticky;top:76px;max-height:calc(100dvh - 96px);overflow-y:auto;overscroll-behavior:contain;display:flex;flex-direction:column;gap:18px;padding:16px;border:1px solid var(--border-hairline);border-radius:var(--r-card);background:var(--surface-app)}
+.bc-sec{display:flex;flex-direction:column;gap:2px}
+.bc-sec h3{font-size:13px;line-height:18px;font-weight:550;color:var(--text-secondary);margin-bottom:4px}
+.bl{display:flex;flex-direction:column;gap:2px;width:calc(100% + 16px);margin:0 -8px;padding:6px 8px;border:0;border-radius:var(--r-ctl);background:none;text-align:left;color:inherit;font:inherit;scroll-margin-top:72px}
+button.bl{cursor:pointer}
+.bl .k{display:flex;align-items:center;gap:6px;font-size:12px;line-height:16px;color:var(--text-tertiary)}
+.bl .k .po{height:18px;font-size:12px;padding:0 6px}
+.bl .v{font-size:14px;line-height:20px;font-weight:550;overflow-wrap:anywhere}
+.bl .v.ph{font-weight:450;color:var(--text-tertiary)}
+.bl.add .v{display:flex;align-items:center;gap:6px;font-weight:450;color:var(--text-secondary)}
+.bl.now{background:var(--selection-bg)}
+.bl.now .v.ph{color:var(--selection)}
+.bl.bad .v.ph{color:var(--error)}
+.bl.open{width:auto;margin:4px 0}
+.bl.open .fc{padding:12px}
+.bul.sm li{font-size:14px;line-height:20px;font-weight:550}
+@media (hover:hover) and (pointer:fine){button.bl:hover{background:var(--surface-soft)}button.rl:hover{background:var(--surface-soft)}}
+@media (max-width:1099px){.cv{grid-template-columns:minmax(0,1fr)}.bcol{position:static;max-height:none}}
+@media (max-width:640px){.composer{margin-left:0}.rl{grid-template-columns:minmax(0,1fr);padding-right:36px}}
+/* Marketing : enveloppe, rétroplanning figuré */
+.env{display:flex;flex-direction:column;gap:6px;margin-top:auto;padding-top:4px}
+.bar{display:block;height:4px;border-radius:2px;background:var(--border-hairline);overflow:hidden}
+.bar i{display:block;height:100%;background:var(--text-primary)}
+.seg{display:inline-flex;border:1px solid var(--border-default);border-radius:8px;padding:2px;gap:2px}
+.seg .sg{display:inline-flex;align-items:center;height:28px;padding:0 10px;border-radius:var(--r-ctl);color:var(--text-secondary);font-size:14px}
+.seg .sg.on{background:var(--surface-sunken);color:var(--text-primary);font-weight:550}
+.board{overflow-x:auto;overscroll-behavior-x:contain;border:1px solid var(--border-hairline);border-radius:var(--r-card);background:var(--surface-raised)}
+.board-in{min-width:620px;padding:8px 0 0}
+.lane{border-bottom:1px solid var(--border-hairline)}
+.lane .lh{display:flex;align-items:baseline;gap:8px;padding:10px 16px 0;font-size:14px}
+.lane .lh b{font-weight:550}
+.track{position:relative;height:60px;margin:0 40px}
+.gl{position:absolute;top:0;bottom:0;width:1px;background:var(--border-hairline)}
+.gl.j0{background:var(--selection);opacity:.5}
+.blk{position:absolute;top:10px;transform:translateX(-50%);display:flex;flex-direction:column;justify-content:center;width:112px;height:40px;padding:0 10px;border:1px solid var(--border-default);border-radius:var(--r-ctl);background:var(--surface-page);font-size:13px;line-height:17px;white-space:nowrap;overflow:hidden}
+.blk b{font-weight:550;overflow:hidden;text-overflow:ellipsis}
+.blk small{font-size:12px;line-height:15px;color:var(--text-tertiary)}
+.axis{position:relative;height:34px;margin:0 40px}
+.tick{position:absolute;top:8px;transform:translateX(-50%);font-size:12px;line-height:16px;color:var(--text-tertiary)}
+@container (min-width:768px){.fgrid.two{grid-template-columns:repeat(2,minmax(0,1fr))}}
+
+/* Barre du proto (seule partie qui n'est pas le produit) */
+.pbar{position:fixed;z-index:50;left:50%;transform:translateX(-50%);bottom:calc(14px + env(safe-area-inset-bottom,0px));width:min(820px,calc(100% - 24px));background:var(--glass);color:var(--glass-fg);border-radius:14px;padding:10px 12px;display:flex;flex-direction:column;gap:8px;box-shadow:0 10px 30px rgb(0 0 0 / .3);backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px)}
+.pbar .r1{display:flex;align-items:center;gap:6px;flex-wrap:wrap}
+.pbar .nm{font-size:13px;color:var(--glass-2);margin-right:2px}
+.pbar button{height:30px;padding:0 10px;border-radius:8px;border:1px solid var(--glass-line);background:none;color:var(--glass-fg);cursor:pointer;font-size:13px;white-space:nowrap}
+.pbar button[aria-pressed="true"]{background:var(--glass-on);color:var(--glass-on-fg);border-color:var(--glass-on)}
+.pbar .rec{font-size:10px;opacity:.75;margin-left:4px}
+.pbar .vsep{width:1px;height:18px;background:var(--glass-line);margin:0 4px}
+.pbar .pm{position:relative}
+.pbar .pmenu{position:absolute;bottom:calc(100% + 8px);left:0;min-width:260px;background:var(--glass);border-radius:10px;padding:4px;display:flex;flex-direction:column;box-shadow:0 10px 30px rgb(0 0 0 / .35)}
+.pbar .pmenu button{border:0;text-align:left;height:auto;padding:8px 10px;border-radius:6px;display:flex;flex-direction:column;align-items:flex-start;gap:1px}
+.pbar .pmenu button small{color:var(--glass-2);font-size:12px}
+.toast{position:fixed;z-index:60;left:50%;transform:translateX(-50%);bottom:calc(120px + env(safe-area-inset-bottom,0px));background:var(--surface-inverse);color:var(--text-on-dark);padding:10px 14px;border-radius:var(--r-card);font-size:14px;box-shadow:var(--shadow);max-width:calc(100% - 32px)}
+
+@media (max-width:1099px){.aside{box-shadow:none}}
+@media (max-width:860px){
+  .rail{display:none}
+  .pnav{position:fixed;left:0;top:0;z-index:40;transform:translateX(-100%);transition:transform .2s cubic-bezier(.23,1,.32,1);padding-top:calc(12px + env(safe-area-inset-top,0px))}
+  .pnav.open{transform:none;box-shadow:var(--shadow)}
+  .mbtn{display:grid;place-items:center;width:36px;height:36px;border:0;background:none;color:var(--text-primary);flex-shrink:0;cursor:pointer}
+  .top{padding-left:max(12px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px))}
+  .content{padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px));padding-bottom:440px}
+  .docin{grid-template-columns:minmax(0,1fr)}
+  .thumb{position:static;order:-1;flex-direction:row;align-items:center;flex-wrap:wrap}
+  .mini{display:none}
+  .pbar{padding:8px 10px;gap:6px}
+  .pbar button{height:28px;padding:0 8px}
+  .toast{bottom:calc(150px + env(safe-area-inset-bottom,0px))}
+}
+@media (max-width:640px){
+  .aside{top:auto;left:0;width:auto;max-height:64dvh;border-left:0;border-top:1px solid var(--border-default);border-radius:12px 12px 0 0;padding-right:0}
+  body.has-aside .content{padding-bottom:70dvh}
+  body.has-aside .pbar,body.has-aside .toast{display:none}
+  .viewer{padding:12px;margin-inline:-4px}
+  .paper{padding:24px 18px 20px;gap:22px}
+  .p-name{font-size:30px;line-height:34px}
+  .p-cov{width:64px;height:64px}
+  .p-id{gap:14px}
+  .p-lead{font-size:19px;line-height:26px}
+  .p-ess dd{font-size:19px;line-height:26px}
+  .p-ess>div+div{padding-left:14px}
+  .p-sub,.p-cols{grid-template-columns:minmax(0,1fr)}
+  .p-team{grid-template-columns:minmax(0,1fr)}
+  .mgrid{grid-template-columns:minmax(0,1fr) 32px}
+  .mgrid .fl{grid-column:1}
+  .mgrid .icb{grid-column:2;grid-row:1}
+  .dict.stick{position:static}
+}
+@media (prefers-reduced-motion:reduce){.btn,.pnav{transition:none}.btn:active{transform:none}.halo,.listen i{animation:none}}
+</style>
+
+<div id="app"></div>
+
+<script>
+// ——— Données : PDS Mic 6, collectif de PDS, trois sons avec un invité chacun. Échange de cadrage le Mar. 08/12/2026 ———
+const P = { cp:{ name:"Lina Haddad", role:"Cheffe de projet", ini:"LH" }, dg:{ name:"Claire Morel", role:"Directrice générale", ini:"CM" } };
+const TITLES = [{ name:"Quai nord", feat:"Aya Nour", hue:[218,268] }, { name:"Lumière froide", feat:"Malo Rive", hue:[18,340] }, { name:"Verre clair", feat:"Nora Vale", hue:[168,205] }];
+const MEMBERS = { nadia:"Nadia Benali", lina:"Lina Haddad", claire:"Claire Morel" };
+const NET = { karim:"Karim Haddou", karl:"Karl Mixe", lea:"Léa Clavier" };
+const PRESETS = ["Clip","Contenus réseaux","Cover / identité visuelle","Shooting photo","Relations presse / médias","Campagne influence / créateurs","Playlisting","Campagne marketing","Live / showcase","Événement"];
+const CALL = "Échange de cadrage";
+const DAYS = ["Dim.","Lun.","Mar.","Mer.","Jeu.","Ven.","Sam."];
+const pad = n => String(n).padStart(2, "0");
+const fmtDay = iso => { if (!iso) return ""; const d = new Date(iso + "T12:00:00"); return `${DAYS[d.getDay()]} ${pad(d.getDate())}/${pad(d.getMonth() + 1)}/${d.getFullYear()}`; };
+const low = s => s ? s.charAt(0).toLowerCase() + s.slice(1) : s;
+const nb = n => Number(n).toLocaleString("fr-FR").replace(/[ \s]/g, " ");
+const eur = n => nb(Math.round(n)) + " € HT";
+const esc = s => String(s == null ? "" : s).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
+const ini = n => n.split(" ").map(x => x[0]).join("").slice(0, 2).toUpperCase();
+const measure = m => /^(le|la|les|l'|un|une|ces|ses|\d)/i.test(m.period) ? `${nb(m.target)} ${m.metric} sur ${m.period}` : `${nb(m.target)} ${m.metric}, ${m.period}`;
+const cov = (t, extra = "") => `<span style="background:linear-gradient(135deg,hsl(${t.hue[0]} 70% 46%),hsl(${t.hue[1]} 62% 30%))${extra}"></span>`;
+
+// Les lignes du Brief (lib/framing/brief-form.ts), avec leurs mots (lib/i18n/fr/framing-brief.ts) et les questions et
+// exemples que posait PO avant le 04/12 (lib/i18n/fr/framing-intel.ts).
+const SECTIONS_CAD = [["project","Le projet"],["objective","L'objectif"],["team","L'équipe"]];
+const FD_CAD = {
+  project:{ sec:"project", label:"Projet", ic:"disc", ro:true },
+  titles:{ sec:"project", label:"Titres", ic:"list", ro:true },
+  target_date:{ sec:"project", label:"Sortie le", ic:"cal", kind:"date", req:true, err:"Choisissez la date de sortie.", slot:"Choisir la date de sortie", q:"Quelle est la date de sortie ?", ex:"Ex. Ven. 05/03/2027", cq:v => `La sortie est-elle bien le ${v} ?` },
+  budget_envelope:{ sec:"project", label:"Budget", ic:"coin", kind:"money", req:true, err:"Donnez le budget.", slot:"Donner le budget", q:"Quelle est l'enveloppe du projet ?", ex:"Ex. 15 000 € HT", cq:v => `L'enveloppe est-elle bien de ${v} ?` },
+  calendar_constraints:{ sec:"project", label:"Contraintes", ic:"lock", kind:"list", slot:"Écrire les contraintes", q:"Des contraintes de calendrier à respecter ?", ex:"Ex. Aya Nour est en tournée du 2 au 15 février", cq:() => "Ces contraintes calendaires sont-elles justes ?" },
+  deadlines:{ sec:"project", label:"Échéances", ic:"flag", kind:"deadlines", q:"Y a-t-il des échéances imposées ?", ex:"Ex. Master final avant le Ven. 05/02/2027" },
+  objective:{ sec:"objective", label:"Objectif", ic:"target", kind:"text", req:true, err:"Écrivez l'objectif.", slot:"Écrire l'objectif", q:"Quel résultat recherchez-vous avec ce projet ?", ex:"Ex. installer PDS comme le collectif qui révèle les voix de demain", cq:() => "Est-ce bien le résultat recherché ?" },
+  success_criteria:{ sec:"objective", label:"Critère de réussite", ic:"chart", kind:"measures", req:true, err:"Dites à quoi on verra que c'est réussi.", slot:"Dire à quoi on verra que c'est réussi", q:"À quoi verra-t-on que c'est réussi ?", ex:"Ex. 500 000 streams le premier mois", cq:() => "Est-ce bien le critère de réussite ?" },
+  main_priority:{ sec:"objective", label:"Priorité", ic:"star", kind:"text", req:true, err:"Dites ce qui prime.", slot:"Dire ce qui prime", q:"Si un seul point devait primer, lequel ?", ex:"Ex. tenir la date, quitte à réduire le dispositif", cq:() => "Est-ce bien la priorité principale ?" },
+  needs:{ sec:"objective", label:"Ce qu'il faut produire", ic:"box", kind:"needs", req:true, err:"Choisissez ce qu'il faut produire.", slot:"Choisir ce qu'il faut produire", q:"Que faut-il produire ou activer pour y arriver ?", ex:"Ex. un clip, des contenus réseaux", cq:() => "Est-ce bien ce qu'il faut produire ?" },
+  owner:{ sec:"team", label:"Responsable", ic:"user", ro:true },
+  creative_direction:{ sec:"team", label:"Direction créative", ic:"feather", kind:"member", req:true, err:"Choisissez qui porte la création.", slot:"Choisir qui porte la création", q:"Qui porte la création ?", cq:() => "Est-ce bien elle qui porte la création ?" },
+  engineers:{ sec:"team", label:"Mix et mastering", ic:"sliders", kind:"engineers", slot:"Choisir le mix et le mastering", q:"Qui fait le mix et le mastering ?" }
+};
+let FD = FD_CAD, KEYS = Object.keys(FD_CAD), SECTIONS = SECTIONS_CAD;
+const WORDS = new Set(["calendar_constraints","objective","success_criteria","main_priority","needs"]);
+const LISTS = new Set(["calendar_constraints","needs","deadlines","success_criteria"]);
+
+const VF = [["a0","Actuel"],["v1","v1 · Questions"],["v2","v2 · Suivant"],["v3","v3 · Une à une"],["v4","v4 · Conversation"],["v5","v5 · Pas à pas"],["v6","v6 · Une page"]];
+const VM = [["m0","Actuel"],["m1","Conversation"],["m2","Une page"]];
+const VD = [["d0","Actuel"],["d1","Page"],["d2","Dans la page"]];
+const RECO = { form:"v6", doc:"d1", mk:"m2" };
+
+// Icônes (trait fin, angles vifs, style Nucleo Sharp)
+const sv = (d, s = 16, w = 1.3) => `<svg width="${s}" height="${s}" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="${w}" aria-hidden="true">${d}</svg>`;
+const I = {
+  disc:sv('<circle cx="8" cy="8" r="6"/><circle cx="8" cy="8" r="1.6"/>'),
+  list:sv('<path d="M6 4h8M6 8h8M6 12h8M2.5 4h1M2.5 8h1M2.5 12h1"/>'),
+  cal:sv('<path d="M2.5 3.5h11v10h-11zM2.5 6.5h11M5.5 2v3M10.5 2v3"/>'),
+  coin:sv('<path d="M2 4.5h12v7H2z"/><circle cx="8" cy="8" r="1.7"/>'),
+  lock:sv('<path d="M3.5 7h9v6.5h-9zM5.5 7V5a2.5 2.5 0 0 1 5 0v2"/>'),
+  flag:sv('<path d="M3.5 14V2.5M3.5 3h8.5l-2 2.75 2 2.75H3.5"/>'),
+  target:sv('<circle cx="8" cy="8" r="6"/><circle cx="8" cy="8" r="3"/><circle cx="8" cy="8" r=".6"/>'),
+  chart:sv('<path d="M2.5 13.5h11M4 11V8.5M7 11V6.5M10 11V8M13 11V3.5M10.5 3.5H13V6"/>'),
+  star:sv('<path d="m8 2 1.8 3.9 4.2.5-3.1 2.9.8 4.2L8 11.4l-3.7 2.1.8-4.2L2 6.4l4.2-.5z"/>'),
+  box:sv('<path d="M2.5 5 8 2.5 13.5 5v6.5L8 14l-5.5-2.5zM2.5 5 8 7.5 13.5 5M8 7.5V14"/>'),
+  user:sv('<circle cx="8" cy="5.5" r="2.5"/><path d="M3 14c.5-2.8 2.5-4.3 5-4.3s4.5 1.5 5 4.3"/>'),
+  feather:sv('<path d="M13 3c-4.5 0-8 3.5-8 8v2M5 11h4.5M7 8.5h4.2C12.5 7 13 5 13 3"/><path d="M3 14 5 12"/>'),
+  sliders:sv('<path d="M4 2.5v11M8 2.5v11M12 2.5v11"/><path d="M2.5 10h3M6.5 5.5h3M10.5 9h3"/>'),
+  plus:sv('<path d="M8 3v10M3 8h10"/>', 14, 1.4),
+  pen:sv('<path d="m10.5 3 2.5 2.5-7.5 7.5H3v-2.5z"/>', 14),
+  info:sv('<circle cx="8" cy="8" r="6"/><path d="M8 7v4.5M8 4.8v.1"/>', 14, 1.2),
+  spark:sv('<path d="M8 1.5 9.4 6.6 14.5 8 9.4 9.4 8 14.5 6.6 9.4 1.5 8 6.6 6.6z"/>', 12, 1.2),
+  sparkL:sv('<path d="M8 1.5 9.4 6.6 14.5 8 9.4 9.4 8 14.5 6.6 9.4 1.5 8 6.6 6.6z"/>', 14, 1.2),
+  mic:sv('<path d="M6 2.5h4v6.5H6z"/><path d="M3.5 7.5a4.5 4.5 0 0 0 9 0M8 12v2.5"/>'),
+  check:sv('<path d="M3 8.3 6.5 11.5 13 4.5"/>', 12, 1.6),
+  x:sv('<path d="m4 4 8 8M12 4l-8 8"/>', 14, 1.4),
+  steps:sv('<path d="M2.5 3.5h2v2h-2zM2.5 10.5h2v2h-2zM7 4.5h6.5M7 11.5h6.5"/>'),
+  file:sv('<path d="M3.5 1.5h6l3 3v10h-9z"/><path d="M9.5 1.5v3h3"/>', 18),
+  dl:sv('<path d="M8 2v8M4.5 7 8 10.5 11.5 7M3 13.5h10"/>', 14, 1.4),
+  link:sv('<path d="M6.5 9.5 9.5 6.5M7 4.5l1.5-1.5a2.5 2.5 0 0 1 3.5 3.5L10.5 8M9 11.5 7.5 13a2.5 2.5 0 0 1-3.5-3.5L5.5 8"/>', 14),
+  menu:sv('<path d="M2.5 4.5h11M2.5 8h11M2.5 11.5h11"/>', 18, 1.4),
+  home:sv('<path d="M2.5 7 8 2.5 13.5 7v6.5h-11z"/>', 18),
+  inbox:sv('<path d="M2.5 9.5 4 3h8l1.5 6.5v4h-11zM2.5 9.5H6l.8 1.5h2.4l.8-1.5h3.5"/>', 18),
+  folder:sv('<path d="M2 4h4.5L8 5.5h6v8H2z"/>', 18),
+  people:sv('<circle cx="6" cy="5.5" r="2.2"/><path d="M2 13.5c.4-2.4 2-3.7 4-3.7s3.6 1.3 4 3.7M10.5 3.5a2.1 2.1 0 0 1 0 4M11.8 9.8c1.2.4 2 1.6 2.2 3.7"/>', 18),
+  coins:sv('<path d="M2 4.5h12v7H2z"/><circle cx="8" cy="8" r="1.7"/>', 18),
+  updown:sv('<path d="m5 6 3-3 3 3M5 10l3 3 3-3"/>', 12),
+  compass:sv('<circle cx="8" cy="8" r="6"/><path d="m10.5 5.5-1.5 3.5-3.5 1.5 1.5-3.5z"/>'),
+  people16:sv('<circle cx="6" cy="5.5" r="2.2"/><path d="M2 13.5c.4-2.4 2-3.7 4-3.7s3.6 1.3 4 3.7M10.5 3.5a2.1 2.1 0 0 1 0 4M11.8 9.8c1.2.4 2 1.6 2.2 3.7"/>'),
+  arrow:sv('<path d="M3 8h10M9 4l4 4-4 4"/>', 14, 1.4)
+};
+
+// ————— État : seulement ce que les gens ont fait —————
+let S;
+const baseF = () => ({
+  target_date:"2027-02-26", budget_envelope:null,
+  calendar_constraints:["Aya Nour est en tournée du 1er au 14 février : pas de tournage de son clip avant le 15", "Pas de sortie le même jour que l'album de Malo Rive, le Ven. 12/02/2027"],
+  deadlines:[], objective:"Faire connaître les trois voix invitées de PDS", success_criteria:[], main_priority:null,
+  needs:["Clip","Contenus réseaux","Relations presse / médias","Clearance de l'extrait du documentaire utilisé dans « Lumière froide »","Un visuel vertical par titre pour TikTok et Reels"],
+  creative_direction:"nadia", engineers:{ mix:null, master:null }
+});
+const baseSrc = () => ({
+  titles:{ text:"Catalogue" },
+  target_date:{ po:true, text:`${CALL} : « on vise le vendredi 26 février pour la compil »` },
+  calendar_constraints:{ po:true, text:`${CALL} : « Aya est en tournée jusqu'au 14, on ne tourne pas son clip avant ; et on évite le jour de l'album de Malo »` },
+  objective:{ po:true, text:`${CALL} : « l'idée c'est surtout de faire connaître les trois invités »` },
+  needs:{ po:true, text:`${CALL} : « un clip par son, des contenus pour les réseaux, de la presse, et il faut clearer l'extrait du docu dans Lumière froide »` },
+  creative_direction:{ text:"Création du projet" }
+});
+const fullF = () => Object.assign(baseF(), { budget_envelope:30000, success_criteria:[{ target:1000000, metric:"écoutes cumulées", period:"les 3 premiers mois" }],
+  main_priority:"Un clip par son, le jour de sa sortie", engineers:{ mix:"karim", master:"karim" } });
+const MOMENTS = {
+  draft:{ label:"Brief à compléter", role:"cp" },
+  sent:{ label:"Brief envoyé : Claire valide", role:"dg" },
+  mk:{ label:"Marketing : Brief de sortie", role:"cp" },
+  changes:{ label:"Modification demandée", role:"cp" },
+  approved:{ label:"Brief validé", role:"cp" }
+};
+const store = { get:k => { try { return localStorage.getItem(k); } catch (e) { return null; } }, set:(k, v) => { try { localStorage.setItem(k, v); } catch (e) {} } };
+function moment(m){
+  const prev = S || {};
+  const mk = m === "mk";
+  setBrief(mk ? "mk" : "cad");
+  S = { role:MOMENTS[m].role, st:m === "draft" || mk ? "draft" : m, moment:m, screen:mk ? "mk" : "cad", vF:prev.vF || "a0", vD:prev.vD || "d0", vM:prev.vM || "m0",
+    F:mk ? mkF() : m === "draft" ? baseF() : fullF(), src:mk ? mkSrc() : baseSrc(), prop:{}, open:null, openAt:null, ed:{}, eErr:{}, tried:false,
+    notes:null, notesErr:null, reading:false, listening:false, flash:null, note:null, ver:1, snap:null, changes:null,
+    alt:false, reason:"", altErr:false, menu:null, drawer:false, walk:null, wi:0, halo:[], focus:null, toast:null,
+    wstep:0, triedSteps:[], md:null, dd:null };
+  (mk ? ["positioning"] : ["target_date","calendar_constraints","objective","needs","creative_direction"]).forEach(k => S.prop[k] = true);
+  if (m !== "draft" && !mk){
+    S.prop = {}; S.src.budget_envelope = null; S.snap = snapOf();
+    if (m === "changes"){ S.note = "Le budget doit inclure les trois clips : passe-le à 32 000 € HT."; S.ver = 1; }
+  }
+  convInit(); formInit();
+}
+function setBrief(b){ FD = b === "mk" ? FD_MK : FD_CAD; KEYS = Object.keys(FD); SECTIONS = b === "mk" ? SECTIONS_MK : SECTIONS_CAD; }
+
+// ————— Calculs, refaits à chaque rendu —————
+const lvl = () => S.screen === "mk" ? (S.vM === "m0" ? 0 : 1) : ({ a0:0, v1:1, v2:2, v3:3, v4:1, v5:1, v6:1 })[S.vF];
+const isEmpty = k => { if (FD[k].ro) return false; const v = S.F[k]; return v == null || (typeof v === "string" && !v.trim()) || (Array.isArray(v) && !v.filter(x => typeof x !== "string" || x.trim()).length) || (k === "engineers" && !v.mix && !v.master); };
+const missing = () => KEYS.filter(k => FD[k].req && isEmpty(k));
+const isPO = k => S.prop[k] && S.src[k] && S.src[k].po;
+function listOf(k){
+  const v = S.F[k];
+  if (k === "success_criteria") return v.map(measure);
+  if (k === "deadlines") return v.map(r => `${r.name} : avant le ${low(fmtDay(r.date))}`);
+  return v.map(x => typeof x === "string" ? x.trim() : x).filter(Boolean);
+}
+function disp(k){
+  if (FD[k].disp) return FD[k].disp();
+  if (k === "project") return "PDS Mic 6";
+  if (k === "titles") return TITLES.map(t => t.name).join(", ");
+  if (k === "owner") return P.cp.name;
+  if (isEmpty(k)) return null;
+  const v = S.F[k];
+  if (k === "target_date") return fmtDay(v);
+  if (k === "budget_envelope") return eur(v);
+  if (k === "calendar_constraints" || k === "deadlines" || k === "success_criteria") return listOf(k).join(" ; ");
+  if (k === "needs") return listOf(k).join(", ");
+  if (k === "creative_direction") return MEMBERS[v];
+  if (k === "engineers") return v.mix && v.master && v.mix !== v.master ? `${NET[v.mix]} (mix), ${NET[v.master]} (mastering)` : v.mix && !v.master ? `${NET[v.mix]} (mix)` : !v.mix && v.master ? `${NET[v.master]} (mastering)` : NET[v.mix];
+  return typeof v === "string" ? v.trim() : v;
+}
+function people(k){
+  if (S.screen === "mk") return null;
+  if (k === "owner") return [[P.cp.name, null]];
+  if (k === "creative_direction" && !isEmpty(k)) return [[MEMBERS[S.F[k]], null]];
+  if (k === "engineers" && !isEmpty(k)){ const e = S.F.engineers; if (e.mix && e.master && e.mix !== e.master) return [[NET[e.mix], "Mix"], [NET[e.master], "Mastering"]]; return [[NET[e.mix || e.master], null]]; }
+  return null;
+}
+const snapOf = () => Object.fromEntries(KEYS.map(k => [k, disp(k)]));
+
+// ————— Cartes du Brief —————
+const pplHTML = list => `<span class="ppl">${list.map(([n, r]) => `<span class="person"><span class="av">${ini(n)}</span><span>${esc(n)}${r ? ` <small>${r}</small>` : ""}</span></span>`).join("")}</span>`;
+function card(k, editable){
+  const f = FD[k], L = lvl(), val = disp(k), ppl = people(k);
+  const open = S.open === k && editable;
+  if (open) return editorCard(k);
+  const cur = S.walk && S.walk[S.wi] === k;
+  const req = f.req && editable ? "*" : "";
+  const lab = `<span class="k">${I[f.ic]}${f.label}${req}</span>`;
+  const err = S.tried && f.req && isEmpty(k) ? f.err : null;
+  const can = editable && !f.ro;
+  // Le panneau « une à une » : la carte en cours suit ce qu'on tape.
+  if (cur && ["text","money","date"].includes(f.kind)){
+    const d = S.ed.v, show = d === "" || d == null ? null : f.kind === "money" ? eur(Number(d) || 0) : f.kind === "date" ? fmtDay(d) : d;
+    return `<div class="fc cur ${WORDS.has(k) && show && show.length > 90 ? "w2" : ""}" id="brief-${k}"><span class="fh">${lab}</span><span class="v ${show ? (WORDS.has(k) && show.length > 60 ? "prose" : "") : "ph"}" id="pv-${k}">${show ? esc(show) : esc(f.slot)}</span></div>`;
+  }
+  if (val === null){
+    if (!can) return `<div class="fc slot" id="brief-${k}">${lab}<span class="ro0">Non renseigné</span></div>`;
+    if (L === 0) return `<button type="button" class="fc slot ${err ? "bad" : ""}" id="brief-${k}" data-act="open:${k}">${lab}<span class="add">${err ? esc(err) : I.plus + esc(f.slot)}</span></button>`;
+    const next = L >= 2 && !err && missing()[0] === k && !S.walk && !S.open;
+    return `<button type="button" class="fc slot ${err ? "bad" : ""} ${next ? "next" : ""} ${cur ? "cur" : ""}" id="brief-${k}" data-act="open:${k}" ${next ? 'data-next="1"' : ""}>${lab}
+      <span class="q">${esc(f.q)}</span>${f.ex ? `<span class="ex">${esc(f.ex)}</span>` : ""}
+      ${err ? `<span class="errt">${esc(err)}</span>` : `<span class="go">${next ? "" : I.plus}Répondre</span>`}</button>`;
+  }
+  // Valeur : en puces dans les versions accompagnées quand c'est une liste (D2), en texte aujourd'hui.
+  const items = L >= 1 && LISTS.has(k) ? listOf(k) : null;
+  const useList = items && items.length > 1;
+  const long = val.length;
+  const prose = WORDS.has(k) && long > 60;
+  const width = ppl ? "" : useList ? (items.length > 2 || long > 140 ? "w2" : "") : long > 240 ? "full" : long > 90 ? "w2" : "";
+  const badge = L >= 1 && isPO(k) ? `<span class="po" title="${esc(S.src[k].text)}">${I.spark}PO</span>`
+    : S.src[k] && S.src[k].text ? `<span class="info" title="${esc(S.src[k].text)}" aria-label="${esc(S.src[k].text)}">${I.info}</span>` : "";
+  const body = ppl ? pplHTML(ppl) : useList ? `<ul class="bul">${items.map(x => `<li>${esc(x)}</li>`).join("")}</ul>` : `<span class="v ${prose ? "prose" : ""}">${esc(val)}</span>`;
+  const ro = L >= 1 && f.ro;
+  const pen = L >= 1 && can;
+  const hl = S.halo.includes(k) ? "halo" : "";
+  const cls = `fc ${width} ${ro ? "ro" : ""} ${pen ? "haspen" : ""} ${cur ? "cur" : ""} ${hl}`;
+  const inner = `<span class="fh">${lab}${badge}</span>${body}${pen ? `<span class="pen">${I.pen}</span>` : ""}`;
+  return can ? `<button type="button" class="${cls}" id="brief-${k}" data-act="open:${k}" aria-label="Modifier : ${esc(f.label)}">${inner}</button>`
+    : `<div class="${cls}" id="brief-${k}">${inner}</div>`;
+}
+function sectionHTML(sec, title, editable, isFirst){
+  const L = lvl();
+  const keys = KEYS.filter(k => FD[k].sec === sec);
+  const waiting = k => !FD[k].req && !FD[k].ro && isEmpty(k) && S.open !== k && !(S.walk && S.walk[S.wi] === k);
+  const cards = keys.filter(k => !waiting(k) || false).filter(k => editable || !waiting(k));
+  const more = editable ? keys.filter(waiting) : [];
+  const tool = isFirst && editable && L === 0 && S.notes === null ? `<button type="button" class="btn o s" data-act="notes-open">${I.mic}Dicter ou coller</button>` : "";
+  return `<section class="bsec" aria-labelledby="sec-${sec}"><div class="sh"><h2 id="sec-${sec}">${title}</h2>${tool}</div>
+    <div class="cq"><div class="fgrid">${cards.map(k => card(k, editable)).join("")}</div></div>
+    ${more.length ? `<div class="more">${more.map(k => `<button type="button" class="btn o s" data-act="open:${k}" ${L >= 1 ? `title="${esc(FD[k].q)}"` : ""}>${I.plus}${FD[k].label}</button>`).join("")}</div>` : ""}</section>`;
+}
+
+// ————— Éditeurs : les mêmes dans la carte et dans le panneau —————
+function seedEditor(k){
+  const f = FD[k], v = S.F[k];
+  S.eErr = {};
+  if (f.kind === "text") S.ed = { v:v || "" };
+  else if (f.kind === "list") S.ed = { v:(v || []).join("\n") };
+  else if (f.kind === "money") S.ed = { v:v == null ? "" : String(v) };
+  else if (f.kind === "date") S.ed = { v:v || "" };
+  else if (f.kind === "measures") S.ed = { rows:v.length ? v.map(m => ({ target:String(m.target), metric:m.metric, period:m.period })) : [{ target:"", metric:"", period:"" }] };
+  else if (f.kind === "needs") S.ed = { chosen:[...v], other:"" };
+  else if (f.kind === "member") S.ed = { pick:v };
+  else if (f.kind === "engineers") S.ed = { mix:v.mix, master:v.master };
+  else if (f.kind === "deadlines") S.ed = { rows:v.length ? v.map(r => ({ ...r })) : [{ name:"", date:"" }] };
+}
+function fieldsHTML(k, where){
+  const f = FD[k], L = lvl(), e = S.ed, er = S.eErr;
+  const ph = x => L >= 1 && x ? ` placeholder="${esc(x)}"` : "";
+  const main = where === "aside" ? "" : `<label class="lbl ${L >= 1 ? "q" : ""}" for="e-v">${esc(L >= 1 ? (isPO(k) && f.cq ? f.cq(disp(k)) : f.q) : f.label)}</label>`;
+  const bad = er.v ? ' aria-invalid="true"' : "";
+  let field = "";
+  if (f.kind === "text" || f.kind === "list") field = `<div class="fl">${main}<textarea class="ta" id="e-v" data-bind="v" rows="${f.kind === "list" ? 3 : 2}"${ph(f.ex)}${bad}>${esc(e.v)}</textarea></div>`;
+  else if (f.kind === "money") field = `<div class="fl">${main}<span class="suf"><input class="tx-in short num" id="e-v" inputmode="decimal" data-bind="v" value="${esc(e.v)}"${ph(L >= 1 ? "Ex. 15 000" : "")}${bad}><span class="f2">€ HT</span></span></div>`;
+  else if (f.kind === "date") field = `<div class="fl">${main}<input class="tx-in short" type="date" id="e-v" data-bind="v" value="${esc(e.v)}"${bad}></div>`;
+  else if (f.kind === "measures"){
+    const PH = { target:"Ex. 500 000", metric:"Ex. streams", period:"Ex. le premier mois" }, LB = { target:"Cible", metric:"Mesure", period:"Période" }, ER = { target:"Donnez une cible chiffrée.", metric:"Dites ce qui se mesure.", period:"Dites sur quelle période." };
+    field = `<div class="fl">${where === "aside" ? "" : `<span class="lbl ${L >= 1 ? "q" : ""}">${esc(L >= 1 ? f.q : f.label)}</span>`}${e.rows.map((r, i) => `<div class="mgrid">${["target","metric","period"].map(c => {
+      const id = `e-m${i}-${c}`, b = er[`m${i}${c}`];
+      return `<span class="fl"><label class="sm f2" for="${id}">${LB[c]}</label><input class="tx-in ${c === "target" ? "num" : ""}" id="${id}" data-bind="rows.${i}.${c}" value="${esc(r[c])}" ${c === "target" ? 'inputmode="numeric"' : ""}${ph(PH[c])}${b ? ' aria-invalid="true"' : ""}>${b ? `<span class="err">${ER[c]}</span>` : ""}</span>`; }).join("")}
+      ${e.rows.length > 1 ? `<button type="button" class="icb" data-act="mrow-del:${i}" aria-label="Retirer">${I.x}</button>` : `<span aria-hidden="true"></span>`}</div>`).join("")}</div>`;
+  }
+  else if (f.kind === "needs"){
+    const opts = [...PRESETS, ...e.chosen.filter(c => !PRESETS.includes(c))];
+    field = `<div class="fl">${where === "aside" ? "" : `<span class="lbl ${L >= 1 ? "q" : ""}">${esc(L >= 1 ? (isPO(k) ? f.cq() : f.q) : f.label)}</span>`}<div class="chips" role="group" aria-label="${esc(f.label)}">${opts.map((o, i) => `<button type="button" class="chip" aria-pressed="${e.chosen.includes(o)}" data-act="need:${i}">${esc(o)}</button>`).join("")}</div>
+      <span class="suf"><label class="sr" for="e-other">Autre</label><input class="tx-in" id="e-other" data-bind="other" value="${esc(e.other)}" placeholder="Autre chose à produire"><button type="button" class="icb" data-act="need-add" aria-label="Autre">${I.plus}</button></span></div>`;
+  }
+  else if (f.kind === "member") field = `<div class="fl">${where === "aside" ? "" : `<span class="lbl ${L >= 1 ? "q" : ""}">${esc(L >= 1 ? f.q : f.label)}</span>`}<div class="chips" role="group" aria-label="${esc(f.label)}">${Object.keys(MEMBERS).map(m => `<button type="button" class="chip" aria-pressed="${e.pick === m}" data-act="member:${m}">${MEMBERS[m]}</button>`).join("")}</div></div>`;
+  else if (f.kind === "engineers") field = `<div class="fl">${where === "aside" ? "" : `<span class="lbl ${L >= 1 ? "q" : ""}">${esc(L >= 1 ? f.q : f.label)}</span>`}${[["mix","Mix"],["master","Mastering"]].map(([r, l]) => `<span class="sm f2">${l}</span><div class="chips" role="group" aria-label="${l}">${Object.keys(NET).map(p => `<button type="button" class="chip" aria-pressed="${e[r] === p}" data-act="eng:${r}:${p}">${NET[p]}</button>`).join("")}</div>`).join("")}</div>`;
+  else if (f.kind === "deadlines") field = `<div class="fl">${where === "aside" ? "" : `<span class="lbl ${L >= 1 ? "q" : ""}">${esc(L >= 1 ? f.q : f.label)}</span>`}${e.rows.map((r, i) => `<div class="mgrid" style="grid-template-columns:minmax(0,1.4fr) minmax(0,1fr) 32px"><span class="fl"><label class="sm f2" for="e-d${i}n">Échéance</label><input class="tx-in" id="e-d${i}n" data-bind="rows.${i}.name" value="${esc(r.name)}"${ph("Ex. Master final")}></span><span class="fl"><label class="sm f2" for="e-d${i}d">Avant le</label><input class="tx-in" type="date" id="e-d${i}d" data-bind="rows.${i}.date" value="${esc(r.date)}"${er["d" + i] ? ' aria-invalid="true"' : ""}>${er["d" + i] ? `<span class="err">Choisissez la date.</span>` : ""}</span>${e.rows.length > 1 ? `<button type="button" class="icb" data-act="drow-del:${i}" aria-label="Retirer">${I.x}</button>` : `<span aria-hidden="true"></span>`}</div>`).join("")}</div>`;
+  const src = L >= 1 && isPO(k) ? `<p class="psrc">${I.sparkL}<span>${esc(S.src[k].text)}</span></p>` : "";
+  return `${field}${src}${er.v ? `<p class="err" id="e-err">${esc(er.v)}</p>` : ""}`;
+}
+function editorCard(k){
+  const f = FD[k], L = lvl();
+  const others = missing().filter(x => x !== k);
+  const chain = L >= 2 && FD[k].req && isEmpty(k) && others.length > 0;
+  const extra = f.kind === "measures" && S.ed.rows.length < 3 ? `<button type="button" class="btn o s" data-act="mrow-add">${I.plus}Ajouter une mesure</button><span class="sp"></span>`
+    : f.kind === "deadlines" ? `<button type="button" class="btn o s" data-act="drow-add">${I.plus}Ajouter une échéance</button><span class="sp"></span>` : "";
+  return `<div class="fc open" id="brief-${k}" data-editor="${k}">${fieldsHTML(k, "card")}
+    <div class="row end">${extra}<button type="button" class="btn o s" data-act="close">Annuler</button><button type="button" class="btn s" data-act="save">${chain ? `Suivant${I.arrow}` : "Enregistrer"}</button></div></div>`;
+}
+// Lit l'éditeur ; renvoie la valeur ou null avec les erreurs posées dans S.eErr.
+function readEditor(k, opts = {}){
+  const f = FD[k], e = S.ed; S.eErr = {};
+  if (f.kind === "text"){ const t = String(e.v || "").trim(); if (!t){ if (opts.skipEmpty) return { skip:true }; S.eErr.v = f.err; return null; } return { v:t }; }
+  if (f.kind === "list"){ return { v:String(e.v || "").split(/\n|;/).map(x => x.trim().replace(/[.\s]+$/, "")).filter(Boolean) }; }
+  if (f.kind === "money"){ const t = String(e.v || "").replace(/\s/g, "").replace(",", "."); if (!t){ if (opts.skipEmpty) return { skip:true }; S.eErr.v = f.err; return null; } const n = Number(t); if (!(n >= 0)){ S.eErr.v = "Donnez un montant en euros."; return null; } return { v:Math.round(n) }; }
+  if (f.kind === "date"){ if (!e.v){ if (opts.skipEmpty) return { skip:true }; S.eErr.v = f.err; return null; } return { v:e.v }; }
+  if (f.kind === "measures"){
+    const rows = e.rows.filter(r => r.target || r.metric || r.period); let bad = false;
+    e.rows.forEach((r, i) => { if (!(r.target || r.metric || r.period)) return; const n = Number(String(r.target).replace(/\s/g, "").replace(",", "."));
+      if (!(n > 0)){ S.eErr[`m${i}target`] = 1; bad = true; } if (!r.metric.trim()){ S.eErr[`m${i}metric`] = 1; bad = true; } if (!r.period.trim()){ S.eErr[`m${i}period`] = 1; bad = true; } });
+    if (bad) return null;
+    if (!rows.length){ if (opts.skipEmpty) return { skip:true }; S.eErr.v = f.err; return null; }
+    return { v:rows.map(r => ({ target:Math.round(Number(String(r.target).replace(/\s/g, "").replace(",", "."))), metric:r.metric.trim(), period:r.period.trim() })) };
+  }
+  if (f.kind === "needs"){ const t = (e.other || "").trim(); const c = t && !e.chosen.includes(t) ? [...e.chosen, t] : e.chosen; if (!c.length){ if (opts.skipEmpty) return { skip:true }; S.eErr.v = f.err; return null; } return { v:[...c] }; }
+  if (f.kind === "member"){ if (!e.pick){ S.eErr.v = f.err; return null; } return { v:e.pick }; }
+  if (f.kind === "engineers") return { v:{ mix:e.mix, master:e.master } };
+  if (f.kind === "deadlines"){ const rows = e.rows.filter(r => r.name.trim() || r.date); let bad = false; e.rows.forEach((r, i) => { if (r.name.trim() && !r.date){ S.eErr["d" + i] = 1; bad = true; } }); if (bad) return null; return { v:rows.map(r => ({ name:r.name.trim() || "Échéance", date:r.date })) }; }
+}
+function commit(k, v){
+  const before = JSON.stringify(S.F[k]); S.F[k] = v;
+  const changed = before !== JSON.stringify(v);
+  if (S.prop[k] && changed && S.src[k] && S.src[k].po) S.src[k] = { text:"Modifié par Lina Haddad" };
+  else if (!S.prop[k] && changed && S.src[k] && !S.src[k].po && k !== "creative_direction") S.src[k] = null;
+  S.prop[k] = false;
+}
+
+// ————— Dicter ou coller —————
+const SPEECH = "Le budget, c'est 30 000 euros. On saura que c'est réussi si on fait un million d'écoutes cumulées sur les trois premiers mois. Et ce qui prime, c'est un clip par son, le jour de sa sortie.";
+function dictHTML(){
+  const L = lvl();
+  return `<div class="dict ${L >= 2 ? "stick" : ""}" id="dict"><div class="fl"><label class="lbl" for="notes">Vos notes</label>
+    <div class="taw"><textarea class="ta" id="notes" rows="4" data-bind="notes" ${S.notesErr ? 'aria-invalid="true"' : ""}>${esc(S.notes)}</textarea>
+    <button type="button" class="icb mic" data-act="mic" aria-pressed="${S.listening}" aria-label="${S.listening ? "Arrêter la dictée" : "Dicter"}">${I.mic}</button></div>
+    ${S.listening ? `<span class="listen" role="status"><i></i>Écoute…</span>` : ""}${S.notesErr ? `<span class="err">${esc(S.notesErr)}</span>` : ""}</div>
+    <div class="row end"><button type="button" class="btn o s" data-act="notes-close">Annuler</button><button type="button" class="btn s" data-act="notes-fill" ${S.reading ? 'aria-busy="true"' : ""}>${S.reading ? "Lecture…" : "Remplir le Brief"}</button></div></div>`;
+}
+let micT = null;
+function startMic(){
+  S.listening = true; S.notes = S.notes || ""; render();
+  const words = speechNow().split(" "); let i = 0;
+  const tick = () => {
+    const ta = document.getElementById("notes"); if (!S.listening) return;
+    S.notes = (S.notes ? S.notes + " " : "") + words[i++]; if (ta) ta.value = S.notes;
+    if (i >= words.length){ S.listening = false; render(); return; }
+    micT = setTimeout(tick, reduced() ? 0 : 45);
+  };
+  if (reduced()){ S.notes = (S.notes ? S.notes + " " : "") + speechNow(); S.listening = false; render(); } else micT = setTimeout(tick, 200);
+}
+const reduced = () => matchMedia("(prefers-reduced-motion: reduce)").matches;
+function fillFromNotes(){
+  if (!String(S.notes || "").trim()){ S.notesErr = "Écrivez ou dictez vos notes."; S.focus = "notes"; return render(); }
+  S.notesErr = null; S.reading = true; render();
+  setTimeout(() => {
+    S.reading = false;
+    const q = `« ${String(S.notes).trim().slice(0, 60)}… »`;
+    const done = applyFills(`Vos notes : ${q}`);
+    S.notes = null; S.open = null;
+    toast(done.length ? `${done.length} ${done.length > 1 ? "lignes remplies" : "ligne remplie"}` : "Rien de nouveau : chaque ligne est déjà écrite");
+    render();
+  }, 600);
+}
+
+// ————— Panneau « une à une » (v3) —————
+function walkKeys(){ return KEYS.filter(k => !FD[k].ro && ((FD[k].req && isEmpty(k)) || isPO(k))); }
+function openWalk(){ S.open = null; S.notes = null; S.walk = walkKeys(); S.wi = 0; if (!S.walk.length){ toast("Rien à compléter ni à vérifier"); S.walk = null; return; } seedEditor(S.walk[0]); S.focus = "w-first"; S.scrollTo = S.walk[0]; }
+function asideHTML(){
+  const k = S.walk[S.wi], f = FD[k], po = isPO(k), last = S.wi === S.walk.length - 1;
+  const q = po && f.cq ? f.cq(disp(k)) : f.q;
+  const unchanged = po && JSON.stringify(readSilently(k)) === JSON.stringify(S.F[k]);
+  const label = po && unchanged ? "C'est juste" : last ? "Terminer" : "Suivant";
+  return `<aside class="aside" role="region" aria-labelledby="as-t"><div class="ash"><span class="k">${I[f.ic]}${f.label}</span><button type="button" class="icb" data-act="walk-close" aria-label="Fermer">${I.x}</button></div>
+    <div class="asb"><h2 id="as-t" tabindex="-1">${esc(q)}</h2>${!po && f.ex ? `<p class="ex">${esc(f.ex)}</p>` : ""}${fieldsHTML(k, "aside")}</div>
+    <div class="asf">${S.wi > 0 ? `<button type="button" class="btn o" data-act="walk-prev">Précédent</button>` : ""}<span class="sp"></span><button type="button" class="btn" data-act="walk-next">${label}</button></div></aside>`;
+}
+function readSilently(k){ const keep = S.eErr; const r = readEditor(k, { skipEmpty:true }); S.eErr = keep; return r && !r.skip ? r.v : S.F[k]; }
+function walkNext(){
+  const k = S.walk[S.wi], r = readEditor(k, { skipEmpty:true });
+  if (!r) return render();
+  if (!r.skip){ if (S.prop[k] && JSON.stringify(r.v) === JSON.stringify(S.F[k])) S.prop[k] = false; else commit(k, r.v); }
+  S.halo = [k];
+  if (S.wi >= S.walk.length - 1){ S.walk = null; S.focus = "send"; S.scrollTo = "send"; render(); setTimeout(() => { S.halo = []; }, 1700); return; }
+  S.wi++; seedEditor(S.walk[S.wi]); S.focus = "w-first"; S.scrollTo = S.walk[S.wi]; render();
+  setTimeout(() => { S.halo = []; }, 1700);
+}
+
+// ————— Le Brief en document —————
+function docModel(){
+  const g = k => disp(k);
+  return { sortie:g("target_date"), budget:g("budget_envelope"), objective:g("objective"), crit:isEmpty("success_criteria") ? null : listOf("success_criteria").join(" ; "),
+    prio:g("main_priority"), needs:listOf("needs"), cons:listOf("calendar_constraints"), dl:isEmpty("deadlines") ? [] : listOf("deadlines"),
+    team:[[P.cp.name, "Responsable"], ...(isEmpty("creative_direction") ? [] : [[MEMBERS[S.F.creative_direction], "Direction créative"]]), ...(people("engineers") || []).map(([n, r]) => [n, r ? r : "Mix et mastering"])] };
+}
+const NR = '<span style="color:var(--ink3);font-weight:450">Non renseigné</span>';
+function paperHTML(flat){
+  const d = docModel(), V = S.ver;
+  const ul = a => `<ul class="p-ul">${a.map(x => `<li>${esc(x)}</li>`).join("")}</ul>`;
+  return `<article class="paper ${flat ? "flat" : ""}" aria-label="Brief de cadrage, PDS Mic 6">
+    ${flat ? "" : `<header class="p-top"><b>PDS Records</b><span>Brief de cadrage · version ${V} · Sam. 12/12/2026</span></header>`}
+    <div class="p-id"><span class="p-cov" aria-hidden="true">${TITLES.map(t => cov(t)).join("")}</span><div><p class="p-k">Collectif de PDS · 3 titres</p><h2 class="p-name">PDS Mic 6</h2></div></div>
+    <dl class="p-ess"><div><dt>Sortie le</dt><dd>${d.sortie ? esc(d.sortie) : NR}</dd></div><div><dt>Budget</dt><dd>${d.budget ? esc(d.budget) : NR}</dd></div></dl>
+    <section class="p-obj"><h3 class="p-h" style="margin-bottom:0">Objectif</h3><p class="p-lead">${d.objective ? esc(d.objective) + "." : NR}</p>
+      <dl class="p-sub"><div><dt>Critère de réussite</dt><dd>${d.crit ? esc(d.crit) : NR}</dd></div><div><dt>Priorité</dt><dd>${d.prio ? esc(d.prio) : NR}</dd></div></dl></section>
+    <div class="p-cols"><section><h3 class="p-h">Ce qu'il faut produire</h3>${d.needs.length ? ul(d.needs) : NR}</section>
+      <section><h3 class="p-h">Contraintes</h3>${d.cons.length ? ul(d.cons) : `<p class="p-ul">Aucune</p>`}${d.dl.length ? `<h3 class="p-h" style="margin-top:18px">Échéances</h3>${ul(d.dl)}` : ""}</section></div>
+    <section><h3 class="p-h">Titres</h3><ol class="p-tl">${TITLES.map((t, i) => `<li><span class="n">${pad(i + 1)}</span><b>${esc(t.name)}</b><span class="ft">PDS feat. ${esc(t.feat)}</span></li>`).join("")}</ol></section>
+    <section><h3 class="p-h">L'équipe</h3><ul class="p-team">${d.team.map(([n, r]) => `<li><span class="av">${ini(n)}</span><span><b>${esc(n)}</b><small>${esc(r)}</small></span></li>`).join("")}</ul></section>
+    ${flat ? "" : `<footer class="p-foot"><span>PDS Records · document interne</span><span>1 / 1</span></footer>`}</article>`;
+}
+const docName = () => `Brief de cadrage - PDS Mic 6${S.ver > 1 ? ` v${S.ver}` : ""}.pdf`;
+function docStatus(){ return S.st === "approved" ? `<span class="badge ok">Brief validé</span>` : S.st === "changes" ? `<span class="badge warn">Modification demandée</span>` : `<span class="badge info">En attente de validation</span>`; }
+const docActs = () => `<button type="button" class="btn o s" data-act="copy">${I.link}Copier le lien</button><button type="button" class="btn o s" data-act="pdf">${I.dl}Télécharger le PDF</button>`;
+const chgHTML = () => S.changes ? `<p class="chg">${I.info}<span>${esc(S.changes)}</span></p>` : "";
+function docView(){
+  if (S.vD === "d0"){
+    const secs = SECTIONS.map(([s, t]) => `<div class="dsec"><h3>${t}</h3><div class="cq"><div class="fgrid">${KEYS.filter(k => FD[k].sec === s && !(!FD[k].req && !FD[k].ro && isEmpty(k))).map(k => cardRead(k)).join("")}</div></div></div>`).join("");
+    return `<section class="doccard"><div class="dch">${I.file}<span class="nm">Brief de cadrage · version ${S.ver}</span>${docStatus()}${docActs()}</div>${chgHTML()}<div class="dcb">${secs}</div></section>`;
+  }
+  const tool = `<div class="doctool"><span class="nm">Brief de cadrage · version ${S.ver}</span>${docStatus()}<span class="sp"></span>${S.vD === "d1" ? docActs() : ""}</div>`;
+  if (S.vD === "d1") return `${tool}${S.changes ? `<div class="doccard">${chgHTML()}</div>` : ""}<div class="viewer">${paperHTML(false)}</div>`;
+  return `${tool}${S.changes ? `<div class="doccard">${chgHTML()}</div>` : ""}<div class="docin">${paperHTML(true)}<aside class="thumb" aria-label="PDF"><div class="mini" aria-hidden="true">${paperHTML(false)}</div><span class="fn">${esc(docName())}</span><span class="row">${docActs()}</span></aside></div>`;
+}
+// Aujourd'hui, la direction lit les mêmes cartes, en lecture seule (BriefRead).
+function cardRead(k){
+  const f = FD[k], val = disp(k), ppl = people(k);
+  if (val === null) return `<div class="fc slot"><span class="k">${I[f.ic]}${f.label}</span><span class="ro0">Non renseigné</span></div>`;
+  const long = val.length, prose = WORDS.has(k) && long > 60;
+  const badge = S.src[k] && S.src[k].text ? `<span class="info" title="${esc(S.src[k].text)}" aria-label="${esc(S.src[k].text)}">${I.info}</span>` : "";
+  return `<div class="fc ${ppl ? "" : long > 240 ? "full" : long > 90 ? "w2" : ""}"><span class="fh"><span class="k">${I[f.ic]}${f.label}</span>${badge}</span>${ppl ? pplHTML(ppl) : `<span class="v ${prose ? "prose" : ""}">${esc(val)}</span>`}</div>`;
+}
+function decideHTML(){
+  if (S.alt) return `<div class="decide" style="max-width:680px"><div class="fl"><label class="lbl" for="why">Ce qu'il faut modifier*</label><textarea class="ta" id="why" rows="3" data-bind="reason" ${S.altErr ? 'aria-invalid="true"' : ""}>${esc(S.reason)}</textarea>${S.altErr ? `<span class="err">Dites ce qu'il faut modifier.</span>` : ""}</div>
+    <div class="row"><button type="button" class="btn" data-act="altgo">Envoyer la demande</button><button type="button" class="btn o" data-act="altno">Annuler</button></div></div>`;
+  return `<div class="decide"><div class="row"><button type="button" class="btn" data-act="validate">Valider le Brief</button><button type="button" class="btn o" data-act="alt">Demander une modification</button></div></div>`;
+}
+
+// ————— Page —————
+const editsForm = () => S.role === "cp" && (S.st === "draft" || S.st === "changes");
+function formView(){
+  const L = lvl(), miss = missing(), n = miss.length;
+  let pre = "";
+  if (S.note) pre += `<div class="note" role="note">Claire Morel (demande de modification) : « ${esc(S.note)} »</div>`;
+  const bar = L >= 1 ? `<div class="restbar">${n ? `<p class="rest" aria-live="polite">Reste <b class="num">${n}</b> à compléter</p>` : `<span></span>`}
+    <span class="row">${L >= 3 && walkKeys().length ? `<button type="button" class="btn o s" data-act="walk-open">${I.steps}Répondre une à une</button>` : ""}${S.notes === null ? `<button type="button" class="btn o s" data-act="notes-open">${I.mic}${L >= 2 ? "Dicter" : "Dicter ou coller"}</button>` : ""}</span></div>` : "";
+  const dict = S.notes !== null ? dictHTML() : "";
+  const secs = SECTIONS.map(([s, t], i) => sectionHTML(s, t, true, i === 0)).join("");
+  const resend = S.st === "changes";
+  const sendPrimary = !(L >= 2 && n > 0);
+  const send = `<div class="sendrow"><button type="button" class="btn ${sendPrimary ? "" : "o"}" id="send" data-act="send">${resend ? "Renvoyer" : "Envoyer"} à Claire Morel</button>${S.tried && n ? `<span class="fmsg" role="alert">${n > 1 ? `${n} informations manquent.` : "1 information manque."}</span>` : ""}</div>`;
+  return `${pre}${bar}${dict}${secs}${send}`;
+}
+function page(){
+  if (S.screen === "mk") return mkPage();
+  let pre = S.flash ? `<div class="result" role="status">${I.check}<span>${esc(S.flash)}</span></div>` : "";
+  let body;
+  if (editsForm()) body = S.vF === "v4" ? convView() : S.vF === "v5" ? stepsView() : S.vF === "v6" ? onePageView() : formView();
+  else if (S.st === "draft" || S.st === "changes") body = `<p class="waiting">En attente de Lina Haddad : ${S.st === "changes" ? "modifier" : "écrire"} le Brief de cadrage.</p>`;
+  else {
+    if (S.st === "sent" && S.role === "cp" && !S.flash) pre += `<p class="waiting">En attente de Claire Morel : valider le Brief de cadrage.</p>`;
+    body = docView() + (S.st === "sent" && S.role === "dg" ? decideHTML() : "");
+  }
+  return `<div class="obj"><div class="head"><h1>Brief de cadrage</h1>${qfq()}</div>${frieze()}<section class="view" aria-label="Brief de cadrage">${pre}${body}</section></div>`;
+}
+function frieze(){
+  const ok = S.st === "approved";
+  const li = (cls, nm, sub) => `<li class="${cls}"><span class="pt" aria-hidden="true">${cls === "done" ? I.check : ""}</span><span class="nm">${nm}${cls === "done" ? '<span class="sr"> (fait)</span>' : ""}${sub ? `<small>${sub}</small>` : ""}</span></li>`;
+  return `<ol class="frz" aria-label="Étapes du Cadrage">${li("done", "Démarrer", "08/12")}${li(ok ? "done" : "cur", "Brief de cadrage", ok ? "12/12" : "")}${li(ok ? "cur" : "", "Plan du projet", "")}</ol>`;
+}
+function qfq(){
+  const m = S.menu === "qfq" ? `<div class="menu" role="dialog" aria-label="Qui fait quoi"><div class="mi"><span class="b">Lina Haddad</span><span class="sm f2">${S.screen === "mk" ? "Écrit le Brief de sortie et l'envoie" : "Écrit le Brief de cadrage et l'envoie"}</span></div><div class="mi"><span class="b">Claire Morel</span><span class="sm f2">${S.screen === "mk" ? "Valide la stratégie" : "Valide le Brief de cadrage"}</span></div></div>` : "";
+  return `<span class="pick"><button type="button" class="btn o s" data-act="menu:qfq" aria-expanded="${S.menu === "qfq"}">Qui fait quoi</button>${m}</span>`;
+}
+function rail(){
+  const b = (ic, on) => `<span class="ri ${on ? "on" : ""}">${ic}</span>`;
+  return `<nav class="rail" aria-label="Navigation principale"><div class="brand">P</div>${b(I.home)}${b(I.inbox)}${b(I.folder, true)}${b(I.people)}${b(I.coins)}<div class="me">${P[S.role].ini}</div></nav>`;
+}
+function pnav(){
+  const mine = (editsForm() || (S.role === "dg" && S.st === "sent")) ? 1 : 0;
+  const it = (label, o = {}) => `<span class="it ${o.dim ? "dim" : ""}" ${o.cur ? 'aria-current="page"' : ""}>${o.dot != null ? `<span class="dot ${o.dot}"></span>` : ""}${label}${o.n ? `<span class="cnt">${o.n}</span>` : ""}</span>`;
+  return `<nav class="pnav ${S.drawer ? "open" : ""}" aria-label="Projet"><div class="proj">PDS Mic 6 ${I.updown}</div>
+    ${it("Vue d'ensemble")}${it("Titres")}${it("Cadrage", { cur:S.screen !== "mk", dot:S.st === "approved" || S.screen === "mk" ? "ok" : "on", n:S.screen === "mk" ? 0 : mine })}
+    <div class="grp">Workflows</div>${it("Master", { dim:S.screen !== "mk", dot:S.screen === "mk" ? "on" : "" })}${it("Juridique", { dim:S.screen !== "mk", dot:S.screen === "mk" ? "on" : "" })}${it("Marketing", { dim:S.screen !== "mk", cur:S.screen === "mk", dot:S.screen === "mk" ? "on" : "", n:S.screen === "mk" && S.st === "draft" && S.role === "cp" ? 1 : 0 })}${it("Distribution", { dim:true, dot:"" })}
+    <div class="grp">Pilotage</div>${it("Travail")}${it("Notes")}${it("Validations", { n:S.role === "dg" && S.st === "sent" ? 1 : 0 })}${it("Budget")}</nav>`;
+}
+function topBar(){
+  return `<header class="top"><button type="button" class="mbtn" data-act="drawer" aria-label="Ouvrir la navigation du projet">${I.menu}</button><nav class="crumbs" aria-label="Fil d'Ariane">${S.screen === "mk" ? `<span>Marketing</span><span class="sep">/</span><span class="cur">Stratégie</span>` : `<span>Cadrage</span><span class="sep">/</span><span class="cur">Brief de cadrage</span>`}</nav></header>`;
+}
+function bar(){
+  const mk = S.screen === "mk", onForm = !mk && editsForm();
+  const list = mk ? VM : onForm ? VF : VD, cur = mk ? S.vM : onForm ? S.vF : S.vD, reco = mk ? RECO.mk : onForm ? RECO.form : RECO.doc;
+  const as = S.menu === "as" ? `<div class="pmenu">${["cp","dg"].map(r => `<button type="button" data-act="as:${r}"><span>${P[r].name}</span><small>${P[r].role}</small></button>`).join("")}</div>` : "";
+  const go = S.menu === "goto" ? `<div class="pmenu">${Object.keys(MOMENTS).map(m => `<button type="button" data-act="goto:${m}"><span>${MOMENTS[m].label}</span><small>${P[MOMENTS[m].role].name}</small></button>`).join("")}</div>` : "";
+  const th = document.documentElement.getAttribute("data-theme");
+  return `<div class="pbar" role="region" aria-label="Commandes du prototype">
+    <div class="r1"><span class="nm">${mk ? "Brief de sortie" : onForm ? "Brief à remplir" : "Brief en document"}</span>${list.map(([k, l]) => `<button type="button" aria-pressed="${cur === k}" data-act="ver:${k}">${l}${reco === k ? '<span class="rec">Recommandé</span>' : ""}</button>`).join("")}</div>
+    <div class="r1"><span class="pm"><button type="button" data-act="menu:as" aria-expanded="${S.menu === "as"}">Voir comme ${P[S.role].name.split(" ")[0]}</button>${as}</span><span class="pm"><button type="button" data-act="menu:goto" aria-expanded="${S.menu === "goto"}">Aller à</button>${go}</span>
+      <span class="sp"></span><button type="button" data-act="theme">${th === "dark" ? "Sombre" : th === "light" ? "Clair" : "Thème auto"}</button><button type="button" data-act="reset">Recommencer</button></div></div>`;
+}
+
+// ————— Marketing : le haut du Brief de sortie de la Stratégie (lib/i18n/fr/marketing-strategy.ts) —————
+const RELEASES = [{ name:"Lumière froide", date:"2027-01-22" }, { name:"Verre clair", date:"2027-02-05" }, { name:"Quai nord", date:"2027-02-19" }, { name:"Compilation", date:"2027-02-26" }];
+const ACTIONS = [
+  ...["Lumière froide","Verre clair","Quai nord"].flatMap(r => [{ rel:r, name:"Capsule", j:-7, budget:500 }, { rel:r, name:"Clip", j:0, budget:6000 }]),
+  { rel:"Compilation", name:"Pochette", j:-21, budget:1500 }, { rel:"Compilation", name:"Relations presse", j:-14, budget:1500 }
+];
+const ENVELOPE = 30000;
+const spentMk = () => ACTIONS.reduce((n, a) => n + a.budget, 0);
+const SECTIONS_MK = [["framing","Ce que le Cadrage a décidé"],["release","La sortie"]];
+const FD_MK = {
+  releases:{ sec:"framing", label:"Sorties", ic:"cal", ro:true, disp:() => RELEASES.map(r => `${r.name} : ${low(fmtDay(r.date))}`).join(" ; "), list:() => RELEASES.map(r => `${r.name} : ${low(fmtDay(r.date))}`), src:"Sorties" },
+  envelope:{ sec:"framing", label:"Enveloppe", ic:"coin", ro:true, disp:() => eur(ENVELOPE), src:"Brief de cadrage › Budget" },
+  objective_m:{ sec:"framing", label:"Objectif", ic:"target", ro:true, disp:() => "Faire connaître les trois voix invitées de PDS", src:"Brief de cadrage › Objectif" },
+  kpis:{ sec:"framing", label:"KPIs", ic:"chart", ro:true, disp:() => "1 000 000 écoutes cumulées sur les 3 premiers mois", src:"Brief de cadrage › Objectif" },
+  priority_m:{ sec:"framing", label:"Priorité", ic:"star", ro:true, disp:() => "Un clip par son, le jour de sa sortie", src:"Brief de cadrage › Objectif" },
+  positioning:{ sec:"release", label:"Positionnement", ic:"compass", kind:"text", req:true, err:"Écrivez le positionnement.", slot:"Écrire le positionnement", q:"Qu'est-ce qu'on privilégie avec cette sortie ?", ex:"Ex. une nuit en ville, douce et un peu triste, sous les néons", cq:() => "Est-ce bien ce qu'on privilégie ?" },
+  audiences:{ sec:"release", label:"Public", ic:"people16", kind:"text", req:true, err:"Dites à qui s'adresse la sortie.", slot:"Écrire le public", q:"À qui s'adresse la sortie ?", ex:"Ex. les 18-25 ans, rap et pop urbaine, TikTok d'abord" }
+};
+const mkF = () => ({ positioning:"Trois voix invitées sur une même nuit de PDS", audiences:null });
+const mkSrc = () => ({ positioning:{ po:true, text:"Échange du 10/12 : « trois invités, une seule nuit, c'est ça l'histoire du Mic 6 »" } });
+const SPEECH_MK = "Ça s'adresse surtout aux 18-25 ans qui écoutent du rap et de la pop urbaine, d'abord sur TikTok, puis le public de chaque invité.";
+const FILLS_MK = { audiences:"Les 18-25 ans qui écoutent du rap et de la pop urbaine, d'abord sur TikTok, puis le public de chaque invité" };
+const FILLS_CAD = { budget_envelope:30000, success_criteria:[{ target:1000000, metric:"écoutes cumulées", period:"les 3 premiers mois" }], main_priority:"Un clip par son, le jour de sa sortie" };
+const speechNow = () => S.screen === "mk" ? SPEECH_MK : SPEECH;
+const fillsNow = () => S.screen === "mk" ? FILLS_MK : FILLS_CAD;
+// La dictée : PO ne remplit que ce qui est vide, et dit chaque réponse qu'il a notée.
+function applyFills(srcText){
+  const fills = fillsNow(), done = Object.keys(fills).filter(k => isEmpty(k));
+  done.forEach(k => { S.F[k] = JSON.parse(JSON.stringify(fills[k])); S.prop[k] = true; S.src[k] = { po:true, text:srcText }; });
+  formInit(true); S.halo = done; setTimeout(() => { S.halo = []; }, 1700);
+  return done;
+}
+const reqCountOf = sec => KEYS.filter(k => FD[k].sec === sec && FD[k].req && isEmpty(k)).length;
+const plural = (n, one, many) => `${n} ${n > 1 ? many : one}`;
+
+// Le rétroplanning, figuré tel qu'il est (une voie par sortie, un axe en J-n de sa sortie).
+function plancheHTML(){
+  const J0 = -28, J1 = 7, pos = j => ((j - J0) / (J1 - J0) * 100).toFixed(2);
+  const ticks = [-28, -21, -14, -7, 0, 7];
+  const lanes = RELEASES.map(r => `<div class="lane"><div class="lh"><b>${esc(r.name)}</b><span class="cap f3 num">${fmtDay(r.date)}</span></div>
+    <div class="track">${ticks.map(t => `<span class="gl ${t === 0 ? "j0" : ""}" style="left:${pos(t)}%"></span>`).join("")}${ACTIONS.filter(a => a.rel === r.name).map(a => `<span class="blk" style="left:${pos(a.j)}%"><b>${esc(a.name)}</b><small class="num">${a.j === 0 ? "J" : "J" + a.j}</small></span>`).join("")}</div></div>`).join("");
+  return `<section class="bsec" aria-labelledby="sec-actions" id="ops-actions"><div class="sh"><h2 id="sec-actions">Actions</h2><span class="seg" aria-hidden="true"><span class="sg on">Planning</span><span class="sg">Liste</span></span></div>
+    <div class="board"><div class="board-in">${lanes}<div class="axis">${ticks.map(t => `<span class="tick num" style="left:${pos(t)}%">${t === 0 ? "J" : t > 0 ? "J+" + t : "J" + t}</span>`).join("")}</div></div></div></section>`;
+}
+function envelopeNote(){
+  const rest = ENVELOPE - spentMk();
+  return `<span class="env"><span class="cap f2 num">Reste ${eur(rest).replace(" HT", "")}</span><span class="bar" role="img" aria-label="Part de l'enveloppe déjà prévue"><i style="width:${Math.round(spentMk() / ENVELOPE * 100)}%"></i></span></span>`;
+}
+// Aujourd'hui : les faits du Cadrage en cartes (ⓘ), puis Positionnement et Public à remplir sur place.
+function mkActuel(editable){
+  const ro = k => { const f = FD[k], v = disp(k);
+    return `<div class="fc ${k === "releases" ? "w2" : ""}"><span class="fh"><span class="k">${I[f.ic]}${f.label}</span><span class="info" title="${esc(f.src)}" aria-label="${esc(f.src)}">${I.info}</span></span><span class="v ${k === "releases" ? "prose" : ""}">${esc(k === "releases" ? FD[k].list().join("\n") : v)}</span>${k === "envelope" ? envelopeNote() : ""}</div>`; };
+  return `<div class="cq"><div class="fgrid">${["envelope","objective_m","kpis","priority_m","releases"].map(ro).join("")}</div></div>
+    <div class="cq"><div class="fgrid two">${card("positioning", editable)}${card("audiences", editable)}</div></div>`;
+}
+
+// ————— v6 · Une page : un formulaire en une colonne, les questions en clair, un sommaire collant —————
+function formInit(keep){
+  if (S.screen === "mk") return;
+  if (!keep || !S.md) S.md = S.F.success_criteria.length ? S.F.success_criteria.map(m => ({ target:nb(m.target), metric:m.metric, period:m.period })) : [{ target:"", metric:"", period:"" }];
+  else S.md = S.F.success_criteria.length ? S.F.success_criteria.map(m => ({ target:nb(m.target), metric:m.metric, period:m.period })) : S.md;
+  if (!keep || !S.dd) S.dd = S.F.deadlines.length ? S.F.deadlines.map(r => ({ ...r })) : [{ name:"", date:"" }];
+}
+const stepErr = k => FD[k].req && isEmpty(k) && (S.tried || S.triedSteps.includes(FD[k].sec)) ? FD[k].err : null;
+function poHint(k){ return isPO(k) ? `<p class="qhint" id="h-${k}">${I.sparkL}<span>${esc(S.src[k].text)}</span></p>` : S.src[k] && S.src[k].text === "Modifié par Lina Haddad" ? `<p class="qhint" id="h-${k}"><span>Modifié par Lina Haddad</span></p>` : FD[k].ex ? `<p class="qhint" id="h-${k}"><span>${esc(FD[k].ex)}</span></p>` : ""; }
+const poPill = k => isPO(k) ? `<span class="po" id="p-${k}" title="Proposé par PO, à vérifier">${I.spark}PO</span>` : "";
+function formField(k){
+  const f = FD[k], v = S.F[k], err = stepErr(k), id = `f-${k}`;
+  const req = f.req ? `<span class="req" aria-hidden="true">*</span>` : "";
+  const groupLbl = `<span class="qlbl" id="l-${k}">${esc(f.q)}${req}${poPill(k)}</span>`;
+  const lbl = `<label class="qlbl" for="${id}">${esc(f.q)}${req}${poPill(k)}</label>`;
+  const inv = err ? ' aria-invalid="true"' : "";
+  let c = "";
+  if (f.kind === "date") c = `${lbl}<input class="tx-in short" type="date" id="${id}" data-f="${k}" value="${esc(v || "")}"${inv}>`;
+  else if (f.kind === "money") c = `${lbl}<span class="suf"><input class="tx-in short num" id="${id}" data-f="${k}" inputmode="decimal" value="${v == null ? "" : esc(nb(v))}"${inv}><span class="f2">€ HT</span></span>`;
+  else if (f.kind === "text") c = `${lbl}<textarea class="ta auto" id="${id}" data-f="${k}" rows="2"${inv}>${esc(v || "")}</textarea>`;
+  else if (f.kind === "list") c = `${lbl}<textarea class="ta auto" id="${id}" data-f="${k}" rows="3"${inv}>${esc((v || []).join("\n"))}</textarea>`;
+  else if (f.kind === "measures"){
+    const PH = { target:"Ex. 500 000", metric:"Ex. streams", period:"Ex. le premier mois" }, LB = { target:"Cible", metric:"Mesure", period:"Période" };
+    c = `${groupLbl}<div class="fl" role="group" aria-labelledby="l-${k}">${S.md.map((r, i) => `<div class="mgrid">${["target","metric","period"].map(col => `<span class="fl"><label class="sm f2" for="f-m${i}-${col}">${LB[col]}</label><input class="tx-in ${col === "target" ? "num" : ""}" id="f-m${i}-${col}" data-fm="${i}.${col}" value="${esc(r[col])}" placeholder="${PH[col]}" ${col === "target" ? 'inputmode="numeric"' : ""}${err ? inv : ""}></span>`).join("")}${S.md.length > 1 ? `<button type="button" class="icb" data-act="fm-del:${i}" aria-label="Retirer">${I.x}</button>` : `<span aria-hidden="true"></span>`}</div>`).join("")}
+      ${S.md.length < 3 ? `<span><button type="button" class="btn o s" data-act="fm-add">${I.plus}Ajouter une mesure</button></span>` : ""}</div>`;
+  }
+  else if (f.kind === "needs"){
+    const chosen = listOf("needs"), opts = [...PRESETS, ...chosen.filter(c2 => !PRESETS.includes(c2))];
+    c = `${groupLbl}<div class="chips" role="group" aria-labelledby="l-${k}">${opts.map((o, i) => `<button type="button" class="chip" id="fc-n${i}" aria-pressed="${chosen.includes(o)}" data-act="fneed:${i}">${esc(o)}</button>`).join("")}</div>
+      <span class="suf"><label class="sr" for="f-needs-other">Autre</label><input class="tx-in" id="f-needs-other" data-fother="1" placeholder="Autre chose à produire"><button type="button" class="icb" data-act="fneed-add" aria-label="Autre">${I.plus}</button></span>`;
+  }
+  else if (f.kind === "member") c = `${groupLbl}<div class="chips" role="group" aria-labelledby="l-${k}">${Object.keys(MEMBERS).map(m => `<button type="button" class="chip" id="fc-m${m}" aria-pressed="${v === m}" data-act="fmember:${m}">${MEMBERS[m]}</button>`).join("")}</div>`;
+  else if (f.kind === "engineers") c = `${groupLbl}${[["mix","Mix"],["master","Mastering"]].map(([r, l]) => `<span class="sm f2">${l}</span><div class="chips" role="group" aria-label="${l}">${Object.keys(NET).map(pp => `<button type="button" class="chip" id="fc-e${r}${pp}" aria-pressed="${v[r] === pp}" data-act="feng:${r}:${pp}">${NET[pp]}</button>`).join("")}</div>`).join("")}`;
+  else if (f.kind === "deadlines") c = `${groupLbl}<div class="fl" role="group" aria-labelledby="l-${k}">${S.dd.map((r, i) => `<div class="mgrid dl"><span class="fl"><label class="sm f2" for="f-d${i}n">Échéance</label><input class="tx-in" id="f-d${i}n" data-fd="${i}.name" value="${esc(r.name)}" placeholder="Ex. Master final"></span><span class="fl"><label class="sm f2" for="f-d${i}d">Avant le</label><input class="tx-in" type="date" id="f-d${i}d" data-fd="${i}.date" value="${esc(r.date)}"></span>${S.dd.length > 1 ? `<button type="button" class="icb" data-act="fd-del:${i}" aria-label="Retirer">${I.x}</button>` : `<span aria-hidden="true"></span>`}</div>`).join("")}<span><button type="button" class="btn o s" data-act="fd-add">${I.plus}Ajouter une échéance</button></span></div>`;
+  return `<div class="qf ${err ? "bad" : ""} ${S.halo.includes(k) ? "halo" : ""}" id="q-${k}">${c}${poHint(k)}<p class="err" id="er-${k}" ${err ? "" : "hidden"}>${esc(f.err || "")}</p></div>`;
+}
+function roFacts(sec){
+  const keys = KEYS.filter(k => FD[k].sec === sec && FD[k].ro);
+  if (!keys.length) return "";
+  return `<dl class="op-facts">${keys.map(k => { const f = FD[k], list = f.list ? f.list() : null, src = f.src || (S.src[k] && S.src[k].text);
+    return `<div class="${list ? "w2" : ""}"><dt>${f.label}${src ? `<span class="info" title="${esc(src)}" aria-label="${esc(src)}">${I.info}</span>` : ""}</dt><dd>${list ? `<ul class="bul">${list.map(x => `<li>${esc(x)}</li>`).join("")}</ul>` : esc(disp(k))}${k === "envelope" ? envelopeNote() : ""}</dd></div>`; }).join("")}</dl>`;
+}
+function tocHTML(extra){
+  const items = SECTIONS.map(([sec, t]) => { const n = reqCountOf(sec); return `<button type="button" class="toc-it ${n ? "" : "ok"}" data-act="toc:${sec}"><span>${t}</span><span class="st js-sec" data-sec="${sec}">${n ? `${n} à compléter` : I.check}</span></button>`; }).join("") + (extra || "");
+  return `<nav class="op-toc" aria-label="Sommaire du Brief">${items}<span class="toc-sep"></span>${S.notes === null ? `<button type="button" class="btn o s" data-act="notes-open">${I.mic}Dicter</button>` : ""}</nav>`;
+}
+function restLine(){ const n = missing().length; return `<p class="rest js-rest" aria-live="polite">${n ? `Reste <b class="num">${n}</b> à compléter` : "Tout est rempli"}</p>`; }
+function onePageView(){
+  const n = missing().length, mk = S.screen === "mk";
+  const sections = SECTIONS.map(([sec, t]) => `<section class="op-sec" id="ops-${sec}" aria-labelledby="oph-${sec}"><h2 id="oph-${sec}">${t}</h2>${roFacts(sec)}${KEYS.filter(k => FD[k].sec === sec && !FD[k].ro).map(formField).join("")}</section>`).join("");
+  const resend = S.st === "changes";
+  const send = `<div class="sendrow"><button type="button" class="btn" id="send" data-act="${mk ? "mk-send" : "send"}">${resend ? "Renvoyer" : "Envoyer"} à Claire Morel</button>${mk ? `<button type="button" class="btn o" data-act="pdf">Exporter en PDF</button>` : ""}${S.tried && n ? `<span class="fmsg" role="alert">${n > 1 ? `${n} informations manquent.` : "1 information manque."}</span>` : ""}</div>`;
+  const note = S.note ? `<div class="note" role="note">Claire Morel (demande de modification) : « ${esc(S.note)} »</div>` : "";
+  return `${note}<div class="op"><div class="op-main"><div class="op-rest">${restLine()}${S.notes === null ? `<button type="button" class="btn o s" data-act="notes-open">${I.mic}Dicter</button>` : ""}</div>${S.notes !== null ? dictHTML() : ""}${sections}${mk ? plancheHTML() : ""}${send}</div>
+    ${tocHTML(mk ? `<button type="button" class="toc-it ok" data-act="toc:actions"><span>Actions</span><span class="st">${I.check}</span></button>` : "")}</div>`;
+}
+// Après une saisie : le compteur, le sommaire, la marque PO et le rouge suivent, sans redessiner la page.
+function liveField(k){
+  if (S.prop[k]){ S.prop[k] = false; if (S.src[k] && S.src[k].po) S.src[k] = { text:"Modifié par Lina Haddad" }; const pp = document.getElementById("p-" + k); if (pp) pp.remove(); const h = document.getElementById("h-" + k); if (h) h.innerHTML = "<span>Modifié par Lina Haddad</span>"; }
+  const q = document.getElementById("q-" + k), bad = !!stepErr(k);
+  if (q){ q.classList.toggle("bad", bad); const er = document.getElementById("er-" + k); if (er) er.hidden = !bad; q.querySelectorAll("input,textarea").forEach(el => { if (bad) el.setAttribute("aria-invalid", "true"); else el.removeAttribute("aria-invalid"); }); }
+  const n = missing().length;
+  document.querySelectorAll(".js-rest").forEach(el => { el.innerHTML = n ? `Reste <b class="num">${n}</b> à compléter` : "Tout est rempli"; });
+  document.querySelectorAll(".js-sec").forEach(el => { const m = reqCountOf(el.dataset.sec); el.innerHTML = m ? `${m} à compléter` : I.check; el.closest(".toc-it").classList.toggle("ok", !m); });
+  document.querySelectorAll(".js-wsec").forEach(el => { const m = reqCountOf(el.dataset.sec); el.textContent = m ? `${m} à compléter` : ""; });
+  const fm = document.querySelector(".fmsg"); if (fm && !n) fm.remove(); else if (fm) fm.textContent = n > 1 ? `${n} informations manquent.` : "1 information manque.";
+}
+function formInput(el){
+  const d = el.dataset, v = el.value;
+  if (d.f){ const k = d.f, f = FD[k];
+    if (f.kind === "money"){ const t = v.replace(/[\s  ]/g, "").replace(",", "."); S.F[k] = t && Number(t) >= 0 ? Math.round(Number(t)) : null; }
+    else if (f.kind === "list") S.F[k] = v.split("\n");
+    else S.F[k] = v || null;
+    liveField(k); return true; }
+  if (d.fm){ const [i, c] = d.fm.split("."); S.md[+i][c] = v;
+    S.F.success_criteria = S.md.filter(r => Number(String(r.target).replace(/[\s  ]/g, "").replace(",", ".")) > 0 && r.metric.trim() && r.period.trim()).map(r => ({ target:Math.round(Number(String(r.target).replace(/[\s  ]/g, "").replace(",", "."))), metric:r.metric.trim(), period:r.period.trim() }));
+    liveField("success_criteria"); return true; }
+  if (d.fd){ const [i, c] = d.fd.split("."); S.dd[+i][c] = v; S.F.deadlines = S.dd.filter(r => r.name.trim() && r.date).map(r => ({ ...r })); return true; }
+  return false;
+}
+
+// ————— v5 · Pas à pas : trois écrans de questions, puis le Brief relu en document —————
+const WSTEPS = () => [...SECTIONS.map(([s2, t]) => [s2, t]), ["review","Relire et envoyer"]];
+function stepsView(){
+  const W = WSTEPS(), i = S.wstep, cur = W[i];
+  const bar = `<ol class="wbar" aria-label="Étapes du Brief">${W.map(([sec, t], j) => { const n = sec === "review" ? 0 : reqCountOf(sec), done = j < i && !n;
+    return `<li class="${j === i ? "on" : ""} ${done ? "done" : ""} ${j < i ? "past" : ""}"><button type="button" data-act="wgo:${j}" ${j === i ? 'aria-current="step"' : ""}><i></i><span class="wt">${done ? I.check : ""}${t}</span>${sec !== "review" && n && (j < i || S.tried) ? `<small class="js-wsec" data-sec="${sec}">${n} à compléter</small>` : `<small class="js-wsec" data-sec="${sec}"></small>`}</button></li>`; }).join("")}</ol>`;
+  if (cur[0] === "review"){
+    const n = missing().length;
+    return `${bar}<div class="wscreen wide"><div class="viewer">${paperHTML(false)}</div>
+      <div class="sendrow"><button type="button" class="btn o" data-act="wprev">Retour</button><button type="button" class="btn" id="send" data-act="send">${S.st === "changes" ? "Renvoyer" : "Envoyer"} à Claire Morel</button>${S.tried && n ? `<span class="fmsg" role="alert">${n > 1 ? `${n} informations manquent.` : "1 information manque."}</span>` : ""}</div></div>`;
+  }
+  const sec = cur[0], miss = reqCountOf(sec), tried = S.triedSteps.includes(sec);
+  const note = S.note && i === 0 ? `<div class="note" role="note">Claire Morel (demande de modification) : « ${esc(S.note)} »</div>` : "";
+  return `${note}${bar}<div class="wscreen"><div class="wh"><h2>${cur[1]}</h2>${S.notes === null ? `<button type="button" class="btn o s" data-act="notes-open">${I.mic}Dicter</button>` : ""}</div>${S.notes !== null ? dictHTML() : ""}
+    ${roFacts(sec)}${KEYS.filter(k => FD[k].sec === sec && !FD[k].ro).map(formField).join("")}
+    <div class="sendrow">${i > 0 ? `<button type="button" class="btn o" data-act="wprev">Retour</button>` : ""}<button type="button" class="btn" data-act="wnext">Continuer${I.arrow}</button>${tried && miss ? `<span class="fmsg" role="alert">${miss > 1 ? `${miss} informations manquent.` : "1 information manque."}</span>` : ""}</div></div>`;
+}
+function wnext(){
+  const sec = WSTEPS()[S.wstep][0], miss = KEYS.filter(k => FD[k].sec === sec && FD[k].req && isEmpty(k));
+  if (miss.length){ if (!S.triedSteps.includes(sec)) S.triedSteps.push(sec); S.focus = firstFormId(miss[0]); S.scrollEl = "q-" + miss[0]; return render(); }
+  S.wstep++; scrollTo(0, 0); render();
+}
+const firstFormId = k => { const f = FD[k]; return f.kind === "measures" ? "f-m0-target" : f.kind === "needs" ? "f-needs-other" : f.kind === "member" ? "fc-mnadia" : f.kind === "engineers" ? null : "f-" + k; };
+
+// ————— v4 · Conversation : PO mène, une question à la fois ; le Brief se construit à côté —————
+function convInit(){ S.conv = { log:[], recap:KEYS.filter(k => isPO(k)), recapDone:false, skipped:[], listening:false, draft:"", edk:null, err:null }; }
+function convCur(){
+  const c = S.conv;
+  if (!c.recapDone && c.recap.length) return { kind:"recap" };
+  const k = missing().find(x => !c.skipped.includes(x));
+  return k ? { kind:"q", k } : { kind:"done" };
+}
+const poAv = `<span class="poav" aria-hidden="true">${I.sparkL}</span>`;
+const poMsg = (body, extra = "") => `<div class="msg pom ${extra}">${poAv}<div class="body">${body}</div></div>`;
+const meMsg = (t, voice) => `<div class="msg me"><p class="bub">${voice ? `<span class="vo">${I.mic}</span>` : ""}${esc(t)}</p></div>`;
+function recapLines(live){
+  return `<div class="recap">${S.conv.recap.map(k => {
+    if (live && S.open === k && S.openAt === "recap") return `<div class="rl open">${editorCard(k)}</div>`;
+    const val = disp(k), f = FD[k], items = LISTS.has(k) ? listOf(k) : null;
+    const body = `<span class="rk">${f.label}</span><span class="rv">${items && items.length > 1 ? `<ul class="bul">${items.map(x => `<li>${esc(x)}</li>`).join("")}</ul>` : esc(val || "")}</span>`;
+    return live ? `<button type="button" class="rl" id="rc-${k}" data-act="ropen:${k}" aria-label="Corriger : ${esc(f.label)}">${body}<span class="pen">${I.pen}</span></button>` : `<div class="rl">${body}</div>`;
+  }).join("")}</div>`;
+}
+function qBubble(k){ const f = FD[k]; return `<span class="qeye">${I[f.ic]}${f.label}</span><p class="qtitle">${esc(f.q)}</p>${f.ex ? `<p class="qex">${esc(f.ex)}</p>` : ""}`; }
+function logHTML(){
+  return S.conv.log.map(m => m.type === "me" ? meMsg(m.text, m.voice)
+    : m.type === "q" ? poMsg(qBubble(m.k), "past")
+    : m.type === "recap" ? poMsg(`<p>${esc(m.intro)}</p><div class="recap">${m.items.map(([l, v]) => `<div class="rl"><span class="rk">${esc(l)}</span><span class="rv">${esc(v)}</span></div>`).join("")}</div>`, "past")
+    : m.type === "noted" ? poMsg(`<p>${m.items.length ? `J'ai noté ${plural(m.items.length, "réponse", "réponses")} :` : "Rien de nouveau dans ce que vous avez dit : chaque réponse est déjà là."}</p>${m.items.length ? `<div class="recap">${m.items.map(([l, v]) => `<div class="rl"><span class="rk">${esc(l)}</span><span class="rv">${esc(v)}</span></div>`).join("")}</div>` : ""}`)
+    : poMsg(`<p>${esc(m.text)}</p>`)).join("");
+}
+const recapIntro = () => S.screen === "mk" ? "D'après l'échange du 10/12, voici ce que j'ai compris :" : "D'après l'échange de cadrage du 08/12, voici ce que j'ai compris :";
+function composerHTML(k){
+  const c = S.conv, f = FD[k];
+  if (c.listening) return `<div class="composer" id="composer"><span class="listen" role="status"><i></i>Écoute…</span><p class="draft" id="cv-draft">${esc(c.draft)}</p><div class="row end"><button type="button" class="btn o s" data-act="cv-stop">Arrêter</button></div></div>`;
+  if (c.edk !== k){ seedEditor(k); c.edk = k; }
+  const lab = ["text","money","date","list"].includes(f.kind) ? `<label class="sr" for="e-v">${esc(f.q)}</label>` : "";
+  return `<div class="composer" id="composer" data-editor="${k}">${lab}${fieldsHTML(k, "aside")}
+    <div class="row"><button type="button" class="btn o s" data-act="cv-skip">Je ne sais pas encore</button><span class="sp"></span><button type="button" class="icb" data-act="cv-mic" aria-label="Répondre en parlant">${I.mic}</button><button type="button" class="btn s" id="cv-answer" data-act="cv-answer">Répondre</button></div></div>`;
+}
+function convBrief(){
+  const sec = ([s2, t]) => `<div class="bc-sec"><h3>${t}</h3>${KEYS.filter(k => FD[k].sec === s2).map(k => {
+    const f = FD[k], val = disp(k), cur = convCur(), now = cur.kind === "q" && cur.k === k, bad = S.tried && f.req && isEmpty(k);
+    if (S.open === k && S.openAt !== "recap" && !f.ro) return `<div class="bl open">${editorCard(k)}</div>`;
+    if (!f.req && !f.ro && isEmpty(k)) return `<button type="button" class="bl add" id="brief-${k}" data-act="open:${k}"><span class="v">${I.plus}${f.label}</span></button>`;
+    const items = LISTS.has(k) || f.list ? (f.list ? f.list() : listOf(k)) : null;
+    const v = val === null ? `<span class="v ph">${now ? "En cours" : bad ? esc(f.err) : "À répondre"}</span>` : items && items.length > 1 ? `<ul class="bul sm">${items.map(x => `<li>${esc(x)}</li>`).join("")}</ul>` : `<span class="v">${esc(val)}</span>`;
+    const inner = `<span class="k">${f.label}${isPO(k) ? `<span class="po">${I.spark}PO</span>` : ""}</span>${v}`;
+    return f.ro ? `<div class="bl ro">${inner}</div>` : `<button type="button" class="bl ${now ? "now" : ""} ${bad ? "bad" : ""} ${S.halo.includes(k) ? "halo" : ""}" id="brief-${k}" data-act="open:${k}" aria-label="Modifier : ${esc(f.label)}">${inner}</button>`; }).join("")}</div>`;
+  return `<aside class="bcol" aria-label="Le Brief">${SECTIONS.map(sec).join("")}</aside>`;
+}
+function convView(){
+  const c = S.conv, cur = convCur(), n = missing().length, mk = S.screen === "mk";
+  let live = "";
+  if (cur.kind === "recap") live = poMsg(`<p>${recapIntro()}</p>${recapLines(true)}<div class="row"><button type="button" class="btn s" id="cv-ok" data-act="cv-ok">Oui, c'est ça</button></div>`);
+  else if (cur.kind === "q") live = poMsg(qBubble(cur.k), "now") + (S.open ? "" : composerHTML(cur.k));
+  else live = poMsg(`<p>${mk ? "Le Brief de sortie est complet : les actions sont sur le rétroplanning, sous le Brief." : "Le Brief est complet."}</p><div class="row"><button type="button" class="btn s" id="send" data-act="${mk ? "mk-send" : "send"}">${S.st === "changes" ? "Renvoyer" : "Envoyer"} à Claire Morel</button></div>`, "now");
+  const note = S.note ? `<div class="note" role="note">Claire Morel (demande de modification) : « ${esc(S.note)} »</div>` : "";
+  const head = `<div class="th-head"><span class="js-rest">${n ? `Reste ${plural(n, "question", "questions")}` : "Plus de question"}</span></div>`;
+  return `${note}<div class="cv"><div class="thread" aria-live="polite">${head}${logHTML()}${live}</div>${convBrief()}</div>${mk ? plancheHTML() : ""}`;
+}
+function cvLabel(k){ return disp(k); }
+function cvAnswer(){
+  const cur = convCur(); if (cur.kind !== "q") return;
+  const k = cur.k, r = readEditor(k); if (!r) return render();
+  commit(k, r.v); S.conv.log.push({ type:"q", k }, { type:"me", text:cvLabel(k) }); S.conv.edk = null; S.halo = [k]; setTimeout(() => { S.halo = []; }, 1700);
+  S.focus = convFocus(); render(); scrollThread();
+}
+function convFocus(){ const cur = convCur(); if (cur.kind === "q"){ const f = FD[cur.k]; return f.kind === "measures" ? "e-m0-target" : f.kind === "needs" ? "e-other" : ["member","engineers"].includes(f.kind) ? "cv-answer" : "e-v"; } return cur.kind === "recap" ? "cv-ok" : "send"; }
+function scrollThread(){ const el = document.getElementById("composer") || document.getElementById("send"); if (el) el.scrollIntoView({ block:"center" }); }
+function cvMic(){
+  const c = S.conv; c.listening = true; c.draft = ""; render();
+  const words = speechNow().split(" "); let i = 0;
+  const finish = () => {
+    c.listening = false; const t = speechNow();
+    const done = applyFills("Vous, à l'oral : « " + t.slice(0, 60) + "… »");
+    c.log.push({ type:"me", text:t, voice:true }, { type:"noted", items:done.map(k => [FD[k].label, disp(k)]) });
+    c.skipped = c.skipped.filter(k => isEmpty(k)); c.edk = null; S.focus = convFocus(); render(); scrollThread();
+  };
+  if (reduced()) return finish();
+  const tick = () => { if (!c.listening) return; c.draft += (c.draft ? " " : "") + words[i++]; const el = document.getElementById("cv-draft"); if (el) el.textContent = c.draft; if (i >= words.length) return finish(); micT = setTimeout(tick, 40); };
+  micT = setTimeout(tick, 200);
+}
+function convSendMissing(){
+  const miss = missing(); S.tried = true; S.conv.skipped = [];
+  S.conv.log.push({ type:"po", text:`Il manque encore ${listFr(miss.map(k => low(FD[k].label)))} pour envoyer le Brief.` });
+  S.conv.edk = null; S.focus = convFocus(); render(); scrollThread();
+}
+const listFr = a => a.length < 2 ? a.join("") : a.slice(0, -1).join(", ") + " et " + a[a.length - 1];
+
+// ————— Marketing : la page —————
+function mkSend(){
+  S.open = null; const miss = missing();
+  if (miss.length){
+    if (S.vM === "m1"){ S.tried = true; return convSendMissing(); }
+    S.tried = true; const k = miss[0]; S.focus = S.vM === "m2" ? firstFormId(k) : "brief-" + k; S.scrollEl = S.vM === "m2" ? "q-" + k : "brief-" + k; return render();
+  }
+  S.st = "sent"; S.tried = false; S.prop = {}; S.flash = "Brief envoyé. En attente de Claire Morel : valider la stratégie."; render(); scrollTo(0, 0);
+}
+function mkPage(){
+  const pre = S.flash ? `<div class="result" role="status">${I.check}<span>${esc(S.flash)}</span></div>` : "";
+  let body;
+  if (S.st !== "draft"){ const keep = S.vM; S.vM = "m0"; body = mkActuel(false).replace(/data-act="open:[^"]*"/g, "") + plancheHTML(); S.vM = keep; }
+  else if (S.role !== "cp") body = `<p class="waiting">En attente de Lina Haddad : écrire le Brief de sortie.</p>`;
+  else if (S.vM === "m1") body = convView();
+  else if (S.vM === "m2") body = onePageView();
+  else { const n = missing().length; body = mkActuel(true) + plancheHTML() + `<div class="sendrow"><button type="button" class="btn" id="send" data-act="mk-send">Envoyer à Claire Morel</button><button type="button" class="btn o" data-act="pdf">Exporter en PDF</button>${S.tried && n ? `<span class="fmsg" role="alert">${n > 1 ? `${n} informations manquent : elles sont indiquées en rouge.` : "Une information manque : elle est indiquée en rouge."}</span>` : ""}</div>`; }
+  const frz = `<ol class="frz" aria-label="Étapes de la Stratégie"><li class="done"><span class="pt" aria-hidden="true">${I.check}</span><span class="nm">Démarrer<span class="sr"> (fait)</span><small>10/12</small></span></li><li class="${S.st === "draft" ? "cur" : "cur"}"><span class="pt" aria-hidden="true"></span><span class="nm">Brief de sortie</span></li></ol>`;
+  return `<div class="obj"><div class="head"><h1>Stratégie</h1>${qfq()}</div>${frz}<section class="view" aria-label="Brief de sortie">${pre}${body}</section></div>`;
+}
+
+// ————— Rendu —————
+function render(){
+  const aside = S.walk && editsForm() ? asideHTML() : "";
+  document.getElementById("app").innerHTML = `<div class="shell">${rail()}${pnav()}<div class="main">${topBar()}<div class="content">${page()}</div></div></div>${aside}${bar()}${S.toast ? `<div class="toast" role="status">${esc(S.toast)}</div>` : ""}`;
+  document.body.classList.toggle("has-aside", !!aside);
+  if (S.scrollEl){ const el = document.getElementById(S.scrollEl); if (el) el.scrollIntoView({ block:"start" }); S.scrollEl = null; }
+  if (S.scrollTo){ const el = document.getElementById(S.scrollTo === "send" ? "send" : "brief-" + S.scrollTo); if (el) el.scrollIntoView({ block:innerWidth <= 640 ? "start" : "center", behavior:"auto" }); S.scrollTo = null; }
+  if (S.focus){
+    let el = S.focus === "w-first" ? document.querySelector(".aside input:not([type=hidden]), .aside textarea, .aside .chip") : document.getElementById(S.focus);
+    if (el){ el.focus({ preventScroll:S.focus === "w-first" }); if (el.setSelectionRange && el.type !== "date" && el.type !== "number"){ const n = el.value.length; try { el.setSelectionRange(n, n); } catch (e) {} } }
+    S.focus = null;
+  }
+}
+let toastT;
+function toast(t){ S.toast = t; clearTimeout(toastT); toastT = setTimeout(() => { S.toast = null; render(); }, 2600); }
+function firstFieldId(k){ const f = FD[k]; return f.kind === "measures" ? "e-m0-target" : f.kind === "needs" ? "e-other" : f.kind === "deadlines" ? "e-d0n" : ["member","engineers"].includes(f.kind) ? null : "e-v"; }
+function openKey(k, at){ S.walk = null; S.open = k; S.openAt = at || null; if (S.conv) S.conv.edk = null; seedEditor(k); S.focus = firstFieldId(k) || "brief-" + k; }
+function save(){
+  const k = S.open; if (!k) return;
+  const wasMissing = FD[k].req && isEmpty(k), others = missing().filter(x => x !== k);
+  const r = readEditor(k); if (!r){ S.focus = document.querySelector('[aria-invalid="true"]') ? document.querySelector('[aria-invalid="true"]').id : null; return render(); }
+  commit(k, r.v); S.open = null; S.ed = {}; S.halo = [k];
+  if (lvl() >= 2 && wasMissing && others.length){ openKey(others[0]); S.scrollTo = others[0]; }
+  else if (lvl() >= 2 && wasMissing && !missing().length){ S.focus = "send"; S.scrollTo = "send"; }
+  else S.focus = (S.openAt === "recap" ? "rc-" : "brief-") + k;
+  S.openAt = null;
+  render(); setTimeout(() => { S.halo = []; }, 1700);
+}
+function send(){
+  S.open = null; S.walk = null; S.notes = null; S.tried = true;
+  const miss = missing();
+  if (miss.length){
+    if (S.vF === "v4") return convSendMissing();
+    if (S.vF === "v5"){ S.triedSteps = SECTIONS.map(x => x[0]); S.wstep = SECTIONS.findIndex(([sec]) => sec === FD[miss[0]].sec); S.focus = firstFormId(miss[0]); S.scrollEl = "q-" + miss[0]; return render(); }
+    if (S.vF === "v6"){ S.focus = firstFormId(miss[0]); S.scrollEl = "q-" + miss[0]; return render(); }
+    S.focus = "brief-" + miss[0]; S.scrollTo = miss[0]; return render(); }
+  const prev = S.snap; S.snap = snapOf();
+  if (S.st === "changes"){
+    S.ver++;
+    const diff = KEYS.filter(k => prev && prev[k] !== S.snap[k]).map(k => `${FD[k].label} ${prev[k] || "vide"} → ${S.snap[k] || "vide"}`);
+    S.changes = diff.length ? `Changé depuis la version ${S.ver - 1} : ${diff.join(" ; ")} (Lina Haddad)` : null;
+  }
+  S.prop = {}; S.st = "sent"; S.tried = false; S.note = null;
+  S.flash = "Brief envoyé en validation. En attente de Claire Morel : valider le Brief de cadrage.";
+  render(); scrollTo(0, 0);
+}
+
+document.addEventListener("input", e => {
+  if (e.target.dataset && e.target.dataset.fother){ S.fother = e.target.value; return; }
+  if (e.target.dataset && formInput(e.target)) return;
+  const b = e.target.dataset && e.target.dataset.bind; if (!b) return;
+  const v = e.target.value;
+  if (b === "notes"){ S.notes = v; return; }
+  if (b === "reason"){ S.reason = v; return; }
+  if (b.startsWith("rows.")){ const [, i, c] = b.split("."); S.ed.rows[+i][c] = v; return; }
+  S.ed[b] = v;
+  // Dans le panneau, la carte suit la saisie.
+  if (S.walk && b === "v"){
+    const k = S.walk[S.wi], f = FD[k], pv = document.getElementById("pv-" + k);
+    if (pv && ["text","money","date"].includes(f.kind)){ const show = v === "" ? null : f.kind === "money" ? eur(Number(v.replace(/\s/g, "").replace(",", ".")) || 0) : f.kind === "date" ? fmtDay(v) : v; pv.textContent = show || f.slot; pv.className = "v " + (show ? (WORDS.has(k) && show.length > 60 ? "prose" : "") : "ph"); }
+    const btn = document.querySelector('[data-act="walk-next"]');
+    if (btn && isPO(k)){ const same = JSON.stringify(readSilently(k)) === JSON.stringify(S.F[k]); btn.textContent = same ? "C'est juste" : S.wi === S.walk.length - 1 ? "Terminer" : "Suivant"; }
+  }
+});
+document.addEventListener("keydown", e => {
+  if (e.key === "Escape"){
+    if (S.open){ const k = S.open; S.open = null; S.eErr = {}; S.focus = "brief-" + k; return render(); }
+    if (S.walk){ const k = S.walk[S.wi]; S.walk = null; S.focus = "brief-" + k; return render(); }
+    if (S.menu || S.drawer){ S.menu = null; S.drawer = false; return render(); }
+  }
+  if (e.key === "Enter" && !e.shiftKey && e.target.matches){
+    if (e.target.id === "f-needs-other"){ e.preventDefault(); return act("fneed-add"); }
+    const inComp = e.target.closest("#composer");
+    if (inComp && e.target.id !== "e-other" && (e.target.matches("input") || (e.target.matches("textarea") && FD[S.conv.edk] && FD[S.conv.edk].kind === "text"))){ e.preventDefault(); return cvAnswer(); }
+    const inEd = e.target.closest("[data-editor]"), inAside = e.target.closest(".aside");
+    if (!inEd && !inAside) return;
+    if (e.target.id === "e-other"){ e.preventDefault(); return act("need-add"); }
+    if (e.target.matches("input") || (e.target.matches("textarea") && ["objective","main_priority"].includes(S.open || (S.walk && S.walk[S.wi])))){ e.preventDefault(); return inAside ? walkNext() : save(); }
+  }
+});
+document.addEventListener("click", e => {
+  const el = e.target.closest("[data-act]");
+  if (!el){
+    let ch = false;
+    if (S.menu && !e.target.closest(".pmenu,.menu")){ S.menu = null; ch = true; }
+    if (S.drawer && !e.target.closest(".pnav")){ S.drawer = false; ch = true; }
+    if (ch) render();
+    return;
+  }
+  act(el.dataset.act);
+});
+function act(a){
+  const [c0, c1, c2] = a.split(":");
+  if (c0 !== "menu" && c0 !== "as" && c0 !== "goto") S.menu = null;
+  switch (c0){
+    case "open": if (S.st !== "draft" && S.st !== "changes") break; S.flash = null; openKey(c1, "col"); break;
+    case "ropen": openKey(c1, "recap"); break;
+    case "toc": S.scrollEl = "ops-" + c1; break;
+    case "fm-add": S.md.push({ target:"", metric:"", period:"" }); S.focus = `f-m${S.md.length - 1}-target`; break;
+    case "fm-del": S.md.splice(+c1, 1); formInput({ dataset:{ fm:"0.target" }, value:S.md[0].target }); break;
+    case "fd-add": S.dd.push({ name:"", date:"" }); S.focus = `f-d${S.dd.length - 1}n`; break;
+    case "fd-del": S.dd.splice(+c1, 1); S.F.deadlines = S.dd.filter(r => r.name.trim() && r.date).map(r => ({ ...r })); break;
+    case "fneed": { const ch = listOf("needs"), opts = [...PRESETS, ...ch.filter(x => !PRESETS.includes(x))], o = opts[+c1]; S.F.needs = ch.includes(o) ? ch.filter(x => x !== o) : [...ch, o]; liveField("needs"); S.focus = "fc-n" + c1; break; }
+    case "fneed-add": { const t2 = (S.fother || "").trim(), ch = listOf("needs"); if (t2 && !ch.includes(t2)){ S.F.needs = [...ch, t2]; liveField("needs"); } S.fother = ""; S.focus = "f-needs-other"; break; }
+    case "fmember": S.F.creative_direction = c1; liveField("creative_direction"); S.focus = "fc-m" + c1; break;
+    case "feng": S.F.engineers = { ...S.F.engineers, [c1]:S.F.engineers[c1] === c2 ? null : c2 }; S.focus = "fc-e" + c1 + c2; break;
+    case "wgo": S.wstep = +c1; break;
+    case "wnext": return wnext();
+    case "wprev": S.wstep = Math.max(0, S.wstep - 1); break;
+    case "cv-ok": { const c = S.conv; c.log.push({ type:"recap", intro:recapIntro(), items:c.recap.map(k => [FD[k].label, disp(k)]) }, { type:"me", text:"Oui, c'est ça." }); c.recap.forEach(k => { S.prop[k] = false; }); c.recapDone = true; S.open = null; S.focus = convFocus(); render(); return scrollThread(); }
+    case "cv-answer": return cvAnswer();
+    case "cv-skip": { const k = convCur().k; S.conv.log.push({ type:"q", k }, { type:"me", text:"Je ne sais pas encore" }); S.conv.skipped.push(k); S.conv.edk = null; S.focus = convFocus(); render(); return scrollThread(); }
+    case "cv-mic": return cvMic();
+    case "cv-stop": S.conv.listening = false; clearTimeout(micT); break;
+    case "mk-send": return mkSend();
+    case "close": { const k = S.open; S.open = null; S.eErr = {}; S.focus = "brief-" + k; break; }
+    case "save": return save();
+    case "mrow-add": S.ed.rows.push({ target:"", metric:"", period:"" }); S.focus = `e-m${S.ed.rows.length - 1}-target`; break;
+    case "mrow-del": S.ed.rows.splice(+c1, 1); break;
+    case "drow-add": S.ed.rows.push({ name:"", date:"" }); S.focus = `e-d${S.ed.rows.length - 1}n`; break;
+    case "drow-del": S.ed.rows.splice(+c1, 1); break;
+    case "need": { const opts = [...PRESETS, ...S.ed.chosen.filter(c => !PRESETS.includes(c))], o = opts[+c1]; S.ed.chosen = S.ed.chosen.includes(o) ? S.ed.chosen.filter(x => x !== o) : [...S.ed.chosen, o]; break; }
+    case "need-add": { const t = (S.ed.other || "").trim(); if (t && !S.ed.chosen.includes(t)) S.ed.chosen.push(t); S.ed.other = ""; S.focus = "e-other"; break; }
+    case "member": S.ed.pick = c1; break;
+    case "eng": S.ed[c1] = S.ed[c1] === c2 ? null : c2; break;
+    case "notes-open": S.open = null; S.walk = null; S.notes = ""; S.notesErr = null; S.focus = "notes"; break;
+    case "notes-close": S.notes = null; S.listening = false; clearTimeout(micT); break;
+    case "notes-fill": if (S.reading) return; S.listening = false; clearTimeout(micT); return fillFromNotes();
+    case "mic": if (S.listening){ S.listening = false; clearTimeout(micT); break; } return startMic();
+    case "walk-open": openWalk(); break;
+    case "walk-close": { const k = S.walk && S.walk[S.wi]; S.walk = null; S.focus = k ? "brief-" + k : null; break; }
+    case "walk-next": return walkNext();
+    case "walk-prev": S.wi = Math.max(0, S.wi - 1); seedEditor(S.walk[S.wi]); S.focus = "w-first"; S.scrollTo = S.walk[S.wi]; break;
+    case "send": return send();
+    case "copy": try { navigator.clipboard.writeText("https://pds-os.app/app/projects/pds-mic-6/framing/brief").catch(() => {}); } catch (err) {} toast("Lien copié"); break;
+    case "pdf": toast(docName()); break;
+    case "validate": S.st = "approved"; S.alt = false; S.flash = "Brief validé. En attente de Lina Haddad : lancer le Plan du projet."; break;
+    case "alt": S.alt = true; S.altErr = false; S.focus = "why"; break;
+    case "altno": S.alt = false; S.reason = ""; S.altErr = false; break;
+    case "altgo":
+      if (!S.reason.trim()){ S.altErr = true; S.focus = "why"; break; }
+      S.note = S.reason.trim(); S.st = "changes"; S.alt = false; S.reason = ""; S.flash = "Modification demandée. En attente de Lina Haddad : modifier le Brief de cadrage."; break;
+    case "ver": if (S.screen === "mk"){ S.vM = c1; store.set("cadrage-vM", c1); S.open = null; S.notes = null; } else if (editsForm()){ S.vF = c1; store.set("cadrage-vF", c1); S.walk = null; S.open = null; } else { S.vD = c1; store.set("cadrage-vD", c1); } break;
+    case "menu": S.menu = S.menu === c1 ? null : c1; break;
+    case "as": S.role = c1; S.menu = null; S.open = null; S.walk = null; S.notes = null; S.flash = null; S.alt = false; break;
+    case "goto": moment(c1); break;
+    case "reset": moment(S.moment === "draft" || !S.moment ? "draft" : S.moment); break;
+    case "drawer": S.drawer = !S.drawer; break;
+    case "theme": { const r = document.documentElement, t = r.getAttribute("data-theme"); const nx = !t ? "light" : t === "light" ? "dark" : null; if (nx) r.setAttribute("data-theme", nx); else r.removeAttribute("data-theme"); break; }
+  }
+  render();
+}
+
+// Départ : la dernière version regardée
+moment("draft");
+(() => { const f = store.get("cadrage-vF"), d = store.get("cadrage-vD"), m = store.get("cadrage-vM"); if (VF.some(v => v[0] === f)) S.vF = f; if (VD.some(v => v[0] === d)) S.vD = d; if (VM.some(v => v[0] === m)) S.vM = m; })();
+render();
+</script>

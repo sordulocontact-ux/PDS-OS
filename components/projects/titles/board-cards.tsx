@@ -8,12 +8,11 @@ import { caption } from "@/components/projects/titles/recap-facts";
 import { cn } from "@/lib/utils";
 
 /**
- * « Titres » par artiste on a phone (Maël 23/11/2026: a table's sticky
- * columns left 120 px to read): a card a row, its head (the artist's name,
- * opening its side sheet as the whole card does) with « ⋯ » at its top
- * right, then the table's columns one under the other, label and value:
- * the same cells, the same states. Cards keep apart by their gap, never a
- * rule.
+ * « Titres » on a phone (Maël 23/11/2026: a table's sticky columns left
+ * 120 px to read): a card a row, its head (the artist's name, opening its
+ * side sheet as the whole card does) with « ⋯ » at its top right, then the
+ * title and its five steps one under the other, label and value: the same
+ * cells, the same states. Cards keep apart by their gap, never a rule.
  */
 export function BoardCards({
   live,

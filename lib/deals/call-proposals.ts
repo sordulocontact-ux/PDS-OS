@@ -119,7 +119,7 @@ export async function proposeFromDealCall(
         .limit(1),
       supabase
         .from("deal_terms")
-        .select("term_key, value, state")
+        .select("term_key, value")
         .eq("deal_id", dealId),
     ]);
   const kind = DEAL_KINDS.find((k) => k === deal?.kind);
@@ -150,8 +150,9 @@ export async function proposeFromDealCall(
       output.terms.flatMap((said) => said.parts.map((part) => part.party)),
     ),
   };
+  // What the deal already says (its value: no state since 15/12/2026).
   const current = new Map(
-    (terms ?? []).map((t) => [t.term_key, JSON.stringify([t.value, t.state])]),
+    (terms ?? []).map((t) => [t.term_key, JSON.stringify(t.value)]),
   );
   const base = {
     organization_id: deal.organization_id,
@@ -177,8 +178,7 @@ export async function proposeFromDealCall(
     if (!term || !quote || !state || seen.has(term.key)) continue;
     const value = valueOf(term, said, quote, parties);
     if (!value) dropped.value.push(key);
-    if (!value || current.get(term.key) === JSON.stringify([value, state]))
-      continue;
+    if (!value || current.get(term.key) === JSON.stringify(value)) continue;
     seen.add(term.key);
     rows.push({
       ...base,

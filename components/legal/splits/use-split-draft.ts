@@ -4,6 +4,7 @@ import { useState } from "react";
 
 import { usePickerLoad } from "@/components/network/use-picker-load";
 import {
+  canMergeRoles,
   draftOf,
   isLyricRole,
   isMusicRole,
@@ -52,6 +53,7 @@ const EMPTY: Omit<CreatorDraft, "key"> = {
   publisher: null,
   coedition: false,
   source: null,
+  fromDeal: false,
 };
 
 /** The split editor's draft (lib/legal/splits/draft.ts), and the people
@@ -94,7 +96,7 @@ export function useSplitDraft(
       setDraft((d) => ({
         ...d,
         creators: d.creators.flatMap((c) =>
-          c.role === "author"
+          c.role === "author" || c.role === "adapter"
             ? []
             : c.role === "author_composer"
               ? [{ ...c, role: "composer" as const }]
@@ -125,7 +127,12 @@ export function useSplitDraft(
           }),
           role: roleIn(kind, credit, row.role),
         };
-        const other = d.creators.find((c) => c.key !== key && same(c, next));
+        // « Issu du deal » stays with the deal's person, not the row.
+        next.fromDeal = row.fromDeal && same(row, next);
+        const other = d.creators.find(
+          (c) =>
+            c.key !== key && same(c, next) && canMergeRoles(c.role, next.role),
+        );
         if (!other)
           return {
             ...d,
@@ -137,7 +144,13 @@ export function useSplitDraft(
             c.key === key
               ? []
               : c.key === other.key
-                ? [{ ...c, role: mergeRoles(c.role, next.role) }]
+                ? [
+                    {
+                      ...c,
+                      role: mergeRoles(c.role, next.role),
+                      fromDeal: c.fromDeal || next.fromDeal,
+                    },
+                  ]
                 : [c],
           ),
         };

@@ -34,8 +34,9 @@ const actionKey = (a: MarketingPlan["actions"][number]) =>
  * in one line, then the rétroplanning to follow on the Planche (Sacha
  * 04/12/2026: « tu ne mets pas le rétroplanning en frise ? »), the same board
  * as the Brief's — one lane per release, J-n, the scale, « À dater » —, each
- * card saying where its action stands and opening its page, « Aujourd'hui »
- * in each lane, the actions done at their place with a tick (no « Terminées »
+ * card saying where its action stands (late in red) and opening its page,
+ * its sort by its shape (échéance, lancement, période), « Aujourd'hui » in
+ * each lane, the actions done at their place with a tick (no « Terminées »
  * block any more); the Budget in one line, the Bilan.
  */
 export function MarketingPlanView({
@@ -58,6 +59,9 @@ export function MarketingPlanView({
     type: plancheTypeOf(a.type),
     lane: laneKey(a.release.id),
     offset: a.offsetDays,
+    // Its sort by its shape, a period to its end (12/12/2026).
+    timing: a.timing,
+    end: a.endOffsetDays,
     // Moved by the owner once validated (MarketingPlanche), else read.
     movable: false,
     href: routes.projectMarketingAction(project.id, a.id),

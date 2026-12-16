@@ -290,6 +290,11 @@ export const dealMemos = {
     // `replyBlock`): « Maintenant » and the section « Deal memo ».
     page: {
       write: "Rédiger le deal memo",
+      // Nothing negotiated yet: the memo waits for the terms (15/12/2026).
+      negotiate: "Négocier les termes",
+      negotiateButton: "Définir les termes",
+      // The memo is the terms written below: which ones it takes.
+      takes: (labels: string[]) => `Il reprend : ${labels.join(", ")}.`,
       rewrite: "Rédiger la nouvelle version du deal memo",
       validate: (n: number) => `Valider le deal memo n° ${n}`,
       validateButton: "Valider le deal memo",

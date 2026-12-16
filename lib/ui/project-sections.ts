@@ -51,6 +51,18 @@ export type ProjectSection = {
   hidden?: boolean;
 };
 
+// A launched collective opens on its titles (Ibé 09/12/2026, D9; Sacha
+// 11/12/2026): its page redirects to « Titres » unless the address asks for
+// the overview, as its « Vue d'ensemble » entry does.
+export const OVERVIEW_PARAM = "vue";
+export const OVERVIEW_VALUE = "ensemble";
+
+/** The overview's address: a collective's asks for it by name. */
+export const projectOverviewHref = (projectId: string, collective: boolean) =>
+  collective
+    ? `${routes.project(projectId)}?${OVERVIEW_PARAM}=${OVERVIEW_VALUE}`
+    : routes.project(projectId);
+
 const below =
   (href: string) =>
   (pathname: string): boolean =>
@@ -68,7 +80,8 @@ const below =
 // `workflows`: the ones this project has (lib/workflow-status/rules.ts,
 // from its data); all four when not given. `collective`: a collective
 // project (lot 6 of docs/pds-mic-plan.md) has « Titres » right after its
-// overview; no other project has it.
+// overview, and opens on it (its overview at `?vue=ensemble`); no other
+// project has it.
 export function projectSections(
   projectId: string,
   {
@@ -103,7 +116,7 @@ export function projectSections(
     {
       key: "overview",
       label: t.overview,
-      href: routes.project(projectId),
+      href: projectOverviewHref(projectId, collective),
       // Its own pages below: the Clôture du projet (ticket « Suivi & bilan »).
       match: (p) =>
         p === routes.project(projectId) ||
@@ -113,13 +126,13 @@ export function projectSections(
     // titles, their artists and where each one stands.
     ...(collective
       ? [
-          // Its titles, one entry and two views (Maël 25/11/2026): « Par
-          // titre », the way into each one's journeys, and « Par artiste »
-          // (/titles, until then « Titres et artistes »).
+          // Its titles, one entry and two views (Maël 25/11/2026): « Suivi »
+          // (/titles, each title's five steps, where it opens since
+          // 12/12/2026) and « Parcours » (/tracks, each title's journeys).
           {
             key: "tracks",
             label: t.tracks,
-            href: routes.projectTracks(projectId),
+            href: routes.projectTitles(projectId),
             match: (p: string) =>
               below(routes.projectTracks(projectId))(p) ||
               below(routes.projectTitles(projectId))(p),

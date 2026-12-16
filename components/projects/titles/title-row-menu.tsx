@@ -1,9 +1,15 @@
 "use client";
 
-import { IconMinus, IconPenWriting2, IconPhone } from "nucleo-sharp-essential";
+import {
+  IconBell,
+  IconMinus,
+  IconPenWriting2,
+  IconPhone,
+} from "nucleo-sharp-essential";
 import { useState, useTransition } from "react";
 
 import { IconDisc, IconUserPlus } from "@/components/icons";
+import type { RowNudges } from "@/components/projects/titles/board-row-menu";
 import type {
   Credit,
   MoveTarget,
@@ -15,19 +21,26 @@ import { ConfirmDialog } from "@/components/ui/confirm-dialog";
 import { FormDialog } from "@/components/ui/form-dialog";
 import { RowActions, type RowAction } from "@/components/ui/row-actions";
 import { toast } from "@/components/ui/toast";
+import { useWriteSubmit } from "@/components/ui/use-write-submit";
+import { nudgeDealNegotiator } from "@/lib/deals/nudge-actions";
 import type { SharedNegotiationCall } from "@/lib/deals/negotiation-call-rules";
 import { dealCalls } from "@/lib/i18n/fr/deal-calls";
+import { deals } from "@/lib/i18n/fr/deals";
 import { dialogs } from "@/lib/i18n/fr/dialogs";
 import { projectTitles } from "@/lib/i18n/fr/project-titles";
 import { setTitleParticipationStatus } from "@/lib/projects/participation-actions";
 import { isActiveParticipation } from "@/lib/projects/participation-rules";
 import type { RecapParticipation } from "@/lib/projects/recap-rules";
+import { nudgeTitleParticipation } from "@/lib/projects/title-nudge-actions";
 
-const fr = { dealCalls, dialogs, projectTitles };
+const fr = { dealCalls, deals, dialogs, projectTitles };
 
 /** « ⋯ » of an artist's row and of its side sheet: « Caler le call » when
  * the row may plan it (`call`, Maël 25/11/2026: no button in the table),
- * the artist's gestures
+ * « Relancer <artiste> » when its Contrat is late (`nudge.person`: the
+ * person's private page e-mailed again, nudgeTitleParticipation),
+ * « Relancer <négociateur> » when its Négociation is late
+ * (`nudge.negotiator`: nudgeDealNegotiator), the artist's gestures
  * — change its status (modal), move it off a title « à nommer » onto a son
  * (`move`, 03/12/2026), withdraw it from the title (détacher, confirmed) or
  * bring a declined or withdrawn one back (rattacher, at once, « À
@@ -41,6 +54,7 @@ export function TitleRowMenu({
   call,
   titleActions,
   move = null,
+  nudge = null,
 }: {
   projectId: string;
   participation: RecapParticipation;
@@ -54,6 +68,8 @@ export function TitleRowMenu({
   // « Déplacer sur un son »: the sons it may move onto; `alone`, its title
   // is then abandoned (said before).
   move?: { targets: MoveTarget[]; alone: boolean } | null;
+  // « Relancer »: who, its Contrat or its Négociation being late.
+  nudge?: RowNudges | null;
 }) {
   const t = fr.projectTitles.participations;
   const [open, setOpen] = useState<
@@ -81,6 +97,48 @@ export function TitleRowMenu({
       toast.success(`${status === "proposed" ? done : (result.done ?? done)}.`);
       close();
     });
+  const remind = () =>
+    startTransition(async () => {
+      const result = await nudgeTitleParticipation(projectId, participation.id);
+      if (!result.ok) return void toast.error(result.error);
+      if (result.notice) return void toast.warning(result.notice);
+      // The e-mail's own words (« Rappel envoyé par e-mail »).
+      if (result.done) toast.success(`${result.done}.`);
+    });
+  // The negotiator's nudge: its toast on success, its refusal (once a
+  // day) in a toast too, the menu having no place for it.
+  const negotiatorNudge = useWriteSubmit(undefined, "");
+  const remindNegotiator = (target: { dealId: string; name: string }) =>
+    negotiatorNudge.run(async () => {
+      const result = await nudgeDealNegotiator(target.dealId, target.name);
+      if (!result.ok) toast.error(result.error);
+      return result;
+    });
+  const nudges: RowAction[] = [
+    ...(nudge?.negotiator
+      ? [
+          {
+            key: "nudge-negotiator",
+            label: fr.deals.nudge.action(nudge.negotiator.name),
+            icon: IconBell,
+            onSelect: () =>
+              nudge.negotiator && remindNegotiator(nudge.negotiator),
+          },
+        ]
+      : []),
+    ...(nudge?.person
+      ? [
+          {
+            key: "nudge",
+            label: fr.projectTitles.board.nudge.person(
+              participation.artist.name,
+            ),
+            icon: IconBell,
+            onSelect: remind,
+          },
+        ]
+      : []),
+  ];
   const active = isActiveParticipation(participation.status);
   const accord = participation.recap.accord;
   const planCall: RowAction[] =
@@ -132,7 +190,7 @@ export function TitleRowMenu({
     <>
       <RowActions
         label={t.menu(participation.artist.name, label)}
-        actions={[...planCall, ...own, ...titleActions]}
+        actions={[...planCall, ...nudges, ...own, ...titleActions]}
       />
       {call && accord && (
         <PlanCallDialog

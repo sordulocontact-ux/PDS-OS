@@ -1359,15 +1359,13 @@ export const participationStatusTone: Record<string, Tone> = {
   withdrawn: "neutral",
 };
 
-/** A term of a deal (BIZ 3): PDS's proposal waits for the artist's side, a
- * counter-proposal waits for PDS, confirmed is settled, to define is
- * nothing yet. */
-export const dealTermTone = {
-  pds_proposal: "warning",
-  // One « Proposition » whoever made it (02/12/2026).
-  counter_proposal: "warning",
-  confirmed: "success",
-  to_define: "neutral",
+/** The status of the artist's rights in a deal (spec PDS of 15/12/2026):
+ * provisional is said, to confirm waits, validated is settled. (A term
+ * itself has no state on screen since 15/12/2026.) */
+export const rightsStatusTone = {
+  provisional: "neutral",
+  to_confirm: "warning",
+  validated: "success",
 } as const satisfies Record<string, Tone>;
 
 /** A deal's stage (BIZ 4): running stages are info, the accord de principe

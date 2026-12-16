@@ -209,7 +209,7 @@ export function PersonCardBody({
         {/* The card says whom it waits for: StepPanel's line steps aside. */}
         <span hidden data-step-waiting="page" />
         {(anyLine || menu) && (
-          <div className="flex min-w-0 items-start gap-3">
+          <div className="flex min-w-0 items-start gap-3 pe-[var(--tab-close-room,0px)]">
             <div className="flex min-w-0 flex-1 flex-col gap-2.5">
               {accordLine}
               {ficheLine}

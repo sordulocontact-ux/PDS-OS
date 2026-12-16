@@ -3,15 +3,16 @@
 import { useState, type ReactNode } from "react";
 
 import {
-  TransmitSelection,
-  type TransmitSetup,
-} from "@/components/deals/transmit-selection";
+  DealsEditSelection,
+  type DealsEditSetup,
+} from "@/components/deals/deals-edit-selection";
 import { IconDisc } from "@/components/icons";
 import { ArtistName } from "@/components/projects/titles/board-artist-cell";
 import { BoardCards } from "@/components/projects/titles/board-cards";
 import { boardColumns } from "@/components/projects/titles/board-columns";
 import {
   BoardRowMenu,
+  rowNudges,
   rowPlansCall,
 } from "@/components/projects/titles/board-row-menu";
 import {
@@ -20,8 +21,7 @@ import {
   invitedOnOf,
   moveTargetsOf,
   rowAlerts,
-  transmittable,
-  variedRoles,
+  dealEditable,
   type BoardContext,
   type BoardLinks,
   type BoardRow,
@@ -44,6 +44,10 @@ import { useSheetRow } from "@/components/ui/use-sheet-row";
 import { todayInParis } from "@/lib/contracts/types";
 import { projectTitles } from "@/lib/i18n/fr/project-titles";
 import type { ContactState, TitleRecap } from "@/lib/projects/recap-rules";
+import {
+  NO_TITLE_STEPS,
+  type TitleSteps,
+} from "@/lib/projects/title-lines-steps-rules";
 
 export type {
   BoardLinks,
@@ -53,20 +57,21 @@ export type {
 const fr = { projectTitles };
 
 /**
- * « Titres » par artiste of a collective project, the team's Excel
- * (retours d'Ibé du 18/11/2026; Maël 22/11/2026: « une ligne, ça soit un
- * artiste »), redrawn by Sacha on 27/11/2026: one fact a column, each with
- * its icon — Artiste (the name alone, its alerts' icon), Rôle (when they
- * differ), Titre, Statut, Contact, Téléphone, Accord, Taux, Fiche, Contrat,
- * Mix, Sortie, Distribution, Beatmaker, Notes (board-columns.tsx) — every
- * state a dot and its word, and nothing edited in a cell: the artist's name
- * opens its side sheet (TitleArtistSheet), where its title, status,
- * contact, accord, fiche and note are read in full and changed; « ⋯ » keeps
- * the row's quick gestures (« Caler le call »…). Every column of the Excel
- * stays: wider than the page, the table scrolls inside its frame, Artiste
- * kept on the left. The filter keeps the artists of some statuses; the
- * abandoned titles come last, under « Abandonnés ». On a phone, a card a
- * row (BoardCards).
+ * « Titres » of a collective project, where it opens (Ibé 09/12/2026, D9:
+ * « tous les titres alignés et où ça en est sur chaque point »), the team's
+ * Excel (retours d'Ibé du 18/11/2026; Maël 22/11/2026: « une ligne, ça soit
+ * un artiste ») regrouped by Sacha on 11/12/2026: Artiste (the name alone,
+ * its alerts' icon), Titre, then the title's five steps in the path's order
+ * — Négociation, Contrat, Son, Déclaration, Distribution (board-columns.tsx),
+ * all in sight at 1280 px; every state a dot and its word, a step late says
+ * its date under it in the overdue ink, nothing edited in a cell: the
+ * artist's name opens its side sheet (TitleArtistSheet), where everything
+ * else is read in full (status, contact, phone, role, rate, fiche, release,
+ * beatmakers, notes) and changed; « ⋯ » keeps the row's quick gestures
+ * (« Caler le call », « Relancer » a late row…). Narrower, the table
+ * scrolls inside its frame, Artiste kept on the left. The filter keeps the artists of some statuses; the abandoned titles
+ * come last, under « Abandonnés ». On a phone, a card a row with the steps
+ * alone (BoardCards).
  */
 export function TitlesBoard({
   projectId,
@@ -80,6 +85,7 @@ export function TitlesBoard({
   views,
   aside,
   transmit = null,
+  steps = NO_TITLE_STEPS,
 }: {
   projectId: string;
   recap: TitleRecap;
@@ -100,7 +106,9 @@ export function TitlesBoard({
   aside?: ReactNode;
   // « Transmettre au business manager » (PDS MIC): the artists in play are
   // ticked; null: not offered to the reader.
-  transmit?: TransmitSetup | null;
+  transmit?: DealsEditSetup | null;
+  // The deadlines, sessions and Déclaration of the steps (loadTitleSteps).
+  steps?: TitleSteps;
 }) {
   const t = fr.projectTitles.board;
   const [filter, setFilter] = useState<ContactState[]>([]);
@@ -143,20 +151,21 @@ export function TitlesBoard({
     call: recap.call,
     notes,
     today,
+    steps,
   };
   const columns = boardColumns({
     recap,
     projectId,
     links,
-    roles: variedRoles(recap),
-    notes,
+    steps,
     today,
   });
   const invitedOn = invitedOnOf(recap);
   // « Déplacer sur un son », for a guest on a title « à nommer ».
   const moveOf = moveTargetsOf(recap);
   // « ⋯ » for whoever writes the titles or may « Caler le call » on a row
-  // (none for a reader: no empty column on the right).
+  // (none for a reader: no empty column on the right); « Relancer » is the
+  // owner's, who has « ⋯ » already.
   const withMenu =
     canManage || rows.some((row) => rowPlansCall(row, recap.call));
   const artist = (row: BoardRow) => (
@@ -177,6 +186,7 @@ export function TitlesBoard({
             setTitleDialog({ titleId: row.title.id, dialog })
           }
           move={canManage ? moveOf(row) : null}
+          nudge={rowNudges(row, ctx)}
         />
       )
     : null;
@@ -188,13 +198,13 @@ export function TitlesBoard({
       </span>
     </>
   );
-  // « Transmettre au business manager »: a checkbox before each name,
-  // once one artist at least may go (no empty column of boxes otherwise).
+  // « Modifier les deals »: a checkbox before each name, once one artist
+  // at least may change (no empty column of boxes otherwise).
   const selecting =
     transmit !== null &&
     recap.titles.some((title) =>
       title.participations.some((participation) =>
-        transmittable({ id: participation.id, title, participation }),
+        dealEditable({ id: participation.id, title, participation }),
       ),
     );
   const select = selecting
@@ -267,9 +277,9 @@ export function TitlesBoard({
     </div>
   );
   return transmit ? (
-    <TransmitSelection projectId={projectId} setup={transmit}>
+    <DealsEditSelection projectId={projectId} setup={transmit}>
       {board}
-    </TransmitSelection>
+    </DealsEditSelection>
   ) : (
     board
   );

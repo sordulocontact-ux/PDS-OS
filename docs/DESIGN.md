@@ -1117,9 +1117,136 @@ demander si l'utilisateur en a besoin **pour agir** ; sinon, elle ne s'écrit pa
   « Lancé par … » sous un document dont la pastille dit l'état.
 - **Aucun historique à l'écran** (Ibé, 23/11/2026 : « ça ne sert à rien, on dirait que c'est pour des robots ») : ni section, ni page, ni bloc « Historique » / « Déjà fait » ; les journaux restent en base pour la frise, les notifications et PO. Restent à l'écran les listes qui sont des objets qu'on ouvre : versions de fichiers, conversations de PO, validations, fichiers à retélécharger.
 
+### Conversation de brief (Brief de cadrage et Brief de sortie, Sacha 14/12/2026)
+
+**Deux présentations du même moteur, la présentation en tuiles est active (Sacha, 14/12/2026).** Après l'essai de la
+conversation sur un Cadrage sans échange (« ça fait quelque chose de bizarre où tout est vide sauf en bas, et l'œil
+cherche l'information » : une ligne de PO en haut, un grand vide, le panneau tout en bas), Sacha demande les **tuiles
+dans la page** (proto `brief-questions.html`, **version 10**) en gardant la conversation. Le choix est une seule valeur :
+`BRIEF_LOOK` dans `lib/brief-talk/look.ts` (`"tiles"` aujourd'hui ; `"thread"` = la conversation décrite plus bas),
+lue par `BriefTalk` pour les deux briefs. Moteur, questions, écritures, Brief relu, « Dicter ou coller des notes »,
+annonce d'une demande de modification et règles sont communs ; seule la présentation change.
+
+**Tuiles dans la page** (`BriefTalkTiles`, `components/ui/talk/`) : le contenu part du haut de la page, sous l'en-tête
+et la frise, dans une colonne lisible (`max-w-xl`, ~576 px) **alignée à gauche** comme le reste des étapes en frise
+(le Brief relu en `max-w-3xl`). Un écran à la fois :
+- **Récapitulatif** s'il y a quelque chose de compris ou de connu : « Voici ce que j'ai compris » (« … que je sais
+  déjà » sans échange, « … que je propose » d'après le Cadrage), la source et « Ensuite, n questions. », la liste à
+  filets sujet → valeur (puces pour les listes ; au Brief de sortie d'abord « Décidé au Cadrage », puis « Compris
+  pendant l'échange »), deux grandes tuiles « Oui, c'est ça » / « Corriger… » ; « Corriger… » = les sujets en tuiles,
+  puis la question, puis le récapitulatif mis à jour. **Rien à récapituler** : la première question directement, en
+  haut de la page (« Décidé au Cadrage » reste au-dessus de la première question du Brief de sortie).
+- **Une question par écran** : « Question 1 sur n » et la fine barre en segments (fait = encre, en cours = sélection),
+  la question en `text-display-md`, l'exemple, le manque en rouge, les réponses en **tuiles** (`AnswerTiles` : icône,
+  libellé, « Vous l'avez dit » / « Votre réponse », coche sur la tuile choisie, deux colonnes quand les choix sont
+  courts, une rangée chacune au-delà de six, tuiles à cocher pour un choix multiple, tuile crayon « Autre chose » qui
+  ouvre le champ dessous). Rien à choisir (date jamais dite, montant, phrase) : **le champ seul**, en grand. Personne :
+  les membres en tuiles (initiales). Mesure : ses trois temps dans le même écran, l'un après l'autre, avec le repère.
+  Les réponses proposées sont **les mêmes lignes** que le panneau de la conversation (`panelModel`).
+- **Place à l'écran** (passe du 14/12) : choix nombreux et courts en **grille dense** (tuiles d'une ligne : personnes
+  sur trois colonnes, deux sur téléphone ; cases de « ce qu'il faut fabriquer » et listes de plus de quatre sur deux),
+  pour que question, réponses et rangée tiennent à 1280 × 800 ; la place du message d'erreur est gardée (rien ne
+  bouge quand il paraît) ; à chaque écran la page revient en haut, jamais de défilement au focus (seulement au
+  clavier vers une tuile hors écran, au-dessus de la rangée). « Dicter ou coller des notes » a une place fixe : en haut,
+  à droite de la colonne la plus large (celle du Brief relu).
+- **Rangée du bas**, collante en bas de l'écran sur ordinateur, sans fond tant qu'elle est à sa place dans la page (un
+  fond et un filet seulement quand elle passe au-dessus) ; **toujours ancrée en bas à 390 px**, pleine largeur, sa hauteur
+  gardée dans la page (rien dessous) et la bulle de PO au-dessus : « ‹ Précédente »
+  (l'étape d'avant d'une mesure, la question d'avant, le récapitulatif depuis la première ; sortir d'une modification),
+  « Passer » en contour, « Continuer » plein. Une tuile se choisit, « Continuer » l'enregistre ; obligatoire sans
+  réponse : « Continuer » dit le manque en rouge, jamais grisé. Question obligatoire reposée : « Passer » va à la
+  suivante qui manque ; pour la dernière, pas de « Passer » (ni « Plus tard » : sans panneau à réduire, il n'aurait rien
+  à faire), seulement « Continuer ».
+- **Fin** : « Votre Brief est prêt. », le Brief relu (`BriefSheet`, chaque ligne rouvre sa question), puis « Envoyer à
+  … » et « Modifier » (contour) → « Que voulez-vous modifier ? » en tuiles (sujet + réponse actuelle) → la question,
+  réponse actuelle déjà choisie → retour à la fin.
+- **Brief de sortie : questions → Brief relu → planning → envoyer** (Sacha, 14/12 : « je ne veux pas voir le
+  rétroplanning » pendant les questions). Pendant le récapitulatif et les questions, la page ne montre que la question :
+  ni Rétroplanning, ni bac « À dater », ni « Envoyer à … », ni « Exporter en PDF » (rien n'est perdu : la planche n'est
+  pas rendue, ses données restent). Questions répondues (ou page rouverte après) : « Votre Brief est prêt. », le Brief
+  relu et « Modifier », puis le planning en étape suivante, sa consigne en titre (« Placez chaque action sur le
+  planning » tant qu'il reste des actions à dater, « Ajoutez les actions sur le planning » s'il n'y en a pas, rien
+  quand tout est daté), puis « Envoyer à … » et « Exporter en PDF ». La progression ne compte que les questions. Même
+  règle dans les deux présentations (prop `after` de `BriefTalk`).
+- **Clavier** : chiffres = une tuile, flèches dans la grille, Entrée = Continuer (depuis une tuile, le champ ou
+  l'écran), Échap = Précédente ou sortir d'une modification. Focus : la tuile choisie, sinon la première, sinon le
+  champ ; à la fin, le titre. Changement d'écran : le haut de l'écran revient en vue (en douceur, jamais en mouvement
+  réduit).
+
+**Conversation** (`BriefTalkThread`, gardée intacte, rebranchable par `BRIEF_LOOK = "thread"`) :
+
+Proto `docs/protos/brief-questions.html`, **version 13** « Conversation, finale » (test `tests/brief-questions.cjs`),
+retenue après treize ergonomies (Ibé 09/12, D1 / D10 : « il n'y a pas d'accompagnement »). **Quand l'utiliser** : un
+brief que son auteur écrit et envoie à valider, dont une partie est déjà comprise par PO (échange, notes, création) et
+le reste se dit en quelques réponses courtes. Pas pour une fiche qu'on édite au long cours (fiche latérale), ni pour un
+tableau. Code : `BriefTalk` (`components/ui/talk/`), moteur `lib/brief-talk/`, un adaptateur par brief.
+
+- **Le fil seul**, une colonne (`max-w-3xl`) sous la tête de la page : PO en texte courant sans bulle (`PoText md`,
+  `text-body-lg`), les réponses de la personne en bulles à droite (`UserBubble md`, `--surface-sunken`). Le fil, le
+  panneau et la rangée de fin sont sur la même colonne.
+- **Ouverture** : un récapitulatif court « sujet : valeur » de ce que PO a compris (« J'ai écouté l'échange du
+  mar. 08/12/2026. Voici ce que j'ai compris : » quand le code lit le jour du call ; sinon « D'après l'échange… »,
+  « D'après vos notes… », « Voici ce que je sais déjà : »), puis « Il me manque n réponses. ». Rien de compris :
+  « Quelques questions pour écrire le Brief. » et la première question. Le Brief de sortie dit d'abord « Décidé au
+  Cadrage : » (sortie, argent et reste, but, réussite, plus important).
+- **Le panneau à la place d'une saisie** (`QuestionPanel`, le même que `ask_user`) : question en grand, exemple discret,
+  « ‹ 1 sur n › », croix (réduit en « Reprendre les questions · reste n », même nombre que « Il me manque » : une
+  information une fois), réponses en lignes numérotées séparées d'un filet, ligne active sur `--surface-soft` avec
+  « → », ligne crayon dernière (« Passer » devient « Répondre » dès qu'on écrit), aide clavier dessous sur ordinateur.
+  Clavier : ↑↓, chiffres, Entrée, Échap (passer).
+- **Réponses proposées** : seulement une liste fermée, ce qui a été dit (« Vous l'avez dit »), ou un choix générique
+  (ce qui prime). Jamais un chiffre inventé : un montant = le champ seul. Une personne se choisit dans une liste.
+- **Questions posées** : décidées par le code, jamais par l'IA — les obligatoires que PO n'a pas comprises, puis en
+  dernier une facultative (« Quelque chose doit-il être prêt avant une date ? »). Une question en plusieurs temps
+  (la mesure : quoi, combien, en combien de temps ; l'échéance : quoi, puis la date) se fait **dans le panneau**
+  (points + « ‹ Étape précédente »), une seule question et une seule bulle dans le fil.
+- **Le fil ne se contredit jamais** : il est recalculé des réponses enregistrées. Une réponse modifiée remplace sa
+  bulle à sa place, « modifié » dessous ; un seul Brief relu, en bas. Revenir sur la page reprend à la première
+  question jamais posée, sans animation.
+- **Enregistrement au geste** : chaque réponse s'écrit quand elle est donnée (pas de toast : le fil est la
+  confirmation), « Passer » enregistre « passée », « Annuler » n'enregistre rien, « Oui, c'est ça » confirme ce que
+  PO a compris.
+- **Fin** : quand il ne manque plus d'obligatoire (sinon PO repose la première manquante : « Avant d'envoyer, il me
+  manque encore… »), « Voici le Brief. », le Brief relu (`BriefSheet`, document hiérarchisé : pochette et nom, la
+  sortie et l'argent en grand, le but, deux faits côte à côte, des colonnes en puces, l'équipe), le panneau disparaît
+  et **deux boutons de l'app** : « Envoyer à X » (plein, focus) et « Modifier » (contour) → « Que voulez-vous
+  modifier ? » (un sujet par ligne, la réponse actuelle dessous). Une bulle ou une ligne du Brief relu ouvre sa
+  question. Le Brief de sortie n'a pas d'envoi en haut : il part avec ses actions par le bouton de bas de page, la fin
+  ne montre que « Modifier » (et « Reste à poser les actions sur le planning. » s'il n'y en a pas).
+- **Placement (passe à l'écran du 14/12)** : la colonne est **centrée** dans la zone de contenu, « Dicter ou coller des
+  notes » dans la colonne, à droite. Le panneau reste **dans le flux sous le fil** (collant en bas) : il occupe sa
+  propre hauteur, donc rien du fil n'est dessous une fois cadré ; la rangée de fin vient **après le Brief relu** (pas
+  collée par-dessus sur ordinateur).
+- **Défilement** (c'est la fenêtre qui défile, la coquille n'a pas de conteneur) : après chaque réponse ou changement
+  d'état, une fois le panneau à sa hauteur, la dernière ligne du fil vient juste au-dessus du panneau ; à la fin, la
+  page est cadrée sur « Voici le Brief. » et le Brief relu, le focus sur « Envoyer à … » s'il est visible avec eux,
+  sinon sur le Brief (on lit avant d'envoyer) ; en douceur, jamais à l'ouverture de la page ni en mouvement réduit.
+  Ouverte en cours de parcours, la page est cadrée sur la question en cours (`useTalkFrame`). Le Brief de sortie, qui
+  précède sa Planche, s'ouvre en haut et ne suit le fil qu'une fois qu'il bouge, sauf au retour d'une demande de
+  modification : cadré sur « Voici le Brief. », comme le Cadrage.
+- **Hauteur du panneau** : au plus la hauteur visible moins ~200 px (72 % sur téléphone) ; **seule la liste des
+  réponses défile**, la tête (question, compteur, croix) et le pied (« Valider (n) », ligne crayon, « Passer » /
+  « Annuler ») restent visibles ; la ligne active est amenée dans la liste visible. Ligne active = aplat doux et
+  « → », sans contour.
+- **Question obligatoire reposée** : pas de compteur ; « Passer » va à la suivante qui manque ; pour la dernière qui
+  manque, PO le dit (« Il me manque encore une réponse : il me la faut pour envoyer le Brief. ») et le bouton devient
+  « Plus tard », qui réduit le panneau (rien n'est enregistré). Jamais un geste sans effet visible.
+- **Le fil** : récapitulatif → « Oui, c'est ça » → questions dans l'ordre de la liste ; rien sous le récapitulatif tant
+  qu'il n'est pas confirmé ; « Il me manque n réponses » suit ce qui reste et disparaît quand tout est répondu ; une
+  ligne mise de côté par un ancien écran (avant le 14/12, ou sans le marqueur de « Passer ») ne fait pas de « Je
+  passe ».
+- **Brief relu** : une puce par élément, depuis la liste ; chaque ligne modifiable se touche entière, même aplat discret
+  au survol, aucune pastille ; un seul libellé pour le vide facultatif (« Rien »).
+- **Téléphone (390 px)** : panneau et boutons collés en bas, pleine largeur (filet en haut), lignes de 48 px, boutons
+  de fin de 48 px, croix et flèches du compteur sur 44 px, pas d'aide clavier ; **la bulle de PO s'efface** tant que
+  le panneau (ou « Reprendre les questions ») est réellement à l'écran, comme sur la page de PO : c'est là qu'on parle
+  à PO ; au-dessus de la rangée de fin collée en bas, elle **monte** de sa hauteur (PO reste joignable) ; dès que ni
+  l'un ni l'autre n'est à l'écran, elle revient (`usePoBubbleAside`, `data-po-bubble-aside`, `--po-bubble-lift`).
+- **La direction** lit le même `BriefSheet` dans `BriefDocument`, ses gestes en bas.
+
 ### Brief rédigé : un formulaire écrit en phrases (Cadrage, 04/12/2026)
 
-**Remplacé le 04/12/2026 par le Brief en Planche** (Sacha : « pour le cadrage je voudrais qu'il soit en planche
+**Remplacé le 14/12/2026 par la conversation de brief (ci-dessus) ; avant, le 04/12/2026, par le Brief en Planche** (Sacha : « pour le cadrage je voudrais qu'il soit en planche
 comme le marketing, là c'est rédigé alors que je ne le voulais pas ») : **une carte par fait** (`FactCard`, icône
 Nucleo Sharp `size-4` sans fond en encre secondaire avant le libellé, source en ⓘ à droite, valeur en gras ; une
 valeur longue — contraintes, objectif, ce qu'il faut produire — en graisse normale, sur deux colonnes au-delà de
@@ -1528,6 +1655,33 @@ rapprochée) et 60 px de haut, l'état sur deux lignes au plus, le nom coupé av
 dans « À dater », même largeur. « Aujourd'hui » se lit dans la tête de la voie, sur fond de carte, où ne passent ni
 graduation ni carte ; son trait en tirets descend la voie. Glisser une carte contre un bord du cadre fait défiler la
 frise (plus vite près du bord, 12 px par image au plus), l'accroche au jour suit.
+
+**Forme pour la sorte, couleur pour l'état** (décision de Sacha du 11/12/2026, d'après Ibé le 09/12 : « on ne sait pas
+si c'est une date limite ou un début ») : une action du rétroplanning est une **échéance** (à rendre pour un jour), un
+**lancement** (le jour où ça sort ou se lance) ou une **période** (du … au …). La sorte se lit **à la forme de la
+carte**, jamais à une couleur, qui reste réservée à l'état (« À vous » en `--selection`, « En retard » en
+`--tone-danger-fg`, terminée atténuée).
+
+- **Échéance** : la carte **finit** sur son jour (son bord droit est sur le jour, coins droits carrés), un trait
+  d'arrivée en `--text-secondary` monte le long de ce bord et dépasse au-dessus comme le repère d'une carte.
+- **Lancement** : la carte **commence** sur son jour (bord gauche sur le jour, coins gauches carrés), un point plein
+  `--text-secondary` cerclé de la surface sur ce bord, le repère au-dessus.
+- **Période** : une **barre** du début à la fin (sa longueur est sa durée, 28 px au moins), fond `--surface-soft`, un
+  repère au-dessus de chaque bout ; trop courte pour ses mots (< 96 px), l'icône de son type seule, le nom au survol.
+  **Poignées** aux deux bouts (au survol, au focus, sélectionnée ; jamais au doigt) : on étire par un bout, on déplace
+  d'un bloc par le corps. Jamais le seul moyen : Alt + flèche étire la fin, les flèches la déplacent, le panneau a
+  « Début » et « Fin ».
+- **Légende** : une ligne de trois signes en `--type-micro` sous la frise, alignée à droite, seulement quand les cartes
+  ont une sorte (pas sur les échéances du Cadrage, qui restent centrées sur leur jour).
+- **Mots** là où il n'y a pas de forme : la Liste et la liste mobile disent « échéance J-7 · sam. 28/11 », « lancement
+  … », « du 10 au 20 déc. · J-14 → J-4 » ; le lecteur d'écran aussi ; la page d'une action dit « Pour le » ou
+  « Période » ; le PDF a une colonne de la sorte.
+- **Panneau** : « Sorte » en `SegmentedControl` (le petit signe avant chaque mot), puis « Date » — ou « Début » et
+  « Fin » pour une période —, chacun en J-n (‹ ›) et en date (le champ date de l'app) ; changer le début garde la fin
+  tant qu'elle suit ; une nouvelle période dure une semaine jusqu'à ce qu'on l'étire.
+- **Écart voulu avec la proposition de départ** (« un petit drapeau ») : pas d'icône de drapeau, le trait d'arrivée et
+  le point de départ suffisent à 36 px de haut et se lisent aussi en vue large ; un drapeau aurait pris la place de
+  l'icône du type.
 
 ### Cadre ancré à droite : sans ombre ni voile (Sacha, 04/12/2026)
 

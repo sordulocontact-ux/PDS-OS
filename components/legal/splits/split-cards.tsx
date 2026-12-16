@@ -1,3 +1,4 @@
+import { FromDealBadge } from "@/components/legal/splits/from-deal-badge";
 import { NewSplitLinkButton } from "@/components/legal/splits/split-actions";
 import { SplitBar } from "@/components/legal/splits/split-bar";
 import { PersonCard } from "@/components/legal/sons/person-card";
@@ -5,8 +6,10 @@ import { SonCardGrid } from "@/components/legal/sons/son-group";
 import { journey } from "@/lib/i18n/fr/journey";
 import { legal } from "@/lib/i18n/fr/legal";
 import { legalSplits } from "@/lib/i18n/fr/legal-splits";
+import { pointsOf } from "@/lib/legal/splits/draft";
 import type { SplitLine } from "@/lib/legal/splits/queries";
-import { formatShare, totalUnits } from "@/lib/legal/splits/shares";
+import { reachNote } from "@/lib/legal/splits/send-check";
+import { FULL, formatShare, totalUnits } from "@/lib/legal/splits/shares";
 import { formatShortDay } from "@/lib/utils/day";
 
 const fr = { journey, legal, legalSplits };
@@ -78,6 +81,8 @@ export function SplitCards({
       <SonCardGrid roomy>
         {lines.map((line, i) => {
           const answer = answerOf(line, sent);
+          // Not sent yet: a person whose link cannot be e-mailed is said.
+          const unreachable = sent ? null : reachNote(line);
           const role = [
             fr.legalSplits.roles[line.role],
             publisherOf(lines, i + 1),
@@ -101,35 +106,50 @@ export function SplitCards({
                   <span className={answer.alarm ? "text-error" : undefined}>
                     {answer.text}
                   </span>
+                ) : unreachable ? (
+                  <span className="text-[color:var(--text-secondary)]">
+                    {unreachable}
+                  </span>
                 ) : undefined
               }
               note={
-                open &&
-                sent &&
-                line.id &&
-                !line.house &&
-                !line.confirmation.link &&
-                line.confirmation.state !== "confirmed" &&
-                line.confirmation.state !== "disputed" ? (
-                  <span className="pt-1">
-                    <NewSplitLinkButton
-                      projectId={projectId}
-                      entryId={line.id}
-                      name={line.name}
-                      title={title}
-                    />
-                  </span>
-                ) : undefined
+                <>
+                  {line.origin === "deal" && <FromDealBadge />}
+                  {open &&
+                    sent &&
+                    line.id &&
+                    !line.house &&
+                    !line.confirmation.link &&
+                    line.confirmation.state !== "confirmed" &&
+                    line.confirmation.state !== "disputed" && (
+                      <span className="pt-1">
+                        <NewSplitLinkButton
+                          projectId={projectId}
+                          entryId={line.id}
+                          name={line.name}
+                          title={title}
+                        />
+                      </span>
+                    )}
+                </>
               }
             />
           );
         })}
       </SonCardGrid>
       {typed && (
-        <p className="flex justify-between text-body-md font-semibold">
-          <span>{t.totalLabel}</span>
-          <span>{total}</span>
-        </p>
+        <div className="flex flex-col items-end gap-0.5">
+          <p className="flex w-full justify-between text-body-md font-semibold">
+            <span>{t.totalLabel}</span>
+            <span>{total}</span>
+          </p>
+          {/* A draft under 100 % (spec PDS of 15/12/2026, § 5). */}
+          {sum < FULL && (
+            <p className="text-body-sm text-[color:var(--text-secondary)] tabular-nums">
+              {fr.legalSplits.editor.remaining(pointsOf(FULL - sum))}
+            </p>
+          )}
+        </div>
       )}
     </div>
   );
