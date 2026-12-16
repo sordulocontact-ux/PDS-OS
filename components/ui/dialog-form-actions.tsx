@@ -48,7 +48,14 @@ export function DialogFormActions({
           {secondary.label}
         </Button>
       )}
-      <Button type="button" variant="ghost" size="lg" onClick={onCancel}>
+      {/* The cancel is the outlined secondary; it drops to ghost only beside
+          another outlined button (docs/DESIGN.md « Bouton secondaire »). */}
+      <Button
+        type="button"
+        variant={secondary ? "ghost" : "outline"}
+        size="lg"
+        onClick={onCancel}
+      >
         {cancelLabel ?? t.cancel}
       </Button>
     </div>
