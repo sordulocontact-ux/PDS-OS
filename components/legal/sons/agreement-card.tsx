@@ -2,7 +2,7 @@
 
 import { AgreementEditor } from "@/components/legal/sons/agreement-editor";
 import { AgreementNetworkCard } from "@/components/legal/sons/agreement-network-card";
-import { PersonCard } from "@/components/legal/sons/person-card";
+import { PersonLine } from "@/components/legal/sons/person-line";
 import { legalCollective } from "@/lib/i18n/fr/legal-collective";
 import type { SlotChoice, SonLine } from "@/lib/legal/confirmation/sons";
 
@@ -17,7 +17,7 @@ const reasonNote = (reason: string | null | undefined) =>
 
 /**
  * A person of a son at the Confirmation (proto « Cartes », 04/12/2026):
- * their card with their role and the agreement planned, in bold (decided,
+ * their line (PersonLine, Sacha 17/12/2026) with their role and the agreement planned, in bold (decided,
  * or settled by the project's rule). An exception (`choosable`) is a dashed
  * « + Choisir l'accord » until chosen; a click opens it across the row
  * (AgreementEditor), then it reads its choice and reopens on a click. Read
@@ -68,7 +68,7 @@ export function AgreementCard({
     );
   if (state.kind !== "choose")
     return (
-      <PersonCard
+      <PersonLine
         id={id}
         name={line.name}
         sub={sub}
@@ -77,10 +77,10 @@ export function AgreementCard({
       />
     );
   if (!choosable)
-    return <PersonCard id={id} name={line.name} sub={sub} slot={t.slot} />;
+    return <PersonLine id={id} name={line.name} sub={sub} slot={t.slot} />;
   if (open)
     return (
-      <PersonCard id={id} name={line.name} sub={sub}>
+      <PersonLine id={id} name={line.name} sub={sub}>
         <AgreementEditor
           id={id}
           name={line.name}
@@ -90,11 +90,11 @@ export function AgreementCard({
           onCancel={onCancel}
           onSave={onSave}
         />
-      </PersonCard>
+      </PersonLine>
     );
   if (!choice)
     return (
-      <PersonCard
+      <PersonLine
         id={id}
         name={line.name}
         sub={sub}
@@ -106,7 +106,7 @@ export function AgreementCard({
       />
     );
   return (
-    <PersonCard
+    <PersonLine
       id={id}
       name={line.name}
       sub={sub}

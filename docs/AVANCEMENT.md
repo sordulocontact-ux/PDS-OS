@@ -4899,3 +4899,5 @@ d'ensemble (`compact`) garde Titre + 3 étapes. Écart voulu avec la décision d
 - Docs : `ARCHITECTURE.md` § Brief de sortie en conversation, `DESIGN.md` « Conversation de brief », `COMPOSANTS.md`, guide
   de PO (`topics/projects.ts`, Stratégie).
 - Pas de réponse « Personne d'autre » ni de question obligatoire par ligne (il faudrait stocker la réponse) : à trancher.
+- Même design partout (retour de Sacha) : Confirmation, Règles du projet et « Prêt pour la sortie » en lignes
+  (`PersonLine`, `SonLines`, `BlockCard` en ligne). Reste en cartes : « Accords » d'un son et la Répartition.

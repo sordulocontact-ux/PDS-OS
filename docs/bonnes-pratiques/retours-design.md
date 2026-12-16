@@ -1387,3 +1387,16 @@ commune du tableau (`useGroupedRows`), pas un tableau à part ; une liste reste 
   « Non attribué » calculé, jamais bloquant sous 100, les points de trop dits exactement au-dessus.
 - **À retenir** : un champ qu'aucun calcul ni aucune décision n'utilise n'a pas à être demandé ; une erreur se dit à un
   seul endroit, sous le champ en faute ; un formulaire ne demande que ce qu'on peut savoir au moment où on le remplit.
+
+## Juridique : une page changée, les autres oubliées (17/12/2026)
+
+- **Ce que Sacha a dit** : « Questions sur les sons » passée en lignes, la Confirmation restée en cartes : « pourquoi la
+  page confirmation n'a pas le même design ? […] faut que ça soit le même design partout », y compris « Prêt pour la
+  sortie » et les pages des sons. Aussi : le titre d'une question calé en haut de sa ligne, pas centré sur les pastilles.
+- **Ce qui n'allait pas** : un pattern changé sur un seul écran d'un parcours ; deux pages voisines du même dossier qui ne
+  se ressemblent plus.
+- **Fait** : Confirmation, Règles du projet et « Prêt pour la sortie » en lignes (`PersonLine`, `RuleLine`, `BlockCard`
+  en ligne, `ControlLines` en deux colonnes) ; libellé centré sur la hauteur d'une pastille.
+- **À retenir** : changer le design d'une étape = changer toutes les étapes du même parcours dans le même lot, et le
+  vérifier écran par écran avant de dire que c'est fini.
+
