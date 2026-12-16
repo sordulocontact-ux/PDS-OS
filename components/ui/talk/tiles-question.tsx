@@ -3,6 +3,7 @@
 import { useEffect, useId, useRef } from "react";
 
 import { AnswerTiles, TILE } from "@/components/ui/answer-tiles";
+import { isAsked } from "@/lib/brief-talk/engine";
 import type { TalkQuestion } from "@/lib/brief-talk/types";
 import type { TalkWords } from "@/lib/i18n/fr/brief-talk";
 import { cn } from "@/lib/utils";
@@ -101,7 +102,11 @@ export function TilesQuestion({
     >
       {counted && (
         <TilesProgress
-          list={state.list}
+          list={state.list.map((x) => ({
+            key: x.key,
+            topic: x.topic,
+            done: isAsked(x),
+          }))}
           current={q.key}
           label={w.tiles.progress}
           onGo={talk.goTo}

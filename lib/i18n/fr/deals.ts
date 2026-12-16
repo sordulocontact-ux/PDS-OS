@@ -168,6 +168,8 @@ export const deals = {
       to_define: "À définir",
     },
     money: {
+      // An advance of nothing: the objective's « Pas d'avance » (cents 0).
+      none: "Pas d'avance",
       advance: (amount: string) => `Avance de ${amount}`,
       fee: (amount: string) => `Cachet de ${amount}`,
     },

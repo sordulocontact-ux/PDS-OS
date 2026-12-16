@@ -290,9 +290,6 @@ export const dealMemos = {
     // `replyBlock`): « Maintenant » and the section « Deal memo ».
     page: {
       write: "Rédiger le deal memo",
-      // Nothing negotiated yet: the memo waits for the terms (15/12/2026).
-      negotiate: "Négocier les termes",
-      negotiateButton: "Définir les termes",
       // The memo is the terms written below: which ones it takes.
       takes: (labels: string[]) => `Il reprend : ${labels.join(", ")}.`,
       rewrite: "Rédiger la nouvelle version du deal memo",
@@ -301,15 +298,6 @@ export const dealMemos = {
       send: (who: string | null) =>
         who ? `Envoyer le deal memo à ${who}` : "Envoyer le deal memo",
       reply: (who: string) => `Vérifier la réponse de ${who}`,
-      // What PO read in the call, before the first memo.
-      poRead: (n: number) =>
-        n === 1
-          ? "PO a lu 1 terme dans le call : vérifiez-le, puis envoyez le deal memo à la direction."
-          : `PO a lu ${n} termes dans le call : vérifiez-les, puis envoyez le deal memo à la direction.`,
-      termsToCheck: (n: number) =>
-        n === 1
-          ? "Vérifiez d'abord le terme lu par PO : confirmez, modifiez ou écartez."
-          : `Vérifiez d'abord les ${n} termes lus par PO : confirmez, modifiez ou écartez.`,
       waitFor: (who: string, act: string) => `En attente de ${who} : ${act}.`,
       direction: "la direction",
       theDirection: "La direction",

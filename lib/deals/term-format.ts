@@ -146,6 +146,7 @@ export function formatTermValue(
       return formatShare((value as TermValue<"percent">).units);
     case "money": {
       const v = value as TermValue<"money">;
+      if (v.mode === "advance" && v.cents === 0) return t.money.none;
       return t.money[v.mode](formatAmount(v.cents));
     }
     case "amount":

@@ -10021,6 +10021,20 @@ Ticket : `.tickets/archive/2026-11-23-page-mails/TICKET.md`.
   `lib/mailbox/sender-domain.ts`, jamais pour une boîte de particulier (gmail.com, outlook…) : les initiales.
 - **« Mon Gmail »** (Sacha, même jour : « ajoute aussi la lecture de mon Gmail », puis « dans Tous je dois avoir
   mon Gmail ») : demandé **après l'affichage** de la page (`loadMyGmail`, `useMyGmail`) pour qu'elle ne l'attende
+- **Négociation face à l'objectif (16/12/2026, proto `docs/protos/negociation-deal.html` v4)** : la section « Négociation » (`DealTerms`)
+  range les termes en trois groupes comptés par `groupTerms` (`lib/deals/term-groups.ts` : lu par PO = « À vérifier », écrit = « Convenu »,
+  vide = « À définir ») et ouvre sur `ObjectiveBand` si l'objectif est validé (`objectiveBand`, `lib/deals/objective-band.ts` : part de PDS
+  sur une jauge `min`–`max` lue de `objective.pds`, avance ou cachet contre `advanceMaxCents`, valeur sur la table = proposition de PO sinon
+  terme écrit, verdict `checkAgainstObjective`) ; sans objectif ou sans terme concerné, pas de ligne. Deux parcours à état partagé
+  (`TermsFlowProvider`, posé par `DealTodoView` : « Maintenant » (`DealMemoRecapNow`) et la section se parlent par lui, jamais par l'adresse) :
+  la **revue guidée** remplace les groupes dans la page (`TermReview`, les autres blocs masqués sans être démontés, `HiddenInReview`) et le
+  **pas à pas** s'ouvre dans un `PageAside` (`DealAsideFrame` pose le `PageAsideHost` à droite de la page d'un deal). Les termes d'un parcours
+  sont figés à son départ (la page change sous lui à chaque écriture). Les réponses du pas à pas sont des tuiles calculées par le code
+  (`term-flow.ts` : parts proposées autour de l'objectif, « Sous l'objectif » sur la tuile qui en sort) et leur valeur est construite par
+  `term-flow-value.ts` puis écrite par `setDealTerm` (zod + RLS), jamais par PO. Piège : un `useEffect` qui rappelle un état est refusé par le
+  lint (`set-state-in-effect`) : la revue sait qu'un terme est enregistré par `onSaved` du formulaire (`TermForm` / `TermDialog`), pas en
+  comparant les propositions de la page.
+
   jamais ; ses mails entrent dans Tous, Reçus et Envoyés avec la boîte de PDS OS, et la vue `?vue=gmail` les
   montre seuls (liste de chaque compte gardée une minute par l'instance) ; tout cela seulement pour qui a un compte Google avec Gmail (§ 4 quater : compte pro par délégation, comptes connectés,
   sans ceux où Gmail est coupé ; `lib/mailbox/gmail-accounts.ts`). Les 50 mails les plus récents de chaque

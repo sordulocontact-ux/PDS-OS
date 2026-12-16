@@ -11,6 +11,7 @@ import { DealObjectiveNow } from "@/components/deals/deal-objective-now";
 import { DealObjectiveSection } from "@/components/deals/deal-objective-section";
 import { DealTerms } from "@/components/deals/deal-terms";
 import { TermAddButton } from "@/components/deals/term-add-button";
+import { HiddenInReview } from "@/components/deals/terms-flow";
 import { PageSection } from "@/components/shell/page-section";
 import { ToneCallout } from "@/components/ui/tone-callout";
 import type { Access } from "@/lib/auth/access";
@@ -152,7 +153,12 @@ export function DealViewSection({
           id="termes"
           title={t.terms.title}
           action={
-            canWrite && !writtenOnly && <TermAddButton dealId={deal.id} />
+            canWrite &&
+            !writtenOnly && (
+              <HiddenInReview>
+                <TermAddButton dealId={deal.id} />
+              </HiddenInReview>
+            )
           }
         >
           <DealTerms
@@ -161,6 +167,8 @@ export function DealViewSection({
             canWrite={canWrite}
             artist={deal.artistName ?? undefined}
             withAdd={false}
+            // The memo PDS writes has its own « Maintenant » for them.
+            startHere={!data.memoPage}
             writtenOnly={writtenOnly}
             proposals={
               current

@@ -48,6 +48,7 @@ export function TermForm({
   artist = fr.dealTerms.parties.artistFallback,
   proposalId,
   source,
+  onSaved,
   onDone,
 }: {
   dealId: string;
@@ -56,6 +57,8 @@ export function TermForm({
   artist?: string;
   proposalId?: string;
   source?: ReactNode;
+  // Only when the value was written (`onDone` also ends a cancel).
+  onSaved?: () => void;
   onDone: () => void;
 }) {
   const t = fr.deals.terms;
@@ -67,7 +70,10 @@ export function TermForm({
   );
   const [problem, setProblem] = useState<string | null>(null);
   const [rightsErrors, setRightsErrors] = useState<RightsErrors>({});
-  const { pending, error, run } = useWriteSubmit(onDone, fr.deals.done.term);
+  const { pending, error, run } = useWriteSubmit(() => {
+    onSaved?.();
+    onDone();
+  }, fr.deals.done.term);
   const clear = useWriteSubmit(onDone, fr.dealTerms.cleared);
   const label = termLabel(term);
   const missing = Object.keys(rightsErrors).length;
