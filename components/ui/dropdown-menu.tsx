@@ -20,11 +20,15 @@ function DropdownMenuContent({
   side = "bottom",
   align = "end",
   sideOffset = 4,
+  anchor,
   ...props
 }: MenuPrimitive.Popup.Props & {
   side?: MenuPrimitive.Positioner.Props["side"];
   align?: MenuPrimitive.Positioner.Props["align"];
   sideOffset?: number;
+  // Opened without a trigger (a click on a calendar's day): the element or
+  // the point it points to.
+  anchor?: MenuPrimitive.Positioner.Props["anchor"];
 }) {
   // In a portal, the menu takes its section's theme (Finance's smaller text).
   const section = useSectionThemeClass();
@@ -34,6 +38,7 @@ function DropdownMenuContent({
         side={side}
         align={align}
         sideOffset={sideOffset}
+        anchor={anchor}
         collisionPadding={16}
         className="z-50"
       >

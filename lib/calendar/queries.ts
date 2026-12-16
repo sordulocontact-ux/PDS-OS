@@ -1,7 +1,8 @@
 import "server-only";
 
-import type { Access } from "@/lib/auth/access";
+import { can, type Access } from "@/lib/auth/access";
 import { routes } from "@/lib/auth/redirects";
+import { isCallEditable } from "@/lib/calls/calendar";
 import { listAllCalls, type CallListItem } from "@/lib/calls/queries";
 import {
   sortItems,
@@ -11,8 +12,10 @@ import {
 import { SESSION_KINDS, oneOf } from "@/lib/catalog/master/rules";
 import { calendar } from "@/lib/i18n/fr/calendar";
 import { masterPage } from "@/lib/i18n/fr/master-page";
+import { timeInParis, todayInParis } from "@/lib/insights/dates";
 import { freeTasksOf, loadMyTodo } from "@/lib/insights/todo";
 import { listProjects } from "@/lib/projects/queries";
+import { isSessionMovable, sessionRowState } from "@/lib/sessions/move";
 import { createClient } from "@/lib/supabase/server";
 import { actionHref, lowerFirst } from "@/lib/ui/journey";
 import {
@@ -118,7 +121,7 @@ export async function loadCalendar(
     supabase
       .from("master_sessions")
       .select(
-        "id, kind, studio, session_date, starts_at, projects:master_session_projects(project_id, linked_at), attendees:master_session_attendees(person_id)",
+        "id, kind, status, studio, session_date, starts_at, ends_at, reported_at, projects:master_session_projects(project_id, linked_at), attendees:master_session_attendees(person_id)",
       )
       .neq("status", "cancelled")
       .gte("session_date", first)
@@ -136,8 +139,11 @@ export async function loadCalendar(
   const items: CalendarItem[] = [];
   const add = (
     kind: CalendarItemKind,
-    item: Omit<CalendarItem, "kind" | "projectTitle" | "overdue" | "mine"> &
-      Partial<Pick<CalendarItem, "overdue" | "mine">>,
+    item: Omit<
+      CalendarItem,
+      "kind" | "projectTitle" | "overdue" | "mine" | "moveId"
+    > &
+      Partial<Pick<CalendarItem, "overdue" | "mine" | "moveId">>,
   ) => {
     const project = item.projectId ? projectOf.get(item.projectId) : null;
     // A project's item whose project is not listed (archived) is left out.
@@ -146,6 +152,7 @@ export async function loadCalendar(
       kind,
       mine: false,
       overdue: false,
+      moveId: null,
       ...item,
       projectTitle: project?.title ?? null,
     });
@@ -225,9 +232,12 @@ export async function loadCalendar(
       projectId: call.projectId,
       mine: me !== null && call.ownerPersonId === me,
       href: call.href,
+      moveId: isCallEditable(call, me) ? call.id : null,
     });
   }
 
+  const now = { today: todayInParis(), time: timeInParis() };
+  const runsSessions = can(access, "manage_sessions");
   for (const session of sessions.data ?? []) {
     if (!session.session_date) continue;
     const [hour, minute] = (session.starts_at ?? "").split(":").map(Number);
@@ -245,6 +255,11 @@ export async function loadCalendar(
         )[0]?.project_id ?? null,
       mine: me !== null && session.attendees.some((a) => a.person_id === me),
       href: routes.session(session.id),
+      // Who runs the sessions, while it has not begun (nor been reported).
+      moveId:
+        runsSessions && isSessionMovable(sessionRowState(session, now))
+          ? session.id
+          : null,
     });
   }
 
@@ -280,6 +295,8 @@ export async function loadCalendar(
         mine: true,
         overdue: task.overdue,
         href: task.href,
+        // Always the viewer's own (loadMyTodo), tied to no workflow.
+        moveId: task.id,
       });
 
   return {

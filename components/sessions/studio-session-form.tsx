@@ -27,19 +27,31 @@ const fr = { sessions };
  * worked on (titles or maquettes, whose projects come along, other projects,
  * the preparation notes). Never a state: it is computed. Opened from an
  * artist or a project, that one is already chosen. A new session opens on
- * its page once created; its titles are then changed from there.
+ * its page once created (unless `stay`); its titles are then changed from
+ * there.
  */
 export function StudioSessionForm({
   data,
   session,
   defaultArtistIds = [],
   defaultProjectIds = [],
+  defaults,
+  stay = false,
+  onSaved,
   onDone,
 }: {
   data: SessionFormData;
   session: StudioSession | null;
   defaultArtistIds?: string[];
   defaultProjectIds?: string[];
+  // The séance's fields already said, by field name (`date`, `startsAt`,
+  // `endsAt`: a slot picked in the Calendrier).
+  defaults?: Record<string, string>;
+  // A new session does not open on its page once created: the page it was
+  // made from stays (the Calendrier).
+  stay?: boolean;
+  // Once saved, before closing (not on « Annuler »).
+  onSaved?: () => void;
   onDone: () => void;
 }) {
   const t = fr.sessions.form;
@@ -59,8 +71,13 @@ export function StudioSessionForm({
   return (
     <MasterForm
       action={saveStudioSession}
-      hidden={{ sessionId: session?.id }}
-      onDone={onDone}
+      hidden={{ sessionId: session?.id, stay: stay ? "1" : undefined }}
+      defaults={defaults}
+      onDone={() => {
+        onSaved?.();
+        onDone();
+      }}
+      onCancel={onDone}
     >
       {({ value, error }) => (
         <>

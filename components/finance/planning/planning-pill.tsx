@@ -15,9 +15,10 @@ const t = financePlanning;
  * green when it comes in). The name takes two lines at most; in a cell too
  * narrow for it (`@container/cell`, the grid's cell) only the amount stays,
  * the name in the tooltip (the cell's label says it to screen readers). A late one, counted
- * today, has a dot of the « late » tone. `data-move` lets a click open the
- * day on it. `drag`: what makes it draggable to another day (who writes
- * Finance, a move that may move), `dragging` while it is held.
+ * today, has a dot of the « late » tone. `data-move` lets a click open its
+ * own record (the day opens from the cell's background). `drag`: what makes
+ * it draggable to another day (who writes Finance, a move that may move),
+ * `dragging` while it is held.
  */
 export function PlanningPill({
   move,
@@ -25,7 +26,7 @@ export function PlanningPill({
   dragging = false,
 }: {
   move: PlanningMove;
-  drag?: HTMLAttributes<HTMLElement> & { draggable?: boolean };
+  drag?: HTMLAttributes<HTMLElement>;
   dragging?: boolean;
 }) {
   return (
@@ -35,7 +36,7 @@ export function PlanningPill({
       {...drag}
       className={cn(
         "flex min-w-0 flex-col gap-0.5 rounded-sm bg-[var(--surface-soft)] px-1.5 py-1 text-micro [@media(hover:hover)]:hover:bg-[var(--control-bg-hover)]",
-        drag?.draggable && "cursor-grab active:cursor-grabbing",
+        drag && "cursor-grab select-none active:cursor-grabbing",
         dragging && "opacity-50",
       )}
     >

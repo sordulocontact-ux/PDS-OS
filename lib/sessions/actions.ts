@@ -128,8 +128,10 @@ export async function saveStudioSession(
   // The label's Google Agenda, the internal team invited (never blocking).
   await syncSessionCalendar(sessionId);
   refreshSessions(sessionId);
-  // A new session opens on its own page.
-  if (!data.sessionId) redirect(routes.session(sessionId));
+  // A new session opens on its own page, unless the form says to stay where
+  // it was (`stay`: the Calendrier, which shows it on its day).
+  if (!data.sessionId && formData.get("stay") !== "1")
+    redirect(routes.session(sessionId));
   return { status: "saved" };
 }
 

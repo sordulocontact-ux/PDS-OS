@@ -4808,6 +4808,10 @@ du jour. Ticket : `.tickets/archive/2026-12-15-sacem-deal-repartition/TICKET.md`
   attribuer, refus au-dessus, envoi conditionné (100 % et e-mail de chacun), « Relancer par e-mail » (24 h), rôle Adaptateur.
 - **Bulletin SACEM** : générable seulement quand la Répartition du titre est confirmée par tous ; DEP/DR libellé comme la spec.
 - Migrations locales à pousser : `20261215110101`, `20261215130101`, `20261215140101`, `20261215150101`, `20261215160101`.
+- **Carte du call (16/12, proto « Carte du call »)** : `RecorderStart` met « Enregistrer le call » seul en plein, « Annuler le call »
+  au bout de la ligne (`beside`), et sous « Enregistrer autrement » l'autre source (« Réunion sur place ») et le dépôt d'un fichier ;
+  un clic montre d'abord la consigne (onglet à partager, prévenir les participants) puis « Commencer l'enregistrement » ; plus de
+  ligne grise permanente. « Rejoindre » passe en contour à côté du lien de la visio (`PlannedCallInPlace join`, deals).
 
 ## Négociation d'un deal « face à l'objectif » (16/12/2026, proto `docs/protos/negociation-deal.html` v4)
 - **Section « Négociation » en trois groupes comptés** : « À vérifier » (termes lus par PO, citation, Confirmer · Modifier · Écarter en toutes lettres), « Convenu » (« N hors objectif »), « À définir » (courts emplacements) ; `lib/deals/term-groups.ts` compte et range, jamais PO.
@@ -4816,3 +4820,64 @@ du jour. Ticket : `.tickets/archive/2026-12-15-sacem-deal-repartition/TICKET.md`
 - **Revue guidée dans la page** (`TermReview`) et **Définir pas à pas dans un `PageAside`** (`TermDefine`), état partagé par `TermsFlowProvider` ; la page d'un deal reçoit `PageAsideHost` (`DealAsideFrame`). Aucune migration ni action serveur de plus : `setDealTerm` et `dismissDealProposal` existants, sous RLS.
 - Composants généralisés : `TilesProgress` (`list` = `{ key, topic, done }`, Cadrage et Brief de sortie inchangés), `AnswerTiles warn`, `TermForm` / `TermDialog onSaved`. Textes : `lib/i18n/fr/deal-negotiation.ts` ; guide de PO mis à jour (`business.ts`, `po.ts`).
 - Reste : jugé en visuel sur des données de test seulement (pas de base locale ce jour) ; surligner dans « À définir » le terme en cours du pas à pas (proto `.slot.here`) n'est pas fait.
+
+## Calendrier : glisser pour déplacer (16/12/2026, branche `pre-prod`)
+
+Demande de Sacha : glisser une date d'un jour à un autre (et, en semaine aux heures, d'un créneau à un
+autre), **seulement ce qui n'a pas de conséquence sur le projet** (« pas de glissement, que des choses sûres
+(sessions studio, etc.) », lu ainsi ; à confirmer si Sacha entendait autre chose).
+
+**Fait**
+- Se glissent : un **call** (le sien, rien d'enregistré), une **session studio** (`manage_sessions`, pas
+  commencée, sans compte rendu), une **tâche de projet liée à aucun parcours** (la sienne, à faire). Sorties,
+  Master, tournages, temps forts et étapes de parcours restent fixes, sans main.
+- Une Server Action, `moveCalendarItem` (`lib/calendar/move-actions.ts`) : call → `rescheduleCall` (le Meet / Google
+  Agenda suit), session → `moveSession` (+ Google Agenda), tâche → `moveTask` (`due_date`). Jamais un jour passé ;
+  RLS partout. Aucune migration.
+- Mois : un call, une session ou une tâche se glisse d'un jour à l'autre (`useDayDrag`, extrait du `MonthGrid` des
+  Calls, qui l'utilise aussi). Semaine : un call comme avant (désormais jamais avant aujourd'hui), une session à
+  l'heure vers un autre créneau (`useGridDrag` généralisé), une session ou une tâche sans heure vers un autre jour de
+  la rangée sous les jours. Affichage optimiste, refus remis en place avec un toast (`useCalendarMoves`).
+- Clavier : Alt + flèches sur une date déplaçable (jour, semaine), annoncé, focus conservé. Pas de glisser au
+  doigt (téléphone : la fiche).
+
+**Reste / à savoir**
+- Les tâches de **`personal_tasks`** (« Mes tâches ») ne sont pas dans le Calendrier (il lit les `tasks` de projet) :
+  pas ajoutées, hors demande.
+- Une tâche n'avait aucun autre moyen de changer sa date : Alt + flèches est son seul chemin clavier.
+- Non essayé à l'écran (pas de session connectée) : à jouer en pré-prod.
+
+## Calendrier : créer depuis un jour ou un créneau (16/12/2026, branche `pre-prod`)
+
+Origine : Ibé, réunion du 30/11 (`docs/reunions/2026-11-30-ibe.md`) : « agenda modulable : caler un rendez-vous
+ou une session studio, pas seulement un call ». Demande de Sacha : cliquer un jour (Mois) ou un créneau (Semaine)
+ouvre « Session studio · Call · Tâche » puis le formulaire existant, date et heure remplies. Codé sans proto.
+
+**Fait**
+- Un clic sur la partie libre d'un jour (mois) ou sur un créneau libre (semaine : clic ou glissé) ouvre un menu sous le
+  curseur (`DropdownMenu`, flèches / Entrée / Échap), puis le **formulaire existant** : **Session studio**
+  (`StudioSessionForm` : nouvelles props `defaults`, `stay`, `onSaved`) ou **Call** (`MeetingComposerProvider`, Meet
+  compris). Date remplie ; heure du créneau (la fin d'une session seulement si le créneau dessiné dépasse 30 min).
+- « Nouveau call » devient **« Nouveau »** (même menu, aujourd'hui) : chemin du clavier et du téléphone (à 390 px la grille
+  n'a pas de clic). Qui ne peut créer que des calls (pas `manage_sessions`) garde « Nouveau call » et un clic qui ouvre le call.
+- Droits par `creatableKinds` (`lib/calendar/create.ts`) ; un jour passé propose les mêmes choix (session et call se
+  saisissent après coup).
+- La page reste : `saveStudioSession` accepte `stay`, `MeetingComposerProvider createdToast` ; `router.refresh()` + toast.
+- Un clic de création n'ouvre rien après un glisser (`useCalendarMoves.consumeClick`), jamais sur une date. `DropdownMenuContent`
+  gagne `anchor` (ouvert sans déclencheur, comme `PopoverContent`). Aucune migration, rien dans `components/finance/planning/`.
+
+**Reste / à savoir**
+- **Pas de « Tâche »** : son seul formulaire autonome (`TaskForm`) écrit dans `personal_tasks`, absente du Calendrier
+  (décision du jour, ci-dessus) : la tâche créée n'apparaîtrait pas. À trancher : afficher les tâches personnelles datées
+  dans le Calendrier, puis ajouter « Tâche » (`TaskForm` demandera une `defaultDue`).
+- Pas de rendez-vous libre (nouveau type), de récurrence, de synchro Google : hors lot.
+- Non essayé à l'écran (pas de session connectée) ; `pnpm typecheck`, `eslint` et `pnpm build` passent.
+
+## « Suivi » d'un collectif : retour à toutes les colonnes de l'Excel (16/12/2026, branche `pre-prod`)
+
+Sacha : « il est trop petit comparé à celui d'Ibé, on a 6 colonnes ». Le Suivi du 11/12 (Artiste, Titre, 5 étapes, calé
+sur 920 px) laissait trop peu à lire. Choix : **toutes les colonnes de l'Excel à côté des 5 étapes**, dans l'ordre
+Rôle (si les rôles diffèrent), Titre, Statut, Contact, Téléphone, Négociation, Taux, Fiche, Contrat, Son, Déclaration,
+Sortie, Distribution, Beatmaker, Notes (`components/projects/titles/board-columns.tsx`, cellules `ReleaseCell`,
+`ContactStatePill`, `FichePill` remises). Le tableau redéfile dans son cadre (Artiste et « ⋯ » fixes) ; la Vue
+d'ensemble (`compact`) garde Titre + 3 étapes. Écart voulu avec la décision du 11/12 « rien d'autre en colonne ».

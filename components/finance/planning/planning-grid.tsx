@@ -36,8 +36,9 @@ function moved(day: string, key: string): string | null {
 /**
  * The month as a grid, Monday first, whole weeks (the other months' days
  * empty and quieter). One day holds the focus (arrows, Home, End move it
- * inside the month); Enter, Space or a click opens a day with moves, on
- * the move clicked if any, and any day to whoever may add to it (`canAdd`).
+ * inside the month); Enter, Space or a click opens a day with moves, and
+ * any day to whoever may add to it (`canAdd`); a click on a move opens its
+ * record. Its cells' `data-day` tell the drag the day under the pointer.
  * `drag`: the pills that move and the day they are dropped on.
  */
 export function PlanningGrid({
@@ -145,7 +146,6 @@ export function PlanningGrid({
                   onFocus={() => setCursor(cell)}
                   onClick={(e) => open(d, e.target)}
                   onKeyDown={(e) => onKey(d, e)}
-                  {...drag.cell(cell)}
                   className={cn(
                     edge,
                     "outline-none focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-[color:var(--focus-ring)]",

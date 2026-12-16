@@ -34,6 +34,42 @@ export const calendar = {
     overdue: "En retard",
   },
 
+  // A call, a studio session or a task of no workflow dragged to another day
+  // (or hour): nothing else moves. docs/ARCHITECTURE.md § 8.
+  move: {
+    // Said to a screen reader after the item: the keyboard's way (Alt and the
+    // arrows: a day, or a week).
+    hint: "Alt et flèches pour déplacer",
+    // The keyboard's move is announced: the item is no longer where it was.
+    done: (day: string) => `Déplacé au ${day}`,
+    errors: {
+      invalid_input: "Cette date ne se déplace pas.",
+      past: "Une date ne se déplace pas dans le passé.",
+      forbidden: "Vous ne pouvez pas déplacer cette date.",
+      not_found: "Cette date n'existe plus. Rechargez la page.",
+      closed: "Elle ne peut plus être déplacée.",
+      invalid: "Ces horaires ne tiennent pas dans la journée.",
+      failed: "Le déplacement n'a pas été enregistré.",
+    },
+  },
+
+  // Creating from the Calendrier: the page's « Nouveau » and a click on a free
+  // day or slot, both opening this choice, then the form of the one picked.
+  create: {
+    new: "Nouveau",
+    // Names the menu opened by a click on the grid.
+    menu: "Créer",
+    kinds: {
+      session: "Session studio",
+      call: "Call",
+    },
+    // Said once saved: the page stays, the date is on its day.
+    created: {
+      session: "Session créée",
+      call: "Call créé",
+    },
+  },
+
   // The page's main button and the right-hand column (xl and up).
   side: {
     newCall: "Nouveau call",

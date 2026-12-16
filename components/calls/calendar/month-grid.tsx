@@ -1,7 +1,6 @@
 "use client";
 
-import { useEffect, useRef, useState } from "react";
-
+import { useDayDrag } from "@/components/calendar/use-day-drag";
 import { eventClass, eventLabel } from "@/components/calls/calendar-event";
 import { ViewLink } from "@/components/ui/view-link";
 import type { CalendarEvent } from "@/lib/calls/calendar";
@@ -13,7 +12,6 @@ const fr = { calls };
 
 // Calls listed in a day before « n autres ».
 const SHOWN = 3;
-const DRAG_THRESHOLD = 4;
 // A meeting created on a day starts at 9:00 (Teams), for half an hour.
 const DEFAULT_START = 9 * 60;
 
@@ -59,73 +57,15 @@ export function MonthGrid({
   onOpen: (event: CalendarEvent, anchor: HTMLElement) => void;
 }) {
   const t = fr.calls.calendar;
-  const [target, setTarget] = useState<{ id: string; day: string } | null>(
-    null,
-  );
-  const drag = useRef<{
-    event: CalendarEvent;
-    x: number;
-    y: number;
-    moved: boolean;
-    day: string;
-  } | null>(null);
-  const cleanup = useRef<() => void>(() => {});
-  const swallowClick = useRef(false);
-  useEffect(() => () => cleanup.current(), []);
-
-  function press(event: CalendarEvent, e: React.PointerEvent) {
-    if (e.button !== 0 || !event.editable || e.pointerType === "touch") return;
-    drag.current = {
-      event,
-      x: e.clientX,
-      y: e.clientY,
-      moved: false,
-      day: event.day,
-    };
-    const move = (m: PointerEvent) => {
-      const d = drag.current;
-      if (!d) return;
-      if (
-        !d.moved &&
-        Math.hypot(m.clientX - d.x, m.clientY - d.y) < DRAG_THRESHOLD
-      )
-        return;
-      d.moved = true;
-      const cell = document
-        .elementFromPoint(m.clientX, m.clientY)
-        ?.closest<HTMLElement>("[data-day]");
-      if (cell?.dataset.day) d.day = cell.dataset.day;
-      setTarget({ id: d.event.call.id, day: d.day });
-    };
-    const end = (commit: boolean) => {
-      const d = drag.current;
-      drag.current = null;
-      cleanup.current();
-      setTarget(null);
-      if (commit && d?.moved) {
-        swallowClick.current = true;
-        setTimeout(() => {
-          swallowClick.current = false;
-        }, 0);
-        onMove(d.event, { day: d.day, start: d.event.start, end: d.event.end });
-      }
-    };
-    const up = () => end(true);
-    const cancel = () => end(false);
-    const key = (k: KeyboardEvent) => {
-      if (k.key === "Escape") end(false);
-    };
-    window.addEventListener("pointermove", move);
-    window.addEventListener("pointerup", up);
-    window.addEventListener("pointercancel", cancel);
-    window.addEventListener("keydown", key);
-    cleanup.current = () => {
-      window.removeEventListener("pointermove", move);
-      window.removeEventListener("pointerup", up);
-      window.removeEventListener("pointercancel", cancel);
-      window.removeEventListener("keydown", key);
-    };
-  }
+  // The mechanism of the Calendrier's month too (days = `data-day` cells).
+  const drag = useDayDrag({
+    today,
+    onMove: (id, day) => {
+      const event = events.find((e) => e.call.id === id);
+      if (event) onMove(event, { day, start: event.start, end: event.end });
+    },
+  });
+  const target = drag.target;
 
   const placed = events.map((e) =>
     target?.id === e.call.id ? { ...e, day: target.day } : e,
@@ -193,9 +133,12 @@ export function MonthGrid({
                   type="button"
                   aria-label={eventLabel(event)}
                   aria-haspopup="dialog"
-                  onPointerDown={(e) => press(event, e)}
+                  onPointerDown={(e) => {
+                    if (event.editable)
+                      drag.press({ id: event.call.id, day: event.day }, e);
+                  }}
                   onClick={(e) => {
-                    if (swallowClick.current) return;
+                    if (drag.consumeClick()) return;
                     onOpen(event, e.currentTarget);
                   }}
                   className={cn(
