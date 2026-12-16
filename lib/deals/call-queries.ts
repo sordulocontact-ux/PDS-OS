@@ -25,6 +25,7 @@ export type DealCall = {
   durationMinutes: number | null;
   status: CallStatus;
   audioPath: string | null;
+  errorCode: string | null;
   closed: boolean;
   // Who planned it: the project's owner may move a call she planned.
   createdBy: string | null;
@@ -41,7 +42,7 @@ export async function loadDealCalls(dealId: string): Promise<DealCall[]> {
   const { data, error } = await supabase
     .from("calls")
     .select(
-      "id, title, occurred_at, ends_at, duration_minutes, status, audio_path, created_by, meeting_url, closures:call_closures!call_closures_call_same_org(id), reports:call_reports!call_reports_call_same_org(summary, created_at)",
+      "id, title, occurred_at, ends_at, duration_minutes, status, audio_path, error_code, created_by, meeting_url, closures:call_closures!call_closures_call_same_org(id), reports:call_reports!call_reports_call_same_org(summary, created_at)",
     )
     .eq("deal_id", dealId)
     .order("occurred_at", { ascending: false })
@@ -55,6 +56,7 @@ export async function loadDealCalls(dealId: string): Promise<DealCall[]> {
     durationMinutes: c.duration_minutes,
     status: asCallStatus(c.status),
     audioPath: c.audio_path,
+    errorCode: c.error_code,
     closed: c.closures.length > 0,
     createdBy: c.created_by,
     meetingUrl: c.meeting_url,
@@ -181,12 +183,23 @@ const PROCESSING: ReadonlySet<string> = new Set([
   "failed",
 ]);
 
+/** A recording with no speech: nothing to process or retry (error_code
+ * transcript_empty). It holds the deal's « Maintenant » only while the deal
+ * waits for its call (its « Continuer » is there); once the deal moved on,
+ * it is done (Sacha 16/12/2026). */
+const isSilent = (c: DealCall) =>
+  c.status === "failed" && c.errorCode === "transcript_empty";
+
 /** The deal's call to record, or whose recording is being processed,
  * recorded in place on the deal's page, never by a detour through the
  * call's page (Sacha 01/12/2026, rule of 07/11 for every module): one being
  * processed, else the first one not recorded yet, past or to come. */
-export function dealCallToHold(calls: DealCall[]): DealCall | null {
-  const open = calls.filter((c) => !c.closed);
+export function dealCallToHold(
+  calls: DealCall[],
+  stage: string,
+): DealCall | null {
+  const waiting = stage === "to_contact" || stage === "call_planned";
+  const open = calls.filter((c) => !c.closed && (waiting || !isSilent(c)));
   return (
     open.find((c) => PROCESSING.has(c.status)) ??
     open

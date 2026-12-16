@@ -150,7 +150,7 @@ function nowObjective(data: DealViewData) {
  * deal »: the call, « Rejoindre », the objective beside it). */
 function holdsCall(deal: Deal, data: DealViewData): boolean {
   if (isClosedStage(deal.stage)) return false;
-  const hold = dealCallToHold(data.calls);
+  const hold = dealCallToHold(data.calls, deal.stage);
   return hold !== null && recordsDealCall(deal, hold, data.access.personId);
 }
 

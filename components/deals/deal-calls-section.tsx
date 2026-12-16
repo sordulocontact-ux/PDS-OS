@@ -54,7 +54,7 @@ export function DealCallsSection({
   now?: boolean;
 }) {
   const open = !isClosedStage(deal.stage);
-  const hold = open ? dealCallToHold(calls) : null;
+  const hold = open ? dealCallToHold(calls, deal.stage) : null;
   const inPlace = hold && recordsDealCall(deal, hold, me) ? hold : null;
   if (holdOnly && !inPlace) return null;
   const others = inPlace ? calls.filter((c) => c.id !== inPlace.id) : calls;

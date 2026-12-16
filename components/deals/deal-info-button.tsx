@@ -60,7 +60,7 @@ export function DealInfoButton({
         {/* The view's own calls are not read twice (« Calls », or the call
             still to hold in « Négociation »). */}
         {!shown.includes("calls") &&
-          !(shown.includes("hold") && dealCallToHold(calls)) &&
+          !(shown.includes("hold") && dealCallToHold(calls, deal.stage)) &&
           calls.length > 0 && (
             <PageSection id="infos-calls" title={dealCalls.section}>
               <DealCalls calls={calls} />
