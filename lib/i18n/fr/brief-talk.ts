@@ -165,9 +165,6 @@ export const talkWords = {
       "Rien n'a changé depuis la version envoyée : pourquoi la renvoyer ?",
     unchangedRequired: "Dites pourquoi le Brief repart sans changement.",
   },
-  notes: {
-    open: "Dicter ou coller des notes",
-  },
   // The Brief de cadrage's questions, in everyday words (proto, version 13).
   framing: {
     topics: {
@@ -179,7 +176,7 @@ export const talkWords = {
       success_criteria: "La réussite",
       main_priority: "Le plus important",
       needs: "Ce qu'il faut fabriquer",
-      creative_direction: "L'image et le style",
+      creative_direction: "Direction créative",
       engineers: "Le son",
       owner: "Responsable",
     },

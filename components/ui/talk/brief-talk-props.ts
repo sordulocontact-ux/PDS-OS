@@ -15,8 +15,6 @@ export type BriefTalkProps = {
     title: string;
     items: Array<{ key: string; topic: string; text: string }>;
   } | null;
-  // At the top of the column (« Dicter ou coller des notes »).
-  head?: React.ReactNode;
   // A question opened on arrival (?ligne=).
   initialKey?: string | null;
   document: (open: (key: string) => void) => React.ReactNode;

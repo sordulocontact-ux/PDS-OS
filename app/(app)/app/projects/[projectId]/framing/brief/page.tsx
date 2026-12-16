@@ -1,7 +1,6 @@
 import { notFound } from "next/navigation";
 
 import { BriefDecide } from "@/components/framing/brief/brief-decide";
-import { BriefNotes } from "@/components/framing/brief/brief-notes";
 import { BriefRead } from "@/components/framing/brief/brief-read";
 import { BriefTalkView } from "@/components/framing/brief/brief-talk-view";
 import { BriefVersionsFold } from "@/components/framing/brief/brief-versions-fold";
@@ -162,7 +161,6 @@ export default async function FramingBriefPage({
         validatorName={validatorName}
         resend={Boolean(returned)}
         {...sheet}
-        head={<BriefNotes projectId={projectId} />}
       />
     );
   } else if (shown) {

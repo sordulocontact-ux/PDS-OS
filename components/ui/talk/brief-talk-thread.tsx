@@ -32,7 +32,6 @@ export function BriefTalkThread({
   intro,
   lead,
   preface,
-  head,
   document,
   end,
   after,
@@ -69,7 +68,6 @@ export function BriefTalkThread({
         tall && "min-h-[calc(100dvh-var(--project-bar-height)-12rem)]",
       )}
     >
-      {head && <div className="flex justify-end pb-4">{head}</div>}
       <div ref={thread} className="flex-1 pb-6">
         <TalkThread
           entries={talk.state.thread}
