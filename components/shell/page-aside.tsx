@@ -22,14 +22,18 @@ export function PageAsideHost() {
  * frame à droite qui s'ouvre »): a column of the page, not a dialog — it
  * accompanies a workspace one keeps using (the Planche: drag, zoom, another
  * card changes its content). No shadow, no scrim, no blur: a hairline on its
- * left, the page's surface. Stuck under the top bar, the height of the page
- * area, its content scrolling inside, its gestures kept at its bottom. The
- * page narrows to make room (`PageAsideHost`). Focus enters it as it opens,
- * never trapped; Échap and « Fermer » close it and give the focus back to
- * `returnFocusId`. Three widths: from `xl` it is a column of the page; from
- * `md` to `xl` (a narrower window) there is no room to push the page, so it
- * stays a frame at the right, over the page's edge, same hairline, still no
- * shadow nor scrim; under `md` it rises from the bottom, full width.
+ * left, the page's surface. Anchored at the right edge of the window, from
+ * under the top bar down to the bottom (Sacha 16/12/2026: inside the page's
+ * column it « flottait », off the edge, short of the top and the bottom),
+ * its content scrolling inside, its gestures kept at its bottom. Focus
+ * enters it as it opens, never trapped; Échap and « Fermer » close it and
+ * give the focus back to `returnFocusId`. Three widths: from `xl` the page
+ * narrows to make room (the app's `main` takes its width as padding while a
+ * frame is open: `xl:has-[[data-slot=page-aside]]:pr-96`); from `md` to
+ * `xl` (a narrower window) there is no room to push the page, so it stays
+ * over the page's edge, same hairline, still no shadow nor scrim; under
+ * `md` it rises from the bottom, full width. Portalled into the page's
+ * `PageAsideHost`, inside `main`.
  */
 export function PageAside({
   open,
@@ -87,7 +91,7 @@ export function PageAside({
       role="region"
       aria-label={title}
       data-slot="page-aside"
-      className="fixed inset-x-0 bottom-0 z-40 flex max-h-[86dvh] flex-col border-t border-[color:var(--border-default)] bg-background transition-[translate,opacity] duration-[var(--duration-base)] ease-[var(--ease-out)] motion-reduce:transition-none md:top-[var(--project-bar-height)] md:right-0 md:left-auto md:max-h-none md:w-96 md:border-t-0 md:border-l md:border-[color:var(--border-hairline)] xl:sticky xl:top-20 xl:right-auto xl:bottom-auto xl:z-auto xl:h-[calc(100dvh-6.5rem)] xl:shrink-0 xl:self-start starting:translate-y-4 starting:opacity-0 md:starting:translate-x-4 md:starting:translate-y-0"
+      className="fixed inset-x-0 bottom-0 z-40 flex max-h-[86dvh] flex-col border-t border-[color:var(--border-default)] bg-background transition-[translate,opacity] duration-[var(--duration-base)] ease-[var(--ease-out)] motion-reduce:transition-none md:top-[var(--project-bar-height)] md:right-0 md:left-auto md:max-h-none md:w-96 md:border-t-0 md:border-l md:border-[color:var(--border-hairline)] starting:translate-y-4 starting:opacity-0 md:starting:translate-x-4 md:starting:translate-y-0"
     >
       <div className="flex shrink-0 items-center gap-3 border-b border-[color:var(--border-hairline)] py-3 pr-3 pl-5">
         <h2 className="min-w-0 flex-1 truncate text-[length:var(--type-body-lg)] font-[550]">

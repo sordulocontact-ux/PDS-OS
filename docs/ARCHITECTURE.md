@@ -7566,7 +7566,8 @@ Brief relu → « Envoyer à ». Ce qui remplace « La Planche n'est rendue qu'�
 - **Moteur partagé, ajouts facultatifs seulement** : `screens` de `BriefTalk` (`TalkScreen` : `body`, `wide`, `check`,
   `onContinue`, tuiles uniquement) rendu par `TilesQuestion` (prop `screen` : la barre, le titre et la rangée restent, le
   contenu remplace les réponses, aucune touche d'écran pour ne pas capter celles du panneau de la Planche) ; `wide` =
-  colonne `max-w-none` dans `BriefTalkTiles` ; `before` / `focus` de `TilesQuestion`. Le Cadrage ne passe aucun de ces
+  le contenu seul à la largeur de la page (`BriefTalkTiles` est un `@container`, le contenu prend `100cqw` et une marge
+  gauche `calc(50% - 50cqw)`), la colonne ne change jamais de largeur (Sacha 16/12/2026) ; `before` / `focus` de `TilesQuestion`. Le Cadrage ne passe aucun de ces
   paramètres : parcours inchangé.
 - **Page ouverte en haut** : `frameOnOpen` ne vaut que `Boolean(lead)` et l'écran d'ouverture d'un brief non cadré n'est
   pas focalisé (`focus` faux de `TilesQuestion`) ; le Cadrage (`tall`) ne change pas.

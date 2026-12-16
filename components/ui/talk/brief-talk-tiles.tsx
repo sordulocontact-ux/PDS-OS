@@ -55,7 +55,8 @@ function gridKeys(e: React.KeyboardEvent<HTMLElement>) {
  * sortie, 16/12/2026: one screen, one answer, while no question is answered
  * or passed), what PO understood to confirm (none: the first question at
  * once), one question per screen with its answers in tiles — or the brief's
- * own screen (`screens`, full width when it asks) — then « Votre Brief est
+ * own screen (`screens`, its content across the page when it asks, the
+ * column kept: Sacha 16/12/2026) — then « Votre Brief est
  * prêt. », the Brief read back and the brief's own end. The same
  * controller as the conversation (`useTalk`): same questions, writes,
  * recap, « modifié », coming back where one left.
@@ -155,9 +156,10 @@ export function BriefTalkTiles({
       onKeyDown={gridKeys}
       className={cn(
         "mx-auto flex w-full min-w-0 flex-col gap-6 outline-none",
-        // A readable column for the questions; the Brief read back wider; a
-        // brief's own screen across the page when it asks (the Planche).
-        own?.wide ? "max-w-none" : ending ? "max-w-3xl" : "max-w-xl",
+        // A readable column for the questions, the same width on every
+        // question (a brief's own screen included: only its content
+        // leaves it, TilesQuestion); the Brief read back wider.
+        ending ? "max-w-3xl" : "max-w-xl",
       )}
     >
       {lead && <PoText size="md">{lead}</PoText>}
@@ -165,7 +167,8 @@ export function BriefTalkTiles({
     </div>
   );
   return (
-    <div className="flex min-w-0 flex-col gap-6">
+    // The page's width, read by a brief's own wide screen (`@container`).
+    <div className="@container flex min-w-0 flex-col gap-6">
       {column}
       {ending && after ? <div className="mx-auto w-full max-w-3xl pt-2">{after}</div> : null}
     </div>

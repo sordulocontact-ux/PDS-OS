@@ -4898,6 +4898,13 @@ d'ensemble (`compact`) garde Titre + 3 étapes. Écart voulu avec la décision d
   `before` de `TilesQuestion` ; le Cadrage n'en passe aucune. Rien d'enregistré (état de la visite), aucune migration.
 - Docs : `ARCHITECTURE.md` § Brief de sortie en conversation, `DESIGN.md` « Conversation de brief », `COMPOSANTS.md`, guide
   de PO (`topics/projects.ts`, Stratégie).
+- Correctifs du même jour (retours de Sacha) : la question du rétroplanning garde la colonne des questions (barre, titre,
+  « Précédente · Continuer »), seule la Planche passe à la largeur de la page (`TalkScreen.wide`, `@container` + `cqw`) ;
+  le segment de la question où l'on en est reste cliquable quand on revient en arrière (`ProgressSegment.open`, `goTo` y
+  ramène ; Cadrage aussi) ; `PageAside` ancré au bord droit de la fenêtre, de sous la barre du haut jusqu'en bas, la page
+  se resserre par `main` (`xl:has-[[data-slot=page-aside]]:pr-96`) au lieu de flotter dans la colonne de la page (toutes
+  ses pages) ; panneau d'une action : « Sorte » en mots seuls, chaque jour par le seul champ date (vide = « À dater »,
+  « Effacer » du calendrier), plus de ‹ › ni de pastilles J-n sauf pour une sortie sans jour.
 - Pas de réponse « Personne d'autre » ni de question obligatoire par ligne (il faudrait stocker la réponse) : à trancher.
 - Même design partout (retour de Sacha) : Confirmation, Règles du projet et « Prêt pour la sortie » en lignes
   (`PersonLine`, `SonLines`, `BlockCard` en ligne). Reste en cartes : « Accords » d'un son et la Répartition.

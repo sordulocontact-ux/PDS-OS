@@ -200,7 +200,9 @@ export default async function AppLayout({
                       <main
                         id="contenu"
                         tabIndex={-1}
-                        className="flex min-w-0 flex-1 flex-col outline-none"
+                        // A frame open at the right (PageAside, fixed at
+                        // the window's edge): the page narrows to make room.
+                        className="flex min-w-0 flex-1 flex-col outline-none xl:has-[[data-slot=page-aside]]:pr-96"
                       >
                         {children}
                       </main>

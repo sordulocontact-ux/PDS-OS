@@ -67,8 +67,8 @@ const typeChoices = PLANCHE_TYPES.map((type) => ({
  * frame anchored at the right of the page (Sacha 04/12/2026): « + Action »
  * first asks the type in large tiles, then the form — type, name (filled by
  * the type), « Pour » (a collective), its sort and its days (ActionDates:
- * échéance, lancement or période, in J-n or as a day, shortcuts, « À dater
- * »), estimated budget. What changes here moves its card at once;
+ * échéance, lancement or période, each day in the date field alone, empty
+ * = « À dater »), estimated budget. What changes here moves its card at once;
  * « Enregistrer » writes it, closing without forgets it.
  */
 export function ActionPanel({

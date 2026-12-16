@@ -7,16 +7,24 @@ import {
 } from "@/components/ui/tooltip";
 import { cn } from "@/lib/utils";
 
-/** What the bar needs of a question: its key, its topic (the tooltip) and
- * whether it is answered (a Cadrage question, a term of a deal). */
-export type ProgressSegment = { key: string; topic: string; done: boolean };
+/** What the bar needs of a question: its key, its topic (the tooltip),
+ * whether it is answered (a Cadrage question, a term of a deal) and, when it
+ * is not, whether it is the one the person had reached (`open`: going back
+ * to an earlier question, the bar must lead back to it — the Brief de
+ * sortie's rétroplanning, answered only once one continues from it). */
+export type ProgressSegment = {
+  key: string;
+  topic: string;
+  done: boolean;
+  open?: boolean;
+};
 
 /** The thin bar of segments above a question (Sacha 16/12/2026, Figma
  * « Barre de progression », variant C): one segment per question, the width
  * of the column; answered in ink, the current one in the selection. An
- * answered segment is a button that opens its question again, its topic in
- * a tooltip; the questions to come are not. No « Question 1 sur n »: the
- * bar says it. */
+ * answered segment, and the one reached but not answered yet (`open`), is a
+ * button that opens its question, its topic in a tooltip; the questions to
+ * come are not. No « Question 1 sur n »: the bar says it. */
 export function TilesProgress({
   list,
   current,
@@ -32,7 +40,7 @@ export function TilesProgress({
     <ol className="flex gap-1">
       {list.map((x, i) => {
         const here = x.key === current;
-        const go = x.done && !here;
+        const go = (x.done || Boolean(x.open)) && !here;
         const bar = (
           <i
             aria-hidden

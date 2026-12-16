@@ -95,6 +95,9 @@ export function useTalk(
   };
   const goTo = (key: string) => {
     if (!byKey(key)) return;
+    // The question the conversation is at: back to it, out of the one
+    // opened again (its screen as the engine shows it, « Passer » included).
+    if (key === state.current?.key && !state.repose) return back();
     fresh();
     setError(null);
     setOverride({ mode: "prev", key });
