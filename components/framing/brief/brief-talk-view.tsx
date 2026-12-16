@@ -97,7 +97,6 @@ export function BriefTalkView({
   cover,
   kind,
   name,
-  head,
 }: {
   projectId: string;
   model: BriefModel;
@@ -110,8 +109,6 @@ export function BriefTalkView({
   cover: React.ReactNode;
   kind: string;
   name: string;
-  // At the top of the conversation (« Dicter ou coller des notes »).
-  head?: React.ReactNode;
 }) {
   const handlers: TalkHandlers = {
     onAnswer: (q, a) => written(save(projectId, q, a)),
@@ -125,7 +122,6 @@ export function BriefTalkView({
       handlers={handlers}
       intro={intro}
       lead={lead}
-      head={head}
       initialKey={initialKey}
       document={(open) => (
         <FramingSheet

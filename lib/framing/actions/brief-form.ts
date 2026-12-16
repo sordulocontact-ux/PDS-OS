@@ -257,31 +257,3 @@ export async function saveBriefConstraints(
     .neq("type", "rights");
   return done(projectId, lines.error);
 }
-
-/**
- * « Dicter ou coller » (proto): PO reads the notes as it reads an
- * exchange — its quote found in the notes, a date or an amount read by
- * code — and fills only the lines still empty, each « Vos notes : « … » ».
- * Nothing confirmed: the send does it.
- */
-export async function readBriefNotes(
-  projectId: string,
-  text: string,
-): Promise<{ ok: true; filled: number } | { ok: false; error: string }> {
-  const p = z
-    .object({ projectId: id, text: z.string().trim().min(1).max(6000) })
-    .safeParse({ projectId, text });
-  if (!p.success) return { ok: false, error: t.notes.empty };
-  const access = await requireApproved();
-  const k = await loadFramingKnowledge(projectId, access);
-  if (!k) return { ok: false, error: fr.framing.errors.not_found };
-  const supabase = await createClient();
-  const result = await analyseForFraming(supabase, k, {
-    kind: "context",
-    text: p.data.text,
-    label: t.notes.sourceLabel,
-  });
-  if (!result.ok) return { ok: false, error: t.notes.failed };
-  revalidatePath(routes.project(projectId), "layout");
-  return { ok: true, filled: result.proposed };
-}

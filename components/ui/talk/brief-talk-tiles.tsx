@@ -61,7 +61,6 @@ export function BriefTalkTiles({
   intro,
   lead,
   preface,
-  head,
   document,
   end,
   after,
@@ -113,7 +112,7 @@ export function BriefTalkTiles({
       tabIndex={dockId ? -1 : undefined}
       onKeyDown={gridKeys}
       className={cn(
-        "flex w-full min-w-0 flex-col gap-6 outline-none",
+        "mx-auto flex w-full min-w-0 flex-col gap-6 outline-none",
         // A readable column for the questions; the Brief read back wider.
         ending ? "max-w-3xl" : "max-w-xl",
       )}
@@ -133,11 +132,8 @@ export function BriefTalkTiles({
   );
   return (
     <div className="flex min-w-0 flex-col gap-6">
-      {/* « Dicter ou coller des notes »: one place on every screen, at the
-          right of the widest column (the Brief read back's). */}
-      {head && <div className="flex w-full max-w-3xl justify-end">{head}</div>}
       {column}
-      {ending && after ? <div className="pt-2">{after}</div> : null}
+      {ending && after ? <div className="mx-auto w-full max-w-3xl pt-2">{after}</div> : null}
     </div>
   );
 }

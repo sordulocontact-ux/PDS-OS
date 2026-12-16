@@ -1883,8 +1883,8 @@ dimensions » quitte l'écran (ses tables restent : `field_values`, `needs`, `pr
   (`panelModel`) ; une tuile se choisit, « Continuer » l'enregistre (`useTilesStep`). Pourquoi : `docs/DESIGN.md`
   « Conversation de brief ».
 - **Brief en conversation avec PO (14/12/2026, proto `brief-questions.html` v13, `.tickets/2026-12-14-brief-conversation/`).**
-  L'écran d'écriture du Brief de cadrage n'est plus la Planche de cartes : `page.tsx` (`writes`) rend `BriefNotes`
-  (« Dicter ou coller des notes », `readBriefNotes` inchangé) et `BriefTalkView`, une conversation sur le **moteur
+  L'écran d'écriture du Brief de cadrage n'est plus la Planche de cartes : `page.tsx` (`writes`) rend `BriefTalkView`
+  (le bouton « Dicter ou coller des notes », `BriefNotes` et `readBriefNotes` sont supprimés le 16/12/2026, Sacha : inutile), une conversation sur le **moteur
   commun** `lib/brief-talk/` (rien de propre au Cadrage) : `TalkQuestion` en données, `talkState` (fonction pure,
   `scripts/brief-talk.test.mjs`) calcule depuis les réponses enregistrées le récapitulatif, la liste des questions
   (obligatoires non comprises par PO, puis l'échéance facultative en dernier), l'état (`recap` / `question` / `end`),
@@ -1933,9 +1933,7 @@ dimensions » quitte l'écran (ses tables restent : `field_values`, `needs`, `pr
   rôle) puis `sendFramingBrief` (version écrite par le serveur, raison demandée si rien n'a changé). Le contrôle de
   complétude de `sendFramingBrief` est désormais `briefModel().missing` (plus `assessment.ready`). Éditeurs :
   `answerText` / `answerDate` / `answerMoney` / `answerMeasures`, `saveBriefConstraints`, `saveBriefNeeds`,
-  `assignRole` / `releaseRole` (`PersonPickerField` pour le mix et le mastering), `DeadlineEditor`. « Dicter ou
-  coller » = `readBriefNotes` → `analyseForFraming` (la lecture d'un échange : citation retrouvée, dates et montants
-  lus par le code, seulement les lignes vides, source « Vos notes »). Décision : `decideBrief` (valider, ou
+  `assignRole` / `releaseRole` (`PersonPickerField` pour le mix et le mastering), `DeadlineEditor`. Décision : `decideBrief` (valider, ou
   demander une modification avec ce qu'il faut modifier → `decide_framing_brief` avec `BRIEF_DIMENSIONS`).
 - **Version** (`buildBriefSnapshot`, `schema: 3`) : garde les six dimensions (lecteurs : Stratégie, demandes de
   correction, `framing_brief_answers` en SQL, anciens PDF) et ajoute `brief`, les lignes du formulaire telles
