@@ -14,10 +14,7 @@ import {
   ProductionPoint,
 } from "@/components/marketing/action/production-point";
 import { ObjectPage } from "@/components/marketing/plan/object-page";
-import {
-  ResultBanner,
-  StepResultProvider,
-} from "@/components/shell/module/result-banner";
+import { StepResultProvider } from "@/components/shell/module/result-banner";
 import { routes } from "@/lib/auth/redirects";
 import { actionLabel } from "@/lib/journey/marketing";
 import {
@@ -25,7 +22,10 @@ import {
   pointOfSlug,
   POINT_SLUGS,
 } from "@/lib/marketing/actions/href";
-import { LEGACY_POINTS, PRODUCTION_POINTS } from "@/lib/marketing/actions/kinds";
+import {
+  LEGACY_POINTS,
+  PRODUCTION_POINTS,
+} from "@/lib/marketing/actions/kinds";
 import { findAction, loadMarketingActions } from "@/lib/marketing/actions/load";
 import type { ActionPointKey } from "@/lib/marketing/actions/types";
 import { requireLaunchedProject } from "@/lib/projects/queries";
@@ -91,7 +91,6 @@ export default async function MarketingActionPage({
       }
     >
       <StepResultProvider>
-        <ResultBanner />
         {action.description && (
           <p className="text-[color:var(--text-secondary)]">
             {action.description}

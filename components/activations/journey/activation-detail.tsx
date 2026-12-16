@@ -1,10 +1,7 @@
 import type { ReactNode } from "react";
 
 import { MetricsSection } from "@/components/activations/metrics/metrics-section";
-import {
-  ResultBanner,
-  StepResultProvider,
-} from "@/components/shell/module/result-banner";
+import { StepResultProvider } from "@/components/shell/module/result-banner";
 import { PhaseStrip } from "@/components/ui/phase-strip";
 import { BlockerCallout } from "@/components/ui/blocker-callout";
 import { ToneCallout } from "@/components/ui/tone-callout";
@@ -145,7 +142,6 @@ export async function ActivationDetail({
             />
           </>
         )}
-        <ResultBanner />
         {gated ? (
           <>
             {/* What it waits for, each with where it is lifted. */}
@@ -202,18 +198,18 @@ export async function ActivationDetail({
             {!ownModule &&
               (part === "measure" || !part) &&
               (metrics.length > 0 ||
-              a.status === "done_declared" ||
-              readable.length > 0) && (
-              <MetricsSection
-                scope={scope}
-                metrics={metrics}
-                canWrite={canWrite}
-                canVerify={canValidate}
-                today={todayInParis()}
-                title={t.snapshot.listTitle}
-                readable={readable}
-              />
-            )}
+                a.status === "done_declared" ||
+                readable.length > 0) && (
+                <MetricsSection
+                  scope={scope}
+                  metrics={metrics}
+                  canWrite={canWrite}
+                  canVerify={canValidate}
+                  today={todayInParis()}
+                  title={t.snapshot.listTitle}
+                  readable={readable}
+                />
+              )}
           </>
         )}
         <Informations

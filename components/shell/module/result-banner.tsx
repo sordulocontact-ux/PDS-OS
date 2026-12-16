@@ -56,10 +56,10 @@ export function StepResultProvider({
 /**
  * After a successful write: the toast with the same verb as the button
  * (`done`, else `fallback`; `toast: false` for a gesture repeated many
- * times, the banner says it), and the banner in the step when the result
- * says what follows. When the viewer's next step is on another page
- * (`open`), it is opened at once and the banner goes with it (lot 3 of
- * Ibé's feedback). Safe outside a step: only the toast and the opening.
+ * times), and, only for a result said where it was made (`at`), the banner
+ * or line of that place. When the viewer's next step is on another page
+ * (`open`), it is opened at once (lot 3 of Ibé's feedback). Safe outside a
+ * step: only the toast and the opening.
  */
 export function usePublishResult() {
   const ctx = use(StepResult);
@@ -79,21 +79,24 @@ export function usePublishResult() {
       }
       const open = result.open;
       const away = open && pathOf(open.href) !== pathname ? open : null;
-      if (away && result.done) carried = { path: pathOf(away.href), result };
-      // Nothing opened: never « Étape ouverte pour vous » on the page where
-      // the person already is (audit des parcours du 29/11/2026).
-      else if (result.done) show?.({ ...result, open: undefined });
+      // Only a result said where it was made (`at`) keeps a banner or a line.
+      if (result.done && result.at) {
+        if (away) carried = { path: pathOf(away.href), result };
+        // Nothing opened: never « Étape ouverte pour vous » on the page where
+        // the person already is (audit des parcours du 29/11/2026).
+        else show?.({ ...result, open: undefined });
+      }
       if (away) router.push(away.href);
     },
     [show, router, pathname],
   );
 }
 
-/** The banner of the step's last gesture, if any (StepPanel's `flash`);
- * never one said where it was made (`at`, ResultLine). `at`: the banner of
- * one place's gestures only, on a page holding others (the negotiation
- * objective of a deal, beside its memo and its calls). */
-export function ResultBanner({ at }: { at?: string } = {}) {
+/** The banner of one place's gestures (`at`) on a page holding others (the
+ * negotiation objective of a deal, beside its memo and its calls), for a
+ * gesture whose toast is turned off. Every other gesture says its result by
+ * the toast alone (Sacha, 16/12/2026: the green banner told nothing more). */
+export function ResultBanner({ at }: { at: string }) {
   const ctx = use(StepResult);
   if (!ctx?.result?.done || ctx.result.at !== at) return null;
   return (
@@ -108,7 +111,7 @@ export function UnlessResultBanner({
   at,
   children,
 }: {
-  at?: string;
+  at: string;
   children: React.ReactNode;
 }) {
   const ctx = use(StepResult);
