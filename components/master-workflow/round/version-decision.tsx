@@ -98,6 +98,7 @@ export function ReopenMenu({
         {r.button}
       </Button>
       <FormDialog
+        size="compact"
         open={open}
         onOpenChange={setOpen}
         title={r.button}

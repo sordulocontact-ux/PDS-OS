@@ -47,7 +47,7 @@ export function LinksDialog({
       title={title}
       description={description}
       closeLabel={closeLabel}
-      size={links.length > 1 ? "wide" : "default"}
+      size={links.length > 1 ? "wide" : "compact"}
     >
       <ul className="flex flex-col gap-4">
         {links.map((link) => (

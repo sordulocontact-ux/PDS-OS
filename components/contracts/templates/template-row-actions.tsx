@@ -133,6 +133,7 @@ export function TemplateRowActions({
         />
       </FormDialog>
       <FormDialog
+        size="compact"
         open={open === "retire" || open === "refuse"}
         onOpenChange={(next) => !next && setOpen(null)}
         title={open === "refuse" ? t.refuseTitle : t.confirmRetireTitle}

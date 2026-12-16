@@ -53,6 +53,7 @@ export function DealMemoValidateNow({
           {t.circuit.page.validateButton}
         </Button>
         <DialogButton
+          compact
           label={t.changes.button}
           size="default"
           title={t.changes.title}

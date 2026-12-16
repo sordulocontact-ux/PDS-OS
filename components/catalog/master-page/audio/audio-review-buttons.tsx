@@ -41,6 +41,7 @@ export function AudioReviewButtons({
   return (
     <>
       <DialogButton
+        compact
         label={t.requestChanges}
         title={t.requestChangesTitle(label)}
       >

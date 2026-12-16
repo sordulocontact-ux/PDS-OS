@@ -60,6 +60,7 @@ export function ReceiptGestures({
     label: t.actions.dismiss,
     icon: IconBan,
     dialog: {
+      size: "compact",
       title: t.dismiss.title,
       description: t.dismiss.description,
       body: (closeDialog) => (

@@ -1517,6 +1517,12 @@ composant par motif, dans `components/ui/` (`docs/COMPOSANTS.md`) :
 > liste reste derrière le voile. En-tête sur une ligne (icône de type, nom, rattachement · taille · jour en gris,
 > « Ouvrir dans un nouvel onglet » et « Télécharger », filet, fermer), corps sur `--surface-sunken`. Il ne porte
 > aucun geste d'écriture : ceux-ci restent dans le « ⋯ » de la ligne.
+> **Confirmations et motifs en modale centrée** (Sacha, 16/12/2026 : une grande modale pour une confirmation ou une petite
+> information n'est pas claire) : `ConfirmDialog` et tout `ReasonForm` (un motif, deux boutons) s'ouvrent au centre
+> (`DialogContent size="compact"`, 520 px, en bas sur téléphone), jamais en panneau à droite, **y compris dans Finance** ;
+> `FormDialog size="compact"`, `DialogButton compact`, `RowActions dialog.size: "compact"`. Règle : **centré = ce qu'on confirme,
+> ce qu'on motive (un champ), ce qu'on lit d'un coup d'œil** ; **panneau à droite = ce qu'on remplit (2 champs ou plus) ou consulte
+> comme une fiche**. Même règle pour les formulaires à **un seul champ** (renommer une liste, ajouter à une liste, lien d'un call, réassigner un deal, jours d'avance, classe d'un fichier audio, format de contenu) et `LinksDialog` (16/12). Reste en panneau : les formulaires à deux champs ou plus et `ResponsibleForm` (liste de personnes longue).
 > Le verre centré ne reste que pour ⌘K, la visionneuse, l'aperçu d'un fichier, la présentation et le menu du
 > téléphone (`side="center"`). PO n'a plus de modale : il s'ouvre depuis sa bulle (« Bulle de PO », plus bas). Ce qui suit décrit le **style classique**, gardé derrière l'interrupteur de Réglages.
 

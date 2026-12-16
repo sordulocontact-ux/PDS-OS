@@ -69,6 +69,7 @@ export function AssignDealButton(props: {
         {t.change}
       </Button>
       <FormDialog
+        size="compact"
         open={open}
         onOpenChange={setOpen}
         title={t.assignTitle}

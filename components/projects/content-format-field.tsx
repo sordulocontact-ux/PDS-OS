@@ -72,7 +72,7 @@ export function ContentFormatField({
         open={creating !== null}
         onOpenChange={(open) => !open && setCreating(null)}
       >
-        <DialogContent closeLabel={t.contentFormatForm.close}>
+        <DialogContent closeLabel={t.contentFormatForm.close} size="compact">
           <DialogHeader>
             <DialogTitle>{t.contentFormatForm.title}</DialogTitle>
           </DialogHeader>

@@ -171,6 +171,7 @@ export function DealMemoNow({
       <>
         {read}
         <DialogButton
+          compact
           label={t.changes.button}
           size="default"
           title={t.changes.title}

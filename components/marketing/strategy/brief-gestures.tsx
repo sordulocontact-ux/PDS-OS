@@ -102,6 +102,7 @@ export function BriefDecide({
           {t.decide.validate}
         </Button>
         <DialogButton
+          compact
           label={t.decide.changes}
           title={t.decide.changes}
           size="default"

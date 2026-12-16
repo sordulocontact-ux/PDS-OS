@@ -31,6 +31,7 @@ export function DealObjectiveDecision({ dealId }: { dealId: string }) {
           {t.buttons.validate}
         </Button>
         <DialogButton
+          compact
           label={t.buttons.changes}
           size="default"
           title={t.changes.title}

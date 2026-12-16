@@ -40,6 +40,7 @@ export function IdentityDecision({
           {t.approve}
         </Button>
         <DialogButton
+          compact
           label={t.reject}
           title={t.rejectTitle}
           description={t.rejectBody}

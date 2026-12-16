@@ -110,6 +110,7 @@ export function RecommendationCard({
               )}
             </DialogButton>
             <DialogButton
+              compact
               label={t.ignore.open}
               title={t.ignore.title}
               description={t.ignore.body}

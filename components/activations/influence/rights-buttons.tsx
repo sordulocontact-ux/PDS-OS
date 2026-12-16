@@ -32,6 +32,7 @@ export function RightsButtons({
     label: string,
   ) => (
     <DialogButton
+      compact
       label={label}
       size="xs"
       variant={decision === "accepted" ? "default" : "ghost"}

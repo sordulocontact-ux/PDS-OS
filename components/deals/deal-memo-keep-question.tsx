@@ -85,6 +85,7 @@ export function DealMemoKeepQuestion({ dealId }: { dealId: string }) {
   const question = useMemoKeepQuestion(dealId);
   return (
     <FormDialog
+      size="compact"
       open={question !== null}
       onOpenChange={(open) => {
         if (!open) clearKeepRecipient();

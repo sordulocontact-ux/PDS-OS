@@ -23,6 +23,7 @@ export function DialogButton({
   title,
   description,
   wide = false,
+  compact = false,
   iconOnly = false,
   iconSize = "icon",
   children,
@@ -37,6 +38,8 @@ export function DialogButton({
   // ou modifier a la forme de la fiche »: no sentence under a modal's title).
   description?: string;
   wide?: boolean;
+  // A reason or a short question: the centred modal, not the side panel.
+  compact?: boolean;
   // Its icon alone, its label in a tooltip shown fast and to screen readers
   // (a list's tools, as the proto, Sacha 15/11/2026). Needs `icon`.
   iconOnly?: boolean;
@@ -74,7 +77,7 @@ export function DialogButton({
         title={title}
         description={description}
         closeLabel={fr.dialogs.close}
-        size={wide ? "wide" : "default"}
+        size={compact ? "compact" : wide ? "wide" : "default"}
       >
         {typeof children === "function" ? children(close) : children}
       </FormDialog>

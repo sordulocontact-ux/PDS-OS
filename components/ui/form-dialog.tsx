@@ -38,8 +38,9 @@ export function FormDialog({
   trigger?: React.ReactNode;
   // `wide`: a longer form laid out wider rather than taller.
   // `medium`: one column with room to breathe (a contact of the Réseau, a
-  // feedback). `document`: a document read beside its form.
-  size?: "default" | "medium" | "wide" | "document";
+  // feedback). `document`: a document read beside its form. `compact`: a
+  // confirmation or one reason, in the centred modal.
+  size?: "compact" | "default" | "medium" | "wide" | "document";
   // `stack` beside a document (the page's labels); a modal's by default.
   layout?: FormLayout;
   children: React.ReactNode;

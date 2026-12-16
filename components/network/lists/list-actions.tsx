@@ -171,6 +171,7 @@ export function ListActions({
       )}
       <RowActions label={t.listMenu} size="icon-lg" actions={menu} />
       <FormDialog
+        size="compact"
         open={open === "rename"}
         onOpenChange={(next) => setOpen(next ? "rename" : null)}
         title={t.rename.title}

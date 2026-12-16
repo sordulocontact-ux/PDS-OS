@@ -124,6 +124,7 @@ export function EvidenceActions({
       )}
       {canWithdraw && (
         <DialogButton
+          compact
           label={t.withdraw}
           size="xs"
           variant="ghost"

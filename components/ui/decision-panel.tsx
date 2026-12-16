@@ -133,7 +133,7 @@ export function DecisionPanel({
                 </Button>
               );
             return (
-              <DialogButton
+              <DialogButton compact
                 key={outcome.kind}
                 label={label}
                 title={label}
@@ -167,6 +167,7 @@ export function DecisionPanel({
                 label,
                 icon: IconXmark,
                 dialog: {
+                  size: "compact",
                   title: label,
                   body: (close) => (
                     <ReasonForm

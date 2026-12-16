@@ -79,6 +79,7 @@ export function ContentDecisionButtons({
     label: string,
   ) => (
     <DialogButton
+      compact
       label={label}
       size="xs"
       variant="ghost"
