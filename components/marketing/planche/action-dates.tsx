@@ -1,12 +1,12 @@
 "use client";
 
 import { IconChevronLeft, IconChevronRight } from "nucleo-sharp-essential";
+import { useId } from "react";
 
 import { FilterChip } from "@/components/ui/filter-chip";
 import { fieldLabelClass } from "@/components/ui/form-layout";
 import { IconAction } from "@/components/ui/icon-action";
 import { Input } from "@/components/ui/input";
-import { TimingSign } from "@/components/ui/planche/board-legend";
 import type { BoardLane } from "@/components/ui/planche/model";
 import { SegmentedControl } from "@/components/ui/segmented-control";
 import { marketingPlanche } from "@/lib/i18n/fr/marketing-planche";
@@ -31,23 +31,19 @@ export type DatesValue = {
 };
 
 /**
- * One day of an action in J-n of its release: ‹ › a day, the J-n, and the
- * day itself in the app's date field (typed or chosen in the calendar),
- * written back in J-n by the code. Without a release day, the J-n alone.
+ * One day of an action in J-n, for a release without a day: ‹ › a day and
+ * the J-n (there is no day to show it as). With a release day, the date
+ * field alone (DayField).
  */
 function DayStepper({
-  label,
   value,
   min = OFFSET_BOUNDS.min,
-  release,
   earlier,
   later,
   onChange,
 }: {
-  label: string;
   value: number;
   min?: number;
-  release: string | null;
   earlier: string;
   later: string;
   onChange: (offset: number) => void;
@@ -71,30 +67,67 @@ function DayStepper({
         size="icon-sm"
         onClick={() => step(1)}
       />
-      {release && (
-        <Input
-          type="date"
-          aria-label={t.sheet.dayField(label)}
-          className="w-auto min-w-40"
-          value={addDays(release, value)}
-          min={min > OFFSET_BOUNDS.min ? addDays(release, min) : undefined}
-          onChange={(e) =>
-            e.target.value &&
-            onChange(clamp(dayOffset(e.target.value, release), min))
-          }
-        />
-      )}
+    </div>
+  );
+}
+
+/**
+ * One day of an action as the app's date field alone (Sacha 16/12/2026:
+ * « mets que le sélecteur de date et c'est tout »), typed or chosen in its
+ * calendar, written back in J-n of its release by the code. Empty reads
+ * « À dater »; « Effacer » in the calendar (or the text erased) takes the
+ * day off, unless `required` (a period's end: it follows its start).
+ */
+function DayField({
+  label,
+  value,
+  min = OFFSET_BOUNDS.min,
+  release,
+  required = false,
+  onChange,
+}: {
+  label: string;
+  value: number | null;
+  min?: number;
+  release: string;
+  required?: boolean;
+  onChange: (offset: number | null) => void;
+}) {
+  const id = useId();
+  return (
+    <div className="flex flex-col gap-1.5">
+      <label htmlFor={id} className={fieldLabelClass}>
+        {label}
+      </label>
+      <Input
+        id={id}
+        type="date"
+        className="max-w-56"
+        placeholder={t.toDate}
+        required={required}
+        value={value === null ? "" : addDays(release, value)}
+        min={addDays(release, min)}
+        max={addDays(release, OFFSET_BOUNDS.max)}
+        onChange={(e) => {
+          if (e.target.value)
+            return onChange(clamp(dayOffset(e.target.value, release), min));
+          if (!required) onChange(null);
+        }}
+      />
     </div>
   );
 }
 
 /**
  * The days of an action in its panel (Ibé 09/12/2026): its sort — échéance,
- * lancement, période — drawn as on the Planche, then its day (« Date »),
- * or for a period its start and its end, each in J-n or as a day. Changing
- * the start keeps the end unless it would come before; a new period runs a
- * week (DEFAULT_PERIOD_DAYS) until stretched. `timing` null: a panel that
- * does not write the sort (its day only, as before 12/12/2026).
+ * lancement, période — in words (Sacha 16/12/2026: no drawn signs here, the
+ * legend under the Planche keeps them), then its day (« Date »), or for a
+ * period its start and its end, each in the date field alone (empty = « À
+ * dater »). Changing the start keeps the end unless it would come before; a
+ * new period runs a week (DEFAULT_PERIOD_DAYS) until stretched. A release
+ * without a day: the J-n, its arrows and its shortcuts, as before. `timing`
+ * null: a panel that does not write the sort (its day only, as before
+ * 12/12/2026).
  */
 export function ActionDates({
   value,
@@ -122,22 +155,12 @@ export function ActionDates({
           <SegmentedControl
             aria-label={t.sheet.timing}
             // The three on one line, at equal width, in the panel at its
-            // width and in the bottom sheet: narrower segments and signs.
+            // width and in the bottom sheet.
             fill
-            className="flex-nowrap [&_[data-segment]]:min-w-0 [&_[data-segment]]:px-1"
+            className="flex-nowrap [&_[data-segment]]:min-w-0"
             options={TIMING_KINDS.map((k) => ({
               value: k,
-              label: (
-                <span className="flex min-w-0 items-center">
-                  {/* The signs stick out of their box (the tick, the dot):
-                      a margin of their own keeps the roll's clip from
-                      cutting them. */}
-                  <span className="flex p-1">
-                    <TimingSign timing={k} small />
-                  </span>
-                  <span className="truncate">{t.timing[k]}</span>
-                </span>
-              ),
+              label: <span className="truncate">{t.timing[k]}</span>,
             }))}
             value={timing}
             onChange={(next) =>
@@ -150,50 +173,74 @@ export function ActionDates({
           />
         </div>
       )}
-      <div className="flex flex-col gap-2">
-        <span className={fieldLabelClass}>
-          {period ? t.sheet.start : t.sheet.date}
-        </span>
-        {offset !== null ? (
-          <DayStepper
+      {day ? (
+        <>
+          <DayField
             label={period ? t.sheet.start : t.sheet.date}
             value={offset}
             release={day}
-            earlier={t.sheet.earlier}
-            later={t.sheet.later}
             onChange={setStart}
           />
-        ) : (
-          <span className="text-[color:var(--text-secondary)]">{t.toDate}</span>
-        )}
-        <div className="flex flex-wrap gap-1.5">
-          {SHORTCUTS.map((j) => (
-            <FilterChip
-              key={j}
-              pressed={offset === j}
-              onClick={() => setStart(j)}
-            >
-              {t.jn(j)}
-            </FilterChip>
-          ))}
-          <FilterChip pressed={offset === null} onClick={() => setStart(null)}>
-            {t.toDate}
-          </FilterChip>
-        </div>
-      </div>
-      {period && offset !== null && (
-        <div className="flex flex-col gap-2">
-          <span className={fieldLabelClass}>{t.sheet.end}</span>
-          <DayStepper
-            label={t.sheet.end}
-            value={end ?? offset}
-            min={offset}
-            release={day}
-            earlier={t.sheet.endEarlier}
-            later={t.sheet.endLater}
-            onChange={(next) => onChange({ end: next })}
-          />
-        </div>
+          {period && offset !== null && (
+            <DayField
+              label={t.sheet.end}
+              value={end ?? offset}
+              min={offset}
+              release={day}
+              required
+              onChange={(next) => next !== null && onChange({ end: next })}
+            />
+          )}
+        </>
+      ) : (
+        <>
+          <div className="flex flex-col gap-2">
+            <span className={fieldLabelClass}>
+              {period ? t.sheet.start : t.sheet.date}
+            </span>
+            {offset !== null ? (
+              <DayStepper
+                value={offset}
+                earlier={t.sheet.earlier}
+                later={t.sheet.later}
+                onChange={setStart}
+              />
+            ) : (
+              <span className="text-[color:var(--text-secondary)]">
+                {t.toDate}
+              </span>
+            )}
+            <div className="flex flex-wrap gap-1.5">
+              {SHORTCUTS.map((j) => (
+                <FilterChip
+                  key={j}
+                  pressed={offset === j}
+                  onClick={() => setStart(j)}
+                >
+                  {t.jn(j)}
+                </FilterChip>
+              ))}
+              <FilterChip
+                pressed={offset === null}
+                onClick={() => setStart(null)}
+              >
+                {t.toDate}
+              </FilterChip>
+            </div>
+          </div>
+          {period && offset !== null && (
+            <div className="flex flex-col gap-2">
+              <span className={fieldLabelClass}>{t.sheet.end}</span>
+              <DayStepper
+                value={end ?? offset}
+                min={offset}
+                earlier={t.sheet.endEarlier}
+                later={t.sheet.endLater}
+                onChange={(next) => onChange({ end: next })}
+              />
+            </div>
+          )}
+        </>
       )}
     </>
   );

@@ -139,6 +139,8 @@ export function TilesQuestion({
             key: x.key,
             topic: x.topic,
             done: isAsked(x),
+            // Where the conversation is: back to it from an earlier one.
+            open: x === state.current,
           }))}
           current={q.key}
           label={w.tiles.progress}
@@ -171,7 +173,18 @@ export function TilesQuestion({
         )}
       </div>
       <div className="flex flex-col gap-2">
-      {screen?.body}
+      {screen &&
+        (screen.wide ? (
+          // Across the page (the Planche needs its days), the bar, the title
+          // and the row staying in the column (Sacha 16/12/2026: « la
+          // progress bar, je veux qu'elle ait la même taille tout le
+          // temps »): the column is centred in BriefTalkTiles' container.
+          <div className="ml-[calc(50%-50cqw)] w-[100cqw] max-w-none">
+            {screen.body}
+          </div>
+        ) : (
+          screen.body
+        ))}
       {!screen && rows.length > 0 && (
         <AnswerTiles
           label={m.title}

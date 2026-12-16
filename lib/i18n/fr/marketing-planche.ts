@@ -43,8 +43,7 @@ export const marketingPlanche = {
     end: "Fin",
     endEarlier: "Finir un jour plus tôt",
     endLater: "Finir un jour plus tard",
-    // The day itself, typed or chosen in the calendar (beside the J-n).
-    dayField: (what: string) => `${what}, en date`,
+    // A release without a day: the J-n by a day (ActionDates).
     earlier: "Un jour plus tôt",
     later: "Un jour plus tard",
     budget: "Budget estimé (€ HT)",

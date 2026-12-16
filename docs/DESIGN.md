@@ -1133,8 +1133,9 @@ demander si l'utilisateur en a besoin **pour agir** ; sinon, elle ne s'écrit pa
 
 **Brief de sortie (Sacha, 16/12/2026)** : d'abord un écran **« Décidé au Cadrage »** (une ligne courte par sujet, mêmes
 lignes à filets, une seule réponse « Oui, c'est ça », tant qu'aucune question n'est répondue ou passée), puis les
-questions, **le rétroplanning en dernière question** (la Planche, seul écran pleine largeur du moteur, « Précédente ·
-Continuer » sans « Passer »), le Brief relu et « Envoyer à ». La page s'ouvre en haut. Ceci remplace « Décidé au Cadrage
+questions, **le rétroplanning en dernière question** (la barre, le titre et « Précédente ·
+Continuer » sans « Passer » dans la colonne des questions, comme partout ; seule la Planche passe à la largeur de
+la page, sinon J+7 sort du cadre ; Sacha 16/12 : « la progress bar, je veux qu'elle ait la même taille tout le temps »), le Brief relu et « Envoyer à ». La page s'ouvre en haut. Ceci remplace « Décidé au Cadrage
 au-dessus de la première question » ci-dessous.
 
 **Deux présentations du même moteur, la présentation en tuiles est active (Sacha, 14/12/2026).** Après l'essai de la
