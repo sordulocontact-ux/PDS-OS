@@ -1,7 +1,11 @@
 import "server-only";
 
 import { createGroq } from "@ai-sdk/groq";
-import { transcribe as sdkTranscribe, type TranscriptionModel } from "ai";
+import {
+  NoTranscriptGeneratedError,
+  transcribe as sdkTranscribe,
+  type TranscriptionModel,
+} from "ai";
 
 import { groqTolerantFetch } from "@/lib/ai/groq-tolerant-fetch";
 import { isHallucination } from "@/lib/ai/silence";
@@ -95,18 +99,31 @@ async function transcribeOne(audio: Uint8Array): Promise<Transcription> {
   const { model, modelId } = resolveModel(env);
   const startedAt = performance.now();
 
-  const result = await sdkTranscribe({
-    model,
-    audio,
-    providerOptions: {
-      // verbose_json is what returns timed segments, needed for provenance.
-      groq: {
-        language: "fr",
-        responseFormat: "verbose_json",
-        timestampGranularities: ["segment"],
+  let result: Awaited<ReturnType<typeof sdkTranscribe>>;
+  try {
+    result = await sdkTranscribe({
+      model,
+      audio,
+      providerOptions: {
+        // verbose_json is what returns timed segments, needed for provenance.
+        groq: {
+          language: "fr",
+          responseFormat: "verbose_json",
+          timestampGranularities: ["segment"],
+        },
       },
-    },
-  });
+    });
+  } catch (error) {
+    // Whisper heard nothing (silent recording): not a provider failure. An
+    // empty transcript lets callers answer "nothing heard" (transcript_empty).
+    if (!NoTranscriptGeneratedError.isInstance(error)) throw error;
+    return {
+      transcript: { text: "", segments: [] },
+      provider: env.TRANSCRIPTION_PROVIDER,
+      model: modelId,
+      durationMs: Math.round(performance.now() - startedAt),
+    };
+  }
 
   // Last guard (a provider without segments): a text Whisper invents on
   // silence is no transcript at all (lib/ai/silence.ts).

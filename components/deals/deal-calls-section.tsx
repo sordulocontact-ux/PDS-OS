@@ -1,4 +1,5 @@
 import { JoinCallLink } from "@/components/calls/join-call-link";
+import { ContinueWithoutReportButton } from "@/components/calls/prep/continue-without-report-button";
 import { CancelExchangeButton } from "@/components/calls/prep/cancel-exchange-button";
 import { PlannedCallInPlace } from "@/components/calls/prep/planned-call-in-place";
 import {
@@ -9,8 +10,10 @@ import { DealCalls, dealCallMovable } from "@/components/deals/deal-calls";
 import { EditAccessProvider } from "@/components/projects/edit-access";
 import { NowFrame } from "@/components/shell/journey/now-card";
 import { PageSection } from "@/components/shell/page-section";
+import { routes } from "@/lib/auth/redirects";
 import { isUpcoming } from "@/lib/calls/format";
 import { callWhen } from "@/lib/calls/prep/dates";
+import { setDealStage } from "@/lib/deals/actions";
 import {
   dealCallToHold,
   nextDealCall,
@@ -75,6 +78,18 @@ export function DealCallsSection({
               when={callWhen(inPlace.occurredAt)}
             />
           </>
+        }
+        // Never a dead end (Sacha 16/12/2026): a recording nobody can
+        // transcribe (silent, provider down) must not hold the deal in
+        // « Contacté ». Its call took place: the negotiation may start
+        // (negotiation_needs_call is met), the recording stays on the call.
+        fallback={
+          deal.stage === "call_planned" && deal.canWrite ? (
+            <ContinueWithoutReportButton
+              go={setDealStage.bind(null, deal.id, "negotiation", null)}
+              href={routes.deal(deal.id)}
+            />
+          ) : undefined
         }
       />
     </EditAccessProvider>
