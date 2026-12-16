@@ -412,10 +412,14 @@ export function ProjectKindFields({
   );
 }
 
-/** The negotiator proposed: the business manager when there is only one. */
+/** The negotiator proposed (as organization_business_manager in SQL): the
+ * only business manager, else the only member who negotiates. */
 function onlyBusinessManager(
   negotiators: CollectiveContext["negotiators"],
 ): string | null {
   const managers = negotiators.filter((n) => n.role === "business_manager");
-  return managers.length === 1 ? managers[0].id : null;
+  if (managers.length === 1) return managers[0].id;
+  return managers.length === 0 && negotiators.length === 1
+    ? negotiators[0].id
+    : null;
 }

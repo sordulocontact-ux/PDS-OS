@@ -416,7 +416,7 @@ Historique des lots livrés : `docs/AVANCEMENT.md` (y ajouter chaque lot termin�
 - [ ] Repartir des tickets du 30/09 (dossier Drive « Tickets ») : **Cadrage intelligent**
       (6 dimensions, Plan du projet), puis **Juridique 08** (Récap Sortie, Release Readiness).
       Points à trancher : `docs/CONTEXTE-PROJET.md` § 2
-- [ ] **Prod à jour le 09/12/2026** : `main` = `00fe1e8e` (= `pre-prod` `ab678aa5` : tout le travail du 01 au 09/12, PDS Mic, deals, Juridique, Marketing par action) ; migrations jusqu'à `20261209100101` appliquées en prod et en pré-prod le 09/12 (à la demande de Sacha, commit sans le hook de lint). **Toute fusion dans `main` = vérifier la liste des migrations de prod** (`db push --dry-run`) : le 16/11, `main` déployée sans elles avait cassé la page Master. Reste (`LEGAL_LINK_KEY` et SMTP en place sur Vercel) : passages navigateur de
+- [ ] **Prod à jour le 16/12/2026** : `main` = `945dbc86` (= `pre-prod` : travail du 12 au 15/12, deals automatiques, spec SACEM de PDS, Répartition, bulletin), poussée aussi sur `Ibepds/pds-os` (push forcé le 16/12, accord de Sacha : son « Initial commit » remplacé) ; migrations jusqu'à `20261215160101` appliquées en prod et en pré-prod le 16/12. **Toute fusion dans `main` = vérifier la liste des migrations de prod** (`db push --dry-run`) : le 16/11, `main` déployée sans elles avait cassé la page Master. Reste (`LEGAL_LINK_KEY` et SMTP en place sur Vercel) : passages navigateur de
       l'équipe, question ACT-002 posée à Ibé, signature de PDS Éditions sur le bulletin SACEM
 - [ ] **Claude en prod** : `ANTHROPIC_API_KEY` + `LLM_PROVIDER=anthropic` posés sur Vercel le 10/11 (prod et
       préversions, sans `LLM_MODEL` → Haiku 5.5 par défaut) ; reste : mesurer durée, jetons, cache
