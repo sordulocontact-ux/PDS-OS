@@ -25,7 +25,7 @@ export const legalContracts = {
     remuneration: "Rémunération",
     "organisation.nom": "Nom de la structure",
     // The terms of a deal (its validated deal memo).
-    "deal.songwriting_split": "Splits auteur-compositeur",
+    "deal.songwriting_split": "Droits d'auteur et édition de l'artiste",
     "deal.master_split": "Part du master",
     "deal.royalties": "Royalties",
     "deal.advance": "Avance ou cachet",

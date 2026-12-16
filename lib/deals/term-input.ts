@@ -1,6 +1,7 @@
 // A term's value from its form, and back (BIZ 3). Client-safe: the same
 // field names as components/deals/term-value-fields.tsx. A split is edited
-// line by line, its value held by its form (components/deals/
+// line by line, the artist's rights field by field, their value held by
+// their form (components/deals/term-rights-fields.tsx, components/deals/
 // term-split-fields.tsx, lib/deals/term-split-input.ts).
 
 import type { TermFormat, TermValue } from "@/lib/deals/terms";
@@ -47,7 +48,7 @@ export function readTermValue(
       return label && value ? { label, text: value } : null;
     }
     case "parties":
-    case "split":
+    case "rights":
       return null;
   }
 }
@@ -78,7 +79,7 @@ export function termInputs(
       return { label: v.label, text: v.text };
     }
     case "parties":
-    case "split":
+    case "rights":
       return {};
   }
 }

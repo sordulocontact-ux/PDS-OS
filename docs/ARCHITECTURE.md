@@ -4733,6 +4733,45 @@ qui suit le décrit pour l'historique quand il en parle.
     dans la fiche, le contrat d'édition prévu au plan, « Pas d'accord nécessaire » ; sinon
     « À choisir ». Une répartition de la fiche du titre qui a un éditeur passe par l'éditeur
     (on ne sait pas qui il représente).
+  - *Brouillon, envoi et relance* (spécification PDS du 15/12/2026, § 5 et § 8, migration
+    `20261215140101_split_drafts_adapter`, test pgTAP `legal-split-drafts`) : rôle **`adapter`**
+    (« Adaptation », côté paroles : `isLyricRole`, choix Auteur·rice / Adaptateur·rice sous
+    « Qui a écrit les paroles ? » ; un adaptateur qui compose reste deux lignes,
+    `canMergeRoles` ; la fiche du titre le lit comme auteur, `title-split.ts`). Un **brouillon
+    s'enregistre sous 100 %** : « Reste à attribuer : N points » est calculé (`pointsOf`, éditeur
+    et cartes), jamais stocké (`share > 0` gardé) ; au-dessus, refus « N points en trop »
+    (`draftErrors`, `saveSplitDraft`, SQL `split_total_over_100`). **L'envoi** exige 100 % pile
+    et une adresse e-mail lisible pour chaque ayant droit hors PDS Éditions
+    (`lib/legal/splits/send-check.ts`, vérifié côté serveur par `missesOf` de `contact-emails.ts` avant
+    `propose_split_version`, qui garde `split_total_not_100`) : le bouton reste actif, l'essai
+    liste chaque manque ; une carte de brouillon dit « Pas dans le Réseau » / « Sans adresse
+    e-mail » (`SplitLine.reachable`). **Relance** (`remindSplitLink`, `RemindSplitButton` sous
+    la carte du lien) : le même lien renvoyé par e-mail (`emailContact` → `lib/email/send.ts`),
+    sans nouvelle version ; jamais deux relances à la même personne en moins de 24 h (vérifié
+    avant l'e-mail, puis `remind_split_confirmation`, événement `split.reminded`). Le « Relancer »
+    en `mailto:` de `PrivateLinkCard` n'est plus passé pour une répartition. L'empreinte des
+    versions (`split_version_content`) ne change pas.
+  - *Import du deal, « Issu du deal »* (spécification PDS du 15/12/2026, § 1 question 2, § 5, § 11 ;
+    migration `20261215160101_split_entries_from_deal`, test pgTAP `legal-split-deal-import`) :
+    `lib/legal/splits/deal-import.ts`. `loadDealPositions` lit, avec la session (RLS : un deal
+    illisible n'importe rien), le deal `music` non abandonné de chaque participation vivante d'un
+    titre du projet (`title_participations` → `deals.participation_id`) et son terme
+    `songwriting_split` (format `rights`, unités identiques à la Répartition : 1 000 000 = 100 %).
+    `withDealPositions` ne s'applique qu'à la **proposition initiale tirée des crédits** (ni
+    brouillon, ni version, ni parts complètes de la fiche du titre `fromTitle`, saisies par une
+    personne) : l'artiste (sa fiche du Réseau liée par `network_contacts.artist_id`, sinon son nom)
+    prend le rôle et la part du deal ; déjà crédité sur le titre (même contact ou même nom), c'est
+    sa ligne qui les prend, sans doublon, et le rôle du deal l'emporte ; rôle « À confirmer » → le
+    rôle de ses crédits, sinon « Paroles et musique ». Éditeur PDS → ligne PDS Éditions (`house`),
+    contact → cet éditeur, chacun représentant l'artiste avec la part éditoriale ; aucun ou « à
+    confirmer » → pas de ligne. Le statut du terme n'est jamais recopié (la confirmation reste celle
+    des ayants droit). L'origine vit dans `SplitLine.origin`, `CreatorDraft.fromDeal`,
+    `SplitDraft.publishersFromDeal`, puis `legal_split_entries.origin = 'deal'` (enregistrée par
+    `save_split_draft`) : l'étiquette `FromDealBadge` suit la ligne dans le brouillon et les
+    versions, **même si sa part est changée** ; elle tombe si une autre personne est choisie sur la
+    ligne. `split_version_content` (et l'empreinte) n'inclut pas l'origine. Dans une proposition,
+    les créateurs non représentés par l'éditeur du deal gardent ce que PDS OS sait de leur éditeur
+    (`draftOf` ne les dit « sans éditeur » que pour une version déjà écrite).
   - *Lot 6a, bulletin SACEM* (JUR-02, JUR-03, migration `20261024000401_sacem_checks`, test
     `legal-formalities`) : cinq sections numérotées (`FORMALITY_SECTIONS` : 1. Œuvre,
     2. Créateurs, 3. Éditeurs, 4. Répartition, 5. Exploitation ; plus de section
@@ -5832,6 +5871,16 @@ la personne (`/c/`). Migration `20261020070101_signed_returns.sql`, pgTAP `signe
   « Dossier validé » par personne et demi-heure (migration `20261110120101`). Les manques d'un
   participant ou d'un éditeur se disent sous leur champ, plus en ligne à part ; le refus de
   « Générer » compte « à compléter » et « à confirmer » séparément et mène au premier.
+- **Répartition confirmée avant le bulletin (spec PDS du 15/12/2026 § 9, migration
+  `20261215150101`)** : quand la feuille de Répartition du titre **dans le projet de la formalité**
+  a une version active (ni brouillon ni remplacée), `formality_missing` ajoute
+  `split_unconfirmed:<n>` (n réponses attendues, la ligne maison n'en attend aucune) ou
+  `split_disputed` tant qu'elle n'est pas `confirmed` ; `generate_formality_document` refuse donc.
+  Un titre sans Répartition proposée (aucune feuille, ou un brouillon) n'est pas retenu par cette
+  règle. Le trigger `z_formality_split_settle` sur `legal_split_versions` rejuge
+  (`formality_settle`) les formalités du titre à chaque changement d'état d'une version. À l'écran,
+  la ligne se dit en « 4. Répartition » avec « Ouvrir la Répartition » (`DossierSection`). Le choix
+  DEP/DR est en deux cartes côte à côte (`ChoiceCards`), libellés en toutes lettres (§ 6 de la spec).
 - **SACEM (JUR-24, JUR-26)** : `formality_missing` exige aussi le genre, un prénom ou un
   pseudonyme par créateur et la dénomination de chaque éditeur (migration `20261012100401`,
   dossiers non générés rejugés) ; l'IPI / COAD reste facultatif (un créateur non membre n'en a
@@ -9343,8 +9392,9 @@ Postes `business_manager` et `business`, permission `negotiate` : BIZ 1 (`202611
   des invités du Réseau ou par e-mail. Il ne s'ouvre que par la porte Calls (`/app/calls/<id>`, la porte
   projet le cherche par `project_id` et ne le trouve pas). « Préparer un call » (page du deal,
   `DealCallButton` → `createDealCall`, `planCall` avec `deal`) : le formulaire de call de Calls, ordre du
-  jour écrit par le code (`lib/deals/call-prep.ts` : où en est le deal, puis chaque terme non confirmé avec
-  ce qui a été dit) ; un deal « À contacter » passe à « Call prévu » par le même geste. Après le compte
+  jour écrit par le code (`lib/deals/call-prep.ts` : chaque terme non confirmé avec
+  ce qui a été dit ; plus de point « Où en est le deal », ni de phrase « Avec … et le manager de l'artiste », ni
+  d'« Autre horaire » : les créneaux libres suffisent, Sacha 15/12/2026) ; un deal « À contacter » passe à « Call prévu » par le même geste. Après le compte
   rendu, la route `extract` ne touche à aucun module du projet : `proposeFromDealCall`
   (`lib/deals/call-proposals.ts`) lit la transcription (donnée dans `<data>`, jamais une consigne,
   `lib/ai/instructions/deal-call-proposals.ts`) et écrit des **propositions** `deal_call_proposals`
@@ -9717,8 +9767,8 @@ Ibé : « 50 % du master, ça ne veut rien dire, il faudrait dire pour qui ». M
 - **Format `parties`** (`lib/deals/term-shares.ts`, schémas zod `termPartySchema`, `PartiesValue`) : chaque ligne nomme sa
   partie : `{ kind: "pds" }`, `{ kind: "artist", name }`, `{ kind: "contact", contactId, name }` (le Réseau, par son id, son nom
   gardé à côté pour qu'un memo relu le dise). **Exactement 100 %** (`FULL`), une partie une fois (`partyKey`), 12 lignes au plus
-  (`MAX_SHARES`), **aucun « reste » implicite**. Vaut pour la part du master ; la répartition auteur-compositeur (`split`)
-  garde le rôle de chaque ligne **et** nomme sa partie. Une valeur écrite avant le 02/12 se relit avec ses parties inconnues
+  (`MAX_SHARES`), **aucun « reste » implicite**. Vaut pour la part du master (la répartition auteur-compositeur, format
+  `split`, a été remplacée le 15/12 par le format `rights`, ci-dessous). Une valeur écrite avant le 02/12 se relit avec ses parties inconnues
   (`named: false`, `shareLines`), jamais perdue.
 - **Parties nommées par la base, pas par le formulaire** (`lib/deals/term-parties.ts`) : l'artiste vient du deal
   (`dealArtistName`), un contact est relu dans le Réseau avec la session de l'utilisateur (un contact qu'il ne voit pas est refusé).
@@ -9731,6 +9781,38 @@ Ibé : « 50 % du master, ça ne veut rien dire, il faudrait dire pour qui ». M
   et son PDF ; « Retirer le terme ». Tout code qui lisait `fr.deals.terms.labels[key]` passe par `termLabel`.
 - Interface : `TermDialog`, `TermValue`, `TermShareList`, `TermSplitFields`, `SplitPartyButton`, `TermProposalCard`.
   Test : `supabase/tests/deal-terms-parties.test.sql` (7).
+
+### Termes sans état, droits d'auteur de l'artiste (15/12/2026)
+
+Spec PDS du 15/12 (`docs/reunions/2026-12-15-specification-sacem-pds-mic.md`, § 4 et § 12) et Sacha (« l'état ne sert à rien »).
+Migration `20261215130101_deal_terms_written_and_rights.sql`, test `supabase/tests/deal-terms-rights.test.sql` (7).
+- **Plus d'état à choisir** : un terme est **écrit ou vide** (« À définir »). Ce qui confirme l'accord, c'est la réponse de la
+  contrepartie au deal memo. `setDealTerm({ dealId, key, value, proposalId? })` : une valeur écrit le terme avec l'état fixe
+  `WRITTEN_STATE` (`pds_proposal`), `null` le vide (« Effacer le terme » dans `TermForm`, toast « Terme effacé »). La colonne
+  `deal_terms.state` et ses quatre valeurs restent (rien de destructif) ; `isWritten(term)` remplace tout test sur
+  `confirmed`. Aucun état affiché (cartes, memo, PDF, PO, ordre du jour). `set_deal_stage` demande un terme **écrit** pour
+  l'accord de principe (il demandait `confirmed` : sans la migration aucun deal ne l'atteignait plus). L'ordre du jour d'un call
+  liste les termes **encore vides** (« Tous les termes sont écrits. »). `changedSince` (memo) compare les valeurs seules. Les
+  propositions de PO gardent leur `stance` dans `deal_call_proposals.term_state`, appliquées en terme écrit.
+- **`songwriting_split` = « Droits d'auteur et édition de l'artiste »**, format `rights` (`lib/deals/term-rights.ts`, saisie
+  `term-rights-input.ts`, `TermRightsFields`, lecture `TermRightsView`) : seulement la position de l'artiste, jamais toute la
+  répartition de l'œuvre. Valeur stockée (parts en unités, 1 000 000 = 100 points PHONO, deux décimales au plus = multiple de 100) :
+  `{ role: "author"|"composer"|"author_composer"|"arranger"|"adapter"|"to_confirm", creatorUnits: number,
+  publisher: {kind:"none"}|{kind:"pds"}|{kind:"contact",contactId,name}|{kind:"to_confirm"}, publisherUnits: number|null,
+  status: "provisional"|"to_confirm"|"validated" }`. `publisherUnits` facultatif, `null` si `publisher.kind = "none"`.
+  « Reste à attribuer » = `rightsRest` (100 − créateur − éditorial), calculé, jamais stocké, affiché « Non attribué »,
+  jamais donné à PDS ni à l'artiste. Sous 100 : jamais bloqué ; au-dessus : refusé dans le formulaire, par l'action
+  (`rightsRefusal`) **et** par `set_deal_term` (`term_share_over`), avec les points de trop. L'éditeur « Autre » est un contact du
+  Réseau (`PersonPickerField`), nommé par la base (`withPartyNames`). Le statut est **dans la valeur**, pas dans `state`, et
+  s'affiche comme état de la carte (`rightsStatusTone`). Les valeurs écrites avant (répartition par partie et rôle, ou par rôle)
+  sont **converties à la lecture** (`rightsRead`) : la ligne de l'artiste (ou la seule ligne sans partie), la ligne éditeur
+  (PDS, un contact, sinon « à confirmer »), statut Prévisionnel ; les lignes des autres auteurs sont laissées au Juridique.
+  PO lit dans un call la ligne de l'artiste (son rôle) et celle de son éditeur (`rightsOf`, `term-from-call.ts`).
+  Importé dans la Répartition du titre, lignes « Issu du deal » (lot L2, § 8 sexies, `lib/legal/splits/deal-import.ts`).
+- **Décisions prises sans la spec** : la part de l'artiste est obligatoire pour écrire le terme (sans elle, il reste « À
+  définir ») ; la part éditoriale n'a pas de champ quand l'éditeur est « Aucun » ; « À confirmer » comme éditeur garde une part
+  éditoriale possible ; une conversion de pourcentage de catégorie (point à confirmer du § 12) n'est pas faite : tout est en
+  points sur 100.
 
 ### Lecture du call (PO) (02/12/2026)
 
@@ -9831,6 +9913,17 @@ Règles : `docs/CONTEXTE-PROJET.md` « PDS MIC : nouveau processus » ; ticket `
 
 Règles : `docs/CONTEXTE-PROJET.md` « PDS MIC : deals automatiques » (Ibé 09/12, D8 et D9 ; décisions de Sacha du 11/12).
 Migration `20261212100101_participation_deals_automatic.sql`, test `supabase/tests/deals-automatic.test.sql`.
+
+**« Négocié par » à la création d'un collectif (Sacha, 15/12/2026).** Avec deux business managers (cas de la pré-prod),
+la règle « un seul business manager » ne confiait les deals à personne et rien ne le disait. `create_collective_project`
+prend `p_deal_negotiator` (dernier paramètre, facultatif ; `check_deal_assignee` : un membre qui négocie, sinon
+`assignee_cannot_negotiate`), posé pour la transaction dans le réglage `pds.deal_negotiator` ; `open_participation_deal`
+confie le deal à `p_assignee`, sinon à ce négociateur, sinon au business manager. Le négociateur est prévenu une fois,
+jamais le business manager entre-temps. Formulaire : `OptionSelect` « Négocié par » (`collectiveContext.negotiators`,
+`list_deal_negotiators`), pré-rempli quand il n'y a qu'un business manager. Une fois créé, l'action renvoie `deals`
+(nombre, négociateur commun) au lieu de rediriger, et le formulaire affiche le toast « 2 deals ouverts, confiés à … »
+(« à confier » sans négociateur) avec « Voir les deals ». Migration `20261215110101_collective_deal_negotiator.sql`,
+test `supabase/tests/collective-deal-negotiator.test.sql`.
 
 - **Ouverture** : trigger `z_open_deal` (`after insert on title_participations`) → `open_participation_deal(participation,
   assignee?, notify?)` (interne, security definer : le droit est celui du geste qui ajoute l'artiste,

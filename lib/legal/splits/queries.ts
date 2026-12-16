@@ -6,6 +6,12 @@ import { siteUrl } from "@/lib/auth/site-url";
 import { unsealLinkToken } from "@/lib/legal/forms/link-seal";
 import { readInventoryRows } from "@/lib/legal/inventory-rows";
 import type { PublishingHint } from "@/lib/legal/splits/draft";
+import { contactEmails } from "@/lib/legal/splits/contact-emails";
+import {
+  dealContactIds,
+  loadDealPositions,
+  withDealPositions,
+} from "@/lib/legal/splits/deal-import";
 import { loadPublishingHints } from "@/lib/legal/splits/hints";
 import {
   splitRoleOf,
@@ -43,6 +49,12 @@ export type SplitLine = {
   // represents, and whether it is the house (PDS Éditions: the team, no link).
   represents: number[] | null;
   house: boolean;
+  // Whether its contact has an address the viewer may read (the link can be
+  // e-mailed); unset where it was not read.
+  reachable?: boolean;
+  // « Issu du deal » (spec PDS of 15/12/2026, § 5): the line came from the
+  // artist's deal (lib/legal/splits/deal-import.ts), kept in its versions.
+  origin?: "deal" | null;
   confirmation: {
     state: ConfirmationState;
     at: string | null;
@@ -98,7 +110,7 @@ export async function loadSplits(
   access: Access,
 ): Promise<TitleSplit[]> {
   const supabase = await createClient();
-  const [rows, sheets, instrumentals] = await Promise.all([
+  const [rows, sheets, instrumentals, dealPositions] = await Promise.all([
     readInventoryRows(
       project.id,
       project.masters,
@@ -115,6 +127,10 @@ export async function loadSplits(
         "id",
         project.masters.map((m) => m.id),
       ),
+    loadDealPositions(
+      project.id,
+      project.masters.map((m) => m.id),
+    ),
   ]);
   const instrumentalIds = new Set(
     (instrumentals.data ?? []).filter((m) => m.instrumental).map((m) => m.id),
@@ -136,7 +152,7 @@ export async function loadSplits(
           supabase
             .from("legal_split_entries")
             .select(
-              "id, version_id, position, name, role, share, contact_id, credit_id, represents, house",
+              "id, version_id, position, name, role, share, contact_id, credit_id, represents, house, origin",
             )
             .in("version_id", versionIds)
             .order("position"),
@@ -218,6 +234,7 @@ export async function loadSplits(
         creditId: e.credit_id,
         represents: e.represents,
         house: e.house,
+        origin: e.origin === "deal" ? ("deal" as const) : null,
         confirmation: answerOf.get(e.id) ?? NO_ANSWER,
       })),
   });
@@ -259,21 +276,43 @@ export async function loadSplits(
       ...(entries.data ?? []).flatMap((e) =>
         e.contact_id ? [e.contact_id] : [],
       ),
+      ...dealContactIds(dealPositions),
     ]),
   ];
-  const hints = await loadPublishingHints(project.id, contactIds);
+  const titleLinesOf = new Map(
+    rows.titles.map((m) => [
+      m.id,
+      titlePublishingLines(rows.splitsOf.get(m.id) ?? []),
+    ]),
+  );
+  const [hints, emails] = await Promise.all([
+    loadPublishingHints(project.id, contactIds),
+    contactEmails(supabase, [
+      ...contactIds,
+      ...[...titleLinesOf.values()].flatMap((lines) =>
+        (lines ?? []).flatMap((l) => (l.contactId ? [l.contactId] : [])),
+      ),
+    ]),
+  ]);
+  // Whether each line's link can be e-mailed (spec PDS of 15/12/2026, § 5).
+  const reach = (lines: SplitLine[]): SplitLine[] =>
+    lines.map((l) => ({
+      ...l,
+      reachable: l.contactId ? emails.has(l.contactId) : false,
+    }));
 
   return rows.titles.map((master): TitleSplit => {
     const sheet = (sheets.data ?? []).find((s) => s.master_id === master.id);
     const theirs = (versions.data ?? [])
       .filter((v) => v.sheet_id === sheet?.id)
-      .map(view);
+      .map(view)
+      .map((v) => ({ ...v, lines: reach(v.lines) }));
     const draft = theirs[0]?.status === "draft" ? theirs[0] : null;
     const active =
       theirs.find((v) => v.status !== "draft" && v.status !== "superseded") ??
       null;
 
-    const titleLines = titlePublishingLines(rows.splitsOf.get(master.id) ?? []);
+    const titleLines = titleLinesOf.get(master.id) ?? null;
     // A publisher on the title's page does not say whom it represents: the
     // team says it in the editor.
     const fromTitle =
@@ -283,26 +322,33 @@ export async function loadSplits(
       title: master.title,
       active,
       draft,
-      proposal: fromTitle
-        ? titleLines.map((line) => ({
-            id: null,
-            ...line,
-            creditId: null,
-            represents: null,
-            house: false,
-            confirmation: NO_ANSWER,
-          }))
-        : creatorsOf(master.id).map((c) => ({
-            id: null,
-            name: c.name,
-            role: c.role,
-            units: 0,
-            contactId: c.contactId,
-            creditId: c.creditId,
-            represents: null,
-            house: false,
-            confirmation: NO_ANSWER,
-          })),
+      proposal: reach(
+        fromTitle
+          ? titleLines.map((line) => ({
+              id: null,
+              ...line,
+              creditId: null,
+              represents: null,
+              house: false,
+              confirmation: NO_ANSWER,
+            }))
+          : // The artists' deals fill their position, only while
+            // nothing is written for the title (never overwritten).
+            withDealPositions(
+              creatorsOf(master.id).map((c) => ({
+                id: null,
+                name: c.name,
+                role: c.role,
+                units: 0,
+                contactId: c.contactId,
+                creditId: c.creditId,
+                represents: null,
+                house: false,
+                confirmation: NO_ANSWER,
+              })),
+              draft || active ? [] : (dealPositions.get(master.id) ?? []),
+            ),
+      ),
       fromTitle,
       instrumental: instrumentalIds.has(master.id),
       hints,

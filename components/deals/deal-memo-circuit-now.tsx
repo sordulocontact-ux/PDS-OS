@@ -92,12 +92,15 @@ export function DealMemoCircuitNow({
   dealId,
   page,
   toCheck,
+  written,
   objective,
 }: {
   dealId: string;
   page: MemoPage;
   // The terms PO read in the calls, still to check.
   toCheck: number;
+  // The keys of the terms written in « Négociation » (not « à définir »).
+  written: string[];
   objective: DealObjective | null;
 }) {
   const { step, memo } = page;
@@ -115,6 +118,7 @@ export function DealMemoCircuitNow({
           again={step.again}
           motif={<Motif page={page} />}
           toCheck={toCheck}
+          written={written}
           poRead={memo === null}
           said={page.said.toDirection}
         />

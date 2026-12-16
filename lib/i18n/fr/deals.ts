@@ -137,7 +137,7 @@ export const deals = {
     // A term still to define, its empty slot (FactSlot).
     define: "Définir",
     labels: {
-      songwriting_split: "Splits auteur-compositeur",
+      songwriting_split: "Droits d'auteur et édition de l'artiste",
       master_split: "Part du master",
       royalties: "Royalties",
       advance: "Avance ou cachet",
@@ -162,13 +162,9 @@ export const deals = {
       paid_media: "Paid media et whitelisting",
       obligations: "Annulation et reporting",
     } as Record<string, string>,
+    // A term is written or empty (Sacha 15/12/2026: no state to choose,
+    // the counterpart's answer to the deal memo confirms): its empty slot.
     states: {
-      // Who proposed it does not matter on screen (Sacha 02/12/2026: « c'est
-      // une proposition, si ça change ça change »): one word for both; the
-      // base keeps which side spoke.
-      pds_proposal: "Proposition",
-      counter_proposal: "Proposition",
-      confirmed: "Confirmé",
       to_define: "À définir",
     },
     money: {
@@ -181,7 +177,6 @@ export const deals = {
     edit: "Modifier",
     editTitle: (label: string) => `Modifier : ${label}`,
     fields: {
-      state: "État",
       value: "Valeur",
       text: "Ce qui est négocié",
       percent: "Part (%)",
@@ -289,12 +284,8 @@ export const deals = {
     waitDirection: "En attente de la direction : valider l'accord de principe.",
     // The terms the direction validates, recalled above its button (UX test
     // of 12/11/2026: never validate what one has not read).
-    recap: "Termes confirmés",
-    recapNone: "Aucun terme confirmé pour l'instant.",
-    recapOthers: (count: number) =>
-      count === 1
-        ? "1 autre terme n'est pas confirmé."
-        : `${count} autres termes ne sont pas confirmés.`,
+    recap: "Termes négociés",
+    recapNone: "Aucun terme écrit pour l'instant.",
     // A stopped deal (UX test of 12/11/2026, PDS MIC 04/12/2026): how it
     // ended, its reason if any, final, and what to do.
     abandonedTitle: {
@@ -458,8 +449,7 @@ export const deals = {
       (proposals > 0
         ? `, ${proposals} proposition${proposals > 1 ? "s" : ""} de PO à vérifier sur la page du deal.`
         : "."),
-    term: (label: string, value: string, state: string) =>
-      `${label} : ${value} (${state}).`,
+    term: (label: string, value: string) => `${label} : ${value}.`,
   },
   done: {
     created: "Deal créé",
@@ -515,14 +505,15 @@ export const deals = {
     negotiationNeedsCall:
       "La négociation commence après un call : attendez que le call prévu ait eu lieu.",
     agreementNeedsTerms:
-      "Confirmez au moins un terme avant de proposer l'accord de principe.",
+      "Écrivez au moins un terme avant de proposer l'accord de principe.",
     contractNotSigned:
       "Le deal passe à « Signé » quand son contrat est signé : faites signer le contrat d'abord.",
     noAgreementPending: "Aucun accord de principe n'attend de décision.",
     reasonRequired: "Dites pourquoi.",
     nextActionUnchanged: "Rien n'a changé.",
     termUnchanged: "Ce terme n'a pas changé.",
-    termValueRequired: "Donnez une valeur, ou choisissez « À définir ».",
+    termValueRequired: "Donnez une valeur, ou effacez le terme.",
+    termShareOver: "Le total dépasse 100 points.",
     termUnknown: "Ce terme n'existe pas pour ce type de deal.",
     textTooLong: "Le texte est trop long.",
   },

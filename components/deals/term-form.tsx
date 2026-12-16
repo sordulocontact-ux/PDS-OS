@@ -3,43 +3,44 @@
 import { useState, type ReactNode } from "react";
 
 import { FormMessage } from "@/components/auth/form-message";
+import { TermRightsFields } from "@/components/deals/term-rights-fields";
 import { TermSplitFields } from "@/components/deals/term-split-fields";
 import { TermValueFields } from "@/components/deals/term-value-fields";
-import { ChipChoice } from "@/components/ui/chip-choice";
 import { DialogFormActions } from "@/components/ui/dialog-form-actions";
 import { FormRows } from "@/components/ui/form-row";
 import { useWriteSubmit } from "@/components/ui/use-write-submit";
 import { setDealTerm } from "@/lib/deals/term-actions";
 import { termLabel } from "@/lib/deals/term-format";
 import { readTermValue } from "@/lib/deals/term-input";
+import type { RightsValue } from "@/lib/deals/term-rights";
+import {
+  draftOf,
+  rightsFromDraft,
+  type RightsErrors,
+} from "@/lib/deals/term-rights-input";
 import {
   sharesFromRows,
   sharesMessage,
   startRows,
-  type SplitFormat,
 } from "@/lib/deals/term-split-input";
-import {
-  TERM_STATES,
-  type DealTerm,
-  type TermState,
-  type TermValue,
-} from "@/lib/deals/terms";
+import type { DealTerm, TermValue } from "@/lib/deals/terms";
 import { dealTerms } from "@/lib/i18n/fr/deal-terms";
 import { deals } from "@/lib/i18n/fr/deals";
 
 const fr = { dealTerms, deals };
 
-const isSplit = (format: DealTerm["format"]): format is SplitFormat =>
-  format === "parties" || format === "split";
-
 /**
- * « Modifier » a term of a deal (BIZ 3): its state first (proposed by PDS,
- * counter-proposal, confirmed, to define), then its value in its format,
- * prefilled with the current one — a split line by line, each party named
- * (TermSplitFields). A missing or wrong value turns red at the first try
- * with its reason; « À définir » needs none. Opened on a proposal of PO
- * (BIZ 6): `term` carries the proposed value and state, `source` the
- * passage it was read in (proto fiche `term`), saving applies `proposalId`.
+ * « Modifier » a term of a deal (BIZ 3): its value in its format, prefilled
+ * with the current one — a split line by line, each party named
+ * (TermSplitFields), the artist's rights field by field (TermRightsFields).
+ * No state to choose since 15/12/2026 (Sacha: what confirms an agreement
+ * is the counterpart's answer to the deal memo): a term is written, or
+ * emptied by « Effacer le terme ». A missing or wrong value turns red at
+ * the first try, once, under its field; a message under the form counts
+ * the fields only when several are missing (docs/DESIGN.md « Manques à la
+ * validation »). Opened on a proposal of PO (BIZ 6): `term` carries the
+ * proposed value, `source` the passage it was read in (proto fiche
+ * `term`), saving applies `proposalId`.
  */
 export function TermForm({
   dealId,
@@ -58,15 +59,20 @@ export function TermForm({
   onDone: () => void;
 }) {
   const t = fr.deals.terms;
-  const [state, setState] = useState<TermState>(
-    term.state === "to_define" ? "pds_proposal" : term.state,
-  );
   const [rows, setRows] = useState(() =>
-    isSplit(term.format) ? startRows(term.format, term.value, artist) : [],
+    term.format === "parties" ? startRows("parties", term.value, artist) : [],
+  );
+  const [draft, setDraft] = useState(() =>
+    draftOf(term.format === "rights" ? (term.value as RightsValue) : null),
   );
   const [problem, setProblem] = useState<string | null>(null);
+  const [rightsErrors, setRightsErrors] = useState<RightsErrors>({});
   const { pending, error, run } = useWriteSubmit(onDone, fr.deals.done.term);
+  const clear = useWriteSubmit(onDone, fr.dealTerms.cleared);
   const label = termLabel(term);
+  const missing = Object.keys(rightsErrors).length;
+  // Emptied only from the term as the deal has it, not from PO's reading.
+  const clearable = term.state !== "to_define" && !proposalId;
 
   return (
     <form
@@ -78,59 +84,51 @@ export function TermForm({
         event.preventDefault();
         let value: TermValue | null = null;
         let refused: string | null = null;
-        if (state !== "to_define" && isSplit(term.format)) {
-          const read = sharesFromRows(term.format, rows);
+        let errors: RightsErrors = {};
+        if (term.format === "parties") {
+          const read = sharesFromRows("parties", rows);
           if ("problem" in read) refused = sharesMessage(read.problem);
           else value = read.value;
-        } else if (state !== "to_define") {
+        } else if (term.format === "rights") {
+          const read = rightsFromDraft(draft);
+          if ("errors" in read) errors = read.errors;
+          else value = read.value;
+        } else {
           value = readTermValue(term.format, new FormData(event.currentTarget));
           if (value === null) refused = fr.deals.errors.termValueRequired;
         }
         setProblem(refused);
-        if (refused) {
+        setRightsErrors(errors);
+        if (refused || Object.keys(errors).length > 0) {
           event.currentTarget
-            .querySelector<HTMLElement>("[data-term-value] input, textarea")
+            .querySelector<HTMLElement>(
+              "[data-term-value] :is(input, textarea, button)",
+            )
             ?.focus();
           return;
         }
-        run(() =>
-          setDealTerm({ dealId, key: term.key, state, value, proposalId }),
-        );
+        run(() => setDealTerm({ dealId, key: term.key, value, proposalId }));
       }}
     >
       {source}
-      <FormRows>
-        <ChipChoice
-          name="state"
-          legend={t.fields.state}
-          required
-          fill
-          // « Proposition » once: its side kept as the term had it.
-          options={TERM_STATES.filter((value) =>
-            value === "pds_proposal"
-              ? state !== "counter_proposal"
-              : value === "counter_proposal"
-                ? state === "counter_proposal"
-                : true,
-          ).map((value) => ({
-            value,
-            label: t.states[value],
-          }))}
-          value={state}
-          onChange={(value) => value && setState(value)}
-        />
-        {state !== "to_define" &&
-          (isSplit(term.format) ? (
-            <div data-term-value>
-              <TermSplitFields
-                id={`term-${term.key}`}
-                format={term.format}
-                rows={rows}
-                onChange={setRows}
-                artist={artist}
-                error={problem ?? undefined}
-              />
-            </div>
+      <div data-term-value>
+        <FormRows>
+          {term.format === "parties" ? (
+            <TermSplitFields
+              id={`term-${term.key}`}
+              format="parties"
+              rows={rows}
+              onChange={setRows}
+              artist={artist}
+              error={problem ?? undefined}
+            />
+          ) : term.format === "rights" ? (
+            <TermRightsFields
+              id={`term-${term.key}`}
+              draft={draft}
+              onChange={setDraft}
+              errors={rightsErrors}
+            />
           ) : (
             <TermValueFields
               id={`term-${term.key}`}
@@ -139,14 +137,32 @@ export function TermForm({
               label={label}
               error={problem ?? undefined}
             />
-          ))}
-      </FormRows>
-      {problem && <FormMessage kind="error">{problem}</FormMessage>}
-      {error && <FormMessage kind="error">{error}</FormMessage>}
+          )}
+        </FormRows>
+      </div>
+      {missing > 1 && (
+        <FormMessage kind="error">
+          {fr.dealTerms.errors.missingCount(missing)}
+        </FormMessage>
+      )}
+      {(error ?? clear.error) && (
+        <FormMessage kind="error">{error ?? clear.error}</FormMessage>
+      )}
       <DialogFormActions
-        pending={pending}
+        pending={pending || clear.pending}
         submitLabel={t.save}
         onCancel={onDone}
+        secondary={
+          clearable
+            ? {
+                label: fr.dealTerms.clear,
+                onClick: () =>
+                  clear.run(() =>
+                    setDealTerm({ dealId, key: term.key, value: null }),
+                  ),
+              }
+            : undefined
+        }
       />
     </form>
   );

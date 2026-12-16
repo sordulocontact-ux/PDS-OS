@@ -8,11 +8,12 @@ import { routes } from "@/lib/auth/redirects";
 import { settleProposal } from "@/lib/deals/call-settle";
 import { dealFailure } from "@/lib/deals/errors";
 import { withPartyNames } from "@/lib/deals/term-parties";
+import { rightsRefusal } from "@/lib/deals/term-rights-input";
 import { MIN_SHARES, sharesProblem } from "@/lib/deals/term-shares";
 import { sharesMessage } from "@/lib/deals/term-split-input";
 import {
-  TERM_STATES,
   TERM_VALUES,
+  WRITTEN_STATE,
   isCustomTermKey,
   newCustomTermKey,
   termOf,
@@ -27,10 +28,11 @@ import type { WriteResult } from "@/lib/utils/write-result";
 
 const t = deals;
 
+// A value writes the term, null empties it (« À définir »): no state is
+// chosen since 15/12/2026, a written term is stored WRITTEN_STATE.
 const input = z.object({
   dealId: z.uuid(),
   key: z.string().min(1).max(40),
-  state: z.enum(TERM_STATES),
   value: z.unknown(),
   // The proposal of PO this form applies (BIZ 6).
   proposalId: z.uuid().nullish(),
@@ -38,9 +40,11 @@ const input = z.object({
 export type DealTermInput = z.input<typeof input>;
 
 /** Why a value is refused: a split says what is wrong with it (« il manque
- * 10 % »), any other value is invalid. */
+ * 10 % »), the artist's rights their excess (« 12,5 points de trop »), any
+ * other value is invalid. */
 function refusal(format: TermFormat, raw: unknown): string {
-  if (format !== "parties" && format !== "split") return t.errors.invalid;
+  if (format === "rights") return rightsRefusal(raw) ?? t.errors.invalid;
+  if (format !== "parties") return t.errors.invalid;
   const shares = z
     .object({
       shares: z.array(
@@ -64,8 +68,8 @@ function refusal(format: TermFormat, raw: unknown): string {
 
 /** « Modifier un terme » (BIZ 3): a term of the deal's kind or one a person
  * added (`custom_…`), its value of its format, a split's parties named by
- * the database; « À définir » drops it (a term added is then gone). The
- * database decides who writes and keeps the history. */
+ * the database; no value (« Effacer ») drops it (a term added is then
+ * gone). The database decides who writes and keeps the history. */
 export async function setDealTerm(raw: DealTermInput): Promise<WriteResult> {
   await requireApproved();
   const p = input.safeParse(raw);
@@ -81,8 +85,9 @@ export async function setDealTerm(raw: DealTermInput): Promise<WriteResult> {
   const term = termOf(kind.data, p.data.key);
   if (!term) return { ok: false, error: t.errors.termUnknown };
 
+  const written = p.data.value !== null && p.data.value !== undefined;
   let value: Json | null = null;
-  if (p.data.state !== "to_define") {
+  if (written) {
     const parsed = TERM_VALUES[term.format].safeParse(p.data.value);
     if (!parsed.success)
       return { ok: false, error: refusal(term.format, p.data.value) };
@@ -99,7 +104,7 @@ export async function setDealTerm(raw: DealTermInput): Promise<WriteResult> {
     p_deal_id: p.data.dealId,
     p_term_key: term.key,
     p_value: value,
-    p_state: p.data.state,
+    p_state: written ? WRITTEN_STATE : "to_define",
   });
   if (error) return { ok: false, error: dealFailure("setDealTerm", error) };
   if (p.data.proposalId) {
@@ -112,10 +117,12 @@ export async function setDealTerm(raw: DealTermInput): Promise<WriteResult> {
   }
   revalidatePath(routes.deal(p.data.dealId));
   const done = isCustomTermKey(term.key)
-    ? p.data.state === "to_define"
+    ? !written
       ? dealTerms.custom.removed
       : dealTerms.custom.saved
-    : t.done.term;
+    : written
+      ? t.done.term
+      : dealTerms.cleared;
   return { ok: true, done };
 }
 
@@ -136,7 +143,6 @@ export async function addCustomDealTerm(
   return setDealTerm({
     dealId: p.data.dealId,
     key: newCustomTermKey(),
-    state: "confirmed",
     value: { label: p.data.label, text: p.data.text },
   }).then((result) =>
     result.ok ? { ...result, done: dealTerms.custom.done } : result,

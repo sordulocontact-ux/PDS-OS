@@ -259,7 +259,12 @@ export type CreateProjectState =
       values?: FormValues;
     }
   // Saved from a side panel (intent=dialog), or edited: the page stays.
-  | { status: "saved"; project: { id: string; title: string } };
+  | {
+      status: "saved";
+      project: { id: string; title: string };
+      // A collective's deals opened at its creation (toast).
+      deals?: { count: number; negotiator: string | null } | null;
+    };
 
 export const idleCreateProjectState: CreateProjectState = { status: "idle" };
 

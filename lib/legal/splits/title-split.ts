@@ -15,7 +15,9 @@ export type ConfirmedSplit = {
   confirmedSince: string | null;
   lines: Array<{
     name: string;
-    role: SplitRole;
+    // The title's page knows no adapter: one who adapted the words shows as
+    // their author there (lib/catalog/master/adopt-split-actions.ts).
+    role: Exclude<SplitRole, "adapter">;
     units: number;
     contactId: string | null;
   }>;
@@ -62,7 +64,10 @@ export async function confirmedSplitOf(
     confirmedSince: version.proposed_at,
     lines: (entries ?? []).map((e) => ({
       name: e.name,
-      role: e.role as SplitRole,
+      role:
+        e.role === "adapter"
+          ? "author"
+          : (e.role as Exclude<SplitRole, "adapter">),
       units: unitsOf(String(e.share)) ?? 0,
       contactId: e.contact_id,
     })),

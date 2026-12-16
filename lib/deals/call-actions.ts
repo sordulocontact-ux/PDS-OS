@@ -41,7 +41,7 @@ export async function createDealCall(
   const supabase = await createClient();
   const result = await planCall({ access, supabase }, form, null, {
     id: deal.id,
-    agenda: dealCallAgenda(deal, terms),
+    agenda: dealCallAgenda(terms),
   });
   if (!result.ok) return result;
   if (deal.stage === "to_contact") {

@@ -15,10 +15,11 @@ import { FactCard, FactCards, FactSlot } from "@/components/ui/fact-card";
 import type { DealObjective } from "@/lib/deals/objective";
 import { checkAgainstObjective } from "@/lib/deals/objective-check";
 import { termLabel } from "@/lib/deals/term-format";
+import type { RightsValue } from "@/lib/deals/term-rights";
 import type { DealTerm } from "@/lib/deals/terms";
 import { dealTerms } from "@/lib/i18n/fr/deal-terms";
 import { deals } from "@/lib/i18n/fr/deals";
-import { dealTermTone } from "@/lib/ui/state-tones";
+import { rightsStatusTone } from "@/lib/ui/state-tones";
 
 const fr = { dealTerms, deals };
 
@@ -31,7 +32,9 @@ export type { TermProposal };
  * passage and « Confirmer », « Modifier », « Écarter » (TermProposalCard):
  * nothing PO reads is written before a person checks it (rule 6, 02/12/2026).
  * A written term: its value (a split one line a party), whether it is
- * within the objective, its state and who wrote it, a pencil to change it.
+ * within the objective, a pencil to change it; no state since 15/12/2026
+ * (a term is written or empty), except the artist's rights, whose own
+ * status Ibé asked (spec PDS of 15/12/2026).
  * The terms still to define are empty slots, « Définir » opens their own
  * form; « Ajouter un terme » adds one the configuration does not have
  * (TermAddButton, beside the section's title when the page puts it there).
@@ -116,9 +119,12 @@ export function DealTerms({
           const said = sources.findLast(
             (s) =>
               s.termKey === term.key &&
-              s.state === term.state &&
               JSON.stringify(s.value) === JSON.stringify(term.value),
           );
+          const rights =
+            term.format === "rights" && term.value
+              ? (term.value as RightsValue)
+              : null;
           const check = checkAgainstObjective(term, objective);
           return (
             <FactCard
@@ -135,10 +141,12 @@ export function DealTerms({
                   t.states.to_define
                 )
               }
-              state={{
-                tone: dealTermTone[term.state],
-                label: t.states[term.state],
-              }}
+              state={
+                rights && {
+                  tone: rightsStatusTone[rights.status],
+                  label: fr.dealTerms.rights.statuses[rights.status],
+                }
+              }
               onEdit={canWrite ? () => setOpen({ term }) : undefined}
               editLabel={t.editTitle(label)}
             />

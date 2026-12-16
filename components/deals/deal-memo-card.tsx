@@ -11,11 +11,10 @@ import {
 } from "@/lib/deals/memos";
 import { displayTermValue, termLabel } from "@/lib/deals/term-format";
 import { dealMemos } from "@/lib/i18n/fr/deal-memos";
-import { deals } from "@/lib/i18n/fr/deals";
-import { dealMemoTone, dealTermTone } from "@/lib/ui/state-tones";
+import { dealMemoTone } from "@/lib/ui/state-tones";
 import { formatInstantDay } from "@/lib/utils/instant";
 
-const fr = { dealMemos, deals };
+const fr = { dealMemos };
 const t = fr.dealMemos;
 
 /** « Ouvrir le PDF » of a file received by e-mail (a short-lived link). */
@@ -121,10 +120,6 @@ export function DealMemoCard({
           key={term.key}
           label={termLabel(term)}
           value={displayTermValue(term.format, term.value)}
-          state={{
-            tone: dealTermTone[term.state],
-            label: fr.deals.terms.states[term.state],
-          }}
         />
       ))}
     </FactRows>

@@ -1,20 +1,20 @@
 // A term's value in words (BIZ 3), for the page, the memo, its PDF, the
 // contract and the journal. Client-safe.
 
-import type {
-  PartiesValue,
-  SplitValue,
-  TermParty,
-  TermShare,
-} from "@/lib/deals/term-shares";
+import {
+  formatPoints,
+  rightsRest,
+  type RightsPublisher,
+  type RightsValue,
+} from "@/lib/deals/term-rights";
+import type { PartiesValue, TermParty } from "@/lib/deals/term-shares";
 import { TERM_READS, type TermFormat, type TermValue } from "@/lib/deals/terms";
 import { dealTerms } from "@/lib/i18n/fr/deal-terms";
 import { deals } from "@/lib/i18n/fr/deals";
-import { legalSplits } from "@/lib/i18n/fr/legal-splits";
-import { formatShare, type SplitRole } from "@/lib/legal/splits/shares";
+import { formatShare } from "@/lib/legal/splits/shares";
 import { formatAmount } from "@/lib/utils/money";
 
-const fr = { dealTerms, deals, legalSplits };
+const fr = { dealTerms, deals };
 
 /** The stored value read back, or null when it does not fit its format
  * (a term whose format changed in the configuration: shown « À définir »).
@@ -45,12 +45,10 @@ export function partyName(party: TermParty | null): string {
   return party.kind === "pds" ? fr.dealTerms.parties.pds : party.name;
 }
 
-/** One line of a split as it is read: who, in what role, how much. */
+/** One line of a split as it is read: who, how much. */
 export type ShareLine = {
   key: string;
   name: string;
-  // Its role in a songwriting split (« Paroles et musique »).
-  role: string | null;
   share: string;
   // A line written before 02/12/2026: its party unknown.
   named: boolean;
@@ -58,29 +56,50 @@ export type ShareLine = {
 
 /** The lines of a split, for a list (proto `termValue`: one line a party,
  * its share in bold). */
-export function shareLines(value: PartiesValue | SplitValue): ShareLine[] {
-  return value.shares.map((s, i) => {
-    const role: SplitRole | undefined = (s as TermShare).role;
-    return {
-      key: `${i}-${s.party ? partyName(s.party) : ""}`,
-      name: s.party ? partyName(s.party) : "",
-      role: role ? fr.legalSplits.roles[role] : null,
-      share: formatShare(s.units),
-      named: s.party !== null,
-    };
-  });
+export function shareLines(value: PartiesValue): ShareLine[] {
+  return value.shares.map((s, i) => ({
+    key: `${i}-${s.party ? partyName(s.party) : ""}`,
+    name: s.party ? partyName(s.party) : "",
+    share: formatShare(s.units),
+    named: s.party !== null,
+  }));
 }
 
-// « BOBYTO 50 % », « BOBYTO (Paroles et musique) 50 % », « Paroles 25 % »
-// for a line whose party is unknown.
-const lineText = (line: ShareLine) => {
-  const who = line.named
-    ? line.role
-      ? `${line.name} (${line.role})`
-      : line.name
-    : line.role;
-  return who ? `${who} ${line.share}` : line.share;
-};
+// « BOBYTO 50 % », « 50 % » for a line whose party is unknown.
+const lineText = (line: ShareLine) =>
+  line.named ? `${line.name} ${line.share}` : line.share;
+
+/** The artist's publisher by its name (« PDS », « Aucun », a contact). */
+export function publisherName(publisher: RightsPublisher): string {
+  const t = fr.dealTerms.rights.publishers;
+  return publisher.kind === "contact" ? publisher.name : t[publisher.kind];
+}
+
+/** « 25 points », a share of the artist's rights; null when not given. */
+export const pointsText = (units: number | null) =>
+  units === null ? null : fr.dealTerms.rights.points(formatPoints(units));
+
+/** The artist's rights in lines (spec PDS of 15/12/2026): its role and
+ * share, its publisher, « Non attribué » for the rest (never anyone's),
+ * its status. */
+export function rightsLines(value: RightsValue): string[] {
+  const t = fr.dealTerms.rights;
+  const rest = rightsRest(value);
+  return [
+    value.creatorUnits === null
+      ? t.roles[value.role]
+      : t.creatorLine(
+          t.roles[value.role],
+          pointsText(value.creatorUnits) ?? "",
+        ),
+    t.publisherLine(
+      publisherName(value.publisher),
+      pointsText(value.publisherUnits),
+    ),
+    ...(rest > 0 ? [t.restLine(pointsText(rest) ?? "")] : []),
+    t.statusLine(t.statuses[value.status]),
+  ];
+}
 
 /** A term's value as lines (the memo's PDF: one bullet a line). */
 export function termLines(
@@ -88,8 +107,9 @@ export function termLines(
   value: TermValue | null,
 ): string[] {
   if (!value) return [];
-  if (format === "parties" || format === "split")
-    return shareLines(value as PartiesValue | SplitValue).map(lineText);
+  if (format === "parties")
+    return shareLines(value as PartiesValue).map(lineText);
+  if (format === "rights") return rightsLines(value as RightsValue);
   const text = displayTermValue(format, value) ?? "";
   return text
     .split(/\r?\n/)
@@ -135,9 +155,10 @@ export function formatTermValue(
       return [v.yes ? t.yes : t.no, v.detail].filter(Boolean).join(" · ");
     }
     case "parties":
-    case "split":
-      return shareLines(value as PartiesValue | SplitValue)
+      return shareLines(value as PartiesValue)
         .map(lineText)
         .join(" · ");
+    case "rights":
+      return rightsLines(value as RightsValue).join(" · ");
   }
 }

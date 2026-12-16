@@ -461,6 +461,17 @@ export const shell = {
       guestAlready: (name: string) => `${name} est déjà invité.`,
       guestWithSon: (name: string, sons: string) =>
         `${name} vient avec ${sons}.`,
+      // Who negotiates the deals of the guests (15/12/2026).
+      dealNegotiator: "Négocié par",
+      dealNegotiatorPlaceholder: "Choisir qui négocie",
+      // The toast once the collective is created: its deals and who has them.
+      dealsOpened: (count: number, negotiator: string | null) => {
+        const deals = count === 1 ? "1 deal ouvert" : `${count} deals ouverts`;
+        return negotiator
+          ? `${deals}, confié${count === 1 ? "" : "s"} à ${negotiator}.`
+          : `${deals}, à confier : personne ne les négocie encore.`;
+      },
+      dealsOpenedLink: "Voir les deals",
     },
     // Creating transmits it to the chosen project manager (submitHint).
     submit: "Créer le projet",
@@ -542,6 +553,8 @@ export const shell = {
         "Un invité est sur un titre retiré du projet. Retirez-le ou placez-le sur un titre choisi.",
       selectionNotFound:
         "Cette sélection n'existe plus. Choisissez-en une autre.",
+      invalidDealNegotiator:
+        "Cette personne ne négocie pas les deals. Choisissez-en une autre.",
       notSelectionHolder:
         "Cette sélection n'est plus à vous : seuls son responsable et la direction en créent le projet.",
     },

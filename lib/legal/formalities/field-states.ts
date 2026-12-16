@@ -20,7 +20,13 @@ const fr = { legalDocuments, legalFormalities };
 
 // The section of a code that no field answers.
 function sectionOfCode(code: string): FormalitySection {
-  if (code.endsWith("_total") || code === "phono_split") return "sharing";
+  // The title's Répartition to confirm (spec PDS du 15/12/2026 § 9).
+  if (
+    code.endsWith("_total") ||
+    code === "phono_split" ||
+    code.startsWith("split_")
+  )
+    return "sharing";
   if (code.startsWith("creator") || code.startsWith("main_artist"))
     return "creators";
   if (code.startsWith("publisher")) return "publishers";

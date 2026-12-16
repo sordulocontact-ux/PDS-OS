@@ -3,7 +3,7 @@
 -- `supabase test db`. Fixture of the ticket (« Piégée », test data only: the
 -- shares, signatures, deposit, registration and ISWC here are SIMULATED).
 begin;
-select plan(41);
+select plan(48);
 
 -- Fixtures ------------------------------------------------------------------
 create function pg_temp.new_user(p_email text) returns uuid language plpgsql as $$
@@ -190,6 +190,50 @@ update public.legal_clearances set status = 'cleared' where project_id = pg_temp
 select pg_temp.act_as(pg_temp.id_of('manager'));
 select public.save_formality_values(pg_temp.id_of('f'), '{}'::jsonb);
 select is(pg_temp.status(), 'ready_to_generate', 'ready once everything is there');
+
+-- Spec PDS du 15/12/2026 § 9 (…20261215150101): a title with a proposed Répartition
+-- waits for every rightholder's confirmation; the house line awaits none.
+reset role;
+insert into public.legal_split_sheets (organization_id, project_id, master_id)
+values (pg_temp.id_of('org'), pg_temp.id_of('project'), pg_temp.id_of('master'));
+insert into public.legal_split_versions (organization_id, sheet_id, version, status, proposed_at)
+select pg_temp.id_of('org'), id, 1, 'draft', null from public.legal_split_sheets
+ where project_id = pg_temp.id_of('project');
+insert into ids select 'split_version', v.id from public.legal_split_versions v
+  join public.legal_split_sheets s on s.id = v.sheet_id where s.project_id = pg_temp.id_of('project');
+insert into public.legal_split_entries (organization_id, version_id, position, name, role, share, house)
+values (pg_temp.id_of('org'), pg_temp.id_of('split_version'), 1, 'Ever', 'composer', 50, false),
+       (pg_temp.id_of('org'), pg_temp.id_of('split_version'), 2, 'Le J', 'author', 25, false),
+       (pg_temp.id_of('org'), pg_temp.id_of('split_version'), 3, 'PDS Éditions', 'publisher', 25, true);
+select is(public.formality_missing(pg_temp.id_of('f')), '{}'::text[],
+          'a draft Répartition, never proposed, holds nothing back');
+update public.legal_split_versions set status = 'proposed', proposed_at = now()
+ where id = pg_temp.id_of('split_version');
+insert into ids select 'entry_' || position, id from public.legal_split_entries
+ where version_id = pg_temp.id_of('split_version');
+create function pg_temp.answer(p_entry text, p_status text) returns void language sql as $$
+  insert into public.legal_split_confirmations
+    (organization_id, version_id, entry_id, status, token_hash, expires_at)
+  values (pg_temp.id_of('org'), pg_temp.id_of('split_version'), pg_temp.id_of(p_entry), p_status,
+          md5(random()::text), now() + interval '30 days');
+  select public.consolidate_split_version(pg_temp.id_of('split_version'));
+$$;
+select is(public.formality_missing(pg_temp.id_of('f')), array['split_unconfirmed:2'],
+          'a proposed Répartition: two answers awaited, none from the house');
+select is(pg_temp.status(), 'collecting_data', 'the formality is no longer ready once the split is proposed');
+select pg_temp.answer('entry_1', 'confirmed');
+select is(public.formality_missing(pg_temp.id_of('f')), array['split_unconfirmed:1'],
+          'one answer still awaited');
+savepoint disputed;
+select pg_temp.answer('entry_2', 'disputed');
+select is(public.formality_missing(pg_temp.id_of('f')), array['split_disputed'],
+          'a contested Répartition holds the bulletin back');
+rollback to savepoint disputed;
+select pg_temp.answer('entry_2', 'confirmed');
+select is(public.formality_missing(pg_temp.id_of('f')), '{}'::text[],
+          'confirmed by everyone: nothing left to wait for');
+select is(pg_temp.status(), 'ready_to_generate', 'the split confirmed settles the formality again');
+select pg_temp.act_as(pg_temp.id_of('manager'));
 
 -- JUR-03 (…20261024000501): the proofs are files the team deposits in the formality's folder.
 reset role;

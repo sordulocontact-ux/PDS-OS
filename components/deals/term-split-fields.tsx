@@ -5,7 +5,6 @@ import { FieldError } from "@/components/auth/form-message";
 import { PartyShareRow } from "@/components/deals/party-share-row";
 import { ShareTotalBadge } from "@/components/deals/share-total-badge";
 import { SplitPartyButton } from "@/components/deals/split-party-button";
-import { OptionSelect } from "@/components/projects/option-select";
 import { RequiredMark } from "@/components/ui/required-mark";
 import {
   rowName,
@@ -17,19 +16,19 @@ import {
 } from "@/lib/deals/term-split-input";
 import { MIN_SHARES, partyKey } from "@/lib/deals/term-shares";
 import { dealTerms } from "@/lib/i18n/fr/deal-terms";
-import { legalSplits } from "@/lib/i18n/fr/legal-splits";
 import { formatShare } from "@/lib/legal/splits/shares";
 
-const fr = { dealTerms, legalSplits };
+const fr = { dealTerms };
 const t = fr.dealTerms;
 
 /**
  * A split in its form (proto « Parcours d'un deal » v5, fiche `term`):
  * « Répartition * » and its total in a pill (« ✓ 100 % » in green, else the
  * total so far), one line a party on a soft ground — its picture, its name
- * and what it is, its role in a songwriting split, its share —, a bin when
- * more lines than needed, « + Ajouter une partie », then what is wrong in
- * red after a try. Controlled: the form holds the lines.
+ * and what it is, its share —, a bin when more lines than needed,
+ * « + Ajouter une partie », then what is wrong in red after a try, once:
+ * here, under the split, never again in a message under the form (Sacha
+ * 15/12/2026). Controlled: the form holds the lines.
  */
 export function TermSplitFields({
   id,
@@ -100,21 +99,6 @@ export function TermSplitFields({
                       }
                     />
                   )}
-                  {format === "split" && (
-                    <span className="w-44">
-                      <OptionSelect
-                        id={`${id}-${row.id}-role`}
-                        name={`${id}-${row.id}-role`}
-                        label={t.split.role(name)}
-                        hideLabel
-                        items={fr.legalSplits.roles}
-                        defaultValue={row.role}
-                        onValueChange={(role) =>
-                          set(i, { role: role as ShareRow["role"] })
-                        }
-                      />
-                    </span>
-                  )}
                   <span className="w-[5.5rem] shrink-0">
                     <Field
                       id={`${id}-${row.id}-share`}
@@ -140,13 +124,7 @@ export function TermSplitFields({
           artist={artist}
           taken={taken}
           onPick={({ party, caption }) =>
-            onChange([
-              ...rows,
-              {
-                ...rowOf(party, caption),
-                role: format === "split" ? "author_composer" : null,
-              },
-            ])
+            onChange([...rows, rowOf(party, caption)])
           }
         />
       </div>

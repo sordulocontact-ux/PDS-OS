@@ -1,9 +1,11 @@
 "use client";
 
 import { FieldError } from "@/components/auth/form-message";
+import { FromDealBadge } from "@/components/legal/splits/from-deal-badge";
 import { Input } from "@/components/ui/input";
 import { legalSplits } from "@/lib/i18n/fr/legal-splits";
 import {
+  pointsOf,
   publishersOf,
   totalOf,
   type DraftErrors,
@@ -23,6 +25,8 @@ type Row = {
   detail: string | null;
   value: string;
   error?: string;
+  // « Issu du deal »: the line came from the artist's deal.
+  fromDeal?: boolean;
   set: (v: string) => void;
 };
 
@@ -39,6 +43,7 @@ function PartRows({ rows }: { rows: Row[] }) {
             {row.detail}
           </span>
         )}
+        {row.fromDeal && <FromDealBadge />}
         {row.error && (
           <FieldError id={`${row.id}-error`}>{row.error}</FieldError>
         )}
@@ -67,7 +72,8 @@ function PartRows({ rows }: { rows: Row[] }) {
   ));
 }
 
-/** The total of every part (creators and publishers), exactly 100 %. */
+/** The total of every part (creators and publishers): what is left to give
+ * under 100 %, refused above. */
 function SplitTotal({
   draft,
   error,
@@ -85,12 +91,18 @@ function SplitTotal({
         aria-live="polite"
         className={cn(
           "self-end font-semibold tabular-nums",
-          // Red only once a sending was tried (PRINCIPES 7, audit G3).
-          total !== FULL && error && "text-error",
+          // Red only once a saving was tried (PRINCIPES 7, audit G3).
+          total > FULL && error && "text-error",
         )}
       >
         {total === FULL ? t.totalOk : t.total(formatShare(total))}
       </span>
+      {/* Under 100 %: saved as a draft, what is left said (spec PDS, § 5). */}
+      {total > 0 && total < FULL && (
+        <span className="self-end text-[length:var(--type-body-sm)] text-[color:var(--text-secondary)] tabular-nums">
+          {t.remaining(pointsOf(FULL - total))}
+        </span>
+      )}
       {error && <FieldError id={id}>{error}</FieldError>}
     </div>
   );
@@ -122,6 +134,7 @@ export function SplitParts({
           detail: c.role ? fr.legalSplits.roles[c.role] : null,
           value: c.share,
           error: errors?.creators[c.key]?.share,
+          fromDeal: c.fromDeal,
           set: (v: string) => onCreator(c.key, v),
         }))}
       />
@@ -161,6 +174,7 @@ export function SplitPublisherParts({
           detail: t.represents(p.represents.map((k) => names.get(k) ?? "")),
           value: draft.publisherShares[p.key] ?? "",
           error: errors?.publishers[p.key],
+          fromDeal: draft.publishersFromDeal.includes(p.key),
           set: (v: string) => onPublisher(p.key, v),
         }))}
       />

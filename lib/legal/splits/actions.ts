@@ -15,11 +15,15 @@ import { catalogIdSchema } from "@/lib/catalog/schemas";
 import { fr } from "@/lib/i18n/fr";
 import { legalOutcome } from "@/lib/legal/outcome";
 import { schedulePendingPushes } from "@/lib/notifications/push";
+import { contactEmails, missesOf } from "@/lib/legal/splits/contact-emails";
+import { pointsOf } from "@/lib/legal/splits/draft";
 import { sealSplitLinks } from "@/lib/legal/splits/link-seal";
 import {
+  FULL,
   SPLIT_ROLES,
   shareOf,
   titlePublishingLines,
+  totalUnits,
   unitsOf,
 } from "@/lib/legal/splits/shares";
 import { createClient } from "@/lib/supabase/server";
@@ -44,7 +48,8 @@ export type SplitLink = {
 };
 export type SplitResult<T = undefined> =
   | ({ ok: true } & (T extends undefined ? object : { data: T }))
-  | { ok: false; error: string };
+  // `misses`: why it cannot be sent yet, one sentence per line.
+  | { ok: false; error: string; misses?: string[] };
 
 const draftSchema = z.object({
   projectId: catalogIdSchema,
@@ -61,6 +66,8 @@ const draftSchema = z.object({
         // A publisher's line (JUR-01): whom it represents, the house.
         represents: z.array(z.number().int().min(1).max(30)).max(30).nullable(),
         house: z.boolean(),
+        // « Issu du deal » (deal-import.ts), kept with the line.
+        origin: z.literal("deal").nullable().optional(),
       }),
     )
     .min(1)
@@ -70,6 +77,7 @@ const draftSchema = z.object({
 function errorOf(message: string) {
   const t = fr.legalSplits.errors;
   if (message.includes("split_total_not_100")) return t.total;
+  if (message.includes("split_total_over_100")) return t.over;
   if (message.includes("split_contact_invalid")) return t.contactInvalid;
   if (message.includes("split_publisher_contact_required"))
     return fr.legalSplits.editor.publisherMissing;
@@ -95,6 +103,13 @@ export async function saveSplitDraft(
   const units = parsed.data.lines.map((line) => unitsOf(line.share));
   if (units.some((u) => u === null))
     return { ok: false, error: fr.legalSplits.editor.invalid };
+  // Under 100 % is a draft (what is left is shown); above, refused.
+  const total = totalUnits(units);
+  if (total > FULL)
+    return {
+      ok: false,
+      error: fr.legalSplits.editor.totalOver(pointsOf(total - FULL)),
+    };
 
   const supabase = await createClient();
   const { error } = await supabase.rpc("save_split_draft", {
@@ -109,6 +124,7 @@ export async function saveSplitDraft(
       credit_id: line.creditId,
       represents: line.represents,
       house: line.house,
+      origin: line.origin ?? null,
     })),
   });
   if (error) {
@@ -167,6 +183,11 @@ export async function proposeTitleSplit(
     return { ok: false, error: fr.legalSplits.errors.publisherUnlinked };
 
   const supabase = await createClient();
+  const blocked = await missesOf(
+    supabase,
+    lines.map((line) => ({ ...line, house: false })),
+  );
+  if (blocked) return blocked;
   const { data: versionId, error } = await supabase.rpc("save_split_draft", {
     p_project_id: parsed.data.projectId,
     p_master_id: parsed.data.masterId,
@@ -202,6 +223,20 @@ async function sendVersionNow(
   versionId: string,
 ): Promise<SplitResult<SplitLink[]>> {
   const supabase = await createClient();
+  const { data: entries } = await supabase
+    .from("legal_split_entries")
+    .select("id, name, contact_id, house, share")
+    .eq("version_id", versionId);
+  const blocked = await missesOf(
+    supabase,
+    (entries ?? []).map((e) => ({
+      name: e.name,
+      house: e.house,
+      contactId: e.contact_id,
+      units: unitsOf(String(e.share)) ?? 0,
+    })),
+  );
+  if (blocked) return blocked;
   const { data, error } = await supabase.rpc("propose_split_version", {
     p_version_id: versionId,
   });
@@ -210,10 +245,6 @@ async function sendVersionNow(
     revalidatePath(routes.projectLegal(projectId), "layout");
     return { ok: false, error: errorOf(error?.message ?? "") };
   }
-  const { data: entries } = await supabase
-    .from("legal_split_entries")
-    .select("id, name, contact_id")
-    .eq("version_id", versionId);
   const nameOf = new Map((entries ?? []).map((e) => [e.id, e.name]));
   const emails = await contactEmails(
     supabase,
@@ -381,19 +412,4 @@ async function emailConfirmations(
     if (error) console.error("emailConfirmations mark:", error.message);
   }
   return outcome;
-}
-
-// The Réseau addresses of some contacts, for a ready e-mail.
-async function contactEmails(
-  supabase: Awaited<ReturnType<typeof createClient>>,
-  ids: string[],
-): Promise<Map<string, string>> {
-  if (ids.length === 0) return new Map();
-  const { data } = await supabase
-    .from("network_contacts")
-    .select("id, email")
-    .in("id", ids);
-  return new Map(
-    (data ?? []).flatMap((c) => (c.email ? [[c.id, c.email]] : [])),
-  );
 }

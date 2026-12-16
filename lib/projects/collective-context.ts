@@ -3,6 +3,7 @@ import "server-only";
 import { can, type Access } from "@/lib/auth/access";
 import type { ArtistOption } from "@/lib/catalog/types";
 import { listSelectionOptions } from "@/lib/catalog/selections";
+import { loadDealNegotiators } from "@/lib/deals/project-schedules";
 import {
   collectiveModelFormatId,
   houseArtistId,
@@ -29,7 +30,7 @@ export async function loadCollectiveContext(
   if (!access.organizationId || !access.personId) return null;
   if (!direction && !can(access, "manage_catalog")) return null;
   const supabase = await createClient();
-  const [selections, organization, me] = await Promise.all([
+  const [selections, organization, me, negotiators] = await Promise.all([
     listSelectionOptions(),
     supabase
       .from("organizations")
@@ -43,6 +44,7 @@ export async function loadCollectiveContext(
           .select("first_name, last_name")
           .eq("id", access.personId)
           .maybeSingle(),
+    loadDealNegotiators(),
   ]);
   if (organization.error)
     console.error("loadCollectiveContext:", organization.error.message);
@@ -54,6 +56,7 @@ export async function loadCollectiveContext(
     selections: held,
     houseArtistId: houseArtistId(artists, organization.data?.name ?? null),
     modelFormatId: collectiveModelFormatId(formats),
+    negotiators,
     holder: direction
       ? null
       : {

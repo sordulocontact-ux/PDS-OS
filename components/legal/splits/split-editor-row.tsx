@@ -24,8 +24,9 @@ const refOf = (row: CreatorDraft) =>
 /** One person under « Qui a écrit les paroles ? » or « Qui a composé la
  * musique ? »: picked (the title's credited creators first, then the
  * Réseau), which fills what they did; or only a name, which keeps no link.
- * Under the music question the role is chosen (composer or arranger); a
- * person who did both is said so. No part here: parts come further down. */
+ * The role is chosen: author or adapter under the words (spec PDS of
+ * 15/12/2026, § 5), composer or arranger under the music; a person who did
+ * both is said so. No part here: parts come further down. */
 export function SplitEditorRow({
   kind,
   row,
@@ -46,59 +47,60 @@ export function SplitEditorRow({
   const t = fr.legalSplits.editor;
   const ref = refOf(row);
   const bothRoles = row.role === "author_composer";
-  const withRole = kind === "music";
+  // A person kept by name only cannot be sent the link (spec PDS, § 5).
+  const nameOnly = !row.contactId && row.name.trim() !== "";
   return (
-    <li
-      className={
-        withRole
-          ? "grid gap-3 sm:grid-cols-[minmax(0,1fr)_14rem_auto] sm:items-start"
-          : "grid gap-3 sm:grid-cols-[minmax(0,1fr)_auto] sm:items-start"
-      }
-    >
-      <PersonPickerField<SplitPersonOption>
-        refName={`ref-${kind}-${row.key}`}
-        nameName={`name-${kind}-${row.key}`}
-        legend={t.name}
-        required
-        load={load}
-        defaultRef={ref}
-        defaultName={ref ? null : row.name || null}
-        matchName={false}
-        createRoles={["songwriter"]}
-        createKind="person"
-        refOfContact={(id) => `contact:${id}`}
-        onPick={(option, name) =>
-          onPick(
-            option
-              ? {
-                  name: option.label,
-                  contactId: option.contactId,
-                  creditId: option.creditId,
-                }
-              : // A name only, or the choice undone: no link is kept.
-                { name, contactId: null, creditId: null },
-            option?.role && isCreatorRole(option.role) ? option.role : null,
-          )
-        }
-        error={errors?.person}
-      />
-      {withRole &&
-        (bothRoles ? (
-          <p className="text-[length:var(--type-body-sm)] text-[color:var(--text-secondary)] sm:pt-8">
-            {fr.legalSplits.roles.author_composer}
+    <li className="grid gap-3 sm:grid-cols-[minmax(0,1fr)_14rem_auto] sm:items-start">
+      <div className="flex min-w-0 flex-col gap-1">
+        <PersonPickerField<SplitPersonOption>
+          refName={`ref-${kind}-${row.key}`}
+          nameName={`name-${kind}-${row.key}`}
+          legend={t.name}
+          required
+          load={load}
+          defaultRef={ref}
+          defaultName={ref ? null : row.name || null}
+          matchName={false}
+          createRoles={["songwriter"]}
+          createKind="person"
+          refOfContact={(id) => `contact:${id}`}
+          onPick={(option, name) =>
+            onPick(
+              option
+                ? {
+                    name: option.label,
+                    contactId: option.contactId,
+                    creditId: option.creditId,
+                  }
+                : // A name only, or the choice undone: no link is kept.
+                  { name, contactId: null, creditId: null },
+              option?.role && isCreatorRole(option.role) ? option.role : null,
+            )
+          }
+          error={errors?.person}
+        />
+        {nameOnly && (
+          <p className="text-[length:var(--type-body-sm)] text-[color:var(--text-secondary)]">
+            {t.nameOnly}
           </p>
-        ) : (
-          <OptionSelect
-            key={row.role ?? "none"}
-            name={`role-${row.key}`}
-            label={t.role}
-            required
-            items={t.musicRoles}
-            defaultValue={row.role}
-            error={errors?.role}
-            onValueChange={(value) => onRole(value as CreatorRole)}
-          />
-        ))}
+        )}
+      </div>
+      {bothRoles ? (
+        <p className="text-[length:var(--type-body-sm)] text-[color:var(--text-secondary)] sm:pt-8">
+          {fr.legalSplits.roles.author_composer}
+        </p>
+      ) : (
+        <OptionSelect
+          key={row.role ?? "none"}
+          name={`role-${kind}-${row.key}`}
+          label={t.role}
+          required
+          items={kind === "music" ? t.musicRoles : t.lyricRoles}
+          defaultValue={row.role}
+          error={errors?.role}
+          onValueChange={(value) => onRole(value as CreatorRole)}
+        />
+      )}
       <Button
         type="button"
         variant="ghost"

@@ -5,6 +5,7 @@ import { toast } from "@/components/ui/toast";
 
 import { useShowSplitLinks } from "@/components/legal/splits/split-actions";
 import { PrivateLinkCard } from "@/components/legal/private-link-card";
+import { RemindSplitButton } from "@/components/legal/splits/remind-split-button";
 import { usePublishResult } from "@/components/shell/module/result-banner";
 import { StepSection } from "@/components/shell/journey/step-section";
 import { legalDocuments } from "@/lib/i18n/fr/legal-documents";
@@ -16,7 +17,6 @@ import {
 } from "@/lib/legal/splits/link-actions";
 import { roleOfLine } from "@/lib/legal/splits/draft";
 import type { SplitLine } from "@/lib/legal/splits/queries";
-import { mailtoHref } from "@/lib/utils/mailto";
 import type { WriteResult } from "@/lib/utils/write-result";
 
 const fr = { legalDocuments, legalSplits };
@@ -26,7 +26,8 @@ const s = fr.legalDocuments.split;
 /**
  * The private links of a split's confirmations, kept visible in its step
  * (proto « Projet complet », rule 19): per person who has not answered,
- * the link, « Copier le lien », « Marquer comme envoyé », « Relancer »,
+ * the link, « Copier le lien », « Marquer comme envoyé », « Relancer par
+ * e-mail » (sent by PDS OS, spec PDS of 15/12/2026, § 8),
  * « Nouveau lien », « Révoquer l'accès » with why, and when it was created
  * and sent. The same link opens on the person's page (/c/).
  */
@@ -63,19 +64,8 @@ export function SplitLinks({
                 name={`${line.name} · ${roleOfLine(line, lines)}`}
                 state={link.sentAt ? "sent" : "unsent"}
                 url={link.url}
-                remindHref={
-                  link.url && link.sentAt
-                    ? mailtoHref(
-                        "",
-                        s.emailSubject(title),
-                        fr.legalSplits.links.emailBody(
-                          line.name,
-                          title,
-                          link.url,
-                        ),
-                      )
-                    : null
-                }
+                // PDS OS e-mails the reminder itself, under the card.
+                remindHref={null}
                 pending={pending}
                 onMarkSent={
                   link.sentAt
@@ -100,6 +90,11 @@ export function SplitLinks({
                 revoke={(reason) =>
                   revokeSplitLink(projectId, link.confirmationId, reason)
                 }
+              />
+              <RemindSplitButton
+                projectId={projectId}
+                confirmationId={link.confirmationId}
+                name={line.name}
               />
             </li>
           );

@@ -10289,6 +10289,7 @@ export type Database = {
           id: string
           name: string
           organization_id: string
+          origin: string | null
           position: number
           represents: number[] | null
           role: string
@@ -10302,6 +10303,7 @@ export type Database = {
           id?: string
           name: string
           organization_id: string
+          origin?: string | null
           position: number
           represents?: number[] | null
           role: string
@@ -10315,6 +10317,7 @@ export type Database = {
           id?: string
           name?: string
           organization_id?: string
+          origin?: string | null
           position?: number
           represents?: number[] | null
           role?: string
@@ -24846,6 +24849,7 @@ export type Database = {
           p_budget_cents?: number
           p_content_format_id?: string
           p_creative_person_ids?: string[]
+          p_deal_negotiator?: string
           p_due_date?: string
           p_guest_artist_ids?: string[]
           p_guest_placements?: Json
@@ -25113,6 +25117,10 @@ export type Database = {
         Returns: undefined
       }
       mark_split_confirmation_sent: {
+        Args: { p_confirmation_id: string }
+        Returns: undefined
+      }
+      remind_split_confirmation: {
         Args: { p_confirmation_id: string }
         Returns: undefined
       }

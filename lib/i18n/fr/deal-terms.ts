@@ -1,7 +1,14 @@
 // The terms of a deal, named parties and terms added by hand (Ibé, réunion
 // du 30/11/2026; proto « Parcours d'un deal » v5, fiches `term` and `add`).
 
+const pointWord = (points: string) =>
+  Number(points.replace(",", ".")) < 2 ? "point" : "points";
+
 export const dealTerms = {
+  // A written term emptied (« À définir » again), in its form: no state is
+  // chosen since 15/12/2026, a term is written or empty.
+  clear: "Effacer le terme",
+  cleared: "Terme effacé",
   parties: {
     pds: "PDS Records",
     pdsRole: "Label",
@@ -15,7 +22,6 @@ export const dealTerms = {
     // `total` is already said with its « % » (formatShare).
     total: { ok: "100 %", todo: (total: string) => total },
     share: (who: string) => `Part de ${who}`,
-    role: (who: string) => `Rôle de ${who}`,
     remove: (who: string) => `Retirer ${who}`,
     addParty: "Ajouter une partie",
     addPartyTitle: "Ajouter une partie",
@@ -32,7 +38,6 @@ export const dealTerms = {
         ? `Nommez au moins ${min} parties.`
         : "Nommez au moins une partie.",
     party: "Choisissez la partie de chaque ligne.",
-    role: "Choisissez le rôle de chaque partie.",
     share: "Donnez la part de chaque partie.",
     twice: "Chaque partie n'apparaît qu'une fois.",
     missing: (share: string) =>
@@ -43,6 +48,58 @@ export const dealTerms = {
     value: "Dites ce qui est convenu.",
     missingCount: (n: number) =>
       n > 1 ? `${n} champs à compléter.` : "Un champ à compléter.",
+  },
+  // « Droits d'auteur et édition de l'artiste » (spec PDS of 15/12/2026,
+  // § 4): the artist's position only, PHONO points out of 100.
+  rights: {
+    role: "Rôle prévisionnel",
+    roles: {
+      author: "Auteur",
+      composer: "Compositeur",
+      author_composer: "Auteur-compositeur",
+      arranger: "Arrangeur",
+      adapter: "Adaptateur",
+      to_confirm: "À confirmer",
+    },
+    creator: "Part de l'artiste (sur 100)",
+    publisher: "Éditeur de l'artiste",
+    publishers: {
+      none: "Aucun",
+      pds: "PDS",
+      other: "Autre éditeur",
+      to_confirm: "À confirmer",
+    },
+    contact: "Éditeur",
+    editorial: "Part éditoriale (sur 100)",
+    status: "Statut",
+    statuses: {
+      provisional: "Prévisionnel",
+      to_confirm: "À confirmer",
+      validated: "Validé",
+    },
+    rest: "Reste à attribuer",
+    unassigned: "Non attribué",
+    // « Reste à attribuer » over 100, while typing.
+    excess: (points: string) => `${points} de trop`,
+    // « 25 points », « 1,5 point » (singular below 2).
+    points: (points: string) => `${points} ${pointWord(points)}`,
+    suffix: "/ 100",
+    // The value in words (a contract, the memo, PO).
+    creatorLine: (role: string, points: string) => `${role}, ${points} sur 100`,
+    publisherLine: (name: string, points: string | null) =>
+      points ? `Éditeur : ${name}, ${points}` : `Éditeur : ${name}`,
+    restLine: (points: string) => `Non attribué : ${points}`,
+    statusLine: (status: string) => `Statut : ${status}`,
+    errors: {
+      role: "Choisissez le rôle de l'artiste.",
+      creator: "Donnez la part de l'artiste.",
+      points: "Un nombre de 0 à 100, deux décimales au plus.",
+      publisher: "Choisissez l'éditeur de l'artiste.",
+      contact: "Choisissez l'éditeur dans le Réseau.",
+      status: "Choisissez le statut.",
+      over: (points: string) =>
+        `Le total dépasse 100 : ${points} ${pointWord(points)} de trop.`,
+    },
   },
   custom: {
     add: "Ajouter un terme",

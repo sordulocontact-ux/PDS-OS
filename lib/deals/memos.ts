@@ -173,17 +173,18 @@ export function compareMemo(
   });
 }
 
-/** The terms changed since the memo (a value or a state), by key. */
+/** The terms changed since the memo, by key: a term written, changed or
+ * emptied (its value only: no state since 15/12/2026). */
 export function changedSince(
   memo: DealMemo,
   current: { key: string; value: TermValue | null; state: TermState }[],
 ): boolean {
   const photo = new Map(
-    memo.terms.map((t) => [t.key, JSON.stringify([t.value, t.state])]),
+    memo.terms.map((t) => [t.key, JSON.stringify(t.value)]),
   );
   const now = current.filter((t) => t.state !== "to_define");
   return (
     now.length !== photo.size ||
-    now.some((t) => photo.get(t.key) !== JSON.stringify([t.value, t.state]))
+    now.some((t) => photo.get(t.key) !== JSON.stringify(t.value))
   );
 }

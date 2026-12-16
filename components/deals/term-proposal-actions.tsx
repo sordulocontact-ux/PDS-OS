@@ -55,7 +55,6 @@ export function TermProposalActions({
                   setDealTerm({
                     dealId,
                     key: proposal.termKey,
-                    state: proposal.state,
                     value: proposal.value,
                     proposalId: proposal.id,
                   }),

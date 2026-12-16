@@ -21,15 +21,17 @@ export function DealCallAgendaPreview({
     <PageSection
       id={id}
       title={t.agendaTitle}
-      description={topics.length === 1 ? t.nothingToNegotiate : undefined}
+      description={topics.length === 0 ? t.nothingToNegotiate : undefined}
       collapsible
       defaultOpen={false}
     >
-      <ul className="flex list-disc flex-col gap-1 pl-5 text-body-md text-[color:var(--text-secondary)]">
-        {topics.map((topic) => (
-          <li key={topic}>{topic}</li>
-        ))}
-      </ul>
+      {topics.length > 0 && (
+        <ul className="flex list-disc flex-col gap-1 pl-5 text-body-md text-[color:var(--text-secondary)]">
+          {topics.map((topic) => (
+            <li key={topic}>{topic}</li>
+          ))}
+        </ul>
+      )}
     </PageSection>
   );
 }

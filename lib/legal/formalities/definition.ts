@@ -230,6 +230,8 @@ export function formalityMissingLabel(code: string): string {
       return t.publisher_link(arg);
     case "borrowing":
       return t.borrowing(arg);
+    case "split_unconfirmed":
+      return t.split_unconfirmed(arg);
     case "to_verify":
       return t.to_verify(fr.legalFormalities.fields[arg] ?? arg);
     default: {

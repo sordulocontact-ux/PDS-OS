@@ -76,7 +76,6 @@ export function NegotiationCallDialog({
       open={open}
       onOpenChange={onOpenChange}
       title={t.dialogTitle}
-      description={t.description(negotiator?.name ?? null)}
       closeLabel={fr.dialogs.close}
       size="wide"
     >

@@ -2,6 +2,7 @@ import "server-only";
 
 import type { SupabaseClient } from "@supabase/supabase-js";
 
+import type { RightsValue } from "@/lib/deals/term-rights";
 import type { TermParty } from "@/lib/deals/term-shares";
 import type { TermFormat, TermValue } from "@/lib/deals/terms";
 import { dealTerms } from "@/lib/i18n/fr/deal-terms";
@@ -23,11 +24,28 @@ export async function dealArtistName(
   return data?.artist?.name?.trim() || dealTerms.parties.artistFallback;
 }
 
+/** The artist's publisher, a contact, named by the Réseau (null: unknown
+ * to the reader). */
+async function withPublisherName(
+  supabase: Client,
+  value: RightsValue,
+): Promise<RightsValue | null> {
+  const p = value.publisher;
+  if (p.kind !== "contact") return value;
+  const { data } = await supabase
+    .from("network_contacts")
+    .select("id, name")
+    .eq("id", p.contactId)
+    .maybeSingle();
+  return data ? { ...value, publisher: { ...p, name: data.name } } : null;
+}
+
 /**
  * A split's parties named by the database, never by what the form sent: the
  * deal's artist by the deal, a contact by the Réseau (read with the user's
- * session: a contact the reader does not see is refused). Null when a
- * contact is unknown. Any other format passes as it is.
+ * session: a contact the reader does not see is refused); the artist's
+ * publisher too. Null when a contact is unknown. Any other format passes as
+ * it is.
  */
 export async function withPartyNames(
   supabase: Client,
@@ -35,8 +53,10 @@ export async function withPartyNames(
   format: TermFormat,
   value: TermValue,
 ): Promise<TermValue | null> {
-  if (format !== "parties" && format !== "split") return value;
-  const shares = (value as TermValue<"parties" | "split">).shares;
+  if (format === "rights")
+    return withPublisherName(supabase, value as RightsValue);
+  if (format !== "parties") return value;
+  const shares = (value as TermValue<"parties">).shares;
   const ids = shares.flatMap((s) =>
     s.party?.kind === "contact" ? [s.party.contactId] : [],
   );

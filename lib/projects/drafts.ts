@@ -26,6 +26,7 @@ export const DRAFT_FIELDS = {
   collective: 10,
   mainArtistId: 40,
   selectionId: 40,
+  dealNegotiatorId: 40,
   guestArtistIds: 8000,
   // Each guest on their son (03/12/2026).
   guestPlacements: 16000,
@@ -134,6 +135,7 @@ export function draftDefaults(values: FormValues): ProjectFormDefaults {
     collective: values.collective === "on",
     mainArtistId: values.mainArtistId ?? null,
     selectionId: values.selectionId ?? null,
+    dealNegotiatorId: values.dealNegotiatorId ?? null,
     guestArtistIds: idsOf(values.guestArtistIds),
     guestPlacements: parsePlacements(values.guestPlacements),
     masterIds: idsOf(values.masterIds),

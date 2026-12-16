@@ -12,6 +12,7 @@ import {
 } from "@/components/projects/collective-fields";
 import { CollectiveGuests } from "@/components/projects/collective-guests";
 import { CollectiveSons } from "@/components/projects/collective-sons";
+import { OptionSelect } from "@/components/projects/option-select";
 import { ContentFormatField } from "@/components/projects/content-format-field";
 import { ProjectArtistField } from "@/components/projects/project-artist-field";
 import { ChipChoice } from "@/components/ui/chip-choice";
@@ -94,6 +95,7 @@ export function ProjectKindFields({
     contentFormatId: string | null;
     artistId: string | null;
     mainArtistId?: string | null;
+    dealNegotiatorId?: string | null;
     masterIds: string[];
     guestArtistIds?: string[];
     guestPlacements?: GuestPlacement[];
@@ -355,6 +357,26 @@ export function ProjectKindFields({
               />
             </FieldFrame>
           )}
+          {/* Who negotiates their deals (15/12/2026): the only business
+              manager proposed, none when there are several. */}
+          {collectiveMode !== "fixed" &&
+            collectiveContext &&
+            collectiveContext.negotiators.length > 0 && (
+              <OptionSelect
+                id="project-deal-negotiator"
+                name="dealNegotiatorId"
+                label={c.dealNegotiator}
+                placeholder={c.dealNegotiatorPlaceholder}
+                items={Object.fromEntries(
+                  collectiveContext.negotiators.map((n) => [n.id, n.name]),
+                )}
+                defaultValue={
+                  defaults.dealNegotiatorId ??
+                  onlyBusinessManager(collectiveContext.negotiators)
+                }
+                error={errors.dealNegotiatorId}
+              />
+            )}
           {collectiveMode !== "fixed" && collectiveContext && (
             <CollectiveSelectionField
               selections={collectiveContext.selections}
@@ -388,4 +410,12 @@ export function ProjectKindFields({
       )}
     </>
   );
+}
+
+/** The negotiator proposed: the business manager when there is only one. */
+function onlyBusinessManager(
+  negotiators: CollectiveContext["negotiators"],
+): string | null {
+  const managers = negotiators.filter((n) => n.role === "business_manager");
+  return managers.length === 1 ? managers[0].id : null;
 }

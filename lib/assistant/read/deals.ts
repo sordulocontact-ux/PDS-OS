@@ -255,11 +255,8 @@ export async function readDeals(
             const term = termOf(d.kind, row.term_key);
             const parsed = term ? parseTermValue(term.format, row.value) : null;
             const value = term ? formatTermValue(term.format, parsed) : null;
-            const state =
-              fr.deals.terms.states[
-                row.state as keyof typeof fr.deals.terms.states
-              ];
-            return value && state
+            // Written or not: no state since 15/12/2026.
+            return value
               ? [
                   t.term(
                     termLabel({
@@ -268,7 +265,6 @@ export async function readDeals(
                       value: parsed,
                     }),
                     value,
-                    state,
                   ),
                 ]
               : [];

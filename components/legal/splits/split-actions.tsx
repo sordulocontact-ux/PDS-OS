@@ -1,8 +1,9 @@
 "use client";
 
-import { useTransition } from "react";
+import { useState, useTransition } from "react";
 import { toast } from "@/components/ui/toast";
 
+import { FieldError, FormMessage } from "@/components/auth/form-message";
 import { Button } from "@/components/ui/button";
 import { usePublishResult } from "@/components/shell/module/result-banner";
 import { useShowLinks } from "@/components/ui/one-time-links";
@@ -68,7 +69,9 @@ export function useShowSplitLinks() {
 
 /** « Envoyer pour confirmation »: the draft (or the split of the title's
  * page, `masterId`) becomes the active version, a link per person, shown
- * once. */
+ * once. Never disabled for a miss: not 100 % exactly, or a right holder
+ * without an address, is said on trying, line by line (spec PDS of
+ * 15/12/2026, § 5; docs/DESIGN.md « Manques à la validation »). */
 export function ProposeSplitButton({
   projectId,
   target,
@@ -82,29 +85,56 @@ export function ProposeSplitButton({
   const [pending, startTransition] = useTransition();
   const showLinks = useShowSplitLinks();
   const publish = usePublishResult();
+  const [misses, setMisses] = useState<{
+    error: string;
+    lines: string[];
+  } | null>(null);
   // Sealed, the links stay in the step (rule 19): nothing to show once.
   const setLinks = (links: SplitLink[]) =>
     showLinks(title, links, `${fr.legalDocuments.split.proposed}.`);
   return (
-    <Button
-      disabled={pending}
-      aria-busy={pending || undefined}
-      onClick={() =>
-        startTransition(async () => {
-          const result =
-            "versionId" in target
-              ? await proposeSplit(projectId, target.versionId)
-              : await proposeTitleSplit(projectId, target.masterId);
-          if (!result.ok) return void toast.error(result.error);
-          setLinks(result.data);
-          // What follows, and the viewer's next step (the toasts above
-          // already said what was e-mailed).
-          publish(result, undefined, { toast: false });
-        })
-      }
-    >
-      {pending ? t.proposing : t.propose}
-    </Button>
+    <>
+      <Button
+        disabled={pending}
+        aria-busy={pending || undefined}
+        onClick={() =>
+          startTransition(async () => {
+            const result =
+              "versionId" in target
+                ? await proposeSplit(projectId, target.versionId)
+                : await proposeTitleSplit(projectId, target.masterId);
+            if (!result.ok) {
+              if (result.misses)
+                return void setMisses({
+                  error: result.error,
+                  lines: result.misses,
+                });
+              return void toast.error(result.error);
+            }
+            setMisses(null);
+            setLinks(result.data);
+            // What follows, and the viewer's next step (the toasts above
+            // already said what was e-mailed).
+            publish(result, undefined, { toast: false });
+          })
+        }
+      >
+        {pending ? t.proposing : t.propose}
+      </Button>
+      {misses && (
+        // Under the row of gestures, across it.
+        <div className="order-last flex basis-full flex-col gap-1.5">
+          <FormMessage kind="error">{misses.error}</FormMessage>
+          <ul className="flex flex-col gap-1">
+            {misses.lines.map((line, i) => (
+              <li key={line}>
+                <FieldError id={`split-send-miss-${i}`}>{line}</FieldError>
+              </li>
+            ))}
+          </ul>
+        </div>
+      )}
+    </>
   );
 }
 

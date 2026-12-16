@@ -37,8 +37,10 @@ const fr = { legalSplits };
  * sections: who created what, who publishes each creator's share, then the
  * parts of the work — one per creator and per publisher, typed by a
  * person, never proposed. Misses are shown on « Enregistrer » only, each on
- * its field, counted above the button, focus on the first; the database
- * checks the exact 100 % and whom each publisher represents again.
+ * its field, counted above the button, focus on the first. Under 100 % the
+ * draft is saved with what is left to give; above, refused with the points
+ * too many (spec PDS of 15/12/2026, § 5); the database checks it and whom
+ * each publisher represents again.
  */
 export function SplitEditor({
   projectId,

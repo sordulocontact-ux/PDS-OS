@@ -86,8 +86,8 @@ export function negotiationTopics(
   terms: ReadonlyArray<{ key: string; value: unknown; state: string }>,
 ): string[] {
   return deal
-    ? dealCallTopics(deal, dealTermsOf(terms))
-    : dealCallTopics({ stage: "to_contact" }, blankDealTerms());
+    ? dealCallTopics(dealTermsOf(terms))
+    : dealCallTopics(blankDealTerms());
 }
 
 /** The guests to pick from, the row's contact first. */

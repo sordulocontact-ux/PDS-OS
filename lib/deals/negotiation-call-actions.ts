@@ -130,8 +130,8 @@ export async function planNegotiationCall(
   const deal = dealId ? await loadDeal(access, dealId) : null;
   if (dealId && !deal) return { ok: false, error: "not_found" };
   const agenda = deal
-    ? dealCallAgenda(deal, await loadDealTerms(deal.id, deal.kind))
-    : dealCallAgenda({ stage: "to_contact" }, blankDealTerms());
+    ? dealCallAgenda(await loadDealTerms(deal.id, deal.kind))
+    : dealCallAgenda(blankDealTerms());
 
   const { data: callId, error } = await supabase.rpc(
     "plan_deal_negotiation_call",

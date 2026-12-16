@@ -58,6 +58,7 @@ export type ProjectFormDefaults = {
   collective?: boolean;
   mainArtistId?: string | null;
   selectionId?: string | null;
+  dealNegotiatorId?: string | null;
   // Guests without a son (a list of the Réseau, drafts before 03/12/2026).
   guestArtistIds?: string[];
   // Each guest on their son, or on none (03/12/2026).
@@ -199,6 +200,19 @@ export function CreateProjectForm({
   useEffect(() => {
     if (state.status !== "saved") return;
     const saved = state.project;
+    if (state.deals && state.deals.count > 0)
+      toast.success(
+        fr.shell.newProject.collective.dealsOpened(
+          state.deals.count,
+          state.deals.negotiator,
+        ),
+        {
+          action: {
+            label: fr.shell.newProject.collective.dealsOpenedLink,
+            onClick: () => router.push(routes.deals),
+          },
+        },
+      );
     const done = () =>
       onSaved ? onSaved(saved) : router.push(routes.project(saved.id));
     if (!cover || !organizationId) return done();
@@ -271,6 +285,8 @@ export function CreateProjectForm({
               contentFormatId: defaults.contentFormatId ?? null,
               artistId: defaults.artistId ?? null,
               mainArtistId: defaults.mainArtistId ?? null,
+              dealNegotiatorId:
+                values.dealNegotiatorId ?? defaults.dealNegotiatorId ?? null,
               masterIds: defaults.masterIds,
               guestArtistIds: defaults.guestArtistIds ?? [],
               guestPlacements: defaults.guestPlacements ?? [],

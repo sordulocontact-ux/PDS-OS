@@ -1344,3 +1344,46 @@ commune du tableau (`useGroupedRows`), pas un tableau à part ; une liste reste 
 - **À retenir** : un formulaire de création fixe le périmètre (quoi, qui), il ne gère pas les relations entre eux :
   ça se fait sur la page de l'objet créé. Ce que l'app met d'office se montre en texte, avec sa conséquence, pas en
   puces modifiables qu'on croit avoir choisies.
+
+## 15/12/2026 — « Caler le call » d'un deal : rien de ce que la page dit déjà
+
+- **Ce que Sacha a dit** : « il y a des infos inutiles : Avec Élise Fabre et le manager de l'artiste. autre horaire,
+  Où en est le deal · Étape : À contacter dans l'ordre du jour ».
+- **Ce qui n'allait pas** : une phrase sous le titre qui redit qui participe (les invités sont dans le formulaire) ;
+  un point d'ordre du jour qui redit l'étape du deal (sur la page, en tête) ; un bouton « Autre horaire » à côté des
+  créneaux libres, qui sont le choix.
+- **Fait** : phrase et point retirés ; l'ordre du jour ne garde que les termes à négocier (« Tous les termes sont
+  confirmés. » quand il n'en reste aucun) ; les créneaux libres seuls, les champs jour et heures seulement quand ses
+  créneaux n'ont pas pu être lus.
+- **À retenir** : un dialogue ne redit ni ce que la page derrière affiche ni ce que ses champs montrent ; une sortie
+  de secours (« Autre horaire ») ne s'affiche que si le chemin normal échoue.
+
+## 15/12/2026 — Deal en Négociation : « Maintenant » suit la négociation, pas le deal memo
+
+- **Ce que Sacha a dit** : « on veut direct cliquer sur le deal memo, alors qu'on doit faire la négociation, et déjà on
+  dirait que le deal memo n'est pas lié avec la négociation alors que si ».
+- **Ce qui n'allait pas** : à l'entrée en Négociation, aucun terme écrit, « Maintenant » proposait déjà « Rédiger le deal
+  memo » et son bouton d'envoi, qui répondait par une erreur rouge ; rien ne disait que le memo est fait des termes de la
+  section Négociation juste dessous.
+- **Fait** : tant qu'aucun terme n'est écrit, « Négocier les termes » et « Définir les termes », qui mène à la section ;
+  dès un terme écrit, « Rédiger le deal memo » avec « Il reprend : Part du master, Crédits. » au-dessus du bouton.
+- **À retenir** : « Maintenant » propose le geste faisable maintenant, jamais un geste qui ne peut que répondre par une
+  erreur ; quand un objet est fait d'un autre (le memo des termes), le dire en données (la liste), pas en phrase.
+- **Suite (même jour)** : « je suis déjà sur la page, je voudrais que quand je clique dessus ça me montre la zone en
+  bleu ». Un bouton de « Maintenant » qui mène plus bas sur la même page fait défiler **et** entoure la zone de bleu un
+  instant (`showZone`), au lieu d'un simple saut d'ancre où l'œil cherche ce qui a bougé.
+
+## 15/12/2026 — termes d'un deal : pas d'état à choisir, une erreur une seule fois
+
+- **Ce que Sacha a dit** : l'« État » d'un terme (Proposition / Confirmé / À définir) ne sert à rien, ce qui confirme
+  l'accord c'est la réponse de l'autre partie au deal memo ; dans le formulaire d'un split, « La répartition doit faire
+  100 % : il manque 50 % » apparaissait sous le champ **et** dans un encadré rouge ; les splits auteur-compositeur
+  bloquaient à 50 % alors qu'au deal on ne connaît ni le beatmaker ni les autres auteurs (réponse d'Ibé : spec du 15/12).
+- **Ce qui n'allait pas** : un choix sans effet demandé à chaque terme et affiché en pastille partout ; le même message
+  d'erreur deux fois ; un formulaire qui exigeait toute la répartition d'une œuvre qui n'existe pas encore.
+- **Fait** : plus de champ « État » ni de pastille d'état (cartes, memo, PDF, ordre du jour) ; un terme est écrit ou vide,
+  « Effacer le terme » le vide ; l'erreur d'un split dite une fois, sous le champ (le `FormMessage` ne compte les manques
+  que s'il y en a plusieurs) ; « Droits d'auteur et édition de l'artiste » ne demande que la position de l'artiste, le reste
+  « Non attribué » calculé, jamais bloquant sous 100, les points de trop dits exactement au-dessus.
+- **À retenir** : un champ qu'aucun calcul ni aucune décision n'utilise n'a pas à être demandé ; une erreur se dit à un
+  seul endroit, sous le champ en faute ; un formulaire ne demande que ce qu'on peut savoir au moment où on le remplit.

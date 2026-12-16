@@ -4791,3 +4791,20 @@ Sacha le 14/12).
 - [ ] Reste : passe à l'écran des tuiles, le PDF du Brief de cadrage au gabarit du Brief relu, la
       dictée dans la ligne crayon (le bandeau d'écoute de `VoiceFieldControl` prend la largeur d'un champ), les autres
       briefs (Master, Fiche) sur le même moteur s'il le faut.
+
+## Deal PDS MIC, Répartition SACEM et bulletin (15/12/2026)
+
+D'après la spécification de PDS du 15/12 (`docs/reunions/2026-12-15-specification-sacem-pds-mic.md`) et les retours de Sacha
+du jour. Ticket : `.tickets/archive/2026-12-15-sacem-deal-repartition/TICKET.md`.
+
+- **Deal** : « Splits auteur-compositeur » devient « Droits d'auteur et édition de l'artiste » (rôle prévisionnel, part sur 100,
+  éditeur, part éditoriale, statut, reste à attribuer ; jamais bloquant sous 100, refusé au-dessus) ; plus de choix d'état sur les
+  autres termes (l'accord de principe exige un terme écrit) ; erreur d'un split affichée une fois.
+- **Création d'un collectif** : champs « Sons » (crédités en lecture seule, « feat. … ») et « Artistes invités » séparés ;
+  « Négocié par » (`create_collective_project` `p_deal_negotiator`) ; toast « N deals ouverts, confiés à … ».
+- **Deal** : « Caler le call » sans phrase ni « Autre horaire », ordre du jour = termes à écrire ; en Négociation sans terme,
+  « Négocier les termes » montre la section en bleu (`showZone`).
+- **Répartition SACEM** : import de la part négociée (« Issu du deal », colonne `origin`), brouillon sous 100 % avec reste à
+  attribuer, refus au-dessus, envoi conditionné (100 % et e-mail de chacun), « Relancer par e-mail » (24 h), rôle Adaptateur.
+- **Bulletin SACEM** : générable seulement quand la Répartition du titre est confirmée par tous ; DEP/DR libellé comme la spec.
+- Migrations locales à pousser : `20261215110101`, `20261215130101`, `20261215140101`, `20261215150101`, `20261215160101`.
