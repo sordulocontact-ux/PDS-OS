@@ -26,11 +26,14 @@ export function TermDialog({
   artist,
   open,
   onClose,
+  onSaved,
 }: {
   dealId: string;
   artist: string;
   open: OpenTerm;
   onClose: () => void;
+  // The term was written (not cancelled), by its own form.
+  onSaved?: () => void;
 }) {
   const term = open?.term;
   const label = term ? termLabel(term) : "";
@@ -65,6 +68,7 @@ export function TermDialog({
                 </p>
               )
             }
+            onSaved={onSaved}
             onDone={onClose}
           />
         ))}

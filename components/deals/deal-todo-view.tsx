@@ -1,4 +1,4 @@
-import type { ReactNode } from "react";
+import { Fragment, type ReactNode } from "react";
 
 import { DealCallButton } from "@/components/deals/deal-call-button";
 import { ContractNow } from "@/components/contracts/now/contract-now";
@@ -14,6 +14,10 @@ import {
   objectiveTakesNow,
 } from "@/components/deals/deal-objective-now";
 import { DealStageFrieze } from "@/components/deals/deal-stage-frieze";
+import {
+  HiddenInReview,
+  TermsFlowProvider,
+} from "@/components/deals/terms-flow";
 import {
   DealStageLocked,
   DealViewSection,
@@ -35,6 +39,7 @@ import {
 } from "@/lib/deals/call-queries";
 import type { NegotiationCallData } from "@/lib/deals/negotiation-call";
 import { MEMO_RESULT_AT } from "@/lib/deals/page-memo-results";
+import { termCounts, type TermProposal } from "@/lib/deals/term-groups";
 import { callFirst, stageTimeOf, worksOfView } from "@/lib/deals/stage-views";
 import {
   isClosedStage,
@@ -100,12 +105,17 @@ export function DealTodoView({
     !objectiveTakesNow(nowObjective(data));
   const works = holding ? callFirst(worksOfView(view)) : worksOfView(view);
   return (
-    <>
+    <TermsFlowProvider>
       <DealStageFrieze deal={deal} events={events} view={view} />
       {/* The objective's gestures say their result in their own place
-          (ResultBanner at="deal-objective"). */}
+          (ResultBanner at="deal-objective"). The guided review of the
+          terms stands alone on the page (HiddenInReview). */}
       <StepResultProvider>
-        {now && <DealNowBlock data={data} now={now} holding={holding} />}
+        {now && (
+          <HiddenInReview>
+            <DealNowBlock data={data} now={now} holding={holding} />
+          </HiddenInReview>
+        )}
         {time === "future" && view ? (
           <>
             <DealStageLocked stage={view} />
@@ -120,19 +130,25 @@ export function DealTodoView({
             )}
           </>
         ) : (
-          works.map((work) => (
-            <DealViewSection
-              key={work}
-              work={work}
-              view={view}
-              time={time}
-              data={data}
-              callInNow={holding}
-            />
-          ))
+          works.map((work) => {
+            const section = (
+              <DealViewSection
+                work={work}
+                view={view}
+                time={time}
+                data={data}
+                callInNow={holding}
+              />
+            );
+            return work === "terms" ? (
+              <Fragment key={work}>{section}</Fragment>
+            ) : (
+              <HiddenInReview key={work}>{section}</HiddenInReview>
+            );
+          })
         )}
       </StepResultProvider>
-    </>
+    </TermsFlowProvider>
   );
 }
 
@@ -197,7 +213,7 @@ function DealNowBlock({
         <DealMemoCircuitNow
           dealId={deal.id}
           page={circuit}
-          toCheck={termsToCheck(data)}
+          counts={termsCountsOf(data)}
           written={terms
             .filter((term) => term.state !== "to_define")
             .map((term) => term.key)}
@@ -250,10 +266,11 @@ function DealNowBlock({
   );
 }
 
-/** The terms PO read in the calls and no one checked yet, one a term (as
- * the section « Négociation » shows them). */
-function termsToCheck(data: DealViewData): number {
-  return new Set(
-    data.proposals.flatMap((p) => (p.kind === "term" ? [p.termKey] : [])),
-  ).size;
+/** The terms of the section « Négociation » by group: PO's readings no one
+ * checked yet (one a term), the agreed ones, the empty ones. */
+function termsCountsOf(data: DealViewData) {
+  return termCounts(
+    data.terms,
+    data.proposals.filter((p): p is TermProposal => p.kind === "term"),
+  );
 }

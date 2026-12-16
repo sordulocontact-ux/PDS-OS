@@ -13,7 +13,9 @@ import { ReturnCallout } from "@/components/ui/return-callout";
 import type { DealObjective } from "@/lib/deals/objective";
 import type { MemoPage } from "@/lib/deals/page-memo";
 import { MEMO_RESULT_AT } from "@/lib/deals/page-memo-results";
+import type { termCounts } from "@/lib/deals/term-groups";
 import { dealMemos } from "@/lib/i18n/fr/deal-memos";
+import { dealNegotiation } from "@/lib/i18n/fr/deal-negotiation";
 import { deals } from "@/lib/i18n/fr/deals";
 
 const t = dealMemos.circuit;
@@ -42,9 +44,21 @@ function Motif({ page }: { page: MemoPage }) {
   return null;
 }
 
+type Counts = ReturnType<typeof termCounts>;
+
+/** What the negotiator does first on the terms (proto « Négociation » v1,
+ * `nowCard`): check what PO read, else define the terms, else write the
+ * memo. */
+function recapAct(counts: Counts, again: boolean): string {
+  const w = dealNegotiation.wait;
+  if (counts.check > 0) return w.check(counts.check);
+  if (counts.done === 0 && !again) return w.define;
+  return again ? t.acts.recapAgain : t.acts.recap;
+}
+
 /** « En attente de Glen : rédiger le deal memo. », for whoever has no
  * gesture on the step (the proto's `waitingFor()`). */
-function waitLine(page: MemoPage): string | null {
+function waitLine(page: MemoPage, counts: Counts): string | null {
   const step = page.step;
   if (!step) return null;
   const direction = t.page.direction;
@@ -53,7 +67,7 @@ function waitLine(page: MemoPage): string | null {
     case "recap":
       return t.page.waitFor(
         page.negotiator ?? direction,
-        step.again ? t.acts.recapAgain : t.acts.recap,
+        recapAct(counts, step.again),
       );
     case "memo":
       return t.page.waitFor(direction, t.acts.memo);
@@ -91,14 +105,15 @@ function waitLine(page: MemoPage): string | null {
 export function DealMemoCircuitNow({
   dealId,
   page,
-  toCheck,
+  counts,
   written,
   objective,
 }: {
   dealId: string;
   page: MemoPage;
-  // The terms PO read in the calls, still to check.
-  toCheck: number;
+  // The terms of « Négociation » by group: PO's readings still to check,
+  // the agreed ones, the empty ones.
+  counts: Counts;
   // The keys of the terms written in « Négociation » (not « à définir »).
   written: string[];
   objective: DealObjective | null;
@@ -117,9 +132,8 @@ export function DealMemoCircuitNow({
           dealId={dealId}
           again={step.again}
           motif={<Motif page={page} />}
-          toCheck={toCheck}
+          counts={counts}
           written={written}
-          poRead={memo === null}
           said={page.said.toDirection}
         />
       </NowFrame>
@@ -182,7 +196,7 @@ export function DealMemoCircuitNow({
         />
       </NowFrame>
     );
-  const wait = waitLine(page);
+  const wait = waitLine(page, counts);
   return (
     <NowFrame label={label} quiet>
       {banner}

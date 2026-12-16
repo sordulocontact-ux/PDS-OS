@@ -1,6 +1,7 @@
 import { notFound, redirect } from "next/navigation";
 import { z } from "zod";
 
+import { DealAsideFrame } from "@/components/deals/deal-aside-frame";
 import { DealInfoButton } from "@/components/deals/deal-info-button";
 import { DealPhoto } from "@/components/deals/deal-photo";
 import type { ContractStep } from "@/components/deals/deal-contract-now";
@@ -152,22 +153,24 @@ export default async function DealPage({
         </div>
       }
     >
-      <DealTodo
-        access={access}
-        deal={deal}
-        view={view}
-        inProgress={inProgress}
-        events={events}
-        base={{
-          terms,
-          negotiators,
-          calls,
-          proposals,
-          sources,
-          contacts,
-          memoPage,
-        }}
-      />
+      <DealAsideFrame>
+        <DealTodo
+          access={access}
+          deal={deal}
+          view={view}
+          inProgress={inProgress}
+          events={events}
+          base={{
+            terms,
+            negotiators,
+            calls,
+            proposals,
+            sources,
+            contacts,
+            memoPage,
+          }}
+        />
+      </DealAsideFrame>
     </SectionFrame>
   );
 }

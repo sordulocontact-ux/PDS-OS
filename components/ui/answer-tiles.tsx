@@ -9,6 +9,9 @@ export type AnswerTile = {
   label: string;
   // Under the label (« Vous l'avez dit », a person's role, a current answer).
   sub?: string | null;
+  // What is wrong with the answer, in the warning tone under it (« Sous
+  // l'objectif : au moins 50 % »).
+  warn?: string | null;
   icon?: React.ReactNode;
   // Chosen (one answer) or checked (`check`): the selection's frame and its
   // mark in the corner.
@@ -97,6 +100,11 @@ export function AnswerTiles({
             {t.sub && (
               <span className="text-caption font-normal text-[color:var(--text-tertiary)]">
                 {t.sub}
+              </span>
+            )}
+            {t.warn && (
+              <span className="text-caption font-normal text-[color:var(--tone-warning-fg)]">
+                {t.warn}
               </span>
             )}
           </span>

@@ -1,25 +1,26 @@
 "use client";
 
-import { IconCheck, IconPenWriting2, IconXmark } from "nucleo-sharp-essential";
-
-import { IconAction } from "@/components/ui/icon-action";
+import { Button } from "@/components/ui/button";
 import { useWriteSubmit } from "@/components/ui/use-write-submit";
 import { dismissDealProposal } from "@/lib/deals/call-actions";
-import type { DealCallProposal } from "@/lib/deals/call-queries";
 import { setDealTerm } from "@/lib/deals/term-actions";
+import type { TermProposal } from "@/lib/deals/term-groups";
 import { dealTerms } from "@/lib/i18n/fr/deal-terms";
 
 const fr = { dealTerms };
 
-type TermProposal = Extract<DealCallProposal, { kind: "term" }>;
+/** What a person decided on a term PO read. */
+export type ProposalDecision = "ok" | "drop";
 
 /**
- * The gestures on a term PO read (proto « Parcours d'un deal » v5,
- * `termCard`; icons alone, their words in a tooltip, Sacha 02/12/2026):
- * « Confirmer » writes it as read, « Modifier » opens the
- * term's form prefilled with it (`onEdit`), « Écarter » sets it aside. A
- * value PO could only read in part (a split short of 100 %) cannot be
- * written as it is: « Confirmer » opens the form too.
+ * The gestures on a term PO read, in words (« Confirmer », « Modifier »,
+ * « Écarter »: never icons alone, Sacha 16/12/2026, proto « Négociation »
+ * v1; they were icons since 02/12/2026): « Confirmer » writes it as read,
+ * « Modifier » opens the term's form prefilled with it (`onEdit`),
+ * « Écarter » sets it aside; `onDecided` hears the two that settle it here.
+ * A value PO could only read in part (a split short of 100 %) cannot be
+ * written as it is: « Confirmer » opens the form too. Only for whoever
+ * writes the deal.
  */
 export function TermProposalActions({
   dealId,
@@ -27,6 +28,8 @@ export function TermProposalActions({
   label,
   complete,
   onEdit,
+  onDecided,
+  size = "sm",
 }: {
   dealId: string;
   proposal: TermProposal;
@@ -34,21 +37,20 @@ export function TermProposalActions({
   label: string;
   complete: boolean;
   onEdit: () => void;
+  onDecided?: (decision: ProposalDecision) => void;
+  size?: "sm" | "default";
 }) {
   const t = fr.dealTerms.proposal;
-  const apply = useWriteSubmit(undefined, t.confirmed(label));
-  const dismiss = useWriteSubmit(undefined, t.dismissed);
+  const apply = useWriteSubmit(() => onDecided?.("ok"), t.confirmed(label));
+  const dismiss = useWriteSubmit(() => onDecided?.("drop"), t.dismissed);
   const pending = apply.pending || dismiss.pending;
   return (
-    <span className="flex flex-col gap-1.5">
-      <span className="flex flex-wrap items-center gap-2">
-        <IconAction
-          label={t.confirm}
-          icon={IconCheck}
-          variant="default"
-          size="icon-sm"
+    <div className="flex flex-col gap-1.5">
+      <div className="flex flex-wrap items-center gap-2">
+        <Button
+          size={size}
           disabled={pending}
-          busy={apply.pending}
+          aria-busy={apply.pending || undefined}
           onClick={() =>
             complete
               ? apply.run(() =>
@@ -61,31 +63,35 @@ export function TermProposalActions({
                 )
               : onEdit()
           }
-        />
-        <IconAction
-          label={t.edit}
-          icon={IconPenWriting2}
-          size="icon-sm"
+        >
+          {t.confirm}
+        </Button>
+        <Button
+          size={size}
+          variant="outline"
           disabled={pending}
           onClick={onEdit}
-        />
-        <IconAction
-          label={t.dismiss}
-          icon={IconXmark}
+        >
+          {t.edit}
+        </Button>
+        <Button
+          size={size}
           variant="ghost"
-          size="icon-sm"
+          className="ml-auto"
           disabled={pending}
-          busy={dismiss.pending}
+          aria-busy={dismiss.pending || undefined}
           onClick={() =>
             dismiss.run(() => dismissDealProposal(dealId, proposal.id))
           }
-        />
-      </span>
+        >
+          {t.dismiss}
+        </Button>
+      </div>
       {(apply.error || dismiss.error) && (
         <span role="alert" className="text-caption text-destructive">
           {apply.error ?? dismiss.error}
         </span>
       )}
-    </span>
+    </div>
   );
 }

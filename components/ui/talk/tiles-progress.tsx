@@ -5,9 +5,11 @@ import {
   TooltipContent,
   TooltipTrigger,
 } from "@/components/ui/tooltip";
-import { isAsked } from "@/lib/brief-talk/engine";
-import type { TalkQuestion } from "@/lib/brief-talk/types";
 import { cn } from "@/lib/utils";
+
+/** What the bar needs of a question: its key, its topic (the tooltip) and
+ * whether it is answered (a Cadrage question, a term of a deal). */
+export type ProgressSegment = { key: string; topic: string; done: boolean };
 
 /** The thin bar of segments above a question (Sacha 16/12/2026, Figma
  * « Barre de progression », variant C): one segment per question, the width
@@ -21,7 +23,7 @@ export function TilesProgress({
   label,
   onGo,
 }: {
-  list: TalkQuestion[];
+  list: ProgressSegment[];
   current: string;
   label: (i: number, n: number) => string;
   onGo: (key: string) => void;
@@ -30,13 +32,13 @@ export function TilesProgress({
     <ol className="flex gap-1">
       {list.map((x, i) => {
         const here = x.key === current;
-        const go = isAsked(x) && !here;
+        const go = x.done && !here;
         const bar = (
           <i
             aria-hidden
             className={cn(
               "block h-[3px] w-full rounded-full bg-[var(--border-hairline)] transition-[height] duration-150",
-              isAsked(x) && "bg-[var(--text-primary)]",
+              x.done && "bg-[var(--text-primary)]",
               here && "bg-[var(--selection)]",
               go &&
                 "group-hover/seg:h-[5px] group-focus-visible/seg:h-[5px]",

@@ -4808,3 +4808,11 @@ du jour. Ticket : `.tickets/archive/2026-12-15-sacem-deal-repartition/TICKET.md`
   attribuer, refus au-dessus, envoi conditionné (100 % et e-mail de chacun), « Relancer par e-mail » (24 h), rôle Adaptateur.
 - **Bulletin SACEM** : générable seulement quand la Répartition du titre est confirmée par tous ; DEP/DR libellé comme la spec.
 - Migrations locales à pousser : `20261215110101`, `20261215130101`, `20261215140101`, `20261215150101`, `20261215160101`.
+
+## Négociation d'un deal « face à l'objectif » (16/12/2026, proto `docs/protos/negociation-deal.html` v4)
+- **Section « Négociation » en trois groupes comptés** : « À vérifier » (termes lus par PO, citation, Confirmer · Modifier · Écarter en toutes lettres), « Convenu » (« N hors objectif »), « À définir » (courts emplacements) ; `lib/deals/term-groups.ts` compte et range, jamais PO.
+- **Encadré « Objectif de négociation »** (v4) : jauge de la part du master de PDS (zone = objectif validé, lu du deal, jamais 50-70 en dur) et avance ou cachet, valeur sur la table convenue ou lue (« À vérifier »), verdict `checkAgainstObjective` ; les badges ne sont plus répétés sur les cartes (`lib/deals/objective-band.ts`). « Pas d'avance » dit pour une avance de 0 (`formatTermValue`).
+- **« Maintenant » en une action** (`DealMemoRecapNow`) : Vérifier les N termes lus → Définir les termes du deal → Rédiger le deal memo ; qui ne peut pas écrire lit « En attente de … » avec la même étape.
+- **Revue guidée dans la page** (`TermReview`) et **Définir pas à pas dans un `PageAside`** (`TermDefine`), état partagé par `TermsFlowProvider` ; la page d'un deal reçoit `PageAsideHost` (`DealAsideFrame`). Aucune migration ni action serveur de plus : `setDealTerm` et `dismissDealProposal` existants, sous RLS.
+- Composants généralisés : `TilesProgress` (`list` = `{ key, topic, done }`, Cadrage et Brief de sortie inchangés), `AnswerTiles warn`, `TermForm` / `TermDialog onSaved`. Textes : `lib/i18n/fr/deal-negotiation.ts` ; guide de PO mis à jour (`business.ts`, `po.ts`).
+- Reste : jugé en visuel sur des données de test seulement (pas de base locale ce jour) ; surligner dans « À définir » le terme en cours du pas à pas (proto `.slot.here`) n'est pas fait.
