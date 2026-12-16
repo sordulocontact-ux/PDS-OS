@@ -107,7 +107,7 @@ export function TilesQuestion({
           onGo={talk.goTo}
         />
       )}
-      <div className="flex flex-col gap-2" aria-live="polite">
+      <div className="flex flex-col gap-0.5" aria-live="polite">
         <h2 className="text-display-md text-balance">{m.title}</h2>
         {m.example && (
           <p className="text-body-lg text-[color:var(--text-tertiary)]">
