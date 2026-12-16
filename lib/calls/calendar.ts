@@ -27,6 +27,19 @@ export type Laid<T> = T & { column: number; columns: number };
 // Shortest block drawn, so a 5-minute call stays readable.
 const MIN_BLOCK = 20;
 
+/** Whoever works on a call may move it: its owner, while nothing is recorded
+ * yet (the Calendrier's drag, « Modifier l'horaire »). */
+export function isCallEditable(
+  call: Pick<CallListItem, "ownerPersonId" | "status">,
+  mePersonId: string | null,
+): boolean {
+  return (
+    mePersonId !== null &&
+    call.ownerPersonId === mePersonId &&
+    call.status === "draft"
+  );
+}
+
 /** The calls placed on their Paris day and minutes. `mePersonId`: who reads. */
 export function placeCalls(
   calls: CallListItem[],
@@ -43,10 +56,7 @@ export function placeCalls(
       start: place.minute,
       end: Math.min(24 * 60, Math.max(end, place.minute + MIN_BLOCK)),
       upcoming: isUpcoming(call, now),
-      editable:
-        mePersonId !== null &&
-        call.ownerPersonId === mePersonId &&
-        call.status === "draft",
+      editable: isCallEditable(call, mePersonId),
     };
   });
 }

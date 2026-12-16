@@ -3,12 +3,13 @@ import { Suspense } from "react";
 import { FormMessage } from "@/components/auth/form-message";
 import { CalendarAgenda } from "@/components/calendar/calendar-agenda";
 import { CalendarMonth } from "@/components/calendar/calendar-board";
+import {
+  CalendarCreateButton,
+  CalendarCreatorProvider,
+} from "@/components/calendar/calendar-creator";
 import { CalendarSide } from "@/components/calendar/calendar-side";
 import { CallsCalendar } from "@/components/calls/calendar/calls-calendar";
-import {
-  MeetingComposerProvider,
-  NewMeetingButton,
-} from "@/components/calls/new-meeting-button";
+import { MeetingComposerProvider } from "@/components/calls/new-meeting-button";
 import { EmptyNote } from "@/components/shell/empty-state";
 import { SectionFrame } from "@/components/shell/section-frame";
 import { CalendarToolbar } from "@/components/ui/calendar-toolbar";
@@ -16,6 +17,7 @@ import { LoadingRegion, Skeleton } from "@/components/ui/skeleton";
 import type { Access } from "@/lib/auth/access";
 import { requireApproved } from "@/lib/auth/dal";
 import { routes } from "@/lib/auth/redirects";
+import { creatableKinds } from "@/lib/calendar/create";
 import { loadCalendar, loadUpcomingCalls } from "@/lib/calendar/queries";
 import { placeCalls } from "@/lib/calls/calendar";
 import { loadMeetingFormData } from "@/lib/calls/invite";
@@ -44,9 +46,12 @@ const asMonth = (value: unknown) =>
  * The Calendrier (docs/ARCHITECTURE.md § 8, « Calendrier »): the dates PDS OS already
  * knows in every project one sees, the month by default (?mode=week for the
  * week, ?date=YYYY-MM-DD to move). Each date opens
- * where it is decided; the week shows the hours, as in Teams, where a free
- * slot opens « Nouvelle réunion » and one's calls move. Phones read the
- * period as an agenda.
+ * where it is decided; the week shows the hours, as in Teams. A click on a
+ * free day (the month) or slot (the week) offers what to create there, a call
+ * or a studio session, in its own form with the day and hour filled
+ * (`CalendarCreatorProvider`); the bar's « Nouveau » offers the same on today,
+ * and is all a phone has. One's calls, sessions and tasks move. Phones read
+ * the period as an agenda.
  */
 export default async function CalendarPage({
   searchParams,
@@ -79,35 +84,40 @@ export default async function CalendarPage({
   const mini = periodOf("month", miniMonth ? `${miniMonth}-01` : period.date);
 
   return (
-    <MeetingComposerProvider data={meeting}>
-      <SectionFrame title={t.title} description={t.description}>
-        <section className="flex flex-col gap-3">
-          <CalendarToolbar
-            period={period}
-            hrefOf={(mode, date) => hrefOf(mode, date)}
-            action={<NewMeetingButton label={fr.calendar.side.newCall} />}
-          />
-          <Suspense
-            key={`${period.mode}|${period.date}|${mini.date}`}
-            fallback={
-              <LoadingRegion label={fr.auth.common.loading}>
-                <Skeleton className="h-[36rem] rounded-xl" />
-              </LoadingRegion>
-            }
-          >
-            <CalendarBody
-              access={access}
+    <MeetingComposerProvider
+      data={meeting}
+      createdToast={fr.calendar.create.created.call}
+    >
+      <CalendarCreatorProvider kinds={creatableKinds(access)} today={today}>
+        <SectionFrame title={t.title} description={t.description}>
+          <section className="flex flex-col gap-3">
+            <CalendarToolbar
               period={period}
-              mini={mini}
-              now={now}
-              weekHref={(day) => hrefOf("week", day)}
-              miniHref={(date) =>
-                hrefOf(period.mode, period.date, date.slice(0, 7))
-              }
+              hrefOf={(mode, date) => hrefOf(mode, date)}
+              action={<CalendarCreateButton />}
             />
-          </Suspense>
-        </section>
-      </SectionFrame>
+            <Suspense
+              key={`${period.mode}|${period.date}|${mini.date}`}
+              fallback={
+                <LoadingRegion label={fr.auth.common.loading}>
+                  <Skeleton className="h-[36rem] rounded-xl" />
+                </LoadingRegion>
+              }
+            >
+              <CalendarBody
+                access={access}
+                period={period}
+                mini={mini}
+                now={now}
+                weekHref={(day) => hrefOf("week", day)}
+                miniHref={(date) =>
+                  hrefOf(period.mode, period.date, date.slice(0, 7))
+                }
+              />
+            </Suspense>
+          </section>
+        </SectionFrame>
+      </CalendarCreatorProvider>
     </MeetingComposerProvider>
   );
 }

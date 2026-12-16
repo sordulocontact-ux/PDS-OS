@@ -13,7 +13,7 @@ const t = financePlanning;
 /**
  * The month on a phone (no grid wider than the screen): only the days with
  * moves, one under the other, each with all its moves and its balance. A
- * day opens like a day of the grid.
+ * day opens like a day of the grid, a move tapped on its own record.
  */
 export function PlanningList({
   label,
@@ -40,7 +40,15 @@ export function PlanningList({
             type="button"
             aria-label={dayLabel(d)}
             aria-haspopup="dialog"
-            onClick={() => onOpen(d.day, null)}
+            onClick={(e) =>
+              onOpen(
+                d.day,
+                e.target instanceof Element
+                  ? (e.target.closest<HTMLElement>("[data-move]")?.dataset
+                      .move ?? null)
+                  : null,
+              )
+            }
             className="flex w-full flex-col gap-2 px-3 py-3 text-left outline-none focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-[color:var(--focus-ring)] [@media(hover:hover)]:hover:bg-[var(--control-bg-hover)]"
           >
             <span className="flex items-center gap-2">
@@ -53,7 +61,11 @@ export function PlanningList({
             <PlanningMarks day={d} />
             <span className="flex flex-col gap-1">
               {d.moves.map((m) => (
-                <span key={m.key} className="flex items-center gap-2">
+                <span
+                  key={m.key}
+                  data-move={m.key}
+                  className="flex items-center gap-2"
+                >
                   {m.dueOn && (
                     <StatusDot tone={incomeStateTone.late} label={t.late} />
                   )}

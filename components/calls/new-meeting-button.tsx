@@ -1,11 +1,13 @@
 "use client";
 
 import { IconPlus } from "nucleo-sharp-essential";
+import { useRouter } from "next/navigation";
 import { createContext, useContext, useMemo, useState } from "react";
 
 import { CallPlanForm } from "@/components/calls/call-plan-form";
 import { Button } from "@/components/ui/button";
 import { FormDialog } from "@/components/ui/form-dialog";
+import { toast } from "@/components/ui/toast";
 import { createMeeting } from "@/lib/calls/actions";
 import type { CallContact } from "@/lib/calls/invite";
 import type { SlotInput } from "@/lib/calls/slot";
@@ -41,16 +43,21 @@ export function useMeetingComposer(): Composer {
 /**
  * « Nouvelle réunion » (Calls page): an internal meeting, outside any project,
  * in the modal, opened by the header's button or by a click (or a drag) on
- * the calendar, as in Teams. Created, it opens on its own page.
+ * the calendar, as in Teams. Created, it opens on its own page, unless
+ * `createdToast` is given: then the page stays (read again, the call on its
+ * day) and the toast says it (the Calendrier).
  */
 export function MeetingComposerProvider({
   data,
+  createdToast,
   children,
 }: {
   data: MeetingFormData;
+  createdToast?: string;
   children: React.ReactNode;
 }) {
   const t = fr.calls.meeting;
+  const router = useRouter();
   const [open, setOpen] = useState(false);
   const [slot, setSlot] = useState<SlotInput | null>(null);
   const composer = useMemo<Composer>(
@@ -80,6 +87,16 @@ export function MeetingComposerProvider({
           }
           defaultEnd={slot?.end}
           onCancel={() => setOpen(false)}
+          onSaved={
+            createdToast
+              ? (_id, meetFailed) => {
+                  setOpen(false);
+                  router.refresh();
+                  if (meetFailed) toast.warning(fr.calls.schedule.meetFailed);
+                  else toast.success(createdToast);
+                }
+              : undefined
+          }
         />
       </FormDialog>
     </ComposerContext.Provider>
@@ -119,7 +136,7 @@ export function MeetingForm({
   defaultContactIds?: string[];
   // A draft of PO: title, link and guests already filled.
   defaults?: { title: string; meetingUrl: string; attendeeIds: string[] };
-  onSaved?: (id: string) => void;
+  onSaved?: (id: string, meetFailed: boolean) => void;
   onCancel: () => void;
 }) {
   const t = fr.calls.meeting;

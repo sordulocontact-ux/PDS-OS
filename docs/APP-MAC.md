@@ -85,6 +85,10 @@ partout « comme Wispr Flow ».
   glisser au-dessus de la fenêtre et WKWebView ne le voit jamais : aucun `drop` HTML (glisser du Planning, fichier
   déposé sur PO ou sur Justificatifs). L'app ne lit aucun dépôt natif ; un changement Rust demande de relancer
   `pnpm desktop:dev`.
+  **16/12/2026** : malgré ce réglage, le glisser HTML5 du Planning restait sans effet dans l'app. Un glisser
+  **interne à la page** se fait désormais aux **événements pointeur** (`pointerdown/move/up`, fantôme, jour sous
+  le pointeur par `elementFromPoint`, `use-planning-drag.ts`), qui ne passent pas par le glisser-déposer natif
+  d'AppKit ; le HTML5 reste pour les fichiers venus du Finder (`docs/BUGS.md`, 16/12).
 
 ## Autorisations macOS
 

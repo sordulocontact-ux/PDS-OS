@@ -33,6 +33,18 @@ export const KIND_ORDER: Record<CalendarItemKind, number> = {
   task: 7,
 };
 
+/**
+ * The only kinds that can be dragged to another day (or hour): a call, a
+ * studio session, a task tied to no workflow. Their date commands nothing
+ * else. The others (release, master, shoot, milestone, step) carry dates that
+ * drive other things (the deals' S-3, the J-n back-planning): they stay put.
+ */
+export const MOVABLE_KINDS = ["call", "session", "task"] as const;
+export type MovableKind = (typeof MOVABLE_KINDS)[number];
+
+export const isMovableKind = (kind: CalendarItemKind): kind is MovableKind =>
+  (MOVABLE_KINDS as readonly string[]).includes(kind);
+
 export type CalendarItem = {
   key: string;
   kind: CalendarItemKind;
@@ -49,6 +61,10 @@ export type CalendarItem = {
   overdue: boolean;
   // Where the date is decided, or the gesture made.
   href: string;
+  // The id of the record to move when the viewer may drag this item to
+  // another day (or hour), else null: the server decides, by the same rules
+  // as the record's own « Modifier », and writes again under RLS.
+  moveId: string | null;
 };
 
 /** A day's items in their reading order. */

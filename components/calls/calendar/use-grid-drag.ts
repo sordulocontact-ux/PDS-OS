@@ -2,8 +2,6 @@
 
 import { useEffect, useRef, useState } from "react";
 
-import type { CalendarEvent } from "@/lib/calls/calendar";
-
 const DAY = 24 * 60;
 // A new slot is drawn by half hours, a call moves by quarter hours (Teams).
 const DRAW_STEP = 30;
@@ -13,15 +11,18 @@ const DRAG_THRESHOLD = 4;
 
 type Place = { day: string; start: number; end: number };
 
+/** What a gesture holds: a call, or a date with an hour (a studio session). */
+export type GridBlock = Place & { id: string };
+
 export type GridPreview =
   | ({ kind: "draw" } & Place)
-  | ({ kind: "move" | "resize"; callId: string } & Place);
+  | ({ kind: "move" | "resize"; id: string } & Place);
 
 type Gesture =
   | { kind: "draw"; day: string; anchor: number; touch: boolean }
   | {
       kind: "move" | "resize";
-      event: CalendarEvent;
+      block: GridBlock;
       // Where the block was grabbed, in minutes from its start.
       offset: number;
       x: number;
@@ -35,22 +36,25 @@ const clamp = (value: number, min: number, max: number) =>
 /**
  * The pointer gestures of the time grid, as in Teams: press and drag on a
  * free slot to draw a new meeting (a click = half an hour), drag one of your
- * calls to move it (to another day too), drag its bottom edge to stretch it.
- * Escape cancels. Columns are found by their day (`columnOf`); one hour is
- * `hourPx()` pixels tall.
+ * calls (or a date that may move) to move it (to another day too), drag a
+ * call's bottom edge to stretch it. Escape cancels. Columns are found by their
+ * day (`columnOf`); one hour is `hourPx()` pixels tall. A day before `minDay`
+ * is never taken: the block stays on the nearest day that is.
  */
 export function useGridDrag({
   days,
+  minDay,
   columnOf,
   hourPx,
   onDraw,
   onMove,
 }: {
   days: string[];
+  minDay: string;
   columnOf: (day: string) => HTMLElement | null;
   hourPx: () => number;
   onDraw: (place: Place) => void;
-  onMove: (event: CalendarEvent, place: Place) => void;
+  onMove: (id: string, place: Place) => void;
 }) {
   const [preview, setPreview] = useState<GridPreview | null>(null);
   const gesture = useRef<Gesture | null>(null);
@@ -72,6 +76,7 @@ export function useGridDrag({
     let nearest = fallback;
     let best = Infinity;
     for (const day of days) {
+      if (day < minDay) continue;
       const rect = columnOf(day)?.getBoundingClientRect();
       if (!rect) continue;
       if (clientX >= rect.left && clientX < rect.right) return day;
@@ -116,25 +121,25 @@ export function useGridDrag({
     if (!g.moved && Math.hypot(clientX - g.x, clientY - g.y) < DRAG_THRESHOLD)
       return;
     g.moved = true;
-    const { event } = g;
+    const { block } = g;
     const snap = (m: number) => Math.round(m / MOVE_STEP) * MOVE_STEP;
     if (g.kind === "resize") {
       const end = clamp(
-        snap(minuteAt(event.day, clientY)),
-        event.start + MOVE_STEP,
+        snap(minuteAt(block.day, clientY)),
+        block.start + MOVE_STEP,
         DAY,
       );
       show({
         kind: "resize",
-        callId: event.call.id,
-        day: event.day,
-        start: event.start,
+        id: block.id,
+        day: block.day,
+        start: block.start,
         end,
       });
       return;
     }
-    const day = dayAt(clientX, event.day);
-    const length = event.end - event.start;
+    const day = dayAt(clientX, block.day);
+    const length = block.end - block.start;
     const start = clamp(
       snap(minuteAt(day, clientY) - g.offset),
       0,
@@ -142,7 +147,7 @@ export function useGridDrag({
     );
     show({
       kind: "move",
-      callId: event.call.id,
+      id: block.id,
       day,
       start,
       end: start + length,
@@ -168,7 +173,11 @@ export function useGridDrag({
       setTimeout(() => {
         swallowClick.current = false;
       }, 0);
-      onMove(g.event, { day: place.day, start: place.start, end: place.end });
+      onMove(g.block.id, {
+        day: place.day,
+        start: place.start,
+        end: place.end,
+      });
     }
   }
 
@@ -207,15 +216,16 @@ export function useGridDrag({
     if (!touch) follow(e.clientX, e.clientY);
   }
 
-  /** Press on a call you may move: its body moves it, its edge stretches it. */
-  function pressEvent(event: CalendarEvent, e: React.PointerEvent) {
-    if (e.button !== 0 || !event.editable || e.pointerType === "touch") return;
+  /** Press on a block you may move: its body moves it, its edge (`data-resize`,
+   * a call's) stretches it. */
+  function pressBlock(block: GridBlock, e: React.PointerEvent) {
+    if (e.button !== 0 || e.pointerType === "touch") return;
     e.stopPropagation();
     const resize = (e.target as HTMLElement).closest("[data-resize]") !== null;
     begin({
       kind: resize ? "resize" : "move",
-      event,
-      offset: minuteAt(event.day, e.clientY) - event.start,
+      block,
+      offset: minuteAt(block.day, e.clientY) - block.start,
       x: e.clientX,
       y: e.clientY,
       moved: false,
@@ -229,5 +239,5 @@ export function useGridDrag({
     return swallowed;
   }
 
-  return { preview, pressColumn, pressEvent, consumeDragClick };
+  return { preview, pressColumn, pressBlock, consumeDragClick };
 }

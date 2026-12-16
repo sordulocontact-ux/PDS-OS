@@ -3,6 +3,7 @@ import "server-only";
 import type { Access } from "@/lib/auth/access";
 import { routes } from "@/lib/auth/redirects";
 import { isOverdue, todayInParis } from "@/lib/insights/dates";
+import { TASK_LINK_COLUMNS, isFreeTask } from "@/lib/insights/free-task";
 import { versionStatusOf } from "@/lib/design/rules";
 import { legalTaskInfo } from "@/lib/legal/tasks";
 import { taskHref } from "@/lib/project-work/task-href";
@@ -71,9 +72,7 @@ export async function loadMyTodo(access: Access): Promise<Todo> {
   ] = await Promise.all([
     supabase
       .from("tasks")
-      .select(
-        "id, title, due_date, project_id, legal_plan_item_id, master_question_id, deliverable_id, activation_id, strategy_recommendations(id), design_version_id, strategy_reserve_id, design_decision_id",
-      )
+      .select(`id, title, due_date, project_id, ${TASK_LINK_COLUMNS}` as const)
       .eq("assignee_person_id", me)
       .eq("status", "todo")
       .order("due_date"),
@@ -135,15 +134,7 @@ export async function loadMyTodo(access: Access): Promise<Todo> {
       {
         id: t.id,
         kind: "task" as const,
-        free:
-          !t.legal_plan_item_id &&
-          !t.master_question_id &&
-          !t.deliverable_id &&
-          !t.activation_id &&
-          !t.design_version_id &&
-          !t.strategy_reserve_id &&
-          !t.design_decision_id &&
-          t.strategy_recommendations.length === 0,
+        free: isFreeTask(t),
         title: t.title,
         dueDate: t.due_date,
         overdue: t.due_date !== null && isOverdue(t.due_date, today),

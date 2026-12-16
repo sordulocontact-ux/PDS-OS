@@ -1,3 +1,7 @@
+"use client";
+
+import { useCalendarCreator } from "@/components/calendar/calendar-creator";
+import { useCalendarMoves } from "@/components/calendar/use-calendar-moves";
 import { ViewLink } from "@/components/ui/view-link";
 import type { CalendarItem } from "@/lib/calendar/items";
 import { calendar } from "@/lib/i18n/fr/calendar";
@@ -61,6 +65,15 @@ function DayNumber({
   );
 }
 
+/** A day's first dates; the one held is always among them (it would hide in
+ * « n autres » on a full day, and the hand would lose it). */
+function visibleOf(own: CalendarItem[], heldKey: string | null) {
+  const shown = own.slice(0, SHOWN);
+  const held = heldKey ? own.find((item) => item.key === heldKey) : undefined;
+  if (held && !shown.includes(held)) shown[SHOWN - 1] = held;
+  return shown;
+}
+
 type BoardProps = {
   days: string[];
   items: CalendarItem[];
@@ -90,7 +103,11 @@ function Weekdays({ days }: { days: string[] }) {
 
 /**
  * The month as in the Calls: whole weeks, the other months' days quieter,
- * three dates a day then « n autres », which opens the day's week.
+ * three dates a day then « n autres », which opens the day's week. A call, a
+ * session or a task of no workflow can be dragged to another day (today or
+ * later); the other dates have no hand and stay. A click on the free part of a
+ * day offers what to create on it (`useCalendarCreator`); never the end of a
+ * drag, never a date.
  */
 export function CalendarMonth({
   days,
@@ -105,19 +122,30 @@ export function CalendarMonth({
   weekHref: (day: string) => string;
 }) {
   const t = fr.calendar.page;
+  const moves = useCalendarMoves(items, today);
+  const creator = useCalendarCreator();
   return (
-    <div className={frame}>
+    <div className={cn(frame, moves.dropDay && "cursor-grabbing select-none")}>
       <Weekdays days={days} />
       <ol className="grid grid-cols-7">
         {days.map((day) => {
-          const own = items.filter((item) => item.day === day);
+          const own = moves.shown.filter((item) => item.day === day);
           const outside = !day.startsWith(month);
           return (
             <li
               key={day}
+              data-day={day}
+              // A pointer shortcut; the page's « Nouveau » creates by keyboard.
+              onClick={(e) => {
+                if (e.target !== e.currentTarget || moves.consumeClick())
+                  return;
+                creator.open({ day, start: null, end: null });
+              }}
               className={cn(
                 "flex min-h-28 min-w-0 flex-col gap-1 border-t border-l border-[color:var(--border-hairline)] p-1.5 [&:nth-child(-n+7)]:border-t-0 [&:nth-child(7n+1)]:border-l-0",
+                !moves.dropDay && "cursor-cell",
                 outside && "bg-[var(--surface-soft)]",
+                moves.dropDay === day && "bg-selection-bg",
               )}
             >
               <DayNumber
@@ -126,12 +154,13 @@ export function CalendarMonth({
                 muted={outside}
                 href={weekHref(day)}
               />
-              {own.slice(0, SHOWN).map((item) => (
+              {visibleOf(own, moves.heldKey).map((item) => (
                 <CalendarEntry
                   key={item.key}
                   item={item}
                   past={day < today}
                   compact
+                  move={moves.entry(item)}
                 />
               ))}
               {own.length > SHOWN && (

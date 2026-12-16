@@ -95,17 +95,26 @@ export const dailyTopics: GuideTopic[] = [
       "On y voit les sorties ou échéances de projet, les dates attendues du Master, les tournages, les temps forts de la Stratégie, les calls et réunions, et les étapes ouvertes datées.",
       "Vue Mois par défaut, vue Semaine avec les heures ; sur téléphone, un agenda par jour.",
       "Chaque projet a sa couleur ; un point bleu marque ce qui est à vous, un point rouge ce qui est en retard.",
-      "C'est ici qu'on planifie les calls : le bouton principal « Nouveau call », sur la même ligne que Semaine / Mois, ouvre le formulaire ; en vue Semaine, on peut aussi créer une réunion en cliquant ou en glissant sur un créneau libre, et déplacer ses propres calls.",
+      "C'est ici qu'on planifie les calls et les sessions studio : le bouton principal « Nouveau », sur la même ligne que Semaine / Mois, propose « Session studio » (si vous gérez les sessions) ou « Call » et ouvre le formulaire de celui qu'on choisit, sur aujourd'hui (sans le choix, « Nouveau call », si vous ne pouvez créer que des calls) ; en cliquant sur la partie libre d'un jour (vue Mois) ou sur un créneau libre (vue Semaine, un clic ou un glissé pour dessiner la durée), le même choix s'ouvre sous le curseur, puis le formulaire sur ce jour et cette heure. On peut aussi déplacer ses propres calls (glisser). Le call ou la session créés restent dans le Calendrier, à leur jour.",
+      "On peut glisser une date vers un autre jour (et, en vue Semaine, vers un autre créneau) seulement quand elle ne commande rien d'autre : un de vos calls pas encore enregistré, une session studio pas encore commencée (si vous gérez les sessions), une de vos tâches liées à aucun parcours. Jamais vers un jour passé. Au clavier : Alt et les flèches sur la date. Les sorties, le Master, les tournages, les temps forts et les étapes de parcours ne bougent pas d'ici.",
       "Sur grand écran, une colonne à droite montre, en vue Semaine, un mini-mois (un point sous les jours qui ont une date), puis « À venir », les prochains calls en cartes.",
     ],
     faq: [
       {
         q: "Comment changer la date d'une sortie ?",
-        a: "Pas depuis le Calendrier : il montre les dates. Cliquez la date, elle ouvre l'endroit où elle se décide.",
+        a: "Pas depuis le Calendrier : on n'y glisse que ce qui ne commande rien d'autre (vos calls, les sessions studio, vos tâches libres). Cliquez la date de la sortie, elle ouvre l'endroit où elle se décide.",
+      },
+      {
+        q: "Puis-je déplacer un call ou une session en la glissant ?",
+        a: "Oui, dans le Calendrier : glissez-la vers un autre jour (en vue Semaine, vers un autre créneau aussi), à partir d'aujourd'hui. Un call n'est déplaçable que par son organisateur et tant que rien n'est enregistré ; une session tant qu'elle n'a pas commencé.",
       },
       {
         q: "Comment planifier une réunion ?",
-        a: "Dans le Calendrier, avec « Nouveau call », ou en vue Semaine en cliquant ou en glissant sur un créneau libre : le formulaire s'ouvre sur ce créneau.",
+        a: "Dans le Calendrier, avec « Nouveau » puis « Call », ou en cliquant sur un jour libre (vue Mois) ou sur un créneau libre (vue Semaine, un clic ou un glissé) puis « Call » : le formulaire s'ouvre sur ce jour et cette heure.",
+      },
+      {
+        q: "Comment planifier une session studio depuis le Calendrier ?",
+        a: "Avec « Nouveau » puis « Session studio », ou en cliquant sur un jour libre ou un créneau libre puis « Session studio » : le formulaire de la session s'ouvre avec le jour (et l'heure du créneau) déjà remplis. Il faut gérer les sessions studio ; sinon le choix n'est pas proposé. Une tâche ne se crée pas d'ici : elle s'ajoute dans le Travail.",
       },
     ],
   },

@@ -2,6 +2,8 @@
 
 import { useEffect, useRef } from "react";
 
+import type { EntryMove } from "@/components/calendar/calendar-item";
+import { HELD } from "@/components/calendar/drag-style";
 import {
   eventClass,
   eventLabel,
@@ -34,9 +36,18 @@ const dayNumber = new Intl.DateTimeFormat("fr-FR", {
 
 type Place = { day: string; start: number; end: number };
 
-/** A date with an hour that is not a call (a shoot): drawn on its slot,
- * opened by its own link. */
-export type TimeMark = Place & { key: string; node: React.ReactNode };
+/** A date with an hour that is not a call (a shoot, a session): drawn on its
+ * slot, opened by its own link. `moving`: the viewer may drag it to another
+ * slot (where it lands; the keyboard's way); `node` then gets what makes it
+ * draggable. Without `moving`, nothing says it could move. */
+export type TimeMark = Place & {
+  key: string;
+  node: (move: EntryMove | undefined) => React.ReactNode;
+  moving?: {
+    onMove: (place: Place) => void;
+    onKeyDown: (event: React.KeyboardEvent) => void;
+  };
+};
 
 // The hours' column, then the seven days.
 const columnsClass =
@@ -51,12 +62,16 @@ const at = (minute: number) => `calc(${minute / 60} * var(--calendar-hour))`;
  * and the other dates with an hour (`marks`) side by side where they
  * overlap, today's line. Click or drag on a free slot to create; drag a call
  * to move it, its bottom edge to stretch it; click a call to open its card.
+ * The dates that may move (`marks[].moving`) are dragged the same way, to a
+ * day from today on; `dropDay` lights the day a date without an hour is held
+ * over (those above the hours).
  */
 export function TimeGrid({
   days,
   events,
   marks = [],
   allDay,
+  dropDay = null,
   today,
   onCreate,
   onMove,
@@ -66,6 +81,7 @@ export function TimeGrid({
   events: CalendarEvent[];
   marks?: TimeMark[];
   allDay?: (day: string) => React.ReactNode;
+  dropDay?: string | null;
   today: { day: string; minute: number };
   onCreate: (place: Place) => void;
   onMove: (event: CalendarEvent, place: Place) => void;
@@ -78,10 +94,15 @@ export function TimeGrid({
   const hourPx = () => hourCell.current?.offsetHeight ?? 48;
   const drag = useGridDrag({
     days,
+    minDay: today.day,
     columnOf: (day) => columns.current.get(day) ?? null,
     hourPx,
     onDraw: onCreate,
-    onMove,
+    onMove: (id, place) => {
+      const event = events.find((e) => e.call.id === id);
+      if (event) onMove(event, place);
+      else marks.find((m) => m.key === id)?.moving?.onMove(place);
+    },
   });
 
   // On arrival and on each new period: the working day in view.
@@ -96,10 +117,12 @@ export function TimeGrid({
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [days.join()]);
 
-  // The dragged call is drawn where it would land.
+  // What is dragged is drawn where it would land.
   const preview = drag.preview;
+  const held = (id: string) =>
+    preview !== null && preview.kind !== "draw" && preview.id === id;
   const placed = events.map((e) =>
-    preview && preview.kind !== "draw" && preview.callId === e.call.id
+    preview && preview.kind !== "draw" && held(e.call.id)
       ? { ...e, day: preview.day, start: preview.start, end: preview.end }
       : e,
   );
@@ -111,13 +134,23 @@ export function TimeGrid({
       event,
       mark: null,
     })),
-    ...marks.map((mark) => ({
-      day: mark.day,
-      start: mark.start,
-      end: mark.end,
-      event: null,
-      mark,
-    })),
+    ...marks.map((mark) =>
+      preview && preview.kind !== "draw" && held(mark.key)
+        ? {
+            day: preview.day,
+            start: preview.start,
+            end: preview.end,
+            event: null,
+            mark,
+          }
+        : {
+            day: mark.day,
+            start: mark.start,
+            end: mark.end,
+            event: null,
+            mark,
+          },
+    ),
   ];
 
   return (
@@ -143,8 +176,12 @@ export function TimeGrid({
           {days.map((day) => (
             <div
               key={day}
+              data-day={day}
               aria-current={day === today.day ? "date" : undefined}
-              className="flex flex-col items-center gap-0.5 py-2"
+              className={cn(
+                "flex flex-col items-center gap-0.5 py-2",
+                dropDay === day && "bg-selection-bg",
+              )}
             >
               <span className="text-xs text-muted-foreground">
                 {weekday.format(utc(day))}
@@ -168,7 +205,11 @@ export function TimeGrid({
               {days.map((day) => (
                 <div
                   key={day}
-                  className="flex max-h-32 min-h-9 min-w-0 flex-col gap-1 overflow-y-auto overscroll-contain border-t border-l border-[color:var(--border-hairline)] p-1"
+                  data-day={day}
+                  className={cn(
+                    "flex max-h-32 min-h-9 min-w-0 flex-col gap-1 overflow-y-auto overscroll-contain border-t border-l border-[color:var(--border-hairline)] p-1",
+                    dropDay === day && "bg-selection-bg",
+                  )}
                 >
                   {allDay(day)}
                 </div>
@@ -195,6 +236,7 @@ export function TimeGrid({
           {days.map((day) => (
             <div
               key={day}
+              data-day={day}
               ref={(el) => {
                 if (el) columns.current.set(day, el);
                 else columns.current.delete(day);
@@ -215,10 +257,7 @@ export function TimeGrid({
                     key={event ? event.call.id : mark.key}
                     className={cn(
                       "pointer-events-auto absolute px-0.5",
-                      event &&
-                        preview?.kind !== "draw" &&
-                        preview?.callId === event.call.id &&
-                        "z-10",
+                      held(event ? event.call.id : mark.key) && "z-10",
                     )}
                     style={{
                       top: at(slot.start),
@@ -228,15 +267,41 @@ export function TimeGrid({
                     }}
                   >
                     {mark ? (
-                      mark.node
+                      mark.node(
+                        mark.moving && {
+                          onPointerDown: (e) =>
+                            drag.pressBlock(
+                              {
+                                id: mark.key,
+                                day: slot.day,
+                                start: slot.start,
+                                end: slot.end,
+                              },
+                              e,
+                            ),
+                          onClick: (e) => {
+                            if (drag.consumeDragClick()) e.preventDefault();
+                          },
+                          onKeyDown: mark.moving.onKeyDown,
+                          dragging: held(mark.key),
+                        },
+                      )
                     ) : (
                       <GridEvent
                         event={event}
-                        dragging={
-                          preview?.kind !== "draw" &&
-                          preview?.callId === event.call.id
-                        }
-                        onPointerDown={(e) => drag.pressEvent(event, e)}
+                        dragging={held(event.call.id)}
+                        onPointerDown={(e) => {
+                          if (event.editable)
+                            drag.pressBlock(
+                              {
+                                id: event.call.id,
+                                day: event.day,
+                                start: event.start,
+                                end: event.end,
+                              },
+                              e,
+                            );
+                        }}
                         onClick={(e) => {
                           if (!drag.consumeDragClick())
                             onOpen(event, e.currentTarget);
@@ -289,7 +354,7 @@ function GridEvent({
         eventClass(event),
         "relative h-full w-full",
         event.editable && "cursor-grab",
-        dragging && "shadow-elevation-1 ring-2 ring-selection",
+        dragging && HELD,
       )}
     >
       <EventContent event={event} />

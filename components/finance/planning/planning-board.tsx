@@ -29,8 +29,8 @@ const t = financePlanning;
 /**
  * Finance › Planning's month: the grid from `lg`, a list of the days with
  * moves below (a phone, no sideways scroll). A day opens in Finance's side
- * sheet; ↑ ↓ go to the day with moves before or after. A move of the day
- * opens its own record in the same panel (its spend, its income), with a
+ * sheet; ↑ ↓ go to the day with moves before or after. A move, clicked in
+ * the month or in its day, opens its own record in the same panel (its spend, its income), with a
  * way back to the day: the Planning is never left. `manage` (who writes
  * Finance, Ibé 30/11/2026): any day opens, to add an income or a spend on
  * it; a pill that may move is dragged to another day, or its date changed
@@ -71,8 +71,13 @@ export function PlanningBoard({
   const index = open ? active.findIndex((d) => d.day === open.day) : -1;
   const shown = index >= 0 ? active[index] : null;
   const close = () => setOpen((o) => o && { ...o, shown: false });
+  // A move clicked opens its own record (Sacha 16/12/2026: a click on a
+  // spend selects it, not its day), « back » going to its day.
   const onOpen = (day: string, move: string | null) => {
-    setRecord(null);
+    const clicked = move
+      ? days.find((d) => d.day === day)?.moves.find((m) => m.key === move)
+      : undefined;
+    setRecord(clicked ?? null);
     setOpen({ day, move, shown: true });
   };
 

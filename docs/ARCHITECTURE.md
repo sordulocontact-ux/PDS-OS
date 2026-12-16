@@ -1523,7 +1523,7 @@ la semaine du Calendrier, et une création de call qui donne un lien Google Meet
     de l'état depuis le proto du 29/10 (`callCalendarTone` : compte rendu prêt, à venir, à
     enregistrer) ;
   - **clic ou glisser sur une plage libre** → « Nouvelle réunion » sur ce créneau (pas de 30 min,
-    un clic = 30 min ; Mois : un clic sur un jour = 9 h) ; un seul formulaire pour le bouton et la grille
+    un clic = 30 min ; Mois : un clic sur un jour = 9 h ; dans le Calendrier, depuis le 16/12/2026, un choix « Session studio · Call » précède, § 8) ; un seul formulaire pour le bouton et la grille
     (`MeetingComposerProvider`, données `loadMeetingFormData`, `lib/calls/invite.ts`) ;
   - **glisser un de ses calls** pour le déplacer (autre jour compris, pas de 15 min), **son bord
     bas** pour le rallonger, Échap annule ; affiché aussitôt puis enregistré
@@ -3117,13 +3117,62 @@ calendrier : rien ne s'y saisit, **chaque date s'ouvre là où elle se décide**
   (archives) ; le formulaire de réunion est lu en même temps (`loadMeetingFormData`).
 - **Planifier les calls** (27/11/2026, ticket « Calls → Calendrier + Notes ») : le Calendrier est le seul
   calendrier. **« Nouveau call »** (`NewMeetingButton label`, le formulaire de réunion) est le bouton
-  principal. **Une seule ligne d'outils** (Sacha, 27/11/2026) : à gauche « Aujourd'hui », période, titre ;
+  principal (depuis le 16/12/2026 **« Nouveau »** : un call ou une session, voir « Créer depuis le Calendrier »). **Une seule ligne d'outils** (Sacha, 27/11/2026) : à gauche « Aujourd'hui », période, titre ;
   à droite Semaine / Mois et le bouton (`action`) de `CalendarToolbar` ; plus
   rien dans l'en-tête. **Colonne de droite dès `xl`** (`CalendarSide`, cachée en dessous : rien ne change
   sur téléphone) : `MiniMonth` (un point sous les jours qui ont une date, aujourd'hui marqué, un jour
   ouvre sa semaine ; mois voisins par **`?mini=AAAA-MM`**, sinon le mois de la période), puis **« À venir »**
   (`UpcomingCalls` : les prochains calls en cartes, chacune ouvre son call ; rien à venir = rien, pas de
   phrase). La clé de rendu de la page compte `mini`.
+- **Glisser pour déplacer** (Sacha, 16/12/2026 : « pas de glissement, que des choses sûres (sessions studio,
+  etc.) », lu : on ne glisse que ce qui n'a pas de conséquence sur le projet). **Se glissent** : un **call** (le
+  sien, tant que rien n'est enregistré : `isCallEditable`), une **session studio** (`manage_sessions`, tant qu'elle
+  n'a pas commencé ni de compte rendu : état Prévue, `isSessionMovable`) et une **tâche liée à aucun parcours**
+  (`free`, la sienne, à faire). **Ne se glissent pas** : sortie, Master, tournage, temps fort, étape de parcours
+  (leurs dates commandent le S-3 des accords des deals, le rétroplanning en J-n…) : pas de main, pas de poignée,
+  rien. Le serveur dit ce qui se glisse (`CalendarItem.moveId`, `null` sinon) ; `MOVABLE_KINDS`
+  (`lib/calendar/items.ts`) est la seule liste, relue par l'action. **Une seule Server Action**
+  `moveCalendarItem({ kind, id, day, minute })` (`lib/calendar/move-actions.ts`), qui refuse tout autre type et un
+  jour avant aujourd'hui, puis aiguille sans rien recopier : call → `moveCallToDay` (`lib/calls/move-to-day.ts`, garde
+  l'heure et la durée, puis **`rescheduleCall`** : le Meet / Google Agenda suit, `reschedule_call` décide) ; session →
+  `moveSession` (`lib/sessions/move.ts`, `session_date` + `starts_at` / `ends_at` décalés d'autant, `syncSessionCalendar`) ;
+  tâche → `moveTask` (`lib/work/move-task.ts`, `tasks.due_date` seul, `isFreeTask` de `lib/insights/free-task.ts` partagé
+  avec `loadMyTodo`). Tout sous la session de l'utilisateur (RLS : jamais `service_role`). Erreurs en codes
+  (`lib/calendar/move.ts`), textes dans `fr.calendar.move`.
+  **Côté écran** : mécanisme des Calls, pas un nouveau. Les dates à l'heure se glissent dans la semaine avec
+  `useGridDrag` (devenu générique : `GridBlock`, `pressBlock`, `minDay`), les dates **sans heure** et le **mois**
+  avec `useDayDrag` (`calendar/use-day-drag.ts`, extrait du `MonthGrid` des Calls, qui l'utilise aussi : les jours sont les
+  éléments `data-day`). `useCalendarMoves` (`calendar/use-calendar-moves.ts`) = le patron optimiste de `useReschedule`
+  (la date s'affiche au nouvel endroit tout de suite, un refus la remet en place avec un toast), réutilisé tel quel par
+  le mois et la semaine. **Jamais vers un jour passé** (aujourd'hui ou plus tard, comme le Planning Finance) ; **pas de
+  glisser au doigt** (téléphone : la fiche de la date suffit). **Clavier** : Alt + flèches sur une date déplaçable
+  (jour, semaine ; `aria-keyshortcuts`, le focus revient sur la date) ; un call garde « Modifier l'horaire » (fiche de
+  la semaine), une session sa page. Les tâches **de `personal_tasks`** (« Mes tâches ») ne sont pas dans le
+  Calendrier : seules y figurent les tâches de projet (`tasks`) liées à aucun parcours.
+- **Créer depuis le Calendrier** (Ibé, réunion du 30/11 : « agenda modulable : caler un rendez-vous ou une session studio,
+  pas seulement un call » ; codé le 16/12/2026, sans proto). Un clic sur la **partie libre d'un jour** (mois : la
+  cellule, jamais une date, jamais le numéro ni « n autres ») ou sur un **créneau libre** de la semaine (clic = demi-heure,
+  glissé = la durée dessinée) ouvre un petit menu **sous le curseur**, puis **le formulaire existant** de ce qu'on a choisi,
+  jour (et heure) remplis : **Session studio** (`StudioSessionForm`, `defaults` = `date`, `startsAt`, et `endsAt`
+  seulement si le créneau dessiné dépasse 30 min ; un clic de mois ne donne que le jour) ou **Call** (`MeetingComposerProvider`,
+  le formulaire de réunion : Meet compris ; clic de mois = 9 h, comme dans les Calls). Le bouton principal de la barre devient
+  **« Nouveau »** (même menu, aujourd'hui ; c'est le seul chemin au clavier et au téléphone, où la grille n'a pas de clic) ;
+  s'il n'y a **qu'une chose à créer** (pas `manage_sessions`), pas de menu : « Nouveau call » comme avant, et un clic sur un
+  jour ouvre le call. **Droits** = `creatableKinds(access)` (`lib/calendar/create.ts`, lu côté serveur par la page) : un call
+  pour tout membre, une session pour `manage_sessions` ; RLS écrit de nouveau. **Un jour passé propose les mêmes choix** : une
+  session ou un call s'enregistre après coup (les formulaires l'acceptent, le call le dit déjà). **Pas de « Tâche »** : le
+  seul formulaire de tâche autonome (`TaskForm`, « Mes tâches ») écrit dans `personal_tasks`, qui n'est pas dans le
+  Calendrier (ci-dessus) ; la tâche créée n'apparaîtrait pas à sa date. Ajouter les tâches personnelles datées au
+  Calendrier est une décision à part. **Sans quitter la page** : `saveStudioSession` accepte `stay` (pas de redirection vers
+  la page de la session), `MeetingComposerProvider createdToast` garde la page (`onSaved` de `CallPlanForm`) ; dans les deux
+  cas `router.refresh()` et un toast, la date est à son jour. **Côté écran** : `CalendarCreatorProvider`
+  (`components/calendar/calendar-creator.tsx`) monte le menu (`DropdownMenuContent anchor` = le point où le doigt ou la
+  souris a quitté, suivi par un `pointerup` en capture, car un glissé de semaine finit sur un écouteur de `window` sans
+  événement) et la fenêtre de session (`calendar-session-dialog.tsx`, `next/dynamic`) ; `useCalendarCreator().open(slot)` est
+  appelé par la cellule du mois (`CalendarMonth`) et par `CallsCalendar` (`onCreate` de `TimeGrid`). **Avec le glisser** :
+  la cellule ne crée que si le clic est sur elle-même (`e.target === e.currentTarget`) et si aucun glisser ne vient de finir
+  (`useCalendarMoves().consumeClick`, le clic qui suit un glisser terminé dans la même case) ; en semaine, `pressBlock`
+  s'arrête avant la colonne comme avant.
 - Couleur = **le projet** (`projectHue`, la même que dans les Calls) ; la nature de la date est
   dans son libellé (« Mix V1 attendu », « Sortie » en semi-gras). Point bleu = à vous, rouge = en
   retard ; un jour passé est atténué.
@@ -9972,6 +10021,20 @@ test `supabase/tests/collective-deal-negotiator.test.sql`.
   projet par `read_deal_context`, le négociateur ne voyant pas le projet). L'envoi d'un contrat refusé
   (`agreement_not_validated`) se dit « L'accord n'est pas encore validé pour … » (`signedReturns.team.errors`).
 
+- **Négociation face à l'objectif (16/12/2026, proto `docs/protos/negociation-deal.html` v4)** : la section « Négociation » (`DealTerms`)
+  range les termes en trois groupes comptés par `groupTerms` (`lib/deals/term-groups.ts` : lu par PO = « À vérifier », écrit = « Convenu »,
+  vide = « À définir ») et ouvre sur `ObjectiveBand` si l'objectif est validé (`objectiveBand`, `lib/deals/objective-band.ts` : part de PDS
+  sur une jauge `min`–`max` lue de `objective.pds`, avance ou cachet contre `advanceMaxCents`, valeur sur la table = proposition de PO sinon
+  terme écrit, verdict `checkAgainstObjective`) ; sans objectif ou sans terme concerné, pas de ligne. Deux parcours à état partagé
+  (`TermsFlowProvider`, posé par `DealTodoView` : « Maintenant » (`DealMemoRecapNow`) et la section se parlent par lui, jamais par l'adresse) :
+  la **revue guidée** remplace les groupes dans la page (`TermReview`, les autres blocs masqués sans être démontés, `HiddenInReview`) et le
+  **pas à pas** s'ouvre dans un `PageAside` (`DealAsideFrame` pose le `PageAsideHost` à droite de la page d'un deal). Les termes d'un parcours
+  sont figés à son départ (la page change sous lui à chaque écriture). Les réponses du pas à pas sont des tuiles calculées par le code
+  (`term-flow.ts` : parts proposées autour de l'objectif, « Sous l'objectif » sur la tuile qui en sort) et leur valeur est construite par
+  `term-flow-value.ts` puis écrite par `setDealTerm` (zod + RLS), jamais par PO. Piège : un `useEffect` qui rappelle un état est refusé par le
+  lint (`set-state-in-effect`) : la revue sait qu'un terme est enregistré par `onSaved` du formulaire (`TermForm` / `TermDialog`), pas en
+  comparant les propositions de la page.
+
 ## 8 quindecies. Mails : la boîte de PDS OS (`/app/mail`, `lib/mailbox/`, `components/mailbox/`)
 
 Sacha, 23/11/2026 : « une page qui me permet de récupérer tous les mails que PDS OS reçoit, les
@@ -10021,20 +10084,6 @@ Ticket : `.tickets/archive/2026-11-23-page-mails/TICKET.md`.
   `lib/mailbox/sender-domain.ts`, jamais pour une boîte de particulier (gmail.com, outlook…) : les initiales.
 - **« Mon Gmail »** (Sacha, même jour : « ajoute aussi la lecture de mon Gmail », puis « dans Tous je dois avoir
   mon Gmail ») : demandé **après l'affichage** de la page (`loadMyGmail`, `useMyGmail`) pour qu'elle ne l'attende
-- **Négociation face à l'objectif (16/12/2026, proto `docs/protos/negociation-deal.html` v4)** : la section « Négociation » (`DealTerms`)
-  range les termes en trois groupes comptés par `groupTerms` (`lib/deals/term-groups.ts` : lu par PO = « À vérifier », écrit = « Convenu »,
-  vide = « À définir ») et ouvre sur `ObjectiveBand` si l'objectif est validé (`objectiveBand`, `lib/deals/objective-band.ts` : part de PDS
-  sur une jauge `min`–`max` lue de `objective.pds`, avance ou cachet contre `advanceMaxCents`, valeur sur la table = proposition de PO sinon
-  terme écrit, verdict `checkAgainstObjective`) ; sans objectif ou sans terme concerné, pas de ligne. Deux parcours à état partagé
-  (`TermsFlowProvider`, posé par `DealTodoView` : « Maintenant » (`DealMemoRecapNow`) et la section se parlent par lui, jamais par l'adresse) :
-  la **revue guidée** remplace les groupes dans la page (`TermReview`, les autres blocs masqués sans être démontés, `HiddenInReview`) et le
-  **pas à pas** s'ouvre dans un `PageAside` (`DealAsideFrame` pose le `PageAsideHost` à droite de la page d'un deal). Les termes d'un parcours
-  sont figés à son départ (la page change sous lui à chaque écriture). Les réponses du pas à pas sont des tuiles calculées par le code
-  (`term-flow.ts` : parts proposées autour de l'objectif, « Sous l'objectif » sur la tuile qui en sort) et leur valeur est construite par
-  `term-flow-value.ts` puis écrite par `setDealTerm` (zod + RLS), jamais par PO. Piège : un `useEffect` qui rappelle un état est refusé par le
-  lint (`set-state-in-effect`) : la revue sait qu'un terme est enregistré par `onSaved` du formulaire (`TermForm` / `TermDialog`), pas en
-  comparant les propositions de la page.
-
   jamais ; ses mails entrent dans Tous, Reçus et Envoyés avec la boîte de PDS OS, et la vue `?vue=gmail` les
   montre seuls (liste de chaque compte gardée une minute par l'instance) ; tout cela seulement pour qui a un compte Google avec Gmail (§ 4 quater : compte pro par délégation, comptes connectés,
   sans ceux où Gmail est coupé ; `lib/mailbox/gmail-accounts.ts`). Les 50 mails les plus récents de chaque
