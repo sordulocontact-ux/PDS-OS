@@ -9343,7 +9343,7 @@ Postes `business_manager` et `business`, permission `negotiate` : BIZ 1 (`202611
   l'étape ouverte a son point entouré de bleu (jamais soulignée, Sacha 01/12/2026) et porte `aria-current="step"`. **Sans paramètre, l'étape en cours** ; l'étape en
   cours n'a jamais de paramètre (son lien est la page nue, et `?etape=` qui la nomme redirige vers la page nue) :
   après un geste de « Maintenant », la page suit donc le deal ; le « ⋯ » du titre (`DealStageMenu`), seul geste
-  ouvert sur toutes les vues qui change l'étape, ramène à la page nue après « Changer d'étape » ou « Abandonner »
+  ouvert sur toutes les vues qui change l'étape, ramène à la page nue après « Abandonner » (« Changer d'étape » retiré le 16/12/2026, non demandé par Ibé)
   (annuler laisse la vue). **Une vue = ce qui sert à son étape** (`VIEW_WORKS`, `DealViewSection`) : À contacter =
   « Pour la négociation » (`DealInfo` : type, structure, projet, titre, artiste, participation, négociateur sauf
   pour lui-même) + Objectif de négociation ; Call prévu = Calls + objectif en lecture ; Négociation =
@@ -9475,7 +9475,7 @@ Postes `business_manager` et `business`, permission `negotiate` : BIZ 1 (`202611
     le renvoie en négociation avec le motif, le renvoi de l'accord validé ouvre la contractualisation
     (`deal_memo_moves`) ; ces événements portent `detail.memo` : pas de second memo photographié
     (`deal_events_memo`), pas de seconde notification (`deal_events_notify`). L'accord proposé depuis les termes
-    (un terme confirmé, « Changer d'étape ») reste possible. Section « Deal memo » juste sous les termes en
+    (un terme confirmé) reste possible. Section « Deal memo » juste sous les termes en
     négociation, en tête à l'accord et en contractualisation ; « Dans la boucle » et « Contrat » après les termes
     (`DealMemoSections part`), le contrat remonte sous le memo en contractualisation. En négociation, « Maintenant » = le geste du memo
     (`DealMemoNow`, `MemoStep` chargé par la page) : un memo pas encore envoyé → « Envoyer à valider » (la

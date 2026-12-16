@@ -305,13 +305,6 @@ export const deals = {
     refuseReason: "Ce qui reste à négocier",
     // « ⋯ » beside the deal's title (DealStageMenu).
     menu: (name: string) => `Actions pour « ${name} »`,
-    otherStage: "Changer d'étape",
-    otherStageTitle: "Changer d'étape",
-    otherStageDescription:
-      "Revenir à une étape, ou en passer une. L'accord de principe attend un terme confirmé, la contractualisation un accord validé, « Signé » un contrat signé.",
-    stage: "Étape",
-    note: "Pourquoi",
-    stageSubmit: "Changer d'étape",
     abandon: "Abandonner",
     abandonTitle: "Abandonner ce deal",
     abandonDescription:
