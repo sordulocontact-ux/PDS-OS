@@ -187,7 +187,7 @@ function SplitForm({
         <Button type="submit" size="lg" disabled={pending || !complete}>
           {pending ? t.submitting : t.submit}
         </Button>
-        <Button type="button" variant="ghost" size="lg" onClick={onDone}>
+        <Button type="button" variant="outline" size="lg" onClick={onDone}>
           {fr.conceptionIntents.consolidation.cancel}
         </Button>
       </div>

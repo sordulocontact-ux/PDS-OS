@@ -146,7 +146,7 @@ function MergeForm({
         >
           {pending ? t.submitting : t.submit}
         </Button>
-        <Button type="button" variant="ghost" size="lg" onClick={onCancel}>
+        <Button type="button" variant="outline" size="lg" onClick={onCancel}>
           {fr.conceptionIntents.consolidation.cancel}
         </Button>
       </div>

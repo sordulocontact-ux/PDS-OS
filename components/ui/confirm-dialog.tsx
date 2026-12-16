@@ -67,7 +67,7 @@ export function ConfirmDialog({
           )}
           <Button
             type="button"
-            variant={onConfirm ? "ghost" : "default"}
+            variant={onConfirm ? "outline" : "default"}
             size="lg"
             onClick={() => onOpenChange(false)}
           >

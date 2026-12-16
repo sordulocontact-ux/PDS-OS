@@ -1337,6 +1337,9 @@ D'après le proto « Projet complet » (`docs/protos/projet.html`), qui fait foi
   écran par écran. **Jamais une rangée de boutons texte sans contour** (Sacha, 07/11/2026 : « on dirait
   des textes qui volent ») : un `ghost` ne sert qu'à hiérarchiser, donc seulement à côté d'un bouton en
   contour. Exemple : une proposition = « Modifier » en contour, « Écarter » en texte à côté.
+  **Dans une modale** (Sacha, 16/12/2026) : « Annuler » est le secondaire **en contour** (`ConfirmDialog`,
+  `DialogFormActions`), pas un texte nu ; il ne passe en `ghost` que s'il y a déjà un autre bouton en contour
+  à côté (`secondary` de `DialogFormActions`).
 - **Celui qui valide lit un document, ses boutons sont en bas** (Sacha, 04/12/2026 : « les boutons
   valider / demander des modifications devraient être en bas, et il faudrait lui mettre en composant
   document ») : la personne qui décide lit le Brief dans un `BriefDocument` (`DocumentSection`,
