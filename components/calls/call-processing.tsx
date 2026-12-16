@@ -87,6 +87,8 @@ export function CallProcessing({
   const runningElsewhere =
     phase === null && (status === "transcribing" || status === "extracting");
   const failed = phase === null && (error !== null || status === "failed");
+  // Nothing said: not an error, nothing to retry.
+  const silent = failed && (error ?? errorCode) === "transcript_empty";
 
   async function run() {
     setError(null);
@@ -198,12 +200,16 @@ export function CallProcessing({
       </p>
       {failed && (
         <div className="grid gap-3">
-          <p role="alert" className="text-sm text-error">
-            {errorText(error ?? errorCode)}
-          </p>
+          {silent ? (
+            <p className="text-sm text-muted-foreground">{t.silent}</p>
+          ) : (
+            <p role="alert" className="text-sm text-error">
+              {errorText(error ?? errorCode)}
+            </p>
+          )}
           {canEdit ? (
             <div className="flex flex-wrap gap-2">
-              <Button onClick={() => void run()}>{t.retry}</Button>
+              {!silent && <Button onClick={() => void run()}>{t.retry}</Button>}
               {fallback}
             </div>
           ) : ownerName ? (
