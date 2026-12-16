@@ -91,7 +91,7 @@ export function PageAside({
       role="region"
       aria-label={title}
       data-slot="page-aside"
-      className="fixed inset-x-0 bottom-0 z-40 flex max-h-[86dvh] flex-col border-t border-[color:var(--border-default)] bg-background transition-[translate,opacity] duration-[var(--duration-base)] ease-[var(--ease-out)] motion-reduce:transition-none md:top-[var(--project-bar-height)] md:right-0 md:left-auto md:max-h-none md:w-96 md:border-t-0 md:border-l md:border-[color:var(--border-hairline)] starting:translate-y-4 starting:opacity-0 md:starting:translate-x-4 md:starting:translate-y-0"
+      className="fixed inset-x-0 bottom-0 z-40 flex max-h-[86dvh] flex-col border-t border-[color:var(--border-default)] bg-background transition-[translate,opacity] duration-[var(--duration-base)] ease-[var(--ease-out)] motion-reduce:transition-none md:top-0 md:right-0 md:left-auto md:max-h-none md:w-96 md:border-t-0 md:border-l md:border-[color:var(--border-hairline)] starting:translate-y-4 starting:opacity-0 md:starting:translate-x-4 md:starting:translate-y-0"
     >
       <div className="flex shrink-0 items-center gap-3 border-b border-[color:var(--border-hairline)] py-3 pr-3 pl-5">
         <h2 className="min-w-0 flex-1 truncate text-[length:var(--type-body-lg)] font-[550]">
