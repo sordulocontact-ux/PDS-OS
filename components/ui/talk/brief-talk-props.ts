@@ -2,6 +2,18 @@ import type { TalkOrigin, TalkQuestion } from "@/lib/brief-talk/types";
 
 import type { Talk, TalkHandlers } from "./use-talk";
 
+/** A question shown by the brief itself instead of answers in tiles (the
+ * Brief de sortie's rétroplanning: the Planche), by question key. `body`
+ * records by its own gestures; « Continuer » asks `check` first (a message
+ * says what holds it back), then `onContinue`. `wide`: across the page
+ * instead of the readable column. Tiles presentation only. */
+export type TalkScreen = {
+  body: React.ReactNode;
+  wide?: boolean;
+  check?: () => string | null;
+  onContinue: () => void;
+};
+
 /** What a brief gives its conversation, whatever its presentation. */
 export type BriefTalkProps = {
   questions: TalkQuestion[];
@@ -10,11 +22,15 @@ export type BriefTalkProps = {
   intro: TalkOrigin;
   // Said first (a change asked by the direction).
   lead?: string | null;
-  // Said before the recap: what was decided before (« Décidé au Cadrage »).
+  // What was decided before (« Décidé au Cadrage »): read above the recap
+  // in the conversation; in tiles, a first screen of its own, one answer
+  // « Oui, c'est ça », shown while no question is answered or passed.
   preface?: {
     title: string;
     items: Array<{ key: string; topic: string; text: string }>;
   } | null;
+  // Questions shown by the brief itself (tiles only).
+  screens?: Record<string, TalkScreen>;
   // A question opened on arrival (?ligne=).
   initialKey?: string | null;
   document: (open: (key: string) => void) => React.ReactNode;

@@ -1,5 +1,7 @@
 "use client";
 
+import { useState } from "react";
+
 import { Button } from "@/components/ui/button";
 import { BriefTalk } from "@/components/ui/talk/brief-talk";
 import { TalkEnd } from "@/components/ui/talk/talk-end";
@@ -8,11 +10,17 @@ import type { TalkOrigin, TalkQuestion } from "@/lib/brief-talk/types";
 import { talkWords } from "@/lib/i18n/fr/brief-talk";
 import { saveBriefText } from "@/lib/marketing/strategy/actions";
 import type { BriefData } from "@/lib/marketing/strategy/brief-data";
-import { decidedFacts } from "@/lib/marketing/strategy/brief-talk";
+import {
+  decidedFacts,
+  PLANNING_KEY,
+  planningProblem,
+  planningQuestion,
+} from "@/lib/marketing/strategy/brief-talk";
 import {
   confirmBriefTexts,
   passBriefText,
 } from "@/lib/marketing/strategy/talk-actions";
+import type { WriteResult } from "@/lib/utils/write-result";
 
 import { MarketingSheet } from "./marketing-sheet";
 
@@ -25,12 +33,12 @@ export const BRIEF_TALK_DOCK = "brief-missing-talk";
 /**
  * The top of the Brief de sortie, in conversation with PO (proto
  * brief-questions, version 13; Ibé 09/12, D10: « garder les questions »):
- * what the Cadrage decided, what PO understood of the positioning and the
- * public, its questions for what is missing, then the Brief read back.
- * Nothing else on the page while PO asks (Sacha, 14/12/2026: « je ne veux
- * pas voir le rétroplanning » pendant les questions): once they are
- * answered, the Brief read back with « Modifier », then the planning — the
- * next step, its instruction as title — and the page's one « Envoyer à … »
+ * what the Cadrage decided (one screen, « Oui, c'est ça »), what PO
+ * understood of the positioning and the public, its questions for what is
+ * missing, the rétroplanning as the last question (the Planche, full
+ * width: Sacha 16/12/2026, « sinon on l'oublie », which replaces « je ne
+ * veux pas voir le rétroplanning » pendant les questions of 14/12), then
+ * the Brief read back with « Modifier » and the page's one « Envoyer à … »
  * (BriefSend, `after`), which sends the Brief with its actions.
  */
 export function MarketingBriefTalk({
@@ -39,6 +47,7 @@ export function MarketingBriefTalk({
   questions,
   intro,
   lead,
+  planche,
   after,
   cover,
   name,
@@ -49,18 +58,33 @@ export function MarketingBriefTalk({
   intro: TalkOrigin;
   // A change asked by the direction, said first.
   lead: string | null;
-  // The planning and its send, shown once the questions are answered.
+  // The rétroplanning's screen (the Planche): the last question.
+  planche: React.ReactNode;
+  // The send, shown once the questions are answered.
   after: React.ReactNode;
   cover: React.ReactNode;
   name: string;
 }) {
+  // The rétroplanning is answered once the person has continued from it:
+  // the visit's state, nothing is recorded (the Planche writes by its own
+  // gestures). Arriving with everything answered and every action placed,
+  // it counts as answered.
+  const [planningDone, setPlanningDone] = useState(
+    () =>
+      questions.every((q) => (q.value !== null && !q.proposed) || q.passed) &&
+      planningProblem(brief) === null &&
+      brief.rows.every((r) => r.offsetDays !== null || r.date),
+  );
+  const asked = [...questions, planningQuestion(brief, planningDone)];
   const handlers: TalkHandlers = {
     onAnswer: (q, a) =>
-      saveBriefText(
-        projectId,
-        q.key as "positioning" | "audiences",
-        a.kind === "text" ? a.text : "",
-      ),
+      q.key === PLANNING_KEY
+        ? Promise.resolve<WriteResult>({ ok: true })
+        : saveBriefText(
+            projectId,
+            q.key as "positioning" | "audiences",
+            a.kind === "text" ? a.text : "",
+          ),
     onPass: (q) => passBriefText(projectId, q.key),
     onConfirm: () =>
       confirmBriefTexts(
@@ -70,11 +94,19 @@ export function MarketingBriefTalk({
   };
   return (
     <BriefTalk
-      questions={questions}
+      questions={asked}
       handlers={handlers}
       intro={intro}
       lead={lead}
       preface={{ title: w.marketing.decided, items: decidedFacts(brief) }}
+      screens={{
+        [PLANNING_KEY]: {
+          body: planche,
+          wide: true,
+          check: () => planningProblem(brief),
+          onContinue: () => setPlanningDone(true),
+        },
+      }}
       tall={false}
       frameOnOpen={Boolean(lead)}
       dockId={BRIEF_TALK_DOCK}

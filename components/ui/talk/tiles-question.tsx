@@ -8,6 +8,7 @@ import type { TalkQuestion } from "@/lib/brief-talk/types";
 import type { TalkWords } from "@/lib/i18n/fr/brief-talk";
 import { cn } from "@/lib/utils";
 
+import type { TalkScreen } from "./brief-talk-props";
 import { TilesActions } from "./tiles-actions";
 import { TilesField } from "./tiles-field";
 import { TilesProgress } from "./tiles-progress";
@@ -21,15 +22,29 @@ import { useTilesStep } from "./use-tiles-step";
  * what is missing in red, the answers in tiles (or the field alone), and
  * the row « ‹ Précédente » · « Passer » · « Continuer ». A question in
  * steps (the measure, the deadline) shows its steps on the same screen,
- * one after the other, with their mark.
+ * one after the other, with their mark. A question the brief shows itself
+ * (`screen`, the Brief de sortie's rétroplanning) keeps the bar, the
+ * title and the row, but its content replaces the answers: no « Passer »
+ * (the send needs it), no key of the screen (its own content has them),
+ * « Continuer » after the screen's `check`.
  */
 export function TilesQuestion({
   talk,
   q,
+  screen,
+  focus = true,
+  before,
   w,
 }: {
   talk: Talk;
   q: TalkQuestion;
+  screen?: TalkScreen;
+  // False for the screen a page opens on when it is not framed on opening
+  // (the Brief de sortie): the page stays at its top.
+  focus?: boolean;
+  // What « Précédente » opens from the first question when PO has no recap
+  // to show (what was decided before).
+  before?: (() => void) | null;
   w: TalkWords;
 }) {
   const id = useId();
@@ -49,14 +64,27 @@ export function TilesQuestion({
           ? talk.prev
           : at === 0 && state.recap.length > 0
             ? talk.showRecap
-            : null;
-  const pass = fixing
+            : at === 0
+              ? (before ?? null)
+              : null;
+  const pass = fixing || screen
     ? null
     : talk.reposed
       ? last
         ? null
         : talk.nextMissing
       : () => talk.pass(q);
+  // A screen of the brief's own: it records by its own gestures; going on
+  // asks its check, confirms the question when it is not yet, and closes
+  // a question opened again.
+  const proceed = screen
+    ? () => {
+        const problem = screen.check?.() ?? null;
+        if (problem) return talk.setError(problem);
+        if (q.value === null) screen.onContinue();
+        if (override) talk.back();
+      }
+    : step.proceed;
   const short = rows.every((r) => r.label.length <= 28);
   // Many short answers in a dense grid, so the question, its answers and
   // the row fit on a screen: people on three columns (two on a phone),
@@ -70,6 +98,7 @@ export function TilesQuestion({
   // scrolling the page.
   const root = useRef<HTMLDivElement>(null);
   useEffect(() => {
+    if (!focus || screen) return;
     const el = root.current;
     const target =
       el?.querySelector<HTMLElement>(
@@ -78,6 +107,8 @@ export function TilesQuestion({
       el?.querySelector<HTMLElement>(`[${TILE}]`) ??
       el?.querySelector<HTMLElement>("input, textarea");
     target?.focus({ preventScroll: true });
+    // Once, when the screen opens.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
   return (
@@ -88,6 +119,8 @@ export function TilesQuestion({
       // Entrée continues, from a tile, the field or the screen itself;
       // Échap goes back (the previous step, question, or out of a change).
       onKeyDown={(e) => {
+        // The brief's own screen has its own keys (its panel's fields).
+        if (screen) return;
         if (e.key === "Escape" && previous) {
           e.preventDefault();
           return previous();
@@ -97,7 +130,7 @@ export function TilesQuestion({
         if (t.tagName === "BUTTON" && !t.hasAttribute("data-answer-tile"))
           return;
         e.preventDefault();
-        step.proceed();
+        proceed();
       }}
     >
       {counted && (
@@ -138,7 +171,8 @@ export function TilesQuestion({
         )}
       </div>
       <div className="flex flex-col gap-2">
-      {rows.length > 0 && (
+      {screen?.body}
+      {!screen && rows.length > 0 && (
         <AnswerTiles
           label={m.title}
           columns={columns}
@@ -167,7 +201,7 @@ export function TilesQuestion({
           ]}
         />
       )}
-      {m.pencil && (step.fieldShown || q.kind === "multi") && (
+      {!screen && m.pencil && (step.fieldShown || q.kind === "multi") && (
         <TilesField
           key={step.screen}
           pencil={m.pencil}
@@ -192,7 +226,7 @@ export function TilesQuestion({
       <TilesActions
         onPrevious={previous}
         onPass={pass}
-        onNext={step.proceed}
+        onNext={proceed}
         nextLabel={
           q.kind === "multi" && draft.picks.length > 0
             ? w.tiles.nextCount(draft.picks.length)

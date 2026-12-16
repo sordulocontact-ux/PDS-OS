@@ -16,7 +16,7 @@ import type { Talk } from "./use-talk";
 const short = (s: string, n = 60) =>
   s.length > n ? `${s.slice(0, n - 1).trimEnd()}…` : s;
 
-function Lines({
+export function Lines({
   items,
   w,
 }: {

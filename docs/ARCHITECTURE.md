@@ -7546,6 +7546,31 @@ tant qu'il n'y a pas d'action, « Reste à poser les actions sur le planning. »
 focalise le panneau (`BRIEF_TALK_DOCK`). Le document de la direction (`BriefReadDoc`) lit `MarketingSheet` (le même
 `BriefSheet` que le Cadrage) au-dessus de la Planche en lecture. ~~`BriefFacts`~~ supprimé.
 
+**Récap « Décidé au Cadrage » et rétroplanning en dernière question (16/12/2026, Sacha).** Parcours : récap « Décidé au
+Cadrage » (une ligne courte par sujet, mêmes mots que `decidedFacts`, **une seule réponse « Oui, c'est ça »**, pas de
+« Corriger… » : ce sera un autre lot) → ce que PO a compris (s'il y en a) → positionnement → public → **rétroplanning** →
+Brief relu → « Envoyer à ». Ce qui remplace « La Planche n'est rendue qu'à la fin » ci-dessus :
+- **Récap** : la prop `preface` de `BriefTalk` devient, en tuiles, un écran à part (`TilesDecided`), montré à
+  l'arrivée tant qu'aucune question n'est répondue ou passée (`state.asked`) ; « Oui, c'est ça » passe à la suite,
+  « Précédente » de la première question y revient. État de la visite (`useState` de `BriefTalkTiles`), rien d'enregistré :
+  recharger avant toute réponse le remontre. Le fil (`BriefTalkThread`) lit toujours `preface` au-dessus du récap.
+- **Rétroplanning = dernière question** (« sinon on l'oublie », prime sur « pas de rétroplanning pendant les questions » du
+  14/12) : `planningQuestion` (`lib/marketing/strategy/brief-talk.ts`, clé `PLANNING_KEY`), ajoutée par
+  `MarketingBriefTalk` après les deux champs. Titre = `talkWords.marketing.planning` (consigne selon les actions à placer),
+  sinon « Vérifiez le planning de la sortie ». **Obligatoire comme l'envoi** (`planningProblem` = règle de
+  `sendMarketingBrief` : au moins une action, aucune proposition de PO en attente) : `missing` tant que la règle ne
+  tient pas, **pas de « Passer »**. Répondue = « Continuer » fait **et** la règle tenue ; « Continuer » n'écrit rien, la
+  Planche écrit par ses propres gestes. À l'arrivée, elle compte comme répondue si les champs le sont déjà, que la règle
+  tient et que toute action est placée ; sinon elle reste la question courante tant qu'on n'a pas fait « Continuer »
+  (`planningDone`, état de la visite) : la placer n'avance pas la conversation sous la personne.
+- **Moteur partagé, ajouts facultatifs seulement** : `screens` de `BriefTalk` (`TalkScreen` : `body`, `wide`, `check`,
+  `onContinue`, tuiles uniquement) rendu par `TilesQuestion` (prop `screen` : la barre, le titre et la rangée restent, le
+  contenu remplace les réponses, aucune touche d'écran pour ne pas capter celles du panneau de la Planche) ; `wide` =
+  colonne `max-w-none` dans `BriefTalkTiles` ; `before` / `focus` de `TilesQuestion`. Le Cadrage ne passe aucun de ces
+  paramètres : parcours inchangé.
+- **Page ouverte en haut** : `frameOnOpen` ne vaut que `Boolean(lead)` et l'écran d'ouverture d'un brief non cadré n'est
+  pas focalisé (`focus` faux de `TilesQuestion`) ; le Cadrage (`tall`) ne change pas.
+- `BriefView` passe la Planche (`planche`) en question et `BriefSend` + export seuls en `after`.
 
 **Sorte d'une action : échéance, lancement, période (12/12/2026, Ibé 09/12 D11, décision de Sacha du 11/12).**
 Colonnes `timing_kind` (`deadline` / `launch` / `period`, nulle = la sorte par défaut de son type) et

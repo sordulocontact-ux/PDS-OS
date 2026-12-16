@@ -4886,4 +4886,16 @@ d'ensemble (`compact`) garde Titre + 3 étapes. Écart voulu avec la décision d
 - Retour de Sacha (« le juridique n'est pas très clair ») : la page s'appelait « Questions » sans en poser. Proto « Lignes par
   question » retenu ; chaque son pose trois questions en lignes (écrit/composé, chante/joue, enregistré/mixé/masterisé), les
   personnes en pastilles. `lib/legal/intake/son-questions.ts`, `SonLine`, `SonCard` réécrit ; `SonPersonCard` retiré.
+
+## Brief de sortie : récap « Décidé au Cadrage » d'abord, rétroplanning en dernière question (16/12/2026, branche `pre-prod`)
+
+- Récap « Décidé au Cadrage » en premier écran (une ligne par sujet, une seule réponse « Oui, c'est ça », tant qu'aucune
+  question n'est répondue ou passée ; pas de « Corriger… », autre lot), puis les questions, **le rétroplanning comme
+  dernière question** (la Planche telle quelle, pleine largeur, un segment de plus dans la barre, « Précédente ·
+  Continuer », sans « Passer » : l'envoi exige une action), le Brief relu et « Envoyer à » seul en `after`. Page ouverte
+  en haut.
+- Moteur partagé, ajouts facultatifs : `screens` de `BriefTalk` (`TalkScreen`), `TilesDecided`, props `screen` / `focus` /
+  `before` de `TilesQuestion` ; le Cadrage n'en passe aucune. Rien d'enregistré (état de la visite), aucune migration.
+- Docs : `ARCHITECTURE.md` § Brief de sortie en conversation, `DESIGN.md` « Conversation de brief », `COMPOSANTS.md`, guide
+  de PO (`topics/projects.ts`, Stratégie).
 - Pas de réponse « Personne d'autre » ni de question obligatoire par ligne (il faudrait stocker la réponse) : à trancher.
