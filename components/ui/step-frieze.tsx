@@ -140,6 +140,9 @@ export function StepFrieze({
               // Room for « Accord de principe » on two lines on a phone: the
               // names never touch (the frieze scrolls in its box).
               "relative flex min-w-24 flex-1 flex-col",
+              // The last point sits on the page's right edge: the lines
+              // between the others take the whole width.
+              "last:flex-none",
               // The open one's name may run past its share (the last point's
               // to the left).
               compact && (isOpen ? "max-sm:min-w-fit" : "max-sm:min-w-0"),
