@@ -274,6 +274,10 @@ export const calls = {
     retry: "Réessayer",
     // Read by anyone else than the project's owner: only they relaunch.
     retryBy: (name: string) => `${name} peut relancer le traitement.`,
+    // A recording with no speech is not a failure (Sacha 16/12/2026): said
+    // plainly, no red, nothing to retry, the way on is offered.
+    silent:
+      "Aucune parole n'a été entendue dans l'enregistrement : il n'y a pas de compte rendu à faire.",
     // The module's journey when the exchange's processing failed.
     relaunchOn: (day: string) =>
       `Relancer le compte rendu de l'échange du ${day}`,

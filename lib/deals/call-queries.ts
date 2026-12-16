@@ -205,9 +205,12 @@ export const recordsDealCall = (
 ) =>
   deal.canWrite || deal.ownsProject || (me !== null && call.createdBy === me);
 
-/** A call of the deal took place (its start passed): « Négociation » may
- * follow (negotiation_needs_call, Sacha 21/11/2026). */
+/** A call of the deal took place (its start passed, or its recording is in,
+ * even before the planned hour): « Négociation » may follow
+ * (negotiation_needs_call, Sacha 21/11 and 16/12/2026). */
 export function dealCallHeld(calls: DealCall[]): boolean {
   const now = Date.now();
-  return calls.some((c) => Date.parse(c.occurredAt) <= now);
+  return calls.some(
+    (c) => Date.parse(c.occurredAt) <= now || c.audioPath !== null,
+  );
 }
