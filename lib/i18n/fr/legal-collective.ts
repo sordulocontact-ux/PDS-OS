@@ -142,6 +142,15 @@ export const legalCollective = {
     },
     rolesOf: (name: string) => `Rôles de ${name}`,
     save: "Enregistrer",
+    // The three questions of a son, one line each (Sacha, 17/12/2026).
+    lines: {
+      write: "Qui a écrit ou composé ?",
+      perform: "Qui chante ou joue ?",
+      make: "Qui a enregistré, mixé ou masterisé ?",
+      unset: "Rôle à choisir",
+    },
+    addShort: "Ajouter",
+    removeFromLine: "Retirer de cette question",
   },
   questions: {
     // The project's questions, in lines (Sacha, 04/12/2026: « des cards

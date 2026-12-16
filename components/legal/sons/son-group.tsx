@@ -40,11 +40,15 @@ export function SonGroup({
   label,
   coverUrl,
   guests,
+  lines = false,
   children,
 }: {
   label: string;
   coverUrl?: string | null;
   guests?: string | null;
+  // The son's questions as lines in one block (« Questions sur les sons »,
+  // Sacha 17/12/2026), rather than a grid of cards.
+  lines?: boolean;
   children: React.ReactNode;
 }) {
   return (
@@ -65,7 +69,13 @@ export function SonGroup({
           )}
         </span>
       </header>
-      <SonCardGrid>{children}</SonCardGrid>
+      {lines ? (
+        <div className="@container flex flex-col divide-y divide-[color:var(--border-hairline)] rounded-xl border border-[color:var(--border-hairline)] bg-card">
+          {children}
+        </div>
+      ) : (
+        <SonCardGrid>{children}</SonCardGrid>
+      )}
     </section>
   );
 }

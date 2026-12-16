@@ -6293,9 +6293,15 @@ lignes » (proto `.tickets/2026-12-03-juridique-marketing-cadrage/protos/briefs-
 **Forme seulement** : mêmes Server Actions (`saveSonsAnswers`, `confirmSonsDossier`, `chooseGuestTemplate`), mêmes
 droits, mêmes fonctions SQL, **sans migration**. Un projet simple garde son Cadrage juridique et sa Confirmation.
 
-- **Questions sur les sons** (`SonsQuestions`) : chaque son = `SonGroup` (pochette, titre, « feat. » des invités), une
-  `SonPersonCard` par personne, « Ajouter une personne » en `FactSlot` (la nouvelle carte s'ouvre sur
-  `PersonPickerField`, rôles pré-cochés depuis le Réseau) ; questions du projet en lignes (`SonsYesNo` → `YesNoLine`).
+- **Questions sur les sons** (`SonsQuestions`) : chaque son = `SonGroup lines` (pochette, titre, « feat. » des invités), puis
+  **trois questions en lignes** (Sacha, 17/12/2026, proto « juridique-questions-sons ») : « Qui a écrit ou composé ? »,
+  « Qui chante ou joue ? », « Qui a enregistré, mixé ou masterisé ? » (`SonLine`, familles de rôles dans
+  `lib/legal/intake/son-questions.ts` : une personne est sur chaque ligne dont elle a un rôle, l'artiste principal et les
+  invités toujours sur « chante ou joue » ; une personne sans rôle a une quatrième ligne « Rôle à choisir »). Les
+  personnes sont des pastilles (initiales, nom, ce qu'elles font), « + Ajouter » ouvre `PersonPickerField` puis les rôles de
+  la question seule (`PersonRolesEditor choices`) sous la ligne ; « Retirer de cette question » n'ôte que ses rôles, la
+  personne sort du son quand il n'en reste aucun. Pas de réponse « Personne d'autre » : une question vide reste permise
+  (rien n'est stocké pour elle). Questions du projet en lignes (`SonsYesNo` → `YesNoLine`).
   Manques : `sonsErrors` inchangé ; « Enregistrer » d'une carte ne montre que l'erreur de cette carte (`checked`),
   l'envoi montre tout (`tried`) ; focus sur le premier `[data-missing]` (`focus.ts`).
 - **Confirmation** (`SonsConfirmationView`) : `AgreementCard` par ligne de `sonDecisionCards` (inchangé, plus
