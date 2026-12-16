@@ -22,9 +22,9 @@ const t = marketingStrategy;
  * The Brief de sortie on its page (proto brief-questions, Sacha 14/12/2026;
  * the Planche of briefs-moins-algo): for the owner who writes it, PO's
  * questions alone while they are asked (what the Cadrage decided, what PO
- * understood of the positioning and the public, the questions), then the
- * Brief read back, the planning as the next step (its instruction as title)
- * and « Envoyer à … » with the PDF — a change asked said first. Who does not
+ * understood of the positioning and the public, the questions, the planning
+ * as the last one), then the Brief read back and « Envoyer à … » with the
+ * PDF — a change asked said first. Who does not
  * write yet (Stratégie not started) or any more (sent) reads the facts and
  * the Planche; who decides reads it as a document (`BriefReadDoc`).
  */
@@ -87,41 +87,36 @@ export function BriefView({
   const changeBy =
     returned?.reviews.find((r) => r.state === "changes_requested")?.name ??
     direction;
-  // The planning and the send: under the Brief read back once the
-  // questions are answered (`after`), never while PO asks (Sacha 14/12).
-  const undated = brief.rows.filter(
-    (r) => r.offsetDays === null && !r.date,
-  ).length;
-  const step = talkWords.marketing.planning(brief.rows.length, undated);
-  const planning = (
-    <div className="flex min-w-0 flex-col gap-6">
-      {writing && step && (
-        <h2 className="text-display-sm text-balance">{step}</h2>
-      )}
-      <BriefPlanche
-        projectId={projectId}
-        rows={brief.rows}
-        releases={brief.releases}
-        editable={editable}
-        view={view}
-      />
-      <div className="flex flex-wrap items-start gap-3">
-        {editable && (
-          <BriefSend
-            projectId={projectId}
-            label={returned ? t.todo.resend(direction) : t.todo.send(direction)}
-            missing={missing}
-          />
-        )}
-        <PdfExportButton
-          href={routes.projectMarketingPdf(projectId)}
-          fileName={t.pdf.fileName(ctx.project.title)}
-          label={t.export}
-          pendingLabel={t.pdf.pending}
-          failedLabel={t.pdf.failed}
-          variant="outline"
+  // The Planche: the last question of the conversation for who writes
+  // (Sacha 16/12/2026: « sinon on l'oublie »), under the facts for who reads.
+  const planche = (
+    <BriefPlanche
+      projectId={projectId}
+      rows={brief.rows}
+      releases={brief.releases}
+      editable={editable}
+      view={view}
+    />
+  );
+  // The send and the PDF: under the Brief read back once the questions are
+  // answered (`after`).
+  const send = (
+    <div className="flex flex-wrap items-start gap-3">
+      {editable && (
+        <BriefSend
+          projectId={projectId}
+          label={returned ? t.todo.resend(direction) : t.todo.send(direction)}
+          missing={missing}
         />
-      </div>
+      )}
+      <PdfExportButton
+        href={routes.projectMarketingPdf(projectId)}
+        fileName={t.pdf.fileName(ctx.project.title)}
+        label={t.export}
+        pendingLabel={t.pdf.pending}
+        failedLabel={t.pdf.failed}
+        variant="outline"
+      />
     </div>
   );
   return (
@@ -143,7 +138,8 @@ export function BriefView({
                 ? talkWords.thread.change(changeBy, returned.changeComment)
                 : null
             }
-            after={planning}
+            planche={planche}
+            after={send}
             cover={cover}
             name={ctx.project.title}
           />
@@ -154,7 +150,10 @@ export function BriefView({
               cover={cover}
               name={ctx.project.title}
             />
-            {planning}
+            <div className="flex min-w-0 flex-col gap-6">
+              {planche}
+              {send}
+            </div>
           </>
         )}
       </div>

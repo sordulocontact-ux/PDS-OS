@@ -124,12 +124,17 @@ export function ActionDates({
             // The three on one line, at equal width, in the panel at its
             // width and in the bottom sheet: narrower segments and signs.
             fill
-            className="flex-nowrap [&_[data-segment]]:min-w-0 [&_[data-segment]]:px-1.5"
+            className="flex-nowrap [&_[data-segment]]:min-w-0 [&_[data-segment]]:px-1"
             options={TIMING_KINDS.map((k) => ({
               value: k,
               label: (
-                <span className="flex min-w-0 items-center gap-1">
-                  <TimingSign timing={k} small />
+                <span className="flex min-w-0 items-center">
+                  {/* The signs stick out of their box (the tick, the dot):
+                      a margin of their own keeps the roll's clip from
+                      cutting them. */}
+                  <span className="flex p-1">
+                    <TimingSign timing={k} small />
+                  </span>
                   <span className="truncate">{t.timing[k]}</span>
                 </span>
               ),

@@ -217,10 +217,14 @@ export const talkWords = {
     topics: {
       positioning: "Ce qu'on met en avant",
       audiences: "Pour qui",
+      planning: "Le rétroplanning",
     },
     questions: {
       positioning: "Qu'est-ce qu'on met en avant avec cette sortie ?",
       audiences: "À qui s'adresse cette sortie ?",
+      // The rétroplanning's title once every action is placed (else the
+      // instruction of `planning`, below).
+      planning: "Vérifiez le planning de la sortie",
     },
     examples: {
       positioning: "Ex. une nuit en ville, douce et un peu triste",
@@ -238,7 +242,10 @@ export const talkWords = {
       priority: "Le plus important",
     },
     kind: (parts: string[]) => ["Brief de sortie", ...parts].join(" · "),
-    // The planning's title once the questions are answered: the gesture.
+    // What the rétroplanning's question holds once confirmed (« Modifier »).
+    planningCount: (n: number) => (n > 1 ? `${n} actions` : "1 action"),
+    // The rétroplanning question's title while an action is missing or
+    // undated: the gesture (null once all are placed: `questions.planning`).
     planning: (rows: number, undated: number) =>
       rows === 0
         ? "Ajoutez les actions sur le planning"
