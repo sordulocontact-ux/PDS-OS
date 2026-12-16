@@ -30,6 +30,17 @@ export function SonCardGrid({
   );
 }
 
+/** The block of a son's lines (« Questions sur les sons », the
+ * Confirmation, the project's rules; Sacha 17/12/2026: one design): a
+ * hairline between the lines. */
+export function SonLines({ children }: { children: React.ReactNode }) {
+  return (
+    <div className="@container flex flex-col divide-y divide-[color:var(--border-hairline)] rounded-xl border border-[color:var(--border-hairline)] bg-card">
+      {children}
+    </div>
+  );
+}
+
 /**
  * A son of the Juridique's Dossier (proto « Cartes », 04/12/2026): its cover
  * from the Catalogue, its title and its guests (« feat. … »), then a card
@@ -70,9 +81,7 @@ export function SonGroup({
         </span>
       </header>
       {lines ? (
-        <div className="@container flex flex-col divide-y divide-[color:var(--border-hairline)] rounded-xl border border-[color:var(--border-hairline)] bg-card">
-          {children}
-        </div>
+        <SonLines>{children}</SonLines>
       ) : (
         <SonCardGrid>{children}</SonCardGrid>
       )}

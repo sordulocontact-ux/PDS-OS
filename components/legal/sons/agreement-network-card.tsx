@@ -1,4 +1,4 @@
-import { PersonCard } from "@/components/legal/sons/person-card";
+import { PersonLine } from "@/components/legal/sons/person-line";
 import { AddToNetworkButton } from "@/components/network/add-to-network-button";
 import { legalCollective } from "@/lib/i18n/fr/legal-collective";
 
@@ -32,10 +32,10 @@ export function AgreementNetworkCard({
   const errorId = `${id}-error`;
   return (
     <div
-      className="flex min-w-0 flex-col [&>*]:flex-1"
+      className="flex min-w-0 flex-col"
       data-missing={error ? "" : undefined}
     >
-      <PersonCard
+      <PersonLine
         id={id}
         name={name}
         sub={sub}

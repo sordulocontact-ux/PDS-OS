@@ -139,6 +139,7 @@ export function SonsConfirmationView({
           label={card.label}
           coverUrl={card.masterId ? card.coverUrl : undefined}
           guests={card.guests}
+          lines
         >
           {card.lines.map((line) => (
             <AgreementCard

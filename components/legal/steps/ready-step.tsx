@@ -49,7 +49,7 @@ export async function ReadyStep({ projectId }: { projectId: string }) {
           </div>
           {r.blocking.length > 0 && (
             <StepSection title={t.sections.blocking(r.blocking.length)}>
-              <ul className="grid gap-3 sm:grid-cols-2 xl:grid-cols-3">
+              <ul className="@container flex flex-col divide-y divide-[color:var(--border-hairline)] rounded-xl border border-[color:var(--border-hairline)] bg-card">
                 {r.blocking.map((c) => (
                   <BlockCard
                     key={c.key}

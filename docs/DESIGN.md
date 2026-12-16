@@ -1032,6 +1032,18 @@ saisie : `--destructive` reste à l'encre pour les actions définitives (décisi
 Un champ redevient normal dès qu'il est corrigé. Le bouton n'est jamais désactivé pour
 cause de champs manquants.
 
+### Juridique en lignes, le même design partout (Sacha, 17/12/2026)
+
+**Remplace les cartes ci-dessous** pour « Questions sur les sons », la Confirmation, les Règles du projet et « Prêt pour
+la sortie ». Un son = `SonGroup lines` : un bloc (rayon 12, filet, fond carte) dont chaque ligne a **à gauche ce dont
+on parle** (la question, la personne avec ses initiales et son rôle, la règle, le contrôle), **à droite ce qu'on en
+sait** (les personnes en pastilles, l'accord, l'état), en deux colonnes dès 2xl de conteneur (`minmax(12rem,18rem)`
+puis le reste), empilées en dessous. Le libellé de gauche fait la hauteur d'une pastille (30 px) et y est centré. Ce
+qui reste à remplir est une pastille en pointillé (`dashedChipClass` : « + Ajouter », « + Choisir l'accord ») ; une
+ligne ouverte montre ses contrôles dessous, sur `--control-bg-soft`. Composants : `SonLines`, `SonLine` (une question),
+`PersonLine` (une personne, mêmes props que `PersonCard`), `RuleLine`, `BlockCard` et `ControlLines` (« Prêt pour la
+sortie »). **Pas encore aligné** : « Accords » d'un son (cartes à onglet `CardTabs`, 09/12) et la Répartition.
+
 ### Dossier en cartes : une personne = une carte, une question oui / non = une ligne (Sacha, 04/12/2026)
 
 Sacha, 04/12/2026, sur le proto « Briefs moins algorithmiques » : **« pour le juridique je veux des cards sauf pour les

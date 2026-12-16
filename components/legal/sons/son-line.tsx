@@ -3,6 +3,7 @@
 import { IconPlus } from "nucleo-sharp-essential";
 
 import { FieldError } from "@/components/auth/form-message";
+import { dashedChipClass } from "@/components/legal/sons/person-line";
 import { PersonRolesEditor } from "@/components/legal/sons/person-roles-editor";
 import { Avatar } from "@/components/ui/avatar";
 import { chipClass } from "@/components/ui/name-chip";
@@ -80,7 +81,7 @@ export function SonLine({
       >
         <h4
           className={cn(
-            "text-body-md font-medium",
+            "flex min-h-[1.875rem] items-center text-body-md font-medium",
             failing.length > 0 && "text-error",
           )}
         >
@@ -138,8 +139,8 @@ export function SonLine({
                 aria-label={addLabel}
                 onClick={onAdd}
                 className={cn(
-                  chipClass,
-                  "cursor-pointer border border-dashed border-[color:var(--border-default)] bg-transparent px-3 text-[color:var(--text-secondary)] transition-colors hover:border-[color:var(--border-hover)] hover:text-foreground focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[color:var(--selection)]",
+                  dashedChipClass,
+                  "cursor-pointer transition-colors hover:border-[color:var(--border-hover)] hover:text-foreground focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[color:var(--selection)]",
                 )}
               >
                 <IconPlus aria-hidden className="size-3.5" />
