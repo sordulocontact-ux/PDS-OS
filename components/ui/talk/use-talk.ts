@@ -93,6 +93,12 @@ export function useTalk(
     setError(null);
     fresh();
   };
+  const goTo = (key: string) => {
+    if (!byKey(key)) return;
+    fresh();
+    setError(null);
+    setOverride({ mode: "prev", key });
+  };
   const run = (task: () => Promise<WriteResult>) => {
     setError(null);
     write.run(task);
@@ -155,10 +161,11 @@ export function useTalk(
     prev: () => {
       const at = shown ? state.list.indexOf(shown) : -1;
       const before = at > 0 ? state.list[at - 1] : null;
-      if (!before) return;
-      fresh();
-      setOverride({ mode: "prev", key: before.key });
+      if (before) goTo(before.key);
     },
+    // A segment of the progress bar: an answered question opened again,
+    // as « ‹ Précédente » does.
+    goTo,
     // Asked again (no counter, « Passer » goes to the next one missing).
     reposed:
       override?.mode === "repose" || (!override && state.repose),
