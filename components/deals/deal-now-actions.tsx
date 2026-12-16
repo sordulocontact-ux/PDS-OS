@@ -42,6 +42,7 @@ export function DealNowActions({
   const dialog = (
     <>
       <FormDialog
+        size="compact"
         open={open === "refuse"}
         onOpenChange={(o) => !o && close()}
         title={t.refuse}

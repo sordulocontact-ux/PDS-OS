@@ -37,6 +37,7 @@ export function AddAllToListButton({
         {fr.networkFolders.addAll}
       </Button>
       <FormDialog
+        size="compact"
         open={open}
         onOpenChange={setOpen}
         title={t.title(contactIds.length)}

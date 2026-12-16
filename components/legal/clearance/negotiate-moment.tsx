@@ -215,6 +215,7 @@ export function NegotiateMoment({
           {/* What the direction proposes is asked after the click, in its
               window (proto validé le 07/12/2026), never a field at rest. */}
           <DialogButton
+            compact
             label={t.counter}
             title={t.counter}
             size="default"

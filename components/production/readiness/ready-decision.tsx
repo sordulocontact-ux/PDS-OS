@@ -44,6 +44,7 @@ export function ReadyDecision({
           {t.approve}
         </Button>
         <DialogButton
+          compact
           label={t.refuse}
           title={t.refuse}
           description={t.refuseHint}

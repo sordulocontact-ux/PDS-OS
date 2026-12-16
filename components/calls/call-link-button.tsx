@@ -34,6 +34,7 @@ export function CallLinkButton({
         {meetingUrl ? t.edit : t.add}
       </Button>
       <FormDialog
+        size="compact"
         open={open}
         onOpenChange={setOpen}
         title={t.title}

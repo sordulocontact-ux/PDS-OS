@@ -35,6 +35,7 @@ export function AddToListButton({ lists }: { lists: NetworkListOption[] }) {
         {t.button}
       </Button>
       <FormDialog
+        size="compact"
         open={open}
         onOpenChange={setOpen}
         title={t.title(selected.length)}

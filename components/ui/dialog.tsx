@@ -96,6 +96,8 @@ function DialogContent({
   side?: "center" | "right";
   // The width of the panel on the right for a longer form; the centred
   // modal takes its width from `className`, as before.
+  // `compact`: a confirmation, a reason, a short note — opens as the centred
+  // modal, never as the full-height panel (Sacha 16/12/2026).
   size?: keyof typeof panelWidth;
   closeLabel: string;
   // False when the content has its own way out (the presentation's « Passer »).
@@ -113,7 +115,9 @@ function DialogContent({
     onPointerDownCapture: (event: React.PointerEvent) => note?.(event.target),
   };
   const side =
-    sideProp ?? section.side ?? (style === "classic" ? "center" : "right");
+    size === "compact"
+      ? "center"
+      : (sideProp ?? section.side ?? (style === "classic" ? "center" : "right"));
   if (side === "right")
     return (
       <DialogPrimitive.Portal>

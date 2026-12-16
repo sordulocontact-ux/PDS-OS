@@ -35,6 +35,7 @@ export function ComplementRequest({
     <div className="flex flex-col items-start gap-3">
       <ToneCallout tone="warning">{t.receivedIncomplete(labels)}</ToneCallout>
       <DialogButton
+        compact
         label={t.ask}
         title={t.ask}
         variant="default"

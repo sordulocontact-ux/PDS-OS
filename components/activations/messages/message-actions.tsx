@@ -142,6 +142,7 @@ export function MessageActions({
       )}
       {m.status === "to_validate" && (
         <DialogButton
+          compact
           label={t.requestChanges}
           size="xs"
           title={t.requestChanges}

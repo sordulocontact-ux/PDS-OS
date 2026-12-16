@@ -31,7 +31,7 @@ export function ReopenActivationButton({
   activationId: string;
 }) {
   return (
-    <DialogButton label={t.reopen} title={t.reopenTitle}>
+    <DialogButton compact label={t.reopen} title={t.reopenTitle}>
       {(close) => (
         <ReasonForm
           label={t.reopenReason}

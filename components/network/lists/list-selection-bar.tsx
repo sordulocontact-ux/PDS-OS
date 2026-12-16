@@ -79,6 +79,7 @@ export function ListSelectionBar({
       </SelectionBar>
 
       <FormDialog
+        size="compact"
         open={open === "move" && count > 0}
         onOpenChange={(next) => !next && setOpen("none")}
         title={t.move.title}

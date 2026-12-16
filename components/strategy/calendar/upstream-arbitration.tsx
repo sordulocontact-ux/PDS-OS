@@ -95,6 +95,7 @@ export function UpstreamArbitration({
           </Button>
         )}
         <DialogButton
+          compact
           label={t.leads}
           size="xs"
           title={t.leadsTitle(chain.deliverableTitle)}

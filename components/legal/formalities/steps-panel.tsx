@@ -46,6 +46,7 @@ export function StepsPanel({
     <div className="flex flex-wrap items-center gap-2 empty:hidden">
       {f.status === "signatures_pending" && (
         <DialogButton
+          compact
           label={t.partial}
           size="default"
           variant="outline"

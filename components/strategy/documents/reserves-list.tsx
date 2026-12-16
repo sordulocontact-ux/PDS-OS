@@ -68,6 +68,7 @@ export function ReservesList({
                 </StatusBadge>
                 {r.status === "open" && (isOwner || r.ownerId === meId) && (
                   <DialogButton
+                    compact
                     label={t.lift}
                     variant="outline"
                     size="xs"

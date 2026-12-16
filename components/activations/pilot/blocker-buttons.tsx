@@ -34,7 +34,7 @@ export function ResolveBlockerButton({
   blockerId: string;
 }) {
   return (
-    <DialogButton label={t.resolve} size="xs" title={t.resolveTitle}>
+    <DialogButton compact label={t.resolve} size="xs" title={t.resolveTitle}>
       {(close) => (
         <ReasonForm
           label={t.resolution}

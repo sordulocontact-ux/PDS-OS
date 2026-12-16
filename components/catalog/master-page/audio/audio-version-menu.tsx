@@ -124,6 +124,7 @@ function VersionActions({
       {canEdit && (
         <>
           <FormDialog
+            size="compact"
             open={reclassifying}
             onOpenChange={setReclassifying}
             title={t.reclassifyTitle(label)}

@@ -121,6 +121,7 @@ export function TitleDialogs({
         </FormDialog>
       )}
       <FormDialog
+        size="compact"
         open={dialog === "abandon"}
         onOpenChange={(next) => !next && close()}
         title={t.abandon.title(label)}

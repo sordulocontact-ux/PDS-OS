@@ -22,6 +22,7 @@ export function NothingToSecureButton({
   const t = fr.legalClearance.flow;
   return (
     <DialogButton
+      compact
       label={t.nothing}
       variant="outline"
       size="xs"

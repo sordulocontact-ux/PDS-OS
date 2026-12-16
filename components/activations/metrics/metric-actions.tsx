@@ -113,6 +113,7 @@ export function MetricActions({
     <>
       <RowActions label={fr.dialogs.menu(name)} actions={actions} reveal />
       <FormDialog
+        size="compact"
         open={invalidating}
         onOpenChange={setInvalidating}
         title={t.invalidateTitle}

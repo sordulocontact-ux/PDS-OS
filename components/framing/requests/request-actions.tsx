@@ -27,6 +27,7 @@ export function ResolveRequestButton({
   const t = fr.briefRequests;
   return (
     <DialogButton
+      compact
       label={changed ? t.resolve : t.justify}
       variant={changed ? "default" : "outline"}
       size="sm"
@@ -58,6 +59,7 @@ export function WithdrawRequestButton({
   const t = fr.briefRequests;
   return (
     <DialogButton
+      compact
       label={t.withdraw}
       variant="ghost"
       size="sm"

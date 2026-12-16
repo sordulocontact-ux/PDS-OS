@@ -27,7 +27,7 @@ export type RowAction = {
   dialog?: {
     title: string;
     description?: string;
-    size?: "default" | "medium" | "wide";
+    size?: "compact" | "default" | "medium" | "wide";
     body: (close: () => void) => ReactNode;
   };
 };

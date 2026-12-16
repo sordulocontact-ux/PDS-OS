@@ -32,6 +32,7 @@ export function WaiverButton({
 }) {
   return (
     <DialogButton
+      compact
       label={t.waiver.grant}
       // A secondary beside « Corriger dans … »: in outline (audit, G8).
       variant="outline"

@@ -48,6 +48,7 @@ export function SheetDecisions({
     done: string,
   ) => (
     <DialogButton
+      compact
       label={label}
       size="sm"
       variant="ghost"

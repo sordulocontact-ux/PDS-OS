@@ -44,6 +44,7 @@ export function LifeButtons({
                 label: t.suspend,
                 icon: IconPause,
                 dialog: {
+                  size: "compact" as const,
                   title: t.suspendTitle(title),
                   description: t.suspendEffect,
                   body: (close: () => void) => (
@@ -66,6 +67,7 @@ export function LifeButtons({
           label: t.cancel,
           icon: IconXmark,
           dialog: {
+            size: "compact" as const,
             title: t.cancelTitle(title),
             description: t.cancelEffect,
             body: (close: () => void) => (

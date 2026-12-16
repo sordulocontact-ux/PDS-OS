@@ -76,6 +76,7 @@ export function PrivateLinkCard({
     label: t.revokeAccess,
     icon: IconLinkSlash,
     dialog: {
+      size: "compact",
       title: t.revokeAccess,
       description: t.revokeBody,
       body: (close) => (

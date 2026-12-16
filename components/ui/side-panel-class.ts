@@ -14,6 +14,8 @@ export const sidePanelScrimClass =
 // modal's widths.
 export const panelWidth = {
   default: undefined,
+  // Centred modal: no panel width.
+  compact: undefined,
   medium: "[--panel-width:var(--dialog-width-medium)]",
   wide: "[--panel-width:var(--dialog-width-wide)]",
   // A document read beside its form (« Déposer un contrat existant »).

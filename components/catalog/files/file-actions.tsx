@@ -160,6 +160,7 @@ export function FileActions({
       )}
       {canEdit && (
         <FormDialog
+          size="compact"
           open={editing}
           onOpenChange={setEditing}
           title={t.edit.title}

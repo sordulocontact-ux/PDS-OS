@@ -157,6 +157,7 @@ export function InvalidateObservationButton({
 }) {
   return (
     <DialogButton
+      compact
       label={t.invalidate}
       size="xs"
       variant="ghost"

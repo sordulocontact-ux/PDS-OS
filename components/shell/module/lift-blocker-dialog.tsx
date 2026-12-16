@@ -26,6 +26,7 @@ export function LiftBlockerDialog({
 }) {
   return (
     <DialogButton
+      compact
       label={t.lift.button}
       variant="outline"
       size="sm"

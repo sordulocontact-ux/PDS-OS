@@ -350,7 +350,7 @@ export function PaymentDecisionButton({
           {t.approve}
         </Button>
       )}
-      <DialogButton label={t.dispute} size="xs" title={t.dispute}>
+      <DialogButton compact label={t.dispute} size="xs" title={t.dispute}>
         {(close) => (
           <ReasonForm
             label={t.disputeReason}

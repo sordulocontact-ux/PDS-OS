@@ -21,6 +21,7 @@ export function WithdrawButton({
   const t = fr.legalClearance;
   return (
     <DialogButton
+      compact
       label={t.flow.withdraw}
       variant="outline"
       size="xs"
