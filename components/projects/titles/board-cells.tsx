@@ -6,10 +6,14 @@ import {
   type BoardLinks,
   type BoardRow,
 } from "@/components/projects/titles/board-rows";
+import { releaseValueOf } from "@/components/projects/titles/recap-edits-words";
 import { LinkedPill, muted } from "@/components/projects/titles/recap-facts";
 import { EMPTY_CELL } from "@/components/ui/data-table";
 import { ViewLink } from "@/components/ui/view-link";
+import { projectTitles } from "@/lib/i18n/fr/project-titles";
 import { cn } from "@/lib/utils";
+
+const fr = { projectTitles };
 
 // The cells of « Titres » that are not a step of the artist's own
 // (board-columns.tsx; the steps: board-step-cells.tsx): one fact each, on
@@ -36,6 +40,9 @@ export function Text({
   return <span className={cn("block truncate", className)}>{children}</span>;
 }
 
+/** A fact read in a second ink (a role, a number, a rate, a note). */
+export const SECONDARY = "text-[color:var(--text-secondary)]";
+
 /** The title's name, to its page (its Master before the launch); a title
  * without a name says its guests « (à nommer) », in grey. */
 export function TitleCell({
@@ -57,6 +64,17 @@ export function TitleCell({
     <ViewLink href={href} className={cn(NAME_LINK, ink)}>
       {label}
     </ViewLink>
+  );
+}
+
+/** « Sortie » of the title: Oui / Non / Pas décidé, changed in the side
+ * sheet. */
+export function ReleaseCell({ row }: { row: BoardRow }) {
+  const t = fr.projectTitles.recap.release;
+  return (
+    <Text className={SECONDARY}>
+      {t[releaseValueOf(row.title.recap.releaseDecision)]}
+    </Text>
   );
 }
 

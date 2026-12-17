@@ -1,7 +1,10 @@
 import { waiverTexts } from "@/components/legal/waiver-lines";
 import { routes } from "@/lib/auth/redirects";
 import { projectTitles } from "@/lib/i18n/fr/project-titles";
-import { isActiveParticipation } from "@/lib/projects/participation-rules";
+import {
+  isActiveParticipation,
+  type ParticipationRole,
+} from "@/lib/projects/participation-rules";
 import type {
   ContactState,
   RecapParticipation,
@@ -89,6 +92,16 @@ export function boardRowsOf(
     (out ? abandoned : live).push(...rows);
   }
   return { live, abandoned };
+}
+
+/** The roles said on the board: none when every artist has the same (one
+ * column « Rôle » would repeat « Featuring » on each row, Sacha
+ * 27/11/2026). */
+export function variedRoles(recap: TitleRecap): boolean {
+  const roles = new Set<ParticipationRole>();
+  for (const title of recap.titles)
+    for (const p of title.participations) roles.add(p.role);
+  return roles.size > 1;
 }
 
 /** A title without a name of its own (its label says its guests). */

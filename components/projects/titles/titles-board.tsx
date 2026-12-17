@@ -22,6 +22,7 @@ import {
   moveTargetsOf,
   rowAlerts,
   dealEditable,
+  variedRoles,
   type BoardContext,
   type BoardLinks,
   type BoardRow,
@@ -60,18 +61,19 @@ const fr = { projectTitles };
  * « Titres » of a collective project, where it opens (Ibé 09/12/2026, D9:
  * « tous les titres alignés et où ça en est sur chaque point »), the team's
  * Excel (retours d'Ibé du 18/11/2026; Maël 22/11/2026: « une ligne, ça soit
- * un artiste ») regrouped by Sacha on 11/12/2026: Artiste (the name alone,
- * its alerts' icon), Titre, then the title's five steps in the path's order
- * — Négociation, Contrat, Son, Déclaration, Distribution (board-columns.tsx),
- * all in sight at 1280 px; every state a dot and its word, a step late says
- * its date under it in the overdue ink, nothing edited in a cell: the
- * artist's name opens its side sheet (TitleArtistSheet), where everything
- * else is read in full (status, contact, phone, role, rate, fiche, release,
- * beatmakers, notes) and changed; « ⋯ » keeps the row's quick gestures
- * (« Caler le call », « Relancer » a late row…). Narrower, the table
- * scrolls inside its frame, Artiste kept on the left. The filter keeps the artists of some statuses; the abandoned titles
- * come last, under « Abandonnés ». On a phone, a card a row with the steps
- * alone (BoardCards).
+ * un artiste »): Artiste (the name alone, its alerts' icon), then one fact a
+ * column with the title's five steps in the path's order — Rôle (when they
+ * differ), Titre, Statut, Contact, Téléphone, Négociation, Taux, Fiche,
+ * Contrat, Son, Déclaration, Sortie label, Distribution, Beatmaker, Notes
+ * (board-columns.tsx; whole Excel back on 16/12/2026, the 11/12 cut to the
+ * five steps was too small). Every state a dot and its word, a step late
+ * says its date under it in the overdue ink, nothing edited in a cell: the
+ * artist's name opens its side sheet (TitleArtistSheet), where everything is
+ * read in full and changed; « ⋯ » keeps the row's quick gestures (« Caler le
+ * call », « Relancer » a late row…). Wider than the page, the table scrolls
+ * inside its frame, Artiste kept on the left. The filter keeps the artists
+ * of some statuses; the abandoned titles come last, under « Abandonnés ». On
+ * a phone, a card a row (BoardCards).
  */
 export function TitlesBoard({
   projectId,
@@ -158,6 +160,8 @@ export function TitlesBoard({
     projectId,
     links,
     steps,
+    roles: variedRoles(recap),
+    notes,
     today,
   });
   const invitedOn = invitedOnOf(recap);

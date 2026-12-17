@@ -530,7 +530,9 @@ export const projectTitles = {
       // The Excel's « QUESTIONNAIRE REMPLI ».
       fiche: "Fiche de renseignement",
       contract: "Contrat",
-      release: "Sortie",
+      // The Excel's « SORTIE LABEL »: whether the label releases the track,
+      // not the project's release (Distribution) nor its date.
+      release: "Sortie label",
       distribution: "Distribution",
       // A line cut short, the whole on hover; written in the side sheet.
       note: "Notes",

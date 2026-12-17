@@ -22,10 +22,8 @@ import { cn } from "@/lib/utils";
 
 const fr = { projectTitles };
 
-// The table holds Artiste, Titre, the five steps and « ⋯ » at 1280 px with
-// both sidebars open (widths computed in board-columns.tsx: Artiste 132,
-// « ⋯ » 56 = 8 + its 32 px button + 16); narrower, it scrolls inside its
-// frame, the page never does.
+// The table holds every column of the team's Excel (board-columns.tsx), wider
+// than the page: it scrolls inside its frame, the page never does.
 // Artiste stays on the left and « ⋯ » on the right (`sticky`, Maël
 // 23/11/2026) while it scrolls, on their own ground so that nothing shows
 // through, above the links of the other cells (`z-20` > their `z-10`); their
@@ -34,7 +32,7 @@ const fr = { projectTitles };
 // site's art direction (Maël 23/11/2026). Literal classes: Tailwind only
 // generates what it reads in full.
 const ARTIST =
-  "sticky left-0 z-20 w-33 min-w-33 max-w-33 bg-card not-last:border-r-0 before:pointer-events-none before:absolute before:inset-y-0 before:right-0 before:w-px before:bg-[var(--border-hairline)] in-[.section-card_.table-flat]:before:hidden";
+  "sticky left-0 z-20 w-48 min-w-48 max-w-48 bg-card not-last:border-r-0 before:pointer-events-none before:absolute before:inset-y-0 before:right-0 before:w-px before:bg-[var(--border-hairline)] in-[.section-card_.table-flat]:before:hidden";
 const ACTIONS =
   "sticky right-0 z-20 w-14 bg-card pl-2 before:pointer-events-none before:absolute before:inset-y-0 before:left-0 before:w-px before:bg-[var(--border-hairline)] in-[.section-card_.table-flat]:before:hidden";
 
