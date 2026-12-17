@@ -19,6 +19,7 @@ export function FileDropZone({
   disabled = false,
   describedBy,
   icon: Icon = IconImage,
+  className,
   onFiles,
 }: {
   label: string;
@@ -29,6 +30,8 @@ export function FileDropZone({
   describedBy?: string;
   // What is expected (an image by default).
   icon?: React.ComponentType<IconProps>;
+  // A caller's larger size (the zone is the only thing its step asks for).
+  className?: string;
   onFiles: (files: File[]) => void;
 }) {
   const id = useId();
@@ -44,6 +47,7 @@ export function FileDropZone({
         "hover:bg-muted has-focus-visible:outline-2 has-focus-visible:outline-offset-2 has-focus-visible:outline-[color:var(--focus-ring)]",
         "data-dragging:border-solid data-dragging:border-ring data-dragging:bg-muted",
         disabled && "pointer-events-none opacity-60",
+        className,
       )}
     >
       <Icon aria-hidden className="size-6 text-muted-foreground" />

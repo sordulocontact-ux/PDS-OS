@@ -6486,7 +6486,11 @@ Ticket `PDSMIC-retours-ibe-18-11.md`. Migrations `20261121200101_collective_reca
 - **Rattacher au Catalogue** : `AttachTitleStep` / `AttachTitlePanel` (`components/legal/steps/`), titre courant
   dans le fil d'Ariane seulement (la pastille avant le h1 des étapes d'un titre est retirée le 28/11/2026, comme au
   Master). Depuis le 28/11 : une question à deux réponses (`ChoiceCards`), le titre du Catalogue choisi sur place ou
-  l'audio déposé sur place (titre créé par `startTitleWork`, état demandé par `AddFilesDialog`).
+  l'audio déposé sur place. Depuis le 17/12/2026 (« simplifier la vie de l'utilisateur ») : un seul écran,
+  `AttachAudioForm` (`components/legal/steps/attach-audio-form.tsx`) = nom facultatif, audio obligatoire, état
+  (Maquette par défaut), un bouton « Ajouter au Catalogue » (nom enregistré, `startTitleWork`, envoi via
+  `useCatalogUpload`) ; le résultat reste à l'écran avec « Continuer », plus de fenêtre `AddFilesDialog` ni de
+  changement de page au dépôt.
 - **Vue par titre d'un collectif** (12/12/2026, Ibé 09/12 D9, Sacha 11/12) : un collectif **lancé** s'ouvre sur
   « Titres » : `/app/projects/[id]` redirige vers `/titles` sauf `?vue=ensemble` (`OVERVIEW_PARAM` /
   `OVERVIEW_VALUE`, `projectOverviewHref`, `lib/ui/project-sections.ts`), adresse de l'entrée « Vue d'ensemble » d'un

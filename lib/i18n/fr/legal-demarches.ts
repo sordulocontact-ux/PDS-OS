@@ -58,7 +58,21 @@ export const legalDemarches = {
     audioHint:
       "Vous déposez son audio : le titre est créé au Catalogue sous un nom provisoire.",
     drop: "Déposer l'audio du titre",
-    creating: "Création du titre…",
+    // « Non, pas encore », one screen: the name (optional, no « * »), the
+    // audio (required), its state, then one button.
+    nameLabel: "Nom du titre",
+    nameHint: "Sans nom, le titre reste « à nommer ».",
+    audioLabel: "Audio du titre",
+    stateLabel: "État de l'audio",
+    replace: "Remplacer le fichier",
+    audioMissing: "Déposez l'audio du titre pour le créer au Catalogue.",
+    submit: "Ajouter au Catalogue",
+    failed: "Le titre n'a pas pu être ajouté au Catalogue.",
+    creating: "Ajout au Catalogue…",
+    // Left on screen once done: the title is in the Catalogue, its audio too.
+    done: (state: string) =>
+      `Le titre est au Catalogue, son audio est en « ${state} ».`,
+    next: "Continuer",
     onlyOwner: (name: string) =>
       `${name}, responsable du projet, peut rattacher ce titre.`,
   },
