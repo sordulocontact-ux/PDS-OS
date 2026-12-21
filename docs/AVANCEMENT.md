@@ -4959,3 +4959,52 @@ le négociateur le réécrit (`DealMemoSendButton`, partagé avec « Maintenant 
   `due_deal_memo_reminders` rend `every_hours`), test `supabase/tests/deal-memo-reminder-every.test.sql`. Le cron
   `/api/cron/deal-memo-reminders` passe **toutes les heures** (`vercel.json`, offre Pro) et garde l'heure de Paris ;
   `lib/deals/memo-reminders.ts` porte la liste des rythmes. **Migration à pousser en pré-prod et en prod (avec accord).**
+
+## Brief du Master en sélecteurs (21/12/2026, branche `pre-prod`)
+
+- Retour de Sacha : « la page Master est trop compliquée, des cartes pas claires », puis, la feuille de lignes faite :
+  « encore peu lisible, il faut cliquer une ligne pour découvrir comment la remplir ». Le proto « Sélecteurs » est validé
+  (réf. Préférences de Snowflake, Propriétés de Productboard) : le Brief passe de **lignes à ouvrir** à **sélecteurs
+  visibles**. L'étape garde l'en-tête « Brief du master » (`DocumentCard`, état en pastille) puis quatre sections,
+  **Personnes, Direction artistique, Livraison, Dates**, chacune une liste de `SettingsRow` (libellé et aide à gauche,
+  contrôle déjà visible à droite).
+- Personnes : trois sélecteurs (avatar, nom, rôle, chevron) qui ouvrent un menu avec recherche (`BriefPersonSelect` +
+  `EngineerPickList`), « Le même que le mix » en tête du mastering. Direction : zone de texte toujours visible, « Une
+  direction par titre ? » en segments pour un collectif, trois zones de notes. Livraison : puces (livrables, formats),
+  pas-à-pas des allers-retours, tarifs avec « € ». Dates : une ligne par date, `DatePicker` visible (Master final en
+  semibold), « Modifiée · proposée le … » et « Revenir à la date proposée ».
+- Tout s'enregistre champ par champ (même mécanisme que la feuille : `saveBriefFact` / `saveBriefTitleFact`), « Enregistrer
+  le Brief » reste le geste qui fige. Ajoutés : `BriefPersonSelect`, `BriefTextArea`, `BriefChips`, `BriefSheetTitles`,
+  `BriefSheetRevisions`, `NumberStepper` ; étendus : `SettingsRow`, `PickList` (`openList`). Supprimés : `SheetEditor`,
+  `FactChange.own`, les sources des désignations, la clé i18n des sources devenues muettes, le J-n et le chargement de la
+  sortie dans la page. Guide de PO mis à jour. Décisions faute de précision : `docs/ARCHITECTURE.md` § 8 septies. Aucune
+  migration. Vérifié par typecheck, lint des fichiers du Brief et build ; l'écran reste à voir dans le navigateur.
+
+## 21/12/2026 : Bulletin SACEM épuré (proto « Épurée v3 »)
+
+- Demande de Sacha : simplifier le formulaire SACEM, avec le moins possible de libellés et de paragraphes. Trois
+  versions de proto ont été faites ; la v3 est validée : une colonne, libellé au-dessus du champ, références Booking.com
+  et Teachable sur Mobbin.
+- `BulletinRow` réécrit en champ de formulaire. Il n'a plus de pastille « Fait / À vérifier / À faire ». Une valeur
+  reprise affiche « Repris de : <source> · Confirmer ». Une ligne sans champ (répartition attendue, emprunts) est
+  dans le ton d'alerte.
+- `DossierSections` : « À choisir » puis « Repris par PDS OS », ouvert (plus de repli), suivi de « Tout confirmer ».
+  `missedIn` est supprimé.
+- Rubrique D : deux choix courts, « Comme les parts Phono » et « À parts égales ». L'explication est dans l'ⓘ. Les
+  DEP et DR, en liste, ne s'affichent qu'une fois le choix fait. Retirés : « Effet de la rubrique D » et la note
+  DEP / DR. La case « J'ai vérifié les parts DEP et DR » est gardée (JUR-02).
+- Textes retirés : les notes sous les champs, l'introduction des participants, celle de l'éditeur, celle des
+  catégories, et la phrase sous les boutons. Les deux encadrés « répartition confirmée / non confirmée » sont
+  raccourcis.
+- Build OK. L'écran n'a pas pu être vu : la stack locale répondait « Service momentanément indisponible ».
+- Retouches après les captures de Sacha :
+  - radio de `ChoiceCards` dessiné, avec un anneau `--selection` quand il est coché (dans toute l'app) ;
+  - source « Fiche du titre » ;
+  - bloc « Autres informations » pour les champs facultatifs vides ;
+  - participants, éditeurs et catégories sans cadre (`nestedCardClass` retiré du bulletin) ;
+  - provenances des parts en ligne grise ;
+  - contrat d'édition signé nommé avec un lien, sans « Confirmer » ;
+  - `CategoryShares` réécrit : les parts Phono en une ligne avec « Modifier », une catégorie à une seule
+    personne en une ligne, les parts en champs pleine largeur ;
+  - formulaire pleine largeur de sa carte.
+

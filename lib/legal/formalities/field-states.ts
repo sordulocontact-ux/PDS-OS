@@ -118,12 +118,19 @@ export function fieldStates(input: {
     // Computed by the code, checked by a person (JUR-02).
     if (field.key === "dep_dr" && !depDr?.checked)
       return [{ ...base, state: "proposed", reason: t.sharing.toCheck }];
+    // Joined from the publishers' signed contracts (JUR-25): already a fact
+    // a person signed, never one more « Confirmer » (Sacha, 21/12/2026).
+    if (
+      field.key === "publishing_contract" &&
+      (entry?.value as { provided?: boolean } | null)?.provided
+    )
+      return [];
     if (!entry?.typed)
       return [
         {
           ...base,
           state: "proposed",
-          reason: b.proposed(input.sourceOf(field.key) ?? t.sources.toVerify),
+          reason: sourceLine(input.sourceOf(field.key)),
           confirmable: true,
         },
       ];
@@ -149,3 +156,9 @@ export function fieldStates(input: {
     }));
   return [...fields, ...others];
 }
+
+/** Under a value PDS OS took: where from, or only that PDS OS took it. */
+const sourceLine = (source: string | null) =>
+  source
+    ? fr.legalDocuments.bulletin.proposed(source)
+    : fr.legalDocuments.bulletin.proposedNoSource;

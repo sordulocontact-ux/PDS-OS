@@ -1,7 +1,5 @@
 "use client";
 
-import { nestedCardClass } from "@/components/ui/nested-card";
-import { cn } from "@/lib/utils";
 import { IconXmark } from "nucleo-sharp-essential";
 
 import { Field } from "@/components/auth/field";
@@ -86,7 +84,9 @@ export function CreatorCard({
   };
 
   return (
-    <div className={cn(nestedCardClass, "grid gap-4 sm:grid-cols-3")}>
+    // No frame of its own (Sacha, 21/12/2026: a grey card inside the
+    // bulletin's card); the participants are set apart by space.
+    <div className="grid gap-4 sm:grid-cols-3">
       <fieldset disabled={disabled} className="contents">
         <div className="flex flex-col gap-3 sm:col-span-3">
           {creator.main_artist && (
@@ -94,9 +94,11 @@ export function CreatorCard({
               <StatusBadge tone="info" size="sm">
                 {t.roles.mainArtist}
               </StatusBadge>
-              <span className="text-body-sm text-muted-foreground">
-                {creator.confirmed ? t.roles.confirmed : t.roles.mainArtistHint}
-              </span>
+              {creator.confirmed && (
+                <span className="text-body-sm text-muted-foreground">
+                  {t.roles.confirmed}
+                </span>
+              )}
             </div>
           )}
           <PersonPickerField<CreatorOption>
@@ -142,7 +144,6 @@ export function CreatorCard({
             label={t.roles.legend}
             required
             placeholder={t.roles.placeholder}
-            hint={t.roles.hint}
             error={errors?.roles}
             items={Object.fromEntries([
               ...QUALITIES.map((q) => [q, t.roles[q]]),

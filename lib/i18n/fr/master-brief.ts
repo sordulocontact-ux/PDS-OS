@@ -35,7 +35,7 @@ export const masterBrief = {
     states: {
       incomplete: "Incomplet",
       draft: "Brouillon",
-      ready: "Prêt à transmettre",
+      recorded: "Enregistré",
     },
     dirty: "Modifications à enregistrer",
     sent: (day: string) =>
@@ -58,21 +58,56 @@ export const masterBrief = {
     masterFinal: "Fixer la date du master final",
     dates: "Vérifier les dates proposées",
   },
-  // A collective: the artistic direction once, a title's own apart.
-  titles: {
-    heading: "Titres",
-    commonDirection: "Direction artistique commune",
-    columns: {
-      title: "Titre",
-      source: "Source",
-      direction: "Direction artistique",
-    },
-    common: "Commune",
-    own: "Propre au titre",
-    // Under a field the title does not change.
-    sameAsAll: "Comme tous les titres",
-    open: (title: string) => `Ouvrir « ${title} »`,
+  // The Brief as four lists of selectors in sight (Sacha, 21/12/2026,
+  // proto « Sélecteurs »): each row has its words on the left (a label and a
+  // sentence of help), its control on the right.
+  sheet: {
+    notes: "Notes pour les ingénieurs",
+    rates: "Tarifs (internes)",
+    rateMix: "Mix",
+    rateMastering: "Mastering",
   },
+  rows: {
+    sections: {
+      people: "Personnes",
+      direction: "Direction artistique",
+      delivery: "Livraison",
+      dates: "Dates",
+    },
+    mix: {
+      help: "Il reçoit le dossier du Mixage.",
+      pick: "Choisir l'ingénieur du mix",
+    },
+    mastering: {
+      help: "Le même que le mix, ou quelqu'un d'autre.",
+      pick: "Choisir l'ingénieur du mastering",
+    },
+    validator: {
+      help: "Elle ou il dit oui ou non à chaque version reçue.",
+      pick: "Choisir qui valide",
+    },
+    sameAsMix: "Le même que le mix",
+    directionHelp:
+      "Ce que les ingénieurs doivent savoir du son : l'ambiance, des références.",
+    directionPlaceholder: "Écrire la direction…",
+    perTitle: "Une direction par titre ?",
+    perTitleHelp: "Par défaut, la même pour tous les titres.",
+    perTitleOptions: { common: "La même pour tous", each: "Une par titre" },
+    titleHelp: "Direction propre à ce titre.",
+    titleField: (title: string) => `Direction de ${title}`,
+    titlePlaceholder: (title: string) => `Direction de ${title}…`,
+    notesHelp: "Une référence à écouter, une contrainte, un mot pour eux.",
+    deliverables: "Livrables en plus",
+    deliverablesHelp: "Mix final et Master final sont toujours livrés.",
+    formatsHelp: "Les fichiers que les ingénieurs vous rendent.",
+    otherFormat: "Autre format (Entrée pour l'ajouter)",
+    revisionsHelp: "Les corrections faites sans frais en plus.",
+    revisionsLess: "Un aller-retour de moins",
+    revisionsMore: "Un aller-retour de plus",
+    ratesHelp: "Jamais envoyés aux ingénieurs.",
+  },
+  // The formats offered as chips; the Brief keeps them as one line of text.
+  formatChoices: ["WAV 24 bits 48 kHz", "WAV 16 bits 44,1 kHz", "MP3 320 kbps"],
   // « Exporter en PDF » (lib/master-workflow/brief-html.ts).
   pdf: {
     export: "Télécharger le PDF",
@@ -105,71 +140,39 @@ export const masterBrief = {
     tooLong: "2 000 caractères au plus par carte.",
     failed: "La direction n'a pas pu être envoyée. Réessayez.",
   },
-  // The Brief's dates on the Planche (BriefDates).
+  // The Brief's dates, one row each (BriefSheetDates).
   dates: {
-    title: "Dates",
-    kind: "Date",
     names: {
       mixV1Due: "Mix V1",
       mixFinalDue: "Mix final",
       masteringDue: "Mastering",
       masterFinalDue: "Master final",
     },
-    moved: (when: string) => `Déplacée à ${when}`,
-    earlier: "Un jour plus tôt",
-    later: "Un jour plus tard",
-    pick: "Choisir le jour",
-    pickRequired: "Choisissez un jour.",
-    apply: "Appliquer",
-    backToProposed: "Revenir à la date proposée",
-    proposedLine: {
-      mixV1Due: "Proposée : 6 jours avant le master final.",
-      mixFinalDue: "Proposée : 3 jours avant le master final.",
-      masteringDue: "Proposée : 1 jour avant le master final.",
-      masterFinalDue: "",
+    help: {
+      mixV1Due: "6 jours avant le master final",
+      mixFinalDue: "3 jours avant le master final",
+      masteringDue: "1 jour avant le master final",
+      masterFinalDue: "La date dont tout le reste dépend",
     },
+    modified: (proposed: string) => `Modifiée · proposée le ${proposed}`,
+    backToProposed: "Revenir à la date proposée",
   },
   // The Brief in cards (audit du 04/12/2026, lot 3).
   cards: {
-    empty: "À donner",
-    edit: (label: string) => `Modifier : ${label}`,
-    change: (label: string, name: string) => `${label} : ${name}. Changer`,
     save: "Enregistrer",
-    cancel: "Annuler",
     saved: "Brief modifié",
     mixes: "Mixe",
     mixesAndMasters: "Mixe et masterise",
     masters: "Masterise",
     validates: "Valide les versions",
     viaLink: " · lien privé",
-    chooseMix: "Choisir l'ingénieur du mix *",
-    chooseMastering: "Choisir l'ingénieur du mastering *",
-    chooseValidator: "Choisir qui valide les versions",
-    toChoose: (label: string) => `${label} · à choisir`,
-    done: "Fermer",
     revisions: "Allers-retours inclus",
-    mixRate: "Tarif du mix (interne)",
-    masteringRate: "Tarif du mastering (interne)",
-    writeFormats: "Écrire les formats",
-    writeRevisions: "Dire combien d'allers-retours",
-    writeRate: "Dire le tarif",
     givesIt: (name: string) => `${name} la donne`,
     notGiven: (name: string) =>
       `${name} n'a pas encore donné la direction : écrivez-la à sa place, ou attendez sa réponse.`,
-    writeInstead: "L'écrire à sa place",
     answerOf: (name: string) => `Réponse de ${name}`,
     writtenBy: (name: string, day: string) =>
       `Écrit par ${name} le ${day.slice(8, 10)}/${day.slice(5, 7)}`,
-    write: {
-      direction: "Écrire la direction *",
-      references: "Écrire les références",
-      constraints: "Écrire les contraintes",
-      message: "Écrire un message",
-    },
-    add: "Ajouter",
-    addMenu: "Ajouter au Brief",
-    people: "Personnes",
-    delivery: "Livraison",
     // The header's « ⋯ » (BriefMenu).
     more: "Actions du Brief",
     prepareExchange: "Préparer un échange",
@@ -177,16 +180,9 @@ export const masterBrief = {
   },
   fields: {
     mix: "Ingénieur du mix",
-    same: "Même ingénieur pour le mastering",
-    yes: "Oui",
-    no: "Non",
     mastering: "Ingénieur du mastering",
     revisions: "Allers-retours inclus dans le tarif",
-    revisionsHint:
-      "Le nombre de corrections que l'ingénieur fait sans frais en plus.",
     validator: "Qui valide les versions",
-    mixRate: "Tarif (interne) · Mix",
-    masteringRate: "Tarif (interne) · Mastering",
     direction: "Direction",
     references: "Références",
     constraints: "Contraintes",
@@ -199,13 +195,6 @@ export const masterBrief = {
     masterFinalDue: "Master final attendu le",
   },
   sources: {
-    framing: "Désigné au Cadrage › Équipe",
-    framingFemale: "Désignée au Cadrage › Équipe",
-    credited: "Crédité sur le titre au Catalogue",
-    owner: "Responsable du projet",
-    creative: "Directrice ou directeur créatif du projet",
-    nobody: "Personne n'est désigné au Cadrage ni crédité sur le titre",
-    formatsDistribution: "Distribution › exigences de The Orchard",
     usualRate: (engineer: string) =>
       engineer
         ? `Réseau · tarif habituel de ${engineer}`
@@ -214,15 +203,6 @@ export const masterBrief = {
       project
         ? `Réseau · leurs conditions habituelles (Brief de « ${project} »)`
         : "Réseau · leurs conditions habituelles",
-    estimated: "Estimé",
-    fixed: "Mix final et Master final : toujours livrés.",
-    dates: {
-      mixV1Due: "Calculé : 6 jours avant le master final",
-      mixFinalDue: "Calculé : 3 jours avant le master final",
-      masteringDue: "Calculé : 1 jour avant le master final",
-      masterFinalDue:
-        "Brief de cadrage › Temporalité · la date dont tout le reste dépend",
-    },
   },
   revisions: (n: number) =>
     n > 1 ? `${n} allers-retours` : `${n} aller-retour`,
@@ -241,6 +221,9 @@ export const masterBrief = {
       name ? `Ajouter « ${name} » au Réseau` : "Ajouter un ingénieur au Réseau",
     createTitle: "Nouvel ingénieur dans le Réseau",
     none: "Aucun ingénieur dans le Réseau.",
+    // The mastering list's first choice.
+    sameAsMix: "Le même que le mix",
+    sameAsMixDetail: (name: string) => `${name} mixe et masterise`,
   },
   record: "Enregistrer le Brief",
   recordChanges: "Enregistrer les modifications",
@@ -251,16 +234,13 @@ export const masterBrief = {
   nothingChanged: (day: string) =>
     `Rien à enregistrer : le Brief n'a pas changé depuis ${day}.`,
   changed: "Brief mis à jour",
-  // A text or a date of the Brief still empty (pill, not red): « À faire »
-  // when « Enregistrer le Brief » asks it, else « À fixer » / « À choisir ».
-  toFill: "À faire",
+  // A number of the Brief still empty (the rounds stepper).
   toSet: "À fixer",
-  toChoose: "À choisir",
   // Why « Enregistrer le Brief » refuses, under each field in red.
   required: {
     mix: "Choisissez l'ingénieur du mix : le dossier part chez lui.",
     mastering:
-      "Choisissez l'ingénieur du mastering, ou « Oui » à « Même ingénieur ».",
+      "Choisissez l'ingénieur du mastering, ou « Le même que le mix ».",
     direction:
       "Donnez une direction, des références ou des contraintes à l'ingénieur.",
   },

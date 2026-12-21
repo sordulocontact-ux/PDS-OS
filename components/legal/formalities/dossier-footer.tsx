@@ -37,7 +37,9 @@ export function DossierFooter({
   const t = fr.legalFormalities;
   const b = fr.legalDocuments.bulletin;
   return (
-    <div className="flex flex-col gap-3 border-t border-[color:var(--border-hairline)] pt-6">
+    // No rule above the buttons, no sentence under them (proto « Épurée
+    // v3 », 21/12/2026): « Générer un brouillon » says what it is.
+    <div className="flex flex-col gap-3 pt-4">
       {f.signatures.length === 0 && <FutureSigners f={f} />}
       {refused && <FormMessage kind="error">{refused}</FormMessage>}
       <div className="flex flex-wrap justify-end gap-2">
@@ -52,7 +54,6 @@ export function DossierFooter({
           {pending ? t.page.validating : b.generate}
         </Button>
       </div>
-      <p className="text-caption text-muted-foreground">{b.draftNote}</p>
       {autosave !== "idle" && (
         <p
           role="status"

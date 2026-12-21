@@ -1,7 +1,4 @@
-import { FactSourceHint } from "@/components/ui/fact-source-hint";
 import { ToneCallout } from "@/components/ui/tone-callout";
-import { cn } from "@/lib/utils";
-import { nestedCardClass } from "@/components/ui/nested-card";
 import { legalFormalities } from "@/lib/i18n/fr/legal-formalities";
 import type {
   Creator,
@@ -21,10 +18,9 @@ import { formatShare, shareOf } from "@/lib/legal/splits/shares";
 const fr = { legalFormalities };
 
 /**
- * « Aperçu des DEP et DR » under the rubrique D (JUR-23): what each right
- * holder gets of the DEP and DR with the choice made, the effect of the
- * other choice line by line, the alerts, the rule and its version, and that
- * a person confirms it. Computed by the code at every change.
+ * The DEP and DR under the rubrique D (JUR-23): what each right holder gets
+ * with the choice made, the alerts, and what the other choice would change
+ * when it changes something. Computed by the code at every change.
  */
 export function DepDrPreview({
   creators,
@@ -80,71 +76,41 @@ export function DepDrPreview({
       : (fr.legalFormalities.qualities as Record<string, string>)[q] || "—";
 
   return (
-    <section
-      aria-labelledby="dep-dr-preview"
-      className={cn(nestedCardClass, "flex flex-col gap-3")}
-    >
-      {/* What DEP and DR are, the rule and its version: behind the ⓘ
-          (audit du Juridique du 04/12/2026, G6); one line per right holder,
-          never a table of five columns (G2). */}
-      <h4
-        id="dep-dr-preview"
-        className="flex items-center gap-1 text-body-md font-semibold"
-      >
-        {t.title}
-        <FactSourceHint
-          label={[
-            t.intro,
-            shown.rule ? t.rule(shown.rule.source) : null,
-            t.confirm,
-          ]
-            .filter(Boolean)
-            .join(" ")}
-        />
-      </h4>
+    // The shares only, one line per right holder, no card nor title (proto
+    // « Épurée v3 », Sacha 21/12/2026); what DEP and DR are sits behind the
+    // field's ⓘ. The other choice is said only when it changes something.
+    <div className="flex flex-col gap-2">
       {shown.alerts.map((alert, i) => (
         <ToneCallout key={i} tone="warning">
           {alertText(alert, quality)}
         </ToneCallout>
       ))}
-      <ul className="flex flex-col divide-y divide-[color:var(--border-hairline)]">
+      <ul className="flex flex-col gap-1.5 text-body-sm">
         {shown.lines.map((line, i) => (
           <li
             key={i}
-            className="flex flex-wrap items-baseline justify-between gap-x-4 gap-y-1 py-2"
+            className="flex flex-wrap items-baseline justify-between gap-x-4"
           >
             <span className="min-w-0 break-words">
-              <span className="font-medium">{line.name}</span>
-              <span className="text-[color:var(--text-secondary)]">
+              {line.name}
+              <span className="text-[color:var(--text-tertiary)]">
                 {" · "}
                 {quality(line.quality)}
               </span>
             </span>
-            <span className="text-body-sm">
-              {t.columns.phono} {share(line.phono)} · {t.columns.dep}{" "}
-              {share(line.dep)} · {t.columns.dr} {share(line.dr)}
+            <span className="tabular-nums">
+              {t.columns.dep} {share(line.dep)} · {t.columns.dr}{" "}
+              {share(line.dr)}
             </span>
           </li>
         ))}
       </ul>
-      <div className="flex flex-col gap-1">
-        <p className="text-sm font-medium">{t.effectTitle}</p>
-        {effects.length === 0 ? (
-          <p className="text-body-sm text-muted-foreground">{t.effectNone}</p>
-        ) : (
-          <>
-            <p className="text-body-sm text-muted-foreground">
-              {t.effectIntro}
-            </p>
-            <ul className="flex list-disc flex-col gap-0.5 pl-5 text-sm">
-              {effects.map((e) => (
-                <li key={e}>{e}</li>
-              ))}
-            </ul>
-          </>
-        )}
-      </div>
-    </section>
+      {effects.length > 0 && (
+        <p className="text-caption text-muted-foreground">
+          {t.effectIntro} {effects.join(" ; ")}.
+        </p>
+      )}
+    </div>
   );
 }
 

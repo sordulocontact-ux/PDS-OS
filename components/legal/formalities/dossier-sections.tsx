@@ -2,68 +2,83 @@
 
 import { StepSection } from "@/components/shell/journey/step-section";
 import { Button } from "@/components/ui/button";
-import { Fold } from "@/components/ui/fold";
 import { legalFormalities } from "@/lib/i18n/fr/legal-formalities";
 import { FORMALITY_SECTIONS } from "@/lib/legal/formalities/definition";
 
 const fr = { legalFormalities };
 
 type Section = (typeof FORMALITY_SECTIONS)[number];
+type Part = "decide" | "filled" | "other";
 
 /**
- * The SACEM bulletin's five sections (DossierForm). While it is filled, or
- * modified once generated: « À décider » first — the decisions and what is
- * missing — then « Confirmer les n valeurs reprises » and « Ce que PDS OS a
- * rempli » folded (audit du Juridique du 04/12/2026, lot 5); otherwise the
- * five sections whole, read only.
+ * The SACEM bulletin's sections (DossierForm). While it is filled, or
+ * modified once generated: « À choisir » — the decisions and what is
+ * missing — then « Repris par PDS OS », open, every value a field that can
+ * be corrected, and « Tout confirmer » under it (proto « Épurée v3 », Sacha
+ * 21/12/2026: one column, nothing folded); otherwise the five numbered
+ * sections whole, read only.
  */
 export function DossierSections({
   twoSteps,
   section,
   toDecide,
   filled,
+  optional,
   taken,
   onConfirmTaken,
-  restMissed,
 }: {
   twoSteps: boolean;
   section: (
     section: Section,
     keys?: ReadonlySet<string>,
-    bare?: boolean,
+    part?: Part,
   ) => React.ReactNode;
   toDecide: ReadonlySet<string>;
   filled: ReadonlySet<string>;
+  // Optional and empty: « Autres informations », last.
+  optional: ReadonlySet<string>;
   taken: number;
   onConfirmTaken: () => void;
-  restMissed: boolean;
 }) {
   const t = fr.legalFormalities;
   if (!twoSteps) return <>{FORMALITY_SECTIONS.map((s) => section(s))}</>;
   return (
     <>
       <StepSection title={t.toDecide}>
-        {FORMALITY_SECTIONS.map((s) => section(s, toDecide, true))}
-      </StepSection>
-      {taken > 0 && (
-        <Button
-          variant="outline"
-          size="sm"
-          className="self-start"
-          onClick={onConfirmTaken}
-        >
-          {t.confirmTaken(taken)}
-        </Button>
-      )}
-      <Fold
-        summary={t.filledByPds}
-        defaultOpen={restMissed}
-        key={String(restMissed)}
-      >
-        <div className="flex flex-col gap-3.5 pt-3 modern:gap-4">
-          {FORMALITY_SECTIONS.map((s) => section(s, filled))}
+        <div className="flex flex-col gap-5">
+          {FORMALITY_SECTIONS.map((s) => section(s, toDecide, "decide"))}
         </div>
-      </Fold>
+      </StepSection>
+      {filled.size > 0 && (
+        <StepSection
+          title={t.filledByPds}
+          className="[&:not(:first-child)]:mt-6"
+        >
+          <div className="flex flex-col gap-5">
+            {FORMALITY_SECTIONS.map((s) => section(s, filled, "filled"))}
+          </div>
+          {taken > 0 && (
+            <Button
+              variant="outline"
+              size="sm"
+              className="mt-3 self-start"
+              onClick={onConfirmTaken}
+            >
+              {t.confirmTaken(taken)}
+            </Button>
+          )}
+        </StepSection>
+      )}
+      {optional.size > 0 && (
+        <StepSection
+          title={t.otherFields}
+          className="[&:not(:first-child)]:mt-6"
+        >
+          <div className="flex flex-col gap-5">
+            {FORMALITY_SECTIONS.map((s) => section(s, optional, "other"))}
+          </div>
+        </StepSection>
+      )}
     </>
   );
 }

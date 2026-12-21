@@ -333,11 +333,12 @@ export const legalForms = {
     revokedWhy: (reason: string) => `Accès révoqué : « ${reason} »`,
     remind: "Relancer",
     // The private link's card (Figma PDS OS, node 229:2257).
-    linkOf: (name: string) => `Lien privé de ${name}`,
+    // The card says whose answer it waits for; the pill, where the link is.
+    linkOf: (name: string) => `Confirmation de ${name}`,
     linkState: {
-      opened: "Ouvert",
-      sent: "Envoyé",
-      unsent: "Pas encore envoyé",
+      opened: "Lien ouvert",
+      sent: "Lien envoyé",
+      unsent: "Lien pas encore envoyé",
     },
     linkMeta: (parts: string[]) => `Lien privé · ${parts.join(" · ")}`,
     validUntil: (day: string) => `valable jusqu'au ${day}`,

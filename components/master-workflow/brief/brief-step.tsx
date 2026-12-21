@@ -5,26 +5,22 @@ import { BriefQuestions } from "@/components/master-workflow/brief-questions";
 import { NextLine } from "@/components/master-workflow/shared/next-line";
 import { Fold } from "@/components/ui/fold";
 import { ToneCallout } from "@/components/ui/tone-callout";
-import { StepSection } from "@/components/shell/journey/step-section";
 import { callWhen } from "@/lib/calls/prep/dates";
 import type { CallPrepDefaults } from "@/lib/calls/prep/types";
 import { masterBrief } from "@/lib/i18n/fr/master-brief";
-import { BRIEF_ANCHORS } from "@/lib/master-workflow/brief-decisions";
 import type { BriefStepView } from "@/lib/master-workflow/brief-step";
 import type { BriefTitle } from "@/lib/master-workflow/brief-types";
 import type { JourneyStep } from "@/lib/ui/journey";
 import { formatShortDay } from "@/lib/utils/day";
 
-import { BriefPeople, type BriefFactsProps } from "./brief-people";
 import { BriefExchange } from "./brief-exchange";
+import type { BriefFactsProps } from "./brief-facts";
 import { BRIEF_FIELDS } from "./brief-fields";
 import { BriefMenu } from "./brief-menu";
 import { BriefRecord, type BriefMissingField } from "./brief-record";
+import { BriefSheet } from "./brief-sheet";
+import type { DirectionAsk } from "./brief-sheet-direction";
 import { BriefTriedProvider } from "./brief-tried";
-import { BriefTitles } from "./brief-titles";
-import { BriefCards } from "./cards/brief-cards";
-import { BriefDates } from "./cards/brief-dates";
-import type { DirectionAsk } from "./cards/brief-direction";
 
 const fr = { masterBrief };
 
@@ -38,18 +34,15 @@ const MISSING_FIELD: Record<string, string> = {
 };
 
 /**
- * The Brief step in cards (audit Master et Distribution du 04/12/2026, lot
- * 3; same form as the Brief de sortie and the Brief de cadrage): it opens
- * directly, pre-filled. For the owner, the gesture first (« Compléter le
- * Brief » or « Enregistrer le Brief »), « Préparer un échange » beside it;
- * then Personnes (cards, « Même ingénieur » as Oui / Non), Direction
- * artistique (« Nadia Benali la donne » once, or its cards), Livraison
- * (cards, the optional behind « + Ajouter »), the four dates on the
- * Planche, and « Enregistrer le Brief » at the bottom. No grid « libellé |
- * valeur », no « À décider » list, no « Questions à l'équipe » section.
- * Recorded and unchanged: what follows (NextLine). For the person asked the
- * direction, her gesture heads the page (the page's lead) and the Brief
- * folds under « Le Brief en cours ».
+ * The Brief step as four lists of selectors (Sacha, 21/12/2026, proto
+ * « Sélecteurs »; rows to click on the same day, cards since the audit of
+ * 04/12/2026): it opens directly, pre-filled. For the owner, « Préparer un
+ * échange » is in the header's « ⋯ »; then the Brief du master (`BriefSheet`:
+ * the people, the direction and its notes, the delivery, the four dates, each
+ * control in sight) and « Enregistrer le Brief » at the bottom. No « À décider » list, no
+ * « Questions à l'équipe » section. Recorded and unchanged: what follows
+ * (NextLine). For the person asked the direction, her gesture heads the page
+ * (the page's lead) and the Brief folds under « Le Brief en cours ».
  */
 export function BriefStep({
   step,
@@ -58,8 +51,6 @@ export function BriefStep({
   titles = null,
   lead = false,
   steps = [],
-  release = null,
-  releaseName,
 }: {
   step: BriefStepView;
   titles?: BriefTitle[] | null;
@@ -70,9 +61,6 @@ export function BriefStep({
   projectTitle: string;
   // The journey (NextLine once recorded).
   steps?: JourneyStep[];
-  // The release the dates count from (ISO), and its name on the Planche.
-  release?: string | null;
-  releaseName: string;
 }) {
   const { view } = step;
   const canEdit = view.canEdit;
@@ -122,10 +110,9 @@ export function BriefStep({
     members: view.members,
     canAddContact: view.canAddContact,
     validators: view.validators,
-    designations: step.designations,
-    changedBy: step.changedBy,
     usualRevisions: step.usualRevisions,
     usualRates: view.usualRates,
+    distributionFormats: view.distributionFormats,
   };
   // « Préparer un échange » and « Télécharger le PDF » live in the header's
   // « ⋯ » alone (Sacha, 09/12/2026); the PDF once the Brief is recorded.
@@ -188,45 +175,7 @@ export function BriefStep({
           {t.document.sent(formatShortDay(step.sentAt))}
         </ToneCallout>
       )}
-      <StepSection
-        id={BRIEF_ANCHORS.people}
-        className="scroll-mt-24"
-        title={t.cards.people}
-      >
-        <BriefPeople {...facts} />
-      </StepSection>
-      <BriefCards
-        facts={facts}
-        ask={ask}
-        distributionFormats={view.distributionFormats}
-        titles={
-          titles && titles.length > 0 ? (
-            <BriefTitles
-              key="titles"
-              projectId={view.projectId}
-              titles={titles}
-              common={{
-                direction: view.brief.direction,
-                references: view.brief.references,
-                constraints: view.brief.constraints,
-              }}
-              canEdit={canEdit}
-            />
-          ) : undefined
-        }
-      />
-      {/* The Planche names itself « Dates » (its title, beside Planning /
-          Liste): no section title above it. */}
-      <div id={BRIEF_ANCHORS.dates} className="mt-3.5 scroll-mt-24">
-        <BriefDates
-          projectId={view.projectId}
-          dates={step.dates}
-          release={release}
-          releaseName={releaseName}
-          canEdit={canEdit}
-          error={null}
-        />
-      </div>
+      <BriefSheet step={step} facts={facts} ask={ask} titles={titles} />
       {editing && (
         <BriefRecord
           projectId={view.projectId}

@@ -1,5 +1,3 @@
-import { loadRelease, PROJECT_RELEASE } from "@/lib/release/queries";
-import { createClient } from "@/lib/supabase/server";
 import { DirectionAnswerCards } from "@/components/master-workflow/brief/cards/direction-answer-cards";
 import {
   BriefStep,
@@ -16,18 +14,6 @@ import { masterExchangeDefaults } from "@/lib/master-workflow/exchange-defaults"
 import { liveTransmission } from "@/lib/master-workflow/journey";
 import { masterJourneyContext } from "@/lib/master-workflow/journey-context";
 import { loadMasterTitleScope } from "@/lib/master-workflow/title-scope";
-
-/** The project's release day (its release, else its due date). */
-async function loadProjectReleaseDay(projectId: string) {
-  const supabase = await createClient();
-  try {
-    const release = await loadRelease(supabase, projectId, PROJECT_RELEASE);
-    return release?.planned_release_date ?? null;
-  } catch (error) {
-    console.error("loadProjectReleaseDay:", error);
-    return null;
-  }
-}
 
 // Master, Brief: what the engineers will receive, as a document whose facts
 // are changed in place, then recorded by the project's owner.
@@ -50,7 +36,7 @@ export default async function ProjectMasterBriefPage({
     access,
     liveTransmission(facts, "mix")?.createdAt ?? null,
   );
-  const [exchange, releaseGaps, own, release] = await Promise.all([
+  const [exchange, releaseGaps, own] = await Promise.all([
     step.view.canEdit
       ? masterExchangeDefaults(step.view, project.ownerPersonId)
       : null,
@@ -64,8 +50,6 @@ export default async function ProjectMasterBriefPage({
     // A collective's artistic direction: once, each title's own apart
     // (PDS MIC 3, 04).
     scope?.collective ? loadBriefTitleDirections(projectId) : null,
-    // The release the Brief's dates count from (the Planche's lane).
-    loadProjectReleaseDay(projectId),
   ]);
   const titles =
     scope && own
@@ -137,8 +121,6 @@ export default async function ProjectMasterBriefPage({
         titles={titles}
         lead={mine.length > 0}
         steps={steps}
-        release={release}
-        releaseName={project.title}
       />
     </MasterStepFrame>
   );

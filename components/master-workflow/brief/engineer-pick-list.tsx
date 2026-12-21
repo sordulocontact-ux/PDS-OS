@@ -21,7 +21,9 @@ const fr = { masterBrief };
 const t = fr.masterBrief.picker;
 
 /**
- * « Changer » the engineer of the mix or the mastering (Sacha, 02/11/2026):
+ * The menu of the engineer of the mix or the mastering (Sacha, 02/11/2026;
+ * a selector that is always visible since 21/12/2026, its list open under
+ * its search field):
  * the engineers of the Réseau first, then the members of PDS, then — once a
  * name is typed — the rest of the Réseau, who becomes an engineer when
  * chosen (the server adds the role). « Ajouter « X » au Réseau » creates
@@ -34,14 +36,22 @@ export function EngineerPickList({
   members,
   selectedId,
   canAddContact,
+  sameAs,
   onChoose,
+  onCreating,
 }: {
   engineers: NetworkEngineer[];
   others: NetworkOther[];
   members: BriefPerson[];
   selectedId: string | null;
   canAddContact: boolean;
+  // The mastering's first option, « Le même que le mix » (the mix engineer's
+  // name under it), chosen as `sameId`.
+  sameAs?: { id: string; name: string } | null;
   onChoose: (id: string) => Promise<WriteResult>;
+  // The « new engineer » window opens or closes: the menu holding this list
+  // stays open under it (`BriefPersonSelect`).
+  onCreating?: (creating: boolean) => void;
 }) {
   const closeHost = usePickListDone();
   const [creating, setCreating] = useState<string | null>(null);
@@ -50,16 +60,35 @@ export function EngineerPickList({
     fr.masterBrief.changed,
   );
   const avatar = { pictureUrl: null };
+  const create = (name: string | null) => {
+    setCreating(name);
+    onCreating?.(name !== null);
+  };
 
   return (
     <>
       <PickList
         searchable
+        openList
         searchLabel={t.search}
         selectedId={selectedId}
         done={fr.masterBrief.changed}
         onChoose={onChoose}
         groups={[
+          ...(sameAs
+            ? [
+                {
+                  options: [
+                    {
+                      id: sameAs.id,
+                      label: t.sameAsMix,
+                      detail: t.sameAsMixDetail(sameAs.name),
+                      avatar,
+                    },
+                  ],
+                },
+              ]
+            : []),
           {
             label: t.network,
             options: engineers.map((e) => ({
@@ -99,7 +128,7 @@ export function EngineerPickList({
                     size="sm"
                     className="self-start"
                     disabled={pending}
-                    onClick={() => setCreating(query.trim())}
+                    onClick={() => create(query.trim())}
                   >
                     {t.create(query.trim())}
                   </Button>
@@ -111,12 +140,12 @@ export function EngineerPickList({
       />
       <CreateContactDialog
         open={creating !== null}
-        onOpenChange={(open) => !open && setCreating(null)}
+        onOpenChange={(open) => !open && create(null)}
         name={creating ?? ""}
         roles={["engineer"]}
         title={t.createTitle}
         onCreated={(id) => {
-          setCreating(null);
+          create(null);
           run(() => onChoose(id));
         }}
       />

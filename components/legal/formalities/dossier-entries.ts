@@ -2,7 +2,6 @@ import {
   SACEM_725_FIELDS,
   type Creator,
 } from "@/lib/legal/formalities/definition";
-import type { DossierErrors } from "@/lib/legal/formalities/field-errors";
 import type { Entry } from "@/lib/legal/formalities/field-states";
 import {
   readCreators,
@@ -73,23 +72,4 @@ function withFicheIdentity(saved: Creator[], known: Creator[]): Creator[] {
       ...(!c.ipi && k.ipi ? { ipi: k.ipi } : {}),
     };
   });
-}
-
-/** Whether a miss, once tried, is in the folded « Ce que PDS OS a rempli »:
- * a field, or a participant, a publisher or a category's shares (said on
- * their own row), so the fold opens on it. */
-export function missedIn(
-  errors: DossierErrors | null,
-  filled: ReadonlySet<string>,
-): boolean {
-  if (!errors) return false;
-  const any = (o: object) => Object.keys(o).length > 0;
-  return (
-    Object.keys(errors.fields).some((k) =>
-      filled.has(k === "dep_dr_check" ? "dep_dr" : k),
-    ) ||
-    (any(errors.creators) && filled.has("creators")) ||
-    (any(errors.publishers) && filled.has("publishers")) ||
-    (any(errors.sharing) && filled.has("phono_split"))
-  );
 }

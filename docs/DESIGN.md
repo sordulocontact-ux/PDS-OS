@@ -1054,9 +1054,11 @@ carte à fond** (`bg-card`, filet, rayon 12) par créateur, ou par créateurs d'
 puces « Paroles » / « Musique » (plusieurs), « Éditeur » (PDS Éditions, un éditeur du Réseau, « Sans éditeur »), la part
 (40 px, chiffres tabulaires), « ⋯ » (coédition, « Retirer de la répartition » : jamais de croix). L'éditeur est **une
 seule ligne**, en retrait sous les créateurs qu'il représente (filet pointillé), « C'est vous » pour PDS Éditions ;
-« Sans éditeur » = pas de ligne. Pas de case « Instrumental » : personne aux Paroles = instrumental, déduit. Total en
-grand sous la liste, barre d'**une seule encre** (sélection), segments séparés d'un fin espace, rouge (danger) pour la
-part en trop seulement, puis « Créateurs · Éditeurs ». **Pas de couleur par ayant droit** (« nous on a pas de couleur »).
+« Sans éditeur » = pas de ligne. Pas de case « Instrumental » : personne aux Paroles = instrumental, déduit. Total
+sous la liste sur **une ligne** (« Total » à gauche ; à droite l'état — « Complet », « Reste X % à répartir », « X % de
+trop » — puis le chiffre, aligné sur les parts), barre dessous d'**une seule encre** (sélection), segments séparés d'un
+fin espace, rouge (danger) pour la part en trop seulement ; rien d'autre (pas de « Créateurs · Éditeurs », Sacha 21/12).
+La liste lue ou éditée est la section « Répartition », son bouton à droite du titre. **Pas de couleur par ayant droit** (« nous on a pas de couleur »).
 Gestes à droite : « Annuler » (texte), « Enregistrer en brouillon » (contour), « Envoyer pour confirmation » (principal,
 en dernier). Lue (envoyée), la même liste avec la pastille de réponse de chacun, sauf PDS Éditions.
 

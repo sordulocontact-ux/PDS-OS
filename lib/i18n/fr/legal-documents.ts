@@ -136,8 +136,9 @@ export const legalDocuments = {
       missing: "À faire",
     },
     required: "Obligatoire pour la SACEM : sans lui, pas de version à signer",
-    proposed: (source: string) =>
-      `Proposé depuis ${source} : à confirmer, jamais repris sans votre accord`,
+    // Under a value PDS OS took, beside « Confirmer » (proto v3, 21/12/2026).
+    proposed: (source: string) => `Repris de : ${source}`,
+    proposedNoSource: "Repris par PDS OS",
     confirm: "Confirmer",
     generate: "Générer la version à signer",
     draft: "Générer un brouillon",

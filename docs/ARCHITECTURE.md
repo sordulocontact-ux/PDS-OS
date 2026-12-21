@@ -4693,7 +4693,8 @@ qui suit le décrit pour l'historique quand il en parle.
   un contrat est déjà prévu pour lui). *Démarche* : « Responsable et échéance » est une ligne `FactRow
   change` (`DemarcheOwner`) qui ouvre `DelegateForm` sous elle, avec « Modifié par … » lu du journal du plan
   (`legal_plan_events`) ; la modale `DelegateButton` ne reste que dans la liste du plan lancé. *Bulletin
-  SACEM* : chaque valeur est une ligne de faits (`BulletinRow`, `FactRowFrame control`) mais le bulletin
+  SACEM* : chaque valeur est un champ de formulaire, libellé au-dessus (`BulletinRow`, proto « Épurée v3 » du
+  21/12/2026 : plus de `FactRowFrame`, de pastille d'état ni de texte d'aide) mais le bulletin
   s'enregistre toujours en bloc (une version annule les signatures, JUR-03). *Après un geste* (fin de
   JUR-04) : tous les gestes d'équipe qui font avancer une démarche passent par `legalOutcome` (plan, dossier,
   contrats, répartitions, SACEM, autorisations, Prêt pour la sortie, délégation) ; `withOutcome` et
@@ -4786,11 +4787,13 @@ qui suit le décrit pour l'historique quand il en parle.
     tant que leur côté reste seul ; « Éditeur » = `OptionSelect` PDS Éditions / éditeurs du Réseau / « Sans
     éditeur » + « Nouvel éditeur dans le Réseau » ; part ; « ⋯ » : coédition par PDS Éditions, « Retirer de la
     répartition »), les créateurs d'un même éditeur dans la même carte et l'éditeur **une fois** dessous, en
-    retrait (`groupHolders` / `publisherKeysOf`, `lib/legal/splits/holders.ts`, `HolderGroup`) ; total en grand
-    (`SplitTotal` : « Reste X % à répartir » / « 100 %, c'est complet » / « X % de trop », `SplitBar one` d'une
-    seule encre, rouge au-delà de 100 %, « Créateurs · Éditeurs ») ; « Annuler », « Enregistrer en brouillon »,
+    retrait (`groupHolders` / `publisherKeysOf`, `lib/legal/splits/holders.ts`, `HolderGroup`) ; total sur une
+    ligne (`SplitTotal`, resserré le 21/12 : « Total » à gauche, à droite « Complet » / « Reste X % à répartir » / « X % de
+    trop » puis le chiffre, aligné sur les parts ; `SplitBar one` dessous, d'une seule encre, rouge au-delà de 100 % ; plus
+    de ligne « Créateurs · Éditeurs »). Lecture ou édition, la liste est la section « Répartition » (`StepSection`), son
+    bouton « Modifier la répartition » / « Modifier avant l'envoi » à droite du titre (`SplitEditorInline` `heading`) ; « Annuler », « Enregistrer en brouillon »,
     « Envoyer pour confirmation » (`useSplitSubmit` : `saveSplitDraft` renvoie l'id de la version, puis
-    `proposeSplit` ; à l'envoi, total < 100 % = manque `send.under` avant tout appel). Lecture (`SplitHolders`,
+    `proposeSplit` ; à l'envoi, total < 100 % = manque `send.under` avant tout appel). Lecture (`SplitHolders`, sans total : le total n'est que dans l'éditeur, 21/12 ;
     `SplitPanel`) : la même liste, la pastille de réponse de chacun sauf PDS Éditions, « Modifier la
     répartition » tant que la version est ouverte (principal si contestée). Pas de couleur par ayant droit
     (Sacha : « nous on a pas de couleur ») : initiales neutres, barre à l'encre de sélection.
@@ -4829,8 +4832,8 @@ qui suit le décrit pour l'historique quand il en parle.
     (`lib/legal/splits/send-check.ts`, vérifié côté serveur par `missesOf` de `contact-emails.ts` avant
     `propose_split_version`, qui garde `split_total_not_100`) : le bouton reste actif, l'essai
     liste chaque manque ; une carte de brouillon dit « Pas dans le Réseau » / « Sans adresse
-    e-mail » (`SplitLine.reachable`). **Relance** (`remindSplitLink`, `RemindSplitButton` sous
-    la carte du lien) : le même lien renvoyé par e-mail (`emailContact` → `lib/email/send.ts`),
+    e-mail » (`SplitLine.reachable`). **Relance** (`remindSplitLink`, « Relancer par e-mail » dans
+    le « ⋯ » de la carte du lien, `SplitLinks` ; l'échec revient en toast) : le même lien renvoyé par e-mail (`emailContact` → `lib/email/send.ts`),
     sans nouvelle version ; jamais deux relances à la même personne en moins de 24 h (vérifié
     avant l'e-mail, puis `remind_split_confirmation`, événement `split.reminded`). Le « Relancer »
     en `mailto:` de `PrivateLinkCard` n'est plus passé pour une répartition. L'empreinte des
@@ -6588,9 +6591,8 @@ Ticket `PDSMIC-retours-ibe-18-11.md`. Migrations `20261121200101_collective_reca
 
 ### Refonte du proto Master et Distribution (05/12/2026, `.tickets/2026-12-04-audit-parcours/master-distribution/SUIVI.md`)
 
-Fait foi sur ce qui suit quand ils divergent. Brief en cartes (`components/master-workflow/brief/cards/`) : personnes
-(`BriefPersonCard`), direction (`BriefDirection`), livraison (`BriefDelivery`), « + Ajouter » (`BriefCards`), dates sur
-la Planche commune (`BriefDates`, `PlancheBoard`, `PageAside`) ; plus de choix de départ (`journey.ts`), plus de grille.
+Fait foi sur ce qui suit quand ils divergent. Brief en cartes (remplacé le 21/12/2026 par des sélecteurs en sections, voir
+« Brief du Master en sélecteurs » plus bas) ; plus de choix de départ (`journey.ts`), plus de grille.
 La direction créative écrit la direction dans les cartes : `answer_master_direction` (migration
 `20261206120101_master_direction_in_cards.sql`, test `master-direction-cards.test.sql`), action
 `lib/master-workflow/direction-actions.ts`. Gestes de la responsable rangés en tête du Mixage / Mastering (`StepTodos` :
@@ -6606,6 +6608,56 @@ ou la raison du refus avant tout motif (`RoundStepView.mastered`). Les gestes de
 d'adresse : `round/send-link-todo.tsx`, question, tarif) ; l'attente de l'ingénieur ou du valideur passe dessous
 (`lib/master-workflow/round-awaited.ts`, le parcours ne gardant qu'un acteur par étape). Étape verrouillée sans envoi :
 contenu non affiché. Page de l'ingénieur (`/c/`, `/m/`) : la carte des versions n'apparaît qu'après la prise en charge.
+
+### Brief du Master en sélecteurs (21/12/2026)
+
+Sacha : « la page Master est trop compliquée, des cartes pas claires » (proto « Une feuille » : une feuille de lignes),
+puis, le même jour, « encore peu lisible : il faut cliquer une ligne pour découvrir comment la remplir ». Version validée,
+« Sélecteurs » (réf. Préférences de Snowflake, Propriétés de Productboard) : **chaque champ montre déjà sa façon de se
+remplir**, rien à déplier. L'étape est une en-tête `DocumentCard` seule (nom, « Enregistré le … » ou « Pas encore
+enregistré », état Incomplet / Brouillon / Enregistré) puis **quatre `StepSection` (18 px), chacune une liste `Rows` de
+`SettingsRow`** (libellé et phrase d'aide à gauche, contrôle à droite ; `stack` = contrôle dessous pour un texte ou des
+puces). La logique serveur, les types et les droits ne changent pas (`saveBriefFact`, `saveBriefTitleFact`,
+`setMasterPerson`, `canEdit`, `peopleEditor`, `validatedRounds`). **Chaque contrôle enregistre aussitôt, champ par champ**
+(pas de brouillon local ni de « Enregistrer » par ligne ; « Enregistrer le Brief » reste le seul geste qui fige le
+Brief) : texte à la sortie du champ si le texte a changé (`BriefTextArea`), puces et pas-à-pas à chaque clic (optimiste,
+`useOptimistic`), choix d'une personne et jour du calendrier aussitôt, refus du serveur en rouge sous le champ.
+- **Personnes** : ingénieur du mix *, ingénieur du mastering *, qui valide les versions. `BriefPersonSelect` = bouton
+  champ (avatar, nom, rôle, chevron, ou « Choisir l'ingénieur du mix ») qui ouvre un `Popover` contenant `EngineerPickList`
+  / la liste des valideurs (`PickList searchable openList`) ; choisir enregistre et ferme (`PickListDoneContext`). « Le même
+  que le mix » = première option du menu du mastering (`useBriefPeople`, inchangé : choisir un ingénieur quitte « le même »).
+  « Ajouter un ingénieur au Réseau » en bas du menu : le menu reste ouvert sous la fenêtre de création (`onCreating`).
+  Lecture seule = la personne en texte.
+- **Direction artistique** : `BriefTextArea` toujours visible (direction *) ; demandée à une personne : « Nadia Benali la
+  donne » au-dessus de la zone (le responsable peut écrire à sa place), réponse reçue = texte + « Ajouter au Brief »
+  à la place de la zone. Collectif de plusieurs titres : « Une direction par titre ? » (`SegmentedControl` La même pour
+  tous / Une par titre, `BriefSheetTitles`) ; « Une par titre » = une zone par titre, revenir à « La même pour tous » vide
+  les champs propres des titres. « Notes pour les ingénieurs » : trois zones (références, contraintes, message : trois
+  champs en base, schéma inchangé).
+- **Livraison** : livrables en plus (puces, Mix final et Master final toujours choisis), formats de livraison (puces,
+  `BriefChips`), allers-retours inclus (`NumberStepper` 0 à 20, vide = « À fixer », pré-rempli par les conditions
+  habituelles du Réseau), tarifs internes (deux `Field` avec « € », `canSeeBudget`, tarif habituel du Réseau pré-rempli).
+- **Dates** : une ligne par date (Mix V1, Mix final, Mastering, Master final), aide « 6 jours avant le master final »,
+  à droite le `DatePicker` (« Ven. 05/02/2027 », chiffres tabulaires, Master final en `font-semibold`) qui ouvre le
+  `Calendar` ; une date changée à la main dit « Modifiée · proposée le … » avec « Revenir à la date proposée » ; l'ordre
+  refusé par le serveur s'écrit sous la ligne (`useBriefDate`).
+Obligatoire = « * » après le libellé ; après un « Enregistrer le Brief » refusé, chaque manque (mix, mastering,
+direction) passe en rouge avec sa raison, le message compte les manques, focus sur le premier (`goToField` sur
+`BRIEF_FIELDS` / `briefDateField` : le bouton du sélecteur s'ouvre, la zone prend le focus ; `BRIEF_ANCHORS` sur les
+sections). Fichiers : `brief-sheet.tsx` (cadre), `brief-sheet-{people,direction,titles,notes,delivery,revisions,rates,dates}.tsx`,
+`brief-person-select.tsx`, `brief-text-area.tsx`, `brief-chips.tsx`, `brief-formats.ts`, `use-brief-people.ts`,
+`use-brief-date.ts`. Composants communs ajoutés ou étendus : `NumberStepper` (`ui/`), `SettingsRow` (`htmlFor`, `required`,
+`error`, `stack`), `PickList` (`openList`).
+**Décisions faute de précision** : (1) les formats restent stockés en **une ligne de texte** (séparateur « · ») ; trois
+formats usuels en puces (`formatChoices`, WAV 24 bits 48 kHz, WAV 16 bits 44,1 kHz, MP3 320 kbps), tout autre format déjà
+écrit (Distribution) s'affiche en puce choisie, et « Autre format » (Entrée) en ajoute un ; (2) « Une direction par titre ? »
+n'est proposé que pour un collectif de **plus d'un** titre ; (3) la colonne « Source » du tableau Titres disparaît de cet
+écran ; (4) les sources des désignations (Cadrage, crédit) ne sont plus écrites (« moins de texte à l'écran ») ; seules
+restent celles des chiffres pré-remplis (tarif habituel, conditions habituelles) sous le libellé ; (5) la Planche, le J-n et
+« un jour plus tôt / plus tard » sont retirés : le calendrier suffit (la page ne charge plus la sortie du projet) ;
+(6) « Modifié par … » n'est plus montré ; (7) le validateur n'a pas de rôle sous son nom (le Brief n'en connaît pas) ;
+(8) un texte est enregistré à la sortie du champ, un « Enregistrer le Brief » cliqué pendant la frappe enregistre donc
+d'abord le texte (les actions du serveur se suivent).
 
 ### Parcours du Master sur le patron commun (lot 8 du proto « Projet complet », 19/10/2026)
 

@@ -1,14 +1,11 @@
 "use client";
 
-import { cn } from "@/lib/utils";
-import { nestedCardClass } from "@/components/ui/nested-card";
 import { IconPlus } from "nucleo-sharp-essential";
 import { useEffect, useRef, useState } from "react";
 
 import { FieldError } from "@/components/auth/form-message";
 import { usePickerLoad } from "@/components/network/use-picker-load";
 import { Button } from "@/components/ui/button";
-import { ToneCallout } from "@/components/ui/tone-callout";
 import { legalFormalities } from "@/lib/i18n/fr/legal-formalities";
 import type { Creator, Publisher } from "@/lib/legal/formalities/definition";
 import type { DossierErrors } from "@/lib/legal/formalities/field-errors";
@@ -201,13 +198,18 @@ export function PeopleEditor({
 
   if (part === "creators")
     return (
-      <div className="flex flex-col gap-4">
-        <p className="text-body-sm text-muted-foreground">{t.notes.creators}</p>
+      <div className="flex flex-col gap-8">
+        {/* Where the shares come from, one grey line as every value PDS OS
+            took (Sacha, 21/12/2026: good news in a warning box). */}
         {fromSplit && !disabled && (
-          <ToneCallout tone="warning">{t.notes.phonoFromSplit}</ToneCallout>
+          <p className="text-caption text-muted-foreground">
+            {t.notes.phonoFromSplit}
+          </p>
         )}
         {!hasSplit && !disabled && (
-          <ToneCallout tone="neutral">{t.notes.noConfirmedSplit}</ToneCallout>
+          <p className="text-caption text-muted-foreground">
+            {t.notes.noConfirmedSplit}
+          </p>
         )}
         <FieldError id={`creators-${masterId}-error`}>
           {errors?.fields.creators}
@@ -244,19 +246,11 @@ export function PeopleEditor({
 
   return (
     <div className="flex flex-col gap-4">
-      <p className="text-body-sm text-muted-foreground">
-        {t.publisher.explain}
-      </p>
       <FieldError id={`publishers-${masterId}-error`}>
         {errors?.fields.publishers}
       </FieldError>
       {publishers.length === 0 && noPublisher && (
-        <div
-          className={cn(
-            nestedCardClass,
-            "flex flex-wrap items-center justify-between gap-2",
-          )}
-        >
+        <div className="flex flex-wrap items-center justify-between gap-2">
           <p className="text-sm font-medium">{t.publisher.noneChosen}</p>
           {!disabled && (
             <Button size="sm" variant="outline" onClick={addPublisher}>

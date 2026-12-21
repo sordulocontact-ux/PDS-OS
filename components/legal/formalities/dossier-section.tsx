@@ -4,8 +4,8 @@ import Link from "next/link";
 
 import { Field } from "@/components/auth/field";
 import { OptionSelect } from "@/components/projects/option-select";
-import { FactRows } from "@/components/ui/fact-row";
 import { StepSection } from "@/components/shell/journey/step-section";
+import { routes } from "@/lib/auth/redirects";
 import { legalFormalities } from "@/lib/i18n/fr/legal-formalities";
 import {
   SACEM_725_FIELDS,
@@ -32,6 +32,9 @@ import { PeopleEditor, type People } from "./people-editor";
 
 const fr = { legalFormalities };
 
+// The words the prefill and the SQL trigger put before a signed contract.
+const SIGNED = "Contrat signé : ";
+
 /**
  * One numbered section of the SACEM bulletin (recette Juridique V1, JUR-02:
  * Œuvre, Créateurs, Éditeurs, Répartition, Exploitation), every field in
@@ -52,15 +55,16 @@ export function DossierSection({
   obj,
   set,
   keys,
-  bare = false,
+  part,
 }: {
   projectId: string;
   section: FormalitySection;
-  // Only these fields (« À décider », « Ce que PDS OS a rempli », lot 5);
-  // all when absent. Nothing to show: nothing rendered.
+  // Only these fields (« À choisir », « Repris par PDS OS », proto v3 of
+  // 21/12/2026); all when absent. Nothing to show: nothing rendered.
   keys?: ReadonlySet<string>;
-  // Without its numbered title (inside « À décider »).
-  bare?: boolean;
+  // Inside one of those two blocks: without its numbered title; the
+  // borrowings line goes with what PDS OS took.
+  part?: "decide" | "filled" | "other";
   title: TitleFormality;
   errors: DossierErrors | null;
   editable: (key: string) => boolean;
@@ -95,6 +99,17 @@ export function DossierSection({
       });
     }
   };
+  const signedSource =
+    f.values.publishing_contract?.source ??
+    title.prefill.publishing_contract?.source ??
+    "";
+  const signedContractId = publishers.find((p) => p.contract_id)?.contract_id;
+  const signedContract = signedSource.startsWith(SIGNED)
+    ? {
+        title: signedSource.slice(SIGNED.length),
+        href: signedContractId ? routes.contract(signedContractId) : null,
+      }
+    : null;
   const arranger = creators.some(
     (c) => !c.performer_only && c.roles.includes("arranger"),
   );
@@ -109,7 +124,8 @@ export function DossierSection({
     const error = errors?.fields[key === "dep_dr" ? "dep_dr_check" : key];
     return {
       state: s.state,
-      reason: error ? undefined : s.reason,
+      // DEP and DR: its own box « J'ai vérifié » says what is left.
+      reason: error || key === "dep_dr" ? undefined : s.reason,
       invalid: Boolean(error),
       onConfirm:
         s.confirmable && editable(key)
@@ -121,25 +137,20 @@ export function DossierSection({
   const fields = SACEM_725_FIELDS.filter(
     (field) => field.section === section && (!keys || keys.has(field.key)),
   );
-  const borrowings = section === "work" && (!keys || !bare);
+  const borrowings = section === "work" && (!part || part === "filled");
   if (fields.length === 0 && others.length === 0 && !borrowings) return null;
+  // One column, label above each field, 20 px between them (proto v3).
   const rows = (
-    <FactRows>
+    <div className="flex flex-col gap-5">
       {fields.map((field) => {
         const label = t.fields[field.key];
         const disabled = !editable(field.key);
         const value = text(field.key);
-        // One line under the field: where its value stands, else its
-        // note — never the same words twice (Sacha, 09/11/2026).
-        const said = stateOf(field.key);
-        const note =
-          said?.reason && said.state !== "optional"
-            ? undefined
-            : t.notes[field.key];
         return (
           <BulletinRow
             key={field.key}
             label={label}
+            info={field.kind === "dep_dr" ? t.sharing.info : undefined}
             required={
               field.kind === "arrangement"
                 ? arranger
@@ -173,7 +184,6 @@ export function DossierSection({
                     value={value}
                     disabled={disabled}
                     maxLength={2000}
-                    hint={note}
                     error={errors?.fields[field.key]}
                     onChange={(e) => set(field.key, e.target.value)}
                   />
@@ -233,7 +243,6 @@ export function DossierSection({
                   <DepDrField
                     id={f.id}
                     label={label}
-                    hint={note}
                     value={depDr}
                     creators={creators}
                     publishers={publishers}
@@ -257,6 +266,9 @@ export function DossierSection({
                 {field.kind === "contract" && (
                   <ContractField
                     id={f.id}
+                    // The signed contract by its name, opened from here
+                    // (Sacha, 21/12/2026: « le contrat est vide ? »).
+                    contract={signedContract}
                     // Without a copy, the rubric G is required as soon as
                     // there is a publisher (formality_missing).
                     required={publishers.length > 0}
@@ -303,9 +315,9 @@ export function DossierSection({
           <BulletinRow key={o.key} state="missing" label={o.label} />
         ),
       )}
-    </FactRows>
+    </div>
   );
-  return bare ? (
+  return part ? (
     rows
   ) : (
     <StepSection title={t.sections[section]}>{rows}</StepSection>

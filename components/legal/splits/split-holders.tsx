@@ -5,14 +5,13 @@ import {
   HolderWho,
 } from "@/components/legal/splits/holder-who";
 import { NewSplitLinkButton } from "@/components/legal/splits/split-actions";
-import { SplitTotal } from "@/components/legal/splits/split-total";
 import { StatusBadge } from "@/components/ui/status-badge";
 import { legal } from "@/lib/i18n/fr/legal";
 import { legalSplits } from "@/lib/i18n/fr/legal-splits";
 import { groupHolders } from "@/lib/legal/splits/holders";
 import type { SplitLine } from "@/lib/legal/splits/queries";
 import { reachNote } from "@/lib/legal/splits/send-check";
-import { formatShare, totalUnits } from "@/lib/legal/splits/shares";
+import { formatShare } from "@/lib/legal/splits/shares";
 import { splitConfirmationTone } from "@/lib/ui/state-tones";
 import { cn } from "@/lib/utils";
 
@@ -49,7 +48,8 @@ function blocksOf(lines: SplitLine[]) {
  * the editor, each share in figures; sent (`sent`), each right holder's
  * answer in a pill — never PDS Éditions, the team — a dispute's words in
  * red, « Nouveau lien » on a line whose link is gone while `open`; not
- * sent, who cannot be e-mailed their link yet. Then the total.
+ * sent, who cannot be e-mailed their link yet. No total: it is in the
+ * editor only (Sacha, 21/12/2026).
  */
 export function SplitHolders({
   projectId,
@@ -129,20 +129,14 @@ export function SplitHolders({
     );
   };
   const groups = blocksOf(lines);
-  const units = groups.flatMap((g) =>
-    [...g.creators, ...g.publishers].map((i) => lines[i]!.units),
-  );
   return (
-    <div className="flex min-w-0 flex-col gap-5">
-      <div className="flex flex-col gap-3">
-        {groups.map((g, k) => (
-          <div key={k} className={holderCardClass}>
-            {g.creators.map((i) => line(i, false))}
-            {g.publishers.map((i) => line(i, true))}
-          </div>
-        ))}
-      </div>
-      {totalUnits(units) > 0 && <SplitTotal units={units} />}
+    <div className="flex min-w-0 flex-col gap-3">
+      {groups.map((g, k) => (
+        <div key={k} className={holderCardClass}>
+          {g.creators.map((i) => line(i, false))}
+          {g.publishers.map((i) => line(i, true))}
+        </div>
+      ))}
     </div>
   );
 }

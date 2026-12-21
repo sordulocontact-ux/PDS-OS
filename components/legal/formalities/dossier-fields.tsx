@@ -1,5 +1,7 @@
 "use client";
 
+import Link from "next/link";
+
 import { Field } from "@/components/auth/field";
 import { FieldError } from "@/components/auth/form-message";
 import { SegmentedControl } from "@/components/ui/segmented-control";
@@ -66,6 +68,7 @@ export function ArrangementField({
  * sans copie, renseigner la rubrique G ». */
 export function ContractField({
   id,
+  contract,
   required = false,
   disabled,
   value,
@@ -73,6 +76,8 @@ export function ContractField({
   onChange,
 }: {
   id: string;
+  // The signed publishing contract, when PDS OS knows it.
+  contract?: { title: string; href: string | null } | null;
   required?: boolean;
   disabled: boolean;
   value: Contract;
@@ -84,9 +89,24 @@ export function ContractField({
     <div className="flex flex-col gap-2">
       {/* Derived from the publishers' contracts, never ticked by hand
           (JUR-25): a copy is joined only when there is a piece. */}
-      <p className="text-body-sm">
-        {value.provided ? t.providedYes : t.providedNo}
-      </p>
+      {/* The contract itself, by its name; the sentence only when PDS OS
+          does not know which (Sacha, 21/12/2026). */}
+      {value.provided && contract ? (
+        contract.href ? (
+          <Link
+            href={contract.href}
+            className="self-start underline underline-offset-4 hover:no-underline"
+          >
+            {contract.title}
+          </Link>
+        ) : (
+          <p>{contract.title}</p>
+        )
+      ) : (
+        <p className="text-body-sm">
+          {value.provided ? t.providedYes : t.providedNo}
+        </p>
+      )}
       <FieldError id={`${id}-contract-error`}>{error}</FieldError>
       {!value.provided && (
         <Field

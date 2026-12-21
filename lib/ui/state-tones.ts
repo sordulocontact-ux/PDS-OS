@@ -593,11 +593,15 @@ export const titleContractTone: Record<string, Tone> = {
   not_needed: "neutral",
 };
 
-/** A title's artistic direction in a collective's Brief (PDS MIC 3, 04):
- * the common one, or its own. */
-export const briefTitleDirectionTone: Record<"common" | "own", Tone> = {
-  common: "neutral",
-  own: "info",
+/** The Brief du master as a document (head of its sheet): lacking an
+ * engineer or the direction, written but not recorded, recorded. */
+export const masterBriefStateTone: Record<
+  "incomplete" | "draft" | "recorded",
+  Tone
+> = {
+  incomplete: "warning",
+  draft: "neutral",
+  recorded: "success",
 };
 
 /** A version of a split sheet (Juridique 04): being written, sent, partly

@@ -163,7 +163,8 @@ export function SplitPanel({
         </StepSection>
       )}
       {open && active.status !== "disputed" && (
-        <div data-split-view>
+        // More air between « Répartition » and the links (Sacha, 21/12/2026).
+        <div data-split-view className="mt-6">
           <SplitLinks
             projectId={projectId}
             title={split.title}

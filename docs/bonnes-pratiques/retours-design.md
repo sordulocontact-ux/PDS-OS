@@ -1532,3 +1532,68 @@ commune du tableau (`useGroupedRows`), pas un tableau à part ; une liste reste 
   « c'est pas bizarre ? ». **Fait** : un clic sur une carte ouvre l'action pour tout le monde ; le glisser et les flèches
   déplacent ; la date à la main est dans « ⋯ › Changer la date » de la page de l'action (choix de Sacha,
   `ActionDateGesture`). **À retenir** : le clic va au geste le plus fréquent ; un réglage rare va dans le « ⋯ ».
+
+## 21/12/2026 : Bulletin SACEM épuré (proto)
+
+- **Contexte** : proto « Épurée » du formulaire SACEM, qui retire libellés et paragraphes d'aide.
+- **Ce que Sacha a dit** : « il y a quand même beaucoup de problèmes de design, déjà le texte n'est
+  pas bien aligné sur la droite, et il y a beaucoup de traits ».
+- **Ce qu'il voulait dire** : les éléments de droite ne tombaient pas au même bord. La source et
+  « Confirmer » étaient à droite sur certaines lignes et absents sur d'autres, et un « Modifier »
+  invisible gardait sa place. Un trait sous chaque ligne et sous chaque rangée du tableau hachait la
+  page.
+- **Ce qui a été fait** : la version v2 du proto pose une seule grille (libellé, valeur, action), dont
+  la colonne d'action a une largeur fixe et est alignée à droite. La source passe sous la valeur. Les
+  lignes ne sont plus séparées par des traits : les blocs sont séparés par l'espace, et la
+  hiérarchie vient des titres de bloc.
+- **Suite, sur la v2** : « je n'aime pas, c'est pas clair, en plus pourquoi il y a des lettres en
+  majuscules ». La grille libellé / valeur / action ne se lisait pas comme un formulaire, et les titres
+  de bloc étaient en capitales. La v3 est donc un formulaire classique en une colonne, sur le modèle de
+  Booking.com et de Teachable (Mobbin) : le libellé au-dessus du champ, des titres en minuscules,
+  aucune capitale décorative.
+- **Suite, sur l'écran codé** : des questions sur des captures (« c'est normal ça ? », « pourquoi
+  c'est gris ? », « le contrat est vide, c'est normal ? », « c'est ça les contrats ? »), puis « les
+  inputs et les sélecteurs ne prennent pas toute la place, […] c'est bizarre ». Les problèmes :
+  - des radios natifs gris dans le thème sombre ;
+  - « Repris de : Titre » qui ne disait rien ;
+  - des champs facultatifs vides mêlés aux valeurs reprises ;
+  - des participants et des catégories dans des cadres gris, l'un dans l'autre ;
+  - une bonne nouvelle (« parts reprises ») dans un encadré d'alerte ;
+  - le contrat d'édition signé affiché comme une case vide à confirmer ;
+  - « Total : 100 % » en chasse fixe ;
+  - un formulaire limité à `max-w-2xl` dans une carte pleine largeur.
+- **Ce qui a été fait** :
+  - le radio de `ChoiceCards` est dessiné, avec un anneau `--border-field` qui devient
+    `--selection` quand il est coché, partout dans l'app ;
+  - la source est nommée « Fiche du titre » ;
+  - les champs facultatifs vides vont dans un bloc « Autres informations » ;
+  - aucun cadre dans le bulletin : les blocs sont séparés par l'espace ;
+  - les provenances sont une ligne grise ;
+  - le contrat signé est nommé, avec un lien, sans « Confirmer » ;
+  - les parts Phono tiennent en une ligne avec « Modifier » ;
+  - les champs prennent toute la largeur de la carte.
+- **Règle** : dans un document qu'on compose, les champs prennent la largeur de leur carte, sans
+  colonne étroite au milieu d'une carte large. Une information n'est jamais dans un cadre dans un
+  cadre. Un fait déjà réglé (un contrat signé) se lit, il ne se confirme pas.
+
+## Brief du Master : une feuille de lignes, les dates bien visibles (Sacha, 21/12/2026)
+
+- **Retour** : « la page Master est trop compliquée, des cartes pas claires ; une feuille de lignes comme les autres
+  pages ; les dates doivent bien se voir, une par ligne ».
+- **Ce qui a été fait** : le Brief du Master est un seul document (`DocumentCard` + `FactRows`), comme le Brief de
+  cadrage ; les cartes, le tableau des titres et la Planche des dates sont retirés. Les quatre dates ont chacune leur
+  ligne (jour de la semaine et date en colonne, le Master final en gras puisque tout en dépend), sous un libellé
+  « Dates ».
+- **À retenir** : un écran de saisie de faits = des lignes qui s'ouvrent sur place, pas un mur de cartes ; ce qui se
+  compare (des dates) s'aligne en colonne, une par ligne, jamais en une longue phrase.
+
+## Brief du Master : des sélecteurs apparents, pas des lignes à cliquer (Sacha, 21/12/2026)
+
+- **Retour** : la feuille de lignes est encore peu lisible, il faut cliquer une ligne pour découvrir comment la remplir ;
+  « des sélecteurs directement apparents plutôt que de cliquer une ligne ». Références : Préférences de Snowflake et
+  Propriétés de Productboard (libellé et phrase d'aide à gauche, contrôle déjà visible à droite). Proto « Sélecteurs » validé.
+- **Ce qui a été fait** : le Brief du Master est en quatre sections (Personnes, Direction artistique, Livraison, Dates), chaque
+  champ montrant son contrôle : bouton-menu avec recherche pour une personne, zone de texte, puces, pas-à-pas, champ date.
+- **À retenir** : sur un écran de saisie, le contrôle d'un champ se voit sans rien déplier ; une ligne qui cache son
+  contrôle derrière un clic oblige à deviner. Une feuille de faits à lire se garde en lignes ; un formulaire à remplir
+  montre ses contrôles.

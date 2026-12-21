@@ -238,12 +238,12 @@ export function prefillSacem725(ctx: PrefillContext): Prefill {
   );
   const people = withSoleShares(participants, listed);
   return {
-    title: { value: ctx.title, source: "Titre" },
+    title: { value: ctx.title, source: "Fiche du titre" },
     duration:
       ctx.durationSeconds && ctx.audioState === "final_master"
         ? { value: minutes(ctx.durationSeconds), source: "Master final" }
         : undefined,
-    iswc: ctx.iswc ? { value: ctx.iswc, source: "Titre" } : undefined,
+    iswc: ctx.iswc ? { value: ctx.iswc, source: "Fiche du titre" } : undefined,
     // Everything known elsewhere is proposed (Sacha, 09/11/2026: « tout ce
     // qui peut être rempli automatiquement le soit »), still to confirm.
     subtitle: ctx.variantLabel

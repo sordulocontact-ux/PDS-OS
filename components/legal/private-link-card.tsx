@@ -33,8 +33,8 @@ const STATE_TONE = {
 /**
  * A private link kept visible in its démarche (Figma PDS OS, node 229:2257;
  * docs/DESIGN.md § 1 « Lien privé ») — a fiche's, a split confirmation's:
- * its header (« Lien privé de X » and where it stands: opened, sent, not
- * sent yet), then the URL in a chip with its copy button, and the gestures
+ * its header (« Confirmation de X », whose answer it waits for, and where the
+ * link stands: opened, sent, not sent yet), then the URL in a chip with its copy button, and the gestures
  * in text: « Relancer » (a ready e-mail) and « Nouveau lien »; the rest in
  * « ⋯ » (never three text buttons, Sacha 27/11/2026): « Marquer comme
  * envoyé » while it is not (PDS OS does not send the e-mail), « Révoquer

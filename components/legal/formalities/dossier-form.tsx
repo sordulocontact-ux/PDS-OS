@@ -16,7 +16,7 @@ import { generateFormality } from "@/lib/legal/formalities/step-actions";
 import type { TitleFormality } from "@/lib/legal/formalities/types";
 import { fileNamePart } from "@/lib/utils/file-name-part";
 
-import { initialEntries, missedIn } from "./dossier-entries";
+import { initialEntries } from "./dossier-entries";
 import { DossierFooter } from "./dossier-footer";
 import { DossierSection } from "./dossier-section";
 import { DossierSections } from "./dossier-sections";
@@ -131,8 +131,28 @@ export function DossierForm({
         ),
       ),
   );
+  // Optional and empty when the page opens: PDS OS took nothing, so never
+  // under « Repris par PDS OS » (Sacha, 21/12/2026); kept in place while it
+  // is filled (nothing jumps away).
+  const [optional] = useState(
+    () =>
+      new Set(
+        items
+          // The Phono parts are never empty: the usual rule computes them
+          // from the participants, so they stay with what PDS OS took.
+          .filter(
+            (i) =>
+              i.state === "optional" &&
+              !toDecide.has(i.key) &&
+              i.key !== "phono_split",
+          )
+          .map((i) => i.key),
+      ),
+  );
   const filledKeys = new Set(
-    SACEM_725_FIELDS.map((x) => x.key).filter((k) => !toDecide.has(k)),
+    SACEM_725_FIELDS.map((x) => x.key).filter(
+      (k) => !toDecide.has(k) && !optional.has(k),
+    ),
   );
   // What PDS OS took from its sources, still to confirm by a person: one
   // gesture for them all, the fold readable before (« jamais repris sans
@@ -165,7 +185,9 @@ export function DossierForm({
   const signed = f.signatures.filter((x) => x.status === "signed").length;
 
   return (
-    <div ref={root} className="flex flex-col gap-3.5 modern:gap-4">
+    // One column, every field the card's whole width (Sacha, 21/12/2026:
+    // fields stopping halfway across the document looked odd).
+    <div ref={root} className="flex flex-col gap-4">
       {generated.includes(f.status) && (
         <ToneCallout tone="warning">{t.page.editWarning(signed)}</ToneCallout>
       )}
@@ -173,7 +195,7 @@ export function DossierForm({
         // Filled, or modified once generated (it reopens « À décider »,
         // audit du 04/12/2026 § 6): the decisions first, the rest folded.
         twoSteps={EDITABLE.includes(f.status)}
-        section={(section, keys, bare = false) => (
+        section={(section, keys, part) => (
           <DossierSection
             key={section}
             projectId={projectId}
@@ -182,7 +204,7 @@ export function DossierForm({
             errors={errors}
             editable={editable}
             stateOf={stateOf}
-            others={keys && !bare ? [] : othersOf(section)}
+            others={part && part !== "decide" ? [] : othersOf(section)}
             fromSplit={
               Boolean(title.prefill.phono_from_split) &&
               !entries.creators?.typed
@@ -191,17 +213,16 @@ export function DossierForm({
             obj={obj}
             set={set}
             keys={keys}
-            bare={bare}
+            part={part}
           />
         )}
         toDecide={toDecide}
         filled={filledKeys}
+        optional={optional}
         taken={takenToConfirm.length}
         onConfirmTaken={() =>
           takenToConfirm.forEach((i) => set(i.key, obj(i.key, null)))
         }
-        // A miss in the folded part, once tried, opens it.
-        restMissed={missedIn(errors, filledKeys)}
       />
       {EDITABLE.includes(f.status) && (
         <DossierFooter

@@ -96,9 +96,16 @@ export function ChoiceCards<V extends string>({
         className={
           tile
             ? "sr-only"
-            : list
-              ? "size-[18px] shrink-0 accent-selection"
-              : "mt-0.5 size-4 accent-selection"
+            : // Drawn, never the browser's radio: in the dark theme
+              // Chrome paints an unchecked one as a grey disc that reads
+              // as disabled (Sacha, 21/12/2026). A ring, then a thick
+              // ring of the selection colour once checked.
+              cn(
+                "shrink-0 appearance-none rounded-full border border-[color:var(--border-field)] bg-transparent transition-[border] duration-[var(--duration-fast)] checked:border-[color:var(--selection)] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[color:var(--focus-ring)] disabled:opacity-50 motion-reduce:transition-none",
+                list
+                  ? "size-[18px] checked:border-[5px]"
+                  : "mt-0.5 size-4 checked:border-[5px]",
+              )
         }
       />
       {list ? (

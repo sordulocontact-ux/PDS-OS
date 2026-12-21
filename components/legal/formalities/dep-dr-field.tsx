@@ -25,7 +25,6 @@ export type DepDr = { choice?: string; rule?: string; checked?: boolean };
 export function DepDrField({
   id,
   label,
-  hint,
   value,
   creators,
   publishers,
@@ -35,8 +34,6 @@ export function DepDrField({
 }: {
   id: string;
   label: string;
-  // Its note, unless the row already says where it stands.
-  hint?: string;
   value: DepDr;
   creators: Creator[];
   publishers: Publisher[];
@@ -49,19 +46,17 @@ export function DepDrField({
     // 12 px around the preview's card (Sacha, 10/11/2026: « la carte
     // au-dessus et le texte vérifié les parts sont un peu trop collés »).
     <div className="flex flex-col gap-3">
-      {/* Two choices side by side (Sacha, 09/11/2026), each said in full
-          with what it keeps: a sentence, never a sigle alone (spécification
-          PDS du 15/12/2026 § 6). */}
+      {/* Two short choices, one under the other; what DEP and DR are and
+          what the rubrique D keeps is behind the label's ⓘ (proto « Épurée
+          v3 », Sacha 21/12/2026: as few words as possible on screen). */}
       <div className="flex flex-col gap-1.5">
         <ChoiceCards
           name={`${id}-dep-dr`}
           legend={label}
           hideLegend
-          columns={2}
           choices={DEP_DR_CHOICES.map((v) => ({
             value: v,
             label: t.depDrChoices[v].label,
-            hint: t.depDrChoices[v].hint,
           }))}
           value={DEP_DR_CHOICES.find((v) => v === value.choice) ?? null}
           onChange={(v) =>
@@ -75,21 +70,20 @@ export function DepDrField({
             })
           }
         />
-        {errors?.fields.dep_dr ? (
-          <FieldError id={`${id}-dep-dr-error`}>
-            {errors.fields.dep_dr}
-          </FieldError>
-        ) : (
-          hint && <p className="text-body-sm text-muted-foreground">{hint}</p>
-        )}
+        <FieldError id={`${id}-dep-dr-error`}>
+          {errors?.fields.dep_dr}
+        </FieldError>
       </div>
-      <DepDrPreview
-        creators={creators}
-        publishers={publishers}
-        split={split}
-        choice={value.choice ?? ""}
-        ruleId={value.rule ?? CURRENT_SHARING_RULE}
-      />
+      {/* The shares once a choice is made: nothing to read before. */}
+      {value.choice && (
+        <DepDrPreview
+          creators={creators}
+          publishers={publishers}
+          split={split}
+          choice={value.choice}
+          ruleId={value.rule ?? CURRENT_SHARING_RULE}
+        />
+      )}
       {value.choice && (
         <div className="flex flex-col gap-1">
           <CheckboxField

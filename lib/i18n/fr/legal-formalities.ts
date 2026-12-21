@@ -88,12 +88,10 @@ export const legalFormalities = {
       "DEP : droits d'exécution publique (radio, télé, concerts, lieux publics). DR : droits de reproduction (disques, streaming). Les catégories (auteurs, compositeurs, éditeurs) et la part de chacune restent celles du Règlement général de la SACEM : seul le partage entre les personnes d'une même catégorie se choisit. Un choix explicite, jamais déduit.",
     creators:
       "Chaque personne qui a écrit, composé ou interprété le titre, choisie dans le Réseau : son identité et son IPI viennent de sa fiche. Dites ses rôles ; les parts se répartissent ensuite par catégorie, en « 4. Répartition ». Cinq créateurs au plus sur le bulletin.",
-    phonoFromSplit:
-      "Parts reprises de la répartition confirmée de ce titre : vérifiez-les en « 4. Répartition » avant d'enregistrer.",
+    phonoFromSplit: "Repris de : répartition confirmée",
     // Decision of 10/10/2026: the splits of the title's page are not
     // confirmed by the rightholders, so their shares are never taken.
-    noConfirmedSplit:
-      "Aucune répartition de l'édition confirmée pour ce titre : les parts sont à saisir. Les splits de la fiche du titre ne sont pas repris tant que les ayants droit ne les ont pas confirmés.",
+    noConfirmedSplit: "Aucune répartition confirmée : parts à saisir",
   } as Record<string, string>,
   sources: {
     toVerify: "À vérifier",
@@ -107,12 +105,9 @@ export const legalFormalities = {
     arranger: "Arrangeur",
     adapter: "Adaptateur",
     performer: "Interprète uniquement",
-    hint: "Auteur et compositeur à la fois : cochez les deux. Un interprète seul ne reçoit pas de part SACEM : ses droits passent par un autre circuit.",
     performerNote:
       "Interprète uniquement : pas sur le bulletin, pas de part SACEM, ne signe pas.",
     mainArtist: "Artiste principal",
-    mainArtistHint:
-      "Ajouté d'office comme artiste du titre, jamais comme auteur : confirmez ce qu'il a fait.",
     confirm: "Confirmer son rôle",
     confirmed: "Rôle confirmé",
   },
@@ -144,12 +139,12 @@ export const legalFormalities = {
     edit: "Modifier le bulletin",
   },
   // What is left to decide on the dossier, then what PDS OS filled.
-  toDecide: "À décider",
-  filledByPds: "Ce que PDS OS a rempli",
-  confirmTaken: (n: number) =>
-    n > 1
-      ? `Confirmer les ${n} valeurs reprises`
-      : "Confirmer la valeur reprise",
+  // Proto « Épurée v3 » (Sacha, 21/12/2026).
+  toDecide: "À choisir",
+  filledByPds: "Repris par PDS OS",
+  // What is optional and still empty: never under « Repris par PDS OS ».
+  otherFields: "Autres informations",
+  confirmTaken: (n: number) => (n > 1 ? "Tout confirmer" : "Confirmer"),
   qualities: {
     author: "Auteur",
     composer: "Compositeur",
@@ -160,13 +155,11 @@ export const legalFormalities = {
   // sigle alone (spécification PDS du 15/12/2026 § 6, « UX recommandée »).
   depDrChoices: {
     follow_phono: {
-      label:
-        "Appliquer, au sein de chaque catégorie, les mêmes proportions que la répartition PHONO",
+      label: "Comme les parts Phono",
       hint: "Les catégories réglementaires restent conservées : seul le partage entre les personnes d'une même catégorie suit leurs parts Phono.",
     },
     statutory: {
-      label:
-        "Partager à parts égales au sein de chaque catégorie, comme le prévoit le Règlement général de la SACEM",
+      label: "À parts égales",
       hint: "Les catégories réglementaires restent conservées : chaque personne d'une catégorie reçoit la même part, quelles que soient ses parts Phono.",
     },
   },
@@ -176,40 +169,20 @@ export const legalFormalities = {
     // Nobody holds a category yet (no role chosen, no publisher).
     nobody:
       "Les parts se répartissent ici dès qu'un participant a un rôle ou qu'un éditeur est ajouté.",
-    intro:
-      "Chaque catégorie se partage à part et doit faire 100 % : les auteurs se partagent la part Auteur, les compositeurs la part Compositeur, les éditeurs la part Éditeur. Une personne auteur et compositrice a une part dans chacune.",
     names: {
       author: "Auteur",
       composer: "Compositeur",
       publisher: "Éditeur",
     },
-    hints: {
-      author: "Les paroles : auteurs et adaptateurs.",
-      composer: "La musique : compositeurs et arrangeurs.",
-      publisher: "Les éditeurs musicaux de l'œuvre.",
-    },
-    empty: {
-      author: "Personne n'a écrit les paroles (œuvre instrumentale ?).",
-      composer: "Aucun compositeur pour l'instant.",
-      publisher: "",
-    },
     total: (total: string) => `Total : ${total} sur 100 %`,
-    sole: "100 % : seul dans la catégorie",
+    sole: "100 %",
     equal: "Parts égales",
-    shareLabel: (name: string, role: string) => `Part de ${name} (${role})`,
-    parts: "Parts Phono entre catégories",
-    partsUsual: (parts: string, edited: boolean) =>
-      `${parts} : la règle usuelle des droits sur les enregistrements, œuvre ${edited ? "éditée" : "non éditée"}.`,
-    partsCustom: "Répartition contractuelle",
-    partsEdit: "Suivre un contrat",
+    partsEdit: "Modifier",
     partsReset: "Revenir à la règle usuelle",
-    partsHint:
-      "La reproduction mécanique peut suivre une répartition prévue au contrat : chaque catégorie présente a une part, le total fait 100 %.",
-    phonoTitle: "Parts Phono du bulletin",
-    phonoNote:
-      "Calculées par PDS OS : la part de la catégorie multipliée par la part de chacun dedans. Le total fait toujours 100 %.",
   },
   sharing: {
+    // Behind the ⓘ of « Partage des DEP et DR » (proto v3, 21/12/2026).
+    info: "DEP : radio, télé, concerts, lieux publics. DR : disques, streaming. La part de chaque catégorie suit le Règlement général de la SACEM ; seul le partage entre les personnes d'une même catégorie se choisit. Résultat calculé par PDS OS, à vérifier avant le dépôt.",
     // JUR-02: computed by the code, checked by a person (how it is computed
     // stays in the ⓘ of the title: nothing for the machine here).
     toCheck: "À vérifier ligne par ligne avant de cocher",
@@ -231,8 +204,7 @@ export const legalFormalities = {
       "Cocher ou non la rubrique D ne change rien ici : chaque catégorie n'a qu'un ayant droit, ou des parts Phono égales.",
     effect: (name: string, kind: string, before: string, after: string) =>
       `${name} : ${kind} ${before} → ${after}`,
-    effectIntro:
-      "Avec l'autre choix, seules les parts au sein des catégories changeraient :",
+    effectIntro: "Avec l'autre choix :",
     rule: (source: string) => `Règle : ${source}.`,
     confirm:
       "Résultat calculé par PDS OS, à confirmer par la personne responsable avant le dépôt. Il ne prouve pas la conformité des contrats.",

@@ -61,6 +61,7 @@ export function PickList({
   searchPlaceholder = t.placeholder,
   footer,
   onDone,
+  openList = false,
 }: {
   groups: PickGroup[];
   selectedId?: string | null;
@@ -72,12 +73,15 @@ export function PickList({
   searchPlaceholder?: string;
   footer?: (query: string) => ReactNode;
   onDone?: () => void;
+  // A menu (the Brief's selectors): the search field heads a list that is
+  // already open and stays so, Échap closes the menu, not the list.
+  openList?: boolean;
 }) {
   const searchId = useId();
   const listId = useId();
   const root = useRef<HTMLDivElement>(null);
   // Without a search field, the list is the whole picker.
-  const [listOpen, setListOpen] = useState(!searchable);
+  const [listOpen, setListOpen] = useState(!searchable || openList);
   const shownList = !searchable || listOpen;
   const closeHost = usePickListDone();
   const [query, setQuery] = useState("");
@@ -90,13 +94,13 @@ export function PickList({
 
   // A click outside the picker folds the list back.
   useEffect(() => {
-    if (!searchable || !listOpen) return;
+    if (!searchable || !listOpen || openList) return;
     const away = (event: PointerEvent) => {
       if (!root.current?.contains(event.target as Node)) setListOpen(false);
     };
     document.addEventListener("pointerdown", away);
     return () => document.removeEventListener("pointerdown", away);
-  }, [searchable, listOpen]);
+  }, [searchable, listOpen, openList]);
 
   const key = normalizeSearch(query);
   const shown = groups
@@ -136,7 +140,7 @@ export function PickList({
               if (e.key === "ArrowDown") {
                 e.preventDefault();
                 setListOpen(true);
-              } else if (e.key === "Escape" && listOpen) {
+              } else if (e.key === "Escape" && listOpen && !openList) {
                 // Folds the list only; the next Échap closes the host.
                 e.stopPropagation();
                 setListOpen(false);
