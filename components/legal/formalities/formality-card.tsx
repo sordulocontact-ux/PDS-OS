@@ -49,7 +49,9 @@ export function FormalityCard({
   const f = title.formality;
   const editing = Boolean(f && FILLING.includes(f.status));
   return (
-    <div className="flex flex-col gap-6">
+    // A document being composed: narrower than the page and centred, its
+    // fields full width inside it (Sacha, 21/12/2026).
+    <div className="mx-auto flex w-full max-w-3xl flex-col gap-6">
       <DocumentCard
         name={title.title}
         line={[t.definitions.SACEM_725_EDITED_WORK, f && bulletinGenerated(f)]

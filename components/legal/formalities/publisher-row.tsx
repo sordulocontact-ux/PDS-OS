@@ -1,5 +1,7 @@
 "use client";
 
+import { nestedCardClass } from "@/components/ui/nested-card";
+import { cn } from "@/lib/utils";
 import { IconXmark } from "nucleo-sharp-essential";
 
 import { useState } from "react";
@@ -56,8 +58,8 @@ export function PublisherRow({
   // Picked here as a label or producer: said at once, before the check.
   const [picked, setPicked] = useState<boolean | null>(null);
   return (
-    // No frame of its own, as a participant (Sacha, 21/12/2026).
-    <div className="grid gap-3 sm:grid-cols-2">
+    // Its own tinted frame, as a participant (Sacha, 21/12/2026).
+    <div className={cn(nestedCardClass, "grid gap-3 sm:grid-cols-2")}>
       <fieldset disabled={disabled} className="contents">
         <div className="sm:col-span-2">
           <PersonPickerField<PublisherOption>

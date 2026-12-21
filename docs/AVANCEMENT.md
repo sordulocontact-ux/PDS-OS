@@ -5007,4 +5007,7 @@ le négociateur le réécrit (`DealMemoSendButton`, partagé avec « Maintenant 
   - `CategoryShares` réécrit : les parts Phono en une ligne avec « Modifier », une catégorie à une seule
     personne en une ligne, les parts en champs pleine largeur ;
   - formulaire pleine largeur de sa carte.
+- Puis, à la demande de Sacha : cadres `nestedCardClass` remis sur les participants, les éditeurs et
+  les catégories à plusieurs personnes ; carte du bulletin centrée en `max-w-3xl`. En local, PDS Éditions
+  est relié au contrat de co-édition de Karim Haddou (donnée de test, pas de migration).
 

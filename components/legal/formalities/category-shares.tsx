@@ -1,5 +1,6 @@
 "use client";
 
+import { nestedCardClass } from "@/components/ui/nested-card";
 import { Field } from "@/components/auth/field";
 import { FieldError } from "@/components/auth/form-message";
 import { Button } from "@/components/ui/button";
@@ -196,7 +197,7 @@ function CategoryBox({
     );
 
   return (
-    <div className="flex flex-col gap-3">
+    <div className={cn(nestedCardClass, "flex flex-col gap-3")}>
       <div className="flex flex-wrap items-baseline justify-between gap-2">
         <span className="text-sm font-medium">{t.names[category]}</span>
         <span

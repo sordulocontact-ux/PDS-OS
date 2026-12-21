@@ -1575,6 +1575,13 @@ commune du tableau (`useGroupedRows`), pas un tableau à part ; une liste reste 
 - **Règle** : dans un document qu'on compose, les champs prennent la largeur de leur carte, sans
   colonne étroite au milieu d'une carte large. Une information n'est jamais dans un cadre dans un
   cadre. Un fait déjà réglé (un contrat signé) se lit, il ne se confirme pas.
+- **Suite, le même jour** : « remets --surface-tint sinon on se perd » et « réduis la width du
+  document et mets-le au centre ». Sans cadre, un participant se confondait avec le suivant : un
+  groupe de champs qui se répète (participant, éditeur) garde son cadre teinté, ce sont seulement les
+  lignes de lecture qui n'en ont pas. Le bulletin est centré en `max-w-3xl`, ses champs prennent toute
+  sa largeur.
+- **Règle corrigée** : un document qu'on compose est une carte de largeur de lecture, centrée, et ses
+  champs la remplissent. Un groupe de champs répété garde son cadre `nestedCardClass`.
 
 ## Brief du Master : une feuille de lignes, les dates bien visibles (Sacha, 21/12/2026)
 

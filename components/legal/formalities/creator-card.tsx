@@ -1,5 +1,7 @@
 "use client";
 
+import { nestedCardClass } from "@/components/ui/nested-card";
+import { cn } from "@/lib/utils";
 import { IconXmark } from "nucleo-sharp-essential";
 
 import { Field } from "@/components/auth/field";
@@ -84,9 +86,9 @@ export function CreatorCard({
   };
 
   return (
-    // No frame of its own (Sacha, 21/12/2026: a grey card inside the
-    // bulletin's card); the participants are set apart by space.
-    <div className="grid gap-4 sm:grid-cols-3">
+    // Its own tinted frame: without it one participant runs into the next
+    // (Sacha, 21/12/2026: « on se perd »).
+    <div className={cn(nestedCardClass, "grid gap-4 sm:grid-cols-3")}>
       <fieldset disabled={disabled} className="contents">
         <div className="flex flex-col gap-3 sm:col-span-3">
           {creator.main_artist && (

@@ -6,6 +6,8 @@ import { useEffect, useRef, useState } from "react";
 import { FieldError } from "@/components/auth/form-message";
 import { usePickerLoad } from "@/components/network/use-picker-load";
 import { Button } from "@/components/ui/button";
+import { nestedCardClass } from "@/components/ui/nested-card";
+import { cn } from "@/lib/utils";
 import { legalFormalities } from "@/lib/i18n/fr/legal-formalities";
 import type { Creator, Publisher } from "@/lib/legal/formalities/definition";
 import type { DossierErrors } from "@/lib/legal/formalities/field-errors";
@@ -198,7 +200,7 @@ export function PeopleEditor({
 
   if (part === "creators")
     return (
-      <div className="flex flex-col gap-8">
+      <div className="flex flex-col gap-4">
         {/* Where the shares come from, one grey line as every value PDS OS
             took (Sacha, 21/12/2026: good news in a warning box). */}
         {fromSplit && !disabled && (
@@ -250,7 +252,12 @@ export function PeopleEditor({
         {errors?.fields.publishers}
       </FieldError>
       {publishers.length === 0 && noPublisher && (
-        <div className="flex flex-wrap items-center justify-between gap-2">
+        <div
+          className={cn(
+            nestedCardClass,
+            "flex flex-wrap items-center justify-between gap-2",
+          )}
+        >
           <p className="text-sm font-medium">{t.publisher.noneChosen}</p>
           {!disabled && (
             <Button size="sm" variant="outline" onClick={addPublisher}>
