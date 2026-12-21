@@ -102,7 +102,11 @@ export function CheckLineRow({
       )}
     </span>
   ) : (
-    <StatusDot tone={editable ? "action" : "neutral"} label={t.toCheck} showLabel />
+    <StatusDot
+      tone={editable ? "action" : "neutral"}
+      label={t.toCheck}
+      showLabel
+    />
   );
   const frame = cn(
     "flex w-full flex-wrap items-center justify-between gap-x-3 gap-y-2 border-t border-dashed border-[color:var(--border-hairline)] px-1 py-2.5 text-left",
@@ -111,7 +115,10 @@ export function CheckLineRow({
 
   if (editable && open)
     return (
-      <div id={dossierAnchor(`check:${check.key}`)} className={cn(frame, "bg-[color:var(--surface-soft)] px-3")}>
+      <div
+        id={dossierAnchor(`check:${check.key}`)}
+        className={cn(frame, "bg-[color:var(--surface-soft)] px-3")}
+      >
         <span className="flex items-center gap-1">
           {label}
           <FactSourceHint label={hint} />
@@ -130,7 +137,14 @@ export function CheckLineRow({
               onChange={(e) => setNote(e.target.value)}
               error={missing ? t.noteRequired : undefined}
             />
-            <div className="flex flex-wrap gap-2">
+            <div className="flex flex-wrap justify-end gap-2">
+              <Button
+                size="sm"
+                variant="outline"
+                onClick={() => setNoting(false)}
+              >
+                {t.cancel}
+              </Button>
               <Button
                 size="sm"
                 disabled={submit.pending}
@@ -142,17 +156,23 @@ export function CheckLineRow({
               >
                 {t.save}
               </Button>
-              <Button size="sm" variant="outline" onClick={() => setNoting(false)}>
-                {t.cancel}
-              </Button>
             </div>
           </div>
         ) : (
           <span className="flex flex-wrap items-center gap-2">
-            <Button size="sm" disabled={submit.pending} onClick={() => record("compliant")}>
+            <Button
+              size="sm"
+              disabled={submit.pending}
+              onClick={() => record("compliant")}
+            >
               {c.results.compliant}
             </Button>
-            <Button size="sm" variant="outline" disabled={submit.pending} onClick={() => setNoting(true)}>
+            <Button
+              size="sm"
+              variant="outline"
+              disabled={submit.pending}
+              onClick={() => setNoting(true)}
+            >
               {c.results.non_compliant}
             </Button>
             <RowActions
@@ -189,7 +209,11 @@ export function CheckLineRow({
           </Button>
         )}
       </span>
-      {error && <span className="w-full text-body-sm font-semibold text-error">{error}</span>}
+      {error && (
+        <span className="w-full text-body-sm font-semibold text-error">
+          {error}
+        </span>
+      )}
     </div>
   );
 }

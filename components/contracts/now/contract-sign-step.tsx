@@ -118,12 +118,12 @@ function SignDateForm({
   const invalid = !day || day > today;
   if (received && !other && received <= today)
     return (
-      <div className="flex flex-wrap items-center gap-3">
-        <Button disabled={pending} onClick={() => onSign(received)}>
-          {t.signOn(formatDate(received))}
-        </Button>
+      <div className="flex flex-wrap items-center justify-end gap-3">
         <Button variant="outline" onClick={() => setOther(true)}>
           {t.otherDay}
+        </Button>
+        <Button disabled={pending} onClick={() => onSign(received)}>
+          {t.signOn(formatDate(received))}
         </Button>
       </div>
     );

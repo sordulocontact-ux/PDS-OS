@@ -75,7 +75,8 @@ export function PlancheBoard({
   onOpen?: (item: BoardItem) => void;
   onMove?: (item: BoardItem, to: BoardMove) => void;
   selectedKey?: string | null;
-  // Beside the scale (« + Action »).
+  // Beside the scale (« + Action »), at the height of « Planning | Liste »
+  // (a default-size button, Sacha 17/12/2026).
   action?: ReactNode;
   // Under « À dater » (what is missing, said at the sending).
   footer?: ReactNode;
@@ -218,7 +219,6 @@ export function PlancheBoard({
         <div className="flex flex-wrap items-center gap-2">
           {planning && zoomed && (
             <Button
-              size="sm"
               variant="outline"
               className={cn(auto && "max-sm:hidden")}
               onClick={fit}

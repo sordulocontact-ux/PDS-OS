@@ -123,7 +123,7 @@ export function BriefTalkView({
       intro={intro}
       lead={lead}
       initialKey={initialKey}
-      document={(open) => (
+      document={(open, modify) => (
         <FramingSheet
           model={model}
           questions={questions}
@@ -131,15 +131,15 @@ export function BriefTalkView({
           kind={kind}
           name={name}
           onOpen={open}
+          onEdit={modify}
           framed
         />
       )}
-      end={(modify) => (
+      end={() => (
         <BriefTalkSend
           projectId={projectId}
           validatorName={validatorName}
           resend={resend}
-          onModify={modify}
         />
       )}
     />

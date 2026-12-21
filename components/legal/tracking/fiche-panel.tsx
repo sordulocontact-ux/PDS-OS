@@ -4,73 +4,55 @@ import Link from "next/link";
 import type React from "react";
 import { useState, useTransition } from "react";
 
-import { ComplementRequest } from "@/components/legal/forms/complement-request";
 import { FicheAnswers } from "@/components/legal/tracking/fiche-answers";
+import { FicheCheck } from "@/components/legal/tracking/fiche-check";
+import { FicheFrame } from "@/components/legal/tracking/fiche-frame";
 import { FicheSend } from "@/components/legal/tracking/fiche-send";
 import { AddToNetworkButton } from "@/components/network/add-to-network-button";
-import { usePublishResult } from "@/components/shell/module/result-banner";
-import { Button } from "@/components/ui/button";
-import { FactRow, FactRows } from "@/components/ui/fact-row";
 import { toast } from "@/components/ui/toast";
 import { ToneCallout } from "@/components/ui/tone-callout";
 import { routes } from "@/lib/auth/redirects";
 import { legal } from "@/lib/i18n/fr/legal";
-import { legalDemarches } from "@/lib/i18n/fr/legal-demarches";
 import { legalForms } from "@/lib/i18n/fr/legal-forms";
-import { masterPage } from "@/lib/i18n/fr/master-page";
-import {
-  prepareLegalForm,
-  requestLegalFormComplement,
-  reviewLegalForm,
-} from "@/lib/legal/forms/actions";
-import { ficheMissing } from "@/lib/legal/forms/completeness";
-import { remindLegalForms } from "@/lib/legal/plan/actions";
+import { prepareLegalForm } from "@/lib/legal/forms/actions";
 import type { FormRow } from "@/lib/legal/forms/queries";
 import { missingLabels } from "@/lib/legal/forms/state";
+import type { Tone } from "@/lib/ui/state-tones";
+import { formatShortDay } from "@/lib/utils/day";
 import { formatInstant } from "@/lib/utils/instant";
-import type { WriteResult } from "@/lib/utils/write-result";
 
-const fr = { legal, legalDemarches, legalForms, masterPage };
-
-const muted =
-  "text-[length:var(--type-body-sm)] leading-[var(--type-body-sm-lh)] text-[color:var(--text-secondary)]";
+const fr = { legal, legalForms };
 
 /**
- * One person's fiche in their démarche, as the Master sends its package
- * (Sacha, 06/11/2026: « pas pro »; proto juridique-v3 `link`): what the
- * fiche already knows, then the e-mail PDS OS will send (`MailCard`) or,
- * without an address, the link to create; the private link kept visible
- * (`PrivateLinkCard`) while it waits; what the person filled in as fact
- * rows with their source, the corrections to check and the decision.
+ * One person's fiche in their démarche, as ONE card « Fiche de
+ * renseignements » (`FicheFrame`, proto validé par Sacha le 17/12/2026):
+ * to send, the e-mail PDS OS will send inside it (`MailCard bare`) or,
+ * without an address, the link to create; once sent, the link's row in the
+ * e-mail's place (`personLink`, bare); what the person filled in to check,
+ * the complement asked; validated, folded, its answers behind the chevron.
  */
 export function FichePanel({
   projectId,
   projectTitle = "",
   row,
+  badge = null,
   personLink,
 }: {
   projectId: string;
   // The e-mail's subject.
   projectTitle?: string;
   row: FormRow;
+  // Its state, after the card's name (the board's badge).
+  badge?: { tone: Tone; label: string } | null;
   // The person's page, THE link of the démarche (`PersonLink`, read on the
   // server): shown while the fiche is to send by hand or awaited.
   personLink?: React.ReactNode;
 }) {
   const t = fr.legalForms.page;
   const p = fr.legal.panels.fiche;
-  const w = fr.legalDemarches.work.waiting;
   const [pending, startTransition] = useTransition();
   const [message, setMessage] = useState<string>(t.emailed.body);
-  const publish = usePublishResult();
 
-  // A gesture that says what follows (JUR-04, JUR-06): the step's banner.
-  const decide = (action: () => Promise<WriteResult>) =>
-    startTransition(async () => {
-      const result = await action();
-      if (!result.ok) return void toast.error(result.error);
-      publish(result);
-    });
   // `send`: PDS OS e-mails it with the message; else only the link.
   const prepare = (send: boolean) =>
     startTransition(async () => {
@@ -88,9 +70,9 @@ export function FichePanel({
   // artist page, before any fiche.
   if (row.artistId)
     return (
-      <div className="flex flex-col items-start gap-3">
-        <p className={muted}>{t.notInNetwork(row.name)}</p>
+      <FicheFrame badge={badge}>
         <AddToNetworkButton
+          primary
           label={fr.legal.board.verbs.addToNetwork}
           action={{
             kind: "add_to_network",
@@ -100,37 +82,36 @@ export function FichePanel({
             artistId: row.artistId,
           }}
         />
-      </div>
+      </FicheFrame>
     );
 
   if (row.namesakeId)
     return (
-      <ToneCallout tone="warning">
-        {t.namesake}{" "}
-        <Link
-          // Its credit is linked where it is kept: the title's credits in
-          // the Catalogue (a collective has no État des lieux, 03/12/2026).
-          href={
-            row.masterIds[0]
-              ? routes.masterCredits(row.masterIds[0])
-              : routes.projectLegalStep(projectId, "inventory")
-          }
-          className="underline underline-offset-4"
-        >
-          {t.linkFirst}
-        </Link>
-      </ToneCallout>
+      <FicheFrame badge={badge}>
+        <ToneCallout tone="warning">
+          {t.namesake}{" "}
+          <Link
+            // Its credit is linked where it is kept: the title's credits in
+            // the Catalogue (a collective has no État des lieux, 03/12/2026).
+            href={
+              row.masterIds[0]
+                ? routes.masterCredits(row.masterIds[0])
+                : routes.projectLegalStep(projectId, "inventory")
+            }
+            className="underline underline-offset-4"
+          >
+            {t.linkFirst}
+          </Link>
+        </ToneCallout>
+      </FicheFrame>
     );
 
-  // Created, to send by hand: the person's page, then « Marquer la fiche
-  // comme envoyée » (the page holds the fiche) — only once that page has a
-  // real link (recette PDS MIC 3, 09; as `ContactLinkCard`, `canEdit &&
-  // link`): its card offers « Créer le lien » until then.
-  if (row.state === "link_generated")
-    return (
-      // The sentence that says it is under the step's title (`ficheLead`).
-      <div className="flex flex-col gap-3">{personLink}</div>
-    );
+  // Created, to send by hand, or awaited: the link's row in the e-mail's
+  // place (« Marquer la fiche comme envoyée » on it once it has a real
+  // link, recette PDS MIC 3, 09); « Relancer » is its own, never a second
+  // button above it (Sacha, 17/12/2026: « perdu »).
+  if (row.state === "link_generated" || row.state === "sent")
+    return <FicheFrame badge={badge}>{personLink}</FicheFrame>;
 
   if (
     row.state === "none" ||
@@ -138,12 +119,9 @@ export function FichePanel({
     row.state === "revoked"
   )
     return (
-      <div className="flex flex-col gap-3.5 modern:gap-4">
-        {/* No title of its own: the fiche's heading already names it, and
-            what is filled is visibly prefilled (Sacha, 27/11/2026). */}
-        <KnownRows row={row} />
+      <FicheFrame badge={badge} flush>
         {row.revokedReason && (
-          <ToneCallout tone="warning">
+          <ToneCallout tone="warning" className="mx-3.5 mt-3.5">
             {t.revokedWhy(row.revokedReason)}
           </ToneCallout>
         )}
@@ -156,37 +134,13 @@ export function FichePanel({
           onSend={() => prepare(true)}
           onLinkOnly={() => prepare(false)}
         />
-      </div>
-    );
-
-  // Awaited: whom it waits for is said once, by the step (StepWaiting,
-  // audit du 29/11/2026: twice), then « Relancer » in view, never only in
-  // the link's fold, then the link; when it was sent is in « Déjà fait ».
-  if (row.state === "sent")
-    return (
-      <div className="flex flex-col gap-3">
-        {row.contactId && row.canEmail && (
-          <Button
-            type="button"
-            variant="outline"
-            className="self-start"
-            disabled={pending}
-            aria-busy={pending || undefined}
-            onClick={() =>
-              decide(() => remindLegalForms(projectId, [row.contactId!]))
-            }
-          >
-            {pending ? w.reminding : w.remind}
-          </Button>
-        )}
-        {personLink}
-      </div>
+      </FicheFrame>
     );
 
   // A complement asked: the person answers on their link (JUR-06).
   if (row.state === "action_required" && row.complement)
     return (
-      <div className="flex flex-col gap-3.5 modern:gap-4">
+      <FicheFrame badge={badge}>
         <ToneCallout tone="info">
           {p.waitingComplement(
             row.name,
@@ -196,101 +150,33 @@ export function FichePanel({
         </ToneCallout>
         {personLink}
         <FicheAnswers row={row} />
-      </div>
+      </FicheFrame>
     );
 
-  // Received, to check (JUR-06): incomplete, it is asked again; complete,
-  // validated (its corrections accepted or not).
-  if (row.state === "action_required" && row.submission) {
-    const missing = ficheMissing(row.submission);
-    const corrections = Object.entries(row.submission.corrections);
-    const validate = (accept: boolean) =>
-      decide(() => reviewLegalForm(projectId, row.formId!, accept));
+  // Received, to check (JUR-06).
+  if (row.state === "action_required" && row.submission)
     return (
-      <div className="flex flex-col gap-3.5 modern:gap-4">
-        {/* Only what is new or changed, a correction with what it
-            replaces (audit du Juridique, lot 3). */}
-        <FicheAnswers row={row} check />
-        {missing.length > 0 ? (
-          <ComplementRequest
-            key={missing.join(",")}
-            name={row.name}
-            missing={missing}
-            emailed={row.canEmail}
-            onAsk={(note) =>
-              requestLegalFormComplement(projectId, row.formId!, note)
-            }
-          />
-        ) : (
-          <div className="flex flex-wrap gap-2">
-            <Button disabled={pending} onClick={() => validate(true)}>
-              {corrections.length > 0 ? t.validateCorrections : t.validate}
-            </Button>
-            {corrections.length > 0 && (
-              <Button
-                variant="outline"
-                disabled={pending}
-                onClick={() => validate(false)}
-              >
-                {t.keepOld}
-              </Button>
-            )}
-          </div>
-        )}
-      </div>
+      <FicheFrame badge={badge}>
+        <FicheCheck
+          projectId={projectId}
+          row={{ ...row, submission: row.submission }}
+        />
+      </FicheFrame>
     );
-  }
 
+  // Validated: « Validée le 17/12 », folded, its answers behind the
+  // chevron (its data are on their contact of the Réseau).
   return (
-    <div className="flex flex-col gap-3.5 modern:gap-4">
-      <ToneCallout tone="success">
-        <span className="font-medium">{p.complete}</span> — {p.completeBody}
-      </ToneCallout>
+    <FicheFrame
+      folded
+      badge={{
+        tone: "success",
+        label: row.since
+          ? p.validatedOn(formatShortDay(row.since, { bare: true }))
+          : p.complete,
+      }}
+    >
       <FicheAnswers row={row} />
-    </div>
-  );
-}
-
-/** What the fiche already knows of the person, each with its source:
- * they confirm it rather than type it (rule 20). */
-function KnownRows({ row }: { row: FormRow }) {
-  const p = fr.legal.panels.fiche;
-  const roles = row.creditRoles
-    .map((role) => fr.masterPage.credits.roles[role])
-    .join(", ");
-  return (
-    <FactRows>
-      {roles && (
-        <FactRow
-          icon="role"
-          label={p.roles}
-          value={roles}
-          source={p.fromCredits}
-        />
-      )}
-      {row.performer ? (
-        <FactRow
-          icon="artist"
-          label={p.artistName}
-          value={row.performer.name}
-          source={p.fromArtist}
-        />
-      ) : (
-        <FactRow
-          icon="person"
-          label={p.creditName}
-          value={row.name}
-          source={p.fromCredits}
-        />
-      )}
-      {row.email && (
-        <FactRow
-          icon="email"
-          label={fr.legalForms.fields.email}
-          value={row.email}
-          source={p.fromNetwork}
-        />
-      )}
-    </FactRows>
+    </FicheFrame>
   );
 }

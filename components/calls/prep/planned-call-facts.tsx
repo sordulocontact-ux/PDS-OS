@@ -20,9 +20,12 @@ export function PlannedCallFacts({
   goal,
   waiting,
   action,
+  join,
   bare = false,
 }: {
   call: PlannedCall;
+  // « Rejoindre », beside the video link (CallPlanBlock `join`).
+  join?: React.ReactNode;
   // The objective, when the module keeps it (framing_calls.purpose).
   goal?: string | null;
   waiting?: { name: string; what: string } | null;
@@ -41,6 +44,7 @@ export function PlannedCallFacts({
         people={call.people}
         agenda={call.agenda.map((point) => point.topic)}
         goal={goal}
+        join={join}
         bare={bare}
       />
       {waiting ? (

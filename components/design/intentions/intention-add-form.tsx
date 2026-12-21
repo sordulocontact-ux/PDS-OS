@@ -87,12 +87,12 @@ export function IntentionAddForm({
           {missing ? t.required : (error ?? undefined)}
         </FieldError>
       </div>
-      <div className="flex flex-wrap gap-2">
+      <div className="flex flex-wrap justify-end gap-2">
+        <Button type="button" variant="outline" size="sm" onClick={close}>
+          {t.cancel}
+        </Button>
         <Button type="submit" size="sm" disabled={pending} aria-busy={pending}>
           {t.submit}
-        </Button>
-        <Button type="button" variant="ghost" size="sm" onClick={close}>
-          {t.cancel}
         </Button>
       </div>
     </form>

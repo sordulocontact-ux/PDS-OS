@@ -87,11 +87,7 @@ export function PointCards({
       <CardTabDetail
         tabKey={c.key}
         label={c.name}
-        close={
-          closeHref && !readOnly
-            ? { href: closeHref, label: t.close(c.name) }
-            : null
-        }
+        // No × (Sacha, 17/12/2026): the open card itself and Échap close it.
         className="px-6 pt-5 pb-6 max-sm:p-4"
       >
         {children}

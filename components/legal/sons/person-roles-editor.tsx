@@ -14,24 +14,33 @@ const fr = { legalCollective };
 
 /**
  * The controls of a person's open card (« Questions sur les sons »): a
- * person just added is chosen first in the Réseau (PersonPickerField,
- * created in a modal if new; their Réseau roles pre-tick the chips), then
- * their roles to tick, « Retirer de ce son » or « de ce titre » (never the
- * main artist) and
- * « Enregistrer ». `error`: from the first try only.
+ * person just added is chosen in the Réseau (PersonPickerField, created in
+ * a modal if new; their Réseau roles pre-tick the chips), the field staying
+ * to change the choice until « Enregistrer » puts them on the line (Sacha,
+ * 17/12/2026); then their roles to tick. At the foot, the app's order:
+ * « Retirer … » apart on the left (never the main artist, never a person
+ * just added), « Annuler » then « Enregistrer » on the right. `error`: from
+ * the first try only.
  */
 export function PersonRolesEditor({
   person,
   error,
   errorId,
   onChange,
+  fresh,
+  suggestIds,
   onSave,
+  onCancel,
   onRemove,
   load,
   removeLabel,
   choices,
 }: {
   person: SonPerson;
+  // Just added: chosen here, not on the line yet.
+  fresh: boolean;
+  // The son's people, listed first in the field.
+  suggestIds?: readonly string[];
   // The roles to tick (a question's family); all the credit roles when absent.
   choices?: readonly ContributorRole[];
   // « Retirer de ce son » / « Retirer de ce titre » (DossierNoun).
@@ -40,6 +49,7 @@ export function PersonRolesEditor({
   errorId: string;
   onChange: (person: SonPerson) => void;
   onSave: () => void;
+  onCancel: () => void;
   onRemove: () => void;
   load: (fresh?: boolean) => Promise<NetworkPersonOption[]>;
 }) {
@@ -51,17 +61,18 @@ export function PersonRolesEditor({
         ? person.roles.filter((r) => r !== role)
         : [...person.roles, role],
     });
-  const choose = !person.name.trim() && person.kind === "added";
+  const choose = fresh && person.kind === "added";
   return (
     <div className="flex min-w-0 flex-col gap-3">
       {choose && (
         <ContributorPersonField
-          defaultName={null}
-          defaultContactId={null}
+          defaultName={person.name.trim() || null}
+          defaultContactId={person.contactId}
           roles={person.roles}
           load={load}
           fieldPrefix={`${person.key}-`}
           error={error}
+          suggestIds={suggestIds}
           onPick={(option, name) =>
             onChange({
               ...person,
@@ -93,15 +104,20 @@ export function PersonRolesEditor({
         ))}
       </div>
       {!choose && <FieldError id={errorId}>{error}</FieldError>}
-      <div className="flex flex-wrap gap-2">
-        {person.kind !== "main" && (
-          <Button type="button" variant="outline" size="sm" onClick={onRemove}>
+      <div className="flex flex-wrap items-center gap-2">
+        {!fresh && person.kind !== "main" && (
+          <Button type="button" variant="ghost" size="sm" onClick={onRemove}>
             {removeLabel}
           </Button>
         )}
-        <Button type="button" size="sm" onClick={onSave}>
-          {t.save}
-        </Button>
+        <span className="ml-auto flex flex-wrap gap-2">
+          <Button type="button" variant="outline" size="sm" onClick={onCancel}>
+            {t.cancel}
+          </Button>
+          <Button type="button" size="sm" onClick={onSave}>
+            {t.save}
+          </Button>
+        </span>
       </div>
     </div>
   );

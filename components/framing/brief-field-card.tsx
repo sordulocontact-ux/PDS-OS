@@ -73,22 +73,22 @@ export function BriefFieldCard({
             rows={3}
             autoFocus
           />
-          <div className="flex gap-2">
+          <div className="flex justify-end gap-2">
+            <Button
+              type="button"
+              size="sm"
+              variant="outline"
+              onClick={() => setEditing(false)}
+              disabled={pending}
+            >
+              {t.actions.cancel}
+            </Button>
             <Button
               type="submit"
               size="sm"
               disabled={pending || draft.trim() === ""}
             >
               {t.actions.save}
-            </Button>
-            <Button
-              type="button"
-              size="sm"
-              variant="ghost"
-              onClick={() => setEditing(false)}
-              disabled={pending}
-            >
-              {t.actions.cancel}
             </Button>
           </div>
         </form>

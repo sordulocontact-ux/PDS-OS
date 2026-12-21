@@ -43,7 +43,10 @@ export function DesktopSignedOut() {
   return (
     <FloatingCard window="recorder" variant="card">
       <p className="text-sm">{t.signedOut}</p>
-      <div className="flex gap-2">
+      <div className="flex justify-end gap-2">
+        <Button size="sm" variant="outline" onClick={close}>
+          {t.close}
+        </Button>
         <Button
           size="sm"
           onClick={() => {
@@ -52,9 +55,6 @@ export function DesktopSignedOut() {
           }}
         >
           {t.openApp}
-        </Button>
-        <Button size="sm" variant="outline" onClick={close}>
-          {t.close}
         </Button>
       </div>
     </FloatingCard>

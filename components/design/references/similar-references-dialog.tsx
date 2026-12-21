@@ -184,7 +184,7 @@ function SimilarSearchBody({
       )}
 
       {state.error && <FormMessage kind="error">{state.error}</FormMessage>}
-      {/* The main button first, on the left (DialogFormActions); absent
+      {/* « Annuler » then the main button, on the right (DialogFormActions); absent
           while there is nothing to start from, which it cannot say. */}
       <div className="flex flex-col gap-2 sm:flex-row sm:flex-wrap sm:items-center">
         {startable && (

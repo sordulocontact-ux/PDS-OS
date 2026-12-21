@@ -21,12 +21,14 @@ export function MarketingSheet({
   cover,
   name,
   onOpen,
+  onEdit,
   framed,
 }: {
   brief: BriefData;
   cover: React.ReactNode;
   name: string;
   onOpen?: (key: string) => void;
+  onEdit?: () => void;
   framed?: boolean;
 }) {
   const facts = decidedFacts(brief);
@@ -64,6 +66,7 @@ export function MarketingSheet({
           items,
         }))}
       onOpen={onOpen}
+      onEdit={onEdit}
       framed={framed}
     />
   );

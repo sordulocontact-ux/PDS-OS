@@ -130,18 +130,7 @@ export function MeetingSummaryBlock({
           </div>
         </DocumentCard>
         {error && <FormMessage kind="error">{error}</FormMessage>}
-        <div className="flex flex-col gap-2 sm:flex-row">
-          <Button
-            type="button"
-            disabled={pending}
-            aria-busy={pending || undefined}
-            onClick={() => {
-              setTried(true);
-              if (text.trim()) run(() => sendMeetingSummary({ callId, text }));
-            }}
-          >
-            {pending ? t.sending : t.send}
-          </Button>
+        <div className="flex flex-col-reverse gap-2 sm:flex-row sm:justify-end">
           {!last && skipHref && (
             <ViewLink
               href={skipHref}
@@ -153,12 +142,23 @@ export function MeetingSummaryBlock({
           {last && (
             <Button
               type="button"
-              variant="ghost"
+              variant="outline"
               onClick={() => setEditing(false)}
             >
               {t.cancel}
             </Button>
           )}
+          <Button
+            type="button"
+            disabled={pending}
+            aria-busy={pending || undefined}
+            onClick={() => {
+              setTried(true);
+              if (text.trim()) run(() => sendMeetingSummary({ callId, text }));
+            }}
+          >
+            {pending ? t.sending : t.send}
+          </Button>
         </div>
       </div>
     );

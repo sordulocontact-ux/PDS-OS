@@ -68,17 +68,17 @@ export function NowTools({
           required
           error={missing ? fr.activationJourney.errors.why : undefined}
         />
-        <div className="flex flex-wrap gap-2">
-          <Button type="submit" size="sm" disabled={pending}>
-            {t.mark}
-          </Button>
+        <div className="flex flex-wrap justify-end gap-2">
           <Button
             type="button"
             size="sm"
-            variant="ghost"
+            variant="outline"
             onClick={() => setAsking(false)}
           >
             {t.cancel}
+          </Button>
+          <Button type="submit" size="sm" disabled={pending}>
+            {t.mark}
           </Button>
         </div>
         {error && <FormMessage kind="error">{error}</FormMessage>}

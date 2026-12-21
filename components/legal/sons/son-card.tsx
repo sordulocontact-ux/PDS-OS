@@ -28,7 +28,8 @@ export const addSlotId = (masterId: string, line: SonLineId) =>
   cardId("sons-add", masterId, line);
 
 /** The person open on a son, and the line it was opened from. */
-export type OpenLine = { key: string; line: SonLineId };
+// `fresh`: a person just added, off the line until « Enregistrer ».
+export type OpenLine = { key: string; line: SonLineId; fresh: boolean };
 
 /**
  * A son of « Questions sur les sons » (Sacha, 17/12/2026, proto
@@ -46,6 +47,7 @@ export function SonCard({
   errors,
   onOpen,
   onClose,
+  onCancel,
   onSave,
   onChange,
   onAdd,
@@ -61,6 +63,8 @@ export function SonCard({
   onOpen: (key: string, line: SonLineId) => void;
   // After « Retirer … »: nothing open, the focus on the line's add.
   onClose: () => void;
+  // « Annuler »: the person as they were, or gone if just added.
+  onCancel: () => void;
   onSave: () => void;
   onChange: (people: SonPerson[]) => void;
   onAdd: (line: SonLineId) => void;
@@ -74,6 +78,11 @@ export function SonCard({
       ),
     );
   const people = son.people.filter((person) => !person.removed);
+  // Whom a person added here most likely is: someone already on the son
+  // (« feat. Aya Nour » writing her verse), first in the field.
+  const onSon = [
+    ...new Set(people.flatMap((p) => (p.contactId ? [p.contactId] : []))),
+  ];
   const guests = people
     .filter((p) => p.kind === "guest")
     .map((p) => p.name)
@@ -128,6 +137,7 @@ export function SonCard({
           title={t.lines[line]}
           people={onLine}
           openKey={open?.line === line ? open.key : null}
+          freshKey={open?.fresh ? open.key : null}
           editable={editable}
           errors={lineErrors(onLine)}
           personId={(key) => cardId("sons-person", son.masterId, key)}
@@ -139,6 +149,8 @@ export function SonCard({
             <SonLineEditor
               person={person}
               line={line}
+              fresh={open?.fresh === true && open.key === person.key}
+              suggestIds={onSon}
               error={errorOf(person.key)}
               errorId={`${cardId("sons-person", son.masterId, person.key)}-error`}
               removeLabel={
@@ -148,6 +160,7 @@ export function SonCard({
               }
               onChange={(next) => set(person.key, next)}
               onSave={onSave}
+              onCancel={onCancel}
               onRemove={() => remove(person, line)}
               load={load}
             />

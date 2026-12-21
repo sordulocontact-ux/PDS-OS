@@ -523,19 +523,19 @@ function Suggestions({
         ))}
       </div>
       {editable && (
-        <div className="flex flex-wrap gap-2">
+        <div className="flex flex-wrap justify-end gap-2">
+          <Button
+            variant="outline"
+            disabled={pending}
+            onClick={() => run(() => dismissHelp(projectId, questionKey))}
+          >
+            {t.dismiss}
+          </Button>
           <Button
             disabled={pending || picked === null}
             onClick={() => picked && onPick(picked)}
           >
             {t.choose}
-          </Button>
-          <Button
-            variant="ghost"
-            disabled={pending}
-            onClick={() => run(() => dismissHelp(projectId, questionKey))}
-          >
-            {t.dismiss}
           </Button>
         </div>
       )}

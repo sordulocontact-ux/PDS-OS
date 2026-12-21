@@ -17,15 +17,19 @@ import { Lines } from "./tiles-recap";
  */
 export function TilesDecided({
   preface,
+  bar,
   onDone,
   w,
 }: {
   preface: NonNullable<BriefTalkProps["preface"]>;
+  // The bar of segments: this screen is one of the way (Sacha 17/12/2026).
+  bar: React.ReactNode;
   onDone: () => void;
   w: TalkWords;
 }) {
   return (
     <div className="flex flex-col gap-6">
+      {bar}
       <h2 className="text-display-md text-balance">
         {preface.title.replace(/\s*:$/, "")}
       </h2>

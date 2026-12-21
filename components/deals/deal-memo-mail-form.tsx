@@ -6,20 +6,29 @@ import { Field } from "@/components/auth/field";
 import { FormMessage } from "@/components/auth/form-message";
 import { TextareaField } from "@/components/auth/textarea-field";
 import { MemoPdfLink } from "@/components/deals/deal-memo-doc";
+import { OptionSelect } from "@/components/projects/option-select";
 import { DealMemoOtherForm } from "@/components/deals/deal-memo-other-form";
 import { MEMO_MAIL_IDS, useMemoMail } from "@/components/deals/use-memo-mail";
 import { Button } from "@/components/ui/button";
-import { CheckboxField } from "@/components/ui/checkbox-field";
 import { DialogButton } from "@/components/ui/dialog-button";
 import { DocumentCard } from "@/components/ui/document-card";
 import { FactRow, FactRows } from "@/components/ui/fact-row";
-import { Label } from "@/components/ui/label";
 import type { MemoMailDraft } from "@/lib/deals/memo-mail-draft";
+import { REMINDER_RHYTHMS } from "@/lib/deals/memo-reminders";
 import { dealMemos } from "@/lib/i18n/fr/deal-memos";
 import { mail } from "@/lib/i18n/fr/mail";
 
 const fr = { dealMemos, mail };
 const t = fr.dealMemos.circuit;
+
+// « Relance »: none, then the rhythms in their order.
+const NONE = "none";
+const reminderItems: Record<string, string> = {
+  [NONE]: t.mail.noReminder,
+  ...Object.fromEntries(
+    REMINDER_RHYTHMS.map((hours) => [String(hours), t.mail.rhythms[hours]]),
+  ),
+};
 
 const person = (p: { name: string; email: string }) =>
   p.name && p.name !== p.email ? `${p.name} · ${p.email}` : p.email;
@@ -29,8 +38,9 @@ const person = (p: { name: string; email: string }) =>
  * « Parcours d'un deal » v5, `mailBlock`; docs/VISION-UX.md rule 19): the
  * e-mail PDS OS sends from po@, written right here — « À » the deal's
  * contact (Réseau), « Cc » its negotiator, the memo's PDF joined (« Voir le
- * PDF »), the subject and the message to change, « Relance » « Chaque jour à
- * 10 h » ticked — then « Envoyer », or « Je l'ai envoyé autrement » (its
+ * PDF » beside its name), the subject and the message to change, « Relance »
+ * as a rhythm (every day at 10 h by default, every 5 h, 2 or 3 days, a week,
+ * or none: Sacha 17/12/2026) — then « Envoyer », or « Je l'ai envoyé autrement » (its
  * fiche). « À » is the known address, always editable, empty when none is
  * known (Sacha 02/12/2026); « Cc » is read again by the action. Sent to an
  * address the deal did not know: « Enregistrer … dans le deal ? » follows
@@ -120,7 +130,7 @@ export function DealMemoMailForm({
             maxLength={320}
             value={values.email}
             onChange={(event) => set.email(event.target.value)}
-            hint={mail.recipientHint}
+            placeholder={t.mail.toPlaceholder(mail.recipient)}
             error={missing.to}
           />
         </div>
@@ -128,11 +138,17 @@ export function DealMemoMailForm({
           {draft.cc && (
             <FactRow label={t.mail.cc} value={person(draft.cc)} source={null} />
           )}
+          {/* « Voir le PDF » beside its name, not at the far right (Sacha
+              17/12/2026). */}
           <FactRow
             label={t.mail.attachment}
-            value={draft.attachment}
+            value={
+              <span className="flex flex-wrap items-center gap-3">
+                {draft.attachment}
+                {pdf && <MemoPdfLink pdf={pdf} />}
+              </span>
+            }
             source={null}
-            side={pdf && <MemoPdfLink pdf={pdf} />}
           />
         </FactRows>
         <div className="flex flex-col gap-4 px-3.5 pt-1 pb-3.5">
@@ -157,16 +173,16 @@ export function DealMemoMailForm({
             onChange={(event) => set.message(event.target.value)}
             error={missing.message}
           />
-          <div className="flex flex-col gap-1.5">
-            {/* Its title, as the fields' labels; the box says the rest. */}
-            <Label aria-hidden>{t.mail.reminders}</Label>
-            <CheckboxField
-              name="reminders"
-              label={t.mail.daily}
-              checked={values.reminders}
-              onChange={mail.setReminders}
-            />
-          </div>
+          <OptionSelect
+            id={MEMO_MAIL_IDS.reminders}
+            name="reminders"
+            label={t.mail.reminders}
+            items={reminderItems}
+            defaultValue={String(values.reminderEvery ?? NONE)}
+            onValueChange={(value) =>
+              mail.setReminderEvery(value === NONE ? null : Number(value))
+            }
+          />
         </div>
       </DocumentCard>
       {error && <FormMessage kind="error">{error}</FormMessage>}

@@ -6,12 +6,13 @@ import type {
 import { SourceChooser } from "./source-chooser";
 import { SourceImport } from "./source-import";
 import { ReopenedLine } from "./source-received";
+import { masterReceived } from "@/lib/i18n/fr/master-received";
 import { masterSource } from "@/lib/i18n/fr/master-source";
 
 import { SourceStart } from "./source-start";
 import type { SourceListItem } from "./source-title-list";
 
-const fr = { masterSource };
+const fr = { masterReceived, masterSource };
 
 /** The title the step shows: the one in the URL, else the first still to
  * confirm or without a file, else the first whose vocals are awaited, else
@@ -85,12 +86,18 @@ export function SourceLead({
 }) {
   const empty = title.candidates.length === 0 && !title.existingMix;
   const label = sourceTitleLabel(title, list);
+  // A reopened step already says where the title starts again.
+  const canChoose = view.canConfirm && !title.status.reopened;
   return (
     <SourceFrame>
-      {/* The gesture said first, as a title (audit du 04/12/2026, M-B3). */}
+      {/* The gesture said first, as a title (audit du 04/12/2026, M-B3).
+       * With no audio, the question is the title: the import follows the
+       * answer (Sacha, 17/12/2026). */}
       <h2 className="text-body-lg font-semibold text-balance">
         {empty
-          ? fr.masterSource.lead.start(label)
+          ? canChoose
+            ? fr.masterReceived.start.legend(label)
+            : fr.masterSource.lead.start(label)
           : title.existingMix
             ? fr.masterSource.lead.mix(label)
             : fr.masterSource.lead.confirm(label)}
@@ -102,8 +109,8 @@ export function SourceLead({
           masterId={title.id}
           title={label}
           start={title.status.start}
-          // A reopened step already says where the title starts again.
-          canChoose={view.canConfirm && !title.status.reopened}
+          canChoose={canChoose}
+          titled
           organizationId={view.organizationId}
         />
       ) : (

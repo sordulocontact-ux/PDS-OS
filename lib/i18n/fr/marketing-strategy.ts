@@ -4,7 +4,6 @@
 export const marketingStrategy = {
   title: "Stratégie",
   back: "Retour à la Stratégie",
-  frieze: "Étapes de la Stratégie",
   direction: "la direction",
   points: { start: "Démarrer", brief: "Brief de sortie" },
   todo: {
@@ -14,6 +13,8 @@ export const marketingStrategy = {
     validate: "Valider la stratégie",
   },
   start: {
+    // The first screen of the Stratégie (Sacha 17/12/2026).
+    ask: "Comment voulez-vous commencer ?",
     exchange: "Préparer un échange",
     direct: "Commencer directement",
     departure: "Départ",
@@ -47,7 +48,8 @@ export const marketingStrategy = {
       framingObjective: "Brief de cadrage › Objectif",
       releases: "Sorties",
     },
-    exchange: (day: string, quote: string) => `Échange du ${day} : « ${quote} »`,
+    exchange: (day: string, quote: string) =>
+      `Échange du ${day} : « ${quote} »`,
     // Under the envelope, its one « reste » (restOf).
     rest: (amount: string) => `Reste ${amount}`,
     restLabel: "Part de l'enveloppe déjà prévue",
@@ -64,8 +66,7 @@ export const marketingStrategy = {
     audience: "Dites à qui s'adresse la sortie.",
     actions: "Ajoutez au moins une action.",
     name: "Nommez l'action.",
-    typeLocked:
-      "Cette action a commencé : son type ne change plus.",
+    typeLocked: "Cette action a commencé : son type ne change plus.",
     proposals: (n: number) =>
       n === 1
         ? "Gardez ou retirez la proposition de PO."
@@ -108,7 +109,8 @@ export const marketingStrategy = {
         : `Stratégie validée. Les ${n} actions sont dans le rétroplanning.`,
     asked: "Modification demandée.",
   },
-  sent: (name: string) => `Brief envoyé. En attente de ${name} : valider la stratégie.`,
+  sent: (name: string) =>
+    `Brief envoyé. En attente de ${name} : valider la stratégie.`,
   note: (name: string, text: string) =>
     `${name} (demander une modification) : « ${text} »`,
   export: "Exporter en PDF",

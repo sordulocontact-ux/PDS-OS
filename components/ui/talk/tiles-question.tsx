@@ -3,7 +3,6 @@
 import { useEffect, useId, useRef } from "react";
 
 import { AnswerTiles, TILE } from "@/components/ui/answer-tiles";
-import { isAsked } from "@/lib/brief-talk/engine";
 import type { TalkQuestion } from "@/lib/brief-talk/types";
 import type { TalkWords } from "@/lib/i18n/fr/brief-talk";
 import { cn } from "@/lib/utils";
@@ -11,7 +10,6 @@ import { cn } from "@/lib/utils";
 import type { TalkScreen } from "./brief-talk-props";
 import { TilesActions } from "./tiles-actions";
 import { TilesField } from "./tiles-field";
-import { TilesProgress } from "./tiles-progress";
 import { tileIcon } from "./tile-icon";
 import type { Talk } from "./use-talk";
 import { useTilesStep } from "./use-tiles-step";
@@ -23,8 +21,9 @@ import { useTilesStep } from "./use-tiles-step";
  * the row « ‹ Précédente » · « Passer » · « Continuer ». A question in
  * steps (the measure, the deadline) shows its steps on the same screen,
  * one after the other, with their mark. A question the brief shows itself
- * (`screen`, the Brief de sortie's rétroplanning) keeps the bar, the
- * title and the row, but its content replaces the answers: no « Passer »
+ * (`screen`, the Brief de sortie's rétroplanning: the Planche, at the
+ * column's width) keeps the bar, the title and the row, its content
+ * replacing the answers: no « Passer »
  * (the send needs it), no key of the screen (its own content has them),
  * « Continuer » after the screen's `check`.
  */
@@ -32,6 +31,7 @@ export function TilesQuestion({
   talk,
   q,
   screen,
+  bar,
   focus = true,
   before,
   w,
@@ -39,6 +39,8 @@ export function TilesQuestion({
   talk: Talk;
   q: TalkQuestion;
   screen?: TalkScreen;
+  // The bar of segments (tilesBar), shown while the question is counted.
+  bar: React.ReactNode;
   // False for the screen a page opens on when it is not framed on opening
   // (the Brief de sortie): the page stays at its top.
   focus?: boolean;
@@ -133,20 +135,7 @@ export function TilesQuestion({
         proceed();
       }}
     >
-      {counted && (
-        <TilesProgress
-          list={state.list.map((x) => ({
-            key: x.key,
-            topic: x.topic,
-            done: isAsked(x),
-            // Where the conversation is: back to it from an earlier one.
-            open: x === state.current,
-          }))}
-          current={q.key}
-          label={w.tiles.progress}
-          onGo={talk.goTo}
-        />
-      )}
+      {counted && bar}
       <div className="flex flex-col gap-0.5" aria-live="polite">
         <h2 className="text-display-md text-balance">{m.title}</h2>
         {m.example && (
@@ -173,18 +162,7 @@ export function TilesQuestion({
         )}
       </div>
       <div className="flex flex-col gap-2">
-      {screen &&
-        (screen.wide ? (
-          // Across the page (the Planche needs its days), the bar, the title
-          // and the row staying in the column (Sacha 16/12/2026: « la
-          // progress bar, je veux qu'elle ait la même taille tout le
-          // temps »): the column is centred in BriefTalkTiles' container.
-          <div className="ml-[calc(50%-50cqw)] w-[100cqw] max-w-none">
-            {screen.body}
-          </div>
-        ) : (
-          screen.body
-        ))}
+      {screen?.body}
       {!screen && rows.length > 0 && (
         <AnswerTiles
           label={m.title}

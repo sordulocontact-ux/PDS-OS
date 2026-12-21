@@ -77,12 +77,23 @@ export function AnswerLine({
           name={`answer-source-${kind}`}
           label={fr.distribution.tracking.source}
           items={fr.distribution.tracking.sources}
-          onValueChange={(value) => setSource(isDeclarationSource(value) ? value : "")}
+          onValueChange={(value) =>
+            setSource(isDeclarationSource(value) ? value : "")
+          }
         />
       </div>
-      <ProofPick label={t.proof} drop={t.proofDrop} hint={t.proofHint} file={file} onFile={setFile} />
+      <ProofPick
+        label={t.proof}
+        drop={t.proofDrop}
+        hint={t.proofHint}
+        file={file}
+        onFile={setFile}
+      />
       <FormMessage kind="error">{submit.error}</FormMessage>
-      <div className="flex flex-wrap gap-2">
+      <div className="flex flex-wrap justify-end gap-2">
+        <Button size="sm" variant="outline" onClick={() => setOpen(false)}>
+          {fr.distributionJourney.params.cancel}
+        </Button>
         <Button
           size="sm"
           disabled={submit.pending}
@@ -91,7 +102,11 @@ export function AnswerLine({
             submit.run(async () => {
               let proof = { path: "", name: "" };
               if (file) {
-                const up = await uploadProof({ organizationId, projectId, file });
+                const up = await uploadProof({
+                  organizationId,
+                  projectId,
+                  file,
+                });
                 if ("error" in up) return { ok: false, error: up.error };
                 proof = up;
               }
@@ -99,7 +114,14 @@ export function AnswerLine({
                 projectId,
                 releaseId,
                 source,
-                items: [{ kind, declaredOn: date || today, proofPath: proof.path, proofName: proof.name }],
+                items: [
+                  {
+                    kind,
+                    declaredOn: date || today,
+                    proofPath: proof.path,
+                    proofName: proof.name,
+                  },
+                ],
               });
               if (!result.ok && proof.path) await removeProof(proof.path);
               return result;
@@ -107,9 +129,6 @@ export function AnswerLine({
           }
         >
           {o.save}
-        </Button>
-        <Button size="sm" variant="outline" onClick={() => setOpen(false)}>
-          {fr.distributionJourney.params.cancel}
         </Button>
       </div>
     </li>

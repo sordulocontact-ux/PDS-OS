@@ -43,7 +43,10 @@ const fr = {
 };
 
 /**
- * One person's contract in their démarche (proto « Projet complet »): once
+ * One person's contract in their démarche, as ONE card « Contrat » (proto
+ * validé par Sacha le 17/12/2026: its state, its « ⋯ » `menu`, its text,
+ * then every gesture of the moment under it — never a block beside it).
+ * Once
  * generated, the document in head of the card at every step that follows
  * (name, version, « Voir le PDF », its values with their source, « Changé
  * depuis la v1 »); read and submitted — a clause changed in place, the
@@ -61,6 +64,7 @@ export function ContractPanel({
   invoice,
   draft = null,
   personLink,
+  menu,
   direction = fr.legalDemarches.direction,
 }: {
   projectId: string;
@@ -77,6 +81,8 @@ export function ContractPanel({
   personLink?: ReactNode;
   // Who signs for PDS (« Claire Morel », else « la direction »).
   direction?: string;
+  // The card's « ⋯ » (CardMenu).
+  menu?: ReactNode;
 }) {
   const t = fr.legal.panels.contract;
   const d = fr.legalDocuments.contract;
@@ -101,7 +107,10 @@ export function ContractPanel({
   // contrat » under it any more (Sacha, 06/11/2026).
   const fix = contractFix(row, projectId);
   // The document in head, from its generation on (rule 18).
-  const documentCard = (footer?: ReactNode, folded = false) =>
+  const documentCard = (
+    footer?: ReactNode,
+    { textless = false, flush = false } = {},
+  ) =>
     card && (
       <ContractDocumentCard
         row={row}
@@ -109,7 +118,9 @@ export function ContractPanel({
         fix={fix}
         proof={proof}
         footer={footer}
-        folded={folded}
+        textless={textless}
+        flushFooter={flush}
+        menu={menu}
       />
     );
   // A guest artist whose accord is awaited (§ 3.5 of Ibé's 18/11/2026): the
@@ -128,31 +139,38 @@ export function ContractPanel({
       </Link>
     </ToneCallout>
   );
-  const toGenerate = (
-    <>
-      {awaiting}
-      <ContractDocumentCard
-        row={row}
-        data={null}
-        fix={fix}
-        fee={
-          row.contract
-            ? undefined
-            : {
-                value: row.proposal.feeCents
-                  ? amountInput(row.proposal.feeCents)
-                  : "",
-                onSave: (value) => saveAgreementFee(projectId, row.key, value),
-              }
-        }
-        write={
-          row.contract || !row.needId
-            ? undefined
-            : (field, value) =>
-                saveAgreementValue({ projectId, key: row.key, field, value })
-        }
-      />
-    </>
+  const toGenerate = (footer?: ReactNode) => (
+    <ContractDocumentCard
+      row={row}
+      data={null}
+      fix={fix}
+      menu={menu}
+      // The fee in its place in the text; changed from « ⋯ » too.
+      fee={
+        row.contract
+          ? undefined
+          : {
+              value: row.proposal.feeCents
+                ? amountInput(row.proposal.feeCents)
+                : "",
+              onSave: (value) => saveAgreementFee(projectId, row.key, value),
+            }
+      }
+      write={
+        row.contract || !row.needId
+          ? undefined
+          : (field, value) =>
+              saveAgreementValue({ projectId, key: row.key, field, value })
+      }
+      footer={
+        awaiting || footer ? (
+          <>
+            {awaiting}
+            {footer}
+          </>
+        ) : undefined
+      }
+    />
   );
 
   switch (row.state) {
@@ -174,28 +192,27 @@ export function ContractPanel({
       );
     // What is missing, each value at its source (its card's rows).
     case "needs_info":
-      return toGenerate;
+      return toGenerate();
     case "ready_to_generate":
       // Only on abandoned titles: nothing to draft (the démarche is
       // struck out, « Le titre est abandonné »).
-      if (row.awaitingAgreement || row.onlyAbandoned) return toGenerate;
-      return (
-        <>
-          {toGenerate}
-          <Button
-            className="self-start"
-            disabled={pending}
-            aria-busy={pending || undefined}
-            onClick={() =>
-              run(() => generateLegalContract(projectId, row.needId!))
-            }
-          >
-            {fr.legalContracts.agreements.generate}
-          </Button>
-        </>
+      if (row.awaitingAgreement || row.onlyAbandoned) return toGenerate();
+      return toGenerate(
+        <Button
+          className="self-start"
+          disabled={pending}
+          aria-busy={pending || undefined}
+          onClick={() =>
+            run(() => generateLegalContract(projectId, row.needId!))
+          }
+        >
+          {fr.legalContracts.agreements.generate}
+        </Button>,
       );
     case "draft":
-      return (
+      // The direction's return first, then changing a clause, the sending
+      // last (one card, Sacha 17/12/2026).
+      return documentCard(
         <>
           {card?.review && (
             <ReturnCallout
@@ -204,15 +221,6 @@ export function ContractPanel({
               note={card.review.note}
             />
           )}
-          {documentCard(
-            <div className="flex flex-wrap gap-2">
-              <Button disabled={pending} onClick={() => advance("submit")}>
-                {card?.review
-                  ? d.resubmit
-                  : fr.legalDemarches.cards.submitTo(direction)}
-              </Button>
-            </div>,
-          )}
           {card && contractId && (
             <ClauseForm
               projectId={projectId}
@@ -220,7 +228,16 @@ export function ContractPanel({
               body={card.body}
             />
           )}
-        </>
+          <Button
+            className="self-start"
+            disabled={pending}
+            onClick={() => advance("submit")}
+          >
+            {card?.review
+              ? d.resubmit
+              : fr.legalDemarches.cards.submitTo(direction)}
+          </Button>
+        </>,
       );
     case "review_required":
       // Whom it waits for is said by the person's card (proto validé le
@@ -265,23 +282,21 @@ export function ContractPanel({
     // Sent as validated: the person signs first, then PDS (Ibé, 07/11/2026).
     // Validated: folded, read on demand (proto validé le 07/12/2026).
     case "ready_for_signature":
-      return (
-        <>
-          {documentCard(undefined, true)}
-          {contractId && (
-            <ContractSend
-              projectId={projectId}
-              contractId={contractId}
-              person={row.name}
-              draft={draft}
-            />
-          )}
-        </>
+      return documentCard(
+        contractId && (
+          <ContractSend
+            projectId={projectId}
+            contractId={contractId}
+            person={row.name}
+            draft={draft}
+            bare
+          />
+        ),
+        { flush: true },
       );
     case "signature_pending":
-      return (
+      return documentCard(
         <>
-          {documentCard(undefined, true)}
           {contractId && (
             <ContractAwaiting
               person={row.name}
@@ -299,15 +314,10 @@ export function ContractPanel({
               personLink={personLink}
             />
           )}
-        </>
+        </>,
       );
     default:
-      return (
-        <>
-          {/* Done: folded, its state in its head (audit, G14). */}
-          {documentCard(undefined, true)}
-          {invoice}
-        </>
-      );
+      // Done: its state in its head, no text, its invoice (audit, G14).
+      return documentCard(invoice, { textless: true });
   }
 }

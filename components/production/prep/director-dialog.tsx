@@ -166,14 +166,14 @@ function DirectorForm({
         </FieldFrame>
       </FormRows>
       <FormMessage kind="error">{error}</FormMessage>
-      {/* The main button first, on the left (DialogFormActions); disabled
+      {/* « Annuler » then the main button, on the right (DialogFormActions); disabled
           while nothing changed, which it cannot say. */}
-      <div className="flex flex-col gap-2 sm:flex-row sm:flex-wrap sm:items-center">
+      <div className="flex flex-col-reverse gap-2 sm:flex-row sm:flex-wrap sm:items-center sm:justify-end">
+        <Button type="button" variant="outline" size="lg" onClick={onDone}>
+          {fr.productionBrief.cancel}
+        </Button>
         <Button type="submit" size="lg" disabled={pending || value === initial}>
           {pending ? fr.productionBrief.saving : t.save}
-        </Button>
-        <Button type="button" variant="ghost" size="lg" onClick={onDone}>
-          {fr.productionBrief.cancel}
         </Button>
       </div>
     </form>

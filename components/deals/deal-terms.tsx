@@ -2,8 +2,8 @@
 
 import { useMemo, useState } from "react";
 
-import { ObjectiveBand } from "@/components/deals/objective-band";
 import { TermAddButton } from "@/components/deals/term-add-button";
+import { ObjectiveCheckBadge } from "@/components/deals/objective-check-line";
 import { TermDefine } from "@/components/deals/term-define";
 import { TermDialog, type OpenTerm } from "@/components/deals/term-dialog";
 import { TermDoneCard } from "@/components/deals/term-done-card";
@@ -20,7 +20,7 @@ import { Button } from "@/components/ui/button";
 import { FactCards } from "@/components/ui/fact-card";
 import { ToneCallout } from "@/components/ui/tone-callout";
 import type { DealObjective } from "@/lib/deals/objective";
-import { objectiveBand } from "@/lib/deals/objective-band";
+import { checkAgainstObjective } from "@/lib/deals/objective-check";
 import { termLabel } from "@/lib/deals/term-format";
 import { groupTerms, outsideCount } from "@/lib/deals/term-groups";
 import type { DealTerm } from "@/lib/deals/terms";
@@ -33,13 +33,14 @@ export type { TermProposal };
 
 /**
  * « Négociation », the terms of a deal as « où on en est » (proto
- * docs/protos/negociation-deal.html, v1 to v4, Sacha 16/12/2026): the
- * objective the direction validated face to what is on the table, then three
- * counted groups. « À vérifier »: what PO read in a call, each with its
+ * docs/protos/negociation-deal.html, v1 to v4, Sacha 16/12/2026): three
+ * counted groups (17/12/2026: no frame for the objective any more, a card
+ * out of it says so with its badge). « À vérifier »: what PO read in a call, each with its
  * passage and « Confirmer · Modifier · Écarter » in words (nothing PO reads
  * is written before a person checks it, rule 6). « Convenu »: the written
- * terms (« N hors objectif » said once, on the group). « À définir »: the
- * terms still empty, as short slots that open their form. « Ajouter un
+ * terms (« N hors objectif » on the group, the verdict on the card out of
+ * it). « À définir »: the terms still empty, as cards the size of the agreed
+ * ones that open their form. « Ajouter un
  * terme » adds one the configuration does not have (TermAddButton, beside
  * the section's title when the page puts it there).
  * The two ways through the terms — the guided review (in the page, in place
@@ -67,8 +68,7 @@ export function DealTerms({
   // The accord validated: the terms not written were not negotiated, their
   // empty slots are noise (Sacha 23/11/2026).
   writtenOnly?: boolean;
-  // « Ajouter un terme » above the groups; false when the page puts
-  // TermAddButton in the section's header (proto).
+  // « Ajouter un terme » on the last group's line.
   withAdd?: boolean;
   // The two flows' buttons on their groups: the deal's « Maintenant » does
   // not hold them.
@@ -88,10 +88,6 @@ export function DealTerms({
   const groups = useMemo(
     () => groupTerms(terms, proposals, writtenOnly),
     [terms, proposals, writtenOnly],
-  );
-  const band = useMemo(
-    () => objectiveBand(terms, proposals, objective),
-    [terms, proposals, objective],
   );
   useTermsFlowSource(groups, canWrite);
 
@@ -120,6 +116,12 @@ export function DealTerms({
       />
     );
 
+  const outsideBadge = (term: DealTerm) => {
+    const check = checkAgainstObjective(term, objective);
+    return check && !check.within ? (
+      <ObjectiveCheckBadge check={check} />
+    ) : undefined;
+  };
   const done = groups.done.map((term) => (
     <TermDoneCard
       key={term.key}
@@ -130,11 +132,18 @@ export function DealTerms({
           JSON.stringify(s.value) === JSON.stringify(term.value),
       )}
       withCall={withCall}
+      badge={outsideBadge(term)}
       outlined={flows?.flash.includes(term.key) ?? false}
       onEdit={canWrite ? () => edit(term) : undefined}
     />
   ));
   const outside = outsideCount(groups.done, objective);
+  // « Ajouter un terme » on the last group's line (Sacha 17/12/2026: the
+  // section has no title of its own any more).
+  const add =
+    withAdd && canWrite && !writtenOnly ? (
+      <TermAddButton dealId={dealId} />
+    ) : null;
   const start = (kind: "review" | "define", label: string) =>
     startHere && canWrite ? (
       <Button size="sm" variant="outline" onClick={() => flows?.start(kind)}>
@@ -144,17 +153,11 @@ export function DealTerms({
 
   return (
     <div className="flex flex-col gap-5">
-      {withAdd && canWrite && !writtenOnly && (
-        <div className="self-end">
-          <TermAddButton dealId={dealId} />
-        </div>
-      )}
       {flows?.banner && (
         <ToneCallout tone="success" role="status">
           {flows.banner}
         </ToneCallout>
       )}
-      <ObjectiveBand rows={band} />
       {writtenOnly ? (
         <FactCards>{done}</FactCards>
       ) : (
@@ -195,6 +198,7 @@ export function DealTerms({
               title={t.done}
               count={groups.done.length}
               warn={outside > 0 ? fr.dealNegotiation.outside(outside) : null}
+              action={groups.todo.length === 0 ? add : null}
             >
               <FactCards>{done}</FactCards>
             </TermGroup>
@@ -203,7 +207,12 @@ export function DealTerms({
             <TermGroup
               title={t.todo}
               count={groups.todo.length}
-              action={start("define", fr.dealNegotiation.startDefine)}
+              action={
+                <span className="flex flex-wrap items-center gap-2">
+                  {start("define", fr.dealNegotiation.startDefine)}
+                  {add}
+                </span>
+              }
             >
               <TermSlots
                 terms={groups.todo}

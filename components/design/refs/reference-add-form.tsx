@@ -159,12 +159,12 @@ export function ReferenceAddForm({
       />
       <Field name="note" label={t.form.notes} maxLength={500} />
       <FieldError id="reference-form-error">{errors.form}</FieldError>
-      <div className="flex flex-wrap gap-2">
+      <div className="flex flex-wrap justify-end gap-2">
+        <Button type="button" variant="outline" size="sm" onClick={onClose}>
+          {t.form.cancel}
+        </Button>
         <Button type="submit" size="sm" disabled={busy} aria-busy={busy}>
           {t.form.submit}
-        </Button>
-        <Button type="button" variant="ghost" size="sm" onClick={onClose}>
-          {t.form.cancel}
         </Button>
       </div>
     </form>

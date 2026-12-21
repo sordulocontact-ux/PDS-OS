@@ -72,6 +72,13 @@ export function SheetItemRow({
           <>
             <Button
               size="sm"
+              variant="outline"
+              onClick={() => setEditing(false)}
+            >
+              {t.cancel}
+            </Button>
+            <Button
+              size="sm"
               disabled={pending}
               onClick={() =>
                 run(() =>
@@ -85,9 +92,6 @@ export function SheetItemRow({
               }
             >
               {t.save}
-            </Button>
-            <Button size="sm" variant="ghost" onClick={() => setEditing(false)}>
-              {t.cancel}
             </Button>
           </>
         }

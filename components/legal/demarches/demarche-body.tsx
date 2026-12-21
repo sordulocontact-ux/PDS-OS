@@ -1,7 +1,6 @@
 import { ficheLead } from "@/lib/legal/forms/state";
 import { isLocked } from "@/lib/ui/journey";
 import { DemarchePart } from "@/components/legal/demarches/demarche-part";
-import { DemarcheOwner } from "@/components/legal/demarches/demarche-owner";
 import { ClearanceExit } from "@/components/legal/clearance/clearance-exit";
 import { PlanSheetProvider } from "@/components/legal/tracking/plan-sheet-context";
 import { StepSection } from "@/components/shell/journey/step-section";
@@ -35,8 +34,6 @@ export function DemarcheBody({
   cards,
   invoices,
   direction,
-  owner,
-  people,
 }: {
   projectId: string;
   projectTitle: string;
@@ -56,7 +53,7 @@ export function DemarcheBody({
   // line (Sacha, 03/12/2026).
   quiet?: boolean;
 }) {
-  const { parts, current, own } = demarche;
+  const { parts, current } = demarche;
   const part = (row: BoardRow) => (
     <DemarchePart
       projectId={projectId}
@@ -87,12 +84,6 @@ export function DemarcheBody({
     : focus === "fiche" && fiche
       ? fiche
       : atWork;
-  // Who answers for the step shown: on the fiche's own step, the fiche's
-  // item (its responsible, due date and delay), never the agreement's
-  // (audit du 29/11/2026).
-  const ficheStep = focus === "fiche" ? demarche.ficheStep : undefined;
-  const ownerItem = ficheStep ? (fiche?.item ?? null) : own;
-  const ownerStep = ficheStep ?? demarche.step;
   // Opened on the fiche while the contract is at work: back to it — unless
   // the fiche is a step of its own, beside the agreement in the journey.
   const back =
@@ -140,32 +131,8 @@ export function DemarcheBody({
             {part(shown)}
           </StepSection>
         ))}
-      {/* Who answers for it, the exchanges, then the rare way out: one group
-          at the foot (Sacha, 09/11/2026: « cette partie est vraiment moche »). */}
-      <div className="mt-3.5 flex flex-col gap-2">
-        {ownerItem &&
-          ownerStep.status !== "done" &&
-          ownerStep.status !== "obsolete" && (
-            <DemarcheOwner
-              owner={{
-                projectId,
-                itemId: ownerItem.id,
-                label: ownerStep.title,
-                responsibleId: ownerItem.responsibleId,
-                // The project's responsible by default (the Confirmation
-                // sets them), never « À désigner » (audit G7).
-                responsibleName: ownerItem.responsibleName ?? owner,
-                dueOn: ownerItem.dueOn,
-                people,
-              }}
-              overdue={ownerStep.alert === "overdue"}
-              // One discreet line everywhere (audit G7), never a grid row.
-              quiet
-            />
-          )}
-        {/* « Échanges » off the screen (proto validé le 07/12/2026, Ibé
-            23/11: no history on screen); the exchanges stay in the base. */}
-      </div>
+      {/* No « Responsable : … » line at the foot (Sacha, 17/12/2026: « ça
+          sert à rien »); the responsible changes from the card's « ⋯ ». */}
       {shown?.panel.kind === "clearance" && (
         <ClearanceExit
           projectId={projectId}

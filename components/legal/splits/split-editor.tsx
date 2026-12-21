@@ -1,195 +1,144 @@
 "use client";
 
-import { IconPlus } from "nucleo-sharp-essential";
-import { useEffect, useRef, useState, useTransition } from "react";
+import { IconPaperPlane2, IconPlus } from "nucleo-sharp-essential";
+import { useEffect, useState } from "react";
 
 import { Field } from "@/components/auth/field";
 import { FieldError, FormMessage } from "@/components/auth/form-message";
-import { SplitEditorRow } from "@/components/legal/splits/split-editor-row";
-import {
-  SplitParts,
-  SplitPublisherParts,
-} from "@/components/legal/splits/split-parts";
-import { SplitPublishingRow } from "@/components/legal/splits/split-publishing-row";
+import { AddHolder } from "@/components/legal/splits/add-holder";
+import { HolderGroup } from "@/components/legal/splits/holder-group";
+import { SplitTotal } from "@/components/legal/splits/split-total";
 import { useSplitDraft } from "@/components/legal/splits/use-split-draft";
-import { Fold } from "@/components/ui/fold";
+import { useSplitSubmit } from "@/components/legal/splits/use-split-submit";
+import { CreateContactDialog } from "@/components/network/create-contact-dialog";
 import { StepSection } from "@/components/shell/journey/step-section";
 import { Button } from "@/components/ui/button";
-import { CheckboxField } from "@/components/ui/checkbox-field";
-import { FactRows } from "@/components/ui/fact-row";
-import { setMasterInstrumental } from "@/lib/catalog/master/instrumental-actions";
 import { legalSplits } from "@/lib/i18n/fr/legal-splits";
-import { saveSplitDraft } from "@/lib/legal/splits/actions";
-import {
-  draftErrors,
-  entriesOf,
-  isLyricRole,
-  isMusicRole,
-  type DraftErrors,
-  type PublishingHint,
-} from "@/lib/legal/splits/draft";
+import { publishersOf, type PublishingHint } from "@/lib/legal/splits/draft";
+import { groupHolders, publisherKeysOf } from "@/lib/legal/splits/holders";
+import type { SplitPersonOption } from "@/lib/legal/splits/party-actions";
 import type { SplitLine } from "@/lib/legal/splits/queries";
+import { unitsOf } from "@/lib/legal/splits/shares";
 
 const fr = { legalSplits };
 
 /**
- * A title's split (recette Juridique V1, JUR-01), in three distinct
- * sections: who created what, who publishes each creator's share, then the
- * parts of the work — one per creator and per publisher, typed by a
- * person, never proposed. Misses are shown on « Enregistrer » only, each on
- * its field, counted above the button, focus on the first. Under 100 % the
- * draft is saved with what is left to give; above, refused with the points
- * too many (spec PDS of 15/12/2026, § 5); the database checks it and whom
- * each publisher represents again.
+ * A title's split as one list of right holders (proto « Proposé v3 »,
+ * validated by Sacha on 17/12/2026): « Qui a créé « … » ? », a card per
+ * creator — or per creators sharing a publisher, that publisher once under
+ * them —, « Ajouter une personne » beside the title, the total under the
+ * list, then « Annuler », « Enregistrer en brouillon », « Envoyer pour
+ * confirmation ». No « Instrumental » box: nobody on the words is an
+ * instrumental, deduced. Same rules as before (JUR-01, spec PDS of
+ * 15/12/2026, § 5): one part per creator and per publisher in the same
+ * 100 %, a publisher never chosen for the user, PDS Éditions without a
+ * link; the database checks it all again.
  */
 export function SplitEditor({
   projectId,
   masterId,
+  title,
   initial,
   hints,
-  instrumental: startInstrumental,
   version,
   onDone,
   onCancel,
 }: {
   projectId: string;
   masterId: string;
+  title: string;
   initial: SplitLine[];
   hints: Record<string, PublishingHint>;
-  // « Instrumental » on the title as it is now.
-  instrumental: boolean;
   // The version this one follows: why it changes is asked.
   version: number | null;
   onDone: () => void;
-  onCancel: () => void;
+  // « Annuler » only when there is somewhere to go back to (the split read,
+  // opened by « Modifier la répartition »); a first split has none (Sacha,
+  // 17/12/2026: « si j'appuie sur annuler, quoi ? »).
+  onCancel?: () => void;
 }) {
   const t = fr.legalSplits.editor;
-  const s = useSplitDraft(masterId, initial, hints, startInstrumental);
-  const { draft, instrumental } = s;
-  const [errors, setErrors] = useState<DraftErrors | null>(null);
-  const [tried, setTried] = useState(0);
-  const [failure, setFailure] = useState<string | null>(null);
-  const root = useRef<HTMLDivElement>(null);
-  const [pending, startTransition] = useTransition();
+  const s = useSplitDraft(masterId, initial, hints);
+  const { draft } = s;
   const withNote = version !== null;
-  // Once tried, the errors follow what is corrected.
-  const shown = errors ? draftErrors(draft, withNote, instrumental) : null;
-
+  const {
+    root,
+    errors,
+    failure,
+    misses,
+    pending,
+    sendingNow,
+    saveDraft,
+    send,
+  } = useSplitSubmit({
+    projectId,
+    masterId,
+    title,
+    draft,
+    withNote,
+    onDone,
+  });
+  const [adding, setAdding] = useState(false);
+  const [options, setOptions] = useState<SplitPersonOption[] | null>(null);
+  // The creator whose « Nouvel éditeur dans le Réseau » is open.
+  const [newFor, setNewFor] = useState<number | null>(null);
+  const { publishers: loadPublishers } = s;
   useEffect(() => {
-    if (!tried) return;
-    root.current
-      ?.querySelector<HTMLElement>('[aria-invalid="true"]')
-      ?.focus({ preventScroll: false });
-  }, [tried]);
+    void loadPublishers().then(setOptions);
+    // Read once, when the editor opens.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
 
-  function save() {
-    setFailure(null);
-    const found = draftErrors(draft, withNote, instrumental);
-    setErrors(found);
-    if (found.count > 0) return setTried((n) => n + 1);
-    startTransition(async () => {
-      // « Instrumental » belongs to the title: written there, once.
-      if (instrumental !== startInstrumental) {
-        const flag = await setMasterInstrumental(masterId, instrumental);
-        if (!flag.ok) return setFailure(flag.error);
-      }
-      const result = await saveSplitDraft({
-        projectId,
-        masterId,
-        note: draft.note,
-        lines: entriesOf(draft),
-      });
-      if (!result.ok) return setFailure(result.error);
-      onDone();
-    });
-  }
-
-  const list = (kind: "lyrics" | "music") => {
-    const rows = draft.creators.filter((c) =>
-      kind === "lyrics"
-        ? isLyricRole(c.role)
-        : isMusicRole(c.role) || c.role === null,
-    );
-    return (
-      <>
-        {rows.length > 0 && (
-          <ul className="flex flex-col gap-3">
-            {rows.map((creator) => (
-              <SplitEditorRow
-                key={creator.key}
-                kind={kind}
-                row={creator}
-                load={s.people}
-                errors={shown?.creators[creator.key] ?? null}
-                onPick={(change, credit) =>
-                  s.pickIn(kind, creator.key, change, credit)
-                }
-                onRole={(role) => s.setCreator(creator.key, { role })}
-                onRemove={() => s.remove(kind, creator.key)}
-              />
-            ))}
-          </ul>
-        )}
-        {!(kind === "lyrics" && instrumental) && (
-          <Button
-            type="button"
-            variant="outline"
-            size="sm"
-            className="self-start"
-            onClick={() => s.add(kind)}
-          >
-            <IconPlus aria-hidden />
-            {t.add}
-          </Button>
-        )}
-      </>
-    );
-  };
+  const byKey = new Map(publishersOf(draft.creators).map((p) => [p.key, p]));
+  const groups = groupHolders(draft.creators, publisherKeysOf).map((g) => ({
+    creators: g.creators,
+    publishers: g.publishers.flatMap((k) => byKey.get(k) ?? []),
+  }));
+  const partOf = (v: string) => unitsOf(v) ?? 0;
+  const units = groups.flatMap((g) => [
+    ...g.creators.map((c) => partOf(c.share)),
+    ...g.publishers.map((p) => partOf(draft.publisherShares[p.key] ?? "")),
+  ]);
 
   return (
-    <div ref={root} className="flex flex-col gap-3.5 modern:gap-4">
-      <StepSection title={t.lyrics}>
-        {list("lyrics")}
-        <CheckboxField
-          label={t.instrumental}
-          checked={instrumental}
-          onChange={s.setInstrumental}
-        />
-        {shown?.lyrics && (
-          <FieldError id="split-lyrics-error">{shown.lyrics}</FieldError>
-        )}
-      </StepSection>
-      <StepSection title={t.music}>
-        {list("music")}
-        {shown?.music && (
-          <FieldError id="split-music-error">{shown.music}</FieldError>
-        )}
-      </StepSection>
-      <StepSection title={t.parts}>
-        <SplitParts
-          draft={draft}
-          errors={shown}
-          onCreator={(key, share) => s.setCreator(key, { share })}
-        />
-      </StepSection>
-      <StepSection title={t.publishing}>
-        <FactRows>
-          {draft.creators.map((creator) => (
-            <SplitPublishingRow
-              key={creator.key}
-              creator={creator}
-              load={s.publishers}
-              errors={shown?.creators[creator.key] ?? null}
-              onChange={(change) => s.setCreator(creator.key, change)}
+    // More air between the list and its total (Sacha, 17/12/2026).
+    <div ref={root} className="flex flex-col gap-10">
+      <StepSection
+        title={t.title(title)}
+        aside={
+          !adding && (
+            <Button
+              type="button"
+              variant="outline"
+              className="ml-auto"
+              onClick={() => setAdding(true)}
+            >
+              <IconPlus aria-hidden />
+              {t.add}
+            </Button>
+          )
+        }
+      >
+        <div className="flex flex-col gap-3">
+          {groups.map((g) => (
+            <HolderGroup
+              key={g.creators[0]!.key}
+              creators={g.creators}
+              publishers={g.publishers}
+              draft={draft}
+              errors={errors}
+              options={options}
+              s={s}
+              onNewPublisher={setNewFor}
             />
           ))}
-        </FactRows>
-        <SplitPublisherParts
-          draft={draft}
-          errors={shown}
-          onPublisher={s.setPublisherShare}
-        />
+          {adding && <AddHolder s={s} onClose={() => setAdding(false)} />}
+          <FieldError id="split-music-error">
+            {errors?.music ?? undefined}
+          </FieldError>
+        </div>
       </StepSection>
+      <SplitTotal units={units} error={errors?.total} />
       {withNote && (
         <Field
           name="note"
@@ -198,35 +147,63 @@ export function SplitEditor({
           maxLength={2000}
           placeholder={t.notePlaceholder(version)}
           value={draft.note}
-          error={shown?.note ?? undefined}
+          error={errors?.note ?? undefined}
           onChange={(event) => s.setNote(event.target.value)}
         />
       )}
-      <FormMessage kind="error">
-        {failure ??
-          (shown && shown.count > 0 ? t.missingCount(shown.count) : null)}
-      </FormMessage>
+      <div className="flex flex-col gap-1.5">
+        <FormMessage kind="error">
+          {failure ??
+            (errors && errors.count > 0 ? t.missingCount(errors.count) : null)}
+        </FormMessage>
+        {misses.map((line, i) => (
+          <FieldError key={line} id={`split-send-miss-${i}`}>
+            {line}
+          </FieldError>
+        ))}
+      </div>
       <div className="flex flex-col-reverse gap-2 sm:flex-row sm:justify-end">
-        <Button type="button" variant="outline" size="lg" onClick={onCancel}>
-          {fr.legalSplits.public.cancel}
+        {onCancel && (
+          <Button type="button" variant="ghost" onClick={onCancel}>
+            {t.cancel}
+          </Button>
+        )}
+        <Button
+          type="button"
+          variant="outline"
+          disabled={pending}
+          aria-busy={(pending && !sendingNow) || undefined}
+          onClick={saveDraft}
+        >
+          {pending && !sendingNow ? t.saving : t.save}
         </Button>
         <Button
           type="button"
-          size="lg"
           disabled={pending}
-          aria-busy={pending || undefined}
-          onClick={save}
+          aria-busy={(pending && sendingNow) || undefined}
+          onClick={send}
         >
-          {pending ? t.saving : t.save}
+          <IconPaperPlane2 aria-hidden />
+          {pending && sendingNow ? t.sending : t.send}
         </Button>
       </div>
-      <Fold summary={t.helpTitle}>
-        <ul className="flex flex-col gap-1.5 text-[length:var(--type-body-sm)] text-[color:var(--text-secondary)]">
-          {t.help.map((line) => (
-            <li key={line}>{line}</li>
-          ))}
-        </ul>
-      </Fold>
+      <CreateContactDialog
+        open={newFor !== null}
+        onOpenChange={(open) => !open && setNewFor(null)}
+        name=""
+        roles={["publisher"]}
+        kind="organization"
+        onCreated={(id) => {
+          const key = newFor;
+          setNewFor(null);
+          void loadPublishers(true).then((list) => {
+            setOptions(list);
+            const made = list.find((o) => o.contactId === id);
+            if (key !== null && made)
+              s.setPublisher(key, made.id, { contactId: id, name: made.label });
+          });
+        }}
+      />
     </div>
   );
 }

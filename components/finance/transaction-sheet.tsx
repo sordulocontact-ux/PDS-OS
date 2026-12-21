@@ -104,15 +104,15 @@ export function TransactionSheet({
             reasons={best.reasons.map((r) => reconcile.reasons[r])}
           />
           {canManage && (
-            <div className="flex flex-wrap gap-2">
-              <Button onClick={() => onAccept(best.candidate)}>
-                {t.acceptMatch}
-              </Button>
+            <div className="flex flex-wrap justify-end gap-2">
               {choose && (
                 <Button variant="outline" onClick={choose.onSelect}>
                   {t.chooseOther}
                 </Button>
               )}
+              <Button onClick={() => onAccept(best.candidate)}>
+                {t.acceptMatch}
+              </Button>
             </div>
           )}
         </section>

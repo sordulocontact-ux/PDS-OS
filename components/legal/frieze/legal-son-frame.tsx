@@ -1,5 +1,6 @@
 import { LegalPointsFrame } from "@/components/legal/frieze/legal-points-frame";
 import { ProjectHeader } from "@/components/projects/project-header";
+import { TitleHeading } from "@/components/projects/titles/title-heading";
 import type { StepSlots } from "@/components/shell/journey/step-panel";
 import { buttonVariants, ButtonRoll } from "@/components/ui/button";
 import { ViewLink } from "@/components/ui/view-link";
@@ -35,10 +36,15 @@ export async function LegalSonFrame({
   scope,
   stepKey,
   point = null,
+  canName = false,
   children,
   ...slots
 }: StepSlots & {
   projectId: string;
+  // The viewer writes the project: a son's h1 names or renames it in place,
+  // as on the title's page (« Titre de J4y (à nommer) » named where it is
+  // read, Sacha 17/12/2026).
+  canName?: boolean;
   layout: TitleLayout;
   scope: LegalScope;
   stepKey: string | null;
@@ -71,6 +77,18 @@ export async function LegalSonFrame({
             scope.abandoned
               ? fr.legalDemarches.groups.abandoned(scope.label)
               : scope.label
+          }
+          heading={
+            canName && scope.titleId && !scope.abandoned ? (
+              <TitleHeading
+                projectId={projectId}
+                titleId={scope.titleId}
+                label={scope.label}
+                workingTitle={scope.workingTitle}
+                masterName={scope.masterName}
+                canEdit
+              />
+            ) : undefined
           }
           extraCrumbs={[
             scopeCrumb(layout, scope),

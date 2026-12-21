@@ -26,6 +26,8 @@ import { loadInvoiceStates } from "@/lib/invoices/states";
 import { legalDemarches } from "@/lib/i18n/fr/legal-demarches";
 import { legalJourneyContext } from "@/lib/legal/journey-context";
 import { pressingStep } from "@/lib/legal/person-cards";
+import { saveAgreementFee } from "@/lib/legal/contracts/actions";
+import { amountInput } from "@/lib/utils/money";
 import { isLocked } from "@/lib/ui/journey";
 import {
   legalRefSlug,
@@ -151,7 +153,13 @@ export async function DemarcheStep({
           projectTitle={ctx.project.title}
           demarche={demarche}
           pressing={pressing}
-          accordLead={agreementLead(ctx, demarche)}
+          accordLead={agreementLead(
+            ctx,
+            demarche,
+            // A featured artist to add to the Réseau first: « Décider
+            // l'accord » after, in outline (one principal on the page).
+            Boolean(ctx.forms.find((f) => f.key === demarche.ref)?.artistId),
+          )}
           templateLead={templateLead(ctx, row)}
           agreement={row}
           template={
@@ -183,6 +191,21 @@ export async function DemarcheStep({
               organizationId={ctx.clearances.organizationId}
               requests={requestStatesOf(ctx.templateRequests)}
               direction={ctx.direction ?? fr.legalDemarches.direction}
+              // « Modifier la rémunération » before generation (Sacha,
+              // 17/12/2026: in the Contrat card's « ⋯ »).
+              fee={
+                row &&
+                !row.contract &&
+                row.decision.kind === "agreement" &&
+                !isLocked(pressing.status)
+                  ? {
+                      value: row.proposal.feeCents
+                        ? amountInput(row.proposal.feeCents)
+                        : "",
+                      onSave: saveAgreementFee.bind(null, projectId, row.key),
+                    }
+                  : null
+              }
               delegation={
                 demarche.own && ctx.tracking.state === "tracking"
                   ? {
@@ -196,7 +219,7 @@ export async function DemarcheStep({
               }
             />
           }
-          before={
+          deal={
             <GuestAccord
               projectId={projectId}
               demarche={demarche}
@@ -252,7 +275,8 @@ export async function DemarcheStep({
 
 /** « Choisir le modèle du contrat »: an agreement decided without a
  * template, its contract waiting for one (the decision opened on its
- * template), for the project's owner. */
+ * template), for the project's owner — the gesture of the moment, in the
+ * Contrat card that then comes first (Sacha, 17/12/2026). */
 function templateLead(
   ctx: Awaited<ReturnType<typeof legalJourneyContext>>,
   row: AgreementRow | null,
@@ -279,7 +303,6 @@ function templateLead(
       organizationId={ctx.clearances.organizationId}
       requests={requestStatesOf(ctx.templateRequests)}
       direction={ctx.direction ?? fr.legalDemarches.direction}
-      variant="outline"
     />
   );
 }
@@ -294,6 +317,7 @@ function templateLead(
 function agreementLead(
   ctx: Awaited<ReturnType<typeof legalJourneyContext>>,
   demarche: Demarche,
+  secondary = false,
 ): React.ReactNode {
   const actor = demarche.step.actor;
   if (demarche.kind !== "person") return undefined;
@@ -316,6 +340,7 @@ function agreementLead(
         organizationId={ctx.clearances.organizationId}
         requests={requestStatesOf(ctx.templateRequests)}
         direction={ctx.direction ?? fr.legalDemarches.direction}
+        variant={secondary ? "outline" : "default"}
       />
     );
   if (!actor?.viewer) return undefined;

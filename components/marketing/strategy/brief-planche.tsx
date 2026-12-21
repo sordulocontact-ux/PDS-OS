@@ -84,7 +84,7 @@ export function BriefPlanche({
         }
         action={
           editable && (
-            <Button size="sm" variant="outline" onClick={p.startNew}>
+            <Button variant="outline" onClick={p.startNew}>
               <IconPlus aria-hidden data-icon="inline-start" />
               {fr.marketingPlanche.add}
             </Button>

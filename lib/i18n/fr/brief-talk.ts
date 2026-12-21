@@ -76,6 +76,8 @@ export const talkWords = {
         .filter(Boolean)
         .join(" "),
     understood: "Compris pendant l'échange",
+    // The recap's segment of the bar, when the brief has screens before it.
+    recapTopic: "Ce que PO a compris",
     progress: (i: number, n: number) => `Question ${i} sur ${n}`,
     previous: "Précédente",
     pass: "Passer",

@@ -34,6 +34,21 @@ export const laneKey = (id: string | null) => id ?? "project";
 export const rowKey = (r: BriefRow) => `${r.ref.kind}-${r.ref.id}`;
 const DRAFT = "draft";
 
+/** The Brief's rows as cards of the Planche (written, or read: BriefPlanningRead). */
+export const briefItems = (rows: BriefRow[], editable: boolean): BoardItem[] =>
+  rows.map((r) => ({
+    key: rowKey(r),
+    name: r.name,
+    type: r.type,
+    lane: laneKey(r.releaseId),
+    offset: r.offsetDays,
+    // Its sort by its shape, a period to its end (12/12/2026).
+    timing: r.timing,
+    end: r.endOffsetDays,
+    movable: editable && r.ref.kind !== "proposal",
+    proposal: r.ref.kind === "proposal",
+  }));
+
 const centsOf = (budget: string) => {
   if (budget.trim() === "") return null;
   const n = Math.round(Number(budget) * 100);
@@ -59,18 +74,7 @@ export function useBriefPlanche({
   releases: Release[];
   editable: boolean;
 }) {
-  const base: BoardItem[] = rows.map((r) => ({
-    key: rowKey(r),
-    name: r.name,
-    type: r.type,
-    lane: laneKey(r.releaseId),
-    offset: r.offsetDays,
-    // Its sort by its shape, a period to its end (12/12/2026).
-    timing: r.timing,
-    end: r.endOffsetDays,
-    movable: editable && r.ref.kind !== "proposal",
-    proposal: r.ref.kind === "proposal",
-  }));
+  const base = briefItems(rows, editable);
   const [removing, startRemove] = useTransition();
   const [panel, setPanel] = useState<PanelState | null>(null);
   const saving = useWriteSubmit(() => setPanel(null), t.saved);
@@ -127,7 +131,16 @@ export function useBriefPlanche({
     quiet: (item) => rowOf(item.key)?.ref.kind === "need",
   });
   const move = (item: BoardItem, to: BoardMove) => {
-    if (!rowOf(item.key) || !editable) return;
+    if (!editable) return;
+    // The action being created moves as any other (Sacha 17/12/2026): its
+    // panel takes the new day, written at « Enregistrer ».
+    if (item.key === DRAFT)
+      return change({
+        lane: to.lane,
+        offset: to.offset,
+        ...(to.end !== undefined && { end: to.end }),
+      });
+    if (!rowOf(item.key)) return;
     moveItem(item, to);
   };
 
@@ -290,7 +303,7 @@ export function useBriefPlanche({
       offset: form.values.offset,
       timing: form.values.timing,
       end: form.values.end ?? null,
-      movable: false,
+      movable: true,
       draft: true,
     });
 

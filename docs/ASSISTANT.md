@@ -72,6 +72,14 @@ Chaque message compte pour une requête du quota quotidien du membre (`lib/ai/qu
 `docs/ARCHITECTURE.md` § 5 bis) ; limite atteinte → la route répond 429 et la conversation
 affiche « Limite du jour atteinte… ». Avec Anthropic, le prompt système est envoyé en deux
 parties : règles en cache (`cacheControl`), puis le contexte (prénom, poste, page).
+**Jetons (audit du 21/12/2026, `lib/assistant/history.ts`)** : ce que le modèle relit à chaque
+étape est gardé petit. Les résultats d'outils des tours précédents (sauf `propose_*` et `ask_user`)
+et les images des questions plus anciennes que les deux dernières sont retirés avant l'envoi ; le
+résultat d'un outil ne renvoie pas ses `sources` au modèle (liens écrits par le code, pour l'écran) ;
+avec Anthropic, `prepareStep` pose le point de cache sur le dernier message, donc les étapes 2 à 8
+d'une réponse relisent la conversation depuis le cache. Chaque réponse de PO et chaque extraction
+écrit une ligne `[ai-usage]` (jetons d'entrée, cache lu / écrit, sortie, étapes, durée : `lib/ai/usage-log.ts`),
+à lire dans les logs Vercel pour juger le coût réel et le fonctionnement du cache.
 
 Six couches, chacune ferme une porte :
 

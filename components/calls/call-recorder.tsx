@@ -8,6 +8,7 @@ import {
 } from "react";
 import { toast } from "@/components/ui/toast";
 
+import { CallFileUpload } from "@/components/calls/call-file-upload";
 import {
   isRecordingSupported,
   type RecorderSource,
@@ -184,6 +185,11 @@ export function CallRecorder({
           onStart={(from) => void rec.start(from)}
           compact={compact}
           inDesktopApp={desktop}
+          upload={
+            alternative ? (
+              <CallFileUpload callId={callId} organizationId={organizationId} />
+            ) : undefined
+          }
         />
       )}
       {live && (
@@ -219,7 +225,8 @@ export function CallRecorder({
           {t.errors[rec.error]}
         </p>
       )}
-      {rec.status === "idle" && alternative}
+      {/* Else the file sits under « Enregistrer autrement » (RecorderStart). */}
+      {rec.status === "idle" && desktop && alternative}
     </div>
   );
 }

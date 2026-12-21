@@ -40,7 +40,13 @@ export function UpcCard({
         className="flex min-w-0 flex-col gap-3 rounded-xl border border-[color:var(--selection-border)] bg-card p-4"
         onSubmit={(e) => {
           e.preventDefault();
-          submit.run(() => setReleaseUpc(data.projectId, value.trim(), data.releaseId ?? undefined));
+          submit.run(() =>
+            setReleaseUpc(
+              data.projectId,
+              value.trim(),
+              data.releaseId ?? undefined,
+            ),
+          );
         }}
       >
         <Field
@@ -53,15 +59,20 @@ export function UpcCard({
           onChange={(e) => setValue(e.target.value)}
           error={submit.error ?? undefined}
         />
-        <div className="flex flex-wrap gap-2">
-          <Button type="submit" size="sm" disabled={submit.pending}>
-            {fr.distributionJourney.params.save}
-          </Button>
+        <div className="flex flex-wrap justify-end gap-2">
           {data.upc && (
-            <Button type="button" size="sm" variant="outline" onClick={() => setOpen(false)}>
+            <Button
+              type="button"
+              size="sm"
+              variant="outline"
+              onClick={() => setOpen(false)}
+            >
               {fr.distributionJourney.params.cancel}
             </Button>
           )}
+          <Button type="submit" size="sm" disabled={submit.pending}>
+            {fr.distributionJourney.params.save}
+          </Button>
         </div>
       </form>
     );

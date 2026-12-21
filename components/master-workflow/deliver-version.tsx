@@ -180,15 +180,7 @@ export function DeliverVersion({
           <p className="text-caption text-[color:var(--text-secondary)]">
             {deliverable ? d.confirm : t.confirmHint[role]}
           </p>
-          <div className="flex flex-wrap gap-2">
-            <Button
-              size="sm"
-              disabled={pending}
-              aria-busy={pending || undefined}
-              onClick={() => send(chosen)}
-            >
-              {pending ? t.pending : t.confirm}
-            </Button>
+          <div className="flex flex-wrap justify-end gap-2">
             <Button
               size="sm"
               variant="outline"
@@ -196,6 +188,14 @@ export function DeliverVersion({
               onClick={() => setChosen(null)}
             >
               {t.replace}
+            </Button>
+            <Button
+              size="sm"
+              disabled={pending}
+              aria-busy={pending || undefined}
+              onClick={() => send(chosen)}
+            >
+              {pending ? t.pending : t.confirm}
             </Button>
           </div>
         </div>

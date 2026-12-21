@@ -76,17 +76,16 @@ export function DirectionStep({
           <DirectionCard direction={shown} label={t.proposal(seed + 1)} />
         )}
         {canEdit && shown && (
-          <div className="flex flex-wrap gap-2">
+          <div className="flex flex-wrap justify-end gap-2">
             <Button
               type="button"
-              disabled={pending}
+              variant="ghost"
               onClick={() => {
-                const accepted = { ...shown, accepted: true };
-                setOwn(accepted);
-                save({ direction: accepted }, nextHref);
+                setOwn(null);
+                setSeed((s) => (s + 1) % 1000);
               }}
             >
-              {pending ? a.saving : a.validate}
+              {t.another}
             </Button>
             <Button
               type="button"
@@ -97,13 +96,14 @@ export function DirectionStep({
             </Button>
             <Button
               type="button"
-              variant="ghost"
+              disabled={pending}
               onClick={() => {
-                setOwn(null);
-                setSeed((s) => (s + 1) % 1000);
+                const accepted = { ...shown, accepted: true };
+                setOwn(accepted);
+                save({ direction: accepted }, nextHref);
               }}
             >
-              {t.another}
+              {pending ? a.saving : a.validate}
             </Button>
           </div>
         )}

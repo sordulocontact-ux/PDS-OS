@@ -17,7 +17,8 @@ const t = planche;
  * state at the right —, in the order of their days, grouped by release in a
  * collective, « Aujourd'hui » at its place, « À dater » last. No axis, no
  * zoom, no drag: in the Brief a line opens its panel (the day changes
- * there), on the Marketing page its action.
+ * there), on the Marketing page its action. `flush`: in a document (the
+ * Brief read, Sacha 17/12/2026), its lines between hairlines, no frame.
  */
 export function BoardList({
   lanes,
@@ -27,6 +28,7 @@ export function BoardList({
   onOpen,
   selectedKey = null,
   cardIds = false,
+  flush = false,
   className,
 }: {
   lanes: BoardLane[];
@@ -38,6 +40,7 @@ export function BoardList({
   // Shown alone (not beside a hidden frieze): its lines carry the cards' ids,
   // for the focus to come back from the panel.
   cardIds?: boolean;
+  flush?: boolean;
   className?: string;
 }) {
   const { when, labelOf, dayOfItem } = cardTexts(lanes, kinds);
@@ -52,6 +55,7 @@ export function BoardList({
       mode="normal"
       layout="row"
       placed={false}
+      flush={flush}
       label={labelOf(item)}
       sub={null}
       when={
@@ -69,10 +73,15 @@ export function BoardList({
         .sort((a, b) => (a.offset as number) - (b.offset as number)),
     }))
     .filter((g) => g.items.length > 0);
-  const frame =
-    "flex flex-col overflow-hidden rounded-xl border border-[color:var(--border-hairline)] bg-card [&>*+*]:border-t [&>*+*]:border-[color:var(--border-hairline)]";
-  const heading =
-    "px-4 pt-3 pb-1.5 text-[length:var(--type-caption)] text-[color:var(--text-secondary)]";
+  const frame = cn(
+    "flex flex-col [&>*+*]:border-t [&>*+*]:border-[color:var(--border-hairline)]",
+    !flush &&
+      "overflow-hidden rounded-xl border border-[color:var(--border-hairline)] bg-card",
+  );
+  const heading = cn(
+    "pt-3 pb-1.5 text-[length:var(--type-caption)] text-[color:var(--text-secondary)]",
+    !flush && "px-4",
+  );
   return (
     <div className={cn("flex min-w-0 flex-col gap-3", className)}>
       {groups.map(({ lane, items: dated }) => {

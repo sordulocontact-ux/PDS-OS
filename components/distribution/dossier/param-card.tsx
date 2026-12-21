@@ -84,7 +84,11 @@ export function ParamCard({
       if ("error" in result) return setFieldError(result.error);
       submit.run(() =>
         updateDistributionParams(
-          { projectId: data.projectId, releaseId: data.releaseId, patch: result.patch },
+          {
+            projectId: data.projectId,
+            releaseId: data.releaseId,
+            patch: result.patch,
+          },
           t.done[field],
         ),
       );
@@ -98,12 +102,24 @@ export function ParamCard({
         <NotesEditor data={data} />
       ) : field === "cover" ? (
         <PickList
-          groups={[{ options: data.sheets.map((s) => ({ id: s.id, label: s.title, detail: s.line })) }]}
+          groups={[
+            {
+              options: data.sheets.map((s) => ({
+                id: s.id,
+                label: s.title,
+                detail: s.line,
+              })),
+            },
+          ]}
           selectedId={data.cover?.id ?? null}
           done={t.done.cover}
           onChoose={(sheet) =>
             updateDistributionParams(
-              { projectId: data.projectId, releaseId: data.releaseId, patch: { coverSheetId: sheet } },
+              {
+                projectId: data.projectId,
+                releaseId: data.releaseId,
+                patch: { coverSheetId: sheet },
+              },
               t.done.cover,
             )
           }
@@ -120,10 +136,16 @@ export function ParamCard({
               })),
             },
           ]}
-          selectedId={data.validator?.proposed ? null : (data.validator?.personId ?? null)}
+          selectedId={
+            data.validator?.proposed ? null : (data.validator?.personId ?? null)
+          }
           done={t.done.validator}
           onChoose={(personId) =>
-            setDistributionValidator({ projectId: data.projectId, releaseId: data.releaseId, personId })
+            setDistributionValidator({
+              projectId: data.projectId,
+              releaseId: data.releaseId,
+              personId,
+            })
           }
           onDone={close}
         />
@@ -136,18 +158,25 @@ export function ParamCard({
         onKeyDown={(e) => e.key === "Escape" && close()}
         className="flex min-w-0 flex-col gap-3 rounded-xl border border-[color:var(--selection-border)] bg-card p-4 md:col-span-2"
       >
-        <span className="text-caption text-[color:var(--text-secondary)]">{label}</span>
+        <span className="text-caption text-[color:var(--text-secondary)]">
+          {label}
+        </span>
         {editor}
         <FormMessage kind="error">{submit.error}</FormMessage>
-        <div className="flex flex-wrap gap-2">
-          {field !== "cover" && field !== "validator" && (
-            <Button type="submit" size="sm" disabled={submit.pending} aria-busy={submit.pending || undefined}>
-              {t.save}
-            </Button>
-          )}
+        <div className="flex flex-wrap justify-end gap-2">
           <Button type="button" variant="outline" size="sm" onClick={close}>
             {t.cancel}
           </Button>
+          {field !== "cover" && field !== "validator" && (
+            <Button
+              type="submit"
+              size="sm"
+              disabled={submit.pending}
+              aria-busy={submit.pending || undefined}
+            >
+              {t.save}
+            </Button>
+          )}
         </div>
       </form>
     );
@@ -159,7 +188,11 @@ export function ParamCard({
         id={id}
         icon={icon}
         label={`${label}${data.canEdit && field !== "cover" ? " *" : ""}`}
-        actionText={field in doc.choose ? doc.choose[field as keyof typeof doc.choose] : t.fill}
+        actionText={
+          field in doc.choose
+            ? doc.choose[field as keyof typeof doc.choose]
+            : t.fill
+        }
         emptyLabel={field === "validator" ? t.noValidator : t.toFill}
         onClick={data.canEdit ? () => setOpen(true) : undefined}
         error={error}

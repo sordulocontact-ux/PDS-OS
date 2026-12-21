@@ -36,11 +36,11 @@ export function DictationLive({
       {/* Live input level: bars moved by useAudioMeter, no re-render. */}
       <AudioMeter ref={meterRef} label={t.level} />
       <p className="text-sm text-muted-foreground">{t.hint}</p>
-      <div className="flex flex-wrap gap-2">
-        <Button onClick={onFinish}>{t.finish}</Button>
-        <Button variant="ghost" onClick={onCancel}>
+      <div className="flex flex-wrap justify-end gap-2">
+        <Button variant="outline" onClick={onCancel}>
           {t.cancel}
         </Button>
+        <Button onClick={onFinish}>{t.finish}</Button>
       </div>
     </div>
   );

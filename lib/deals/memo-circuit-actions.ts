@@ -18,6 +18,10 @@ import { runMemoGesture, uuid } from "@/lib/deals/memo-run";
 import { MEMO_OTHER_CHANNELS } from "@/lib/deals/memos";
 import { loadDeal } from "@/lib/deals/queries";
 import { envelopeProof } from "@/lib/email/envelope";
+import {
+  DEFAULT_REMINDER_RHYTHM,
+  isReminderRhythm,
+} from "@/lib/deals/memo-reminders";
 import { dealMemos } from "@/lib/i18n/fr/deal-memos";
 import { deals } from "@/lib/i18n/fr/deals";
 import { schedulePendingPushes } from "@/lib/notifications/push";
@@ -105,8 +109,9 @@ const mailInput = z.object({
   to: memoAddress,
   subject: z.string().trim().min(1).max(300),
   message: z.string().trim().min(1).max(4000),
-  // « Chaque jour à 10 h » (checked by default on the page).
-  reminders: z.boolean(),
+  // « Relance »: its rhythm in hours, null for none (every day at 10 h by
+  // default on the page).
+  reminderEvery: z.number().int().refine(isReminderRhythm).nullable(),
 });
 
 /**
@@ -173,7 +178,8 @@ export async function mailDealMemo(
         p_message_id: sent.messageId,
         p_subject: p.data.subject,
         p_recipients: { to, cc },
-        p_reminders: memo.source === "pds" && p.data.reminders,
+        p_reminders: memo.source === "pds" && p.data.reminderEvery !== null,
+        p_reminder_every_hours: p.data.reminderEvery ?? DEFAULT_REMINDER_RHYTHM,
       }),
   );
   // Left, but not kept: said, never hidden.

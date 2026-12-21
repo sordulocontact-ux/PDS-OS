@@ -278,19 +278,13 @@ function AssignForm({
         }
       />
       {error && <FormMessage kind="error">{error}</FormMessage>}
-      <div className="flex flex-wrap gap-2">
-        <Button
-          type="submit"
-          size="lg"
-          disabled={pending || (!picked.contactId && name === "")}
-        >
-          {fr.framingGuide.save}
-        </Button>
+      <div className="flex flex-wrap justify-end gap-2">
         {card?.member && (
           <Button
             type="button"
             size="lg"
             variant="outline"
+            className="mr-auto"
             disabled={pending}
             onClick={() =>
               card.member &&
@@ -300,6 +294,13 @@ function AssignForm({
             {t.release}
           </Button>
         )}
+        <Button
+          type="submit"
+          size="lg"
+          disabled={pending || (!picked.contactId && name === "")}
+        >
+          {fr.framingGuide.save}
+        </Button>
       </div>
     </form>
   );

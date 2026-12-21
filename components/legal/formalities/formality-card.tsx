@@ -35,11 +35,15 @@ export function FormalityCard({
   projectTitle,
   title,
   direction,
+  locked = false,
 }: {
   projectId: string;
   projectTitle: string;
   title: TitleFormality;
   direction: string;
+  // Its step waits for another (« Se débloque après … », said once above):
+  // no « Ouvrir la formalité » to show greyed (Sacha, 17/12/2026).
+  locked?: boolean;
 }) {
   const t = fr.legalFormalities;
   const f = title.formality;
@@ -63,7 +67,7 @@ export function FormalityCard({
               </StatusBadge>
               <BulletinDownload title={title.title} f={f} />
             </span>
-          ) : (
+          ) : locked ? null : (
             <OpenFormalityButton
               projectId={projectId}
               masterId={title.masterId}

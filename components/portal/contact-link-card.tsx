@@ -1,6 +1,6 @@
 "use client";
 
-import { IconCheck } from "nucleo-sharp-essential";
+import { IconCheck, IconPaperPlane2 } from "nucleo-sharp-essential";
 import {
   useState,
   useSyncExternalStore,
@@ -20,6 +20,7 @@ import {
   markContactLinkSent,
   remindContactLink,
   revokeContactLink,
+  sendContactLink,
 } from "@/lib/portal/contact-link-actions";
 import type { ContactLinkRow } from "@/lib/portal/contact-links";
 import { formatDay } from "@/lib/utils/day";
@@ -52,6 +53,7 @@ export function ContactLinkCard({
   lead,
   badge,
   tools,
+  bare = false,
   children,
 }: {
   projectId: string;
@@ -65,6 +67,8 @@ export function ContactLinkCard({
   badge?: ComponentProps<typeof PersonLinkCard>["badge"];
   // Gestures of the module on the link's row, before « ⋯ » (`PersonLinkCard`).
   tools?: ReactNode;
+  // The link's row alone, in the card of what it carries (`PersonLinkCard`).
+  bare?: boolean;
   // Under the link: what it carries (a signature of the SACEM bulletin).
   children?: ReactNode;
 }) {
@@ -90,16 +94,19 @@ export function ContactLinkCard({
       }
       badge={badge}
       tools={tools}
+      bare={bare}
       state={state}
       url={url}
       pending={write.pending}
+      // « Relancer » once it left; before, « Envoyer par e-mail » in « ⋯ »
+      // (Sacha, 17/12/2026).
       onRemind={
-        canEdit && canEmail
+        canEdit && canEmail && link?.sentAt
           ? () => write.run(() => remindContactLink(projectId, row.contactId))
           : undefined
       }
       remindHref={
-        canEdit && !canEmail && url
+        canEdit && !canEmail && url && link?.sentAt
           ? mailtoHref(
               row.email ?? "",
               t.email.remindSubject(projectTitle),
@@ -119,6 +126,20 @@ export function ContactLinkCard({
       actions={
         canEdit && link
           ? [
+              ...(!link.sentAt && canEmail
+                ? [
+                    {
+                      key: "email",
+                      label: t.sendEmail,
+                      icon: IconPaperPlane2,
+                      onSelect: () =>
+                        write.run(
+                          () => sendContactLink(projectId, row.contactId),
+                          t.emailed,
+                        ),
+                    },
+                  ]
+                : []),
               ...(!link.sentAt
                 ? [
                     {

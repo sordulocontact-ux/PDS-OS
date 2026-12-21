@@ -1,7 +1,7 @@
 "use client";
 
 import { useRouter } from "next/navigation";
-import { useEffect, useLayoutEffect, useRef } from "react";
+import { useEffect, useLayoutEffect, useRef, useState } from "react";
 
 import {
   cardsOf,
@@ -45,6 +45,11 @@ import { cn } from "@/lib/utils";
  * out while the new one fades in, the detail's height follows, its content
  * fades in —; opening or closing, each card glides from its place to the
  * new one. Interruptible; reduced motion: a short fade only.
+ *
+ * Until the new page is there (Sacha 17/12/2026: no placeholder of the
+ * whole page between two people, the old one stays on screen), the card
+ * chosen is marked at once and the detail shown fades (`data-pending`,
+ * app/globals.css): the row answers the click, never the window alone.
  */
 
 const memory = new Map<string, Snapshot>();
@@ -80,6 +85,28 @@ export function CardTabs({
   const remember = () => {
     if (ref.current) memory.set(id, snapshotOf(ref.current));
   };
+  // The card chosen while its page is on the way (`to`, or "" closing),
+  // from the card open then (`from`): over as soon as another is open.
+  const [pending, setPending] = useState<{
+    from: string | null;
+    to: string;
+  } | null>(null);
+  const waiting = pending && pending.from === openKey ? pending : null;
+  const wait = (to: string) => {
+    const next = { from: openKey, to };
+    setPending(next);
+    // A navigation that lands on the same card (a redirect) or fails.
+    setTimeout(() => setPending((p) => (p === next ? null : p)), 10_000);
+  };
+
+  // The card chosen drawn as chosen before its page arrives.
+  useLayoutEffect(() => {
+    const root = ref.current;
+    if (!root || !waiting?.to) return;
+    const card = cardsOf(root).find((el) => el.dataset.tabCard === waiting.to);
+    card?.setAttribute("data-tab-pending", "");
+    return () => card?.removeAttribute("data-tab-pending");
+  }, [waiting?.to]);
 
   useLayoutEffect(() => {
     const root = ref.current;
@@ -192,6 +219,7 @@ export function CardTabs({
       if (target?.closest("input, textarea, select, [contenteditable]")) return;
       if (document.querySelector('[role="dialog"], [role="menu"]')) return;
       remember();
+      wait("");
       router.push(closeHref, { scroll: false });
     };
     document.addEventListener("keydown", onKey);
@@ -221,13 +249,25 @@ export function CardTabs({
         ref={ref}
         data-card-tabs={id}
         data-tabs={tabs}
+        data-pending={waiting ? "" : undefined}
+        aria-busy={waiting ? true : undefined}
         // A card chosen, or the × of the detail: the row remembered before
         // the address changes.
         onClickCapture={(event) => {
-          const hit = (event.target as HTMLElement).closest(
+          const hit = (event.target as HTMLElement).closest<HTMLElement>(
             "[data-tab-card], [data-tab-close]",
           );
-          if (hit && ref.current?.contains(hit)) remember();
+          if (!hit || !ref.current?.contains(hit)) return;
+          remember();
+          // A new tab or window: this page does not change.
+          if (event.metaKey || event.ctrlKey || event.shiftKey) return;
+          // Only a link navigates (a card with `onClick` opens in place).
+          if (hit.closest("a[href]") || hit.matches("[data-tab-close]"))
+            wait(
+              hit.dataset.tabCard && hit.dataset.tabCard !== openKey
+                ? hit.dataset.tabCard
+                : "",
+            );
         }}
         className={cn("card-tabs", className)}
       >

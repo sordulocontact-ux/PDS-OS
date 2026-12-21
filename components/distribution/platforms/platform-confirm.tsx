@@ -139,7 +139,10 @@ export function PlatformConfirm({
         <FormMessage kind="error">{errors.proof}</FormMessage>
       )}
       <FormMessage kind="error">{error}</FormMessage>
-      <div className="flex gap-2">
+      <div className="flex justify-end gap-2">
+        <Button size="sm" variant="outline" onClick={onCancel}>
+          {t.cancel}
+        </Button>
         <Button
           size="sm"
           disabled={pending}
@@ -147,9 +150,6 @@ export function PlatformConfirm({
           onClick={submit}
         >
           {t.allGood}
-        </Button>
-        <Button size="sm" variant="outline" onClick={onCancel}>
-          {t.cancel}
         </Button>
       </div>
     </div>

@@ -90,10 +90,11 @@ function errorOf(message: string) {
   return t.failed;
 }
 
-/** The draft of a title's split (a new version once the last one was sent). */
+/** The draft of a title's split (a new version once the last one was
+ * sent); its id, for « Envoyer pour confirmation » right after. */
 export async function saveSplitDraft(
   input: z.input<typeof draftSchema>,
-): Promise<SplitResult> {
+): Promise<SplitResult<string>> {
   const access = await requireApproved();
   const parsed = draftSchema.safeParse(input);
   if (!can(access, "manage_legal"))
@@ -112,7 +113,7 @@ export async function saveSplitDraft(
     };
 
   const supabase = await createClient();
-  const { error } = await supabase.rpc("save_split_draft", {
+  const { data: versionId, error } = await supabase.rpc("save_split_draft", {
     p_project_id: parsed.data.projectId,
     p_master_id: parsed.data.masterId,
     p_note: parsed.data.note || null,
@@ -127,12 +128,12 @@ export async function saveSplitDraft(
       origin: line.origin ?? null,
     })),
   });
-  if (error) {
-    console.error("saveSplitDraft:", error.message);
-    return { ok: false, error: errorOf(error.message) };
+  if (error || !versionId) {
+    if (error) console.error("saveSplitDraft:", error.message);
+    return { ok: false, error: errorOf(error?.message ?? "") };
   }
   revalidatePath(routes.projectLegal(parsed.data.projectId), "layout");
-  return { ok: true };
+  return { ok: true, data: versionId };
 }
 
 /** « Envoyer pour confirmation »: the links, shown once. */

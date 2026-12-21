@@ -49,6 +49,7 @@ export function BoardCard({
   layout = "frieze",
   when = null,
   iconOnly = false,
+  flush = false,
   onStretch,
 }: {
   item: BoardItem;
@@ -75,6 +76,8 @@ export function BoardCard({
   when?: string | null;
   // A period too short for its words: its type's icon, its name on hover.
   iconOnly?: boolean;
+  // A row in a document (the Brief read): no side padding, on its text.
+  flush?: boolean;
   // A period's grips pressed (the board stretches it).
   onStretch?: (edge: "start" | "end", e: PointerEvent<HTMLElement>) => void;
 }) {
@@ -173,7 +176,8 @@ export function BoardCard({
   );
   const frame = row
     ? cn(
-        "group/card relative flex w-full flex-col gap-0.5 px-4 py-2.5 text-left text-foreground no-underline sm:flex-row sm:items-baseline sm:gap-4",
+        "group/card relative flex w-full flex-col gap-0.5 py-2.5 text-left text-foreground no-underline sm:flex-row sm:items-baseline sm:gap-4",
+        flush ? "px-0" : "px-4",
         item.draft &&
           "rounded-[var(--radius-md)] outline-1 -outline-offset-1 outline-[color:var(--selection)] outline-dashed",
         item.done && "opacity-60",

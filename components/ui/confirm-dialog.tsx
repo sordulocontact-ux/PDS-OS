@@ -51,8 +51,17 @@ export function ConfirmDialog({
           <DialogDescription>{description}</DialogDescription>
         </DialogHeader>
         {error && <FormMessage kind="error">{error}</FormMessage>}
-        {/* The main button first, on the left (DialogFormActions). */}
-        <div className="flex flex-col gap-2 sm:flex-row sm:flex-wrap sm:items-center">
+        {/* « Annuler » then the main button, on the right; the main one on
+            top when stacked (DialogFormActions). */}
+        <div className="flex flex-col-reverse gap-2 sm:flex-row sm:flex-wrap sm:items-center sm:justify-end">
+          <Button
+            type="button"
+            variant={onConfirm ? "outline" : "default"}
+            size="lg"
+            onClick={() => onOpenChange(false)}
+          >
+            {cancelLabel}
+          </Button>
           {onConfirm && (
             <Button
               type="button"
@@ -65,14 +74,6 @@ export function ConfirmDialog({
               {pending ? pendingLabel : confirmLabel}
             </Button>
           )}
-          <Button
-            type="button"
-            variant={onConfirm ? "outline" : "default"}
-            size="lg"
-            onClick={() => onOpenChange(false)}
-          >
-            {cancelLabel}
-          </Button>
         </div>
       </DialogContent>
     </Dialog>

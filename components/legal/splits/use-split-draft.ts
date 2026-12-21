@@ -4,68 +4,38 @@ import { useState } from "react";
 
 import { usePickerLoad } from "@/components/network/use-picker-load";
 import {
-  canMergeRoles,
   draftOf,
-  isLyricRole,
-  isMusicRole,
-  mergeRoles,
+  HOUSE_KEY,
   type CreatorDraft,
   type PublishingHint,
   type SplitDraft,
 } from "@/lib/legal/splits/draft";
+import { chipsOf, roleOfChips } from "@/lib/legal/splits/holders";
 import {
   listSplitPeople,
   listSplitPublishers,
+  type SplitPersonOption,
 } from "@/lib/legal/splits/party-actions";
 import type { SplitLine } from "@/lib/legal/splits/queries";
-import type { CreatorRole } from "@/lib/legal/splits/shares";
+import { isCreatorRole } from "@/lib/legal/splits/shares";
 import { normalizeSearch } from "@/lib/utils/search";
 
-/** Which question a creator is listed under. */
-export type SplitKind = "lyrics" | "music";
+/** A person about to be added: an option of the Réseau, or a name only. */
+export type NewHolder = { option: SplitPersonOption | null; name: string };
 
-/** The role a person takes in the list they are picked in: the credit's
- * when it fits the question, else the one the question asks for. */
-function roleIn(
-  kind: SplitKind,
-  credit: CreatorRole | null,
-  current: CreatorRole | null,
-): CreatorRole {
-  if (kind === "lyrics") {
-    if (credit && isLyricRole(credit)) return credit;
-    return current && isLyricRole(current) ? current : "author";
-  }
-  if (credit && isMusicRole(credit)) return credit;
-  return current && isMusicRole(current) ? current : "composer";
-}
+const same = (a: Pick<CreatorDraft, "contactId" | "name">, b: NewHolder) =>
+  (a.contactId !== null && a.contactId === b.option?.contactId) ||
+  (b.name.trim() !== "" && normalizeSearch(a.name) === normalizeSearch(b.name));
 
-const same = (a: CreatorDraft, b: CreatorDraft) =>
-  (a.contactId !== null && a.contactId === b.contactId) ||
-  (a.name.trim() !== "" && normalizeSearch(a.name) === normalizeSearch(b.name));
-
-const EMPTY: Omit<CreatorDraft, "key"> = {
-  name: "",
-  role: null,
-  contactId: null,
-  creditId: null,
-  share: "",
-  mode: null,
-  publisher: null,
-  coedition: false,
-  source: null,
-  fromDeal: false,
-};
-
-/** The split editor's draft (lib/legal/splits/draft.ts), and the people
- * and publishers it may name (read once, again after an addition to the
- * Réseau). */
+/** The split editor's draft (lib/legal/splits/draft.ts): one list of
+ * creators, each with what they made (the chips), their publisher and their
+ * part; the publishers follow from the choices. The people and publishers
+ * it may name are read once, again after an addition to the Réseau. */
 export function useSplitDraft(
   masterId: string,
   initial: SplitLine[],
   hints: Record<string, PublishingHint>,
-  initialInstrumental: boolean,
 ) {
-  const [instrumental, setInstrumentalState] = useState(initialInstrumental);
   const [draft, setDraft] = useState<SplitDraft>(() =>
     draftOf(initial, (line) =>
       line.contactId ? (hints[line.contactId] ?? null) : null,
@@ -87,96 +57,61 @@ export function useSplitDraft(
     people,
     publishers,
     setCreator,
-    instrumental,
-    // Ticked: the words list is emptied (a person who also composed stays
-    // in the music list).
-    setInstrumental: (on: boolean) => {
-      setInstrumentalState(on);
-      if (!on) return;
-      setDraft((d) => ({
-        ...d,
-        creators: d.creators.flatMap((c) =>
-          c.role === "author" || c.role === "adapter"
-            ? []
-            : c.role === "author_composer"
-              ? [{ ...c, role: "composer" as const }]
-              : [c],
-        ),
-      }));
-    },
-    // Picking a person in a list: fills what PDS OS knows of their
-    // publisher and their role for this question; someone already listed
-    // under the other question becomes one line (words and music).
-    pickIn: (
-      kind: SplitKind,
-      key: number,
-      change: Partial<CreatorDraft>,
-      credit: CreatorRole | null,
-    ) =>
+    /** Whether this person is already in the split. */
+    has: (person: NewHolder) => draft.creators.some((c) => same(c, person)),
+    // « Ajouter une personne »: what PDS OS knows of them (their credit's
+    // role, their publisher with its source), never a part.
+    add: (person: NewHolder) =>
       setDraft((d) => {
-        const hint = change.contactId ? hints[change.contactId] : undefined;
-        const row = d.creators.find((c) => c.key === key);
-        if (!row) return d;
-        const next: CreatorDraft = {
-          ...row,
-          ...change,
-          ...(hint && {
-            mode: hint.mode,
-            coedition: hint.coedition,
-            source: hint.source,
-          }),
-          role: roleIn(kind, credit, row.role),
+        if (d.creators.some((c) => same(c, person))) return d;
+        const contactId = person.option?.contactId ?? null;
+        const hint = contactId ? hints[contactId] : undefined;
+        const role = person.option?.role;
+        const creator: CreatorDraft = {
+          key: Math.max(-1, ...d.creators.map((c) => c.key)) + 1,
+          name: person.option?.label ?? person.name.trim(),
+          role: role && isCreatorRole(role) ? role : null,
+          contactId,
+          creditId: person.option?.creditId ?? null,
+          share: "",
+          mode: hint?.mode ?? null,
+          publisher: null,
+          coedition: hint?.coedition ?? false,
+          source: hint?.source ?? null,
+          fromDeal: false,
         };
-        // « Issu du deal » stays with the deal's person, not the row.
-        next.fromDeal = row.fromDeal && same(row, next);
-        const other = d.creators.find(
-          (c) =>
-            c.key !== key && same(c, next) && canMergeRoles(c.role, next.role),
-        );
-        if (!other)
-          return {
-            ...d,
-            creators: d.creators.map((c) => (c.key === key ? next : c)),
-          };
-        return {
-          ...d,
-          creators: d.creators.flatMap((c) =>
-            c.key === key
-              ? []
-              : c.key === other.key
-                ? [
-                    {
-                      ...c,
-                      role: mergeRoles(c.role, next.role),
-                      fromDeal: c.fromDeal || next.fromDeal,
-                    },
-                  ]
-                : [c],
-          ),
-        };
+        return { ...d, creators: [...d.creators, creator] };
       }),
-    add: (kind: SplitKind) =>
+    remove: (key: number) =>
       setDraft((d) => ({
         ...d,
-        creators: [
-          ...d.creators,
-          {
-            key: Math.max(-1, ...d.creators.map((c) => c.key)) + 1,
-            ...EMPTY,
-            role: kind === "lyrics" ? "author" : "composer",
-          },
-        ],
+        creators: d.creators.filter((c) => c.key !== key),
       })),
-    // Taken off one list: a person on both stays on the other.
-    remove: (kind: SplitKind, key: number) =>
+    toggleRole: (key: number, side: "lyrics" | "music") =>
       setDraft((d) => ({
         ...d,
-        creators: d.creators.flatMap((c) => {
-          if (c.key !== key) return [c];
-          if (c.role !== "author_composer") return [];
-          return [{ ...c, role: kind === "lyrics" ? "composer" : "author" }];
+        creators: d.creators.map((c) => {
+          if (c.key !== key) return c;
+          const chips = chipsOf(c.role);
+          chips[side] = !chips[side];
+          return { ...c, role: roleOfChips(chips.lyrics, chips.music, c.role) };
         }),
       })),
+    // « Éditeur : … »: the house, a publisher of the Réseau, or none. A
+    // coedition stays only with a publisher of the Réseau.
+    setPublisher: (
+      key: number,
+      value: string,
+      named?: { contactId: string; name: string },
+    ) =>
+      setCreator(
+        key,
+        value === HOUSE_KEY
+          ? { mode: "house", publisher: null, coedition: false, source: null }
+          : value === "none"
+            ? { mode: "none", publisher: null, coedition: false, source: null }
+            : { mode: "other", publisher: named ?? null, source: null },
+      ),
     setPublisherShare: (key: string, share: string) =>
       setDraft((d) => ({
         ...d,
@@ -185,3 +120,5 @@ export function useSplitDraft(
     setNote: (note: string) => setDraft((d) => ({ ...d, note })),
   };
 }
+
+export type SplitDraftState = ReturnType<typeof useSplitDraft>;

@@ -217,7 +217,16 @@ export function ObjectiveForm({
           {t.noSource}
         </p>
       )}
-      <div className="flex flex-wrap gap-2 sm:col-span-3">
+      <div className="flex flex-wrap justify-end gap-2 sm:col-span-3">
+        {onCancel && (
+          <Button
+            type="button"
+            variant={initial ? "outline" : "ghost"}
+            onClick={onCancel}
+          >
+            {t.cancel}
+          </Button>
+        )}
         <Button
           type="submit"
           variant={initial ? "default" : "outline"}
@@ -225,11 +234,6 @@ export function ObjectiveForm({
         >
           {submitLabel}
         </Button>
-        {onCancel && (
-          <Button type="button" variant="ghost" onClick={onCancel}>
-            {t.cancel}
-          </Button>
-        )}
       </div>
     </form>
   );

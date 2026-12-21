@@ -138,6 +138,7 @@ export function panelModel(
             {
               current: cur,
               sub: cur && fixing ? w.panel.now : null,
+              icon: o.icon,
             },
           );
         }),

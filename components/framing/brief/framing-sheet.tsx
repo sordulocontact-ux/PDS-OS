@@ -31,6 +31,7 @@ export function FramingSheet({
   kind,
   name,
   onOpen,
+  onEdit,
   framed,
 }: {
   model: BriefModel;
@@ -39,6 +40,7 @@ export function FramingSheet({
   kind: string;
   name: string;
   onOpen?: (key: string) => void;
+  onEdit?: () => void;
   framed?: boolean;
 }) {
   const topics = w.framing.topics;
@@ -96,6 +98,7 @@ export function FramingSheet({
       ]}
       team={{ title: w.framing.team, people }}
       onOpen={onOpen}
+      onEdit={onEdit}
       framed={framed}
     />
   );

@@ -259,6 +259,14 @@ export const notifications = {
       `${actor} a retiré l'artiste du projet : votre deal${dealOf(project)} est arrêté.`,
     deal_nudged: (actor: string, project: string) =>
       `${actor} vous relance pour un deal${dealOf(project)}.`,
+    // A Cadrage decision to correct, asked from the Brief de sortie
+    // (20261216170101), then the direction's answer.
+    framing_correction_requested: (actor: string, project: string) =>
+      `${actor} demande de corriger une décision du Cadrage de « ${project} ».`,
+    framing_correction_accepted: (actor: string, project: string) =>
+      `${actor} a accepté votre correction du Cadrage de « ${project} ».`,
+    framing_correction_refused: (actor: string, project: string) =>
+      `${actor} a refusé votre correction du Cadrage de « ${project} » : voyez pourquoi.`,
     project_contracts_due: (_actor: string, project: string) =>
       `Échéance des contrats de « ${project} » : tous ne sont pas encore signés avant le tournage.`,
     // A selection of artists handed over (lot 4 of docs/pds-mic-plan.md):

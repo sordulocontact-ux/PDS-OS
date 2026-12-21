@@ -55,9 +55,12 @@ export type DealMemo = {
   sentOn: string | null;
   // The counterpart's contact it went to: her answer is signed with it.
   recipientName: string | null;
-  // « Chaque jour à 10 h » (by e-mail only), 7 at most.
+  // At its rhythm (`every`, lib/deals/memo-reminders.ts; by e-mail only),
+  // 7 at most.
   reminders: {
     on: boolean;
+    // Its rhythm, in hours (lib/deals/memo-reminders.ts).
+    every: number;
     count: number;
     lastAt: string | null;
     doneAt: string | null;

@@ -26,7 +26,16 @@ export type TalkKind =
   // « Non, rien de ce genre » or « Oui… », then what and the date.
   | "deadline";
 
-export type TalkOption = { value: string; label: string; sub?: string | null };
+/** The icon an option brings to its tile, when what it says has one
+ * (otherwise the tile takes its question's). */
+export type TalkOptionIcon = "calendar" | "money" | "star";
+
+export type TalkOption = {
+  value: string;
+  label: string;
+  sub?: string | null;
+  icon?: TalkOptionIcon;
+};
 
 export type TalkMeasure = { target: number; metric: string; period: string };
 

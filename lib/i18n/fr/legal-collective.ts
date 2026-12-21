@@ -102,6 +102,12 @@ export const legalCollective = {
     close: (name: string) => `Fermer ${name}`,
     open: (name: string) => `Ouvrir ${name}`,
   },
+  // The header's « ⋯ » once the Dossier is confirmed (DossierMenu).
+  dossierMenu: {
+    label: "Plus d'actions",
+    sons: "Modifier les questions sur les sons",
+    own: "Modifier les questions",
+  },
   list: {
     project: "Projet",
     son: "Son",
@@ -142,6 +148,7 @@ export const legalCollective = {
     },
     rolesOf: (name: string) => `Rôles de ${name}`,
     save: "Enregistrer",
+    cancel: "Annuler",
     // The three questions of a son, one line each (Sacha, 17/12/2026).
     lines: {
       write: "Qui a écrit ou composé ?",

@@ -41,7 +41,7 @@ export function TermProposalCard({
       <span className="text-caption text-[color:var(--text-secondary)]">
         {label}
       </span>
-      <span className="text-body-md font-semibold break-words">
+      <span className="text-body-xl font-semibold break-words">
         <TermValueView format={format} value={proposal.value} />
       </span>
       <ProposalSource proposal={proposal} withCall={withCall} />

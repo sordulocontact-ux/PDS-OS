@@ -25,12 +25,10 @@ export function BriefTalkSend({
   projectId,
   validatorName,
   resend,
-  onModify,
 }: {
   projectId: string;
   validatorName: string;
   resend: boolean;
-  onModify: () => void;
 }) {
   const t = fr.framingBrief.send;
   const [askReason, setAskReason] = useState(false);
@@ -90,9 +88,6 @@ export function BriefTalkSend({
           : resend
             ? t.resend(validatorName)
             : t.send(validatorName)}
-      </Button>
-      <Button variant="outline" onClick={onModify}>
-        {fr.talkWords.end.modify}
       </Button>
     </TalkEnd>
   );

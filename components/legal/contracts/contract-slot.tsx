@@ -65,9 +65,6 @@ export function ContractSlot({
           onKeyDown={(e) => e.key === "Escape" && setOpen(false)}
           className="h-8 w-64 max-w-full"
         />
-        <Button type="submit" size="sm" disabled={pending} aria-busy={pending}>
-          {t.save}
-        </Button>
         <Button
           type="button"
           variant="outline"
@@ -76,6 +73,9 @@ export function ContractSlot({
           onClick={() => setOpen(false)}
         >
           {t.cancel}
+        </Button>
+        <Button type="submit" size="sm" disabled={pending} aria-busy={pending}>
+          {t.save}
         </Button>
       </form>
     );

@@ -105,6 +105,34 @@ export async function remindContactLink(
   });
 }
 
+/** « Envoyer par e-mail » from the link's « ⋯ », for a link created but
+ * never sent (Sacha, 17/12/2026): the first e-mail, not a reminder; marked
+ * sent by `emailContact`. */
+export async function sendContactLink(
+  projectId: string,
+  contactId: string,
+): Promise<WriteResult> {
+  const input = z
+    .object({ projectId: z.uuid(), contactId: z.uuid() })
+    .safeParse({ projectId, contactId });
+  if (!input.success) return { ok: false, error: t.errors.failed };
+  await requireApproved();
+  const title = await projectTitleOf(input.data.projectId);
+  const sent = await emailContact({
+    projectId: input.data.projectId,
+    contactId: input.data.contactId,
+    subject: t.email.subject(title),
+    body: t.email.body,
+    open: t.email.open,
+  });
+  if (sent === "disabled") return { ok: false, error: t.noAddress };
+  revalidatePath(routes.project(input.data.projectId), "layout");
+  return emailOutcome(sent, {
+    sent: t.emailed,
+    failed: t.email.failed,
+  });
+}
+
 /** « Marquer comme envoyé »: the way when PDS OS cannot e-mail it. */
 export async function markContactLinkSent(
   projectId: string,

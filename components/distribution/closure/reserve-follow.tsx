@@ -164,10 +164,7 @@ export function DecideLift({
         error={missing ? t.liftRefuseRequired : undefined}
       />
       <FormMessage kind="error">{error}</FormMessage>
-      <div className="flex flex-wrap gap-2">
-        <Button size="sm" disabled={pending} onClick={() => decide(true)}>
-          {t.liftConfirm}
-        </Button>
+      <div className="flex flex-wrap justify-end gap-2">
         <Button
           size="sm"
           variant="outline"
@@ -175,6 +172,9 @@ export function DecideLift({
           onClick={() => decide(false)}
         >
           {t.liftRefuse}
+        </Button>
+        <Button size="sm" disabled={pending} onClick={() => decide(true)}>
+          {t.liftConfirm}
         </Button>
       </div>
     </div>

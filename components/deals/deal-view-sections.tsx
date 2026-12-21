@@ -10,9 +10,8 @@ import { DealMemoSections } from "@/components/deals/deal-memo-sections";
 import { DealObjectiveNow } from "@/components/deals/deal-objective-now";
 import { DealObjectiveSection } from "@/components/deals/deal-objective-section";
 import { DealTerms } from "@/components/deals/deal-terms";
-import { TermAddButton } from "@/components/deals/term-add-button";
-import { HiddenInReview } from "@/components/deals/terms-flow";
 import { PageSection } from "@/components/shell/page-section";
+import { sectionClass } from "@/components/shell/page-section-classes";
 import { ToneCallout } from "@/components/ui/tone-callout";
 import type { Access } from "@/lib/auth/access";
 import type { DealCall, DealCallProposal } from "@/lib/deals/call-queries";
@@ -149,24 +148,18 @@ export function DealViewSection({
       if (writtenOnly && terms.every((term) => term.state === "to_define"))
         return null;
       return (
-        <PageSection
+        // No title of its own: « Négociation » said the frieze's stage
+        // again, above « Convenu » (Sacha 17/12/2026, too many titles).
+        <section
           id="termes"
-          title={t.terms.title}
-          action={
-            canWrite &&
-            !writtenOnly && (
-              <HiddenInReview>
-                <TermAddButton dealId={deal.id} />
-              </HiddenInReview>
-            )
-          }
+          aria-label={t.terms.title}
+          className={sectionClass(false)}
         >
           <DealTerms
             dealId={deal.id}
             terms={terms}
             canWrite={canWrite}
             artist={deal.artistName ?? undefined}
-            withAdd={false}
             // The memo PDS writes has its own « Maintenant » for them.
             startHere={!data.memoPage}
             writtenOnly={writtenOnly}
@@ -184,7 +177,7 @@ export function DealViewSection({
                 : null
             }
           />
-        </PageSection>
+        </section>
       );
     }
     case "memo":

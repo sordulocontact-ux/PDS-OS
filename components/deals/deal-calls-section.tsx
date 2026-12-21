@@ -65,19 +65,20 @@ export function DealCallsSection({
         callId={inPlace.id}
         noun="call"
         bare={now}
-        // « Rejoindre » while it is to come, and « Annuler le call » while
-        // nothing is recorded (Sacha 04/12/2026: no dead end).
+        // « Rejoindre » beside the video link while it is to come (Sacha
+        // 16/12/2026), and « Annuler le call » at the far end of the recorder's
+        // row while nothing is recorded (Sacha 04/12/2026: no dead end).
+        join={
+          inPlace.meetingUrl && isUpcoming(inPlace, new Date()) ? (
+            <JoinCallLink url={inPlace.meetingUrl} title={inPlace.title} />
+          ) : undefined
+        }
         beside={
-          <>
-            {inPlace.meetingUrl && isUpcoming(inPlace, new Date()) && (
-              <JoinCallLink url={inPlace.meetingUrl} title={inPlace.title} />
-            )}
-            <CancelExchangeButton
-              callId={inPlace.id}
-              noun="call"
-              when={callWhen(inPlace.occurredAt)}
-            />
-          </>
+          <CancelExchangeButton
+            callId={inPlace.id}
+            noun="call"
+            when={callWhen(inPlace.occurredAt)}
+          />
         }
         // Never a dead end (Sacha 16/12/2026): a recording nobody can
         // transcribe (silent, provider down) must not hold the deal in

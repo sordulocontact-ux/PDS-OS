@@ -228,7 +228,10 @@ export function ParamField({
               </p>
             )}
             <FormMessage kind="error">{error}</FormMessage>
-            <div className="flex flex-wrap gap-2">
+            <div className="flex flex-wrap justify-end gap-2">
+              <Button type="button" variant="outline" size="sm" onClick={close}>
+                {t.cancel}
+              </Button>
               {!choose && (
                 <Button
                   type="submit"
@@ -239,9 +242,6 @@ export function ParamField({
                   {t.save}
                 </Button>
               )}
-              <Button type="button" variant="ghost" size="sm" onClick={close}>
-                {t.cancel}
-              </Button>
             </div>
           </form>
         ) : missing ? (

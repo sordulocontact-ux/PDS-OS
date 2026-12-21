@@ -23,6 +23,7 @@ export function ContributorPersonField({
   load = () => listNetworkPeople(),
   fieldPrefix = "",
   error,
+  suggestIds,
 }: {
   defaultName: string | null;
   defaultContactId: string | null;
@@ -33,14 +34,28 @@ export function ContributorPersonField({
   // Several on one form (« Nouveau titre »): their own input names.
   fieldPrefix?: string;
   error?: string;
+  // The people already on the object (a son's artists and credits): listed
+  // first (CLAUDE.md « Formulaires » 1).
+  suggestIds?: readonly string[];
 }) {
+  // The object's people first, then the rest of the Réseau: never only
+  // them (Sacha, 17/12/2026: « il faut qu'on en mette plus »).
+  const first = new Set(suggestIds ?? []);
+  const ordered =
+    first.size === 0
+      ? load
+      : (fresh?: boolean) =>
+          load(fresh).then((list) => [
+            ...list.filter((o) => first.has(o.id)),
+            ...list.filter((o) => !first.has(o.id)),
+          ]);
   return (
     <PersonPickerField<NetworkPersonOption>
       refName={`${fieldPrefix}contactId`}
       nameName={`${fieldPrefix}name`}
       legend={fr.masterPage.credits.person}
       required
-      load={load}
+      load={ordered}
       defaultRef={defaultContactId}
       defaultName={defaultName}
       createRoles={[...new Set(roles.map((role) => NETWORK_ROLE_OF[role]))]}

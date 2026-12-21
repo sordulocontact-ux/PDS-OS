@@ -602,6 +602,9 @@ Source : maquette Figma « Desktop - 11 » (accueil) et « Devis Sordulo » nœu
   point pour un point de lignes : « Accord », « Dossier ») ; le nom de l'objet quand le module en a plusieurs (un
   son, une action, un deal). **Une frise lisible a six points environ** : au-delà, des points regroupés
   (`lib/legal/simple-points.ts`, `lib/legal/points.ts`), jamais une étape retirée ; la Distribution garde ses sept.
+  **Écart voulu, la Stratégie du Marketing n'a pas de frise** (Sacha, 17/12/2026) : « Démarrer » est le premier segment
+  de la barre de sa conversation (`opening` de `BriefTalk`), l'en-tête suivi directement de l'écran ; le Cadrage, le
+  Master, la Distribution, le Juridique et les autres objets du Marketing gardent la leur.
   **Squelette** : `JourneyLoading` (la ligne de faits, les points de la frise au nombre du module, les lignes de
   l'étape). **« Anomalies » de la Distribution**, au pied de l'ancienne colonne, passe dans l'en-tête en contour à
   côté de « Qui fait quoi ». **Pas de carte « Maintenant » dans un module** ; elle reste en tête de l'Accueil, du
@@ -951,7 +954,7 @@ d'abord à la Stratégie (`app/(app)/app/projects/[projectId]/strategy`,
   négociation, posé dans « Maintenant », met ses libellés en 14 px gris au-dessus du champ, comme les
   libellés de ligne de la fiche (`DealObjectiveForm`).
 - Actions de la page (proposer, dicter) à droite du titre ; boutons d'une réponse en bas
-  à droite, secondaires en `ghost` d'abord, le principal (noir) en dernier.
+  à droite, secondaires en contour d'abord (`ghost` seulement à côté d'un contour), le principal (noir) en dernier.
 
 ### Variante d'un même geste : un choix, pas un bouton (Sacha, 30/11/2026)
 
@@ -1044,6 +1047,19 @@ ligne ouverte montre ses contrôles dessous, sur `--control-bg-soft`. Composants
 `PersonLine` (une personne, mêmes props que `PersonCard`), `RuleLine`, `BlockCard` et `ControlLines` (« Prêt pour la
 sortie »). **Pas encore aligné** : « Accords » d'un son (cartes à onglet `CardTabs`, 09/12) et la Répartition.
 
+### Répartition : une liste d'ayants droit (Sacha, 17/12/2026)
+
+Proto « Proposé v3 ». Sous « Qui a créé « titre » ? » (« Ajouter une personne » en contour à droite du titre), **une
+carte à fond** (`bg-card`, filet, rayon 12) par créateur, ou par créateurs d'un même éditeur : initiales neutres, nom,
+puces « Paroles » / « Musique » (plusieurs), « Éditeur » (PDS Éditions, un éditeur du Réseau, « Sans éditeur »), la part
+(40 px, chiffres tabulaires), « ⋯ » (coédition, « Retirer de la répartition » : jamais de croix). L'éditeur est **une
+seule ligne**, en retrait sous les créateurs qu'il représente (filet pointillé), « C'est vous » pour PDS Éditions ;
+« Sans éditeur » = pas de ligne. Pas de case « Instrumental » : personne aux Paroles = instrumental, déduit. Total en
+grand sous la liste, barre d'**une seule encre** (sélection), segments séparés d'un fin espace, rouge (danger) pour la
+part en trop seulement, puis « Créateurs · Éditeurs ». **Pas de couleur par ayant droit** (« nous on a pas de couleur »).
+Gestes à droite : « Annuler » (texte), « Enregistrer en brouillon » (contour), « Envoyer pour confirmation » (principal,
+en dernier). Lue (envoyée), la même liste avec la pastille de réponse de chacun, sauf PDS Éditions.
+
 ### Dossier en cartes : une personne = une carte, une question oui / non = une ligne (Sacha, 04/12/2026)
 
 Sacha, 04/12/2026, sur le proto « Briefs moins algorithmiques » : **« pour le juridique je veux des cards sauf pour les
@@ -1095,9 +1111,13 @@ la carte choisie devient l'**onglet** du détail qui s'ouvre **sous la rangée**
   des cartes, le filet suit la courbe sans trait en double ; première ou dernière carte : son bord prolonge celui du
   détail en ligne droite (une seule courbe) ; une colonne : un bloc, un filet entre carte et détail.
 - **Pas de contour bleu** : le bleu reste au contrôle coché (§ 3 bis).
-- Ce qui est posé dans le détail est un cran plus clair en sombre (« Cadre dans des cadres »), un seul niveau de cadre.
-- Le détail **ne redit rien de la carte** (nom, rôle, état) : des lignes-phrases (`DetailLine`), puis l'objet, la
-  décision en bas.
+- **Un seul niveau de surface** (Sacha, 17/12/2026 : « le fond est très clair ») : ce qui est posé dans le détail l'est
+  sur son fond, en contour (`--border-hairline`), jamais un fond plus clair ni un bandeau de tête plus clair empilé
+  (`--card` = fond du détail, `--doc-card-bg` / `--doc-head-bg` transparents). Le filet sous l'en-tête d'une carte reste.
+- Le détail **ne redit rien de la carte** (nom, rôle, état) : **une carte par objet, à plat** (17/12/2026, « Accords » :
+  Fiche de renseignements, Contrat, Deal), chacune icône + nom + état en pastille, son geste et son « ⋯ » ; la carte
+  qui porte le geste du lecteur passe en tête et porte le seul bouton principal ; un e-mail à envoyer est **dans** la
+  carte de ce qu'il envoie, puis le lien le remplace une fois envoyé.
 - **Animation « Fondu »** (choisie par Sacha parmi plusieurs) : en changeant de carte, l'ancien onglet s'éteint pendant
   que le nouveau s'allume (`--duration-grow`, sans déplacement), la hauteur du détail suit (`--duration-slide`), son
   contenu arrive en fondu court (`--duration-fast`, 4 px) ; ouvrir déplie, refermer (la carte, Échap) replie ;
@@ -1131,6 +1151,18 @@ demander si l'utilisateur en a besoin **pour agir** ; sinon, elle ne s'écrit pa
 
 ### Conversation de brief (Brief de cadrage et Brief de sortie, Sacha 14/12/2026)
 
+**Une colonne de 768 px pour tout écran en tuiles (Sacha, 17/12/2026)** : `max-w-3xl`, la largeur du Brief relu, dans
+le Cadrage comme dans la Stratégie : la barre de segments a la même taille partout, et la Planche du rétroplanning est
+rendue **à la largeur de la colonne** (barre, titre, Planche et « Précédente · Continuer » aux mêmes bords ; axe
+J-35 → J+7, voies, « À dater » et légende tiennent sans retouche). Plus de débordement en largeur de page. **Stratégie :
+« Démarrer » en premier écran**, comme une question : la barre (son segment en premier), « Comment voulez-vous
+commencer ? », deux tuiles « Préparer un échange » / « Commencer directement » (« Recommandé » en sous-titre de celle
+que le code conseille). Tant que ce n'est pas fait, c'est le seul écran ; un échange préparé y reste (le call, son
+enregistrement, son traitement) jusqu'à son compte rendu, puis « Décidé au Cadrage ». Fait, son segment le rouvre (le
+choix coché, ou l'échange et son compte rendu), « Continuer » revient au Brief. « Décidé au Cadrage » et, après un
+échange, « Ce que PO a compris » ont aussi leur segment. Ceci remplace « seule la Planche passe à la largeur de la
+page » ci-dessous.
+
 **Brief de sortie (Sacha, 16/12/2026)** : d'abord un écran **« Décidé au Cadrage »** (une ligne courte par sujet, mêmes
 lignes à filets, une seule réponse « Oui, c'est ça », tant qu'aucune question n'est répondue ou passée), puis les
 questions, **le rétroplanning en dernière question** (la barre, le titre et « Précédente ·
@@ -1148,7 +1180,8 @@ annonce d'une demande de modification et règles sont communs ; seule la présen
 
 **Tuiles dans la page** (`BriefTalkTiles`, `components/ui/talk/`) : le contenu part du haut de la page, sous l'en-tête
 et la frise, dans une colonne lisible (`max-w-xl`, ~576 px) **alignée à gauche** comme le reste des étapes en frise
-(le Brief relu en `max-w-3xl`). Un écran à la fois :
+(le Brief relu en `max-w-3xl`). *(17/12/2026 : une seule colonne de 768 px, centrée, pour tous les écrans, voir plus
+haut.)* Un écran à la fois :
 - **Récapitulatif** s'il y a quelque chose de compris ou de connu : « Voici ce que j'ai compris » (« … que je sais
   déjà » sans échange, « … que je propose » d'après le Cadrage), la source et « Ensuite, n questions. », la liste à
   filets sujet → valeur (puces pour les listes ; au Brief de sortie d'abord « Décidé au Cadrage », puis « Compris
@@ -1475,7 +1508,10 @@ Une seule action pleine (`variant="default"`) par carte, le reste en contour.
   lève (« Résoudre le blocage », `BlockerCallout`, type `Blocker` de `lib/ui/journey.ts`)
   et, quand c'est utile, comment l'action reprend ensuite. Pas de lien quand il n'y a
   rien à lever (seulement à savoir) ou quand la résolution est juste en dessous.
-  **Sur une étape verrouillée** (29/11/2026, audit du Master) : « Se débloque quand … » dit
+  **Sur une étape verrouillée** (Sacha, 17/12/2026) : un **état vide** et rien d'autre (`EmptyState` de `StepPanel`,
+  cadre en tirets, cadenas, « Se débloque après : … » en titre, le premier endroit où le lever en bouton principal,
+  les autres en contour) ; le contenu de l'étape est **caché**, plus montré grisé (« avoir des informations disable te
+  sert pas à grand-chose »), plus de bandeau bleu. Avant (29/11/2026, audit du Master) : « Se débloque quand … » dit
   seul ce qui est attendu, avec un bouton par endroit où le lever ; le contenu inerte ne
   redit rien (`HIDDEN_IN_LOCKED_STEP` : ni `BlockerCallout`, ni « arrive avec … ») et n'a
   aucun bouton vivant : jamais deux encadrés qui disent la même chose, jamais un bouton mort.
@@ -1510,7 +1546,7 @@ composant par motif, dans `components/ui/` (`docs/COMPOSANTS.md`) :
   (bouton « Enregistrer », plus « Confirmer ainsi ») ; « Modifié par … » en gris dans la source
   (proto), la citation gardée. La pastille « Proposition de PO » de l'ancienne `ProposalCard`
   disparaît : la ligne dit sa source.
-- **Décision = `DecisionPanel`** : principal d'abord à gauche, puis contour, puis fantôme ;
+- **Décision = `DecisionPanel`** : alignée à droite, le principal **en dernier**, précédé du contour puis du fantôme ;
   commentaire **obligatoire pour toute issue autre que « oui »** (réserves, modification,
   précision, refus), erreur rouge au premier essai, jamais de bouton désactivé.
 - **Fait = `FactRow`**, **une ligne par fait** (Sacha, 27/11/2026, d'après Accordee) : l'icône du
@@ -1545,6 +1581,7 @@ composant par motif, dans `components/ui/` (`docs/COMPOSANTS.md`) :
 > `FormDialog size="compact"`, `DialogButton compact`, `RowActions dialog.size: "compact"`. Règle : **centré = ce qu'on confirme,
 > ce qu'on motive (un champ), ce qu'on lit d'un coup d'œil** ; **panneau à droite = ce qu'on remplit (2 champs ou plus) ou consulte
 > comme une fiche**. Même règle pour les formulaires à **un seul champ** (renommer une liste, ajouter à une liste, lien d'un call, réassigner un deal, jours d'avance, classe d'un fichier audio, format de contenu) et `LinksDialog` (16/12). Reste en panneau : les formulaires à deux champs ou plus et `ResponsibleForm` (liste de personnes longue).
+> **Exception, les termes d'un deal** (Sacha, 17/12/2026 ; leurs valeurs aussi une taille au-dessus, `FactCard large`, écart voulu au § des cartes) : le formulaire d'un terme (`TermDialog`) et « Ajouter un terme » s'ouvrent **au centre** même avec plusieurs champs (droits d'auteur : rôle, points, éditeur), parce qu'ils s'ouvrent depuis une carte de terme : le panneau à droite éloignait le curseur de la carte et cachait les autres termes. Dans ces modales, un choix de plus de quatre options est une liste déroulante (`OptionSelect`), jamais des segments qui passent à la ligne.
 > Le verre centré ne reste que pour ⌘K, la visionneuse, l'aperçu d'un fichier, la présentation et le menu du
 > téléphone (`side="center"`). PO n'a plus de modale : il s'ouvre depuis sa bulle (« Bulle de PO », plus bas). Ce qui suit décrit le **style classique**, gardé derrière l'interrupteur de Réglages.
 
@@ -1612,9 +1649,15 @@ n'a plus de variante. Toute nouvelle modale passe par `Dialog` / `FormDialog` /
   posée le 29/11/2026, a été retirée le 30/11 : Sacha parlait des **endroits** qu'Accordee anime, pas de
   sa courbe, qui avait changé le mouvement des boutons. `--ease-standard` reste pour les survols et les
   couleurs.
-- **Boutons d'une modale ou d'une décision** (décision C0) : le **principal d'abord, à
-  gauche**, puis les secondaires (« Annuler » en dernier), comme le proto. Un seul endroit :
-  `DialogFormActions` et `ReasonForm` ; aucune modale ne range ses boutons à la main.
+- **Ordre des boutons** (Sacha, 17/12/2026, remplace la décision C0) : dans un groupe qui conclut un
+  formulaire, une décision ou un éditeur en ligne, le **principal est à droite, en dernier**,
+  « Annuler » (et les autres secondaires) juste avant lui, le groupe aligné à droite. Un geste
+  destructif ou de sortie (« Retirer… », « Supprimer », « Abandonner ») reste à part, **à gauche** de
+  la ligne (`mr-auto` / `ml-auto`). Empilés sur téléphone (`flex-col-reverse`, ordre du DOM
+  secondaires puis principal), le principal reste en haut. **Exception** : un principal seul dans le
+  fil d'une page (« Choisir le modèle du contrat », « Ajouter au Catalogue ») ne bouge pas, à gauche
+  sur l'alignement du contenu. Un seul composant : `DialogFormActions` (aussi `ReasonForm` et
+  `ConfirmDialog`) ; une modale ou un formulaire ne range jamais ses boutons à la main.
 
 ### La Planche : le rétroplanning sur un axe (Sacha, 04/12/2026)
 
@@ -1761,7 +1804,7 @@ Le formulaire d'un enregistrement reprend l'anatomie de sa fiche :
 - `FormSection` n'y a plus de carte ni de titre visible.
 - Le nom de l'enregistrement en tête, en grand : `FormHeadTitle` (`components/ui/form-head.tsx`) ; avec un
   montant : `SpendFormHead`, `IncomeFormHead`, `RecordFormHead` (Production).
-- Pied de toute modale : `DialogFormActions` (principal à gauche, « Annuler » à droite).
+- Pied de toute modale : `DialogFormActions` (« Annuler » puis le principal, à droite ; « Ordre des boutons »).
 
 ### Lecture d'un graphique au survol (Sacha, 30/11/2026)
 

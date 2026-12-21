@@ -25,10 +25,14 @@ import { cn } from "@/lib/utils";
  * SACEM bulletin and its dossier, a person's link), open unless
  * `defaultOpen={false}` (the SACEM bulletin, folded on arrival: Sacha,
  * 10/11/2026); the info strip (`change`) stays in sight when folded.
+ * `badge`: its state as a pill right after its name (a person's Fiche,
+ * Contrat and Deal in « Accords », Sacha 17/12/2026), the head's right side
+ * left to its gestures and its « ⋯ ».
  */
 export function DocumentCard({
   name,
   line,
+  badge,
   action,
   change,
   children,
@@ -39,6 +43,8 @@ export function DocumentCard({
 }: {
   name: string;
   line?: ReactNode;
+  // Its state, after the name.
+  badge?: ReactNode;
   // A state pill, « Voir le PDF », « Voir le modèle »…
   action?: ReactNode;
   // « Changé depuis la v1 : … ».
@@ -57,7 +63,14 @@ export function DocumentCard({
       {/* A base width: on a phone the state and « Voir le PDF » wrap under the
           name instead of squeezing it to a letter a line. */}
       <span className="flex min-w-0 flex-1 basis-48 flex-col">
-        <b className="font-semibold break-words">{name}</b>
+        {badge ? (
+          <span className="flex flex-wrap items-center gap-x-2.5 gap-y-1">
+            <b className="font-semibold break-words">{name}</b>
+            {badge}
+          </span>
+        ) : (
+          <b className="font-semibold break-words">{name}</b>
+        )}
         {line && (
           <span className="text-[length:var(--type-body-sm)] leading-[var(--type-body-sm-lh)] text-[color:var(--text-secondary)]">
             {line}

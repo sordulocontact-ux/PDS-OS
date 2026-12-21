@@ -65,7 +65,7 @@ export function ReasonForm({
         error={missing ? t.reasonRequired : undefined}
       />
       {error && <FormMessage kind="error">{error}</FormMessage>}
-      {/* The main button first, on the left (DialogFormActions). */}
+      {/* « Annuler » then the main button, on the right (DialogFormActions). */}
       <DialogFormActions
         pending={pending}
         submitLabel={submitLabel}

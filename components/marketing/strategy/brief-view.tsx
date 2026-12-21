@@ -6,6 +6,7 @@ import type { BoardView } from "@/lib/ui/planche/view";
 import type { BriefData } from "@/lib/marketing/strategy/brief-data";
 import type { StrategyStepData } from "@/lib/strategy/step-data";
 
+import type { TalkOpening } from "@/components/ui/talk/brief-talk-props";
 import type { TalkOrigin, TalkQuestion } from "@/lib/brief-talk/types";
 import { talkWords } from "@/lib/i18n/fr/brief-talk";
 
@@ -21,7 +22,8 @@ const t = marketingStrategy;
 /**
  * The Brief de sortie on its page (proto brief-questions, Sacha 14/12/2026;
  * the Planche of briefs-moins-algo): for the owner who writes it, PO's
- * questions alone while they are asked (what the Cadrage decided, what PO
+ * questions alone while they are asked (« Démarrer » first, `start`, Sacha
+ * 17/12/2026; what the Cadrage decided, what PO
  * understood of the positioning and the public, the questions, the planning
  * as the last one), then the Brief read back and « Envoyer à … » with the
  * PDF — a change asked said first. Who does not
@@ -34,6 +36,7 @@ export function BriefView({
   brief,
   view = null,
   talk,
+  start = null,
   cover,
 }: {
   projectId: string;
@@ -41,6 +44,9 @@ export function BriefView({
   brief: BriefData;
   // The conversation's questions and PO's first sentence.
   talk: { questions: TalkQuestion[]; intro: TalkOrigin };
+  // « Démarrer » as the conversation's first step, for who writes: until
+  // the Stratégie is started, the only screen.
+  start?: TalkOpening | null;
   cover: React.ReactNode;
   // « Planning » or « Liste » asked in the address (?vue=).
   view?: BoardView | null;
@@ -77,13 +83,15 @@ export function BriefView({
         brief={brief}
         document={latest}
         mineToDecide={Boolean(mineToDecide)}
-        view={view}
         cover={cover}
       />
     );
-  // Sent or validated, the Brief is read; returned or never sent, written.
+  // Sent or validated, the Brief is read; returned or never sent, written
+  // — not started yet, by its first step (`start`).
   const writing =
-    editable && !(latest && ["sent", "approved"].includes(latest.state));
+    ctx.canEdit &&
+    (started || Boolean(start)) &&
+    !(latest && ["sent", "approved"].includes(latest.state));
   const changeBy =
     returned?.reviews.find((r) => r.state === "changes_requested")?.name ??
     direction;
@@ -139,6 +147,7 @@ export function BriefView({
                 : null
             }
             planche={planche}
+            opening={start}
             after={send}
             cover={cover}
             name={ctx.project.title}

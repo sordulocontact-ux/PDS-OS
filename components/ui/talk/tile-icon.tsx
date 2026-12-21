@@ -13,7 +13,13 @@ import {
 } from "nucleo-sharp-essential";
 
 import type { PanelRowModel } from "@/lib/brief-talk/panel";
-import type { TalkQuestion } from "@/lib/brief-talk/types";
+import type { TalkOptionIcon, TalkQuestion } from "@/lib/brief-talk/types";
+
+const optionIcons: Record<TalkOptionIcon, React.ReactNode> = {
+  calendar: <IconCalendarDays />,
+  money: <IconMoneyBillCoin />,
+  star: <IconStar />,
+};
 
 const initials = (name: string) =>
   name
@@ -39,6 +45,7 @@ export function tileIcon(
   if (row.key === "none") return <IconMinus />;
   if (row.key === "yes" || row.key === "add") return <IconPlus />;
   if (row.key === "current") return <IconCheck />;
+  if (row.icon) return optionIcons[row.icon];
   switch (q.kind) {
     case "person":
       return (

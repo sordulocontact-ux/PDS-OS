@@ -179,12 +179,12 @@ export function PlatformProblem({
       <FormMessage kind="error">
         {tried && !problem ? errors.problem : error}
       </FormMessage>
-      <div className="flex gap-2">
-        <Button size="sm" disabled={pending} onClick={submit}>
-          {t.saveProblem}
-        </Button>
+      <div className="flex justify-end gap-2">
         <Button size="sm" variant="outline" onClick={onCancel}>
           {t.cancel}
+        </Button>
+        <Button size="sm" disabled={pending} onClick={submit}>
+          {t.saveProblem}
         </Button>
       </div>
     </div>

@@ -4881,11 +4881,21 @@ Rôle (si les rôles diffèrent), Titre, Statut, Contact, Téléphone, Négociat
 Sortie, Distribution, Beatmaker, Notes (`components/projects/titles/board-columns.tsx`, cellules `ReleaseCell`,
 `ContactStatePill`, `FichePill` remises). Le tableau redéfile dans son cadre (Artiste et « ⋯ » fixes) ; la Vue
 d'ensemble (`compact`) garde Titre + 3 étapes. Écart voulu avec la décision du 11/12 « rien d'autre en colonne ».
+- **Même jour, ajustements** : Artiste 192 px (noms entiers), Négociation / Son / Déclaration / Distribution 144 px,
+  Contrat 128 px (plus d'en-tête ni de « Contractualisation » coupés) ; colonne **« Sortie label »** (mot de l'Excel
+  d'Ibé, pour ne pas la confondre avec la sortie du projet ni la Distribution).
+- **À trancher avec Ibé** : **Statut** (À contacter / Contacté / D'accord…) et **Négociation** (étape du deal) disent la
+  même chose avec les mêmes mots, et rien ne les relie : depuis les deals automatiques (12/12), chaque artiste a son deal
+  dès l'ajout, donc les deux colonnes peuvent se contredire (Statut « À contacter », Négociation « Contractualisation »).
+  Piste : Statut calculé depuis le deal, ou une seule des deux colonnes dans le Suivi.
 
 ### 17/12/2026 : Questions sur les sons, une ligne par question
 - Retour de Sacha (« le juridique n'est pas très clair ») : la page s'appelait « Questions » sans en poser. Proto « Lignes par
   question » retenu ; chaque son pose trois questions en lignes (écrit/composé, chante/joue, enregistré/mixé/masterisé), les
   personnes en pastilles. `lib/legal/intake/son-questions.ts`, `SonLine`, `SonCard` réécrit ; `SonPersonCard` retiré.
+- Pas de réponse « Personne d'autre » ni de question obligatoire par ligne (il faudrait stocker la réponse) : à trancher.
+- Même design partout (retour de Sacha) : Confirmation, Règles du projet et « Prêt pour la sortie » en lignes
+  (`PersonLine`, `SonLines`, `BlockCard` en ligne). Reste en cartes : « Accords » d'un son et la Répartition.
 
 ## Brief de sortie : récap « Décidé au Cadrage » d'abord, rétroplanning en dernière question (16/12/2026, branche `pre-prod`)
 
@@ -4905,6 +4915,47 @@ d'ensemble (`compact`) garde Titre + 3 étapes. Écart voulu avec la décision d
   se resserre par `main` (`xl:has-[[data-slot=page-aside]]:pr-96`) au lieu de flotter dans la colonne de la page (toutes
   ses pages) ; panneau d'une action : « Sorte » en mots seuls, chaque jour par le seul champ date (vide = « À dater »,
   « Effacer » du calendrier), plus de ‹ › ni de pastilles J-n sauf pour une sortie sans jour.
-- Pas de réponse « Personne d'autre » ni de question obligatoire par ligne (il faudrait stocker la réponse) : à trancher.
-- Même design partout (retour de Sacha) : Confirmation, Règles du projet et « Prêt pour la sortie » en lignes
-  (`PersonLine`, `SonLines`, `BlockCard` en ligne). Reste en cartes : « Accords » d'un son et la Répartition.
+
+## Stratégie : colonne de 768 px, « Démarrer » en premier écran, plus de frise (17/12/2026, branche `pre-prod`)
+
+- **Colonne de 768 px partout** (`max-w-3xl`, la largeur du Brief relu) dans le moteur des tuiles : Cadrage compris, barre
+  de segments de la même taille partout ; la Planche du rétroplanning est rendue à la largeur de la colonne (barre, titre,
+  Planche et rangée aux mêmes bords ; axe J-35 → J+7, voies, « À dater », légende lisibles sans retouche de la Planche).
+  ~~`TalkScreen.wide`~~, `@container` et `100cqw` supprimés.
+- **Plus de frise sur la Stratégie** (`StrategyStepFrame`, `ObjectPage.frieze` facultative) ; les autres modules gardent la
+  leur (écart noté dans `DESIGN.md`).
+- **« Démarrer » = premier segment** : prop `opening` de `BriefTalk` (`TilesOpening`), barre commune `tilesBar` (segments
+  « Démarrer », « Décidé au Cadrage », « Ce que PO a compris » s'il y en a, puis les questions). Deux tuiles « Préparer un
+  échange » / « Commencer directement » (`StrategyStartWays tiles`, `startStrategyDirect`, `CallPrepForm` tels quels) ;
+  l'échange prévu, enregistré, traité reste l'écran courant (`StrategyExchange` tel quel) jusqu'à son compte rendu.
+  Fait = l'étape « Démarrer » du parcours (rien de nouveau en base) ; rouvert par son segment ou `?etape=demarrer`.
+  Aucune migration, aucune action serveur.
+- Gardé tel quel : direction, lecture seule, Brief envoyé ou validé, plan non lancé → page « Démarrer » à part par
+  `?etape=demarrer` (sans frise, plus de lien visible vers elle depuis le Brief).
+- Docs : `ARCHITECTURE.md` § Brief de sortie, `DESIGN.md` (« Conversation de brief », écart de frise), `COMPOSANTS.md`,
+  guide de PO (`topics/projects.ts`, Stratégie).
+
+## Deal : termes plus lisibles (17/12/2026, branche `pre-prod`)
+
+Après deux essais (une liste en lignes, un objectif au slider) que Sacha a écartés (« on comprend rien, on remet
+comme avant »), on garde les cartes et on retire :
+
+- l'encadré « Objectif de négociation » (`ObjectiveBand`, `lib/deals/objective-band.ts` supprimés) : un terme hors
+  objectif le dit en badge sur sa carte ;
+- le titre « Négociation » de la section (il répétait la frise) : « Ajouter un terme » passe sur la ligne d'« À définir ».
+
+Et on change : « À définir » en cartes de la taille des autres, en pointillés (`TermSlots`) ; valeurs des termes plus
+grandes (`FactCard large`, `text-body-xl`) ; `TermDialog` et « Ajouter un terme » en modale centrée (exception écrite
+dans `docs/DESIGN.md`) ; « Envoyer le deal memo à la direction » aussi à droite du titre « Deal memo » pendant que
+le négociateur le réécrit (`DealMemoSendButton`, partagé avec « Maintenant »).
+
+## Deal memo : le mail d'envoi et le rythme des relances (17/12/2026, branche `pre-prod`)
+
+- « À » vide : « Adresse e-mail de Malo Rive » dans le champ, plus le nom sous le champ ; « Voir le PDF » à côté du
+  nom de la pièce jointe, plus à l'autre bout de la ligne.
+- « Relance » devient une liste : Pas de relance, Toutes les 5 h (de 9 h à 19 h), Chaque jour à 10 h (par défaut),
+  Tous les 2 jours, Tous les 3 jours, Chaque semaine (à 10 h). Migration `20261217180101_deal_memo_reminder_every`
+  (`deal_memos.reminder_every_hours`, `deal_memo_reminder_due`, `record_deal_memo_mailed` + `p_reminder_every_hours`,
+  `due_deal_memo_reminders` rend `every_hours`), test `supabase/tests/deal-memo-reminder-every.test.sql`. Le cron
+  `/api/cron/deal-memo-reminders` passe **toutes les heures** (`vercel.json`, offre Pro) et garde l'heure de Paris ;
+  `lib/deals/memo-reminders.ts` porte la liste des rythmes. **Migration à pousser en pré-prod et en prod (avec accord).**

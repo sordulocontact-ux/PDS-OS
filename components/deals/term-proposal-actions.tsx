@@ -49,6 +49,26 @@ export function TermProposalActions({
       <div className="flex flex-wrap items-center gap-2">
         <Button
           size={size}
+          variant="ghost"
+          className="mr-auto"
+          disabled={pending}
+          aria-busy={dismiss.pending || undefined}
+          onClick={() =>
+            dismiss.run(() => dismissDealProposal(dealId, proposal.id))
+          }
+        >
+          {t.dismiss}
+        </Button>
+        <Button
+          size={size}
+          variant="outline"
+          disabled={pending}
+          onClick={onEdit}
+        >
+          {t.edit}
+        </Button>
+        <Button
+          size={size}
           disabled={pending}
           aria-busy={apply.pending || undefined}
           onClick={() =>
@@ -65,26 +85,6 @@ export function TermProposalActions({
           }
         >
           {t.confirm}
-        </Button>
-        <Button
-          size={size}
-          variant="outline"
-          disabled={pending}
-          onClick={onEdit}
-        >
-          {t.edit}
-        </Button>
-        <Button
-          size={size}
-          variant="ghost"
-          className="ml-auto"
-          disabled={pending}
-          aria-busy={dismiss.pending || undefined}
-          onClick={() =>
-            dismiss.run(() => dismissDealProposal(dealId, proposal.id))
-          }
-        >
-          {t.dismiss}
         </Button>
       </div>
       {(apply.error || dismiss.error) && (

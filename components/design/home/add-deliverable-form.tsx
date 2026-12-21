@@ -159,7 +159,10 @@ export function AddDeliverableForm({
           />
         </FormRows>
         <FieldError id="add-deliverable-error">{error ?? undefined}</FieldError>
-        <div className="flex flex-wrap gap-2">
+        <div className="flex flex-wrap justify-end gap-2">
+          <Button type="button" variant="outline" size="sm" onClick={onClose}>
+            {t.cancel}
+          </Button>
           <Button
             type="submit"
             size="sm"
@@ -167,9 +170,6 @@ export function AddDeliverableForm({
             aria-busy={pending}
           >
             {t.submit}
-          </Button>
-          <Button type="button" variant="ghost" size="sm" onClick={onClose}>
-            {t.cancel}
           </Button>
         </div>
       </form>

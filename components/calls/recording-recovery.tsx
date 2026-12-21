@@ -94,13 +94,15 @@ export function RecordingRecovery({
       )}
 
       {confirming ? (
-        <div className="flex flex-wrap items-center gap-2">
-          <span className="text-sm font-medium">{r.confirmDiscard}</span>
-          <Button variant="outline" onClick={onDiscard} disabled={busy}>
-            {t.confirmDiscardAction}
-          </Button>
+        <div className="flex flex-wrap items-center justify-end gap-2">
+          <span className="mr-auto text-sm font-medium">
+            {r.confirmDiscard}
+          </span>
           <Button variant="ghost" onClick={() => setConfirming(false)}>
             {t.cancel}
+          </Button>
+          <Button variant="outline" onClick={onDiscard} disabled={busy}>
+            {t.confirmDiscardAction}
           </Button>
         </div>
       ) : (

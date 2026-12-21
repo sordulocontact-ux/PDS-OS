@@ -1,6 +1,5 @@
 import { notFound } from "next/navigation";
 
-import { JourneyFrieze } from "@/components/marketing/plan/journey-frieze";
 import { ObjectPage } from "@/components/marketing/plan/object-page";
 import {
   StepPanel,
@@ -24,11 +23,11 @@ const fr = { strategyJourney };
 const t = fr.strategyJourney;
 
 /**
- * The frame of a Stratégie step (docs/VISION-UX.md § 4, JourneyLayout): the
- * journey on the left, on its right the head (trail « Projet › Marketing ›
- * Stratégie › Étape », the Marketing's pills, h1 = the step's title, its
- * why, « Qui fait quoi ») then the step's content. A locked step stays
- * readable (StepPanel makes it inert).
+ * The frame of a Stratégie step: the head (trail « Projet › Marketing ›
+ * Stratégie », h1, « Qui fait quoi ») then the step's content, without a
+ * frieze (Sacha 17/12/2026: « Démarrer » is the first step of the Brief's
+ * conversation, the bar of segments says where one is). A locked step
+ * stays readable (StepPanel makes it inert).
  *
  * `page`: a page reached from the step without being one of its own (the
  * Plan de sortie, the Dossier de presse, the Suivi, under « Stratégie
@@ -52,7 +51,8 @@ export async function StrategyStepFrame({
   if (!ctx) notFound();
   const { steps, validators, project } = ctx;
   // The Stratégie in two points (Marketing par action, 03/12/2026): the
-  // old steps fold into « Démarrer » and « Brief de sortie ».
+  // old steps fold into « Démarrer » and « Brief de sortie », read by the
+  // panel (its state, what unlocks it), no longer drawn.
   const frieze = strategyFrieze(projectId, ctx);
   const point = stepKey === "start" ? "start" : "brief";
   const step = frieze.find((s) => s.key === point);
@@ -75,13 +75,6 @@ export async function StrategyStepFrame({
           href: step.href,
           label: marketingStrategy.back,
         }
-      }
-      frieze={
-        <JourneyFrieze
-          steps={frieze}
-          open={point}
-          label={marketingStrategy.frieze}
-        />
       }
       actions={
         <WhoDoesWhatButton

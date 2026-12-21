@@ -3,6 +3,7 @@ import { LegalSonFrame } from "@/components/legal/frieze/legal-son-frame";
 import { ProjectHeader } from "@/components/projects/project-header";
 import type { StepSlots } from "@/components/shell/journey/step-panel";
 import { legalJourneyContext } from "@/lib/legal/journey-context";
+import { canEditProject } from "@/lib/projects/edit-access";
 import type { LegalPointKey } from "@/lib/legal/points";
 import { simplePoints } from "@/lib/legal/simple-points";
 import {
@@ -46,7 +47,8 @@ export async function LegalStepFrame({
   point?: LegalPointKey | null;
   children?: React.ReactNode;
 }) {
-  const { steps, demarches, project } = await legalJourneyContext(projectId);
+  const { steps, demarches, project, access } =
+    await legalJourneyContext(projectId);
   const layout = project.collective ? await legalTitleLayout(projectId) : null;
   if (layout) {
     const scope = stepKey
@@ -64,6 +66,8 @@ export async function LegalStepFrame({
         scope={scope}
         stepKey={stepKey}
         point={point}
+        // Only the project's owner names a title (is_project_owner).
+        canName={canEditProject(access, project)}
         {...slots}
       >
         {children}

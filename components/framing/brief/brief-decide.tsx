@@ -54,7 +54,10 @@ export function BriefDecide({
           }}
         />
         <FormMessage kind="error">{error}</FormMessage>
-        <div className="flex flex-wrap gap-2">
+        <div className="flex flex-wrap justify-end gap-2">
+          <Button variant="outline" onClick={() => setAsking(false)}>
+            {t.cancel}
+          </Button>
           <Button
             disabled={pending}
             aria-busy={pending || undefined}
@@ -71,9 +74,6 @@ export function BriefDecide({
           >
             {pending ? t.sending : t.sendChange}
           </Button>
-          <Button variant="outline" onClick={() => setAsking(false)}>
-            {t.cancel}
-          </Button>
         </div>
       </div>
     );
@@ -81,16 +81,16 @@ export function BriefDecide({
   return (
     <div className="flex flex-col gap-2">
       <FormMessage kind="error">{error}</FormMessage>
-      <div className="flex flex-wrap gap-2">
+      <div className="flex flex-wrap justify-end gap-2">
+        <Button variant="outline" onClick={() => setAsking(true)}>
+          {t.change}
+        </Button>
         <Button
           disabled={pending}
           aria-busy={pending || undefined}
           onClick={() => run(() => decideBrief(projectId, validationId, true))}
         >
           {pending ? t.validating : t.validate}
-        </Button>
-        <Button variant="outline" onClick={() => setAsking(true)}>
-          {t.change}
         </Button>
       </div>
     </div>

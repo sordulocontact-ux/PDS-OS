@@ -189,34 +189,31 @@ export type DraftErrors = {
     }
   >;
   publishers: Record<string, string>;
-  // « Qui a écrit les paroles ? » / « Qui a composé la musique ? » left empty.
-  lyrics: string | null;
+  // Nobody made the music. Nobody on the words is no miss: the title is
+  // instrumental, deduced (holders.ts isInstrumental, Sacha 17/12/2026).
   music: string | null;
   total: string | null;
   note: string | null;
   count: number;
 };
 
-/** On « Enregistrer » only: each miss on its field, and the total. */
+/** On « Enregistrer en brouillon » or « Envoyer pour confirmation » only:
+ * each miss on its field, and the total — over 100 % refused for both,
+ * under 100 % for sending only (`sending`). */
 export function draftErrors(
   draft: SplitDraft,
   withNote: boolean,
-  instrumental: boolean,
+  sending = false,
 ): DraftErrors {
   const t = fr.legalSplits.editor;
   const out: DraftErrors = {
     creators: {},
     publishers: {},
-    lyrics: null,
     music: null,
     total: null,
     note: null,
     count: 0,
   };
-  if (!instrumental && !draft.creators.some((c) => isLyricRole(c.role))) {
-    out.lyrics = t.lyricsMissing;
-    out.count += 1;
-  }
   if (!draft.creators.some((c) => isMusicRole(c.role))) {
     out.music = t.musicMissing;
     out.count += 1;
@@ -248,6 +245,11 @@ export function draftErrors(
   const total = totalOf(draft);
   if (!shareMissing && total > FULL) {
     out.total = t.totalOver(pointsOf(total - FULL));
+    out.count += 1;
+  }
+  // Sent at exactly 100 % (spec PDS, § 5).
+  if (!shareMissing && sending && total < FULL) {
+    out.total = fr.legalSplits.send.under(pointsOf(FULL - total));
     out.count += 1;
   }
   if (withNote && !draft.note.trim()) {

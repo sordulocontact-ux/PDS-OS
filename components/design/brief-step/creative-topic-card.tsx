@@ -93,7 +93,10 @@ export function CreativeTopicCard({
           onChange={(e) => setText(e.target.value)}
         />
         <FieldError id={`${id}-error`}>{save.error ?? undefined}</FieldError>
-        <div className="flex gap-2">
+        <div className="flex justify-end gap-2">
+          <Button size="sm" variant="outline" onClick={close}>
+            {fr.designSteps.sheets.cancel}
+          </Button>
           <Button
             size="sm"
             aria-busy={save.pending || undefined}
@@ -108,9 +111,6 @@ export function CreativeTopicCard({
             }
           >
             {fr.designSteps.sheets.save}
-          </Button>
-          <Button size="sm" variant="outline" onClick={close}>
-            {fr.designSteps.sheets.cancel}
           </Button>
         </div>
       </div>
@@ -201,7 +201,9 @@ export function CreativeTopicCard({
             }
           : undefined
       }
-      editLabel={editable ? fr.designSteps.sheets.cards.editLabel(label) : undefined}
+      editLabel={
+        editable ? fr.designSteps.sheets.cards.editLabel(label) : undefined
+      }
       className="@3xl:col-span-2"
     />
   );

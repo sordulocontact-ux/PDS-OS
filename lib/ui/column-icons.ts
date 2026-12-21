@@ -18,6 +18,7 @@ import {
   IconLink,
   IconLocation2,
   IconMicrophone,
+  IconOffice,
   IconMoneyBillCoin,
   IconMsgPen2,
   IconNodes,
@@ -65,6 +66,7 @@ export const columnIcons = {
   person: IconUser,
   people: IconUsers2,
   role: IconSuitcase5,
+  organization: IconOffice,
   relation: IconUsersHeart,
   // Facts.
   status: IconCircleHalfDottedCheck,

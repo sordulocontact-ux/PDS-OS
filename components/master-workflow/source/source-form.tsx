@@ -188,7 +188,12 @@ export function SourceForm({
 
       <div className="flex flex-col gap-3">
         <FormMessage kind="error">{submit.error}</FormMessage>
-        <div className="flex flex-wrap gap-2">
+        <div className="flex flex-wrap justify-end gap-2">
+          {onCancel && (
+            <Button type="button" variant="outline" onClick={onCancel}>
+              {t.current.cancel}
+            </Button>
+          )}
           <Button
             type="submit"
             disabled={submit.pending}
@@ -196,11 +201,6 @@ export function SourceForm({
           >
             {submit.pending ? t.submitting : t.submit}
           </Button>
-          {onCancel && (
-            <Button type="button" variant="ghost" onClick={onCancel}>
-              {t.current.cancel}
-            </Button>
-          )}
         </div>
       </div>
     </form>

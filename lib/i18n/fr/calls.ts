@@ -182,7 +182,11 @@ export const calls = {
     title: "Enregistrer depuis l'application",
     listen: "Réécouter l'enregistrement",
     reminder: "Prévenez les participants avant de lancer l'enregistrement.",
-    // The other way, in outline beside the main button (Sacha 02/12/2026).
+    // The other ways, folded under the main button (Sacha 16/12/2026): the
+    // other source and the file.
+    other: "Enregistrer autrement",
+    back: "Retour",
+    // The other way, under « Enregistrer autrement » (Sacha 02/12/2026, then 16/12).
     sources: {
       tab: {
         button: "Call en visio",
@@ -272,12 +276,12 @@ export const calls = {
     },
     stepDone: "terminé",
     retry: "Réessayer",
-    // Read by anyone else than the project's owner: only they relaunch.
-    retryBy: (name: string) => `${name} peut relancer le traitement.`,
     // A recording with no speech is not a failure (Sacha 16/12/2026): said
     // plainly, no red, nothing to retry, the way on is offered.
     silent:
       "Aucune parole n'a été entendue dans l'enregistrement : il n'y a pas de compte rendu à faire.",
+    // Read by anyone else than the project's owner: only they relaunch.
+    retryBy: (name: string) => `${name} peut relancer le traitement.`,
     // The module's journey when the exchange's processing failed.
     relaunchOn: (day: string) =>
       `Relancer le compte rendu de l'échange du ${day}`,

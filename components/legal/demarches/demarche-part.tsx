@@ -18,7 +18,6 @@ import {
 } from "@/components/legal/demarches/sacem-title-form";
 import { SplitPanel } from "@/components/legal/tracking/split-panel";
 import { Button } from "@/components/ui/button";
-import { NextCard } from "@/components/ui/next-card";
 import type { ContractProof } from "@/lib/contracts/proof";
 import { ToneCallout } from "@/components/ui/tone-callout";
 import { legal } from "@/lib/i18n/fr/legal";
@@ -43,6 +42,7 @@ export async function DemarchePart({
   cards,
   invoices,
   direction,
+  menu,
   readOnly = false,
 }: {
   projectId: string;
@@ -56,6 +56,8 @@ export async function DemarchePart({
   cards: Record<string, ContractCardData>;
   invoices: ContractInvoices;
   direction: string;
+  // The Contrat card's « ⋯ » (CardMenu, « Accords »).
+  menu?: React.ReactNode;
 }) {
   const panel = row.panel;
   switch (panel.kind) {
@@ -65,11 +67,14 @@ export async function DemarchePart({
           projectId={projectId}
           projectTitle={projectTitle}
           row={panel.row}
+          badge={row.badge}
           personLink={
             <PersonLink
               projectId={projectId}
               projectTitle={projectTitle}
               contactId={panel.row.contactId}
+              // Its row in the Fiche card, in the e-mail's place.
+              bare
               // « Marquer la fiche comme envoyée »: on the link's row, with
               // its copy and send gestures, not alone below it (Ibé, B2).
               tools={
@@ -113,6 +118,7 @@ export async function DemarchePart({
           organizationId={clearances.organizationId}
           direction={direction}
           draft={draft}
+          menu={menu}
           personLink={
             panel.row.contract &&
             ["ready_for_signature", "signature_pending"].includes(
@@ -122,6 +128,7 @@ export async function DemarchePart({
                 projectId={projectId}
                 projectTitle={projectTitle}
                 contactId={panel.row.contactId}
+                bare
               />
             )
           }
@@ -196,22 +203,17 @@ export async function DemarchePart({
           </div>
         );
       }
+      // Locked: what it waits for is said once, by the step's « Se débloque
+      // après … » with its button (Sacha, 17/12/2026: twice, plus a greyed
+      // « Ouvrir la formalité »).
       return (
-        <>
-          {row.item?.current === "blocked" && (
-            <NextCard
-              kind="wait"
-              label={fr.legal.panels.sacem.waits}
-              title={row.badge.label}
-            />
-          )}
-          <FormalityCard
-            projectId={projectId}
-            projectTitle={projectTitle}
-            title={panel.title}
-            direction={direction}
-          />
-        </>
+        <FormalityCard
+          projectId={projectId}
+          projectTitle={projectTitle}
+          title={panel.title}
+          direction={direction}
+          locked={row.item?.current === "blocked"}
+        />
       );
     case "link":
       return panel.href ? (

@@ -75,7 +75,7 @@ export function BriefTalkThread({
           start={w.thread.start}
           lead={lead}
           preface={preface}
-          document={document(talk.open)}
+          document={document(talk.open, () => talk.pick(true))}
           onOpen={talk.open}
           topicOf={(key) =>
             questions.find((q) => q.key === key)?.topic ?? key
@@ -96,7 +96,7 @@ export function BriefTalkThread({
             : "sticky bottom-0 bg-[linear-gradient(to_bottom,transparent,var(--surface-page)_1.25rem)] pt-5 pb-4 max-sm:pb-0",
         )}
       >
-        {ending ? end(() => talk.pick(true)) : <TalkPanel talk={talk} w={w} />}
+        {ending ? end() : <TalkPanel talk={talk} w={w} />}
       </div>
     </div>
   );

@@ -18,6 +18,7 @@ export async function PersonLink({
   lead,
   badge,
   tools,
+  bare = false,
   fallback = null,
   children,
 }: {
@@ -28,6 +29,8 @@ export async function PersonLink({
   badge?: ComponentProps<typeof ContactLinkCard>["badge"];
   // On the link's row, before « ⋯ » (a module's own gesture).
   tools?: ReactNode;
+  // The link's row alone, in the card of what it carries.
+  bare?: boolean;
   fallback?: ReactNode;
   children?: ReactNode;
 }) {
@@ -45,6 +48,7 @@ export async function PersonLink({
       lead={lead}
       badge={badge}
       tools={tools}
+      bare={bare}
     >
       {children}
     </ContactLinkCard>

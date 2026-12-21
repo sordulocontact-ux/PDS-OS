@@ -141,6 +141,7 @@ export function AttachCatalogTitleForm({
   return (
     <form
       noValidate
+      // In the page (the Juridique), a choice at a field's size.
       className={
         inline ? "flex max-w-md flex-col gap-4" : "flex flex-col gap-4"
       }

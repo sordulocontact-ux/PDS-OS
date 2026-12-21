@@ -9,9 +9,9 @@
 // Prêt pour la sortie, as a collective's « Projet » — the démarches only
 // proposed are not shown, the Dossier decides them (no more État des lieux,
 // Plan d'action nor « Suivi »). Once confirmed (its plan launched with it),
-// the Dossier folds into one point, « Dossier », its two steps as lines
-// (retour d'Ibé du 30/11/2026: « les étapes validées en haut du dossier, les
-// replier »): Dossier, Accord (each person's agreement, a borrowing),
+// its two steps leave the frieze (Sacha, 17/12/2026: the former point
+// « Dossier » said twice what was done), changed from the header's « ⋯ »:
+// Accord (each person's agreement, a borrowing),
 // Fiches, Répartition, SACEM, Prêt pour la sortie. An agreement that asks
 // nothing (« Pas d'accord nécessaire ») folds at the foot of « Accord »
 // (« Sans accord · n »), as in a son; unlike a son, the main artist's
@@ -58,8 +58,10 @@ export function simplePoints(
   const confirmed =
     steps.find((s) => s.key === "confirmation")?.status === "done";
   const pointOfKey = (step: JourneyStep): LegalPointKey | null => {
-    if (DOSSIER.includes(step.key))
-      return confirmed ? "dossier" : pointOfStep(step);
+    // Confirmed, its two steps leave the frieze (Sacha, 17/12/2026: « ça
+    // sert à rien », the same thing said twice): « Modifier les questions »
+    // in the header's « ⋯ » (DossierMenu).
+    if (DOSSIER.includes(step.key)) return confirmed ? null : pointOfStep(step);
     // Proposed only: the Dossier decides them first.
     if (step.group === fr.legalDemarches.groups.proposed) return null;
     return pointOfStep(step);

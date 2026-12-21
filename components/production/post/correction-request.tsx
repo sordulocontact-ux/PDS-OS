@@ -116,7 +116,14 @@ export function CorrectionRequestBlock({
       )}
       {canReview && !treated && (
         <div className="flex flex-col gap-1">
-          <div className="flex flex-wrap gap-2">
+          <div className="flex flex-wrap justify-end gap-2">
+            <Button
+              size="sm"
+              variant="outline"
+              onClick={() => setEditing(true)}
+            >
+              {t.edit}
+            </Button>
             <Button
               size="sm"
               variant={request.status === "draft" ? "default" : "outline"}
@@ -125,9 +132,6 @@ export function CorrectionRequestBlock({
               onClick={copyAndSend}
             >
               {request.status === "draft" ? t.send : t.resend}
-            </Button>
-            <Button size="sm" variant="ghost" onClick={() => setEditing(true)}>
-              {t.edit}
             </Button>
           </div>
           <p className="text-xs text-muted-foreground">

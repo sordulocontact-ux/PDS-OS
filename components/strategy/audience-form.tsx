@@ -102,7 +102,7 @@ export function AudienceForm({
         defaultValue={audience?.channel ?? ""}
       />
       <div className="flex flex-wrap justify-end gap-2">
-        <Button type="button" variant="ghost" size="lg" onClick={onDone}>
+        <Button type="button" variant="outline" size="lg" onClick={onDone}>
           {fr.dialogs.cancel}
         </Button>
         <Button type="submit" size="lg" disabled={pending}>

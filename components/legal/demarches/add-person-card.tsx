@@ -99,10 +99,7 @@ export function AddPersonCard({ projectId }: { projectId: string }) {
             onValueChange={setRole}
             required
           />
-          <div className="flex flex-wrap gap-2">
-            <Button type="submit" disabled={pending} aria-busy={pending}>
-              {pending ? t.pending : t.submit}
-            </Button>
+          <div className="flex flex-wrap justify-end gap-2">
             <Button
               type="button"
               variant="outline"
@@ -110,6 +107,9 @@ export function AddPersonCard({ projectId }: { projectId: string }) {
               onClick={() => setOpen(false)}
             >
               {c.cancel}
+            </Button>
+            <Button type="submit" disabled={pending} aria-busy={pending}>
+              {pending ? t.pending : t.submit}
             </Button>
           </div>
         </form>

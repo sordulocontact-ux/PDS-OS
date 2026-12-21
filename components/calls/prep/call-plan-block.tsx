@@ -29,11 +29,15 @@ export function CallPlanBlock({
   people,
   agenda,
   goal,
+  join,
   bare = false,
 }: {
   when: string;
   organizer: string | null;
   link?: string | null;
+  // « Rejoindre » (JoinCallLink), in outline beside the link it opens
+  // (Sacha 16/12/2026): the first gesture of a call in visio.
+  join?: React.ReactNode;
   people: PrepPerson[];
   agenda: string[];
   goal?: string | null;
@@ -49,7 +53,15 @@ export function CallPlanBlock({
       </FactBlockRow>
       {link && (
         <BlockFact label={t.link}>
-          <LinkPill url={link} copyLabel={t.copy} copiedLabel={t.copied} open />
+          <div className="flex flex-wrap items-center gap-2.5">
+            <LinkPill
+              url={link}
+              copyLabel={t.copy}
+              copiedLabel={t.copied}
+              open
+            />
+            {join}
+          </div>
         </BlockFact>
       )}
       <BlockFact label={t.participants}>

@@ -126,25 +126,26 @@ export function CallPrepForm({
         {missing > 0 && (
           <FormMessage kind="error">{t.missingCount(missing)}</FormMessage>
         )}
-        <div className="flex flex-col gap-2 sm:flex-row sm:items-center">
-          <Button type="button" size="lg" onClick={s.review}>
-            {t.review}
-          </Button>
-          {onBack && (
-            <Button type="button" size="lg" variant="outline" onClick={onBack}>
-              {t.back}
-            </Button>
-          )}
+        <div className="flex flex-col-reverse gap-2 sm:flex-row sm:items-center sm:justify-end">
           {onStartDirectly && (
             <Button
               type="button"
               size="sm"
               variant="ghost"
+              className="sm:mr-auto"
               onClick={onStartDirectly}
             >
               {t.startDirectly}
             </Button>
           )}
+          {onBack && (
+            <Button type="button" size="lg" variant="outline" onClick={onBack}>
+              {t.back}
+            </Button>
+          )}
+          <Button type="button" size="lg" onClick={s.review}>
+            {t.review}
+          </Button>
         </div>
       </div>
     </section>

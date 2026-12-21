@@ -23,6 +23,12 @@ import { getAccess } from "@/lib/auth/dal";
 import { assistantInstructions } from "@/lib/ai/instructions/assistant";
 import { getChatModel } from "@/lib/ai/llm";
 import { isAiQuotaExceeded, takeAiRequest } from "@/lib/ai/quota";
+import { logAiUsage } from "@/lib/ai/usage-log";
+import {
+  cacheUpToLastMessage,
+  withoutOldImages,
+  withoutOldToolResults,
+} from "@/lib/assistant/history";
 import { createClient } from "@/lib/supabase/server";
 
 export const maxDuration = 60;
@@ -96,7 +102,7 @@ export async function POST(request: Request) {
     );
   }
 
-  const { model, settings } = getChatModel(
+  const { model, settings, provider, modelId } = getChatModel(
     assistantInstructions({
       firstName: access.firstName,
       role: access.role,
@@ -120,23 +126,52 @@ export async function POST(request: Request) {
     ),
     ...sheetUserTexts(sheets),
   ];
+  const tools = createAssistantTools(
+    access,
+    userTexts,
+    parsed.data.page ?? null,
+  );
+  const startedAt = performance.now();
   const result = streamText({
     model,
     ...settings,
-    // Each question's linked records (« + » and « @ »), named by code.
-    messages: await convertToModelMessages(
-      await withLinkedRecords(
-        supabase,
-        await withImageData(supabase, messages, sheets),
+    // Each question's linked records (« + » and « @ »), named by code. What
+    // the model rereads at every step is kept small (lib/assistant/history.ts):
+    // earlier turns' tool results and old images go, the answers stay.
+    messages: withoutOldToolResults(
+      await convertToModelMessages(
+        await withLinkedRecords(
+          supabase,
+          await withImageData(supabase, withoutOldImages(messages), sheets),
+        ),
+        // A question of PO (ask_user) left without its answer is dropped, never
+        // a failed turn.
+        { ignoreIncompleteToolCalls: true },
       ),
-      // A question of PO (ask_user) left without its answer is dropped, never
-      // a failed turn.
-      { ignoreIncompleteToolCalls: true },
+      Object.keys(tools),
     ),
-    tools: createAssistantTools(access, userTexts, parsed.data.page ?? null),
+    tools,
     // A question across workflows (Master, Juridique, Distribution) takes
     // several reads: 8 steps (audit of PO § 3.3), to be measured.
     stopWhen: isStepCount(8),
+    // The steps of one answer read the conversation and the results so far
+    // from Anthropic's prompt cache (lib/assistant/history.ts).
+    prepareStep:
+      provider === "anthropic"
+        ? ({ messages: stepMessages }) => ({
+            messages: cacheUpToLastMessage(stepMessages),
+          })
+        : undefined,
+    // What the answer really cost (lib/ai/usage-log.ts), whatever its steps.
+    onEnd: ({ totalUsage, steps }) =>
+      logAiUsage({
+        kind: "po",
+        provider,
+        model: modelId,
+        usage: totalUsage,
+        steps: steps.length,
+        durationMs: Math.round(performance.now() - startedAt),
+      }),
   });
 
   // Saved after every answer, with the member's session: the history (§ 2 ter).

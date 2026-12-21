@@ -675,6 +675,8 @@ export const legal = {
       corrected: "Une valeur déjà connue a été corrigée",
       complete: "Fiche complète",
       completeBody: "Ses données permanentes sont sur son contact du Réseau.",
+      // The card's pill once validated (Sacha, 17/12/2026).
+      validatedOn: (day: string) => `Validée le ${day}`,
     },
     contract: {
       notNeeded:
@@ -744,9 +746,6 @@ export const legal = {
       changeSplit: "Modifier la répartition",
       sendInfo: (names: string[]) =>
         `Un lien par personne, valable 30 jours, sur sa page : ${names.join(", ")}. PDS Éditions, c'est vous. Confirmer n'est pas signer un contrat. Le total doit faire exactement 100 % et chaque personne avoir une adresse e-mail.`,
-    },
-    sacem: {
-      waits: "Le bulletin attend d'autres démarches",
     },
   },
   // The launched plan as the prototype drew it (lib/legal/plan/board.ts).

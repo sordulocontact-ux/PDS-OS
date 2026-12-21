@@ -3,7 +3,10 @@ import { notFound } from "next/navigation";
 import { BriefView } from "@/components/marketing/strategy/brief-view";
 import { ProjectCover } from "@/components/projects/project-cover";
 import { StrategyStepFrame } from "@/components/strategy/journey/strategy-step-frame";
-import { StrategyStartBody } from "@/components/strategy/steps/start-page";
+import {
+  StrategyStartBody,
+  strategyStartOpening,
+} from "@/components/strategy/steps/start-page";
 import { marketingStrategy } from "@/lib/i18n/fr/marketing-strategy";
 import { boardViewOf } from "@/lib/ui/planche/view";
 import { loadBriefData } from "@/lib/marketing/strategy/brief-data";
@@ -17,9 +20,12 @@ import { strategyStepData } from "@/lib/strategy/step-data";
 export const metadata = { title: marketingStrategy.title };
 
 /**
- * The Stratégie (proto marketing-action.html): Démarrer → Brief de sortie,
- * one point at a time (`?etape=`), without it the viewer's point, else the
- * open one. The direction validates on the Brief's page.
+ * The Stratégie (proto marketing-action.html), without a frieze since
+ * 17/12/2026 (Sacha). Its owner who writes goes through one conversation:
+ * « Démarrer » as its first step (the only screen until done, opened again
+ * by `?etape=demarrer`), then the Brief de sortie. Anyone else, or once the
+ * Brief is sent: one point at a time (`?etape=`), without it the viewer's
+ * point, else the open one. The direction validates on the Brief's page.
  */
 export default async function MarketingStrategyPage({
   params,
@@ -30,11 +36,17 @@ export default async function MarketingStrategyPage({
   if (!ctx) notFound();
   const steps = strategyFrieze(projectId, ctx);
   const asked = strategyPointOf(query.etape);
+  const startStatus = ctx.steps[0]?.status;
+  // Its owner writes: « Démarrer » is the conversation's first step.
+  const writes =
+    ctx.canEdit &&
+    startStatus !== "blocked" &&
+    !(ctx.latest && ["sent", "approved"].includes(ctx.latest.state));
   const point =
     asked ??
     steps.find((s) => s.actor?.viewer)?.key ??
     (steps[0]?.status === "done" ? "brief" : "start");
-  if (point === "start")
+  if (point === "start" && !writes)
     return (
       <StrategyStartBody
         params={Promise.resolve({ projectId })}
@@ -43,7 +55,7 @@ export default async function MarketingStrategyPage({
     );
   const brief = await loadBriefData(projectId, ctx);
   const project = ctx.project;
-  const [talk, covers] = await Promise.all([
+  const [talk, covers, start] = await Promise.all([
     loadMarketingTalkFacts(projectId, brief),
     projectCoverUrls(
       [
@@ -55,9 +67,14 @@ export default async function MarketingStrategyPage({
       ],
       "thumb",
     ),
+    writes ? strategyStartOpening(projectId, ctx, asked === "start") : null,
   ]);
   return (
-    <StrategyStepFrame projectId={projectId} stepKey="validation">
+    <StrategyStepFrame
+      projectId={projectId}
+      // Not started, the page is « Démarrer »'s (the Brief's is locked).
+      stepKey={startStatus === "done" ? "validation" : "start"}
+    >
       <BriefView
         projectId={projectId}
         ctx={ctx}
@@ -67,6 +84,7 @@ export default async function MarketingStrategyPage({
           questions: marketingTalkQuestions(brief, talk.facts),
           intro: talk.intro,
         }}
+        start={start}
         cover={
           <ProjectCover
             title={project.title}

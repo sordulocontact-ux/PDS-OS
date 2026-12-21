@@ -1400,3 +1400,135 @@ commune du tableau (`useGroupedRows`), pas un tableau à part ; une liste reste 
 - **À retenir** : changer le design d'une étape = changer toutes les étapes du même parcours dans le même lot, et le
   vérifier écran par écran avant de dire que c'est fini.
 
+
+## Juridique, panneau d'une personne : la même chose dite trois fois (17/12/2026)
+
+- **Ce que Sacha a dit** : « Rôles sur le projet / Nom d'artiste / E-mail ne sert à rien, on a déjà toutes ces infos » ;
+  « pourquoi le mail est aussi éloigné du À » ; « à quoi sert le bouton Relancer ? il est perdu » ; « beaucoup de
+  répétition » ; « c'est écrit à compléter mais je ne peux rien faire » ; SACEM : « gros problème de répétition, plus
+  bouton disabled » ; un nom seul en bas de page.
+- **Ce qui n'allait pas** : chaque bloc (participation, contrat, deal, fiche, lien) porte son statut et ses gestes, donc
+  la même information revient ; un geste en double hors de sa carte ; ce qui bloque dit après un long texte ; un bouton
+  grisé à côté d'un cadenas qui dit déjà pourquoi ; une valeur sans libellé.
+- **Fait** : bloc des faits connus retiré avant le mail ; colonne des libellés du mail à 6 rem (`--fact-label-w`) ;
+  « Relancer » seulement dans la carte du lien, en contour avec son icône, « Nouveau lien » en texte avec la sienne ;
+  « Envoyer par e-mail » dans le « ⋯ » d'un lien jamais envoyé ; ce qui manque au contrat en tête ; `**titres**` du modèle
+  rendus en gras ; SACEM verrouillée : le cadenas seul, sans bouton grisé ; « Responsable : … » ; icône du deal.
+- **À retenir** : une information à un seul endroit ; ce qui bloque se dit en premier, avec où le régler ; jamais de
+  bouton grisé quand l'écran dit déjà ce qu'il attend ; une valeur a toujours son libellé.
+
+## Choisir une personne, ordre des boutons, largeur d'une étape (17/12/2026)
+
+- **Ce que Sacha a dit** : en ajoutant une personne à une question sur les sons, « quand on sélectionne, ça met la
+  pastille directement dans la carte, donc c'est compliqué à modifier » : le champ doit rester, la pastille venir à
+  « Enregistrer » ; « Retirer de cette question » sur une personne qu'on vient d'ajouter → « Annuler » ; « à droite ou
+  à gauche ? » pour toute l'app ; « pourquoi ça ne prend pas toute la largeur ? » (étape « Ce titre est-il déjà au
+  Catalogue ? ») ; nommer un titre là où on lit « à nommer ».
+- **Fait** : personne nouvelle = champ du Réseau qui reste modifiable, hors de la ligne jusqu'à « Enregistrer » ;
+  « Annuler » (et Échap) remet la personne comme elle était ou retire celle qu'on ajoutait ; principal à droite en
+  dernier, « Annuler » juste avant, destructif à part à gauche, dans `DialogFormActions` et partout ; l'étape audio
+  : la question et la zone de dépôt sur toute la largeur, le nom et l'état côte à côte à leur taille (corrigé
+  le même jour : la colonne de 768 px laissait un vide à droite) ; le h1 d'un son au Juridique se nomme sur place (`TitleHeading`).
+- **À retenir** : un choix n'est posé qu'à l'enregistrement, jusque-là il reste un champ qu'on corrige ; « Annuler »
+  et « Retirer » ne sont pas le même geste ; une page = une colonne, jamais deux largeurs l'une sous l'autre.
+
+## Rétroplanning et Brief prêt (17/12/2026)
+
+- **Ce que Sacha a dit** : le bouton « + Action » doit avoir la taille de « Planning | Liste » ; une fois le type
+  choisi, revoir les huit types dans le formulaire, « il y a trop d'actions » : dire le type choisi (Clip) et pouvoir
+  le changer ; une action en création ne se déplace pas sur la Planche comme les autres ; « Votre Brief est prêt »
+  aligné à gauche avec l'en-tête, « Modifier » mal placé sous la carte.
+- **Fait** : boutons de la barre de la Planche en taille normale (`PlancheBoard`) ; type en menu avec son icône
+  (`TypeSelect`), les tuiles seulement au premier pas ; le brouillon se glisse comme une carte et son panneau suit ;
+  l'écran du Brief relu calé à gauche, « Modifier » en petit bouton à icône en haut à droite de la carte
+  (`BriefSheet onEdit`, Cadrage et Brief de sortie).
+- **À retenir** : un choix déjà fait se montre seul, changeable, pas la liste entière ; une action sur un document
+  se pose sur le document ; tout objet visible sur un axe se manipule pareil, brouillon compris.
+- **Suite (même jour)** : la frise du rétroplanning sous le Brief lu comme document, « pas ouf ». **Fait** : dans le
+  document, le rétroplanning est une section de la fiche (titre comme « Décidé au Cadrage », une ligne par action
+  dans l'ordre des dates, `BoardList flush` via `BriefPlanningRead`) ; la frise reste pour écrire et suivre le plan.
+  **À retenir** : un document se lit, il ne se manipule pas ; pas d'outil (zoom, bascule de vue, légende) dans une
+  page à lire.
+
+## Juridique : une carte par objet (17/12/2026)
+
+- **Ce que Sacha a dit** : choisi la variante « Proposé v2 — cartes » du panneau d'une personne ; « le fond est très
+  clair » ; garder le filet sous l'en-tête d'une carte, comme la carte du lien.
+- **Ce qui n'allait pas** : des blocs empilés (participation, « Le contrat se prépare… », deal, faits, mail, lien) qui
+  disaient chacun l'état ; des fonds de plus en plus clairs, cadre dans cadre ; l'e-mail et le lien séparés de la fiche
+  qu'ils envoient.
+- **Fait** : trois cartes à plat, Fiche de renseignements, Contrat, Deal (`DocumentCard` + `badge`), chacune son état,
+  son geste, son « ⋯ » ; la carte du geste du moment en tête, seul bouton principal ; l'e-mail dans la carte Fiche, le
+  lien à sa place une fois envoyée, « Validée le … » repliée ; le contrat lu dans sa carte (texte qui défile), ce qui
+  manque en tête, « Modifier la rémunération » dans son « ⋯ », l'envoi et la signature dans la carte ; détail en contour
+  sur un seul fond (`--doc-card-bg`, `--doc-head-bg`, plus de `--tab-item`).
+- **À retenir** : un objet = une carte, son état dit une fois, en pastille ; ce qu'on envoie est dans la carte de ce
+  qu'on envoie ; dans un cadre qui a déjà son fond, les cartes sont en contour, jamais un fond de plus.
+
+
+## Juridique : plus de point « Dossier » une fois confirmé (17/12/2026)
+
+- **Ce que Sacha a dit** : « Questions enregistrées, dossier confirmé : j'ai jamais vu un design aussi moche […] je vois
+  pas la différence avec dossier confirmé, c'est littéralement la même chose. Pour moi ça sert à rien. »
+- **Fait** : une fois le dossier confirmé, Questions et Confirmation quittent la frise (projet simple et « Projet » d'un
+  collectif) ; corriger les réponses passe par le « ⋯ » de l'en-tête (« Modifier les questions sur les sons »,
+  `DossierMenu`) ; l'ancienne adresse `/legal/dossier` ouvre l'entrée du Juridique.
+- **À retenir** : une étape finie ne reste pas à l'écran pour dire qu'elle est finie (pas d'historique, Ibé 23/11) ;
+  le geste rare qui la rouvre va dans le « ⋯ ».
+
+
+## Deal : la négociation, « on sait pas quoi faire » (17/12/2026)
+
+- **Ce que Sacha a dit** : « Cette page deals avec le maintenant, négociations et convenu, on sait pas quoi faire. » Puis,
+  sur le proto : le slider de l'objectif sous son libellé, la fourchette en badge à côté (« je veux un badge, pas une
+  bulle »), qu'on puisse le déplacer ; la modale d'un terme centrée (« le panneau à droite éloigne le curseur ») ; un
+  composant qui ne prend que la largeur de son contenu ; le rôle de l'artiste pas en segments sur deux lignes.
+- **Fait** : « Maintenant » met « Définir les N termes restants » en principal tant qu'il en reste, l'envoi du memo en
+  contour ; « Convenu » et « À définir » deviennent une seule liste de lignes (« 1 terme défini sur 9 ») ; « Ajouter un
+  terme » sous la liste ; l'objectif en badge + slider déplaçable ; `TermDialog` centré.
+- **À retenir** : le bouton principal est le geste qui fait avancer, pas celui qui conclut trop tôt ; une même chose
+  (les termes) vit dans une seule liste, pas en trois blocs avec trois façons d'en ajouter un ; plus de quatre options
+  = liste déroulante ; un sélecteur segmenté épouse son contenu.
+- **Correctif (même jour)** : « Toujours pas la même taille, fais attention aux détails » : le nom était un `Input`
+  brut (32 px) à côté d'un `OptionSelect` (40 px). **À retenir** : un champ de formulaire passe toujours par `Field` /
+  `OptionSelect`, jamais un `Input` nu, pour que deux champs voisins aient la même hauteur.
+
+
+## Point fermé : un état vide, pas un bandeau bleu (17/12/2026)
+
+- **Ce que Sacha a dit** : sur la Répartition fermée, « la carte de bleu pour dire que c'est pas [ouvert] », des boutons
+  « chelou » sous le texte, et les cartes grisées dessous : « avoir des informations disable te sert pas à grand-chose ».
+  Sur le proto : l'état vide en tirets, avec ce qui manque nommé ; la deuxième fiche en bouton secondaire, pas en lien
+  souligné ; attention au gap.
+- **Fait** : `StepPanel` verrouillé = `EmptyState` (cadenas, « Se débloque après : … », premier endroit en principal,
+  les autres en contour), contenu de l'étape caché. Vaut pour tous les parcours.
+- **À retenir** : ce qui ne se fait pas encore ne s'affiche pas ; un point fermé dit ce qu'il attend et mène où
+  l'obtenir. Le bleu n'annonce pas un blocage.
+- **Second passage, même jour** : « C'est grave pas clair […] il y a trop d'informations, on ne comprend rien. » Retirés :
+  la valeur et le verdict répétés dans l'objectif, le compteur « N termes définis sur M », les citations du call sous
+  chaque terme, « À définir » à côté de « Définir », le deal memo déplié qui recopiait la liste. **À retenir** : une
+  information s'affiche une fois, là où on agit dessus ; un badge seulement quand il faut regarder (« Hors objectif »),
+  jamais pour dire que tout va bien.
+- **Troisième passage** : « En fait je préfère l'ancienne version avec les cards […] on remet comme avant. » Retour aux
+  cartes, sans l'encadré d'objectif ni le titre « Négociation » (« négociation, puis un autre titre, ça fait
+  beaucoup ») ; « À définir » en grandes cartes en pointillés (« elles sont cachées ») ; valeurs plus grandes.
+  **À retenir** : améliorer l'existant par petites touches plutôt que refondre (déjà noté le 07-08/12) ; un titre de
+  section qui répète la frise est de trop.
+
+## Répartition : une liste d'ayants droit (17/12/2026)
+
+- **Ce que Sacha a dit** : choisi « Proposé v3 — Répartition » ; « les cartes ont un fond, c'est important » ; supprimer
+  la case « Instrumental, pas de paroles » ; « Ajouter une personne » à droite du titre ; pas de croix pour retirer ;
+  « nous on a pas de couleur » (ni avatar teinté, ni barre multicolore).
+- **Ce qui n'allait pas** : quatre sections (paroles, musique, parts, éditeurs) qui faisaient chercher la même personne
+  à quatre endroits ; une case qui demandait ce que le code sait déduire ; des croix à côté des champs.
+- **Fait** : une carte par créateur (ou par créateurs d'un même éditeur), l'éditeur une fois dessous en retrait, la part
+  sur la ligne ; instrumental déduit (personne aux Paroles) ; « Retirer de la répartition » dans le « ⋯ » ; total en grand,
+  barre d'une encre, rouge seulement pour le trop ; brouillon et envoi depuis l'écran ; la même liste en lecture, avec
+  la pastille de chacun.
+- **À retenir** : une personne = une ligne, tout ce qui la concerne dessus ; ne jamais demander ce qui se déduit ; une
+  couleur dit un état, jamais « qui ».
+- **Suite (même jour)** : sur la page Marketing, cliquer une action ouvrait un panneau, puis « Ouvrir l'action » :
+  « c'est pas bizarre ? ». **Fait** : un clic sur une carte ouvre l'action pour tout le monde ; le glisser et les flèches
+  déplacent ; la date à la main est dans « ⋯ › Changer la date » de la page de l'action (choix de Sacha,
+  `ActionDateGesture`). **À retenir** : le clic va au geste le plus fréquent ; un réglage rare va dans le « ⋯ ».

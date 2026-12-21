@@ -63,6 +63,10 @@ export type LegalTitle = {
   // null when its label already names them.
   guests: string | null;
   masterId: string | null;
+  // Its name as written in the project and its master's, to name or rename
+  // it from its page's h1 (TitleHeading, Sacha 17/12/2026).
+  workingTitle: string | null;
+  masterName: string | null;
   abandoned: boolean;
   // The artists it invites (participations neither declined nor withdrawn).
   guestArtistIds: string[];
@@ -99,6 +103,8 @@ export function legalTitlesOf(
       heading: abandoned ? t.groups.abandoned(named) : named,
       guests: guestNames,
       masterId: title.master?.id ?? null,
+      workingTitle: title.workingTitle,
+      masterName: masterNameOf(title.master),
       abandoned,
       guestArtistIds: title.participations
         .filter((p) => p.status !== "declined" && p.status !== "withdrawn")
@@ -158,6 +164,9 @@ export type LegalScope = {
   hue: Hue | null;
   // Its master in the Catalogue (its cover); null for « Projet ».
   masterId: string | null;
+  // The title's names (LegalTitle); null for « Projet ».
+  workingTitle: string | null;
+  masterName: string | null;
   // A son before the project's Confirmation (proto « juridique-par-son »):
   // seen in the list, never opened; a click leads to the Dossier.
   closed: boolean;
@@ -436,6 +445,8 @@ export function layoutByTitle(input: {
         abandoned: title.abandoned,
         hue: title.hue,
         masterId: title.masterId,
+        workingTitle: title.workingTitle,
+        masterName: title.masterName,
         closed: Boolean(input.closed),
         steps: own.map((step) => {
           const shown = input.closed ? closedStep(step, input.closed) : step;
@@ -472,6 +483,8 @@ export function layoutByTitle(input: {
         abandoned: false,
         hue: null,
         masterId: null,
+        workingTitle: null,
+        masterName: null,
         closed: false,
         steps: project,
       },

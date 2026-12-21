@@ -140,15 +140,7 @@ export function FileRequestDeposit({
           <p className="text-caption text-[color:var(--text-secondary)]">
             {t.confirmHint}
           </p>
-          <div className="flex flex-wrap gap-2">
-            <Button
-              size="sm"
-              disabled={pending}
-              aria-busy={pending || undefined}
-              onClick={() => send(chosen)}
-            >
-              {pending ? d.pending : d.confirm}
-            </Button>
+          <div className="flex flex-wrap justify-end gap-2">
             <Button
               size="sm"
               variant="outline"
@@ -156,6 +148,14 @@ export function FileRequestDeposit({
               onClick={() => setChosen(null)}
             >
               {d.replace}
+            </Button>
+            <Button
+              size="sm"
+              disabled={pending}
+              aria-busy={pending || undefined}
+              onClick={() => send(chosen)}
+            >
+              {pending ? d.pending : d.confirm}
             </Button>
           </div>
         </div>

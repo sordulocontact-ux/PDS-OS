@@ -86,17 +86,21 @@ export function TilesRecap({
   talk,
   intro,
   preface,
+  bar = null,
   w,
 }: {
   talk: Talk;
   intro: TalkOrigin;
   preface?: BriefTalkProps["preface"];
+  // The bar of segments, when the brief has screens before this one.
+  bar?: React.ReactNode;
   w: TalkWords;
 }) {
   const { state } = talk;
   const heading = "text-caption font-semibold text-[color:var(--text-tertiary)]";
   return (
     <div className="flex flex-col gap-6">
+      {bar}
       <div className="flex flex-col gap-2">
         <h2 className="text-display-md text-balance">
           {w.tiles.recapTitle(intro)}

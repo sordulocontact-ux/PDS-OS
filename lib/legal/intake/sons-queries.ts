@@ -93,7 +93,12 @@ export async function loadSonsForm(projectId: string): Promise<SonsForm> {
     : await ownSons(ctx.project.masters);
   const masterIds = bases.map((b) => b.masterId);
   const supabase = await createClient();
-  const [credits, known] = await Promise.all([
+  // Each guest's Réseau contact (every artist has one since 17/12/2026):
+  // listed first when a person is added to their son.
+  const guestArtistIds = [
+    ...new Set(bases.flatMap((b) => b.guests.map((g) => g.artistId))),
+  ];
+  const [credits, known, guestContacts] = await Promise.all([
     masterIds.length > 0
       ? supabase
           .from("master_contributors")
@@ -102,7 +107,19 @@ export async function loadSonsForm(projectId: string): Promise<SonsForm> {
           .order("created_at")
       : Promise.resolve({ data: [], error: null }),
     loadKnownPeople(projectId, masterIds, main),
+    guestArtistIds.length > 0
+      ? supabase
+          .from("network_contacts")
+          .select("id, artist_id")
+          .in("artist_id", guestArtistIds)
+          .is("archived_at", null)
+      : Promise.resolve({ data: [], error: null }),
   ]);
+  if (guestContacts.error)
+    console.error("loadSonsForm guests:", guestContacts.error.message);
+  const contactOfArtist = new Map(
+    (guestContacts.data ?? []).map((c) => [c.artist_id, c.id]),
+  );
   if (credits.error)
     console.error("loadSonsForm credits:", credits.error.message);
 
@@ -126,7 +143,7 @@ export async function loadSonsForm(projectId: string): Promise<SonsForm> {
         key: `guest:${g.artistId}`,
         kind: "guest",
         name: g.name,
-        contactId: null,
+        contactId: contactOfArtist.get(g.artistId) ?? null,
         roles: [],
         itemIds: [],
       });

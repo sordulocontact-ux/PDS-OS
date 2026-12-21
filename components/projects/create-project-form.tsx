@@ -460,7 +460,7 @@ export function CreateProjectForm({
         <div className="flex flex-col-reverse gap-2 sm:flex-row sm:justify-end">
           <Link
             href={cancelHref}
-            className={buttonVariants({ variant: "ghost", size: "lg" })}
+            className={buttonVariants({ variant: "outline", size: "lg" })}
           >
             <ButtonRoll>{t.cancel}</ButtonRoll>
           </Link>

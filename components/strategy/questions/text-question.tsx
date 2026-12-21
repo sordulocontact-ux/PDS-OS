@@ -151,10 +151,25 @@ export function TextQuestion({
         />
       )}
       {error && <FormMessage kind="error">{error}</FormMessage>}
-      {/* The main action first, on the left (C0). */}
-      <div className="flex flex-wrap gap-2">
+      {/* The main action last, on the right. */}
+      <div className="flex flex-wrap justify-end gap-2">
         {known && !editing ? (
           <>
+            <Button
+              variant="ghost"
+              className="mr-auto"
+              disabled={pending}
+              onClick={discard}
+            >
+              {t.discard}
+            </Button>
+            <Button
+              variant="outline"
+              disabled={pending}
+              onClick={() => setEditing(true)}
+            >
+              {t.edit}
+            </Button>
             <Button
               disabled={pending}
               aria-busy={pending || undefined}
@@ -170,26 +185,25 @@ export function TextQuestion({
             >
               {t.confirm}
             </Button>
-            <Button
-              variant="outline"
-              disabled={pending}
-              onClick={() => setEditing(true)}
-            >
-              {t.edit}
-            </Button>
-            <Button variant="ghost" disabled={pending} onClick={discard}>
-              {t.discard}
-            </Button>
           </>
         ) : (
           <>
-            <Button
-              disabled={pending || helping}
-              aria-busy={pending || undefined}
-              onClick={save}
-            >
-              {pending ? t.saving : t.save}
-            </Button>
+            {known && (
+              <Button
+                // Text only beside an outlined « Aide » (docs/DESIGN.md
+                // « Bouton secondaire »).
+                variant={
+                  question.canHelp && !question.proposed ? "ghost" : "outline"
+                }
+                disabled={pending}
+                onClick={() => {
+                  setText(known);
+                  setEditing(false);
+                }}
+              >
+                {t.cancel}
+              </Button>
+            )}
             {question.canHelp && !question.proposed && (
               <Button
                 variant="outline"
@@ -200,18 +214,13 @@ export function TextQuestion({
                 {helping ? t.helping : t.help}
               </Button>
             )}
-            {known && (
-              <Button
-                variant="ghost"
-                disabled={pending}
-                onClick={() => {
-                  setText(known);
-                  setEditing(false);
-                }}
-              >
-                {t.cancel}
-              </Button>
-            )}
+            <Button
+              disabled={pending || helping}
+              aria-busy={pending || undefined}
+              onClick={save}
+            >
+              {pending ? t.saving : t.save}
+            </Button>
           </>
         )}
       </div>

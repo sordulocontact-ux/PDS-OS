@@ -62,18 +62,24 @@ export function DealNowActions({
 
   return (
     <div className="flex flex-col gap-2">
-      <div className="flex flex-wrap gap-2">
+      <div
+        className={
+          mode === "decide"
+            ? "flex flex-wrap justify-end gap-2"
+            : "flex flex-wrap gap-2"
+        }
+      >
         {mode === "decide" ? (
           <>
+            <Button variant="outline" onClick={() => setOpen("refuse")}>
+              {t.refuse}
+            </Button>
             <Button
               disabled={pending}
               aria-busy={pending || undefined}
               onClick={() => run(() => decideDealAgreement(deal.id, true))}
             >
               {t.approve}
-            </Button>
-            <Button variant="outline" onClick={() => setOpen("refuse")}>
-              {t.refuse}
             </Button>
           </>
         ) : (

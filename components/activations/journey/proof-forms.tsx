@@ -129,10 +129,7 @@ export function VerifyProofForm({
         maxLength={2000}
         error={missing ? e.commentToContest : undefined}
       />
-      <div className="flex flex-wrap gap-2">
-        <Button type="submit" disabled={pending}>
-          {t.verify}
-        </Button>
+      <div className="flex flex-wrap justify-end gap-2">
         <Button
           type="button"
           variant="outline"
@@ -143,6 +140,9 @@ export function VerifyProofForm({
           }}
         >
           {t.contest}
+        </Button>
+        <Button type="submit" disabled={pending}>
+          {t.verify}
         </Button>
       </div>
       {error && <FormMessage kind="error">{error}</FormMessage>}

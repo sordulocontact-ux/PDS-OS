@@ -315,7 +315,10 @@ export function NegotiateMoment({
               « {reply} »
             </blockquote>
           </div>
-          <div className="flex flex-wrap gap-2">
+          <div className="flex flex-wrap justify-end gap-2">
+            <Button variant="outline" onClick={() => setReading(null)}>
+              {t.notThat}
+            </Button>
             <Button
               disabled={pending}
               onClick={() =>
@@ -330,9 +333,6 @@ export function NegotiateMoment({
               }
             >
               {t.recordRefusal}
-            </Button>
-            <Button variant="ghost" onClick={() => setReading(null)}>
-              {t.notThat}
             </Button>
           </div>
         </>
@@ -360,7 +360,10 @@ export function NegotiateMoment({
               </span>
             )}
           </div>
-          <div className="flex flex-wrap gap-2">
+          <div className="flex flex-wrap justify-end gap-2">
+            <Button variant="outline" onClick={() => setReading(null)}>
+              {t.notThat}
+            </Button>
             <Button
               disabled={pending}
               onClick={() => {
@@ -391,9 +394,6 @@ export function NegotiateMoment({
               }}
             >
               {t.toDirection}
-            </Button>
-            <Button variant="ghost" onClick={() => setReading(null)}>
-              {t.notThat}
             </Button>
           </div>
         </>

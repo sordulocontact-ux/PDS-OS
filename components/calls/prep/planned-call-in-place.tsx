@@ -24,6 +24,7 @@ export async function PlannedCallInPlace({
   goal,
   waiting,
   beside,
+  join,
   fallback,
   bare = false,
 }: {
@@ -33,7 +34,10 @@ export async function PlannedCallInPlace({
   goal?: string | null;
   // What someone else than the owner reads instead of the buttons.
   waiting?: { name: string; what: string } | null;
+  // At the far end of the recorder's row (« Annuler le call »).
   beside?: React.ReactNode;
+  // « Rejoindre », beside the video link, while the call is to come.
+  join?: React.ReactNode;
   // Recorded but its processing failed: the module's way on, beside
   // « Réessayer » (CallProcessing).
   fallback?: React.ReactNode;
@@ -63,6 +67,7 @@ export async function PlannedCallInPlace({
       bare={bare}
       goal={goal}
       waiting={waiting}
+      join={join}
       action={
         <CallRecorder
           callId={callId}

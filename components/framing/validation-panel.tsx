@@ -115,23 +115,7 @@ export function ValidationPanel({
                 value={comment}
                 onChange={(e) => setComment(e.target.value)}
               />
-              <div className="flex gap-2">
-                <Button
-                  size="sm"
-                  disabled={pending}
-                  onClick={() =>
-                    run(() =>
-                      decideValidation(
-                        projectId,
-                        pendingValidation.id,
-                        true,
-                        comment,
-                      ),
-                    )
-                  }
-                >
-                  {t.approve}
-                </Button>
+              <div className="flex justify-end gap-2">
                 <Button
                   size="sm"
                   variant="outline"
@@ -148,6 +132,22 @@ export function ValidationPanel({
                   }
                 >
                   {t.decline}
+                </Button>
+                <Button
+                  size="sm"
+                  disabled={pending}
+                  onClick={() =>
+                    run(() =>
+                      decideValidation(
+                        projectId,
+                        pendingValidation.id,
+                        true,
+                        comment,
+                      ),
+                    )
+                  }
+                >
+                  {t.approve}
                 </Button>
               </div>
             </div>

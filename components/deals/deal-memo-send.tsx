@@ -152,16 +152,9 @@ export function DealMemoSendForm({
         }
       />
       {error && <FormMessage kind="error">{error}</FormMessage>}
-      <div className="flex flex-wrap gap-2">
+      <div className="flex flex-wrap justify-end gap-2">
         {canEmail ? (
           <>
-            <Button
-              disabled={pending}
-              aria-busy={pending || undefined}
-              onClick={() => send(true)}
-            >
-              {pending ? t.sending : t.send}
-            </Button>
             <Button
               variant="outline"
               disabled={pending}
@@ -169,12 +162,16 @@ export function DealMemoSendForm({
             >
               {t.sentOtherwise}
             </Button>
+            <Button
+              disabled={pending}
+              aria-busy={pending || undefined}
+              onClick={() => send(true)}
+            >
+              {pending ? t.sending : t.send}
+            </Button>
           </>
         ) : (
           <>
-            <Button disabled={pending} onClick={() => send(false)}>
-              {t.markSent}
-            </Button>
             <Button
               variant="outline"
               nativeButton={false}
@@ -193,6 +190,9 @@ export function DealMemoSendForm({
               }
             >
               {t.openMail}
+            </Button>
+            <Button disabled={pending} onClick={() => send(false)}>
+              {t.markSent}
             </Button>
           </>
         )}

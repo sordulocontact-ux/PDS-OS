@@ -18,7 +18,9 @@ const fr = { mail };
  * to whom with the source of the address, the subject, the message written
  * here, then what PDS OS adds at the end (the private link, created on
  * sending, and its validity), or the file it joins (`attachment`). The caller's button sends it: the Master's
- * package (`SendForm`), a person's fiche (`FichePanel`).
+ * package (`SendForm`), a person's fiche (`FichePanel`). `bare`: the same
+ * e-mail inside the card of what it sends (a person's Fiche or Contrat in
+ * « Accords », Sacha 17/12/2026), its title as a line, no frame of its own.
  */
 export function MailCard({
   title,
@@ -35,6 +37,7 @@ export function MailCard({
   rows = 3,
   maxLength = 2000,
   envelope,
+  bare = false,
 }: {
   // Default « L'e-mail que PDS OS enverra ».
   title?: string;
@@ -74,15 +77,14 @@ export function MailCard({
     // Who an address stands for, when the caller knows (MailEnvelopeRows).
     known?: Record<string, string>;
   };
+  bare?: boolean;
 }) {
   const t = fr.mail;
-  return (
-    <DocumentCard
-      name={title ?? t.title}
-      line={line ?? t.line}
-      icon={IconEnvelopeOpen}
-    >
-      <FactRows className="rounded-none border-0">
+  const body = (
+    <>
+      {/* As a mail app: the labels' column as wide as « Pièce jointe », not
+          the facts' quarter (Sacha, 17/12/2026: « À » far from its address). */}
+      <FactRows className="rounded-none border-0 [--fact-label-w:6rem]">
         {envelope ? (
           <MailEnvelopeRows {...envelope} name={name} source={toSource} />
         ) : (
@@ -126,6 +128,33 @@ export function MailCard({
         </p>
         )}
       </div>
+    </>
+  );
+  if (bare)
+    return (
+      <div className="flex min-w-0 flex-col">
+        <p className="flex items-start gap-2.5 px-3.5 pt-3.5">
+          <IconEnvelopeOpen
+            aria-hidden
+            className="mt-0.5 size-4 shrink-0 text-[color:var(--text-secondary)]"
+          />
+          <span className="flex min-w-0 flex-col">
+            <b className="font-semibold">{title ?? t.title}</b>
+            <span className="text-[length:var(--type-body-sm)] leading-[var(--type-body-sm-lh)] text-[color:var(--text-secondary)]">
+              {line ?? t.line}
+            </span>
+          </span>
+        </p>
+        {body}
+      </div>
+    );
+  return (
+    <DocumentCard
+      name={title ?? t.title}
+      line={line ?? t.line}
+      icon={IconEnvelopeOpen}
+    >
+      {body}
     </DocumentCard>
   );
 }

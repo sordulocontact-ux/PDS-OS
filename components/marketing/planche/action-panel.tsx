@@ -21,6 +21,7 @@ import { buttonVariants } from "@/components/ui/button";
 import type { BoardLane } from "@/components/ui/planche/model";
 import { ActionDates } from "./action-dates";
 import { TypeIcon } from "./type-icons";
+import { TypeSelect } from "./type-select";
 
 const t = marketingPlanche;
 
@@ -65,8 +66,8 @@ const typeChoices = PLANCHE_TYPES.map((type) => ({
 /**
  * The panel of an action of the Planche (proto « Planche 2 » and « 3 »), a
  * frame anchored at the right of the page (Sacha 04/12/2026): « + Action »
- * first asks the type in large tiles, then the form — type, name (filled by
- * the type), « Pour » (a collective), its sort and its days (ActionDates:
+ * first asks the type in large tiles, then the form — type (a menu, Sacha
+ * 17/12/2026), name (filled by the type), « Pour » (a collective), its sort and its days (ActionDates:
  * échéance, lancement or période, each day in the date field alone, empty
  * = « À dater »), estimated budget. What changes here moves its card at once;
  * « Enregistrer » writes it, closing without forgets it.
@@ -84,9 +85,10 @@ export function ActionPanel({
   onClose,
   dateOnly,
 }: {
-  // The Marketing page after the Stratégie's validation: its date and its
-  // release only, « Ouvrir l'action » beside « Enregistrer ».
-  dateOnly?: { href: string };
+  // An action's page after the Stratégie's validation (its « ⋯ »): its
+  // date and its release only; `href`: « Ouvrir l'action » beside
+  // « Enregistrer », else « Annuler ».
+  dateOnly?: { href?: string };
   state: PanelState | null;
   lanes: BoardLane[];
   pending: boolean;
@@ -111,14 +113,14 @@ export function ActionPanel({
       >
         {form.proposal !== null ? t.sheet.keep : t.sheet.save}
       </Button>
-      {dateOnly ? (
+      {dateOnly?.href ? (
         <ViewLink
           href={dateOnly.href}
           className={buttonVariants({ variant: "outline" })}
         >
           {t.sheet.openAction}
         </ViewLink>
-      ) : form.isNew ? (
+      ) : form.isNew || dateOnly ? (
         <Button variant="outline" onClick={onClose}>
           {t.sheet.cancel}
         </Button>
@@ -169,13 +171,7 @@ export function ActionPanel({
               </span>
             </div>
           ) : (
-            <ChoiceCards
-              name="planche-type"
-              legend={t.sheet.type}
-              variant="tile"
-              size="sm"
-              columns={4}
-              choices={typeChoices}
+            <TypeSelect
               value={v.type}
               onChange={(type) => onChange({ type })}
             />

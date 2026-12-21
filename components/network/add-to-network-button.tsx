@@ -23,10 +23,13 @@ export function AddToNetworkButton({
   action,
   label = fr.facts.addToNetwork,
   header = false,
+  primary = false,
 }: {
   action: Extract<CreditContactAction, { kind: "add_to_network" }>;
   label?: string;
   header?: boolean;
+  // The gesture of the moment (a featured artist's card in « Accords »).
+  primary?: boolean;
 }) {
   const t = fr.network.form;
   return (
@@ -34,10 +37,10 @@ export function AddToNetworkButton({
       dialogSize="medium"
       label={label}
       icon={header ? IconPlus : undefined}
-      variant="outline"
-      size={header ? "sm" : "xs"}
+      variant={primary ? "default" : "outline"}
+      size={primary ? undefined : header ? "sm" : "xs"}
       // A row's button sits above the row's stretched link.
-      className={header ? undefined : "relative z-10"}
+      className={header || primary ? undefined : "relative z-10"}
       title={t.createTitle}
       // Its reach said before saving: every unlinked credit of that name, on
       // every title, is linked by the server.

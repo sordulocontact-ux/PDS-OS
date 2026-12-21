@@ -103,16 +103,16 @@ export function SheetFieldCard({
           invalid={Boolean(error)}
         />
         <FieldError id={`${id}-error`}>{error ?? undefined}</FieldError>
-        <div className="flex gap-2">
+        <div className="flex justify-end gap-2">
+          <Button size="sm" variant="outline" onClick={close}>
+            {t.cancel}
+          </Button>
           <Button
             size="sm"
             aria-busy={pending || undefined}
             onClick={() => !pending && save()}
           >
             {t.save}
-          </Button>
-          <Button size="sm" variant="outline" onClick={close}>
-            {t.cancel}
           </Button>
         </div>
       </div>

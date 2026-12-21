@@ -2,7 +2,7 @@
 // draft, what a gesture records, the rows and the pencil line. Import-free
 // but types.
 
-import type { TalkValue } from "./types";
+import type { TalkOptionIcon, TalkValue } from "./types";
 
 /** The panel's own state for the question open: its step, what is checked,
  * the measure being said, the deadline being said. Never recorded. */
@@ -47,6 +47,8 @@ export type PanelRowModel = {
   checked: boolean | null;
   // « Valider (n) ».
   strong: boolean;
+  // The icon its option brings, when it has one.
+  icon?: TalkOptionIcon;
   act: PanelAct;
 };
 

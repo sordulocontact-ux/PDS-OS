@@ -134,19 +134,13 @@ function ConstraintForm({
         />
       </FormRows>
       {error && <FormMessage kind="error">{error}</FormMessage>}
-      <div className="flex flex-wrap gap-2">
-        <Button
-          type="submit"
-          size="lg"
-          disabled={pending || text.trim() === ""}
-        >
-          {fr.framingGuide.save}
-        </Button>
+      <div className="flex flex-wrap justify-end gap-2">
         {constraint && (
           <Button
             type="button"
             size="lg"
             variant="outline"
+            className="mr-auto"
             disabled={pending}
             onClick={() =>
               run(
@@ -161,6 +155,13 @@ function ConstraintForm({
             {t.remove}
           </Button>
         )}
+        <Button
+          type="submit"
+          size="lg"
+          disabled={pending || text.trim() === ""}
+        >
+          {fr.framingGuide.save}
+        </Button>
       </div>
     </form>
   );

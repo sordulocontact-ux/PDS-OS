@@ -48,6 +48,7 @@ export const legalSplits = {
     empty: "Aucun titre dans ce projet.",
     noCreators:
       "Aucun auteur ni compositeur n'est crédité sur ce titre : préparez la répartition à la main.",
+    heading: "Répartition",
     version: (n: number) => `Version ${n}`,
     total: (value: string) => `Total ${value}`,
     fromTitle:
@@ -71,58 +72,35 @@ export const legalSplits = {
     },
     note: (text: string) => `Raison : ${text}`,
   },
-  // JUR-01: who created what, who publishes each creator's share, then the
-  // parts, typed by a person.
+  // JUR-01, as one list of right holders (proto « Proposé v3 », Sacha
+  // 17/12/2026): each creator with what they made, their publisher and
+  // their part; each publisher once, under whom it represents.
   editor: {
-    title: (title: string) => `Répartition de « ${title} »`,
-    lyrics: "Qui a écrit les paroles ?",
-    instrumental: "Instrumental, pas de paroles",
-    music: "Qui a composé la musique ?",
-    parts: "Quelle part proposez-vous à chacun ?",
-    publishing: "Quel éditeur pour chacun ?",
-    lyricsMissing:
-      "Ajoutez qui a écrit les paroles, ou cochez « Instrumental ».",
-    musicMissing: "Ajoutez qui a composé la musique.",
-    helpTitle: "Comprendre la répartition",
-    help: [
-      "Chaque créateur a une part de l'œuvre : le total fait 100 %.",
-      "Un éditeur reçoit une part prise sur ces 100 % : celle de PDS Éditions, ou celle d'un autre éditeur.",
-      "La répartition SACEM (DEP : exécution publique, DR : reproduction) est calculée plus tard à partir de ces parts.",
-      "L'interprétation passe par les contrats, pas par cette répartition.",
-    ],
-    name: "Personne",
-    role: "Rôle",
-    musicRoles: {
-      composer: "Compositeur·rice",
-      arranger: "Arrangeur·se",
-    },
-    // Spec PDS of 15/12/2026, § 5: an adapter adapts a text.
-    lyricRoles: {
-      author: "Auteur·rice",
-      adapter: "Adaptateur·rice",
-    },
-    share: "Part",
-    sharePlaceholder: "0",
+    title: (title: string) => `Qui a créé « ${title} » ?`,
     add: "Ajouter une personne",
-    remove: (name: string) => `Retirer ${name || "cette ligne"}`,
+    addConfirm: "Ajouter",
+    addLegend: "Personne à ajouter",
+    already: "Déjà dans la répartition.",
+    made: (name: string) => `Ce qu'a créé ${name}`,
     house: "PDS Éditions",
-    modePlaceholder: "À choisir",
+    you: "C'est vous",
+    modePlaceholder: "Éditeur à choisir",
     modeLabel: (name: string) => `Éditeur de ${name || "ce créateur"}`,
-    modes: {
-      none: "Pas d'éditeur",
-      house: "PDS Éditions",
-      other: "Un autre éditeur, choisi dans le Réseau",
-    },
-    modeBadges: {
-      house: "PDS Éditions",
-      other: "Son éditeur",
-      coedition: "Coédition",
-      none: "Sans éditeur",
-    },
-    proposed: (source: string) => `Proposé : ${source}`,
-    publisher: "Son éditeur",
-    coedition: (publisher: string | null) =>
-      `PDS Éditions coédite sa part avec ${publisher ?? "son éditeur"}`,
+    noPublisher: "Sans éditeur",
+    newPublisher: "Nouvel éditeur dans le Réseau",
+    coeditionOn: "Coédition avec PDS Éditions",
+    coeditionOff: "Retirer la coédition de PDS Éditions",
+    removeHolder: "Retirer de la répartition",
+    actions: (name: string) => `Actions pour ${name}`,
+    shareLabel: (name: string) => `Part de ${name}`,
+    sharePlaceholder: "Part",
+    totalLabel: "Total",
+    totalRest: (value: string) => `Reste ${value} à répartir`,
+    totalFull: "Complet",
+    totalTooMuch: (value: string) => `${value} de trop`,
+    cancel: "Annuler",
+    send: "Envoyer pour confirmation",
+    sending: "Envoi…",
     hint: {
       fiche: (name: string) => `Sa fiche de renseignements : « ${name} »`,
       ficheCoedition: (name: string) =>
@@ -137,10 +115,11 @@ export const legalSplits = {
       `Ce qui change par rapport à la version ${version}`,
     save: "Enregistrer en brouillon",
     saving: "Enregistrement…",
-    totalOk: "Total : 100 %",
+    saved: "Brouillon enregistré",
+    savedRest: (points: string) =>
+      `Brouillon enregistré · reste ${points} à attribuer`,
     total: (value: string) => `Total : ${value}`,
     // Under 100 % a draft is saved; above, refused (spec PDS, § 5).
-    remaining: (points: string) => `Reste à attribuer : ${points}`,
     totalOver: (points: string) =>
       `${points} en trop : le total ne peut pas dépasser 100 %.`,
     points: (value: string, many: boolean) =>
@@ -151,6 +130,7 @@ export const legalSplits = {
     personMissing:
       "Choisissez la personne dans le Réseau, ou gardez seulement son nom.",
     roleMissing: "Indiquez ce qu'il ou elle a créé.",
+    musicMissing: "Ajoutez qui a composé la musique.",
     modeMissing: "Dites qui édite sa part : PDS OS ne le devine pas.",
     publisherMissing:
       "Choisissez son éditeur dans le Réseau : PDS OS ne le choisit pas à votre place.",
@@ -159,9 +139,7 @@ export const legalSplits = {
     thisCreator: "ce créateur",
     noteMissing: "Dites ce qui change par rapport à la version précédente.",
     missingCount: (n: number) =>
-      n === 1
-        ? "1 manque à corriger avant d'enregistrer."
-        : `${n} manques à corriger avant d'enregistrer.`,
+      n === 1 ? "1 manque à corriger." : `${n} manques à corriger.`,
     notInNetwork: "pas encore dans le Réseau",
   },
   // « Envoyer pour confirmation » (spec PDS of 15/12/2026, § 5 and § 8):
@@ -185,7 +163,6 @@ export const legalSplits = {
   // link, by e-mail, nothing else changes.
   remind: {
     label: "Relancer par e-mail",
-    pending: "Relance…",
     done: (name: string) => `Relance envoyée par e-mail à ${name}`,
     tooSoon: (when: string) =>
       `Déjà relancé il y a moins de 24 h : prochaine relance possible le ${when}.`,

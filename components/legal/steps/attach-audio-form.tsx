@@ -10,7 +10,7 @@ import { OptionSelect } from "@/components/projects/option-select";
 import { Button } from "@/components/ui/button";
 import { FileDropZone } from "@/components/ui/file-drop-zone";
 import { FieldFrame } from "@/components/ui/form-layout";
-import { Input } from "@/components/ui/input";
+import { Field } from "@/components/auth/field";
 import { ToneCallout } from "@/components/ui/tone-callout";
 import { readAudioDuration } from "@/lib/catalog/audio-duration";
 import {
@@ -54,7 +54,6 @@ export function AttachAudioForm({
 }) {
   const t = fr.legalDemarches.attach;
   const a = fr.masterPage.audio;
-  const nameId = useId();
   const audioErrorId = useId();
   const [name, setName] = useState("");
   const [file, setFile] = useState<File | null>(null);
@@ -112,7 +111,7 @@ export function AttachAudioForm({
 
   if (done) {
     return (
-      <div className="flex max-w-xl flex-col gap-4">
+      <div className="flex flex-col gap-4">
         <ToneCallout tone="success">
           {t.done(fr.catalog.audioStates[done.state])}
         </ToneCallout>
@@ -126,16 +125,30 @@ export function AttachAudioForm({
   }
 
   return (
-    <form noValidate onSubmit={submit} className="flex max-w-xl flex-col gap-5">
-      <FieldFrame label={t.nameLabel} htmlFor={nameId} hint={t.nameHint}>
-        <Input
-          id={nameId}
+    <form noValidate onSubmit={submit} className="flex flex-col gap-5">
+      {/* The name and the audio's state side by side, the same size, the
+          row's width; the drop zone under them (Sacha, 17/12/2026). No hint
+          under the name: it shifted its field. */}
+      <div className="grid gap-4 sm:grid-cols-2 sm:items-start">
+        <Field
+          name="titleName"
+          label={t.nameLabel}
           value={name}
           maxLength={200}
           disabled={locked}
           onChange={(event) => setName(event.target.value)}
         />
-      </FieldFrame>
+        <OptionSelect
+          name="audioState"
+          label={t.stateLabel}
+          required
+          items={Object.fromEntries(
+            AUDIO_STATES.map((value) => [value, fr.catalog.audioStates[value]]),
+          )}
+          defaultValue={audioState}
+          onValueChange={(value) => isAudioState(value) && setAudioState(value)}
+        />
+      </div>
       <FieldFrame
         label={t.audioLabel}
         required
@@ -159,16 +172,6 @@ export function AttachAudioForm({
           }}
         />
       </FieldFrame>
-      <OptionSelect
-        name="audioState"
-        label={t.stateLabel}
-        required
-        items={Object.fromEntries(
-          AUDIO_STATES.map((value) => [value, fr.catalog.audioStates[value]]),
-        )}
-        defaultValue={audioState}
-        onValueChange={(value) => isAudioState(value) && setAudioState(value)}
-      />
       {error && <FormMessage kind="error">{error}</FormMessage>}
       <div>
         <Button type="submit" disabled={locked} aria-busy={busy}>

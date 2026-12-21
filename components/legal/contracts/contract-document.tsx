@@ -1,21 +1,36 @@
 "use client";
 
-import { Fragment, useState, useTransition } from "react";
+import { Fragment } from "react";
 
 import { ContractSlot } from "@/components/legal/contracts/contract-slot";
-import { Button } from "@/components/ui/button";
+import {
+  contractParagraphs,
+  MissingValues,
+} from "@/components/legal/contracts/contract-text";
 import { FactSourceHint } from "@/components/ui/fact-source-hint";
-import { Input } from "@/components/ui/input";
-import { toast } from "@/components/ui/toast";
-import { ViewLink } from "@/components/ui/view-link";
 import { legalContracts } from "@/lib/i18n/fr/legal-contracts";
 import { legalDemarches } from "@/lib/i18n/fr/legal-demarches";
 import { isBlocking } from "@/lib/legal/contracts/completeness";
 import type { ValueFix } from "@/lib/legal/contracts/fix";
 import type { AgreementField } from "@/lib/legal/contracts/mapping";
+import { cn } from "@/lib/utils";
 import type { WriteResult } from "@/lib/utils/write-result";
 
 const fr = { legalContracts, legalDemarches };
+
+// The text's box: read in the card, its height kept (proto validé le
+// 17/12/2026), ruled from what is around it.
+const TEXT =
+  "flex max-h-96 flex-col gap-3 overflow-y-auto border-[color:var(--border-hairline)] px-4 py-4 text-body-md leading-relaxed not-first:border-t";
+
+// Under the text: the gestures of whoever writes, validates or signs.
+// `flushFooter`: the footer brings its own padding (an e-mail at the
+// card's edge, `MailCard bare`).
+const foot = (flush: boolean) =>
+  cn(
+    "flex flex-col gap-3 border-t border-[color:var(--border-hairline)]",
+    !flush && "p-4",
+  );
 
 const escape = (s: string) => s.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
 
@@ -31,68 +46,6 @@ function sourceOf(field: AgreementField, personName: string): string | null {
   return [c.statusHint[field.status], who].filter(Boolean).join(" · ") || null;
 }
 
-/** The fee, changed where it is read (before generation). */
-export function FeeEdit({
-  value,
-  onSave,
-}: {
-  value: string;
-  onSave: (value: string) => Promise<WriteResult>;
-}) {
-  const t = fr.legalDemarches.cards;
-  const [open, setOpen] = useState(false);
-  const [draft, setDraft] = useState(value);
-  const [pending, start] = useTransition();
-  if (!open)
-    return (
-      <Button
-        variant="outline"
-        size="sm"
-        className="self-start"
-        onClick={() => setOpen(true)}
-      >
-        {t.feeChange}
-      </Button>
-    );
-  return (
-    <form
-      className="flex flex-wrap items-end gap-2"
-      onSubmit={(e) => {
-        e.preventDefault();
-        start(async () => {
-          const result = await onSave(draft);
-          if (!result.ok) return void toast.error(result.error);
-          toast.success(fr.legalContracts.checklist.feeSaved);
-          setOpen(false);
-        });
-      }}
-    >
-      <label className="flex flex-col gap-1.5 text-body-sm">
-        {t.fee}
-        <Input
-          autoFocus
-          inputMode="decimal"
-          value={draft}
-          onChange={(e) => setDraft(e.target.value)}
-          className="w-40"
-        />
-      </label>
-      <Button type="submit" size="sm" disabled={pending} aria-busy={pending}>
-        {t.save}
-      </Button>
-      <Button
-        type="button"
-        variant="outline"
-        size="sm"
-        disabled={pending}
-        onClick={() => setOpen(false)}
-      >
-        {t.cancel}
-      </Button>
-    </form>
-  );
-}
-
 /**
  * A person's contract read as a document (audit du Juridique du 04/12/2026,
  * PRINCIPES 4: « un document à valider = un document »): its text, each value
@@ -103,7 +56,9 @@ export function FeeEdit({
  * sentence, each one missing a dashed slot at its place — a deal's term
  * written there (`write`), the fee too (`fee`), the person's details with
  * where they are fixed (lot 3: never « Durée manque » without a gesture).
- * `footer`: whoever validates or signs decides under it.
+ * The fee is changed from the Contrat card's « ⋯ » (Sacha, 17/12/2026). The
+ * text reads in a box of its own height, scrolled (`TEXT`), the card kept
+ * short. `footer`: whoever validates or signs decides under it.
  */
 export function ContractDocument({
   body,
@@ -114,6 +69,7 @@ export function ContractDocument({
   fee,
   write,
   footer,
+  flushFooter = false,
 }: {
   body: string | null;
   // Before generation: the template's text, {{…}} kept.
@@ -125,6 +81,7 @@ export function ContractDocument({
   // Writes a deal's term in the contract (saveAgreementValue).
   write?: (fieldId: string, value: string) => Promise<WriteResult>;
   footer?: React.ReactNode;
+  flushFooter?: boolean;
 }) {
   if (!body && template)
     return (
@@ -136,6 +93,7 @@ export function ContractDocument({
         fee={fee}
         write={write}
         footer={footer}
+        flushFooter={flushFooter}
       />
     );
   const t = fr.legalDemarches.cards;
@@ -169,58 +127,36 @@ export function ContractDocument({
       </span>
     );
   };
-  const paragraphs = (body ?? "")
-    .split(/\n+/)
-    .map((p) => p.trim())
-    .filter(Boolean);
+  const paragraphs = contractParagraphs(body ?? "");
   const blocking = fields.filter((f) => isBlocking(f.status));
   const feeField = fields.find((f) => f.id === "remuneration");
   return (
-    <div className="flex min-w-0 flex-col gap-4">
+    <div className="flex min-w-0 flex-col">
+      <MissingValues
+        fields={blocking}
+        sourceOf={(f) => sourceOf(f, personName)}
+        fix={fix}
+      />
       {paragraphs.length > 0 && (
-        <div className="flex flex-col gap-3 px-4 py-4 text-body-md leading-relaxed">
+        <div className={TEXT}>
           {paragraphs.map((p, i) => (
-            <p key={i}>
-              {pattern ? p.split(pattern).map((part, j) => mark(part, j)) : p}
+            <p key={i} className={p.heading ? "font-semibold" : undefined}>
+              {pattern
+                ? p.text.split(pattern).map((part, j) => mark(part, j))
+                : p.text}
             </p>
           ))}
         </div>
       )}
       {!body && feeField && (
-        <p className="px-4 pt-4 text-body-md">
+        <p className="px-4 py-4 text-body-md">
           {t.fee} ·{" "}
           <span className="font-semibold">
             {feeField.value || fr.legalContracts.checklist.status.missing}
           </span>
         </p>
       )}
-      {(blocking.length > 0 || fee) && (
-        <div className="flex flex-col gap-2 px-4 pb-4">
-          {blocking.map((field) => {
-            const target = fix?.(field);
-            return (
-              <p
-                key={field.id}
-                className="flex flex-wrap items-center gap-x-2 text-body-sm text-[color:var(--text-secondary)]"
-              >
-                <span>
-                  {t.missingValue(field.label, sourceOf(field, personName))}
-                </span>
-                {target && (
-                  <ViewLink
-                    href={target.href}
-                    className="font-medium text-foreground underline underline-offset-4"
-                  >
-                    {target.label}
-                  </ViewLink>
-                )}
-              </p>
-            );
-          })}
-          {fee && <FeeEdit value={fee.value} onSave={fee.onSave} />}
-        </div>
-      )}
-      {footer && <div className="flex flex-col gap-3 px-4 pb-4">{footer}</div>}
+      {footer && <div className={foot(flushFooter)}>{footer}</div>}
     </div>
   );
 }
@@ -236,6 +172,7 @@ function TemplateText({
   fee,
   write,
   footer,
+  flushFooter = false,
 }: {
   template: string;
   fields: AgreementField[];
@@ -244,12 +181,20 @@ function TemplateText({
   fee?: { value: string; onSave: (value: string) => Promise<WriteResult> };
   write?: (fieldId: string, value: string) => Promise<WriteResult>;
   footer?: React.ReactNode;
+  flushFooter?: boolean;
 }) {
   const byId = new Map(fields.map((f) => [f.id, f]));
-  const paragraphs = template
-    .split(/\n+/)
-    .map((p) => p.trim())
-    .filter(Boolean);
+  const paragraphs = contractParagraphs(template);
+  // Only what the template asks and nothing writes in place.
+  const used = new Set([...template.matchAll(PLACEHOLDER)].map((m) => m[1]!));
+  const blocking = fields.filter(
+    (f) =>
+      used.has(f.id) &&
+      !f.value &&
+      isBlocking(f.status) &&
+      !f.id.startsWith("deal.") &&
+      f.id !== "remuneration",
+  );
   const value = (id: string, key: number) => {
     const field = byId.get(id);
     if (!field) return null;
@@ -285,18 +230,23 @@ function TemplateText({
     );
   };
   return (
-    <div className="flex min-w-0 flex-col gap-4">
-      <div className="flex flex-col gap-3 px-4 py-4 text-body-md leading-relaxed">
+    <div className="flex min-w-0 flex-col">
+      <MissingValues
+        fields={blocking}
+        sourceOf={(f) => sourceOf(f, personName)}
+        fix={fix}
+      />
+      <div className={TEXT}>
         {/* A div, not a p: a slot opens a form in place. */}
         {paragraphs.map((p, i) => (
-          <div key={i}>
-            {p
+          <div key={i} className={p.heading ? "font-semibold" : undefined}>
+            {p.text
               .split(PLACEHOLDER)
               .map((part, j) => (j % 2 === 1 ? value(part, j) : part))}
           </div>
         ))}
       </div>
-      {footer && <div className="flex flex-col gap-3 px-4 pb-4">{footer}</div>}
+      {footer && <div className={foot(flushFooter)}>{footer}</div>}
     </div>
   );
 }

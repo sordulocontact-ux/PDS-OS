@@ -72,10 +72,7 @@ export function AddPlatform({ projectId }: { projectId: string }) {
         error={urlError}
       />
       <FormMessage kind="error">{error}</FormMessage>
-      <div className="flex gap-2">
-        <Button type="submit" size="sm" disabled={pending}>
-          {t.add}
-        </Button>
+      <div className="flex justify-end gap-2">
         <Button
           type="button"
           size="sm"
@@ -83,6 +80,9 @@ export function AddPlatform({ projectId }: { projectId: string }) {
           onClick={() => setOpen(false)}
         >
           {t.cancel}
+        </Button>
+        <Button type="submit" size="sm" disabled={pending}>
+          {t.add}
         </Button>
       </div>
     </form>

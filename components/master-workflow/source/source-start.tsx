@@ -37,6 +37,7 @@ export function SourceStart({
   title,
   start,
   canChoose,
+  titled = false,
   organizationId,
 }: {
   projectId: string;
@@ -45,6 +46,9 @@ export function SourceStart({
   title: string;
   start: MasterStart | null;
   canChoose: boolean;
+  // The question is already the step's title (SourceLead): the legend
+  // stays for screen readers only.
+  titled?: boolean;
   organizationId: string | null;
 }) {
   const [shown, setShown] = useState(start);
@@ -62,6 +66,7 @@ export function SourceStart({
           <ChoiceCards
             name={`start-${masterId}`}
             legend={t.legend(title)}
+            hideLegend={titled}
             value={shown}
             onChange={setShown}
             choices={[

@@ -3,13 +3,12 @@ import { PdfExportButton } from "@/components/ui/pdf-export-button";
 import { ToneCallout } from "@/components/ui/tone-callout";
 import { routes } from "@/lib/auth/redirects";
 import { marketingStrategy } from "@/lib/i18n/fr/marketing-strategy";
-import type { BoardView } from "@/lib/ui/planche/view";
 import type { BriefData } from "@/lib/marketing/strategy/brief-data";
 import type { StrategyDocument } from "@/lib/strategy/documents/queries";
 import type { Tone } from "@/lib/ui/state-tones";
 
 import { BriefDecide } from "./brief-gestures";
-import { BriefPlanche } from "./brief-planche";
+import { BriefPlanningRead } from "./brief-planning-read";
 import { MarketingSheet } from "./marketing-sheet";
 
 const t = marketingStrategy;
@@ -28,8 +27,9 @@ const stateTone: Record<StrategyDocument["state"], Tone> = {
  * then by everyone once it is sent or validated: the shared `BriefDocument`
  * — its name, its state, « Exporter en PDF » in its head —, inside it the
  * Brief read back as its author saw it (MarketingSheet, the hierarchised
- * document of Ibé's D3, 14/12/2026) and the same Planche, read only
- * (zoomable, nothing moves: proto « Planche 3 », côté Claire), and under the
+ * document of Ibé's D3, 14/12/2026) and its rétroplanning as a section of
+ * the document, a line per action (BriefPlanningRead, Sacha 17/12/2026:
+ * no longer the frieze, read only), and under the
  * reading the decision (« Valider la stratégie », « Demander une
  * modification » with its reason) when it is the viewer's to take.
  */
@@ -39,7 +39,6 @@ export function BriefReadDoc({
   brief,
   document: latest,
   mineToDecide,
-  view = null,
   cover,
 }: {
   projectId: string;
@@ -47,7 +46,6 @@ export function BriefReadDoc({
   brief: BriefData;
   document: StrategyDocument;
   mineToDecide: boolean;
-  view?: BoardView | null;
   cover: React.ReactNode;
 }) {
   const changes =
@@ -94,13 +92,7 @@ export function BriefReadDoc({
       >
         <div className="flex min-w-0 flex-col gap-6 py-3">
           <MarketingSheet brief={brief} cover={cover} name={projectTitle} />
-          <BriefPlanche
-            projectId={projectId}
-            rows={brief.rows}
-            releases={brief.releases}
-            editable={false}
-            view={view}
-          />
+          <BriefPlanningRead rows={brief.rows} releases={brief.releases} />
         </div>
       </BriefDocument>
     </div>

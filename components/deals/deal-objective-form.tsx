@@ -193,7 +193,12 @@ export function DealObjectiveForm({
         <FormMessage kind="error">{t.errors.missingCount(missing)}</FormMessage>
       )}
       {error && <FormMessage kind="error">{error}</FormMessage>}
-      <div className="flex flex-wrap gap-2">
+      <div className="flex flex-wrap justify-end gap-2">
+        {onCancel && (
+          <Button type="button" variant="outline" onClick={onCancel}>
+            {t.buttons.cancel}
+          </Button>
+        )}
         <Button
           type="submit"
           disabled={pending}
@@ -201,11 +206,6 @@ export function DealObjectiveForm({
         >
           {submitLabel}
         </Button>
-        {onCancel && (
-          <Button type="button" variant="ghost" onClick={onCancel}>
-            {t.buttons.cancel}
-          </Button>
-        )}
       </div>
     </form>
   );

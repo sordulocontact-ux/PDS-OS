@@ -1,11 +1,9 @@
 "use client";
 
-import { FormMessage } from "@/components/auth/form-message";
 import { nowHeading, nowSecondary } from "@/components/deals/now-classes";
 import { useTermsFlow } from "@/components/deals/terms-flow";
-import { useDealMemoGesture } from "@/components/deals/use-deal-memo-gesture";
+import { DealMemoSendButton } from "@/components/deals/deal-memo-send-button";
 import { Button } from "@/components/ui/button";
-import { sendMemoToDirection } from "@/lib/deals/memo-circuit-actions";
 import type { MemoSaid } from "@/lib/deals/page-memo-results";
 import type { termCounts } from "@/lib/deals/term-groups";
 import { dealMemos } from "@/lib/i18n/fr/deal-memos";
@@ -43,7 +41,6 @@ export function DealMemoRecapNow({
   written: string[];
   said: MemoSaid;
 }) {
-  const { pending, error, run } = useDealMemoGesture();
   const flows = useTermsFlow();
   const labels = written.map((key) => deals.terms.labels[key] ?? key);
   if (counts.check > 0)
@@ -79,15 +76,8 @@ export function DealMemoRecapNow({
       {labels.length > 0 && (
         <p className={nowSecondary}>{t.page.takes(labels)}</p>
       )}
-      {error && <FormMessage kind="error">{error}</FormMessage>}
-      <div className="flex flex-wrap gap-2">
-        <Button
-          disabled={pending}
-          aria-busy={pending || undefined}
-          onClick={() => run(() => sendMemoToDirection(dealId), said)}
-        >
-          {t.toDirection}
-        </Button>
+      <div className="flex flex-wrap items-start gap-2">
+        <DealMemoSendButton dealId={dealId} said={said} />
         {counts.todo > 0 && (
           <Button
             type="button"

@@ -123,15 +123,15 @@ export function SnapshotForm({
         checked={unavailable}
         onChange={setUnavailable}
       />
-      <div className="flex flex-wrap gap-2">
-        <Button type="submit" size="sm" disabled={pending}>
-          {t.save}
-        </Button>
+      <div className="flex flex-wrap justify-end gap-2">
         {onCancel && (
-          <Button type="button" size="sm" variant="ghost" onClick={onCancel}>
+          <Button type="button" size="sm" variant="outline" onClick={onCancel}>
             {t.cancel}
           </Button>
         )}
+        <Button type="submit" size="sm" disabled={pending}>
+          {t.save}
+        </Button>
       </div>
       {error && <FormMessage kind="error">{error}</FormMessage>}
     </form>

@@ -79,12 +79,12 @@ export function ProposalEditor({
       <span id={`${id}-original`} className="text-caption text-muted-foreground">
         {t.proposed(original)}
       </span>
-      <div className="flex flex-wrap gap-2 pt-1">
+      <div className="flex flex-wrap gap-2 pt-1 justify-end">
+        <Button variant="outline" size="sm" disabled={pending} onClick={onCancel}>
+          {t.cancel}
+        </Button>
         <Button size="sm" disabled={pending} aria-busy={pending || undefined} onClick={save}>
           {t.save}
-        </Button>
-        <Button variant="ghost" size="sm" disabled={pending} onClick={onCancel}>
-          {t.cancel}
         </Button>
       </div>
     </div>

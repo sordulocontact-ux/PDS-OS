@@ -149,7 +149,7 @@ export function InviteMemberForm() {
       <div className="flex flex-col-reverse gap-2 sm:flex-row sm:justify-end">
         <Link
           href={routes.members}
-          className={buttonVariants({ variant: "ghost", size: "lg" })}
+          className={buttonVariants({ variant: "outline", size: "lg" })}
         >
           <ButtonRoll>{t.cancel}</ButtonRoll>
         </Link>

@@ -89,30 +89,33 @@ export function RecordingReview({
         </p>
       )}
       {!canEdit ? null : confirming ? (
-        <div className="flex flex-wrap items-center gap-2">
-          <span className="text-sm font-medium">{t.confirmDiscard}</span>
-          <Button variant="outline" onClick={onDiscard}>
-            {t.confirmDiscardAction}
-          </Button>
+        <div className="flex flex-wrap items-center justify-end gap-2">
+          <span className="mr-auto text-sm font-medium">
+            {t.confirmDiscard}
+          </span>
           <Button variant="ghost" onClick={() => setConfirming(false)}>
             {t.cancel}
           </Button>
+          <Button variant="outline" onClick={onDiscard}>
+            {t.confirmDiscardAction}
+          </Button>
         </div>
       ) : (
-        <div className="flex flex-wrap gap-2">
+        <div className="flex flex-wrap justify-end gap-2">
+          <Button
+            variant="ghost"
+            className="mr-auto"
+            onClick={() => setConfirming(true)}
+            disabled={sending}
+          >
+            {t.discard}
+          </Button>
           <Button
             variant={quiet ? "outline" : "default"}
             onClick={onSend}
             disabled={sending}
           >
             {sendingLabel ?? (quiet ? t.sendAnyway : t.send)}
-          </Button>
-          <Button
-            variant="ghost"
-            onClick={() => setConfirming(true)}
-            disabled={sending}
-          >
-            {t.discard}
           </Button>
         </div>
       )}

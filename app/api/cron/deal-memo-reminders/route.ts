@@ -7,18 +7,36 @@ import { createAdminClient } from "@/lib/supabase/admin";
 import { formatDay } from "@/lib/utils/day";
 
 /**
- * The daily reminders of the deal memos sent by e-mail (Vercel cron at 9 h
- * UTC, 10 h in Paris in winter, see vercel.json; 20261202150101): « Chaque
- * jour à 10 h », a short mail in the memo's thread, while the counterpart
- * has not answered and the deal is still in its validated accord, once a
- * day, 7 at most — the 7th tells the sender (the database writes the
- * notification). Not triggered by a user: the service role, cron only.
+ * The reminders of the deal memos sent by e-mail (Vercel cron every hour,
+ * vercel.json; 20261202150101, rhythms 20261217180101): a short mail in the
+ * memo's thread, while the counterpart has not answered and the deal is
+ * still in its validated accord, at the memo's rhythm — every 5 hours from
+ * 9 h to 19 h in Paris, or every 1, 2, 3 or 7 days from 10 h — 7 at most,
+ * the 7th telling the sender (the database writes the notification). The
+ * database says what is due; the hour of the day is checked here. Not
+ * triggered by a user: the service role, cron only.
  */
 
 export const maxDuration = 120;
 export const dynamic = "force-dynamic";
 
 const t = dealMemos.circuit.remind;
+
+/** The hour in Paris, 0 to 23. */
+function parisHour(): number {
+  return Number(
+    new Intl.DateTimeFormat("fr-FR", {
+      timeZone: "Europe/Paris",
+      hour: "numeric",
+      hourCycle: "h23",
+    }).format(new Date()),
+  );
+}
+
+/** A reminder leaves in office hours: every 5 hours from 9 h to 19 h, the
+ * day rhythms from 10 h (« Chaque jour à 10 h »). */
+const inHours = (everyHours: number, hour: number) =>
+  everyHours < 24 ? hour >= 9 && hour <= 19 : hour >= 10;
 
 export async function GET(request: Request) {
   let env;
@@ -46,8 +64,10 @@ export async function GET(request: Request) {
     console.error("cron deal-memo-reminders:", error.code, error.message);
     return json({ error: "query_failed" }, 500);
   }
-  const summary = { due: due.length, sent: 0, failed: 0 };
-  for (const memo of due) {
+  const hour = parisHour();
+  const now = due.filter((memo) => inHours(memo.every_hours, hour));
+  const summary = { due: now.length, sent: 0, failed: 0 };
+  for (const memo of now) {
     const recipients = recipientsOf(memo.recipients);
     if (!recipients || !memo.message_id) {
       summary.failed += 1;

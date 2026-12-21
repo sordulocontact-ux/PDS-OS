@@ -3,16 +3,28 @@ import type { TalkOrigin, TalkQuestion } from "@/lib/brief-talk/types";
 import type { Talk, TalkHandlers } from "./use-talk";
 
 /** A question shown by the brief itself instead of answers in tiles (the
- * Brief de sortie's rétroplanning: the Planche), by question key. `body`
- * records by its own gestures; « Continuer » asks `check` first (a message
- * says what holds it back), then `onContinue`. `wide`: its content across
- * the page, the bar, the title and the row kept in the readable column.
- * Tiles presentation only. */
+ * Brief de sortie's rétroplanning: the Planche, at the column's width like
+ * every question: Sacha 17/12/2026), by question key. `body` records by
+ * its own gestures; « Continuer » asks `check` first (a message says what
+ * holds it back), then `onContinue`. Tiles presentation only. */
 export type TalkScreen = {
   body: React.ReactNode;
-  wide?: boolean;
   check?: () => string | null;
   onContinue: () => void;
+};
+
+/** The brief's own first step, before what was decided (the Stratégie's
+ * « Démarrer »: prepare an exchange or start directly, Sacha 17/12/2026),
+ * the first segment of the bar. Shown, and nothing past it reachable,
+ * while it is not `done`; done, opened again by its segment (or on
+ * arrival, `shown`), « Continuer » back to the brief. `body` records by
+ * its own gestures (its tiles, the call). Tiles presentation only. */
+export type TalkOpening = {
+  topic: string;
+  title: string;
+  done: boolean;
+  shown?: boolean;
+  body: React.ReactNode;
 };
 
 /** What a brief gives its conversation, whatever its presentation. */
@@ -32,10 +44,17 @@ export type BriefTalkProps = {
   } | null;
   // Questions shown by the brief itself (tiles only).
   screens?: Record<string, TalkScreen>;
+  // The brief's own first step (tiles only).
+  opening?: TalkOpening | null;
   // A question opened on arrival (?ligne=).
   initialKey?: string | null;
-  document: (open: (key: string) => void) => React.ReactNode;
-  end: (modify: () => void) => React.ReactNode;
+  // `modify`: « Modifier », on the Brief read back (its card's corner).
+  document: (
+    open: (key: string) => void,
+    modify: () => void,
+  ) => React.ReactNode;
+  // The row under it (the send); null: nothing.
+  end: () => React.ReactNode;
   // What follows the end, full width, shown only once the questions are
   // answered (the Brief de sortie's planning and its send): nothing of it
   // while PO asks.

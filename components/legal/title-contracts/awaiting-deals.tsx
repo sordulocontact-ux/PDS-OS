@@ -1,6 +1,9 @@
+import { IconScale } from "nucleo-sharp-essential";
+
 import { DealStageBadge } from "@/components/deals/deal-stage-badge";
 import { OpenDealButton } from "@/components/legal/participations/open-deal-button";
 import { buttonVariants } from "@/components/ui/button";
+import { DocumentCard } from "@/components/ui/document-card";
 import { ViewLink } from "@/components/ui/view-link";
 import { routes } from "@/lib/auth/redirects";
 import type { AgreementStatus, DealStage } from "@/lib/deals/types";
@@ -26,9 +29,11 @@ export type AwaitingDeal = {
 /**
  * « Accord de X » in a collective's son (proto « juridique-par-son »,
  * 03/12/2026): whom it waits for is the step's own line (« En attente de
- * Malik Durand : conclure l'accord »); here, one card per guest: « Deal
- * d'Aya Nour », its stage, « Ouvrir le deal ». Without a deal: who opens
- * it, or « Ouvrir la négociation » when the viewer may.
+ * Malik Durand : conclure l'accord »); here, one card per guest, the Deal
+ * card of « Accords » (Sacha, 17/12/2026: as the Fiche's and the
+ * Contrat's): « Deal d'Aya Nour », its stage as a pill, « Ouvrir le deal ».
+ * Without a deal: who opens it, or « Ouvrir la négociation » when the
+ * viewer may.
  */
 export function AwaitingDeals({
   deals,
@@ -45,44 +50,37 @@ export function AwaitingDeals({
 }) {
   const t = fr.legalContracts.agreements.deal;
   return (
-    <ul className="flex flex-col gap-2.5">
+    <>
       {deals.map((item) => (
-        <li
+        <DocumentCard
           key={item.participationId}
-          className="flex flex-wrap items-center justify-between gap-x-4 gap-y-2 rounded-xl border border-[color:var(--border-hairline)] bg-card px-4 py-3"
-        >
-          <span className="flex min-w-0 flex-wrap items-center gap-x-2.5 gap-y-1">
-            <span className="font-medium">
-              {fr.legalCollective.son.deal(item.artist)}
-            </span>
-            {item.deal ? (
-              <DealStageBadge deal={item.deal} />
+          // The Deals' icon in the navigation (lib/ui/nav-items.ts).
+          icon={IconScale}
+          name={fr.legalCollective.son.deal(item.artist)}
+          badge={item.deal && <DealStageBadge deal={item.deal} />}
+          line={item.deal ? undefined : item.offer ? t.none : t.opens(opener)}
+          action={
+            item.deal ? (
+              <ViewLink
+                href={routes.deal(item.deal.id)}
+                className={buttonVariants({ variant: "outline", size: "sm" })}
+              >
+                {fr.legalCollective.son.openDeal}
+              </ViewLink>
             ) : (
-              <span className="text-[color:var(--text-secondary)]">
-                {item.offer ? t.none : t.opens(opener)}
-              </span>
-            )}
-          </span>
-          {item.deal ? (
-            <ViewLink
-              href={routes.deal(item.deal.id)}
-              className={buttonVariants({ variant: "outline", size: "sm" })}
-            >
-              {fr.legalCollective.son.openDeal}
-            </ViewLink>
-          ) : (
-            item.offer && (
-              <OpenDealButton
-                participationId={item.participationId}
-                artist={item.artist}
-                title={titleLabel}
-                again={item.offer.again}
-                negotiators={negotiators}
-              />
+              item.offer && (
+                <OpenDealButton
+                  participationId={item.participationId}
+                  artist={item.artist}
+                  title={titleLabel}
+                  again={item.offer.again}
+                  negotiators={negotiators}
+                />
+              )
             )
-          )}
-        </li>
+          }
+        />
       ))}
-    </ul>
+    </>
   );
 }

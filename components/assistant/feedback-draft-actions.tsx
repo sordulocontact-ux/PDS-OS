@@ -65,7 +65,10 @@ export function FeedbackDraftActions({
 
   return (
     <div className="grid gap-2">
-      <div className="flex flex-wrap items-center gap-2">
+      <div className="flex flex-wrap items-center justify-end gap-2">
+        <Button size="sm" variant="outline" disabled={pending} onClick={edit}>
+          {t.edit}
+        </Button>
         <Button
           size="sm"
           disabled={pending}
@@ -73,9 +76,6 @@ export function FeedbackDraftActions({
           onClick={send}
         >
           {pending ? t.sending : t.send}
-        </Button>
-        <Button size="sm" variant="outline" disabled={pending} onClick={edit}>
-          {t.edit}
         </Button>
       </div>
       <p

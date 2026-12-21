@@ -69,7 +69,15 @@ export function QuoteRevisionForm({
         error={missing ? t.reasonRequired : undefined}
       />
       {error && <FormMessage kind="error">{error}</FormMessage>}
-      <div className="flex flex-wrap gap-2">
+      <div className="flex flex-wrap justify-end gap-2">
+        <Button
+          type="button"
+          variant="outline"
+          size="sm"
+          onClick={() => setOpen(false)}
+        >
+          {fr.dialogs.cancel}
+        </Button>
         <Button
           type="submit"
           size="sm"
@@ -77,14 +85,6 @@ export function QuoteRevisionForm({
           aria-busy={pending || undefined}
         >
           {t.submit(companyName)}
-        </Button>
-        <Button
-          type="button"
-          variant="ghost"
-          size="sm"
-          onClick={() => setOpen(false)}
-        >
-          {fr.dialogs.cancel}
         </Button>
       </div>
     </form>

@@ -63,16 +63,7 @@ export function CallPrepRecap({
           : t.invitations}
       </p>
       {error && <FormMessage kind="error">{error}</FormMessage>}
-      <div className="flex flex-col gap-2 sm:flex-row">
-        <Button
-          type="button"
-          size="lg"
-          onClick={onConfirm}
-          aria-busy={pending || undefined}
-          disabled={pending}
-        >
-          {pending ? t.confirming : t.confirm}
-        </Button>
+      <div className="flex flex-col-reverse gap-2 sm:flex-row sm:justify-end">
         <Button
           type="button"
           size="lg"
@@ -81,6 +72,15 @@ export function CallPrepRecap({
           disabled={pending}
         >
           {t.edit}
+        </Button>
+        <Button
+          type="button"
+          size="lg"
+          onClick={onConfirm}
+          aria-busy={pending || undefined}
+          disabled={pending}
+        >
+          {pending ? t.confirming : t.confirm}
         </Button>
       </div>
     </section>

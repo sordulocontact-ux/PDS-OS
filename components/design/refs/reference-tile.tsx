@@ -109,7 +109,17 @@ export function ReferenceTile({
                 {error}
               </p>
             )}
-            <div className="flex flex-wrap gap-2">
+            <div className="flex flex-wrap justify-end gap-2">
+              <Button
+                size="sm"
+                variant="outline"
+                onClick={() => {
+                  setTargets(r.targets);
+                  setLinking(false);
+                }}
+              >
+                {t.cancel}
+              </Button>
               <Button
                 size="sm"
                 disabled={pending}
@@ -118,16 +128,6 @@ export function ReferenceTile({
                 }
               >
                 {t.save}
-              </Button>
-              <Button
-                size="sm"
-                variant="ghost"
-                onClick={() => {
-                  setTargets(r.targets);
-                  setLinking(false);
-                }}
-              >
-                {t.cancel}
               </Button>
             </div>
           </div>

@@ -13,6 +13,8 @@ export const contactLinks = {
   copy: "Copier le lien",
   copied: "Lien copié",
   markSent: "Marquer comme envoyé",
+  sendEmail: "Envoyer par e-mail",
+  emailed: "Lien envoyé par e-mail",
   marked: "Marqué comme envoyé",
   renew: "Nouveau lien",
   renewed: "Nouveau lien créé",

@@ -12,6 +12,7 @@ import {
   memoRecipientName,
 } from "@/lib/deals/memo-mail-recipient";
 import { memoNext } from "@/lib/deals/page-memo-results";
+import { DEFAULT_REMINDER_RHYTHM } from "@/lib/deals/memo-reminders";
 import { dealMemos } from "@/lib/i18n/fr/deal-memos";
 import { mail } from "@/lib/i18n/fr/mail";
 
@@ -23,6 +24,7 @@ export const MEMO_MAIL_IDS = {
   to: "memo-mail-to",
   subject: "memo-mail-subject",
   message: "memo-mail-message",
+  reminders: "memo-mail-reminders",
 } as const;
 
 /**
@@ -50,7 +52,10 @@ export function useMemoMail({
   const [email, setEmail] = useState(draft.to?.email ?? "");
   const [subject, setSubject] = useState(draft.subject);
   const [message, setMessage] = useState(draft.message);
-  const [reminders, setReminders] = useState(true);
+  // « Relance »: its rhythm in hours, null for none.
+  const [reminderEvery, setReminderEvery] = useState<number | null>(
+    DEFAULT_REMINDER_RHYTHM,
+  );
   const [tried, setTried] = useState(false);
   const typed = email.trim();
   const recipient = memoRecipientName(draft, typed);
@@ -87,7 +92,7 @@ export function useMemoMail({
           to: typed,
           subject,
           message,
-          reminders,
+          reminderEvery,
         }),
       {
         done: t.page.results.mailed(recipient, draft.cc?.name ?? null),
@@ -97,11 +102,12 @@ export function useMemoMail({
   }
 
   return {
-    values: { email, subject, message, reminders },
+    values: { email, subject, message, reminderEvery },
     set: { email: setEmail, subject: setSubject, message: setMessage },
-    setReminders,
-    // The contact's name beside « À », when the address is his.
-    recipientHint: recipient !== typed ? recipient : undefined,
+    setReminderEvery,
+    // Whom « À » is for, said in the empty field (« Adresse e-mail de Malo
+    // Rive »), not under it (Sacha 17/12/2026).
+    recipient,
     missing,
     send,
     pending: gesture.pending,

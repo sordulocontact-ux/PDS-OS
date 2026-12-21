@@ -10,11 +10,11 @@ import type { FormRow } from "@/lib/legal/forms/queries";
 const fr = { legal, legalForms };
 
 /**
- * Sending a person's fiche, as the Master sends its package (proto
- * juridique-v3 `link`): with an address in the Réseau, the e-mail PDS OS
- * will send (`MailCard`), « Envoyer la fiche à … » and « Copier le lien
- * plutôt »; without one, why (the fiche is what collects it) and « Créer
- * le lien de la fiche ».
+ * Sending a person's fiche, inside its card (`FicheFrame`, proto validé le
+ * 17/12/2026): with an address in the Réseau, the e-mail PDS OS will send
+ * (`MailCard bare`), « Copier le lien plutôt » then « Envoyer la fiche à … »
+ * (the principal on the right, last); without one, why (the fiche is what
+ * collects it) and « Créer le lien de la fiche ».
  */
 export function FicheSend({
   row,
@@ -37,7 +37,7 @@ export function FicheSend({
   const t = fr.legalForms.page.emailed;
   if (!row.canEmail || !row.email)
     return (
-      <>
+      <div className="flex flex-col gap-3 p-3.5">
         <ToneCallout tone="info">{p.noAddress(row.name)}</ToneCallout>
         <Button
           className="self-start"
@@ -47,7 +47,7 @@ export function FicheSend({
         >
           {p.createLink}
         </Button>
-      </>
+      </div>
     );
   return (
     <>
@@ -58,17 +58,18 @@ export function FicheSend({
         onMessage={onMessage}
         name={`fiche-message-${row.key}`}
         added={{ open: t.open }}
+        bare
       />
-      <div className="flex flex-wrap gap-2">
+      <div className="flex flex-wrap justify-end gap-2 px-3.5 pb-3.5">
+        <Button variant="outline" disabled={pending} onClick={onLinkOnly}>
+          {p.linkInstead}
+        </Button>
         <Button
           disabled={pending}
           aria-busy={pending || undefined}
           onClick={onSend}
         >
           {pending ? p.sending : p.send(row.name)}
-        </Button>
-        <Button variant="outline" disabled={pending} onClick={onLinkOnly}>
-          {p.linkInstead}
         </Button>
       </div>
     </>

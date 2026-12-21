@@ -134,10 +134,7 @@ export function PartyChoice({
             maxLength={500}
             autoFocus
           />
-          <div className="flex flex-wrap gap-2">
-            <Button type="submit" size="sm" disabled={pending}>
-              {t.saveReason}
-            </Button>
+          <div className="flex flex-wrap justify-end gap-2">
             <Button
               type="button"
               size="sm"
@@ -146,6 +143,9 @@ export function PartyChoice({
               onClick={() => setReasoned(null)}
             >
               {fr.framingIntel.guide.cancel}
+            </Button>
+            <Button type="submit" size="sm" disabled={pending}>
+              {t.saveReason}
             </Button>
           </div>
         </form>

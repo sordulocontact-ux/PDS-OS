@@ -1,6 +1,10 @@
 "use client";
 
-import { IconLink } from "nucleo-sharp-essential";
+import {
+  IconArrowDottedRotateAnticlockwise,
+  IconBell,
+  IconLink,
+} from "nucleo-sharp-essential";
 import type { ReactNode } from "react";
 
 import { Button, buttonVariants, ButtonRoll } from "@/components/ui/button";
@@ -10,6 +14,7 @@ import { RowActions, type RowAction } from "@/components/ui/row-actions";
 import { StatusBadge } from "@/components/ui/status-badge";
 import { personLink } from "@/lib/i18n/fr/person-link";
 import type { Tone } from "@/lib/ui/state-tones";
+import { cn } from "@/lib/utils";
 
 const fr = { personLink };
 
@@ -45,7 +50,9 @@ const shortOf = (url: string) => {
  * `ContactLinkCard`). `empty` while there is no link; `children` under it
  * (a reason to give, an error, what the link carries); `badge` in place of
  * the link's state when the card says something else first (a signer of the
- * SACEM bulletin: « En attente », « Signé »).
+ * SACEM bulletin: « En attente », « Signé »). `bare`: the link's row alone,
+ * in the card of what it carries (a person's Fiche de renseignements in
+ * « Accords », where it takes the e-mail's place once sent, Sacha 17/12/2026).
  */
 export function PersonLinkCard({
   name,
@@ -60,6 +67,7 @@ export function PersonLinkCard({
   tools,
   empty,
   badge,
+  bare = false,
   children,
 }: {
   name: string;
@@ -81,26 +89,13 @@ export function PersonLinkCard({
   // No link yet: what to say and the button that creates it.
   empty?: ReactNode;
   badge?: { tone: Tone; label: string };
+  bare?: boolean;
   children?: ReactNode;
 }) {
   const hasLink = state !== "none";
-  return (
-    <DocumentCard
-      name={t.title(name)}
-      line={line ?? undefined}
-      icon={IconLink}
-      // Folded from the chevron after its pill, and folded on arrival
-      // (Sacha, 10/11/2026): its pill says where it stands. Open while there
-      // is no link yet, « Créer le lien » being the gesture to make.
-      collapsible
-      defaultOpen={!hasLink}
-      action={
-        <StatusBadge tone={badge?.tone ?? TONE[state]}>
-          {badge?.label ?? t.states[state]}
-        </StatusBadge>
-      }
-    >
-      <div className="flex flex-col gap-3 p-3.5">
+  // Bare, the card it sits in gives the padding.
+  const body = (
+      <div className={cn("flex flex-col gap-3", !bare && "p-3.5")}>
         {hasLink ? (
           <div className="flex flex-wrap items-center gap-2">
             {url && (
@@ -123,21 +118,29 @@ export function PersonLinkCard({
               </span>
             )}
             <span className="ml-auto flex flex-wrap items-center gap-1">
+              {/* « Relancer » in outline, « Nouveau lien » beside it as text:
+                  never a row of text buttons alone, each with its icon
+                  (Sacha, 17/12/2026). */}
               {onRemind ? (
                 <Button
-                  variant="ghost"
+                  variant="outline"
                   size="sm"
                   disabled={pending}
                   onClick={onRemind}
                 >
+                  <IconBell aria-hidden />
                   {t.remind}
                 </Button>
               ) : (
                 remindHref && (
                   <a
-                    className={buttonVariants({ variant: "ghost", size: "sm" })}
+                    className={buttonVariants({
+                      variant: "outline",
+                      size: "sm",
+                    })}
                     href={remindHref}
                   >
+                    <IconBell aria-hidden />
                     <ButtonRoll>{t.remind}</ButtonRoll>
                   </a>
                 )
@@ -150,6 +153,7 @@ export function PersonLinkCard({
                   disabled={pending}
                   onClick={onRenew}
                 >
+                  <IconArrowDottedRotateAnticlockwise aria-hidden />
                   {t.renew}
                 </Button>
               )}
@@ -162,6 +166,25 @@ export function PersonLinkCard({
         )}
         {children}
       </div>
+  );
+  if (bare) return body;
+  return (
+    <DocumentCard
+      name={t.title(name)}
+      line={line ?? undefined}
+      icon={IconLink}
+      // Folded from the chevron after its pill, and folded on arrival
+      // (Sacha, 10/11/2026): its pill says where it stands. Open while there
+      // is no link yet, « Créer le lien » being the gesture to make.
+      collapsible
+      defaultOpen={!hasLink}
+      action={
+        <StatusBadge tone={badge?.tone ?? TONE[state]}>
+          {badge?.label ?? t.states[state]}
+        </StatusBadge>
+      }
+    >
+      {body}
     </DocumentCard>
   );
 }

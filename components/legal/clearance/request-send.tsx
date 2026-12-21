@@ -138,16 +138,9 @@ export function RequestSend({
       {tried && missingCount > 0 && (
         <FormMessage kind="error">{t.missingCount(missingCount)}</FormMessage>
       )}
-      <div className="flex flex-wrap gap-2">
+      <div className="flex flex-wrap justify-end gap-2">
         {canEmail ? (
           <>
-            <Button
-              disabled={pending}
-              aria-busy={pending || undefined}
-              onClick={() => onSend(true)}
-            >
-              {pending ? t.sending : names ? words.sendTo(names) : words.send}
-            </Button>
             <Button
               variant="outline"
               disabled={pending}
@@ -155,12 +148,16 @@ export function RequestSend({
             >
               {words.sentOtherwise}
             </Button>
+            <Button
+              disabled={pending}
+              aria-busy={pending || undefined}
+              onClick={() => onSend(true)}
+            >
+              {pending ? t.sending : names ? words.sendTo(names) : words.send}
+            </Button>
           </>
         ) : (
           <>
-            <Button disabled={pending} onClick={() => onSend(false)}>
-              {words.sent}
-            </Button>
             <Button
               variant="outline"
               nativeButton={false}
@@ -175,6 +172,9 @@ export function RequestSend({
               }
             >
               {t.openMail}
+            </Button>
+            <Button disabled={pending} onClick={() => onSend(false)}>
+              {words.sent}
             </Button>
           </>
         )}

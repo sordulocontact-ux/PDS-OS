@@ -53,6 +53,7 @@ export function FactCard({
   editLabel,
   badge,
   prose = false,
+  large = false,
   error,
   id,
   className,
@@ -71,6 +72,9 @@ export function FactCard({
   badge?: ReactNode;
   icon?: FactIcon;
   prose?: boolean;
+  // The value a size up (text-body-xl): the terms of a deal, read as the
+  // page's content (Sacha 17/12/2026: « agrandis un peu les informations »).
+  large?: boolean;
   error?: string | null;
   id?: string;
   className?: string;
@@ -85,7 +89,7 @@ export function FactCard({
           « harmonise les titres »). */}
       <span
         className={cn(
-          "text-body-md break-words",
+          large ? "text-body-xl break-words" : "text-body-md break-words",
           prose
             ? "leading-relaxed font-normal whitespace-pre-line text-pretty"
             : "font-semibold",

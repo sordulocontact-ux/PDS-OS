@@ -99,10 +99,7 @@ export function BriefReview({
         error={lacksComment ? t.commentRequired : undefined}
       />
       <FormMessage kind="error">{error}</FormMessage>
-      <div className="flex flex-wrap gap-2">
-        <Button size="lg" disabled={pending} onClick={request}>
-          {t.sendRequest}
-        </Button>
+      <div className="flex flex-wrap justify-end gap-2">
         <Button
           size="lg"
           variant="outline"
@@ -114,6 +111,9 @@ export function BriefReview({
           }}
         >
           {fr.framingIntel.guide.cancel}
+        </Button>
+        <Button size="lg" disabled={pending} onClick={request}>
+          {t.sendRequest}
         </Button>
       </div>
       <BriefDetailedRequest projectId={projectId} validationId={validationId} />
@@ -127,7 +127,15 @@ export function BriefReview({
         </ToneCallout>
       )}
       <FormMessage kind="error">{error}</FormMessage>
-      <div className="flex flex-wrap gap-2">
+      <div className="flex flex-wrap justify-end gap-2">
+        <Button
+          size="lg"
+          variant="outline"
+          disabled={pending}
+          onClick={() => setAsking(true)}
+        >
+          {t.requestChange}
+        </Button>
         <Button
           size="lg"
           disabled={pending}
@@ -137,14 +145,6 @@ export function BriefReview({
           }
         >
           {t.approve}
-        </Button>
-        <Button
-          size="lg"
-          variant="outline"
-          disabled={pending}
-          onClick={() => setAsking(true)}
-        >
-          {t.requestChange}
         </Button>
       </div>
     </>

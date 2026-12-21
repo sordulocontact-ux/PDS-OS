@@ -2,9 +2,8 @@
 
 import { useState } from "react";
 
-import { Button } from "@/components/ui/button";
 import { BriefTalk } from "@/components/ui/talk/brief-talk";
-import { TalkEnd } from "@/components/ui/talk/talk-end";
+import type { TalkOpening } from "@/components/ui/talk/brief-talk-props";
 import type { TalkHandlers } from "@/components/ui/talk/use-talk";
 import type { TalkOrigin, TalkQuestion } from "@/lib/brief-talk/types";
 import { talkWords } from "@/lib/i18n/fr/brief-talk";
@@ -31,13 +30,15 @@ const w = fr.talkWords;
 export const BRIEF_TALK_DOCK = "brief-missing-talk";
 
 /**
- * The top of the Brief de sortie, in conversation with PO (proto
- * brief-questions, version 13; Ibé 09/12, D10: « garder les questions »):
- * what the Cadrage decided (one screen, « Oui, c'est ça »), what PO
- * understood of the positioning and the public, its questions for what is
- * missing, the rétroplanning as the last question (the Planche, full
- * width: Sacha 16/12/2026, « sinon on l'oublie », which replaces « je ne
- * veux pas voir le rétroplanning » pendant les questions of 14/12), then
+ * The Stratégie in conversation with PO (proto brief-questions, version
+ * 13; Ibé 09/12, D10: « garder les questions »): « Démarrer » first, an
+ * exchange prepared then held or a direct start (`opening`, Sacha
+ * 17/12/2026: the frieze is gone), what the Cadrage decided (one screen,
+ * « Oui, c'est ça »), what PO understood of the positioning and the
+ * public, its questions for what is missing, the rétroplanning as the last
+ * question (the Planche, at the column's width: Sacha 16 and 17/12/2026,
+ * « sinon on l'oublie », which replaces « je ne veux pas voir le
+ * rétroplanning » pendant les questions of 14/12), then
  * the Brief read back with « Modifier » and the page's one « Envoyer à … »
  * (BriefSend, `after`), which sends the Brief with its actions.
  */
@@ -48,6 +49,7 @@ export function MarketingBriefTalk({
   intro,
   lead,
   planche,
+  opening,
   after,
   cover,
   name,
@@ -60,6 +62,8 @@ export function MarketingBriefTalk({
   lead: string | null;
   // The rétroplanning's screen (the Planche): the last question.
   planche: React.ReactNode;
+  // « Démarrer », the first step.
+  opening?: TalkOpening | null;
   // The send, shown once the questions are answered.
   after: React.ReactNode;
   cover: React.ReactNode;
@@ -99,10 +103,10 @@ export function MarketingBriefTalk({
       intro={intro}
       lead={lead}
       preface={{ title: w.marketing.decided, items: decidedFacts(brief) }}
+      opening={opening}
       screens={{
         [PLANNING_KEY]: {
           body: planche,
-          wide: true,
           check: () => planningProblem(brief),
           onContinue: () => setPlanningDone(true),
         },
@@ -111,22 +115,18 @@ export function MarketingBriefTalk({
       frameOnOpen={Boolean(lead)}
       dockId={BRIEF_TALK_DOCK}
       after={after}
-      document={(open) => (
+      document={(open, modify) => (
         <MarketingSheet
           brief={brief}
           cover={cover}
           name={name}
           onOpen={open}
+          onEdit={modify}
           framed
         />
       )}
-      end={(modify) => (
-        <TalkEnd>
-          <Button variant="outline" onClick={modify}>
-            {w.end.modify}
-          </Button>
-        </TalkEnd>
-      )}
+      // « Modifier » is on the Brief's card; the send follows (`after`).
+      end={() => null}
     />
   );
 }

@@ -181,14 +181,14 @@ function SplitForm({
           {t.add}
         </Button>
       )}
-      {/* The main button first, on the left (DialogFormActions); disabled
+      {/* « Annuler » then the main button, on the right (DialogFormActions); disabled
           while a part is incomplete, which it cannot say. */}
-      <div className="flex flex-col gap-2 sm:flex-row sm:flex-wrap sm:items-center">
-        <Button type="submit" size="lg" disabled={pending || !complete}>
-          {pending ? t.submitting : t.submit}
-        </Button>
+      <div className="flex flex-col-reverse gap-2 sm:flex-row sm:flex-wrap sm:items-center sm:justify-end">
         <Button type="button" variant="outline" size="lg" onClick={onDone}>
           {fr.conceptionIntents.consolidation.cancel}
+        </Button>
+        <Button type="submit" size="lg" disabled={pending || !complete}>
+          {pending ? t.submitting : t.submit}
         </Button>
       </div>
     </form>

@@ -179,7 +179,10 @@ function CardField({
         />
       )}
       <FormMessage kind="error">{error}</FormMessage>
-      <div className="flex flex-wrap gap-2">
+      <div className="flex flex-wrap justify-end gap-2">
+        <Button size="sm" variant="outline" onClick={onDone}>
+          {t.cancel}
+        </Button>
         <Button
           size="sm"
           disabled={pending}
@@ -187,9 +190,6 @@ function CardField({
           onClick={save}
         >
           {t.save}
-        </Button>
-        <Button size="sm" variant="outline" onClick={onDone}>
-          {t.cancel}
         </Button>
       </div>
     </div>

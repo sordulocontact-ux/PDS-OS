@@ -55,14 +55,7 @@ export function LeverQuestion({
       why={t.leverWhy(question.source, question.quote)}
     >
       {error && <FormMessage kind="error">{error}</FormMessage>}
-      <div className="flex flex-wrap gap-2">
-        <Button
-          disabled={pending}
-          aria-busy={busy(true)}
-          onClick={() => decide(true)}
-        >
-          {t.retain}
-        </Button>
+      <div className="flex flex-wrap justify-end gap-2">
         <Button
           variant="outline"
           disabled={pending}
@@ -70,6 +63,13 @@ export function LeverQuestion({
           onClick={() => decide(false)}
         >
           {t.notRetain}
+        </Button>
+        <Button
+          disabled={pending}
+          aria-busy={busy(true)}
+          onClick={() => decide(true)}
+        >
+          {t.retain}
         </Button>
       </div>
     </PoQuestion>

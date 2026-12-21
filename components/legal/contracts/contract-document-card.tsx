@@ -1,3 +1,6 @@
+import { IconPenWriting2 } from "nucleo-sharp-essential";
+import type { ReactNode } from "react";
+
 import { ContractDocument } from "@/components/legal/contracts/contract-document";
 import { DocumentCard } from "@/components/ui/document-card";
 import { Button } from "@/components/ui/button";
@@ -50,7 +53,11 @@ export function contractFileName(
  * highlighted with its source behind an ⓘ (ContractDocument). The same card at every step that follows —
  * and before it is generated (`data` null: the file to come, how many
  * values still block, no PDF; Sacha, 06/11/2026: « pourquoi le contrat
- * ressemble pas à ça »), where the fee is changed on its line (`fee`).
+ * ressemble pas à ça »). The person's Contrat card in « Accords » (proto
+ * validé par Sacha le 17/12/2026): its state as a pill after its name, its
+ * « ⋯ » (`menu`) after « Voir le PDF », every gesture of the moment under
+ * its text (`footer`); signed, its text left out (`textless`), the PDF and
+ * the invoice say the rest.
  */
 export function ContractDocumentCard({
   row,
@@ -59,7 +66,9 @@ export function ContractDocumentCard({
   fee,
   write,
   footer,
-  folded = false,
+  textless = false,
+  flushFooter = false,
+  menu,
   proof = null,
 }: {
   row: AgreementRow;
@@ -71,64 +80,63 @@ export function ContractDocumentCard({
   write?: (fieldId: string, value: string) => Promise<WriteResult>;
   // Under the text: the decision of whoever validates or signs (PRINCIPES 4).
   footer?: React.ReactNode;
-  // Done (signed): folded, its head in sight.
-  folded?: boolean;
+  // Done (signed): no text, its head and its footer.
+  textless?: boolean;
+  // The footer brings its own padding (an e-mail at the card's edge).
+  flushFooter?: boolean;
+  // The card's « ⋯ » (CardMenu), last in its head.
+  menu?: ReactNode;
   // Its sending and signatures, for the dates of its state.
   proof?: ContractProof | null;
 }) {
   const contractId = row.contract?.id ?? null;
   const name = contractHeadName(row, data?.version ?? 1);
   const head = contractHead(row, data, proof);
-  const state = (
-    <StatusBadge
-      tone={contractHeadTone[head.key]}
-      size="sm"
-      className="self-start"
-    >
-      {head.label}
-    </StatusBadge>
-  );
   return (
     <DocumentCard
       name={name}
-      collapsible={folded}
-      defaultOpen={!folded}
-      // Its state in clear words under its name (« À valider », « Signé
-      // le 05/12 »): on a phone, beside « Voir le PDF » it pushed the
-      // buttons onto lines of their own. Never « Généré depuis les valeurs
-      // ci-dessous · 0 bloquante sur 7 » (audit du 04/12/2026: written for
-      // the machine) nor the file's name.
-      line={state}
+      icon={IconPenWriting2}
+      // Its state in clear words after its name (« À valider », « Signé le
+      // 05/12 »), as the Fiche's and the Deal's. Never « Généré depuis les
+      // valeurs ci-dessous · 0 bloquante sur 7 » (audit du 04/12/2026:
+      // written for the machine) nor the file's name.
+      badge={
+        <StatusBadge tone={contractHeadTone[head.key]} size="sm">
+          {head.label}
+        </StatusBadge>
+      }
       // « Voir le PDF » in a new tab: the démarche stays (Sacha, 06/11/2026);
       // the contract's page in the Contrats module, second (JUR-17).
       action={
-        data &&
-        contractId && (
-          <span className="flex flex-wrap items-center gap-1">
-            <Button
-              variant="outline"
-              size="sm"
-              nativeButton={false}
-              render={
-                <a
-                  href={routes.contractDocumentView(contractId)}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                />
-              }
-            >
-              {t.view}
-            </Button>
-            <Button
-              variant="ghost"
-              size="sm"
-              nativeButton={false}
-              render={<ViewLink href={routes.contract(contractId)} />}
-            >
-              {t.contractPage}
-            </Button>
-          </span>
-        )
+        <span className="ml-auto flex flex-wrap items-center gap-1">
+          {data && contractId && (
+            <>
+              <Button
+                variant="outline"
+                size="sm"
+                nativeButton={false}
+                render={
+                  <a
+                    href={routes.contractDocumentView(contractId)}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                  />
+                }
+              >
+                {t.view}
+              </Button>
+              <Button
+                variant="ghost"
+                size="sm"
+                nativeButton={false}
+                render={<ViewLink href={routes.contract(contractId)} />}
+              >
+                {t.contractPage}
+              </Button>
+            </>
+          )}
+          {menu}
+        </span>
       }
       change={
         data &&
@@ -149,16 +157,21 @@ export function ContractDocumentCard({
         )
       }
     >
-      <ContractDocument
-        body={data?.body ?? null}
-        template={data ? null : (row.template?.body ?? null)}
-        fields={row.fields}
-        personName={row.name}
-        fix={fix}
-        fee={fee}
-        write={write}
-        footer={footer}
-      />
+      {textless ? (
+        footer && <div className="flex flex-col gap-3 p-4">{footer}</div>
+      ) : (
+        <ContractDocument
+          body={data?.body ?? null}
+          template={data ? null : (row.template?.body ?? null)}
+          fields={row.fields}
+          personName={row.name}
+          fix={fix}
+          fee={fee}
+          write={write}
+          footer={footer}
+          flushFooter={flushFooter}
+        />
+      )}
     </DocumentCard>
   );
 }

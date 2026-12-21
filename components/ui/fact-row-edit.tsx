@@ -146,6 +146,9 @@ export function FactRowEditable({
       state={null}
       side={
         <>
+          <Button variant="outline" size="sm" disabled={pending} onClick={close}>
+            {t.cancel}
+          </Button>
           <Button
             size="sm"
             disabled={pending}
@@ -153,9 +156,6 @@ export function FactRowEditable({
             onClick={save}
           >
             {t.save}
-          </Button>
-          <Button variant="ghost" size="sm" disabled={pending} onClick={close}>
-            {t.cancel}
           </Button>
         </>
       }

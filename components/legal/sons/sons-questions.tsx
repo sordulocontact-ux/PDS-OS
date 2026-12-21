@@ -37,8 +37,16 @@ import { listNetworkPeople } from "@/lib/network/people-actions";
 
 const fr = { legalCollective };
 
-type Open = { masterId: string; key: string; line: SonLineId };
-const personId = (open: Open) => cardId("sons-person", open.masterId, open.key);
+// `before`: the person as they were when opened, restored by « Annuler »;
+// null for a person just added (not on the line until « Enregistrer »).
+type Open = {
+  masterId: string;
+  key: string;
+  line: SonLineId;
+  before: SonPerson | null;
+};
+const personId = (open: Omit<Open, "before">) =>
+  cardId("sons-person", open.masterId, open.key);
 
 /**
  * The Dossier's questions, « Questions sur les sons » of a collective or
@@ -85,7 +93,7 @@ export function SonsQuestions({
       ? { [checked]: found[checked] }
       : {};
 
-  const personOf = (at: Open | null) =>
+  const personOf = (at: Omit<Open, "before"> | null) =>
     sons
       .find((s) => s.masterId === at?.masterId)
       ?.people.find((p) => p.key === at?.key);
@@ -106,8 +114,29 @@ export function SonsQuestions({
     setOpen(null);
     focusCard(personId(open), false, addSlotId(open.masterId, open.line));
   };
-  // Échap closes the card open, wherever the focus is.
-  const onEscape = useEffectEvent(close);
+  // « Annuler » (and Échap): a person just added leaves, one already there
+  // gets back what they had (Sacha, 17/12/2026).
+  const cancel = () => {
+    if (!open) return;
+    const { masterId, key, before } = open;
+    setSons((all) =>
+      all.map((s) =>
+        s.masterId !== masterId
+          ? s
+          : {
+              ...s,
+              people: before
+                ? s.people.map((p) => (p.key === key ? before : p))
+                : s.people.filter((p) => p.key !== key),
+            },
+      ),
+    );
+    setChecked(null);
+    setOpen(null);
+    focusCard(personId(open), false, addSlotId(masterId, open.line));
+  };
+  // Échap cancels the card open, wherever the focus is.
+  const onEscape = useEffectEvent(cancel);
   useEffect(() => {
     if (!open) return;
     const onKey = (event: KeyboardEvent) => {
@@ -117,9 +146,9 @@ export function SonsQuestions({
     return () => document.removeEventListener("keydown", onKey);
   }, [open]);
 
-  const openCard = (next: Open) => {
+  const openCard = (next: Omit<Open, "before">) => {
     close();
-    setOpen(next);
+    setOpen({ ...next, before: personOf(next) ?? null });
     focusCard(personId(next), true);
   };
   const add = (masterId: string, line: SonLineId) => {
@@ -138,8 +167,9 @@ export function SonsQuestions({
         s.masterId === masterId ? { ...s, people: [...s.people, person] } : s,
       ),
     );
-    setOpen({ masterId, key: person.key, line });
-    focusCard(personId({ masterId, key: person.key, line }), true);
+    const opened = { masterId, key: person.key, line, before: null };
+    setOpen(opened);
+    focusCard(personId(opened), true);
   };
   // « Enregistrer » of a card: closed when it has its person and a role,
   // else its error shows at once.
@@ -208,9 +238,10 @@ export function SonsQuestions({
           editable={form.editable}
           open={
             open?.masterId === son.masterId
-              ? { key: open.key, line: open.line }
+              ? { key: open.key, line: open.line, fresh: !open.before }
               : null
           }
+          onCancel={cancel}
           errors={errors}
           onOpen={(key, line) =>
             openCard({ masterId: son.masterId, key, line })

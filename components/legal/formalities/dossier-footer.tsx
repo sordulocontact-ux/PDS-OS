@@ -40,16 +40,16 @@ export function DossierFooter({
     <div className="flex flex-col gap-3 border-t border-[color:var(--border-hairline)] pt-6">
       {f.signatures.length === 0 && <FutureSigners f={f} />}
       {refused && <FormMessage kind="error">{refused}</FormMessage>}
-      <div className="flex flex-wrap gap-2">
+      <div className="flex flex-wrap justify-end gap-2">
+        <Button variant="outline" disabled={pending} onClick={onDraft}>
+          {b.draft}
+        </Button>
         <Button
           disabled={pending}
           aria-busy={pending || undefined}
           onClick={onGenerate}
         >
           {pending ? t.page.validating : b.generate}
-        </Button>
-        <Button variant="outline" disabled={pending} onClick={onDraft}>
-          {b.draft}
         </Button>
       </div>
       <p className="text-caption text-muted-foreground">{b.draftNote}</p>

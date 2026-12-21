@@ -15,8 +15,8 @@ import { formatHour } from "@/lib/utils/instant";
 
 const t = dealMemos.circuit;
 
-/** « Envoyé le Jeu. 10/12/2026 à 16:12 · Glen en copie · relance chaque
- * jour à 10 h », or « Envoyé par WhatsApp le Jeu. 10/12/2026 ». */
+/** « Envoyé le Jeu. 10/12/2026 à 16:12 · Glen en copie · relance tous les
+ * 2 jours à 10 h », or « Envoyé par WhatsApp le Jeu. 10/12/2026 ». */
 function sentLine(memo: DealMemo, inCopy: string | null): string | null {
   if (!memo.sent) return null;
   if (memo.sentChannel && memo.sentChannel !== "email")
@@ -27,7 +27,10 @@ function sentLine(memo: DealMemo, inCopy: string | null): string | null {
   return [
     t.mail.sentOn(formatDay(memo.sent.at), formatHour(memo.sent.at)),
     inCopy && t.mail.inCopy(inCopy),
-    reminding && t.mail.dailyOn,
+    reminding &&
+      t.mail.rhythmOn(
+        t.mail.rhythms[memo.reminders.every] ?? t.mail.rhythms[24],
+      ),
   ]
     .filter(Boolean)
     .join(" · ");
@@ -36,8 +39,8 @@ function sentLine(memo: DealMemo, inCopy: string | null): string | null {
 /**
  * The memo sent, its answer awaited (proto « Parcours d'un deal » v5,
  * `waitBlock`), under its card: how and when it left; by e-mail, its sender
- * may « Relancer » in the same thread (the daily reminders run by
- * themselves); sent another way, « Noter sa réponse » when it comes. Who is
+ * may « Relancer » in the same thread (the reminders run by
+ * themselves, at their rhythm); sent another way, « Noter sa réponse » when it comes. Who is
  * awaited is said once, in « Maintenant ».
  */
 export function DealMemoWait({

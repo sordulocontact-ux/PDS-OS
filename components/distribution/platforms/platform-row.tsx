@@ -143,7 +143,12 @@ export function PlatformRow({
             <RowActions
               label={t.more}
               actions={[
-                { key: "recheck", label: t.recheck, icon: IconArrowRotateClockwise, onSelect: () => setMode("recheck") },
+                {
+                  key: "recheck",
+                  label: t.recheck,
+                  icon: IconArrowRotateClockwise,
+                  onSelect: () => setMode("recheck"),
+                },
               ]}
             />
           )}
@@ -169,30 +174,47 @@ export function PlatformRow({
           {line.proof.label}
         </a>
       )}
-      {canAct && (mode === "idle" || mode === "recheck") && (!line.url || ask) && (
-        <div className="mt-auto flex flex-wrap items-center gap-2 pt-1">
-          {!line.url ? (
-            <Button size="sm" variant="outline" onClick={() => setMode("link")}>
-              {t.pasteLink}
-            </Button>
-          ) : ask ? (
-            <>
-              <Button size="sm" onClick={() => setMode("confirm")}>
-                {t.allGood}
+      {canAct &&
+        (mode === "idle" || mode === "recheck") &&
+        (!line.url || ask) && (
+          <div className="mt-auto flex flex-wrap items-center gap-2 pt-1">
+            {!line.url ? (
+              <Button
+                size="sm"
+                variant="outline"
+                onClick={() => setMode("link")}
+              >
+                {t.pasteLink}
               </Button>
-              <Button size="sm" variant="outline" onClick={() => setMode("problem")}>
-                {t.problem}
-              </Button>
-              {mode === "recheck" && (
-                <RowActions
-                  label={t.more}
-                  actions={[{ key: "cancel", label: t.cancel, icon: IconXmark, onSelect: reset }]}
-                />
-              )}
-            </>
-          ) : null}
-        </div>
-      )}
+            ) : ask ? (
+              <>
+                <Button size="sm" onClick={() => setMode("confirm")}>
+                  {t.allGood}
+                </Button>
+                <Button
+                  size="sm"
+                  variant="outline"
+                  onClick={() => setMode("problem")}
+                >
+                  {t.problem}
+                </Button>
+                {mode === "recheck" && (
+                  <RowActions
+                    label={t.more}
+                    actions={[
+                      {
+                        key: "cancel",
+                        label: t.cancel,
+                        icon: IconXmark,
+                        onSelect: reset,
+                      },
+                    ]}
+                  />
+                )}
+              </>
+            ) : null}
+          </div>
+        )}
       {mode === "confirm" && (
         <PlatformConfirm
           projectId={projectId}
@@ -217,12 +239,12 @@ export function PlatformRow({
             error={linkError}
             autoFocus
           />
-          <div className="flex gap-2">
-            <Button type="submit" size="sm" disabled={pending}>
-              {t.save}
-            </Button>
+          <div className="flex justify-end gap-2">
             <Button type="button" size="sm" variant="outline" onClick={reset}>
               {t.cancel}
+            </Button>
+            <Button type="submit" size="sm" disabled={pending}>
+              {t.save}
             </Button>
           </div>
         </form>

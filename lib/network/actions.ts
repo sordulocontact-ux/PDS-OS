@@ -25,6 +25,7 @@ import {
   pictureStateOf,
   updateContactPicture,
 } from "@/lib/network/pictures";
+import { copyPictureToArtist } from "@/lib/network/artist-picture";
 import {
   parseDeezerId,
   parseHandle,
@@ -233,6 +234,13 @@ export async function saveNetworkContact(
     remove: form.get("pictureRemove") === "1",
   });
   if (!pictured && id) return { ok: false, error: t.picture, field: "picture" };
+  // An artist's contact and the artist keep one picture (artist-picture.ts).
+  if (pictured && picture && kind === "person" && values.artistId)
+    await copyPictureToArtist(supabase, {
+      organizationId: access.organizationId,
+      artistId: values.artistId,
+      file: picture,
+    });
   // A manager's artists (Sacha 23/11/2026): none once « Management » is off.
   if (form.get("managedArtistsShown") === "1") {
     const artistIds = values.roles.includes("manager")

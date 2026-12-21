@@ -207,21 +207,21 @@ export function TaskForm({
             {assigneeField}
             {dueField}
             {deliverableField}
-            <div className="flex gap-2">
+            <div className="flex justify-end gap-2">
+              <Button
+                type="button"
+                size="sm"
+                variant="outline"
+                onClick={onCancel}
+              >
+                {t.cancel}
+              </Button>
               <Button
                 type="submit"
                 size="sm"
                 disabled={pending || !title.trim() || !assignee || !due}
               >
                 {t.submit}
-              </Button>
-              <Button
-                type="button"
-                size="sm"
-                variant="ghost"
-                onClick={onCancel}
-              >
-                {t.cancel}
               </Button>
             </div>
           </div>

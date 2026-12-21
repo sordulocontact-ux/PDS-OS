@@ -84,14 +84,14 @@ export function TitleNameField({
           }}
           className="min-w-48 flex-1 sm:max-w-sm"
         />
-        <Button type="submit" size="sm" disabled={pending} aria-busy={pending}>
-          {submitLabel}
-        </Button>
         {onCancel && (
           <Button type="button" size="sm" variant="outline" onClick={onCancel}>
             {t.cancel}
           </Button>
         )}
+        <Button type="submit" size="sm" disabled={pending} aria-busy={pending}>
+          {submitLabel}
+        </Button>
       </div>
       <FieldError id={errorId}>{shown}</FieldError>
     </form>

@@ -39,6 +39,8 @@ export function AttachTitlePanel({
   const [round, setRound] = useState(0);
   const next = () =>
     router.push(`${routes.projectLegal(projectId)}?titre=${titleId}`);
+  // The question and its two choices the page's width, as the drop zone;
+  // the short fields at their own size (Sacha, 17/12/2026).
   return (
     <div className="flex flex-col gap-5">
       <ChoiceCards<Way>

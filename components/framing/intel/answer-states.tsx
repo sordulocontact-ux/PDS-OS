@@ -35,18 +35,18 @@ function Actions({
   onCancel: () => void;
 }) {
   return (
-    <div className="flex flex-wrap gap-2">
-      <Button type="submit" size="sm" disabled={pending}>
-        {label}
-      </Button>
+    <div className="flex flex-wrap justify-end gap-2">
       <Button
         type="button"
         size="sm"
-        variant="ghost"
+        variant="outline"
         disabled={pending}
         onClick={onCancel}
       >
         {fr.framingIntel.guide.cancel}
+      </Button>
+      <Button type="submit" size="sm" disabled={pending}>
+        {label}
       </Button>
     </div>
   );

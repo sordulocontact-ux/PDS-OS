@@ -183,7 +183,16 @@ export function DeliverableForm({
           {d.missingOne}
         </FormMessage>
       )}
-      <div className="flex flex-wrap gap-2 sm:col-span-2">
+      <div className="flex flex-wrap justify-end gap-2 sm:col-span-2">
+        {onCancel && (
+          <Button
+            type="button"
+            variant={initial ? "outline" : "ghost"}
+            onClick={onCancel}
+          >
+            {d.cancel}
+          </Button>
+        )}
         <Button
           type="submit"
           variant={initial ? "default" : "outline"}
@@ -191,11 +200,6 @@ export function DeliverableForm({
         >
           {submitLabel}
         </Button>
-        {onCancel && (
-          <Button type="button" variant="ghost" onClick={onCancel}>
-            {d.cancel}
-          </Button>
-        )}
       </div>
     </form>
   );

@@ -1,6 +1,6 @@
 import "server-only";
 
-import { tool } from "ai";
+import { tool, type Tool } from "ai";
 import { z } from "zod";
 
 import { personName } from "@/lib/projects/types";
@@ -20,6 +20,7 @@ import { projectStatus } from "@/lib/assistant/project-status";
 import { workflowLines } from "@/lib/assistant/project-workflows";
 import { stepStatus } from "@/lib/assistant/step-status";
 import { showChartTool } from "@/lib/assistant/show/chart";
+import { modelOutput } from "@/lib/assistant/show/model-output";
 import { exportListTool } from "@/lib/assistant/show/export";
 import { makePdfTool } from "@/lib/assistant/show/pdf";
 import { proposeArtistTool } from "@/lib/assistant/propose/artist";
@@ -71,6 +72,31 @@ export function createAssistantTools(
   access: Access,
   userTexts: string[],
   pagePath: string | null = null,
+) {
+  return withLightOutputs(assistantTools(access, userTexts, pagePath));
+}
+
+/**
+ * Every result goes back to the model at each later step and turn: the
+ * links (`sources`) are for the screen only, so each tool without its own
+ * toModelOutput gets the common one (show/model-output.ts). ask_user's
+ * result is the member's answer, left as it is.
+ */
+function withLightOutputs<T extends Record<string, Tool>>(tools: T): T {
+  return Object.fromEntries(
+    Object.entries(tools).map(([name, t]) => [
+      name,
+      name === "ask_user" || t.toModelOutput
+        ? t
+        : { ...t, toModelOutput: modelOutput },
+    ]),
+  ) as T;
+}
+
+function assistantTools(
+  access: Access,
+  userTexts: string[],
+  pagePath: string | null,
 ) {
   const context = { access, verbatim: verbatimFrom(userTexts), pagePath };
   return {

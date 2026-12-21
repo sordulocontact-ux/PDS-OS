@@ -1,4 +1,8 @@
+import { IconPenWriting2 } from "nucleo-sharp-essential";
+
 import { Avatar } from "@/components/ui/avatar";
+import { Button } from "@/components/ui/button";
+import { talkWords } from "@/lib/i18n/fr/brief-talk";
 import { cn } from "@/lib/utils";
 
 import { SheetFact, type SheetItem } from "./sheet-item";
@@ -22,7 +26,9 @@ export type SheetPerson = {
  * facts side by side; then columns of facts in bullets (BulletText); the
  * team. One component for the thread's Brief read back (`onOpen`: a fact
  * opens its question) and the document the direction reads, for the
- * Brief de cadrage and the Brief de sortie.
+ * Brief de cadrage and the Brief de sortie. `onEdit`: « Modifier », a small
+ * button with its icon at the top right of the card (Sacha 17/12/2026, no
+ * longer a row of its own under it).
  */
 export function BriefSheet({
   cover,
@@ -34,6 +40,7 @@ export function BriefSheet({
   columns,
   team,
   onOpen,
+  onEdit,
   framed = false,
 }: {
   cover: React.ReactNode;
@@ -46,6 +53,7 @@ export function BriefSheet({
   columns: Array<{ title?: string | null; items: SheetItem[] }>;
   team?: { title: string; people: SheetPerson[] } | null;
   onOpen?: (key: string) => void;
+  onEdit?: () => void;
   // In the thread: its own frame (the document has DocumentCard's).
   framed?: boolean;
 }) {
@@ -61,7 +69,7 @@ export function BriefSheet({
     >
       <div className="flex items-center gap-4">
         {cover}
-        <div className="flex min-w-0 flex-col">
+        <div className="flex min-w-0 flex-1 flex-col">
           <p className="text-caption text-[color:var(--text-tertiary)]">
             {kind}
           </p>
@@ -69,6 +77,17 @@ export function BriefSheet({
             {name}
           </h2>
         </div>
+        {onEdit && (
+          <Button
+            size="sm"
+            variant="outline"
+            className="self-start"
+            onClick={onEdit}
+          >
+            <IconPenWriting2 aria-hidden data-icon="inline-start" />
+            {talkWords.end.modify}
+          </Button>
+        )}
       </div>
       <div className="grid grid-cols-2 border-t-[1.5px] border-b border-t-[color:var(--text-primary)] border-b-[color:var(--border-hairline)]">
         {essentials.map((item) => (

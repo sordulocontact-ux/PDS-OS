@@ -1,6 +1,11 @@
 "use client";
 
-import { IconLink, IconPaperPlane2 } from "nucleo-sharp-essential";
+import {
+  IconArrowDottedRotateAnticlockwise,
+  IconBell,
+  IconLink,
+  IconPaperPlane2,
+} from "nucleo-sharp-essential";
 
 import { IconLinkSlash } from "@/components/icons";
 
@@ -45,6 +50,7 @@ export function PrivateLinkCard({
   onRenew,
   onMarkSent,
   markSentLabel,
+  extraActions = [],
   revoke,
 }: {
   // Whose link it is (« Lien privé de Sami Kader »).
@@ -58,9 +64,11 @@ export function PrivateLinkCard({
   // Set while the link is not marked sent.
   onMarkSent?: () => void;
   markSentLabel?: string;
+  // Gestures of the démarche kept in « ⋯ », first (« Relancer par e-mail »).
+  extraActions?: RowAction[];
   revoke: (reason: string) => Promise<WriteResult>;
 }) {
-  const actions: RowAction[] = [];
+  const actions: RowAction[] = [...extraActions];
   if (onMarkSent) {
     actions.push({
       key: "mark-sent",
@@ -115,6 +123,7 @@ export function PrivateLinkCard({
               nativeButton={false}
               render={<a href={remindHref} />}
             >
+              <IconBell aria-hidden />
               {t.remind}
             </Button>
           )}
@@ -124,6 +133,7 @@ export function PrivateLinkCard({
             disabled={pending}
             onClick={onRenew}
           >
+            <IconArrowDottedRotateAnticlockwise aria-hidden />
             {t.newLink}
           </Button>
           <RowActions label={t.moreActions} size="icon-sm" actions={actions} />

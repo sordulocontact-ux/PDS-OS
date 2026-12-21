@@ -94,6 +94,7 @@ export const network = {
   },
   columns: {
     name: "Nom",
+    organization: "Organisation",
     roles: "Métier ou activité",
     // The projects the contact is in (proto des pages, 29/10).
     projects: "Avec PDS",
@@ -101,6 +102,10 @@ export const network = {
     relations: "Relation",
     email: "E-mail",
     phone: "Téléphone",
+    tiktok: "TikTok",
+    instagram: "Instagram",
+    spotify: "Spotify",
+    deezer: "Deezer",
     city: "Ville",
     actions: "Actions",
   },
@@ -118,7 +123,7 @@ export const network = {
   emptyFilterTitle: "Aucun contact pour ce filtre",
   emptyFilterBody: "Changez de métier ou de type de relation.",
   loadError: "Le réseau n'a pas pu être chargé. Rechargez la page.",
-  // A person's organization, under their name.
+  // A person's organization, on its sheet.
   memberOf: (organization: string) => `chez ${organization}`,
   form: {
     createTitle: "Nouveau contact",

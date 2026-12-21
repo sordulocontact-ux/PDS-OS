@@ -46,7 +46,7 @@ function termsOf(kind: DealKind, raw: unknown): MemoTerm[] {
 }
 
 const MEMO_COLUMNS =
-  "id, number, status, source, terms, stage, created_at, validated_at, email_from, email_subject, email_text, received_at, submitted_at, changes_reason, changes_at, reopened_at, correction_sent_at, correction_sent_to, sent_at, sent_to, sent_channel, sent_on, recipient_name, reminders_on, reminder_count, reminded_at, reminders_done_at, reply_kind, reply_text, reply_source, reply_at, author:people!deal_memos_created_by_fkey(first_name, last_name), validator:people!deal_memos_validated_by_fkey(first_name, last_name), submitter:people!deal_memos_submitted_by_fkey(first_name, last_name), changer:people!deal_memos_changes_by_fkey(first_name, last_name), reopener:people!deal_memos_reopened_by_fkey(first_name, last_name), sender:people!deal_memos_sent_by_fkey(first_name, last_name), replier:people!deal_memos_reply_by_fkey(first_name, last_name)";
+  "id, number, status, source, terms, stage, created_at, validated_at, email_from, email_subject, email_text, received_at, submitted_at, changes_reason, changes_at, reopened_at, correction_sent_at, correction_sent_to, sent_at, sent_to, sent_channel, sent_on, recipient_name, reminders_on, reminder_every_hours, reminder_count, reminded_at, reminders_done_at, reply_kind, reply_text, reply_source, reply_at, author:people!deal_memos_created_by_fkey(first_name, last_name), validator:people!deal_memos_validated_by_fkey(first_name, last_name), submitter:people!deal_memos_submitted_by_fkey(first_name, last_name), changer:people!deal_memos_changes_by_fkey(first_name, last_name), reopener:people!deal_memos_reopened_by_fkey(first_name, last_name), sender:people!deal_memos_sent_by_fkey(first_name, last_name), replier:people!deal_memos_reply_by_fkey(first_name, last_name)";
 
 // A link to open a received PDF lives an hour (the page is read again long
 // before).
@@ -154,6 +154,7 @@ export async function loadDealMemos(
     recipientName: m.recipient_name,
     reminders: {
       on: m.reminders_on,
+      every: m.reminder_every_hours,
       count: m.reminder_count,
       lastAt: m.reminded_at,
       doneAt: m.reminders_done_at,

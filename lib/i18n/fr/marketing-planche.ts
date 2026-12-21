@@ -56,6 +56,9 @@ export const marketingPlanche = {
     // The Marketing page, once the Stratégie is validated: its date only
     // (move_marketing_action); the rest changes in a revision of the Brief.
     openAction: "Ouvrir l'action",
+    // The « ⋯ » of an action's page (17/12/2026).
+    menu: "Actions de l'action",
+    changeDate: "Changer la date",
   },
   added: "Action ajoutée.",
   saved: "Action enregistrée.",

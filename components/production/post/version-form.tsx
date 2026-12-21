@@ -191,14 +191,14 @@ export function VersionForm({
         />
       </FormRows>
       <FormMessage kind="error">{error}</FormMessage>
-      {/* The main button first, on the left, « Annuler » last
+      {/* « Annuler », the draft, then the main button, on the right
           (DialogFormActions): two ways to send, so not that component. */}
-      <div className="flex flex-col gap-2 sm:flex-row sm:flex-wrap sm:items-center">
-        {submitButton("review", t.submitReview)}
-        {submitButton("draft", t.saveDraft)}
+      <div className="flex flex-col-reverse gap-2 sm:flex-row sm:flex-wrap sm:items-center sm:justify-end">
         <Button type="button" variant="ghost" size="lg" onClick={onDone}>
           {fr.productionPost.cancel}
         </Button>
+        {submitButton("draft", t.saveDraft)}
+        {submitButton("review", t.submitReview)}
       </div>
     </form>
   );

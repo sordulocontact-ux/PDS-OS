@@ -1,7 +1,8 @@
 import { ProposeSplitButton } from "@/components/legal/splits/split-actions";
-import { SplitCards } from "@/components/legal/splits/split-cards";
+import { SplitHolders } from "@/components/legal/splits/split-holders";
 import { SplitLinks } from "@/components/legal/splits/split-links";
 import { SplitEditorInline } from "@/components/legal/tracking/split-editor-inline";
+import { StepSection } from "@/components/shell/journey/step-section";
 import { FactSourceHint } from "@/components/ui/fact-source-hint";
 import { ToneCallout } from "@/components/ui/tone-callout";
 import { legal } from "@/lib/i18n/fr/legal";
@@ -11,15 +12,17 @@ import type { SplitLine, TitleSplit } from "@/lib/legal/splits/queries";
 const fr = { legal, legalSplits };
 
 /**
- * One title's split in its démarche (recette Juridique V1, JUR-01), in cards
- * (audit du Juridique du 04/12/2026, lot 4): a bar of 100 %, one card per
- * right holder with their share in large. Proposed (pre-filled from the
- * credits, or the title's page), it is corrected in the editor then « Envoyer
- * pour confirmation » — one link per creator and per publisher outside the
- * house, the rule behind the ⓘ; the database refuses a total that is not
- * exactly 100 %. Sent: each card says its answer; a dispute is in red on the
- * person's card, « Modifier la répartition » makes a version 2 whose reason
- * is asked (same links). Confirmed by all: the cards, done.
+ * One title's split in its démarche (recette Juridique V1, JUR-01), as one
+ * list of right holders (proto « Proposé v3 », Sacha 17/12/2026): each
+ * creator, each publisher once under whom it represents, then the total.
+ * Proposed (pre-filled from the credits, or the title's page), it is
+ * corrected in the editor, which saves a draft or sends it — one link per
+ * creator and per publisher outside the house; the database refuses a total
+ * that is not exactly 100 %. Sent: each line says its answer in a pill, a
+ * dispute in red; « Modifier la répartition » makes a version 2 whose
+ * reason is asked (same links). Confirmed by all: the list, done. The list
+ * is always the section « Répartition », its button at the right of the
+ * title (Sacha, 21/12/2026).
  */
 export function SplitPanel({
   projectId,
@@ -35,18 +38,17 @@ export function SplitPanel({
   const t = fr.legal.panels.split;
   const page = fr.legalSplits.page;
   const { active, draft, hints } = split;
-  // A version after the first says which and why (the reason asked).
+  // A version after the first says which and why (the reason asked), under
+  // the section's title.
   const why = (v: { version: number; note: string | null } | null) =>
-    v && v.version > 1 ? (
-      <p className="text-body-sm text-[color:var(--text-secondary)]">
-        {[page.version(v.version), v.note ? page.note(v.note) : null]
+    v && v.version > 1
+      ? [page.version(v.version), v.note ? page.note(v.note) : null]
           .filter(Boolean)
-          .join(" · ")}
-      </p>
-    ) : null;
+          .join(" · ")
+      : undefined;
   const cards = (lines: SplitLine[], sent: boolean, open = false) => (
     <div data-split-view>
-      <SplitCards
+      <SplitHolders
         projectId={projectId}
         title={split.title}
         lines={lines}
@@ -65,33 +67,42 @@ export function SplitPanel({
     return lines.length === 0 ? (
       <ToneCallout tone="info">{page.noCreators}</ToneCallout>
     ) : (
-      cards(lines, false)
+      <StepSection title={page.heading}>{cards(lines, false)}</StepSection>
     );
   }
+  // The cards under the title « Répartition », the button that opens the
+  // editor at the right of it.
   const editor = (
     initial: SplitLine[],
     version: number | null,
     startOpen: boolean,
     label: string,
-    primary = false,
+    options: {
+      primary?: boolean;
+      read?: React.ReactNode;
+      description?: string;
+    } = {},
   ) => (
     <SplitEditorInline
       projectId={projectId}
       masterId={split.masterId}
+      title={split.title}
       initial={initial}
       hints={hints}
-      instrumental={split.instrumental}
       version={version}
       startOpen={startOpen}
       label={label}
-      primary={primary}
-    />
+      primary={options.primary}
+      heading={options.read ? page.heading : undefined}
+      description={options.description}
+    >
+      {options.read}
+    </SplitEditorInline>
   );
   // Sending, its rule behind the ⓘ (who answers, 30 days, 100 %).
   const send = (
     lines: SplitLine[],
     target: { versionId: string } | { masterId: string },
-    edit: React.ReactNode,
   ) => (
     <div className="flex flex-wrap items-center gap-2">
       <span data-split-view className="contents">
@@ -101,7 +112,6 @@ export function SplitPanel({
           title={split.title}
         />
       </span>
-      {edit}
       <span data-split-view className="contents">
         <FactSourceHint
           label={t.sendInfo(lines.filter((l) => !l.house).map((l) => l.name))}
@@ -113,13 +123,11 @@ export function SplitPanel({
   if (draft)
     return (
       <div className={editing}>
-        {why(draft)}
-        {cards(draft.lines, false)}
-        {send(
-          draft.lines,
-          { versionId: draft.id },
-          editor(draft.lines, active?.version ?? null, false, page.editFirst),
-        )}
+        {editor(draft.lines, active?.version ?? null, false, page.editFirst, {
+          read: cards(draft.lines, false),
+          description: why(draft),
+        })}
+        {send(draft.lines, { versionId: draft.id })}
       </div>
     );
 
@@ -129,12 +137,10 @@ export function SplitPanel({
     if (split.fromTitle)
       return (
         <div className={editing}>
-          {cards(split.proposal, false)}
-          {send(
-            split.proposal,
-            { masterId: split.masterId },
-            editor(split.proposal, null, false, page.editFirst),
-          )}
+          {editor(split.proposal, null, false, page.editFirst, {
+            read: cards(split.proposal, false),
+          })}
+          {send(split.proposal, { masterId: split.masterId })}
         </div>
       );
     return editor(split.proposal, null, true, page.prepare);
@@ -142,17 +148,28 @@ export function SplitPanel({
 
   const open = active.status !== "confirmed";
   return (
-    <div className="flex min-w-0 flex-col gap-4">
-      {why(active)}
-      {cards(active.lines, true, open)}
-      {active.status === "disputed" &&
-        editor(active.lines, active.version, false, t.changeSplit, true)}
+    <div className={editing}>
+      {/* « Modifier la répartition »: a version 2, its reason asked
+          (proto « Proposé v3 », 17/12/2026); it presses once disputed. */}
+      {open ? (
+        editor(active.lines, active.version, false, t.changeSplit, {
+          primary: active.status === "disputed",
+          read: cards(active.lines, true, open),
+          description: why(active),
+        })
+      ) : (
+        <StepSection title={page.heading} description={why(active)}>
+          {cards(active.lines, true)}
+        </StepSection>
+      )}
       {open && active.status !== "disputed" && (
-        <SplitLinks
-          projectId={projectId}
-          title={split.title}
-          lines={active.lines}
-        />
+        <div data-split-view>
+          <SplitLinks
+            projectId={projectId}
+            title={split.title}
+            lines={active.lines}
+          />
+        </div>
       )}
     </div>
   );

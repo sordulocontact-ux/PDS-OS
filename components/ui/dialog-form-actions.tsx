@@ -5,10 +5,13 @@ import { dialogs } from "@/lib/i18n/fr/dialogs";
 
 const fr = { dialogs };
 
-/** The main button first, on the left, then « Annuler » (docs/DESIGN.md
- * § 4, « Modale », C0 of 18/10/2026): the one place a dialog form lays out
- * its buttons. `secondary`: another way to answer, in outline between them
- * (« Déplacer sur ce titre » beside « L'inviter aussi »). */
+/** The app's order of a form's foot (Sacha, 17/12/2026, as macOS and the
+ * web Midday follows: the gesture that concludes where the reading ends):
+ * « Annuler » then the main button, on the right; stacked on a phone, the
+ * main one on top. The one place a dialog form lays out its buttons
+ * (docs/DESIGN.md « Ordre des boutons »). `secondary`: another way to
+ * answer, in outline between them (« Déplacer sur ce titre » beside
+ * « L'inviter aussi »). */
 export function DialogFormActions({
   pending,
   submitLabel,
@@ -28,14 +31,16 @@ export function DialogFormActions({
 }) {
   const t = fr.dialogs;
   return (
-    <div className="flex flex-col gap-2 sm:flex-row sm:flex-wrap sm:items-center">
+    <div className="flex flex-col-reverse gap-2 sm:flex-row sm:flex-wrap sm:items-center sm:justify-end">
+      {/* The cancel is the outlined secondary; it drops to ghost only beside
+          another outlined button (docs/DESIGN.md « Bouton secondaire »). */}
       <Button
-        type="submit"
+        type="button"
+        variant={secondary ? "ghost" : "outline"}
         size="lg"
-        disabled={pending}
-        aria-busy={pending || undefined}
+        onClick={onCancel}
       >
-        {pending ? (pendingLabel ?? t.saving) : submitLabel}
+        {cancelLabel ?? t.cancel}
       </Button>
       {secondary && (
         <Button
@@ -48,15 +53,13 @@ export function DialogFormActions({
           {secondary.label}
         </Button>
       )}
-      {/* The cancel is the outlined secondary; it drops to ghost only beside
-          another outlined button (docs/DESIGN.md « Bouton secondaire »). */}
       <Button
-        type="button"
-        variant={secondary ? "ghost" : "outline"}
+        type="submit"
         size="lg"
-        onClick={onCancel}
+        disabled={pending}
+        aria-busy={pending || undefined}
       >
-        {cancelLabel ?? t.cancel}
+        {pending ? (pendingLabel ?? t.saving) : submitLabel}
       </Button>
     </div>
   );

@@ -104,16 +104,17 @@ export function SpendProof({
           <IconPaperclip aria-hidden className="size-4 shrink-0" />
           <span className="min-w-0 truncate">{step.name}</span>
         </span>
-        <span className="flex flex-wrap gap-2">
-          <Button size="sm" onClick={() => attach(step.proofId)}>
-            {t.attachHere}
-          </Button>
+        <span className="flex flex-wrap justify-end gap-2">
           <Button
             size="sm"
             variant="outline"
+            className="mr-auto"
             onClick={() => remove(step.proofId)}
           >
             {t.removeProof}
+          </Button>
+          <Button size="sm" onClick={() => attach(step.proofId)}>
+            {t.attachHere}
           </Button>
         </span>
       </span>

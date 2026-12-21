@@ -397,12 +397,23 @@ export const dealMemos = {
     // The mail to the counterpart (mailBlock).
     mail: {
       to: "À",
+      // In the empty « À »: whom it is for.
+      toPlaceholder: (who: string) =>
+        who ? `Adresse e-mail de ${who}` : "Adresse e-mail",
       cc: "Cc",
       attachment: "Pièce jointe",
       subject: "Objet",
       message: "Message",
       reminders: "Relance",
-      daily: "Chaque jour à 10 h",
+      // « Relance »: none, or its rhythm (lib/deals/memo-reminders.ts).
+      noReminder: "Pas de relance",
+      rhythms: {
+        5: "Toutes les 5 h",
+        24: "Chaque jour à 10 h",
+        48: "Tous les 2 jours à 10 h",
+        72: "Tous les 3 jours à 10 h",
+        168: "Chaque semaine à 10 h",
+      } as Record<number, string>,
       send: "Envoyer",
       sending: "Envoi…",
       done: "Deal memo envoyé",
@@ -442,7 +453,9 @@ export const dealMemos = {
       },
       sentOn: (day: string, time: string) => `Envoyé le ${day} à ${time}`,
       inCopy: (who: string) => `${who} en copie`,
-      dailyOn: "relance chaque jour à 10 h",
+      // « Envoyé le … · relance tous les 2 jours à 10 h ».
+      rhythmOn: (rhythm: string) =>
+        `relance ${rhythm.charAt(0).toLowerCase()}${rhythm.slice(1)}`,
     },
     // « Je l'ai envoyé autrement » (fiche « other »).
     other: {

@@ -14,6 +14,7 @@
     "ds:tokens": "node scripts/design-tokens.mjs",
     "ds:tokens:check": "node scripts/design-tokens.mjs --check",
     "format:check": "prettier --check .",
+    "db:start": "supabase start -x studio,imgproxy,vector,logflare,edge-runtime,supavisor,postgres-meta",
     "db:types": "supabase gen types typescript --local > lib/supabase/database.types.ts",
     "db:types:preprod": "supabase gen types typescript --project-id xluuruuzfohfixzaoxmu > lib/supabase/database.types.ts",
     "preprod:reset": "bash scripts/preprod-reset.sh",

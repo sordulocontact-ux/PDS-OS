@@ -46,6 +46,7 @@ export function SonLine({
   title,
   people,
   openKey,
+  freshKey,
   editable,
   errors,
   personId,
@@ -59,6 +60,9 @@ export function SonLine({
   title: string;
   people: SonPerson[];
   openKey: string | null;
+  // A person just added: in the editor only, their pill comes at
+  // « Enregistrer » (Sacha, 17/12/2026).
+  freshKey: string | null;
   editable: boolean;
   // The error of each person of the line, by key.
   errors: Record<string, string | undefined>;
@@ -71,7 +75,7 @@ export function SonLine({
 }) {
   const t = fr.legalCollective.people;
   const open = people.find((p) => p.key === openKey) ?? null;
-  const shown = people.filter((p) => p.name.trim());
+  const shown = people.filter((p) => p.name.trim() && p.key !== freshKey);
   const failing = people.filter((p) => p.key !== openKey && errors[p.key]);
   return (
     <div className="flex min-w-0 flex-col">
@@ -132,7 +136,7 @@ export function SonLine({
                 </button>
               );
             })}
-            {editable && !(open && !open.name.trim()) && (
+            {editable && !(open && open.key === freshKey) && (
               <button
                 id={addId}
                 type="button"
@@ -170,21 +174,27 @@ export function SonLine({
 export function SonLineEditor({
   person,
   line,
+  fresh,
+  suggestIds,
   error,
   errorId,
   removeLabel,
   onChange,
   onSave,
+  onCancel,
   onRemove,
   load,
 }: {
   person: SonPerson;
   line: SonLineId;
+  fresh: boolean;
+  suggestIds?: readonly string[];
   error: string | undefined;
   errorId: string;
   removeLabel: string;
   onChange: (person: SonPerson) => void;
   onSave: () => void;
+  onCancel: () => void;
   onRemove: () => void;
   load: (fresh?: boolean) => Promise<NetworkPersonOption[]>;
 }) {
@@ -193,11 +203,14 @@ export function SonLineEditor({
   return (
     <PersonRolesEditor
       person={person}
+      fresh={fresh}
+      suggestIds={suggestIds}
       choices={choices}
       error={error}
       errorId={errorId}
       onChange={onChange}
       onSave={onSave}
+      onCancel={onCancel}
       onRemove={onRemove}
       load={load}
       removeLabel={removeLabel}

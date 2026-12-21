@@ -71,7 +71,10 @@ export function SonsDictate({
         autoFocus
       />
       <FormMessage kind="error">{error}</FormMessage>
-      <div className="flex flex-wrap gap-2">
+      <div className="flex flex-wrap justify-end gap-2">
+        <Button type="button" variant="outline" onClick={onClose}>
+          {t.close}
+        </Button>
         <Button
           type="button"
           disabled={reading}
@@ -79,9 +82,6 @@ export function SonsDictate({
           onClick={read}
         >
           {reading ? t.reading : t.read}
-        </Button>
-        <Button type="button" variant="outline" onClick={onClose}>
-          {t.close}
         </Button>
       </div>
     </div>

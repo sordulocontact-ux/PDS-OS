@@ -210,8 +210,11 @@ export type NetworkContactRow = {
   email: string | null;
   phone: string | null;
   city: string | null;
-  // Shown when there is no e-mail nor phone: how to reach a spotted artist.
+  // Its accounts, one column each (Sacha, 17/12/2026).
   tiktok: string | null;
+  instagram: string | null;
+  spotifyId: string | null;
+  deezerId: number | null;
   // Its picture, signed for the page (chosen, or from TikTok or Instagram).
   pictureUrl: string | null;
 };

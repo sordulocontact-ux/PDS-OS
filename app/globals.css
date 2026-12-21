@@ -627,14 +627,13 @@
    la carte choisie raccordée par le bas (l'onglet du 07/12). Une carte seule,
    qui ne se referme pas (`tab`) : elle reste entière, onglet du détail dessous.
    Fond opaque (un pont translucide doublerait le filet du détail) ; ce qui
-   est posé dans le détail est un cran plus clair en sombre (« Cadre dans des
-   cadres »). */
+   est posé dans le détail l'est sur son fond, en contour, sans fond plus
+   clair empilé (Sacha, 17/12/2026 : « le fond est très clair »). */
 .card-tabs {
   --tab-gap: 0.75rem;
   --tab-r: var(--radius-xl);
   --tab-line: var(--border-hairline);
   --tab-bg: color-mix(in srgb, var(--surface-page) 95%, var(--text-primary));
-  --tab-item: var(--surface-raised);
   /* Le fond sur lequel la rangée est posée (celui que découpe la courbe). */
   --tab-page: var(--surface-app);
   /* La colonne, et où elle colle sous le haut de la fenêtre. */
@@ -643,17 +642,15 @@
   position: relative;
   min-width: 0;
 }
-:root.dark .card-tabs {
-  --tab-item: color-mix(in srgb, var(--surface-page) 90%, var(--text-primary));
-}
 /* Ouverte : le filet au cran au-dessus ; en sombre, la carte choisie et le
    détail un cran plus clairs que les cartes, pour se repérer. */
 .card-tabs:not([data-tabs="grid"]) {
   --tab-line: var(--border-default);
 }
 :root.dark .card-tabs:not([data-tabs="grid"]) {
-  --tab-bg: color-mix(in srgb, var(--surface-page) 90%, var(--text-primary));
-  --tab-item: color-mix(in srgb, var(--surface-page) 85%, var(--text-primary));
+  /* 94 % : à 90 %, le gris du détail ouvert était trop clair (Sacha,
+     17/12/2026) ; il reste un cran au-dessus des cartes fermées (95 %). */
+  --tab-bg: color-mix(in srgb, var(--surface-page) 94%, var(--text-primary));
 }
 .card-tabs-list {
   position: relative;
@@ -777,8 +774,12 @@
   display: none;
 }
 .card-tabs [data-tab-detail] {
-  --card: var(--tab-item);
-  --surface-raised: var(--tab-item);
+  /* Un seul niveau de surface : ce qui est posé dans le détail prend son
+     fond, une carte de document y est en contour, en-tête compris. */
+  --card: var(--tab-bg);
+  --surface-raised: var(--tab-bg);
+  --doc-card-bg: transparent;
+  --doc-head-bg: transparent;
   position: relative;
   min-width: 0;
   border: 1px solid var(--tab-line);
@@ -884,6 +885,21 @@
   .card-tabs[data-tabs="column"] [data-tab-detail][data-edge-b] {
     border-bottom-left-radius: 0;
   }
+}
+
+/* Une autre carte choisie, sa page en route (CardTabs `data-pending`) : la
+   carte est marquée tout de suite, le détail affiché s'estompe, le reste de
+   la page ne bouge pas (Sacha, 17/12/2026). */
+.card-tabs [data-tab-detail] > :not([data-tab-close]) {
+  transition: opacity var(--duration-fast) var(--ease-out);
+}
+.card-tabs[data-pending] [data-tab-detail] > :not([data-tab-close]) {
+  opacity: 0.4;
+  pointer-events: none;
+}
+.card-tabs [data-tab-pending] {
+  background: var(--tab-bg);
+  border-color: var(--tab-line);
 }
 
 /* Pendant le fondu : la carte choisie se dessine comme les autres, les

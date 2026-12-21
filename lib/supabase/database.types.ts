@@ -738,6 +738,7 @@ export type Database = {
           recipient_name: string | null
           reminded_at: string | null
           reminder_count: number
+          reminder_every_hours: number
           reminders_done_at: string | null
           reminders_on: boolean
           reopened_at: string | null
@@ -786,6 +787,7 @@ export type Database = {
           recipient_name?: string | null
           reminded_at?: string | null
           reminder_count?: number
+          reminder_every_hours?: number
           reminders_done_at?: string | null
           reminders_on?: boolean
           reopened_at?: string | null
@@ -834,6 +836,7 @@ export type Database = {
           recipient_name?: string | null
           reminded_at?: string | null
           reminder_count?: number
+          reminder_every_hours?: number
           reminders_done_at?: string | null
           reminders_on?: boolean
           reopened_at?: string | null
@@ -24232,6 +24235,7 @@ export type Database = {
           organization_id: string
           recipients: Json
           reminder_count: number
+          every_hours: number
           sender_email: string | null
           sender_name: string
           sent_on: string
@@ -24275,6 +24279,7 @@ export type Database = {
           p_message_id: string
           p_recipient_name: string
           p_recipients: Json
+          p_reminder_every_hours?: number
           p_reminders: boolean
           p_sent_to: string
           p_subject: string

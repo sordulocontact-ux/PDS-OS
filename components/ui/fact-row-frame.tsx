@@ -204,8 +204,10 @@ export function FactRowFrame({
           the value fell to one letter per line (audit du 03/12/2026, B3). */}
       <div className="flex min-w-0 flex-col gap-0.5 @lg:flex-row @lg:items-baseline @lg:gap-4">
         {action && hrefLabel && <span className="sr-only">{hrefLabel}</span>}
-        {/* Text, not a flex box: the label keeps the value's baseline. */}
-        <span className="text-caption text-muted-foreground @lg:w-44 @lg:shrink-0">
+        {/* Text, not a flex box: the label keeps the value's baseline. Its
+            column is set by the frame (`--fact-label-w`): an e-mail's « À »
+            and « Objet » sit by their value (Sacha, 17/12/2026). */}
+        <span className="text-caption text-muted-foreground @lg:w-[var(--fact-label-w,11rem)] @lg:shrink-0">
           {icon && <FactIcon icon={icon} />}
           {label}
           {required && <RequiredMark />}

@@ -144,24 +144,12 @@ export function SacemTitleForm({
       {(save.error || reset.error) && (
         <FormMessage kind="error">{save.error ?? reset.error}</FormMessage>
       )}
-      <div className="flex flex-wrap gap-2">
-        <Button type="submit" disabled={busy} aria-busy={save.pending}>
-          {save.pending ? t.saving : t.save}
-        </Button>
-        {onDone && (
-          <Button
-            type="button"
-            variant="outline"
-            disabled={busy}
-            onClick={onDone}
-          >
-            {t.cancel}
-          </Button>
-        )}
+      <div className="flex flex-wrap justify-end gap-2">
         {sacem && !sacem.inherited && (
           <Button
             type="button"
             variant="outline"
+            className="mr-auto"
             disabled={busy}
             onClick={() =>
               reset.run(() =>
@@ -179,6 +167,19 @@ export function SacemTitleForm({
             {t.backToRule}
           </Button>
         )}
+        {onDone && (
+          <Button
+            type="button"
+            variant="outline"
+            disabled={busy}
+            onClick={onDone}
+          >
+            {t.cancel}
+          </Button>
+        )}
+        <Button type="submit" disabled={busy} aria-busy={save.pending}>
+          {save.pending ? t.saving : t.save}
+        </Button>
       </div>
     </form>
   );

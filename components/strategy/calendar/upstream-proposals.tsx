@@ -80,9 +80,12 @@ function ProposalsForm({
           </li>
         ))}
       </ul>
-      {/* The main button first, on the left (DialogFormActions); disabled
+      {/* « Annuler » then the main button, on the right (DialogFormActions); disabled
           while nothing is ticked, which it cannot say. */}
-      <div className="flex flex-col gap-2 sm:flex-row sm:flex-wrap sm:items-center">
+      <div className="flex flex-col-reverse gap-2 sm:flex-row sm:flex-wrap sm:items-center sm:justify-end">
+        <Button type="button" variant="outline" size="lg" onClick={onDone}>
+          {fr.dialogs.cancel}
+        </Button>
         <Button
           size="lg"
           disabled={pending || chosen.length === 0}
@@ -106,9 +109,6 @@ function ProposalsForm({
           }
         >
           {pending ? fr.dialogs.saving : t.create(chosen.length)}
-        </Button>
-        <Button type="button" variant="ghost" size="lg" onClick={onDone}>
-          {fr.dialogs.cancel}
         </Button>
       </div>
     </div>

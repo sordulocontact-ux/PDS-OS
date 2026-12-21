@@ -34,7 +34,7 @@ Tailwind branchées dessus (`bg-card`, `text-foreground`, `border-border`…). J
   (`ButtonRoll`, `--duration-roll` 500 ms, `--duration-grow` 200 ms, `--ease-out`) ; coupé en mouvement réduit.
 - **Un seul Principal par carte.** Un geste secondaire est en **Contour** ; **Fantôme** seulement à
   côté d'un Contour (« Annuler », geste de troisième niveau), **jamais une rangée de fantômes seuls**.
-- Modale ou décision : le principal d'abord, à gauche, « Annuler » en dernier (`DialogFormActions`).
+- Modale ou décision : « Annuler » puis le principal, à droite, le destructif à part à gauche (`DialogFormActions`, `docs/DESIGN.md` « Ordre des boutons »).
 
 ### Bouton icône — `Button size="icon" | "icon-sm" | "icon-xs"` · Figma `Bouton icône`
 

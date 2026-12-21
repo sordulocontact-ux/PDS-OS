@@ -1,6 +1,7 @@
 import { notFound, redirect } from "next/navigation";
 import { z } from "zod";
 
+import { ActionDateGesture } from "@/components/marketing/action/action-date-gesture";
 import { ActionFrieze } from "@/components/marketing/action/action-frieze";
 import { ActivationPoint } from "@/components/marketing/action/activation-point";
 import { FichePoint } from "@/components/marketing/action/fiche-point";
@@ -82,9 +83,16 @@ export default async function MarketingActionPage({
       projectId={projectId}
       title={actionLabel(action, several)}
       actions={
-        deliverableId ? (
-          <ProductionHead projectId={projectId} deliverableId={deliverableId} />
-        ) : undefined
+        <>
+          {deliverableId && (
+            <ProductionHead
+              projectId={projectId}
+              deliverableId={deliverableId}
+            />
+          )}
+          {/* « ⋯ » › « Changer la date » (Sacha 17/12/2026). */}
+          <ActionDateGesture projectId={projectId} action={action} />
+        </>
       }
       frieze={
         <ActionFrieze projectId={projectId} action={action} open={point.key} />

@@ -1,16 +1,17 @@
 "use client";
 
+import { IconBell } from "nucleo-sharp-essential";
 import { useTransition } from "react";
 import { toast } from "@/components/ui/toast";
 
 import { useShowSplitLinks } from "@/components/legal/splits/split-actions";
 import { PrivateLinkCard } from "@/components/legal/private-link-card";
-import { RemindSplitButton } from "@/components/legal/splits/remind-split-button";
 import { usePublishResult } from "@/components/shell/module/result-banner";
 import { StepSection } from "@/components/shell/journey/step-section";
 import { legalDocuments } from "@/lib/i18n/fr/legal-documents";
 import { legalSplits } from "@/lib/i18n/fr/legal-splits";
 import { newSplitLink } from "@/lib/legal/splits/actions";
+import { remindSplitLink } from "@/lib/legal/splits/remind-actions";
 import {
   markSplitLinkSent,
   revokeSplitLink,
@@ -26,10 +27,11 @@ const s = fr.legalDocuments.split;
 /**
  * The private links of a split's confirmations, kept visible in its step
  * (proto « Projet complet », rule 19): per person who has not answered,
- * the link, « Copier le lien », « Marquer comme envoyé », « Relancer par
- * e-mail » (sent by PDS OS, spec PDS of 15/12/2026, § 8),
- * « Nouveau lien », « Révoquer l'accès » with why, and when it was created
- * and sent. The same link opens on the person's page (/c/).
+ * the link, « Copier le lien », « Nouveau lien », and in « ⋯ » « Relancer
+ * par e-mail » (sent by PDS OS, spec PDS of 15/12/2026, § 8: why it cannot —
+ * no address, already reminded within 24 h — comes back as a toast),
+ * « Marquer comme envoyé » and « Révoquer l'accès » with why. The same link
+ * opens on the person's page (/c/).
  */
 export function SplitLinks({
   projectId,
@@ -46,11 +48,11 @@ export function SplitLinks({
   const waiting = lines.filter((l) => l.id && l.confirmation.link);
   if (waiting.length === 0) return null;
 
-  const run = (task: () => Promise<WriteResult>) =>
+  const run = (task: () => Promise<WriteResult>, message?: string) =>
     startTransition(async () => {
       const result = await task();
       if (!result.ok) return void toast.error(result.error);
-      publish(result);
+      publish(result, message);
     });
 
   return (
@@ -59,12 +61,12 @@ export function SplitLinks({
         {waiting.map((line) => {
           const link = line.confirmation.link!;
           return (
-            <li key={line.id} className="flex flex-col gap-1.5">
+            <li key={line.id}>
               <PrivateLinkCard
                 name={`${line.name} · ${roleOfLine(line, lines)}`}
                 state={link.sentAt ? "sent" : "unsent"}
                 url={link.url}
-                // PDS OS e-mails the reminder itself, under the card.
+                // PDS OS e-mails the reminder itself, from « ⋯ ».
                 remindHref={null}
                 pending={pending}
                 onMarkSent={
@@ -76,6 +78,20 @@ export function SplitLinks({
                         )
                 }
                 markSentLabel={s.markSent}
+                extraActions={[
+                  {
+                    key: "remind",
+                    label: fr.legalSplits.remind.label,
+                    icon: IconBell,
+                    onSelect: () => {
+                      if (pending) return;
+                      run(
+                        () => remindSplitLink(projectId, link.confirmationId),
+                        fr.legalSplits.remind.done(line.name),
+                      );
+                    },
+                  },
+                ]}
                 onRenew={() =>
                   startTransition(async () => {
                     const result = await newSplitLink(projectId, line.id!);
@@ -90,11 +106,6 @@ export function SplitLinks({
                 revoke={(reason) =>
                   revokeSplitLink(projectId, link.confirmationId, reason)
                 }
-              />
-              <RemindSplitButton
-                projectId={projectId}
-                confirmationId={link.confirmationId}
-                name={line.name}
               />
             </li>
           );

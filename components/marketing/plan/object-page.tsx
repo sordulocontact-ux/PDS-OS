@@ -31,7 +31,9 @@ export function ObjectPage({
   // page is one level deeper (a page reached from a step of the Stratégie).
   back?: { href: string; label: string };
   actions?: ReactNode;
-  frieze: ReactNode;
+  // None on the Stratégie (Sacha 17/12/2026: its steps are the bar of
+  // segments of its conversation).
+  frieze?: ReactNode;
   children: ReactNode;
 }) {
   return (

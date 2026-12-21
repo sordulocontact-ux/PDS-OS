@@ -173,7 +173,7 @@ export function SimilarResults({
           {error}
         </FormMessage>
       ))}
-      {/* The main button first, on the left (DialogFormActions). */}
+      {/* « Annuler » then the main button, on the right (DialogFormActions). */}
       <div className="flex flex-col gap-2 sm:flex-row sm:flex-wrap sm:items-center">
         {total > 0 && (
           <Button type="button" size="lg" disabled={busy} onClick={keep}>

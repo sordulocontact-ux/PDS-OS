@@ -12,6 +12,7 @@ import {
 } from "@/lib/network/types";
 import { networkPictureSourceOf } from "@/lib/network/picture-rules";
 import { signNetworkPictures } from "@/lib/network/pictures";
+import { artistPicturesOf } from "@/lib/network/artist-picture";
 import { asHandle } from "@/lib/network/socials";
 import { createClient } from "@/lib/supabase/server";
 import { personName } from "@/lib/projects/types";
@@ -52,7 +53,7 @@ export async function listNetworkContacts(
   const query = supabase
     .from("network_contacts")
     .select(
-      "id, kind, name, roles, relations, email, phone, city, parent_id, artist_id, tiktok_handle, picture_path, private_owner_person_id",
+      "id, kind, name, roles, relations, email, phone, city, parent_id, artist_id, tiktok_handle, instagram_handle, spotify_artist_id, deezer_artist_id, picture_path, private_owner_person_id",
     )
     .order("name")
     .limit(LIST_LIMIT);
@@ -65,13 +66,17 @@ export async function listNetworkContacts(
   }
   // A private contact's coordinates, for whoever may read them (BIZ 8).
   const { rows: data } = await withPrivateDetails(supabase, raw);
-  const [parents, pictures] = await Promise.all([
+  const [parents, pictures, artistPictures] = await Promise.all([
     parentNames(
       supabase,
       data.map((row) => row.parent_id),
     ),
     signNetworkPictures(
       data.flatMap((row) => (row.picture_path ? [row.picture_path] : [])),
+    ),
+    artistPicturesOf(
+      supabase,
+      data.map((row) => row.artist_id),
     ),
   ]);
   return data.map((row) => ({
@@ -86,9 +91,13 @@ export async function listNetworkContacts(
     phone: row.phone,
     city: row.city,
     tiktok: row.tiktok_handle,
-    pictureUrl: row.picture_path
-      ? (pictures.get(row.picture_path) ?? null)
-      : null,
+    instagram: row.instagram_handle,
+    spotifyId: row.spotify_artist_id,
+    deezerId: row.deezer_artist_id,
+    // An artist's contact wears the artist's picture (artist-picture.ts).
+    pictureUrl:
+      (row.artist_id ? artistPictures.get(row.artist_id) : undefined) ??
+      (row.picture_path ? (pictures.get(row.picture_path) ?? null) : null),
   }));
 }
 
@@ -159,9 +168,10 @@ export const getNetworkContact = trackedCache(async function getNetworkContact(
     rows: [row],
     hidden,
   } = await withPrivateDetails(supabase, [contact.data]);
-  const [parents, pictures] = await Promise.all([
+  const [parents, pictures, artistPictures] = await Promise.all([
     parentNames(supabase, [row.parent_id]),
     signNetworkPictures(row.picture_path ? [row.picture_path] : []),
+    artistPicturesOf(supabase, [row.artist_id]),
   ]);
   return {
     id: row.id,
@@ -180,9 +190,9 @@ export const getNetworkContact = trackedCache(async function getNetworkContact(
     instagram: row.instagram_handle,
     spotifyId: row.spotify_artist_id,
     deezerId: row.deezer_artist_id,
-    pictureUrl: row.picture_path
-      ? (pictures.get(row.picture_path) ?? null)
-      : null,
+    pictureUrl:
+      (row.artist_id ? artistPictures.get(row.artist_id) : undefined) ??
+      (row.picture_path ? (pictures.get(row.picture_path) ?? null) : null),
     pictureSource: networkPictureSourceOf(row.picture_source),
     archived: row.archived_at !== null,
     privacy: {

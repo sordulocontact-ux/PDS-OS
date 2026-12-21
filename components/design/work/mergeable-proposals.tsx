@@ -77,7 +77,10 @@ export function MergeableProposals({
           <p className="text-caption text-muted-foreground tabular-nums">
             {t.select(selected.length)}
           </p>
-          <div className="flex items-center gap-2">
+          <div className="flex items-center justify-end gap-2">
+            <Button variant="ghost" size="sm" onClick={stop}>
+              {t.cancel}
+            </Button>
             <Button
               variant="outline"
               size="sm"
@@ -85,9 +88,6 @@ export function MergeableProposals({
               onClick={() => setMerging(true)}
             >
               {t.open}
-            </Button>
-            <Button variant="ghost" size="sm" onClick={stop}>
-              {t.cancel}
             </Button>
           </div>
         </div>

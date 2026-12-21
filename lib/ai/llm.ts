@@ -21,6 +21,7 @@ import type { z } from "zod";
 import { repairedOutput } from "@/lib/ai/output-repair";
 import { DEFAULT_LLM_MODEL, type LlmProvider } from "@/lib/ai/providers";
 import { takeAiRequest } from "@/lib/ai/quota";
+import { logAiUsage } from "@/lib/ai/usage-log";
 import { getServerEnv, type ServerEnv } from "@/lib/env";
 
 /**
@@ -311,11 +312,19 @@ async function generate<T>(
     usage = NoObjectGeneratedError.isInstance(error) ? error.usage : undefined;
   }
 
+  const durationMs = Math.round(performance.now() - startedAt);
+  logAiUsage({
+    kind: "extract",
+    provider: env.LLM_PROVIDER,
+    model: modelId,
+    usage,
+    durationMs,
+  });
   return {
     output,
     provider: env.LLM_PROVIDER,
     model: modelId,
-    durationMs: Math.round(performance.now() - startedAt),
+    durationMs,
     inputTokens: usage?.inputTokens,
     outputTokens: usage?.outputTokens,
   };

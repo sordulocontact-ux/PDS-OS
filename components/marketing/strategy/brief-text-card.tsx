@@ -98,16 +98,16 @@ export function BriefTextCard({
         {error && (
           <span className="text-xs font-medium text-error">{error}</span>
         )}
-        <div className="flex gap-2">
+        <div className="flex justify-end gap-2">
+          <Button size="sm" variant="outline" onClick={() => setOpen(false)}>
+            {t.form.cancel}
+          </Button>
           <Button
             size="sm"
             aria-busy={pending || undefined}
             onClick={() => !pending && save()}
           >
             {t.form.save}
-          </Button>
-          <Button size="sm" variant="outline" onClick={() => setOpen(false)}>
-            {t.form.cancel}
           </Button>
         </div>
       </div>

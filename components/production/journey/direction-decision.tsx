@@ -108,24 +108,7 @@ export function DirectionDecision({
               onChange={(e) => setNote(e.target.value)}
               error={missing ? t.commentRequired : undefined}
             />
-            <div className="flex flex-wrap gap-2">
-              <Button
-                type="button"
-                disabled={pending}
-                aria-busy={approve.pending || undefined}
-                onClick={() =>
-                  approve.run(() =>
-                    decideDirection({
-                      projectId,
-                      sheetId,
-                      approve: true,
-                      comment: "",
-                    }),
-                  )
-                }
-              >
-                {t.approve}
-              </Button>
+            <div className="flex flex-wrap justify-end gap-2">
               <Button
                 type="button"
                 variant="outline"
@@ -145,6 +128,23 @@ export function DirectionDecision({
                 }}
               >
                 {t.askChanges}
+              </Button>
+              <Button
+                type="button"
+                disabled={pending}
+                aria-busy={approve.pending || undefined}
+                onClick={() =>
+                  approve.run(() =>
+                    decideDirection({
+                      projectId,
+                      sheetId,
+                      approve: true,
+                      comment: "",
+                    }),
+                  )
+                }
+              >
+                {t.approve}
               </Button>
             </div>
           </>

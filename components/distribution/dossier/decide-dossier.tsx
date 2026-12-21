@@ -64,14 +64,7 @@ export function DecideDossier({
   const noNote = tried && !note.trim();
   return (
     <div id="dossier-decision" className="flex flex-col gap-2">
-      <div className="flex flex-wrap items-center gap-2">
-        <Button
-          disabled={approve.pending}
-          aria-busy={approve.pending || undefined}
-          onClick={() => approve.run(() => decide(true))}
-        >
-          {t.approve(number)}
-        </Button>
+      <div className="flex flex-wrap items-center justify-end gap-2">
         <Button
           variant="outline"
           disabled={approve.pending}
@@ -81,6 +74,13 @@ export function DecideDossier({
           }}
         >
           {t.askChanges}
+        </Button>
+        <Button
+          disabled={approve.pending}
+          aria-busy={approve.pending || undefined}
+          onClick={() => approve.run(() => decide(true))}
+        >
+          {t.approve(number)}
         </Button>
       </div>
       <FormMessage kind="error">{approve.error}</FormMessage>

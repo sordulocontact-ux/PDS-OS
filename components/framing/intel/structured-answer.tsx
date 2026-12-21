@@ -42,21 +42,21 @@ export function StructuredActions({
 }) {
   const t = fr.framingIntel.guide;
   return (
-    <div className="flex flex-wrap gap-2">
-      <Button type="submit" size="lg" disabled={pending}>
-        {t.save}
-      </Button>
+    <div className="flex flex-wrap justify-end gap-2">
       {onCancel && (
         <Button
           type="button"
           size="lg"
-          variant="ghost"
+          variant="outline"
           disabled={pending}
           onClick={onCancel}
         >
           {t.cancel}
         </Button>
       )}
+      <Button type="submit" size="lg" disabled={pending}>
+        {t.save}
+      </Button>
     </div>
   );
 }

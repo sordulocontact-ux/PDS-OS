@@ -17,7 +17,7 @@ export type OpenTerm = { term: DealTerm; proposal?: TermProposal } | null;
 
 /**
  * The fiche of a term (proto « Parcours d'un deal » v5, fiche `term`), in
- * a panel: « Modifier : Part du master », PO's passage on top when it opens
+ * the centred modal: « Modifier : Part du master », PO's passage on top when it opens
  * a proposal, then the term's own form; a term added by a person opens its
  * own form (label and what is agreed, « Retirer le terme »).
  */
@@ -43,6 +43,9 @@ export function TermDialog({
       : null;
   return (
     <FormDialog
+      // Centred, by the row it opens from, not the panel at the right: one
+      // term is a short form, and the list stays in view (Sacha 17/12/2026).
+      size="compact"
       open={open !== null}
       onOpenChange={(next) => !next && onClose()}
       title={term ? fr.deals.terms.editTitle(label) : ""}

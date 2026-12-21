@@ -33,9 +33,9 @@ const fr = { legalCollective, legalDemarches };
 
 /** The points, in the frieze's order. */
 export const LEGAL_POINTS = [
-  // A project of its own (lib/legal/simple-points.ts): « Dossier », its
-  // Questions and Confirmation once confirmed. Its former État des lieux,
-  // Plan d'action and « Suivi » are no points since 04/12/2026.
+  // « Dossier »: no point since 17/12/2026 (a confirmed Dossier leaves the
+  // frieze, Sacha: « ça sert à rien »); kept for its former address, which
+  // opens the Juridique's entry (PointStep).
   "dossier",
   "questions",
   "confirmation",
@@ -131,9 +131,18 @@ export function scopePoints(
   // 03/12/2026): never counted, nor a point of its own.
   const skip = new Set([...layout.withoutAccord, ...layout.mainAccords]);
   const project = scope.key === PROJECT_SCOPE;
-  const steps = project
-    ? scope.steps.filter((s) => s.group !== fr.legalDemarches.groups.proposed)
-    : scope.steps;
+  // Confirmed, the Dossier's Questions and Confirmation leave the frieze
+  // (Sacha, 17/12/2026): their answers are changed from the header's « ⋯ ».
+  const confirmed = scope.steps.some(
+    (s) => s.key === "confirmation" && s.status === "done",
+  );
+  const steps = (
+    project
+      ? scope.steps.filter((s) => s.group !== fr.legalDemarches.groups.proposed)
+      : scope.steps
+  ).filter(
+    (s) => !(confirmed && (s.key === "framing" || s.key === "confirmation")),
+  );
   const byPoint = new Map<LegalPointKey, JourneyStep[]>();
   for (const step of steps) {
     if (skip.has(step.key)) continue;

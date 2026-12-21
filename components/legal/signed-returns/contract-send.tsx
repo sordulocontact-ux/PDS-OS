@@ -12,6 +12,7 @@ import { FormRows } from "@/components/ui/form-row";
 import { MailCard } from "@/components/ui/mail-card";
 import { ToneCallout } from "@/components/ui/tone-callout";
 import { useWriteSubmit } from "@/components/ui/use-write-submit";
+import { cn } from "@/lib/utils";
 import { todayInParis } from "@/lib/contracts/types";
 import { contracts } from "@/lib/i18n/fr/contracts";
 import { signedReturns } from "@/lib/i18n/fr/signed-returns";
@@ -43,18 +44,23 @@ export function ContractSend({
   contractId,
   person,
   draft,
+  bare = false,
 }: {
   projectId: string;
   contractId: string;
   person: string;
   draft: ContractMailDraft | null;
+  // In the Contrat card (« Accords », Sacha 17/12/2026): the e-mail at the
+  // card's edge, no frame of its own.
+  bare?: boolean;
 }) {
   const submit = useWriteSubmit(undefined, t.sent(person));
   const [message, setMessage] = useState(draft?.message ?? "");
   return (
-    <div className="flex flex-col gap-3">
+    <div className={cn("flex flex-col gap-3", bare && "pb-3.5")}>
       {draft ? (
         <MailCard
+          bare={bare}
           to={`${person} <${draft.email}>`}
           subject={draft.subject}
           message={message}
@@ -63,10 +69,26 @@ export function ContractSend({
           added={{ open: fr.contracts.now.auto.open }}
         />
       ) : (
-        <ToneCallout tone="info">{t.sendNote(person)}</ToneCallout>
+        <ToneCallout tone="info" className={cn(bare && "mx-3.5 mt-3.5")}>
+          {t.sendNote(person)}
+        </ToneCallout>
       )}
       <FormMessage kind="error">{submit.error}</FormMessage>
-      <div className="flex flex-wrap gap-2">
+      {/* The principal on the right, last; « Je l'ai remis autrement »
+          before it (Sacha, 17/12/2026). */}
+      <div className={cn("flex flex-wrap justify-end gap-2", bare && "px-3.5")}>
+        <DialogButton label={t.other} variant="outline" title={t.other}>
+          {(close) => (
+            <SentOtherwiseForm
+              projectId={projectId}
+              contractId={contractId}
+              onDone={() => {
+                close();
+              }}
+              onCancel={close}
+            />
+          )}
+        </DialogButton>
         <Button
           disabled={submit.pending}
           aria-busy={submit.pending || undefined}
@@ -83,19 +105,6 @@ export function ContractSend({
         >
           {t.sendTo(person)}
         </Button>
-        {/* A gesture that asks for something opens a dialog (proto v3). */}
-        <DialogButton label={t.other} variant="outline" title={t.other}>
-          {(close) => (
-            <SentOtherwiseForm
-              projectId={projectId}
-              contractId={contractId}
-              onDone={() => {
-                close();
-              }}
-              onCancel={close}
-            />
-          )}
-        </DialogButton>
       </div>
     </div>
   );

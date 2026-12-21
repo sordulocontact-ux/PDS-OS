@@ -3,6 +3,6 @@
   "regions": ["dub1"],
   "crons": [
     { "path": "/api/cron/detect-releases", "schedule": "0 7 * * *" },
-    { "path": "/api/cron/deal-memo-reminders", "schedule": "0 9 * * *" }
+    { "path": "/api/cron/deal-memo-reminders", "schedule": "0 * * * *" }
   ]
 }

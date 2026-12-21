@@ -1,4 +1,5 @@
 import { AccordsExtra } from "@/components/legal/frieze/accords-extra";
+import { DossierMenu } from "@/components/legal/frieze/dossier-menu";
 import { LegalFrieze } from "@/components/legal/frieze/legal-frieze";
 import { PointCards } from "@/components/legal/frieze/point-cards";
 import { PointLines } from "@/components/legal/frieze/point-lines";
@@ -142,6 +143,12 @@ export async function LegalPointsFrame({
         list
       );
   }
+  // Confirmed: the Dossier's steps are off the frieze, its answers changed
+  // from the header's « ⋯ » (Sacha, 17/12/2026).
+  const questions = ctx.steps.find((s) => s.key === "framing");
+  const confirmed = ctx.steps.some(
+    (s) => s.key === "confirmation" && s.status === "done",
+  );
   return (
     <JourneyLayout
       head={
@@ -159,6 +166,12 @@ export async function LegalPointsFrame({
       frieze={<LegalFrieze points={points} open={point?.key ?? null} />}
     >
       {view}
+      {confirmed && questions && stepKey !== "framing" && (
+        <DossierMenu
+          href={questions.href}
+          collective={ctx.project.collective}
+        />
+      )}
       {/* « Signaler un blocage », « Noter une information »: once under a
           point of lines, for its open line (else its first), never in each
           line (Sacha, 03/12/2026). */}

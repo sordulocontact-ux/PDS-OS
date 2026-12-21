@@ -2,62 +2,33 @@
 
 import { useRef, useState } from "react";
 
-import { TILE } from "@/components/ui/answer-tiles";
 import { talkWords } from "@/lib/i18n/fr/brief-talk";
 import { cn } from "@/lib/utils";
 
 import type { BriefTalkLookProps } from "./brief-talk-props";
 import { PoText } from "./po-text";
+import { gridKeys } from "./tiles-grid-keys";
+import { DECIDED_KEY, OPENING_KEY, RECAP_KEY, tilesBar } from "./tiles-bar";
 import { TilesDecided } from "./tiles-decided";
+import { TilesOpening } from "./tiles-opening";
 import { TilesQuestion } from "./tiles-question";
 import { TilesPick, TilesRecap } from "./tiles-recap";
 import { useTilesFrame } from "./use-tiles-frame";
 
 const w = talkWords;
 
-/** Digits choose a tile, arrows move in the grid (two columns at most). */
-function gridKeys(e: React.KeyboardEvent<HTMLElement>) {
-  const t = e.target as HTMLElement;
-  if (t instanceof HTMLInputElement || t instanceof HTMLTextAreaElement)
-    return;
-  const tiles = [
-    ...e.currentTarget.querySelectorAll<HTMLElement>(`[${TILE}]`),
-  ];
-  if (/^[1-9]$/.test(e.key)) {
-    const tile = tiles[Number(e.key) - 1];
-    if (!tile) return;
-    e.preventDefault();
-    tile.click();
-    tile.focus();
-    return;
-  }
-  const at = tiles.indexOf(t);
-  if (at < 0) return;
-  const grid = t.parentElement;
-  const cols =
-    grid && getComputedStyle(grid).gridTemplateColumns.split(" ").length;
-  const step = {
-    ArrowRight: 1,
-    ArrowLeft: -1,
-    ArrowDown: cols || 1,
-    ArrowUp: -(cols || 1),
-  }[e.key];
-  if (!step) return;
-  e.preventDefault();
-  tiles[Math.min(tiles.length - 1, Math.max(0, at + step))]?.focus();
-}
-
 /**
  * The presentation in tiles of a brief (proto brief-questions, version 10,
  * Sacha 14/12/2026: « essaie de coder les tuiles »), in the page, from its
- * top: one screen at a time in a readable column aligned with the page —
+ * top: one screen at a time in one column of 768 px, the same on every
+ * screen (Sacha 17/12/2026) — the brief's own first step when it has one
+ * (`opening`, the Stratégie's « Démarrer »: the only screen until done),
  * what was decided before when the brief has some (`preface`, the Brief de
  * sortie, 16/12/2026: one screen, one answer, while no question is answered
  * or passed), what PO understood to confirm (none: the first question at
  * once), one question per screen with its answers in tiles — or the brief's
- * own screen (`screens`, its content across the page when it asks, the
- * column kept: Sacha 16/12/2026) — then « Votre Brief est
- * prêt. », the Brief read back and the brief's own end. The same
+ * own screen (`screens`, the Planche at the column's width) — then « Votre
+ * Brief est prêt. », the Brief read back and the brief's own end. The same
  * controller as the conversation (`useTalk`): same questions, writes,
  * recap, « modifié », coming back where one left.
  */
@@ -67,6 +38,7 @@ export function BriefTalkTiles({
   lead,
   preface,
   screens,
+  opening,
   document,
   end,
   after,
@@ -76,37 +48,75 @@ export function BriefTalkTiles({
 }: BriefTalkLookProps) {
   const root = useRef<HTMLDivElement>(null);
   const { state, override, shown } = talk;
+  const hasPreface = Boolean(preface && preface.items.length > 0);
   // What was decided before: derived on arrival from what is answered,
   // never recorded (a reload before any answer shows it again).
   const [decided, setDecided] = useState(
     () =>
-      Boolean(preface && preface.items.length > 0) &&
+      hasPreface &&
       !override &&
       state.phase !== "end" &&
       state.asked.length === 0,
   );
+  // The first step: the screen until done, then opened again by its
+  // segment (or on arrival when the page asks it).
+  const [reopened, setReopened] = useState(Boolean(opening?.shown));
+  const first = opening && (!opening.done || reopened) ? opening : null;
   const ending = state.phase === "end" && !override;
-  const screen = decided
-    ? "decided"
-    : ending
-      ? "end"
-      : override?.mode === "pick"
-        ? `pick-${override.all}`
-        : shown
-          ? `${override?.mode ?? "q"}-${shown.key}-${talk.draft.sub}`
-          : "recap";
+  const screen = first
+    ? "opening"
+    : decided
+      ? "decided"
+      : ending
+        ? "end"
+        : override?.mode === "pick"
+          ? `pick-${override.all}`
+          : shown
+            ? `${override?.mode ?? "q"}-${shown.key}-${talk.draft.sub}`
+            : "recap";
   const framed = frameOnOpen ?? tall;
   useTilesFrame(root, screen, framed);
   // The screen the page opened on is not focused when the page is not
   // framed on opening: it stays at its top.
-  const [opening] = useState(screen);
-  const own = shown && !decided ? screens?.[shown.key] : undefined;
+  const [opening0] = useState(screen);
+  const own = shown && screen !== "decided" ? screens?.[shown.key] : undefined;
+  const bar = tilesBar({
+    talk,
+    opening,
+    decidedTopic: hasPreface
+      ? (preface?.title.replace(/\s*:$/, "") ?? null)
+      : null,
+    decided,
+    w,
+    onGo: (key) => {
+      if (key === OPENING_KEY) return setReopened(true);
+      setReopened(false);
+      setDecided(key === DECIDED_KEY);
+      if (key === DECIDED_KEY) return;
+      if (key === RECAP_KEY) return talk.showRecap();
+      talk.goTo(key);
+    },
+  });
+  // The bar on the screens before the questions only when the brief has
+  // some of its own (the Cadrage's recap keeps none).
+  const leadBar = opening || hasPreface;
 
+  const ended = ending ? end() : null;
   let body: React.ReactNode;
-  if (decided && preface)
+  if (first)
+    body = (
+      <TilesOpening
+        opening={first}
+        bar={bar(OPENING_KEY)}
+        onClose={() => setReopened(false)}
+        w={w}
+      />
+    );
+  else if (decided && preface)
     body = (
       <TilesDecided
         preface={preface}
+        bar={bar(DECIDED_KEY)}
         onDone={() => setDecided(false)}
         w={w}
       />
@@ -121,13 +131,17 @@ export function BriefTalkTiles({
         >
           {w.tiles.ready}
         </h2>
-        {document(talk.open)}
-        <div
-          // Docked on a phone, unless something follows it (the planning).
-          className={cn(!after && "max-sm:sticky max-sm:bottom-0 max-sm:-mx-4")}
-        >
-          {end(() => talk.pick(true))}
-        </div>
+        {document(talk.open, () => talk.pick(true))}
+        {ended && (
+          <div
+            // Docked on a phone, unless something follows it (the planning).
+            className={cn(
+              !after && "max-sm:sticky max-sm:bottom-0 max-sm:-mx-4",
+            )}
+          >
+            {ended}
+          </div>
+        )}
       </div>
     );
   else if (override?.mode === "pick")
@@ -139,38 +153,44 @@ export function BriefTalkTiles({
         talk={talk}
         q={shown}
         screen={own}
-        focus={framed || screen !== opening}
-        before={
-          preface && preface.items.length > 0 ? () => setDecided(true) : null
-        }
+        bar={bar(shown.key)}
+        focus={framed || screen !== opening0}
+        before={hasPreface ? () => setDecided(true) : null}
         w={w}
       />
     );
-  else body = <TilesRecap talk={talk} intro={intro} w={w} />;
+  else
+    body = (
+      <TilesRecap
+        talk={talk}
+        intro={intro}
+        bar={leadBar ? bar(RECAP_KEY) : null}
+        w={w}
+      />
+    );
 
-  const column = (
-    <div
-      ref={root}
-      id={dockId}
-      tabIndex={dockId ? -1 : undefined}
-      onKeyDown={gridKeys}
-      className={cn(
-        "mx-auto flex w-full min-w-0 flex-col gap-6 outline-none",
-        // A readable column for the questions, the same width on every
-        // question (a brief's own screen included: only its content
-        // leaves it, TilesQuestion); the Brief read back wider.
-        ending ? "max-w-3xl" : "max-w-xl",
-      )}
-    >
-      {lead && <PoText size="md">{lead}</PoText>}
-      {body}
-    </div>
-  );
   return (
-    // The page's width, read by a brief's own wide screen (`@container`).
-    <div className="@container flex min-w-0 flex-col gap-6">
-      {column}
-      {ending && after ? <div className="mx-auto w-full max-w-3xl pt-2">{after}</div> : null}
+    <div className="flex min-w-0 flex-col gap-6">
+      <div
+        ref={root}
+        id={dockId}
+        tabIndex={dockId ? -1 : undefined}
+        onKeyDown={gridKeys}
+        // One column for every screen, the Brief read back and the Planche
+        // included (Sacha 17/12/2026: 768 px, the bar the same everywhere);
+        // the Brief read back on the left, under the page's title (Sacha
+        // 17/12/2026, « Votre Brief est prêt » aligned with the header).
+        className={cn(
+          "flex w-full max-w-3xl min-w-0 flex-col gap-6 outline-none",
+          !ending && "mx-auto",
+        )}
+      >
+        {lead && <PoText size="md">{lead}</PoText>}
+        {body}
+      </div>
+      {ending && after ? (
+        <div className="w-full max-w-3xl pt-2">{after}</div>
+      ) : null}
     </div>
   );
 }

@@ -145,12 +145,12 @@ export function StrategyAddForm({
         )}
       </div>
       <FormMessage kind="error">{error}</FormMessage>
-      <div className="flex flex-wrap gap-2">
+      <div className="flex flex-wrap justify-end gap-2">
+        <Button type="button" size="sm" variant="outline" onClick={close}>
+          {t.cancel}
+        </Button>
         <Button type="submit" size="sm" disabled={pending}>
           {t.addButton}
-        </Button>
-        <Button type="button" size="sm" variant="ghost" onClick={close}>
-          {t.cancel}
         </Button>
       </div>
     </form>

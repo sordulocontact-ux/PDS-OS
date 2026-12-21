@@ -1,5 +1,6 @@
 import { IconLock } from "nucleo-sharp-essential";
 
+import { EmptyState } from "@/components/shell/empty-state";
 import { StepResultProvider } from "@/components/shell/module/result-banner";
 import { buttonVariants } from "@/components/ui/button";
 import { StatusBadge } from "@/components/ui/status-badge";
@@ -54,8 +55,9 @@ export type StepSlots = {
  * names it (h1 = the step's title, its why, its due date: ProjectHeader
  * `head`), so the panel holds its slots only. A step waiting for someone
  * else says it first (« En attente de … », StepWaiting) unless the page says
- * it itself, more precisely. A locked step says what unlocks it and shows
- * its content read-only (inert): nothing to do there yet. What a frame
+ * it itself, more precisely. A locked step is an empty state (what unlocks
+ * it, a button to go there), its content hidden; a struck one shows its
+ * content read-only (inert). What a frame
  * adds around every step goes in the slots, never in `children`: the
  * blockers reported (`blockers`, « Lever le blocage ») and the noted
  * informations (`notes`) stay usable on a locked step.
@@ -97,6 +99,9 @@ export function StepPanel({
     slots.lead && !struck && (!locked || step.actor?.viewer)
       ? slots.lead
       : null;
+  // Locked with something to wait for: the empty state alone, the step's
+  // content hidden until it opens.
+  const closed = locked && missing.length > 0;
   const waits =
     !locked && ["current", "waiting", "rework"].includes(step.status);
   return (
@@ -125,33 +130,37 @@ export function StepPanel({
             </section>
           </>
         )}
-        {locked && missing.length > 0 && (
-          <ToneCallout
-            tone="info"
-            icon={<IconLock />}
-            as={links.length > 0 ? "div" : "p"}
-            contentClassName="flex flex-col gap-3"
-          >
-            <span>{blockedLabel(missing.join(", "))}</span>
-            {links.length > 0 && (
-              <span className="flex flex-wrap gap-2">
-                {links.map((link) => (
-                  <ViewLink
-                    key={link.href}
-                    href={link.href}
-                    // A long label wraps at 390 px, never wider than the
-                    // page (audit du Juridique du 04/12/2026, B4).
-                    className={cn(
-                      buttonVariants({ variant: "outline", size: "sm" }),
-                      "h-auto min-h-8 max-w-full shrink py-1.5 text-left whitespace-normal",
-                    )}
-                  >
-                    {link.label}
-                  </ViewLink>
-                ))}
-              </span>
-            )}
-          </ToneCallout>
+        {closed && (
+          // A locked step is an empty state, nothing greyed out under it
+          // (Sacha, 17/12/2026: « avoir des informations disable te sert
+          // pas à grand-chose »): what unlocks it, the first place to go as
+          // the main button, the others as secondary ones.
+          <EmptyState
+            icon={IconLock}
+            title={blockedLabel(missing.join(", "))}
+            action={
+              links.length > 0 && (
+                <span className="flex flex-wrap justify-center gap-2">
+                  {links.map((link, i) => (
+                    <ViewLink
+                      key={link.href}
+                      href={link.href}
+                      // A long label wraps at 390 px, never wider than the
+                      // page (audit du Juridique du 04/12/2026, B4).
+                      className={cn(
+                        buttonVariants({
+                          variant: i === 0 ? "default" : "outline",
+                        }),
+                        "h-auto min-h-9 max-w-full shrink py-1.5 whitespace-normal",
+                      )}
+                    >
+                      {link.label}
+                    </ViewLink>
+                  ))}
+                </span>
+              )
+            }
+          />
         )}
         {struck && (
           <ToneCallout tone="neutral">{step.summary ?? t.obsolete}</ToneCallout>
@@ -161,6 +170,7 @@ export function StepPanel({
         {slots.review}
         {slots.po}
         {children &&
+          !closed &&
           (readOnly ? (
             // Readable, never actionable (VISION-UX § 4); what only repeats
             // the « Se débloque quand … » above hides there

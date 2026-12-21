@@ -89,6 +89,13 @@ export function SheetFieldRow({
           <>
             <Button
               size="sm"
+              variant="outline"
+              onClick={() => setEditing(false)}
+            >
+              {t.cancel}
+            </Button>
+            <Button
+              size="sm"
               disabled={pending}
               aria-busy={pending}
               onClick={() =>
@@ -103,9 +110,6 @@ export function SheetFieldRow({
               }
             >
               {t.save}
-            </Button>
-            <Button size="sm" variant="ghost" onClick={() => setEditing(false)}>
-              {t.cancel}
             </Button>
           </>
         }

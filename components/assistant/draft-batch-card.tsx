@@ -137,10 +137,7 @@ export function DraftBatchCard({ items }: { items: Item[] }) {
           {t.open} : {link.label}
         </Link>
       ) : (
-        <div className="flex flex-wrap items-center gap-2">
-          <Button size="sm" disabled={pending} onClick={validate}>
-            {t.batch.validate}
-          </Button>
+        <div className="flex flex-wrap items-center justify-end gap-2">
           <Button
             size="sm"
             variant="outline"
@@ -148,6 +145,9 @@ export function DraftBatchCard({ items }: { items: Item[] }) {
             onClick={() => review(toolCallId, proposal)}
           >
             {t.batch.edit}
+          </Button>
+          <Button size="sm" disabled={pending} onClick={validate}>
+            {t.batch.validate}
           </Button>
         </div>
       )}

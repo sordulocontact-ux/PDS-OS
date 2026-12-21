@@ -104,12 +104,12 @@ export function DictationPanel<P>({
           className="grid gap-2 rounded-lg border border-[color:var(--border-strong)] bg-card p-3"
         >
           <p className="text-sm">{t.errors[phase.error]}</p>
-          <div className="flex flex-wrap gap-2">
+          <div className="flex flex-wrap justify-end gap-2">
+            <Button size="sm" variant="outline" onClick={dictation.reset}>
+              {t.cancel}
+            </Button>
             <Button size="sm" onClick={dictation.start}>
               {t.retry}
-            </Button>
-            <Button size="sm" variant="ghost" onClick={dictation.reset}>
-              {t.cancel}
             </Button>
           </div>
         </div>

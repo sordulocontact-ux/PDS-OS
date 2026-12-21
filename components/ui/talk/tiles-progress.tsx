@@ -63,7 +63,7 @@ export function TilesProgress({
                       type="button"
                       onClick={() => onGo(x.key)}
                       aria-label={`${label(i + 1, list.length)} : ${x.topic}`}
-                      className="group/seg flex h-4 w-full cursor-pointer items-center rounded-sm outline-none focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-[var(--selection)]"
+                      className="group/seg -my-3 flex h-10 w-full cursor-pointer items-center rounded-sm outline-none focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-[var(--selection)]"
                     >
                       {bar}
                     </button>
@@ -79,7 +79,7 @@ export function TilesProgress({
                 aria-label={
                   here ? `${label(i + 1, list.length)} : ${x.topic}` : undefined
                 }
-                className="flex h-4 w-full items-center"
+                className="-my-3 flex h-10 w-full items-center"
               >
                 {bar}
               </span>

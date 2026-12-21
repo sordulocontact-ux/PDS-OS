@@ -136,18 +136,18 @@ function MergeForm({
           />
         </FieldFrame>
       </FormRows>
-      {/* The main button first, on the left (DialogFormActions); disabled
+      {/* « Annuler » then the main button, on the right (DialogFormActions); disabled
           while the words or the place are missing, which it cannot say. */}
-      <div className="flex flex-col gap-2 sm:flex-row sm:flex-wrap sm:items-center">
+      <div className="flex flex-col-reverse gap-2 sm:flex-row sm:flex-wrap sm:items-center sm:justify-end">
+        <Button type="button" variant="outline" size="lg" onClick={onCancel}>
+          {fr.conceptionIntents.consolidation.cancel}
+        </Button>
         <Button
           type="submit"
           size="lg"
           disabled={pending || !value.trim() || !target}
         >
           {pending ? t.submitting : t.submit}
-        </Button>
-        <Button type="button" variant="outline" size="lg" onClick={onCancel}>
-          {fr.conceptionIntents.consolidation.cancel}
         </Button>
       </div>
     </form>

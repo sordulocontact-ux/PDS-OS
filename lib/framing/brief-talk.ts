@@ -9,7 +9,12 @@
 // Master); their line still reads in the Brief when it has a value.
 // Client-safe.
 
-import type { TalkKind, TalkQuestion, TalkValue } from "@/lib/brief-talk/types";
+import type {
+  TalkKind,
+  TalkOptionIcon,
+  TalkQuestion,
+  TalkValue,
+} from "@/lib/brief-talk/types";
 import type {
   BriefField,
   BriefFieldKey,
@@ -73,6 +78,10 @@ export const PASS_KEY: Record<FramingTalkKey, string> = {
 
 // What can be due before a date; never « Sortie »: the release date is its
 // own question, and a deadline copying it would not follow it once changed.
+// One icon per `talkWords.framing.priorities` entry, in the same order
+// (date, budget, quality).
+const PRIORITY_ICONS: TalkOptionIcon[] = ["calendar", "money", "star"];
+
 const DEADLINE_KINDS = ["master_final", "delivery", "promotion"];
 
 function valueOf(f: BriefField, none: boolean): TalkValue | null {
@@ -120,7 +129,11 @@ function optionsOf(f: BriefField) {
   if (e.kind === "member")
     return e.options.map((m) => ({ value: m.personId, label: m.name }));
   if (f.key === "main_priority")
-    return w.priorities.map((p) => ({ value: p, label: p }));
+    return w.priorities.map((p, i) => ({
+      value: p,
+      label: p,
+      icon: PRIORITY_ICONS[i],
+    }));
   if (f.key === "deadlines")
     return DEADLINE_KINDS.map((k) => ({
       value: k,

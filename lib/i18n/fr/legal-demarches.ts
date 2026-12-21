@@ -61,7 +61,6 @@ export const legalDemarches = {
     // « Non, pas encore », one screen: the name (optional, no « * »), the
     // audio (required), its state, then one button.
     nameLabel: "Nom du titre",
-    nameHint: "Sans nom, le titre reste « à nommer ».",
     audioLabel: "Audio du titre",
     stateLabel: "État de l'audio",
     replace: "Remplacer le fichier",
@@ -556,11 +555,6 @@ export const legalDemarches = {
     accord: "Accord",
     fiche: "Fiche de renseignements",
     contract: "Contrat",
-    // The contract not drafted yet: one line, never an empty document.
-    contractLater: "Le contrat se prépare dès que sa fiche est validée.",
-    contractTemplate: "Le contrat se prépare dès qu'un modèle est choisi.",
-    contractTemplatePending:
-      "Le contrat se prépare dès que le modèle est validé.",
     templateSection: "Modèle de contrat",
     change: "Changer l'accord",
     // The contract as a document (lot 3).
@@ -573,8 +567,6 @@ export const legalDemarches = {
       source ? `${label} manque · ${source}` : `${label} manque`,
     menu: (name: string) => `Actions pour ${name}`,
     owner: "Changer le responsable ou l'échéance",
-    contractAwaiting:
-      "Le contrat se prépare dès que l'accord du deal est signé.",
     noContract: "Pas de contrat prévu.",
     // An agreement still to decide (a dossier confirmed before 04/12).
     toDecide: "À décider",
@@ -610,9 +602,14 @@ export const legalDemarches = {
       template
         ? `Décidé à la Confirmation · modèle « ${template} »`
         : "Décidé à la Confirmation",
-    ficheDone: (day: string) => `Fiche validée le ${day}`,
-    ficheShow: "Voir la fiche",
-    ficheHide: "Masquer la fiche",
-    toDecideLine: "Accord à décider",
+    // The Contrat card's pill before its text exists (Sacha, 17/12/2026).
+    contractBadge: {
+      later: "Après la fiche",
+      template: "Modèle à choisir",
+      templatePending: "Modèle à valider",
+      awaiting: "Après l'accord du deal",
+      toDecide: "À décider",
+      noDeal: "Pas de contrat",
+    },
   },
 } as const;

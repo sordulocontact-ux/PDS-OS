@@ -219,6 +219,11 @@ export const NOTIFICATION_KINDS = [
   // 18/11/2026): to the project's owner, « Titres et artistes ».
   "participation_confirmed",
   "participation_declined",
+  // A Cadrage decision the Brief de sortie's owner asks to correct
+  // (20261216170101): to the direction, then its answer to the author.
+  "framing_correction_requested",
+  "framing_correction_accepted",
+  "framing_correction_refused",
 ] as const;
 export type NotificationKind = (typeof NOTIFICATION_KINDS)[number];
 
@@ -368,6 +373,12 @@ export function notificationHref(
   if (kind === "call_invited" && subjectId)
     return routes.projectCall(projectId, subjectId);
   if (kind === "brief_approved") return routes.projectFramingBrief(projectId);
+  // A correction of a Cadrage decision: the direction answers on the Brief
+  // de cadrage; its author reads the answer on the Brief de sortie's recap.
+  if (kind === "framing_correction_requested")
+    return `${routes.projectFramingBrief(projectId)}#corrections`;
+  if (kind.startsWith("framing_correction_"))
+    return `${routes.projectStrategyBrief(projectId)}&cadrage=1`;
   // A fiche received: the project's Fiches de renseignements.
   if (kind === "legal_form_received")
     return routes.projectLegalStep(projectId, "forms");

@@ -139,16 +139,16 @@ export function DirectionAnswerForm({
         </div>
       ))}
       {error && <FormMessage kind="error">{error}</FormMessage>}
-      <div className="flex flex-wrap gap-2">
-        <Button disabled={pending} onClick={send}>
-          {t.send}
-        </Button>
+      <div className="flex flex-wrap justify-end gap-2">
         <Button
           variant="outline"
           disabled={pending}
           onClick={() => setItems(null)}
         >
           {t.back}
+        </Button>
+        <Button disabled={pending} onClick={send}>
+          {t.send}
         </Button>
       </div>
     </div>

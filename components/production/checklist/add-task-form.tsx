@@ -91,7 +91,15 @@ export function AddTaskForm({
         />
       </div>
       {error && <FormMessage kind="error">{error}</FormMessage>}
-      <div className="flex flex-wrap gap-2">
+      <div className="flex flex-wrap justify-end gap-2">
+        <Button
+          type="button"
+          variant="outline"
+          size="sm"
+          onClick={() => setOpen(false)}
+        >
+          {fr.dialogs.cancel}
+        </Button>
         <Button
           type="submit"
           size="sm"
@@ -99,14 +107,6 @@ export function AddTaskForm({
           aria-busy={pending || undefined}
         >
           {t.submit}
-        </Button>
-        <Button
-          type="button"
-          variant="ghost"
-          size="sm"
-          onClick={() => setOpen(false)}
-        >
-          {fr.dialogs.cancel}
         </Button>
       </div>
     </form>

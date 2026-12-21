@@ -119,7 +119,15 @@ export function DictationReview({
         })}
       </ul>
 
-      <div className="flex flex-wrap gap-2">
+      <div className="flex flex-wrap justify-end gap-2">
+        <Button
+          variant="outline"
+          className="mr-auto"
+          disabled={pending}
+          onClick={onDiscard}
+        >
+          {t.discard}
+        </Button>
         <Button
           disabled={pending || kept.size === 0}
           onClick={() =>
@@ -127,9 +135,6 @@ export function DictationReview({
           }
         >
           {pending ? t.applying : t.apply(kept.size)}
-        </Button>
-        <Button variant="ghost" disabled={pending} onClick={onDiscard}>
-          {t.discard}
         </Button>
       </div>
     </section>

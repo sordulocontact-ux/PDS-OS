@@ -29,6 +29,7 @@ import type { RecordRights } from "@/lib/archive/types";
 import { cn } from "@/lib/utils";
 import { routes } from "@/lib/auth/redirects";
 import { network } from "@/lib/i18n/fr/network";
+import { socialLinksOf } from "@/lib/network/socials";
 import { records } from "@/lib/i18n/fr/records";
 import type { NetworkListOption } from "@/lib/network/lists-types";
 import {
@@ -43,6 +44,35 @@ const fr = { network, records };
 // sheet).
 const CELL_LINK =
   "relative z-10 block max-w-48 truncate outline-none hover:underline focus-visible:underline";
+
+// One column per account; a link is absent when the contact has none.
+const SOCIAL_COLUMNS = [
+  {
+    network: "tiktok" as const,
+    link: (c: NetworkContactRow) => socialLink(c, "tiktok"),
+  },
+  {
+    network: "instagram" as const,
+    link: (c: NetworkContactRow) => socialLink(c, "instagram"),
+  },
+  {
+    network: "spotify" as const,
+    link: (c: NetworkContactRow) => socialLink(c, "spotify"),
+  },
+  {
+    network: "deezer" as const,
+    link: (c: NetworkContactRow) => socialLink(c, "deezer"),
+  },
+];
+
+function socialLink(
+  contact: NetworkContactRow,
+  network: "tiktok" | "instagram" | "spotify" | "deezer",
+) {
+  return (
+    socialLinksOf(contact).find((link) => link.network === network) ?? null
+  );
+}
 
 // The network, by name: a person or an organization (its icon), what it
 // does, how to reach it; the row opens its side sheet (ContactSheet, after
@@ -74,6 +104,9 @@ export function NetworkTable({
         {/* One fact a column (after Accordee, Sacha 24/11/2026); no column
             takes the rest: the width is shared evenly (Sacha, 29/10). */}
         <DataTableHead icon="contact">{t.columns.name}</DataTableHead>
+        <DataTableHead icon="organization" hideBelow="md">
+          {t.columns.organization}
+        </DataTableHead>
         <DataTableHead icon="role" hideBelow="md">
           {t.columns.roles}
         </DataTableHead>
@@ -89,6 +122,11 @@ export function NetworkTable({
         <DataTableHead icon="phone" hideBelow="xl">
           {t.columns.phone}
         </DataTableHead>
+        {SOCIAL_COLUMNS.map((c) => (
+          <DataTableHead key={c.network} icon="link" hideBelow="2xl">
+            {t.columns[c.network]}
+          </DataTableHead>
+        ))}
         <DataTableHead icon="city" hideBelow="2xl">
           {t.columns.city}
         </DataTableHead>
@@ -136,17 +174,12 @@ export function NetworkTable({
                     <span className="md:hidden">
                       {rolesText(contact.roles)}
                     </span>
-                    {/* Where it belongs; a spotted artist without one, its
-                        TikTok. Person or organization: the tabs and the
-                        icon say it. */}
-                    <span className="hidden md:inline">
-                      {contact.parentName
-                        ? t.memberOf(contact.parentName)
-                        : contact.tiktok && `@${contact.tiktok}`}
-                    </span>
                   </>
                 }
               />
+            </DataTableCell>
+            <DataTableCell hideBelow="md">
+              <DataTableText>{contact.parentName || EMPTY_CELL}</DataTableText>
             </DataTableCell>
             <DataTableCell hideBelow="md">
               <DataTableText>
@@ -184,6 +217,25 @@ export function NetworkTable({
                 EMPTY_CELL
               )}
             </DataTableCell>
+            {SOCIAL_COLUMNS.map((c) => {
+              const link = c.link(contact);
+              return (
+                <DataTableCell key={c.network} hideBelow="2xl">
+                  {link ? (
+                    <a
+                      href={link.url}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      className={CELL_LINK}
+                    >
+                      {link.label ?? t.columns[c.network]}
+                    </a>
+                  ) : (
+                    EMPTY_CELL
+                  )}
+                </DataTableCell>
+              );
+            })}
             <DataTableCell hideBelow="2xl">
               {contact.city ?? EMPTY_CELL}
             </DataTableCell>

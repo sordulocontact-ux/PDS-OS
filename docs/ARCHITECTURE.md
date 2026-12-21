@@ -1247,6 +1247,12 @@ s'afficher sans chargement.
   pas la frontière (la vue reste, rafraîchie sur place). Exception voulue : l'entrée dans une
   fiche (`[projectId]`, `[artistId]`, `[masterId]`…) lit l'enregistrement **avant** tout
   squelette, pour un vrai 404 ; le préchargement des liens la rend d'ordinaire immédiate.
+  Exception inverse (17/12) : passer d'une personne à l'autre dans « Accords » du Juridique ne
+  doit **pas** montrer de squelette. Sous l'attrape-tout `legal/[[...step]]`, chaque personne
+  recréait la frontière de `legal/loading.tsx` (frise et cartes comprises) ; d'où le dossier
+  `legal/accords/[[...ref]]` (même page, rendue par celle du Juridique) sans `loading.tsx` :
+  l'ancienne page reste, `CardTabs` marque la carte choisie et estompe le détail
+  (`data-pending`) jusqu'à l'arrivée de la nouvelle.
 - **Streaming** : accueil et Travail affichent l'en-tête tout de suite, le contenu arrive
   derrière un `<Suspense>` (`HomeFeed`, `WorkList`).
 - **Pas de cascade** : une page lance l'accès, l'enregistrement et ses données en un seul
@@ -4358,6 +4364,16 @@ choisit ce qui est utile et le **transmet** avec une priorité à l'équipe qui 
 
 ## 8 quinquies. Réseau, contrats, versions de fichiers, bibliothèque globale
 
+**Chaque artiste a son contact au Réseau** (Sacha, 17/12/2026 ; `…20261217100101_artist_network_contact.sql`, test
+`artist-network-contact.test.sql`) : à la création d'un artiste (ou à son retour d'archive), `artist_network_contact`
+relie le contact du même nom s'il est seul, non relié et non privé, sinon crée un contact personne au nom de l'artiste,
+rôle « artist » ; les artistes existants rattrapés (40 sur 58 en local). Un doublon de nom différent (nom civil) reste à
+fusionner à la main. Le choix d'une personne (`listNetworkPeople`) montre le nom d'artiste en titre et le nom du contact
+dans le détail : trouvé par l'un ou l'autre. **Une seule photo** (`lib/network/artist-picture.ts`) : un contact relié
+affiche la photo de l'artiste (déposée, sinon Deezer), lue sans copie ; sa photo à lui seulement si l'artiste n'en a
+pas ; une photo déposée depuis la fiche du Réseau devient aussi celle de l'artiste (droits `manage_catalog`).
+Questions sur les sons : les personnes du son (artiste principal, invités, crédits) sont proposées avant toute saisie.
+
 **Contacts privés** (BIZ 8, 12/11/2026) : l'identité d'un contact reste lue par tous ; les coordonnées et
 les échanges d'un contact privé ne sont lus que par sa propriétaire, la direction et les lecteurs d'un deal
 où il est partagé. Détail et chemins touchés : § 8 quaterdecies.
@@ -4762,6 +4778,27 @@ qui suit le décrit pour l'historique quand il en parle.
     (DEP / DR) est repliée en bas ; « Confirmée par tous » est un `StatusBadge`, plus un bandeau.
     Les rôles disent « Paroles », « Musique », « Paroles et musique », « Arrangement », y compris
     sur la page publique `/s`.
+  - *Une liste d'ayants droit* (proto « Proposé v3 », validé par Sacha le 17/12/2026 ; **remplace** les
+    sections de la *Répartition guidée* ci-dessous, aucun changement de stockage) : `SplitEditor` = « Qui a créé
+    « titre » ? » avec « Ajouter une personne » à droite (`AddHolder` : `PersonPickerField` sur
+    `listSplitPeople`, crédités du titre d'abord, posée à « Ajouter »), une carte par créateur (`CreatorRow` :
+    puces « Paroles » / « Musique » multi-choix → rôle par `roleOfChips`, l'adaptateur et l'arrangeur gardés
+    tant que leur côté reste seul ; « Éditeur » = `OptionSelect` PDS Éditions / éditeurs du Réseau / « Sans
+    éditeur » + « Nouvel éditeur dans le Réseau » ; part ; « ⋯ » : coédition par PDS Éditions, « Retirer de la
+    répartition »), les créateurs d'un même éditeur dans la même carte et l'éditeur **une fois** dessous, en
+    retrait (`groupHolders` / `publisherKeysOf`, `lib/legal/splits/holders.ts`, `HolderGroup`) ; total en grand
+    (`SplitTotal` : « Reste X % à répartir » / « 100 %, c'est complet » / « X % de trop », `SplitBar one` d'une
+    seule encre, rouge au-delà de 100 %, « Créateurs · Éditeurs ») ; « Annuler », « Enregistrer en brouillon »,
+    « Envoyer pour confirmation » (`useSplitSubmit` : `saveSplitDraft` renvoie l'id de la version, puis
+    `proposeSplit` ; à l'envoi, total < 100 % = manque `send.under` avant tout appel). Lecture (`SplitHolders`,
+    `SplitPanel`) : la même liste, la pastille de réponse de chacun sauf PDS Éditions, « Modifier la
+    répartition » tant que la version est ouverte (principal si contestée). Pas de couleur par ayant droit
+    (Sacha : « nous on a pas de couleur ») : initiales neutres, barre à l'encre de sélection.
+    **Instrumental déduit** : plus de case dans la Répartition. Un titre dont personne n'a « Paroles » est
+    instrumental (`isInstrumental`) ; `draftErrors` n'exige plus d'auteur des paroles (seulement quelqu'un à la
+    musique). La Répartition ne lit ni n'écrit plus `masters.instrumental` (colonne gardée, sans migration) :
+    elle reste la case des crédits du titre au Catalogue, lue par le bloc « Titres » (`titleCreditsState`).
+    Ni la SACEM ni le bulletin ne la lisaient (`v_has_author`, `hasSongwriter` : un auteur seulement s'il y en a un).
   - *Lot 5, répartition* (JUR-01, migration `20261024000301_split_publishers`, test pgTAP
     `legal-split-publishers`) : trois sections distinctes dans l'éditeur (`SplitEditor`) —
     « Qui a créé quoi » (créateurs, rôle `author_composer` pour paroles et musique),
@@ -7567,7 +7604,7 @@ Brief relu → « Envoyer à ». Ce qui remplace « La Planche n'est rendue qu'�
   Planche écrit par ses propres gestes. À l'arrivée, elle compte comme répondue si les champs le sont déjà, que la règle
   tient et que toute action est placée ; sinon elle reste la question courante tant qu'on n'a pas fait « Continuer »
   (`planningDone`, état de la visite) : la placer n'avance pas la conversation sous la personne.
-- **Moteur partagé, ajouts facultatifs seulement** : `screens` de `BriefTalk` (`TalkScreen` : `body`, `wide`, `check`,
+- **Moteur partagé, ajouts facultatifs seulement** : `screens` de `BriefTalk` (`TalkScreen` : `body`, ~~`wide`~~ (17/12), `check`,
   `onContinue`, tuiles uniquement) rendu par `TilesQuestion` (prop `screen` : la barre, le titre et la rangée restent, le
   contenu remplace les réponses, aucune touche d'écran pour ne pas capter celles du panneau de la Planche) ; `wide` =
   le contenu seul à la largeur de la page (`BriefTalkTiles` est un `@container`, le contenu prend `100cqw` et une marge
@@ -7576,6 +7613,29 @@ Brief relu → « Envoyer à ». Ce qui remplace « La Planche n'est rendue qu'�
 - **Page ouverte en haut** : `frameOnOpen` ne vaut que `Boolean(lead)` et l'écran d'ouverture d'un brief non cadré n'est
   pas focalisé (`focus` faux de `TilesQuestion`) ; le Cadrage (`tall`) ne change pas.
 - `BriefView` passe la Planche (`planche`) en question et `BriefSend` + export seuls en `after`.
+
+**Colonne de 768 px, « Démarrer » en premier écran, plus de frise (17/12/2026, Sacha).** Ce qui remplace `wide` ci-dessus :
+- **Colonne** : `BriefTalkTiles` rend tous ses écrans dans `max-w-3xl` (Cadrage compris) ; la Planche du rétroplanning
+  est à la largeur de la colonne. ~~`TalkScreen.wide`~~, le `@container` et le `100cqw` sont supprimés.
+- **Barre commune** : `tilesBar` (`components/ui/talk/tiles-bar.tsx`) construit les segments une fois pour tous les
+  écrans : les questions (le Cadrage, inchangé) et, quand le brief a des écrans à lui, `OPENING_KEY` (« Démarrer »),
+  `DECIDED_KEY` (« Décidé au Cadrage », fait dès qu'on l'a quitté) et `RECAP_KEY` (« Ce que PO a compris », s'il y en
+  a). Tant que l'ouverture n'est pas faite, aucun autre segment ne s'ouvre. `TilesQuestion`, `TilesDecided` et
+  `TilesRecap` reçoivent leur barre (`bar`).
+- **Ouverture** : prop `opening` de `BriefTalk` (`TalkOpening` : `topic`, `title`, `done`, `shown`, `body`, tuiles
+  seulement), rendue par `TilesOpening` : seul écran tant que `done` est faux, sinon rouverte par son segment ou à
+  l'arrivée (`shown` = `?etape=demarrer`), avec « Continuer » ; `useTalkOpeningClose` donne ce « Continuer » au contenu
+  (la tuile « Commencer directement » déjà choisie).
+- **Stratégie** : `done` = l'étape « Démarrer » du parcours (`strategyJourney` : `strategy_workspaces`, un échange dont le
+  compte rendu existe, ou au-delà), rien de nouveau en base. `strategyStartOpening` (`components/strategy/steps/start-page.tsx`)
+  rend, pour la responsable qui écrit, l'échange s'il existe (`StrategyExchange` tel quel, sans les liens vers le Brief :
+  « Continuer » les remplace) sinon `StrategyStartWays tiles` (`startStrategyDirect`, `CallPrepForm` inchangés). La page
+  (`marketing/strategie/page.tsx`) passe par `BriefView` dès que la responsable écrit (`canEdit`, plan lancé, Brief ni
+  envoyé ni validé), `StrategyStepFrame` sur l'étape « start » tant qu'elle n'est pas faite (sinon `StepPanel` rendrait
+  le Brief inerte). **Cas gardés tels quels** : la direction, une lecture seule, un Brief envoyé ou validé, un plan pas
+  encore lancé lisent toujours la page « Démarrer » à part (`?etape=demarrer`, `StrategyStartBody`) ; sans frise, on
+  n'y arrive plus que par cette adresse, les liens « Maintenant » et Travail. `StrategyStepFrame` ne dessine plus de
+  frise (`ObjectPage.frieze` facultative) ; ~~`marketingStrategy.frieze`~~ retiré.
 
 **Sorte d'une action : échéance, lancement, période (12/12/2026, Ibé 09/12 D11, décision de Sacha du 11/12).**
 Colonnes `timing_kind` (`deadline` / `launch` / `period`, nulle = la sorte par défaut de son type) et
@@ -10364,8 +10424,11 @@ clés VAPID et `PUSH_CLAIM_SECRET` (≥ 32 car., même valeur que le secret Vaul
 - **Un état figé se garde en RLS, pas seulement dans l'action.** Un client authentifié
   appelle PostgREST directement : le Cadrage validé restait modifiable tant que seul
   `lib/framing/` refusait (`framing_is_editable`, `…001101`).
-- Docker Desktop est installé mais son CLI n'est pas dans le PATH : préfixer
-  `PATH="/Applications/Docker.app/Contents/Resources/bin:$PATH"` pour `supabase`.
+- **Docker = OrbStack depuis le 17/12/2026** (Docker Desktop faisait ramer le Mac) : contexte
+  `docker context use orbstack`, CLI `docker` dans le PATH. Démarrer la stack avec **`pnpm db:start`**
+  (sans Studio, imgproxy, vector, logflare, edge-runtime, supavisor, postgres-meta : inutiles à l'app
+  et très gourmands) ; `supabase stop` quand on ne code pas ; `migration up --local` plutôt que
+  `db reset` (489 migrations à rejouer).
 - Une seule stack Supabase à la fois (le repo `po` d'Ibé utilise les mêmes ports).
 - `AGENTS.md` est réécrit par `next dev` : ne pas le supprimer (sinon il écrase `CLAUDE.md`).
 - Next 16 : `proxy.ts` remplace le middleware ; sa doc est dans `node_modules/next/dist/docs/`.

@@ -61,7 +61,14 @@ export function IdentityNowActions({
 
   return (
     <div className="flex flex-col gap-2">
-      <div className="flex flex-wrap gap-2">
+      <div className="flex flex-wrap justify-end gap-2">
+        <Button
+          variant="outline"
+          disabled={pending}
+          onClick={() => setRefusing(true)}
+        >
+          {t.now.refuse}
+        </Button>
         <Button
           disabled={pending}
           aria-busy={pending || undefined}
@@ -77,13 +84,6 @@ export function IdentityNowActions({
           }
         >
           {t.now.approve(number)}
-        </Button>
-        <Button
-          variant="outline"
-          disabled={pending}
-          onClick={() => setRefusing(true)}
-        >
-          {t.now.refuse}
         </Button>
       </div>
       {error && <FormMessage kind="error">{error}</FormMessage>}
