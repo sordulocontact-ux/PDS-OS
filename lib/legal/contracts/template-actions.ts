@@ -103,6 +103,14 @@ export async function createContractTemplate(
     }
     await schedulePendingPushes();
     revalidatePath(routes.projectLegal(request.projectId), "layout");
+  } else if (templateId) {
+    // Made from the library: whoever validates is told too (B2, Ibé's demo).
+    // The model exists either way: a failure here is only logged.
+    const { error: told } = await supabase.rpc("announce_contract_template", {
+      p_template_id: templateId,
+    });
+    if (told) console.error("createContractTemplate announce:", told.message);
+    else await schedulePendingPushes();
   }
   revalidatePath(routes.contractTemplates);
   revalidatePath(routes.contracts);

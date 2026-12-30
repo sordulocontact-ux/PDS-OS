@@ -26279,6 +26279,10 @@ export type Database = {
         }
         Returns: string
       }
+      announce_contract_template: {
+        Args: { p_template_id: string }
+        Returns: undefined
+      }
       create_contract_template: {
         Args: {
           p_body: string

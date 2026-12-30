@@ -27,7 +27,7 @@ export const libraryFilesTopics: GuideTopic[] = [
       "Vues : Tous, En préparation, À valider, À signer, Signés, Résiliés.",
       "Parcours : en préparation, soumis, validé par le business manager (ou modifications demandées avec un commentaire), envoyé pour signature, signé avec sa date, éventuellement résilié. La direction peut aussi valider : elle supervise. Signer pour PDS reste la direction.",
       "Un contrat est figé pendant sa relecture et une fois résilié. « Expiré » est calculé : un contrat signé dont la date de fin est passée.",
-      "Un modèle se lit comme un document : son texte tel quel, chaque valeur à remplir montrée comme un blanc avec ce qui y va (« Nom civil »), et « Voir le PDF ». Le business manager le valide ou le refuse avec sa raison.",
+      "Un modèle se lit comme un document : son texte tel quel, chaque valeur à remplir montrée comme un blanc avec ce qui y va (« Nom civil »), et « Voir le PDF ». Un nouveau modèle prévient par une notification ceux qui valident les contrats : le business manager le valide ou le refuse avec sa raison. Une fois validé, il est proposé dans le Juridique de tous les projets.",
       "Un modèle ne se modifie pas dans PDS OS : « Modifier » ouvre son document source ; une fois corrigé, il s'importe en nouvelle version (« ⋯ › Nouvelle version »), à valider à son tour. Un modèle validé ne change jamais. Les contrats d'un projet se génèrent depuis les modèles dans son Juridique.",
       "Un modèle est en français ou en anglais, dit à son import. Un contrat est dans la langue de son modèle : pour un artiste anglais, on choisit le modèle en anglais dans les contrats à prévoir du Juridique.",
       "PO n'écrit ni modèle ni clause, et ne traduit jamais un contrat.",

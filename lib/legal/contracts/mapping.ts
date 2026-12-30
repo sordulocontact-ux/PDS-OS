@@ -191,11 +191,20 @@ export function agreementRows(input: MappingInput): AgreementRow[] {
       : null;
     // Choosing the template chooses the contract's language (Ibé,
     // 18/11/2026): an English one says so, and French comes first, so the
-    // template proposed stays a French one unless only English fits.
+    // template proposed stays a French one unless only English fits. A guest
+    // in featuring: a participation's template before an assignment that is
+    // also a performer's (demo to Ibé, 12/2026).
+    const nature = proposedNature({
+      ...person,
+      featuring: person.performer?.featuring === true,
+    });
+    const fits = (t: ContractTemplate) =>
+      Number(natureOfContractType(t.type) === nature);
     const compatible = validated
       .filter((t) => overlap(t.roles, person.formRoles) > 0)
       .sort(
         (a, b) =>
+          fits(b) - fits(a) ||
           overlap(b.roles, person.formRoles) -
             overlap(a.roles, person.formRoles) ||
           Number(a.language === "en") - Number(b.language === "en"),

@@ -5011,3 +5011,13 @@ le négociateur le réécrit (`DealMemoSendButton`, partagé avec « Maintenant 
   les catégories à plusieurs personnes ; carte du bulletin centrée en `max-w-3xl`. En local, PDS Éditions
   est relié au contrat de co-édition de Karim Haddou (donnée de test, pas de migration).
 
+
+## Modèles de contrat : deux bugs de la démo à Ibé (30/12/2026, branche `pre-prod`)
+
+Origine : `docs/reunions/2026-12-21-ibe.md`, B1 et B2. Migration `20261230100101_contract_template_library_live.sql`
+(appliquée en local ; **à pousser en pré-prod et en prod avec le code**).
+- Un modèle validé (ou retiré) depuis la bibliothèque est proposé aussitôt dans le Juridique de tous les projets.
+- Pour un invité en featuring, le modèle de participation passe avant une cession prévue aussi pour un interprète.
+- « Nouveau modèle » depuis la bibliothèque prévient ceux qui valident les contrats (`announce_contract_template`,
+  une seule fois par modèle), sans nom de projet dans le texte.
+- Tests SQL : `legal-template-request-live` (14), et les quatre autres tests des modèles.

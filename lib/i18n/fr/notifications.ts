@@ -37,6 +37,9 @@ export const notifications = {
   pdsOs: "PDS OS",
   someone: "Quelqu'un",
   aProject: "un projet",
+  // A contract model made from the library, for no project.
+  libraryTemplate: (actor: string) =>
+    `${actor} vous demande de valider un modèle de contrat.`,
   texts: {
     project_transmitted: (actor: string, project: string) =>
       `${actor} vous transmet « ${project} ».`,

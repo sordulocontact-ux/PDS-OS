@@ -4641,8 +4641,12 @@ qui suit le décrit pour l'historique quand il en parle.
   personne est une étape à part de sa carte, même avant que son accord soit au plan (`templateAsks`,
   `askedTemplateState`) ; la nouvelle version part de la version refusée (`TemplateRequest.draft`). Un modèle demandé
   pour un projet fait bouger la version du projet (déclencheur `zz_project_live_request`, migration
-  `20261207180101`) : sans lui, les vues gardées gardaient « À valider » après un refus. Au lancement du plan, la
-  dépendance `fiches:<titre>` d'une répartition est gardée (`planItemPayload`). Vues gardées : `legal-context-12`,
+  `20261207180101`) : sans lui, les vues gardées gardaient « À valider » après un refus. **Un modèle de la
+  bibliothèque** validé, ou retiré une fois validé, fait bouger **tous les projets de l'organisation**
+  (`20261230100101`) : sans cela, le Juridique ne le proposait pas avant plusieurs minutes (démo à Ibé, décembre). Pour
+  un invité en featuring, un modèle de participation est proposé avant une cession (`compatible`, `mapping.ts`). Au
+  lancement du plan, la
+  dépendance `fiches:<titre>` d'une répartition est gardée (`planItemPayload`). Vues gardées : `legal-context-13`,
   `legal-12`, `journeys-19`.
 
 - **Un seul Dossier, simple et collectif (Sacha, 04/12/2026, « aligne le simple sur le collectif »)**.
@@ -6201,7 +6205,9 @@ Remplace l'étape « Suivi » et les pages de branche (`docs/projet-complet/lega
   contrats à prévoir crée le modèle puis le **demande** à la direction pour cette personne
   (`request_contract_template` : `contract_templates.requested_project_id`, `requested_key` =
   clé de la ligne, `requested_for` = nom ; auteur seulement, brouillon seulement ;
-  notification `legal_template_to_validate` à chaque membre `validate`). La direction le
+  notification `legal_template_to_validate` à chaque membre `validate_contracts` ; un modèle créé
+  depuis la bibliothèque, sans projet, les prévient aussi : `announce_contract_template`,
+  `20261230100101`). La direction le
   voit en tête du Plan d'action (`TemplateRequestCard` : `DocumentCard` du modèle, « S'applique
   à », valeurs repérées, `DecisionPanel` « Valider le modèle » / « Refuser le modèle » avec
   « Ce qui ne va pas * », `decideTemplateRequest` → `set_contract_template_status`) ; son

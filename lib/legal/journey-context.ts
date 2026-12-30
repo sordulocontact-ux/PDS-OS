@@ -73,7 +73,7 @@ async function validatorName(organizationId: string | null) {
  * like every page of the section. Read only: nothing is generated here.
  */
 export const legalJourneyContext = trackedCache(
-  byProjectVersion("legal-context-12", async (projectId: string) => {
+  byProjectVersion("legal-context-13", async (projectId: string) => {
     const [access, launched] = await allInOrder([
       requireApproved(),
       requireLaunchedProject(projectId),

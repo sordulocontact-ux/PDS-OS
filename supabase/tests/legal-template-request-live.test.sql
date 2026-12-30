@@ -1,7 +1,8 @@
 -- A contract model asked for a project moves that project's version when it is asked,
--- validated or refused (20261207180101). Run with `supabase test db`.
+-- validated or refused (20261207180101); a model of the library moves every project once
+-- validated, and is announced to whoever validates (20261230100101). Run with `supabase test db`.
 begin;
-select plan(5);
+select plan(14);
 
 create function pg_temp.new_user(p_email text) returns uuid language plpgsql as $$
 declare v_id uuid := gen_random_uuid();
@@ -85,11 +86,49 @@ select ok(pg_temp.version() > (select v::bigint from vars where k = 'v1'),
 -- 3. A model asked for no project moves none.
 insert into vars select 'v2', pg_temp.version()::text;
 select pg_temp.act_as(pg_temp.id_of('manager'));
-select public.create_contract_template(pg_temp.id_of('org'), null,
+insert into ids select 'free', public.create_contract_template(pg_temp.id_of('org'), null,
   'Modèle libre ' || pg_temp.tag(), 'other', array['musician'], null, 'Texte');
 reset role;
 select is(pg_temp.version(), (select v::bigint from vars where k = 'v2'),
   'a model of the library alone moves no project');
+
+-- 3 bis. It is announced to whoever validates, once, without a project.
+create function pg_temp.told() returns int language sql security definer as $$
+  select count(*)::int from public.notifications n
+    join public.accounts a on a.person_id = n.recipient_person_id
+   where a.id = pg_temp.id_of('director') and n.kind = 'legal_template_to_validate'
+     and n.subject_id = pg_temp.id_of('free') and n.project_id is null $$;
+grant execute on function pg_temp.told() to authenticated;
+select is(pg_temp.told(), 0, 'nobody is told by the creation alone');
+select pg_temp.act_as(pg_temp.id_of('director'));
+select throws_ok(format($$ select public.announce_contract_template(%L) $$, pg_temp.id_of('free')),
+  '42501', null, 'only its author announces a model');
+reset role;
+select pg_temp.act_as(pg_temp.id_of('manager'));
+select lives_ok(format($$ select public.announce_contract_template(%L) $$, pg_temp.id_of('free')),
+  'its author announces it');
+select public.announce_contract_template(pg_temp.id_of('free'));
+reset role;
+select is(pg_temp.told(), 1, 'the director is told, once');
+
+-- 3 ter. Validated, then withdrawn: the projects that may offer it are read again.
+select pg_temp.act_as(pg_temp.id_of('director'));
+select public.set_contract_template_status(pg_temp.id_of('free'), 'validated');
+reset role;
+select ok(pg_temp.version() > (select v::bigint from vars where k = 'v2'),
+  'validating a model of the library moves the projects');
+insert into vars select 'v3', pg_temp.version()::text;
+select pg_temp.act_as(pg_temp.id_of('manager'));
+select throws_ok(format($$ select public.announce_contract_template(%L) $$, pg_temp.id_of('free')),
+  'P0001', 'template_wrong_status', 'a validated model is not announced');
+select throws_ok(format($$ select public.announce_contract_template(%L) $$, pg_temp.id_of('template')),
+  'P0001', 'template_wrong_status', 'nor one asked for a project');
+select public.set_contract_template_status(pg_temp.id_of('free'), 'retired');
+reset role;
+select ok(pg_temp.version() > (select v::bigint from vars where k = 'v3'),
+  'withdrawing it moves them too');
+select ok(not has_function_privilege('anon',
+  'public.announce_contract_template(uuid)', 'execute'), 'never without an account');
 
 -- 4. Nobody runs the trigger's function by hand.
 select ok(not has_function_privilege('authenticated',

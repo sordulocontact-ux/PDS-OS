@@ -278,6 +278,9 @@ export function notificationText(
   // « Alizée Martin vous relance pour Nadia · PDS MIC #5. »
   if (about && (kind === "deal_withdrawn" || kind === "deal_nudged"))
     return t.deal[kind](actorName || t.someone, about.artist, about.title);
+  // A model made from the library is asked for no project.
+  if (kind === "legal_template_to_validate" && !projectTitle)
+    return t.libraryTemplate(actorName || t.someone);
   // A selection of artists has no project: its own name, else a plain text.
   const subject =
     kind === "selection_transmitted" ? projectTitle || "" : projectTitle;
