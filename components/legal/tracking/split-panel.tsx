@@ -54,6 +54,11 @@ export function SplitPanel({
         lines={lines}
         sent={sent}
         open={open}
+        fix={
+          sent || readOnly
+            ? undefined
+            : { masterId: split.masterId, note: draft?.note ?? "" }
+        }
       />
     </div>
   );
@@ -110,6 +115,11 @@ export function SplitPanel({
           projectId={projectId}
           target={target}
           title={split.title}
+          split={{
+            masterId: split.masterId,
+            note: draft?.note ?? "",
+            lines,
+          }}
         />
       </span>
       <span data-split-view className="contents">

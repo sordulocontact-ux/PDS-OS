@@ -94,15 +94,15 @@ insert into tokens select 'link', public.create_master_transmission(pg_temp.id_o
   '{"withoutStems": ["Sauvéé"], "withoutStemsReason": "Pistes envoyées à part"}'::jsonb);
 reset role;
 
--- The engineer takes the package with the estimate; the owner accepts both.
+-- The engineer takes the package; the owner notes both agreed rates.
 select pg_temp.as_anon();
 select public.take_master_transmission((select token from tokens where name = 'link'), null, null);
 select is(public.get_master_invoice((select token from tokens where name = 'link')), null,
           'no invoice before the master final');
 reset role;
 select pg_temp.act_as(pg_temp.id_of('owner'));
-select public.accept_master_rate(pg_temp.id_of('project'), 'mix');
-select public.accept_master_rate(pg_temp.id_of('project'), 'mastering');
+select public.agree_master_rate(pg_temp.id_of('project'), 'mix', 80000);
+select public.agree_master_rate(pg_temp.id_of('project'), 'mastering', 30000);
 select pg_temp.add_audio('mix1', 'mix');
 select pg_temp.add_audio('master1', 'master');
 reset role;

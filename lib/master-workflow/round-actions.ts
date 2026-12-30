@@ -21,7 +21,6 @@ import {
 import { emailTransmission } from "@/lib/master-workflow/transmission-email";
 import { ensureContactLink } from "@/lib/portal/ensure-contact-link";
 import { createClient } from "@/lib/supabase/server";
-import { formatAmount } from "@/lib/utils/money";
 import type { WriteResult } from "@/lib/utils/write-result";
 
 const t = fr.masterRound;
@@ -203,82 +202,40 @@ export async function remindEngineer(
     : { ok: false, error: t.email.failed };
 }
 
-/**
- * « Refuser » a proposed rate, with why (rule 6): the line goes back to
- * the Brief's estimate, the engineer reads the reason on their link and
- * proposes another amount (refuse_master_rate, the owner only).
- */
-export async function refuseRate(
+/** « Noter le tarif »: the amount agreed with the engineer is committed
+ * (agree_master_rate, the owner only). */
+export async function agreeRate(
   projectId: string,
   stage: string,
-  reason: string,
+  cents: number,
 ): Promise<WriteResult> {
   const input = z
     .object({
       projectId: z.uuid(),
       stage: stageSchema,
-      reason: z.string().trim().min(1).max(1000),
+      cents: z.number().int().positive().max(100_000_000),
     })
-    .safeParse({ projectId, stage, reason });
+    .safeParse({ projectId, stage, cents });
   await requireApproved();
-  if (!input.success) return { ok: false, error: fr.dialogs.reasonRequired };
+  if (!input.success) return { ok: false, error: t.rate.errors.amount };
   const v = input.data;
-  return withOutcome(v.projectId, ["master"], t.rate.refused, async () => {
+  return withOutcome(v.projectId, ["master"], t.rate.noted, async () => {
     const supabase = await createClient();
-    const { error } = await supabase.rpc("refuse_master_rate", {
+    const { error } = await supabase.rpc("agree_master_rate", {
       p_project_id: v.projectId,
       p_role: v.stage,
-      p_reason: v.reason,
+      p_cents: v.cents,
     });
     if (error) {
-      console.error("refuseRate:", error.code, error.message);
+      console.error("agreeRate:", error.code, error.message);
       return {
         ok: false,
-        error: error.message.includes("reason_required")
-          ? fr.dialogs.reasonRequired
-          : fr.masterBrief.errors.failed,
+        error: error.message.includes("rate_already_settled")
+          ? t.rate.errors.settled
+          : t.rate.errors.failed,
       };
     }
     refresh(v.projectId);
-    const { data: line } = await supabase
-      .from("budget_lines")
-      .select("refused_cents")
-      .eq("project_id", v.projectId)
-      .eq("master_role", v.stage)
-      .maybeSingle();
-    await emailEngineer(v.projectId, v.stage, (title) => ({
-      subject: t.notify.rate.subject(title),
-      body: t.notify.rate.body(
-        formatAmount(line?.refused_cents ?? 0),
-        v.reason,
-      ),
-      anchor: "ps-package",
-    }));
-    return { ok: true };
-  });
-}
-
-/** « Accepter le tarif »: the proposed amount is committed. */
-export async function acceptRate(
-  projectId: string,
-  stage: string,
-): Promise<WriteResult> {
-  const s = stageSchema.safeParse(stage);
-  const id = z.uuid().safeParse(projectId);
-  await requireApproved();
-  if (!s.success || !id.success)
-    return { ok: false, error: fr.masterBrief.errors.failed };
-  return withOutcome(id.data, ["master"], t.rate.accepted, async () => {
-    const supabase = await createClient();
-    const { error } = await supabase.rpc("accept_master_rate", {
-      p_project_id: id.data,
-      p_role: s.data,
-    });
-    if (error) {
-      console.error("acceptRate:", error.code, error.message);
-      return { ok: false, error: fr.masterBrief.errors.failed };
-    }
-    refresh(id.data);
     return { ok: true };
   });
 }

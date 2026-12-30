@@ -15,6 +15,7 @@ import {
   totalOf,
   type SplitDraft,
 } from "@/lib/legal/splits/draft";
+import { missMended, type SendMiss } from "@/lib/legal/splits/send-check";
 import { FULL } from "@/lib/legal/splits/shares";
 
 const fr = { legalDocuments, legalSplits };
@@ -46,7 +47,7 @@ export function useSplitSubmit({
     null,
   );
   const [failure, setFailure] = useState<string | null>(null);
-  const [misses, setMisses] = useState<string[]>([]);
+  const [misses, setMisses] = useState<SendMiss[]>([]);
   const [pending, startTransition] = useTransition();
   const [sendingNow, setSendingNow] = useState(false);
   const root = useRef<HTMLDivElement>(null);
@@ -91,8 +92,8 @@ export function useSplitSubmit({
       const sent = await proposeSplit(projectId, saved.data);
       if (!sent.ok) {
         // Saved as a draft: what stops the sending, line by line.
-        setFailure(sent.error);
-        return setMisses(sent.misses ?? []);
+        if (sent.misses) return setMisses(sent.misses);
+        return setFailure(sent.error);
       }
       showLinks(title, sent.data, `${fr.legalDocuments.split.proposed}.`);
       publish(sent, undefined, { toast: false });
@@ -100,11 +101,21 @@ export function useSplitSubmit({
     });
   }
 
+  // Mended since the server said it: gone at once.
+  const lines = draft.creators.map((c) => ({ ...c, house: false }));
+  const left = misses.filter(
+    (m) => m.kind !== "noContact" || !missMended(m, lines),
+  );
+
   return {
     root,
     errors,
-    failure,
-    misses,
+    failure:
+      failure ??
+      (left.length ? fr.legalSplits.send.blocked(left.length) : null),
+    misses: left,
+    emailAdded: (contactId: string) =>
+      setMisses((list) => list.filter((m) => m.contactId !== contactId)),
     pending,
     sendingNow,
     saveDraft: () => submit(false),

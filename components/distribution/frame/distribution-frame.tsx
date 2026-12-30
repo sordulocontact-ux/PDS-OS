@@ -7,6 +7,7 @@ import { routes } from "@/lib/auth/redirects";
 import { distribution } from "@/lib/i18n/fr/distribution";
 import { requireApproved } from "@/lib/auth/dal";
 import { collectiveReleases } from "@/lib/i18n/fr/collective-releases";
+import { workflowGate } from "@/lib/plan/queries";
 import { getProject } from "@/lib/projects/queries";
 import type { ProjectDetail } from "@/lib/projects/types";
 import { loadCollectiveReleases } from "@/lib/release/collective-releases";
@@ -111,7 +112,14 @@ export async function DistributionFrame({
   );
   if (!ctx && read?.collective && (await distributionLaunched(projectId)))
     notFound();
-  if (!ctx) return <WorkflowLocked projectId={projectId} title={t.module} />;
+  if (!ctx)
+    return (
+      <WorkflowLocked
+        projectId={projectId}
+        title={t.module}
+        gate={read && (await workflowGate(read, "distribution"))}
+      />
+    );
   const scope = ctx.releaseId;
   const status = distributionStatus(ctx.steps);
   // A collective: its release in the trail, the others to choose from
@@ -221,42 +229,42 @@ export async function DistributionFrame({
     <DistributionReleaseProvider releaseId={scope}>
       {/* The anomalies' frame opens at the right of the step (PageAside). */}
       <div className="flex min-w-0 items-start gap-6">
-      <div className="min-w-0 flex-1">
-      <JourneyLayout
-        frieze={
-          <JourneyStepsFrieze
-            steps={frieze.points}
-            open={frieze.open}
-            compact
-          />
-        }
-        head={
-          <>
-            <ProjectHeader
-              projectId={projectId}
-              head={shown}
-              facts={factsOf(ctx)}
-              steps={headSteps}
-              extraCrumbs={crumbs}
-              back={
-                crumbs
-                  ? {
-                      href: routes.projectReleases(projectId),
-                      label: t.backToList,
-                    }
-                  : undefined
-              }
-              actions={[anomaliesLink, roles]}
-            />
-            {attention}
-            {readOnly}
-          </>
-        }
-      >
-        {children(ctx)}
-      </JourneyLayout>
-      </div>
-      <PageAsideHost />
+        <div className="min-w-0 flex-1">
+          <JourneyLayout
+            frieze={
+              <JourneyStepsFrieze
+                steps={frieze.points}
+                open={frieze.open}
+                compact
+              />
+            }
+            head={
+              <>
+                <ProjectHeader
+                  projectId={projectId}
+                  head={shown}
+                  facts={factsOf(ctx)}
+                  steps={headSteps}
+                  extraCrumbs={crumbs}
+                  back={
+                    crumbs
+                      ? {
+                          href: routes.projectReleases(projectId),
+                          label: t.backToList,
+                        }
+                      : undefined
+                  }
+                  actions={[anomaliesLink, roles]}
+                />
+                {attention}
+                {readOnly}
+              </>
+            }
+          >
+            {children(ctx)}
+          </JourneyLayout>
+        </div>
+        <PageAsideHost />
       </div>
     </DistributionReleaseProvider>
   );

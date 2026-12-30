@@ -1,10 +1,10 @@
 -- Master, Mixage and Mastering rounds (supabase/migrations/
 -- 20261019080301_master_mix_round.sql): the link read back by the owner
--- only, the written waiver without stems, taking charge with a rate (a
--- proposed budget line, accepted by the owner), the reason of a change
+-- only, the written waiver without stems, taking charge without any rate, the
+-- agreed rate noted by the owner (20261230110101), the reason of a change
 -- request, reopening a Mix final. Run with `supabase test db`.
 begin;
-select plan(12);
+select plan(14);
 
 -- Fixtures ------------------------------------------------------------------
 create function pg_temp.new_user(p_email text) returns uuid language plpgsql as $$
@@ -109,31 +109,35 @@ select pg_temp.act_as(pg_temp.id_of('creative'));
 select is(public.master_transmission_link(pg_temp.id_of('tx')), null, 'nobody else does');
 reset role;
 
--- 2. Taking charge with a rate proposes it to the budget; the owner accepts.
+-- 2. Taking charge writes no rate, even with an amount passed; the owner
+-- notes the rate agreed by word of mouth.
 select set_config('request.jwt.claims', '{"role": "anon"}', true);
 set local role anon;
 select is(public.take_master_transmission((select token from tokens where name = 'link'), 90000, null),
-          'received', 'the engineer takes the package with a rate');
+          'received', 'the engineer takes the package');
+select ok(not (public.get_master_transmission((select token from tokens where name = 'link')) ?| array['estimate', 'taken']),
+          'the link carries no internal rate');
 reset role;
-select is((select (amount_cents, status)::text from public.budget_lines
-            where project_id = pg_temp.id_of('project') and master_role = 'mix'),
-          (90000, 'proposed')::text, 'the mix line is proposed, not committed');
-select is((select (amount_cents, status)::text from public.budget_lines
-            where project_id = pg_temp.id_of('project') and master_role = 'mastering'),
-          null, 'no mastering line without an amount');
+select is((select count(*)::int from public.budget_lines
+            where project_id = pg_temp.id_of('project') and master_role is not null),
+          0, 'no budget line, whatever amount was passed');
 select is((select count(*)::int from public.notifications
-            where kind = 'master_rate_proposed' and recipient_person_id = pg_temp.id_of('owner_person')),
+            where kind = 'master_transmission_received' and recipient_person_id = pg_temp.id_of('owner_person')),
           1, 'the owner is told');
-select pg_temp.act_as(pg_temp.id_of('creative'));
-select throws_ok(format($$ select public.accept_master_rate(%L, 'mix') $$, pg_temp.id_of('project')),
-  '42501', null, 'only the owner accepts a rate');
+select pg_temp.act_as(pg_temp.id_of('director'));
+select throws_ok(format($$ select public.agree_master_rate(%L, 'mix', 85000) $$, pg_temp.id_of('project')),
+  '42501', null, 'only the owner notes a rate');
 reset role;
 select pg_temp.act_as(pg_temp.id_of('owner'));
-select public.accept_master_rate(pg_temp.id_of('project'), 'mix');
+select public.agree_master_rate(pg_temp.id_of('project'), 'mix', 85000);
+select throws_ok(format($$ select public.agree_master_rate(%L, 'mix', 90000) $$, pg_temp.id_of('project')),
+  'P0001', 'rate_already_settled', 'a committed rate is not rewritten');
 reset role;
-select is((select status from public.budget_lines
+select is((select (amount_cents, status)::text from public.budget_lines
             where project_id = pg_temp.id_of('project') and master_role = 'mix'),
-          'committed', 'accepted, the amount is committed');
+          (85000, 'committed')::text, 'the agreed amount is committed');
+select is((public.master_invoice_expected(pg_temp.id_of('project'), pg_temp.id_of('engineer')) ->> 'total')::int,
+          85000, 'the invoice expects the agreed rates');
 
 -- 3. A change request says what to change; a Mix final may be reopened.
 select pg_temp.act_as(pg_temp.id_of('owner'));

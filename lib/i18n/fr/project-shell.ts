@@ -91,6 +91,9 @@ export const projectShell = {
   locked: {
     body: "Ce workflow démarre au lancement du plan du projet, après le Cadrage.",
     open: "Ouvrir le Cadrage",
+    // The Cadrage is validated, the plan not launched yet.
+    toLaunchBody:
+      "Le Cadrage est validé : ce workflow démarre quand le chef de projet responsable lance le plan du projet.",
     // The plan was launched without this workflow (workflowGate `absent`).
     absentBody:
       "Ce workflow n'est pas dans le plan du projet : le chef de projet responsable peut l'ajouter et le lancer depuis le Plan du projet.",

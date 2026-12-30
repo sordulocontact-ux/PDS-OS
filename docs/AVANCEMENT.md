@@ -5015,9 +5015,26 @@ le négociateur le réécrit (`DealMemoSendButton`, partagé avec « Maintenant 
 ## Modèles de contrat : deux bugs de la démo à Ibé (30/12/2026, branche `pre-prod`)
 
 Origine : `docs/reunions/2026-12-21-ibe.md`, B1 et B2. Migration `20261230100101_contract_template_library_live.sql`
-(appliquée en local ; **à pousser en pré-prod et en prod avec le code**).
+(en pré-prod depuis le 30/12 ; **à pousser en prod avec le code**).
 - Un modèle validé (ou retiré) depuis la bibliothèque est proposé aussitôt dans le Juridique de tous les projets.
 - Pour un invité en featuring, le modèle de participation passe avant une cession prévue aussi pour un interprète.
 - « Nouveau modèle » depuis la bibliothèque prévient ceux qui valident les contrats (`announce_contract_template`,
   une seule fois par modèle), sans nom de projet dans le texte.
 - Tests SQL : `legal-template-request-live` (14), et les quatre autres tests des modèles.
+
+## Réunion du 21/12 avec Ibé : demandes et bugs (30/12/2026, branche `pre-prod`)
+
+Origine : `docs/reunions/2026-12-21-ibe.md`. Migrations `20261230110101_master_rate_agreed.sql` et
+`20261230120101_legal_form_self_completion.sql` (**à pousser en prod avec le code**).
+- **D2** : plus aucun tarif sur la page de l'ingénieur ; la responsable note le « Tarif convenu ». Au passage, elle est
+  enfin prévenue de la prise en charge (l'ancien type de notification n'était affiché nulle part).
+- **D5** : la part d'un éditeur suit celle des créateurs qu'il représente (sauf coédition).
+- **B3** : fiche incomplète complétable par la personne sur le même lien, un rappel par e-mail le lendemain.
+- **B4** : e-mail ou fiche manquants ajoutés depuis la Répartition.
+- **B5** : un workflow verrouillé, Cadrage validé, dit que le plan reste à lancer et y mène (`WorkflowLocked`,
+  Distribution comprise) ; avant, il renvoyait au Cadrage.
+- **B6** : le clic à côté d'une fenêtre ouverte depuis une autre la ferme et ne touche plus le bouton dessous (`DialogScrim`).
+- **B7** : une action du Marketing ne naît jamais en retard (`lib/marketing/actions/born.ts`) ; les dates en base ne changent pas.
+- Tests SQL déjà cassés en local avant ce lot, à remettre d'aplomb : ceux qui créent la fiche Réseau d'un artiste
+  (`network_artist_taken`, créée d'office depuis le 17/12) ; `master-listen` est corrigé.
+- **D1** (découpage du budget) : proto montré à Sacha, rien de codé. **D3**, **D4** : protos à faire.

@@ -38,64 +38,25 @@ export async function acknowledgeMasterPackage(token: string): Promise<string> {
 
 /**
  * « Prendre en charge le dossier », from the engineer's page, without an
- * account: the rates confirmed (null) or proposed, in cents. The database
- * checks the token, notes the taking charge, puts the amounts in the
- * budget as « proposed » and tells the sender (take_master_transmission).
+ * account: the database checks the token, notes the taking charge and tells
+ * the sender (take_master_transmission). No rate goes through the link: it
+ * is agreed outside PDS OS.
  */
 export async function takeMasterPackage(
   token: string,
-  mixCents: number | null,
-  masteringCents: number | null,
 ): Promise<{ ok: true } | { ok: false; error: string }> {
-  const t = fr.masterRound.take;
-  const amount = z.number().int().min(0).max(100_000_000).nullable();
-  if (
-    !TOKEN.test(token) ||
-    !amount.safeParse(mixCents).success ||
-    !amount.safeParse(masteringCents).success
-  )
-    return { ok: false, error: t.errors.amount };
+  const error = fr.masterRound.take.errors.failed;
+  if (!TOKEN.test(token)) return { ok: false, error };
   const supabase = await createClient();
-  const { error } = await supabase.rpc("take_master_transmission", {
+  // The amounts are ignored by the database; the signature still asks them.
+  const { error: failure } = await supabase.rpc("take_master_transmission", {
     ...linkKeyArgs(token),
-    p_mix_cents: mixCents,
-    p_mastering_cents: masteringCents,
+    p_mix_cents: null,
+    p_mastering_cents: null,
   });
-  if (error) {
-    console.error("takeMasterPackage:", error.message);
-    return { ok: false, error: t.errors.failed };
-  }
-  revalidatePath(linkKeyPath("m", token));
-  return { ok: true };
-}
-
-/**
- * « Proposer ce montant », by the engineer after the label refused their
- * rate: the line is proposed again and the owner notified.
- */
-export async function proposeMasterRate(
-  token: string,
-  role: "mix" | "mastering",
-  cents: number,
-): Promise<{ ok: true } | { ok: false; error: string }> {
-  const t = fr.masterRound.take;
-  const input = z
-    .object({
-      role: z.enum(["mix", "mastering"]),
-      cents: z.number().int().min(0).max(100_000_000),
-    })
-    .safeParse({ role, cents });
-  if (!TOKEN.test(token)) return { ok: false, error: t.errors.counterFailed };
-  if (!input.success) return { ok: false, error: t.errors.amount };
-  const supabase = await createClient();
-  const { error } = await supabase.rpc("propose_master_rate", {
-    ...linkKeyArgs(token),
-    p_role: input.data.role,
-    p_cents: input.data.cents,
-  });
-  if (error) {
-    console.error("proposeMasterRate:", error.message);
-    return { ok: false, error: t.errors.counterFailed };
+  if (failure) {
+    console.error("takeMasterPackage:", failure.message);
+    return { ok: false, error };
   }
   revalidatePath(linkKeyPath("m", token));
   return { ok: true };

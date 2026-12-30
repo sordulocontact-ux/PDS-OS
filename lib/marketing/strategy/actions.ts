@@ -4,6 +4,9 @@ import { z } from "zod";
 
 import { saveField } from "@/lib/framing/actions/brief";
 import { fr } from "@/lib/i18n/fr";
+import { todayInParis } from "@/lib/insights/dates";
+import { bornLate } from "@/lib/marketing/actions/born";
+import { loadMarketingReleases } from "@/lib/marketing/actions/releases";
 import {
   endAfter,
   PLANCHE_TYPES,
@@ -114,15 +117,32 @@ async function organizationOf(projectId: string) {
  * strategy_deliverables, the others a lever with nothing under it), one
  * changed — its type too, unless it started (then said, never changed): a
  * content turned into an action without content moves to a lever —, a need
- * of the Cadrage or PO's proposal kept.
+ * of the Cadrage or PO's proposal kept. Written for the first time, its day
+ * is never past (lib/marketing/actions/born.ts).
  */
 export async function saveBriefAction(
   projectId: string,
   raw: BriefRowInput,
 ): Promise<WriteResult> {
+  return writeBriefAction(projectId, raw, false);
+}
+
+/** `restoring`: « Annuler » writes a removed content again, past days kept. */
+async function writeBriefAction(
+  projectId: string,
+  raw: BriefRowInput,
+  restoring: boolean,
+): Promise<WriteResult> {
   const parsed = Row.safeParse(raw);
   if (!parsed.success || !(await ownedProject(projectId))) return invalid;
   const r = parsed.data;
+  const born = !["deliverable", "lever"].includes(r.ref.kind);
+  if (born && !restoring && r.offsetDays !== null) {
+    const { list, main } = await loadMarketingReleases(projectId);
+    const release = list.find((x) => x.id === r.releaseId) ?? main;
+    if (bornLate(r.offsetDays, release.date, todayInParis()))
+      return { ok: false, error: fr.marketingActions.dueInPast };
+  }
   const p = await organizationOf(projectId);
   if (!p) return invalid;
   const supabase = await createClient();
@@ -340,7 +360,11 @@ export async function restoreBriefAction(
   snapshot: Omit<BriefRowInput, "ref">,
 ): Promise<WriteResult> {
   if (ref.kind === "deliverable")
-    return saveBriefAction(projectId, { ...snapshot, ref: { kind: "new" } });
+    return writeBriefAction(
+      projectId,
+      { ...snapshot, ref: { kind: "new" } },
+      true,
+    );
   if (!(await ownedProject(projectId)) || !uuid.safeParse(ref.id).success)
     return invalid;
   const p = await organizationOf(projectId);

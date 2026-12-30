@@ -18,6 +18,7 @@ import { schedulePendingPushes } from "@/lib/notifications/push";
 import { contactEmails, missesOf } from "@/lib/legal/splits/contact-emails";
 import { pointsOf } from "@/lib/legal/splits/draft";
 import { sealSplitLinks } from "@/lib/legal/splits/link-seal";
+import type { SendMiss } from "@/lib/legal/splits/send-check";
 import {
   FULL,
   SPLIT_ROLES,
@@ -48,8 +49,8 @@ export type SplitLink = {
 };
 export type SplitResult<T = undefined> =
   | ({ ok: true } & (T extends undefined ? object : { data: T }))
-  // `misses`: why it cannot be sent yet, one sentence per line.
-  | { ok: false; error: string; misses?: string[] };
+  // `misses`: why it cannot be sent yet, one per line.
+  | { ok: false; error: string; misses?: SendMiss[] };
 
 const draftSchema = z.object({
   projectId: catalogIdSchema,

@@ -3,7 +3,12 @@
 import { useState, useTransition } from "react";
 import { toast } from "@/components/ui/toast";
 
-import { FieldError, FormMessage } from "@/components/auth/form-message";
+import { FormMessage } from "@/components/auth/form-message";
+import {
+  LinkLineButton,
+  type ReadSplit,
+} from "@/components/legal/splits/link-line-button";
+import { SendMissList } from "@/components/legal/splits/send-miss-list";
 import { Button } from "@/components/ui/button";
 import { usePublishResult } from "@/components/shell/module/result-banner";
 import { useShowLinks } from "@/components/ui/one-time-links";
@@ -16,6 +21,7 @@ import {
   proposeTitleSplit,
   type SplitLink,
 } from "@/lib/legal/splits/actions";
+import { missMended, type SendMiss } from "@/lib/legal/splits/send-check";
 
 const fr = { legalDocuments, legalSplits };
 
@@ -76,19 +82,21 @@ export function ProposeSplitButton({
   projectId,
   target,
   title,
+  split,
 }: {
   projectId: string;
   target: { versionId: string } | { masterId: string };
   title: string;
+  // The split sent, as read: a miss is mended from it.
+  split: Omit<ReadSplit, "projectId">;
 }) {
   const t = fr.legalSplits.page;
   const [pending, startTransition] = useTransition();
   const showLinks = useShowSplitLinks();
   const publish = usePublishResult();
-  const [misses, setMisses] = useState<{
-    error: string;
-    lines: string[];
-  } | null>(null);
+  const [misses, setMisses] = useState<SendMiss[]>([]);
+  // Mended since (a line linked, an address added): gone at once.
+  const left = misses.filter((miss) => !missMended(miss, split.lines));
   // Sealed, the links stay in the step (rule 19): nothing to show once.
   const setLinks = (links: SplitLink[]) =>
     showLinks(title, links, `${fr.legalDocuments.split.proposed}.`);
@@ -104,14 +112,10 @@ export function ProposeSplitButton({
                 ? await proposeSplit(projectId, target.versionId)
                 : await proposeTitleSplit(projectId, target.masterId);
             if (!result.ok) {
-              if (result.misses)
-                return void setMisses({
-                  error: result.error,
-                  lines: result.misses,
-                });
+              if (result.misses) return void setMisses(result.misses);
               return void toast.error(result.error);
             }
-            setMisses(null);
+            setMisses([]);
             setLinks(result.data);
             // What follows, and the viewer's next step (the toasts above
             // already said what was e-mailed).
@@ -121,17 +125,19 @@ export function ProposeSplitButton({
       >
         {pending ? t.proposing : t.propose}
       </Button>
-      {misses && (
+      {left.length > 0 && (
         // Under the row of gestures, across it.
         <div className="order-last flex basis-full flex-col gap-1.5">
-          <FormMessage kind="error">{misses.error}</FormMessage>
-          <ul className="flex flex-col gap-1">
-            {misses.lines.map((line, i) => (
-              <li key={line}>
-                <FieldError id={`split-send-miss-${i}`}>{line}</FieldError>
-              </li>
-            ))}
-          </ul>
+          <FormMessage kind="error">
+            {fr.legalSplits.send.blocked(left.length)}
+          </FormMessage>
+          <SendMissList
+            projectId={projectId}
+            misses={left}
+            linkButton={(name) => (
+              <LinkLineButton split={{ projectId, ...split }} name={name} />
+            )}
+          />
         </div>
       )}
     </>

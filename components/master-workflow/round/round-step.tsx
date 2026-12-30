@@ -46,7 +46,6 @@ export async function RoundStep({
   leadIds,
   threadInLead = false,
   closedInLead = false,
-  ratesInLead = false,
 }: {
   round: RoundStepView;
   viewerIsOwner: boolean;
@@ -54,10 +53,9 @@ export async function RoundStep({
   leadIds?: ReadonlySet<string>;
   // The thread heads the page already (RoundStepPage's lead): not again.
   threadInLead?: boolean;
-  // The closed package and the rates to accept head the page already
-  // (RoundStepPage's todos, M-B1): not again below.
+  // The closed package heads the page already (RoundStepPage's todos, M-B1):
+  // not again below.
   closedInLead?: boolean;
-  ratesInLead?: boolean;
 }) {
   const { view, stage, link, inHouse } = round;
   const engineer =
@@ -120,7 +118,6 @@ export async function RoundStep({
               engineer={engineer}
               rates={round.rates}
               canEdit={viewerIsOwner}
-              only={ratesInLead ? "settled" : undefined}
             />
           )}
         </>

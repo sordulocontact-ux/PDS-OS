@@ -16,17 +16,20 @@ const fr = { legalForms };
 const t = fr.legalForms;
 
 /**
- * « Il manque une information à votre fiche » (JUR-06): only the fields the
+ * « Votre fiche est à compléter » (JUR-06): only the fields the
  * team asked for, from the fiche's private link, then the fiche goes back
  * to the team. Every field is required; each empty one says so after a
- * first try, the first one takes the focus.
+ * first try, the first one takes the focus. `partial`: the person completes
+ * on their own, and may send what they have, by a second gesture.
  */
 export function ComplementForm({
   linkKey,
   missing,
+  partial = false,
 }: {
   linkKey: string;
   missing: string[];
+  partial?: boolean;
 }) {
   const [values, setValues] = useState<Record<string, string>>(() =>
     Object.fromEntries(missing.map((id) => [id, ""])),
@@ -40,16 +43,25 @@ export function ComplementForm({
   if (done)
     return <ToneCallout tone="success">{t.public.complement.done}</ToneCallout>;
 
-  const send = () => {
+  const send = (withoutRest = false) => {
     setTried(true);
-    if (empty.length > 0) {
-      setError(t.public.complement.missing);
+    if (empty.length > 0 && !withoutRest) {
+      setError(
+        partial
+          ? t.public.toComplete(empty.length)
+          : t.public.complement.missing,
+      );
       document.getElementById(`complement-${empty[0]}`)?.focus();
       return;
     }
     startTransition(async () => {
       setError(null);
-      const result = await submitLegalFormComplement(linkKey, values);
+      const result = await submitLegalFormComplement(
+        linkKey,
+        Object.fromEntries(
+          Object.entries(values).filter(([, value]) => value.trim()),
+        ),
+      );
       if (!result.ok) return setError(result.error);
       setDone(true);
     });
@@ -61,7 +73,9 @@ export function ComplementForm({
         const field = FORM_FIELDS.find((f) => f.id === id);
         const label = t.fields[id] ?? id;
         const err =
-          tried && !values[id]?.trim() ? t.public.required : undefined;
+          tried && !values[id]?.trim()
+            ? (t.public.why[id] ?? t.public.required)
+            : undefined;
         const set = (value: string) =>
           setValues((current) => ({ ...current, [id]: value }));
         return field?.type === "textarea" ? (
@@ -70,7 +84,7 @@ export function ComplementForm({
             id={`complement-${id}`}
             name={id}
             label={label}
-            aria-required
+            aria-required={!partial || undefined}
             error={err}
             rows={3}
             maxLength={2000}
@@ -82,9 +96,13 @@ export function ComplementForm({
             key={id}
             id={`complement-${id}`}
             name={id}
-            type={field?.type === "email" ? "email" : "text"}
+            type={
+              field?.type === "email" || field?.type === "tel"
+                ? field.type
+                : "text"
+            }
             label={label}
-            aria-required
+            aria-required={!partial || undefined}
             error={err}
             maxLength={300}
             autoComplete="off"
@@ -94,16 +112,32 @@ export function ComplementForm({
         );
       })}
       {error && <FormMessage kind="error">{error}</FormMessage>}
-      <Button
-        type="button"
-        size="lg"
-        className="self-start"
-        disabled={pending}
-        aria-busy={pending || undefined}
-        onClick={send}
-      >
-        {pending ? t.public.complement.sending : t.public.complement.send}
-      </Button>
+      <div className="flex flex-wrap gap-2">
+        <Button
+          type="button"
+          size="lg"
+          disabled={pending}
+          aria-busy={pending || undefined}
+          onClick={() => send()}
+        >
+          {pending ? t.public.complement.sending : t.public.complement.send}
+        </Button>
+        {partial && tried && empty.length > 0 && (
+          <Button
+            type="button"
+            variant="outline"
+            size="lg"
+            disabled={pending}
+            onClick={() =>
+              empty.length < missing.length
+                ? send(true)
+                : setError(t.public.complement.nothing)
+            }
+          >
+            {t.public.complement.sendPartial}
+          </Button>
+        )}
+      </div>
     </div>
   );
 }

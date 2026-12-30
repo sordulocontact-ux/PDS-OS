@@ -12,7 +12,7 @@ const fr = { projectShell };
 /**
  * A workflow before « Lancer le plan » (proto « Projet complet », `locked()`):
  * its head with « Non démarré », then one card that says when it starts and
- * leads to the Cadrage, where the plan is built and launched. The same for
+ * leads where the next gesture is: the Cadrage, then the plan. The same for
  * the Master, the Juridique, the Marketing and the Distribution.
  */
 export function WorkflowLocked({
@@ -25,16 +25,24 @@ export function WorkflowLocked({
   // Stratégie).
   title?: string;
   // Why it is locked (workflowGate): left out of a launched plan, or in it
-  // and waiting; none = the plan is not launched yet.
-  gate?: { absent: boolean; waiting: boolean } | null;
+  // and waiting; none = the plan is not launched yet. The Cadrage validated,
+  // the next gesture is the plan's launch, not the Cadrage any more (demo
+  // with Ibé, 21/12/2026: the Master « seemed blocked »).
+  gate?: {
+    absent: boolean;
+    waiting: boolean;
+    framingValidated: boolean;
+  } | null;
 }) {
   const t = fr.projectShell;
-  const inPlan = gate?.absent || gate?.waiting;
+  const toPlan = gate?.absent || gate?.waiting || gate?.framingValidated;
   const body = gate?.absent
     ? t.locked.absentBody
     : gate?.waiting
       ? t.locked.waitingBody
-      : t.locked.body;
+      : gate?.framingValidated
+        ? t.locked.toLaunchBody
+        : t.locked.body;
   return (
     <div className="flex flex-col gap-5">
       <ProjectHeader
@@ -51,14 +59,14 @@ export function WorkflowLocked({
         <div>
           <ViewLink
             href={
-              inPlan
+              toPlan
                 ? routes.projectPlan(projectId)
                 : routes.projectFraming(projectId)
             }
             className={buttonVariants({ variant: "outline" })}
           >
             <ButtonRoll>
-              {inPlan ? t.locked.openPlan : t.locked.open}
+              {toPlan ? t.locked.openPlan : t.locked.open}
             </ButtonRoll>
           </ViewLink>
         </div>

@@ -161,9 +161,6 @@ export type MasterJourneyFacts = {
   // Every line, open or closed, for the Historique du master (lot 12 bis).
   fileRequestLog: JourneyFileRequestLog[];
   planLaunchedAt: string | null;
-  // The Master's budget lines (owner and direction only, RLS): a rate
-  // proposed by the engineer waits for « Accepter le tarif ».
-  rates: Array<{ stage: "mix" | "mastering"; status: string }>;
   // The engineers' invoices (owner and direction only, RLS).
   invoices: JourneyInvoice[];
   // Each title's point of departure, its received master final checked,
@@ -254,7 +251,6 @@ export async function loadMasterJourneyFacts(project: {
     questions,
     exchanges,
     plan,
-    rates,
     invoices,
     fileRequests,
     projectTitles,
@@ -315,11 +311,6 @@ export async function loadMasterJourneyFacts(project: {
       .not("launched_at", "is", null)
       .limit(1)
       .maybeSingle(),
-    supabase
-      .from("budget_lines")
-      .select("master_role, status")
-      .eq("project_id", project.id)
-      .not("master_role", "is", null),
     supabase
       .from("project_invoices")
       .select(
@@ -548,11 +539,6 @@ export async function loadMasterJourneyFacts(project: {
     ),
     fileRequestLog,
     planLaunchedAt: plan.data?.launched_at ?? null,
-    rates: (rates.data ?? []).flatMap((r) =>
-      r.master_role === "mix" || r.master_role === "mastering"
-        ? [{ stage: r.master_role, status: r.status }]
-        : [],
-    ),
     invoices: (invoices.data ?? []).map((i) => ({
       id: i.id,
       contactName: i.contact?.name ?? "",

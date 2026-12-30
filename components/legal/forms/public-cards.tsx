@@ -62,7 +62,11 @@ export function formPortalCard({
         <>
           <ToneCallout tone="info">{t.complement.intro}</ToneCallout>
           {form.note && <p className="whitespace-pre-line">{form.note}</p>}
-          <ComplementForm linkKey={linkKey} missing={form.missing} />
+          <ComplementForm
+            linkKey={linkKey}
+            missing={form.missing}
+            partial={form.self}
+          />
           <RequesterNote requester={form.requester} />
         </>
       ) : (

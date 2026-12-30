@@ -23,7 +23,7 @@ import { ensureContactLink } from "@/lib/portal/ensure-contact-link";
 import { canEditProject } from "@/lib/projects/edit-access";
 import { getProject } from "@/lib/projects/queries";
 import { createClient } from "@/lib/supabase/server";
-import { ficheMissing } from "@/lib/legal/forms/completeness";
+import { ficheAskable, ficheMissing } from "@/lib/legal/forms/completeness";
 import { legalOutcome } from "@/lib/legal/outcome";
 import type { WriteResult } from "@/lib/utils/write-result";
 
@@ -301,6 +301,20 @@ async function submissionOf(formId: string) {
     : null;
 }
 
+/** The phone the Réseau holds: not asked again. */
+async function knownPhoneOf(
+  contactId: string | null,
+): Promise<Record<string, string>> {
+  if (!contactId) return {};
+  const supabase = await createClient();
+  const { data } = await supabase
+    .from("network_contacts")
+    .select("phone")
+    .eq("id", contactId)
+    .maybeSingle();
+  return data?.phone ? { phone: data.phone } : {};
+}
+
 /** « Valider la fiche », its corrections accepted or not (« revue avant
  * propagation »). A fiche that misses what the contract needs is never
  * validated (JUR-06); validated, the banner says the next real action. */
@@ -348,7 +362,10 @@ export async function requestLegalFormComplement(
   if (!parsed.success || !can(access, "manage_legal"))
     return { ok: false, error: fr.auth.errors.forbidden };
   const submission = await submissionOf(parsed.data.formId);
-  const fields = submission ? ficheMissing(submission) : [];
+  const contactId = await formContactId(parsed.data.formId);
+  const fields = submission
+    ? ficheAskable(submission, await knownPhoneOf(contactId))
+    : [];
   if (fields.length === 0) return { ok: false, error: t.failed };
   const result = await legalOutcome(
     parsed.data.projectId,
@@ -364,7 +381,6 @@ export async function requestLegalFormComplement(
   );
   if (!result.ok) return result;
   // The message goes to the person by e-mail when PDS OS can send it.
-  const contactId = await formContactId(parsed.data.formId);
   if (!contactId) return result;
   const title = await projectTitleOf(parsed.data.projectId);
   const sent = await emailContact({

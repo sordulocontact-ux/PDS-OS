@@ -4,7 +4,7 @@
 -- (supabase/migrations/20261024000101_legal_form_validation.sql).
 -- Run with `supabase test db`.
 begin;
-select plan(11);
+select plan(21);
 
 -- Fixtures ------------------------------------------------------------------
 create function pg_temp.new_user(p_email text) returns uuid language plpgsql as $$
@@ -92,6 +92,31 @@ select throws_ok(
   format('select public.review_legal_form(%L, true)', (select form from links)),
   'P0001', 'legal_form_incomplete', 'a fiche missing its address is never validated, even called directly (JUR-06)');
 
+-- She can complete it herself, on the same link ------------------------------------------
+reset role;
+set local role anon;
+select is(public.get_legal_form((select token from links)) ->> 'state', 'complement',
+          'a fiche received incomplete stays completable, without the team asking');
+select is(public.get_legal_form((select token from links)) -> 'missing',
+          '["address", "birth_date", "birth_place", "phone"]'::jsonb,
+          'what the contract needs, then what PDS wishes');
+select throws_ok(
+  format('select public.submit_legal_form_complement(%L, %L::jsonb)', (select token from links), '{"iban": "FR76"}'),
+  'P0001', 'legal_form_invalid', 'a field nobody asked is not an answer');
+select is(public.submit_legal_form_complement((select token from links), '{"phone": "0600000000"}'::jsonb),
+          'action_required', 'she sends what she has');
+select is(public.get_legal_form((select token from links)) -> 'missing',
+          '["address", "birth_date", "birth_place"]'::jsonb, 'only the rest is asked');
+select throws_ok('select * from public.claim_legal_fiche_reminders()', '42501', null,
+                 'the reminder is the cron''s only');
+
+-- One e-mail the next day, once ----------------------------------------------------------
+reset role;
+update public.legal_forms set link_sealed = 'sealed', submitted_at = now() - interval '1 day'
+ where id = (select form from links);
+select is((select count(*)::int from public.claim_legal_fiche_reminders()), 1, 'due the next day');
+select is((select count(*)::int from public.claim_legal_fiche_reminders()), 0, 'never twice');
+
 -- The team asks for the address ----------------------------------------------------------------
 reset role;
 select pg_temp.act_as(pg_temp.id_of('creative'));
@@ -133,6 +158,12 @@ reset role;
 select is((select status || ' · ' || (validated_by = pg_temp.id_of('manager_person'))::text
              from public.legal_forms where id = (select form from links)),
           'complete · true', 'validated by the owner');
+set local role anon;
+select is(public.get_legal_form((select token from links)) ->> 'state', 'submitted',
+          'a validated fiche is frozen');
+select throws_ok(
+  format('select public.submit_legal_form_complement(%L, %L::jsonb)', (select token from links), '{"birth_place": "Lyon"}'),
+  'P0001', 'legal_form_closed', 'and takes nothing more');
 
 reset role;
 select * from finish();

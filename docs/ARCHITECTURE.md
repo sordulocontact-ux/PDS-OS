@@ -4824,6 +4824,19 @@ qui suit le décrit pour l'historique quand il en parle.
     dans la fiche, le contrat d'édition prévu au plan, « Pas d'accord nécessaire » ; sinon
     « À choisir ». Une répartition de la fiche du titre qui a un éditeur passe par l'éditeur
     (on ne sait pas qui il représente).
+  - *Part de l'éditeur et manques corrigés sur place* (Ibé, 21/12/2026) : la part d'un éditeur est la somme des parts des
+    créateurs qu'il représente (`computedPublisherShare`, `publisherShareOf`, `lib/legal/splits/publisher-share.ts`), tant
+    qu'elle n'est ni tapée ni issue d'un deal ; un champ vidé la reprend quand on le quitte ; **rien n'est calculé en
+    coédition** (personne n'a dit comment les deux éditeurs partagent) ni quand une part manque. Remplace « une part
+    n'est jamais proposée » pour les éditeurs seulement. Au rechargement, une part égale au calcul continue de suivre.
+    À l'envoi, chaque manque a son geste (`SendMissList`) : « Ajouter son e-mail » (`addContactEmail`,
+    `lib/network/contact-email-action.ts`, jamais d'écrasement, contacts privés respectés) ou « Choisir sa fiche ».
+  - *Fiche reçue avec des manques* (`20261230120101`) : à l'envoi, chaque manque passe en rouge ; ce que le contrat exige
+    bloque, téléphone, date et lieu de naissance (`ficheWished` = SQL `legal_form_wanted_missing`) se passent par
+    « Continuer sans ces informations ». Tant que la fiche n'est pas validée et que le lien vit, `get_legal_form` rend
+    `complement` avec `self: true` : la personne complète ce qu'elle a, sans demande de l'équipe. Le cron
+    `deal-memo-reminders` envoie **un seul** e-mail le lendemain (`claim_legal_fiche_reminders`, service role, fiches de
+    moins de 3 jours). Côté équipe, « Redemander ce qui manque » est l'action principale.
   - *Brouillon, envoi et relance* (spécification PDS du 15/12/2026, § 5 et § 8, migration
     `20261215140101_split_drafts_adapter`, test pgTAP `legal-split-drafts`) : rôle **`adapter`**
     (« Adaptation », côté paroles : `isLyricRole`, choix Auteur·rice / Adaptateur·rice sous
@@ -6796,13 +6809,14 @@ est la préparation », modale de transmission, `BriefForm` : retirés de l'écr
   pistes **écrite** (`withoutStemsReason`, refusée sans) ; le jeton est gardé **chiffré**
   (`token_secret`, clé Vault `master_link_key`) et relu par le responsable seul
   (`master_transmission_link`) : lien visible, « Relancer » (mailto), « Renouveler », « Révoquer » avec
-  motif. Sur `/m/` « Prendre en charge le dossier » avec le tarif confirmé ou proposé
-  (`take_master_transmission` : ligne de budget `proposed`, notification `master_rate_proposed`) puis
-  « Accepter le tarif » (`accept_master_rate` → `committed`) ou **« Refuser »** avec motif (04/11/2026,
-  `20261104120101`, `refuse_master_rate` : la ligne revient à l'estimation, `refused_cents`,
-  `refusal_reason`, `refused_at`, `refused_by` gardés) ; l'ingénieur lit le motif sur son lien
-  (`master_rate_refusals`) et « Proposer ce montant » (`propose_master_rate`, de nouveau `proposed`,
-  notification `master_rate_proposed`). Le travail continue pendant ce temps (choix de Sacha). Versions en `VersionCard`, retours minutés
+  motif. Sur `/m/` « Prendre en charge le dossier » est **un seul bouton, sans aucun montant** (Ibé, 21/12/2026 : le
+  tarif « on va se le négocier à l'oral ou par message ») : `take_master_transmission` ne fait que le noter et
+  prévenir l'envoyeur (`master_transmission_received`), et la page ne reçoit plus les tarifs internes. La responsable
+  note le **« Tarif convenu »** dans le panneau « Tarif, lien et échanges » (`RateBlock`, `agree_master_rate`,
+  `20261230110101` : pré-rempli de la ligne ou du Brief) : la ligne de budget passe en `committed`, met à jour le tarif
+  habituel et fixe le montant attendu sur la facture. Jamais bloquant ; rien pour un ingénieur interne ; corrigé
+  ensuite au Budget. **À supprimer après la mise en prod** (l'ancien code les appelle) : `accept_master_rate`,
+  `propose_master_rate` (2 signatures), `refuse_master_rate`, `master_rate_refusals` et leurs `_…_h`. Versions en `VersionCard`, retours minutés
   (équipe seulement), « Transmettre les retours sans décider » (texte écrit par le code, chaque ligne
   avec son auteur), décision `DecisionPanel` (motif **toujours** obligatoire pour une modification),
   « Rouvrir le mix » (responsable, motif, refusé dès qu'une version masterisée est revenue sur le titre :

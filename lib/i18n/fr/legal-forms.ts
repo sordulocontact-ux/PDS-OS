@@ -78,16 +78,39 @@ export const legalForms = {
     },
     // A complement asked by the team (JUR-06): only what is missing.
     complement: {
-      title: "Il manque une information à votre fiche",
+      title: "Votre fiche est à compléter",
       intro:
         "Votre fiche est bien arrivée, il n'y manque que ceci. Le reste est gardé tel quel.",
       send: "Compléter ma fiche",
       sending: "Envoi…",
       done: "Merci, votre fiche est complétée : l'équipe la vérifie.",
       missing: "Complétez chaque champ demandé.",
+      // Completing on their own: what they have, the rest later.
+      nothing: "Remplissez au moins un champ.",
+      sendPartial: "Envoyer sans le reste",
     },
     submitting: "Envoi…",
     required: "Obligatoire",
+    // Under a field still empty at sending: why PDS needs it.
+    why: {
+      legal_first_name: "Obligatoire pour le contrat.",
+      legal_last_name: "Obligatoire pour le contrat.",
+      email: "Obligatoire pour vous envoyer le contrat.",
+      address: "Obligatoire pour le contrat.",
+      company_name: "Obligatoire pour le contrat.",
+      siret: "Obligatoire pour le contrat.",
+      billing: "Obligatoire pour le contrat.",
+      ipi_coad: "Obligatoire pour déclarer l'œuvre.",
+      birth_date: "Pour vous identifier dans le contrat.",
+      birth_place: "Pour vous identifier dans le contrat.",
+      phone: "Pour vous joindre au sujet de votre contrat.",
+    } as Record<string, string>,
+    toComplete: (count: number) =>
+      count > 1 ? `${count} champs à compléter.` : "1 champ à compléter.",
+    withoutThem: (count: number) =>
+      count > 1
+        ? "Continuer sans ces informations"
+        : "Continuer sans cette information",
     missing: "Complétez les champs obligatoires.",
     invalid: "Vérifiez les champs signalés.",
     failed: "Votre fiche n'a pas pu être envoyée. Réessayez dans un instant.",
@@ -315,6 +338,16 @@ export const legalForms = {
     validate: "Valider la fiche",
     validateCorrections: "Accepter les corrections et valider",
     keepOld: "Garder les anciennes valeurs et valider",
+    validateWithout: "Valider la fiche telle quelle",
+    receivedWithout: (fields: string) => `Il manque à la fiche : ${fields}.`,
+    // The one e-mail sent the next day, by the cron.
+    autoReminder: {
+      subject: (project: string) =>
+        `« ${project} » : il manque quelques informations à votre fiche`,
+      body: (name: string, fields: string) =>
+        `Bonjour ${name},\n\nVotre fiche est bien arrivée. Il y manque : ${fields}.\nVous pouvez la compléter depuis le même lien.`,
+      open: "Compléter votre fiche :",
+    },
     receivedIncomplete: (fields: string) =>
       `Reçue, pas complète. Il manque à la fiche : ${fields}. Elle ne se valide qu'une fois complète.`,
     askMessage: "Message à la personne",

@@ -45,19 +45,13 @@ export const assistantReadWorkflows = {
         `${stage} : tarif ${amount}, ${status}${est}.`,
       rateEstimate: (amount: string) => ` (estimé au Brief : ${amount})`,
       rateStatus: {
-        planned: "estimé, pas encore proposé",
-        proposed: "proposé par l'ingénieur, pas encore accepté",
-        committed: "accepté (engagé)",
-        invoiced: "accepté, facturé",
-        paid: "accepté, payé",
+        planned: "pas encore noté comme convenu",
+        proposed: "pas encore noté comme convenu",
+        committed: "convenu (engagé)",
+        invoiced: "convenu, facturé",
+        paid: "convenu, payé",
       },
-      rateRefused: (
-        stage: string,
-        amount: string,
-        reason: string,
-        day: string,
-      ) =>
-        `${stage} : un tarif de ${amount} a été refusé le ${day}${reason ? `, motif : « ${reason} »` : ""}.`,
+      noRate: (stage: string) => `${stage} : aucun tarif noté pour l'instant.`,
       noVersion: (stage: string, title: string) =>
         `${stage} · « ${title} » : aucune version reçue pour l'instant.`,
       current: (stage: string, title: string, n: number) =>
@@ -186,7 +180,13 @@ export const assistantReadWorkflows = {
       review: "Bilan",
     },
     // Its type is one of the eight of the Planche (« Presse », « Clip, vidéo »).
-    action: (name: string, type: string, jn: string | null, day: string | null, state: string | null) =>
+    action: (
+      name: string,
+      type: string,
+      jn: string | null,
+      day: string | null,
+      state: string | null,
+    ) =>
       `Action « ${name} » (${type.toLowerCase()}${jn ? `, ${jn}` : ""}${day ? `, ${day}` : ""})${state ? ` : ${state}` : ""}.`,
     strategy: {
       dimension: (name: string, state: string, summary: string) =>

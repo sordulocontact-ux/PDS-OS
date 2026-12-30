@@ -1,7 +1,7 @@
 import "server-only";
 
 import { legalSplits } from "@/lib/i18n/fr/legal-splits";
-import { sendMisses } from "@/lib/legal/splits/send-check";
+import { sendMisses, type SendMiss } from "@/lib/legal/splits/send-check";
 import { withPrivateDetails } from "@/lib/network/private-details";
 import type { createClient } from "@/lib/supabase/server";
 
@@ -36,7 +36,7 @@ export async function missesOf(
     contactId: string | null;
     units: number;
   }>,
-): Promise<{ ok: false; error: string; misses: string[] } | null> {
+): Promise<{ ok: false; error: string; misses: SendMiss[] } | null> {
   const emails = await contactEmails(
     supabase,
     lines.flatMap((l) => (l.contactId ? [l.contactId] : [])),

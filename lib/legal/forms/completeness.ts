@@ -38,3 +38,26 @@ export function ficheMissing(
   const p = submission.person;
   return ficheNeeded(submission.roles, p).filter((id) => !filled(p, id));
 }
+
+/** What PDS also needs but the person may not have at hand (demo of
+ * 21/12/2026): asked in red at sending, never blocking. Same list as the SQL
+ * legal_form_wanted_missing (20261230120101). */
+export function ficheWished(person: Record<string, string>): string[] {
+  return person.entity_type === "company"
+    ? ["phone"]
+    : ["birth_date", "birth_place", "phone"];
+}
+
+/** Everything still worth asking the person: what the contract needs, then
+ * what PDS wishes. `known`: what the Réseau already holds of them. */
+export function ficheAskable(
+  submission: Pick<FormSubmission, "roles" | "person">,
+  known: Record<string, string> = {},
+): string[] {
+  return [
+    ...ficheMissing(submission),
+    ...ficheWished(submission.person).filter(
+      (id) => !filled(submission.person, id) && !filled(known, id),
+    ),
+  ];
+}

@@ -8,6 +8,7 @@ import { fieldLabelClass } from "@/components/ui/form-layout";
 import { Input } from "@/components/ui/input";
 import { RequiredMark } from "@/components/ui/required-mark";
 import { SegmentedControl } from "@/components/ui/segmented-control";
+import { todayInParis } from "@/lib/insights/dates";
 import { marketingPlanche } from "@/lib/i18n/fr/marketing-planche";
 import {
   DEFAULT_TIMING,
@@ -50,6 +51,8 @@ export type PanelState =
       // PO's proposal: « Garder » / « Retirer », its words under the form.
       proposal: string | null;
       removable: boolean;
+      // Written for the first time (new, a need, PO's proposal): no past day.
+      birth?: boolean;
     };
 
 const typeChoices = PLANCHE_TYPES.map((type) => ({
@@ -222,6 +225,7 @@ export function ActionPanel({
             }}
             release={lane}
             withTiming={v.timing !== undefined}
+            notBefore={form.birth ? todayInParis() : undefined}
             onChange={onChange}
           />
           {!dateOnly && (

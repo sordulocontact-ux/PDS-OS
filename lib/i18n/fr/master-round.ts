@@ -212,11 +212,6 @@ export const masterRound = {
       subject: (title: string) => `« ${title} » : le label vous a répondu`,
       body: "Le label vous a répondu sur votre page.",
     },
-    rate: {
-      subject: (title: string) => `« ${title} » : votre tarif`,
-      body: (amount: string, reason: string) =>
-        `Votre tarif de ${amount} n'a pas été retenu : « ${reason} ». Proposez un autre montant sur votre page ; vous pouvez continuer à travailler en attendant.`,
-    },
     remind: {
       subject: (title: string) => `« ${title} » : votre dossier vous attend`,
       body: "Petit rappel : votre dossier vous attend sur votre page.",
@@ -302,31 +297,18 @@ export const masterRound = {
   },
 
   rate: {
-    title: "Tarif",
+    title: "Tarif convenu",
     line: (stage: "mix" | "mastering", name: string) =>
       `${stage === "mix" ? "Mix" : "Mastering"} · ${name}`,
-    proposed: "Proposé",
-    committed: "Engagé",
-    estimated: "Estimé",
-    proposedBy: (name: string, day: string, same: boolean) =>
-      `Proposé par ${name} ${day}${same ? " · c'est le tarif estimé" : ""}`,
-    accept: "Accepter le tarif",
-    accepted: "Tarif accepté : le montant est engagé",
-    // Refused with why (Sacha, 04/11): the engineer proposes another amount
-    // on their link; work goes on meanwhile.
-    refuse: "Refuser",
-    refuseReason: "Pourquoi vous refusez ce tarif",
-    refuseHint: (engineer: string) =>
-      `${first(engineer)} lit votre motif sur son lien et propose un autre montant ; il peut continuer à travailler en attendant.`,
-    refused: "Tarif refusé",
-    refusedState: "Refusé",
-    refusedLine: (amount: string, day: string, reason: string) =>
-      `${amount} refusé ${day} : « ${reason} »`,
-    awaiting: (engineer: string) =>
-      `En attente d'un nouveau montant de ${first(engineer)}`,
-    refusedBefore: (amount: string, reason: string) =>
-      `Après refus de ${amount} : « ${reason} »`,
-    note: "Un montant proposé ne consomme pas le budget : il ne compte qu'une fois accepté.",
+    amount: (stage: "mix" | "mastering") =>
+      stage === "mix" ? "Mix (€ HT)" : "Mastering (€ HT)",
+    submit: "Noter le tarif",
+    noted: "Tarif noté",
+    errors: {
+      amount: "Un montant en euros, par exemple 800.",
+      settled: "Ce tarif est déjà engagé.",
+      failed: "Le tarif n'a pas pu être noté. Réessayez.",
+    },
   },
   // The validator's decision at the head of the step (lot 4 of Ibé's
   // feedback), the rest folded.
@@ -458,33 +440,11 @@ export const masterRound = {
   },
   take: {
     title: "Prendre en charge le dossier",
-    estimate: "Tarif estimé par PDS d'après vos tarifs habituels",
-    line: (stage: "mix" | "mastering", euros: string) =>
-      `${stage === "mix" ? "Mix" : "Mastering"} · ${euros}`,
-    unknown: "PDS n'a pas encore estimé le tarif : proposez le vôtre.",
-    legend: "Le tarif",
-    confirm: "Je confirme ce tarif",
-    propose: "Je propose un autre tarif",
-    amount: (stage: "mix" | "mastering") =>
-      stage === "mix" ? "Mix (€ HT)" : "Mastering (€ HT)",
-    hint: "PDS valide votre tarif avant de l'engager.",
     button: "Prendre en charge le dossier",
     done: "Dossier pris en charge",
-    doneHint: (owner: string) =>
-      `Votre tarif est envoyé à ${owner} : le label le valide avant de l'engager.`,
     taken: (day: string) => `Pris en charge le ${day}. Merci !`,
-    // After the label refused the rate.
-    refusedNotice: (amount: string, reason: string) =>
-      `PDS n'a pas retenu votre tarif de ${amount} : « ${reason} ». Proposez un autre montant ; vous pouvez continuer à travailler en attendant.`,
-    counter: "Proposer ce montant",
-    countered: "Montant proposé",
-    counterPending: (stage: "mix" | "mastering", amount: string) =>
-      `${stage === "mix" ? "Mix" : "Mastering"} · ${amount} proposé, en attente de PDS.`,
     errors: {
-      amount: "Un montant en euros, par exemple 800.",
-      choice: "Confirmez le tarif ou proposez le vôtre.",
       failed: "La prise en charge n'a pas pu être enregistrée. Réessayez.",
-      counterFailed: "Le montant n'a pas pu être envoyé. Réessayez.",
     },
   },
   portal: {

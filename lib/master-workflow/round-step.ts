@@ -47,14 +47,11 @@ export type RoundVersionExtra = {
 
 export type RoundRate = {
   stage: Stage;
-  amountCents: number;
-  status: BudgetStatus;
-  note: string | null;
-  updatedAt: string;
-  // The estimate of the Brief, to say « c'est le tarif estimé ».
-  estimateCents: number | null;
-  // The last amount the owner refused, why and when (refuse_master_rate).
-  refusal: { cents: number; reason: string; at: string } | null;
+  // The budget line, when there is one.
+  amountCents: number | null;
+  status: BudgetStatus | null;
+  // The rate of the Brief: what the field proposes without a line.
+  briefCents: number | null;
 };
 
 export type RoundStepView = {
@@ -132,7 +129,7 @@ export type RoundStepView = {
 /**
  * The Mixage or the Mastering step (proto `master-v2.html`): what the
  * package holds and what still blocks it, the live private link (readable
- * again by the owner), the rate proposed, every version with its feedback
+ * again by the owner), the agreed rate, every version with its feedback
  * and its decision. One round of queries with the viewer's session.
  */
 export async function loadRoundStep(
@@ -150,9 +147,7 @@ export async function loadRoundStep(
     loadMixVersions(project, access.personId, stage),
     supabase
       .from("budget_lines")
-      .select(
-        "master_role, amount_cents, status, note, updated_at, refused_cents, refusal_reason, refused_at",
-      )
+      .select("master_role, amount_cents, status")
       .eq("project_id", projectId)
       .not("master_role", "is", null),
     live
@@ -187,30 +182,15 @@ export async function loadRoundStep(
     s === "mix" ? view.brief?.mixRateCents : view.brief?.masteringRateCents;
   const roles: Stage[] =
     stage === "mix" && brief?.masteringSame ? ["mix", "mastering"] : [stage];
-  const rates: RoundRate[] = (budget.data ?? []).flatMap((row) =>
-    (row.master_role === "mix" || row.master_role === "mastering") &&
-    roles.includes(row.master_role) &&
-    isBudgetStatus(row.status)
-      ? [
-          {
-            stage: row.master_role,
-            amountCents: row.amount_cents,
-            status: row.status,
-            note: row.note,
-            updatedAt: row.updated_at,
-            estimateCents: estimate(row.master_role) ?? null,
-            refusal:
-              row.refused_at && row.refused_cents !== null
-                ? {
-                    cents: row.refused_cents,
-                    reason: row.refusal_reason ?? "",
-                    at: row.refused_at,
-                  }
-                : null,
-          },
-        ]
-      : [],
-  );
+  const rates: RoundRate[] = roles.map((role) => {
+    const line = (budget.data ?? []).find((row) => row.master_role === role);
+    return {
+      stage: role,
+      amountCents: line?.amount_cents ?? null,
+      status: line && isBudgetStatus(line.status) ? line.status : null,
+      briefCents: estimate(role) ?? null,
+    };
+  });
 
   const mixVersions = facts.versions.filter((v) => v.stage === "mix");
   const inRound = facts.titles.filter(

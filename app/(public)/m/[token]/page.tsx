@@ -17,7 +17,6 @@ import { mailtoHref } from "@/lib/utils/mailto";
 import {
   getEngineerThread,
   getPublicPackage,
-  getRateRefusals,
   noteOpened,
 } from "@/lib/master-workflow/transmission-public";
 
@@ -74,7 +73,6 @@ export default async function MasterPackagePage({
     thread: await getEngineerThread(token),
     invoices: await getPersonInvoices(token),
     deliverables: await getLinkDeliverables(token),
-    refusals: await getRateRefusals(token),
   });
   return (
     <PortalShell

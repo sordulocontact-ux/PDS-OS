@@ -19,7 +19,7 @@ export const masterJourney = {
   module: "Master",
   // The arrow before a collective's title, back to the list of its titles.
   backToList: "Retour au Master",
-  facts:{ masterFinal: "Master final attendu le" },
+  facts: { masterFinal: "Master final attendu le" },
   roles: {
     owner: "Responsable du Master",
     ownerWhat: "Confirme la source, remplit le Brief, envoie les dossiers",
@@ -165,7 +165,6 @@ export const masterJourney = {
     answerEngineer: (first: string, n: number) =>
       n > 1 ? `Répondre à ${first} (${n} messages)` : `Répondre à ${first}`,
     arbitrateDelay: (first: string) => `Arbitrer le retard de ${first}`,
-    acceptRate: (first: string) => `Accepter le tarif de ${first}`,
     depositDeliverables: (n: number) =>
       n > 1 ? `Déposer ${n} livrables` : "Déposer le livrable",
     checkReceived: (n: number) =>

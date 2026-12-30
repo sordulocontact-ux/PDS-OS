@@ -7,6 +7,8 @@ import { Field } from "@/components/auth/field";
 import { FieldError, FormMessage } from "@/components/auth/form-message";
 import { AddHolder } from "@/components/legal/splits/add-holder";
 import { HolderGroup } from "@/components/legal/splits/holder-group";
+import { LinkHolderButton } from "@/components/legal/splits/link-holder-button";
+import { SendMissList } from "@/components/legal/splits/send-miss-list";
 import { SplitTotal } from "@/components/legal/splits/split-total";
 import { useSplitDraft } from "@/components/legal/splits/use-split-draft";
 import { useSplitSubmit } from "@/components/legal/splits/use-split-submit";
@@ -17,6 +19,7 @@ import { legalSplits } from "@/lib/i18n/fr/legal-splits";
 import { publishersOf, type PublishingHint } from "@/lib/legal/splits/draft";
 import { groupHolders, publisherKeysOf } from "@/lib/legal/splits/holders";
 import type { SplitPersonOption } from "@/lib/legal/splits/party-actions";
+import { publisherShareOf } from "@/lib/legal/splits/publisher-share";
 import type { SplitLine } from "@/lib/legal/splits/queries";
 import { unitsOf } from "@/lib/legal/splits/shares";
 
@@ -66,6 +69,7 @@ export function SplitEditor({
     errors,
     failure,
     misses,
+    emailAdded,
     pending,
     sendingNow,
     saveDraft,
@@ -97,7 +101,7 @@ export function SplitEditor({
   const partOf = (v: string) => unitsOf(v) ?? 0;
   const units = groups.flatMap((g) => [
     ...g.creators.map((c) => partOf(c.share)),
-    ...g.publishers.map((p) => partOf(draft.publisherShares[p.key] ?? "")),
+    ...g.publishers.map((p) => partOf(publisherShareOf(draft, p))),
   ]);
 
   return (
@@ -156,11 +160,12 @@ export function SplitEditor({
           {failure ??
             (errors && errors.count > 0 ? t.missingCount(errors.count) : null)}
         </FormMessage>
-        {misses.map((line, i) => (
-          <FieldError key={line} id={`split-send-miss-${i}`}>
-            {line}
-          </FieldError>
-        ))}
+        <SendMissList
+          projectId={projectId}
+          misses={misses}
+          onEmailAdded={emailAdded}
+          linkButton={(name) => <LinkHolderButton s={s} name={name} />}
+        />
       </div>
       <div className="flex flex-col-reverse gap-2 sm:flex-row sm:justify-end">
         {onCancel && (

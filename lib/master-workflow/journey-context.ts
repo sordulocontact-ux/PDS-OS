@@ -38,8 +38,8 @@ import {
  * Read by whoever sees the project (RLS decides the rows).
  */
 export const masterJourneyContext = trackedCache(
-  // « -2 »: the Brief opens directly, no « Démarrer le Brief » (05/12/2026).
-  byProjectVersion("master-context-2", async (projectId: string) => {
+  // « -3 »: no rate to accept any more, the facts lost `rates` (21/12/2026).
+  byProjectVersion("master-context-3", async (projectId: string) => {
     const [access, launched] = await allInOrder([
       requireApproved(),
       requireLaunchedProject(projectId),

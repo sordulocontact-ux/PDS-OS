@@ -1,5 +1,4 @@
 import { DeliverVersion } from "@/components/master-workflow/deliver-version";
-import { RateCounterForm } from "@/components/master-workflow/rate-counter-form";
 import { TakeChargeForm } from "@/components/master-workflow/take-charge-form";
 import { PublicRefresh } from "@/components/master-workflow/public-refresh";
 import { PublicVersions } from "@/components/master-workflow/public-versions";
@@ -10,11 +9,7 @@ import { Fold } from "@/components/ui/fold";
 import { sectionCardClass } from "@/components/ui/section-card";
 import { masterRound } from "@/lib/i18n/fr/master-round";
 import { masterWorkflow } from "@/lib/i18n/fr/master-workflow";
-import type {
-  PublicPackage,
-  RateRefusals,
-} from "@/lib/master-workflow/transmission-public";
-import { formatAmount } from "@/lib/utils/money";
+import type { PublicPackage } from "@/lib/master-workflow/transmission-public";
 import { cn } from "@/lib/utils";
 import { formatShortDate } from "@/lib/release/format";
 
@@ -145,60 +140,23 @@ export function PublicPackageView({ data }: { data: Open }) {
 }
 
 /**
- * « Prendre en charge le dossier » with the rate, first on the engineer's
- * page until it is done; then the day it was taken.
+ * « Prendre en charge le dossier », first on the engineer's page until it is
+ * done; then the day it was taken.
  */
 export function PackageTakeCharge({
   token,
   data,
-  refusals = {},
 }: {
   token: string;
   data: Open;
-  // The rates the label refused, why, and what was proposed since.
-  refusals?: RateRefusals;
 }) {
-  const pack = data.package;
-  const t = fr.masterRound.take;
   if (data.state === "received" && data.acknowledgedAt)
     return (
-      <div className="flex flex-col gap-3">
-        <p className="text-sm font-medium">
-          {t.taken(formatShortDate(data.acknowledgedAt))}
-        </p>
-        {(["mix", "mastering"] as const).map((role) => {
-          const r = refusals[role];
-          if (!r) return null;
-          return r.open ? (
-            <div key={role} className="flex flex-col gap-3">
-              <ToneCallout tone="warning">
-                {t.refusedNotice(formatAmount(r.refusedCents), r.reason)}
-              </ToneCallout>
-              <RateCounterForm token={token} role={role} />
-            </div>
-          ) : r.proposedCents !== null ? (
-            <p
-              key={role}
-              className="text-[length:var(--type-body-sm)] text-[color:var(--text-secondary)]"
-            >
-              {t.counterPending(role, formatAmount(r.proposedCents))}
-            </p>
-          ) : null;
-        })}
-      </div>
+      <p className="text-sm font-medium">
+        {fr.masterRound.take.taken(formatShortDate(data.acknowledgedAt))}
+      </p>
     );
-  return (
-    <TakeChargeForm
-      token={token}
-      estimate={{
-        [pack.role]: data.estimate?.[pack.role] ?? null,
-        // The mix link of the engineer who masters too: both rates.
-        ...(pack.role === "mix" && data.estimate?.mastering != null
-          ? { mastering: data.estimate.mastering }
-          : {}),
-      }}
-    />
-  );
+  return <TakeChargeForm token={token} />;
 }
 
 /**

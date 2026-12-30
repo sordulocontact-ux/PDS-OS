@@ -55,6 +55,8 @@ const publicSchema = z.discriminatedUnion("state", [
     project: z.string().nullable(),
     requester: requesterSchema,
     missing: z.array(z.string()).default([]),
+    // Nobody asked: the person completes what their own fiche left out.
+    self: z.boolean().default(false),
     note: z.string().nullable().default(null),
     known: z
       .record(z.string(), z.unknown())

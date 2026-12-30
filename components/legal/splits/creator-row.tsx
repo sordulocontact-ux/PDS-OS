@@ -6,6 +6,7 @@ import { FieldError } from "@/components/auth/form-message";
 import { FilterChip } from "@/components/ui/filter-chip";
 import { FromDealBadge } from "@/components/legal/splits/from-deal-badge";
 import { HolderNote, HolderWho } from "@/components/legal/splits/holder-who";
+import { LinkHolderButton } from "@/components/legal/splits/link-holder-button";
 import { ShareField } from "@/components/legal/splits/share-field";
 import type { SplitDraftState } from "@/components/legal/splits/use-split-draft";
 import { OptionSelect } from "@/components/projects/option-select";
@@ -81,7 +82,16 @@ export function CreatorRow({
           (creator.fromDeal || nameOnly) && (
             <>
               {creator.fromDeal && <FromDealBadge />}
-              {nameOnly && <HolderNote>{t.nameOnly}</HolderNote>}
+              {nameOnly && (
+                <>
+                  <HolderNote>{t.nameOnly}</HolderNote>
+                  {creator.name && (
+                    <span className="pt-1">
+                      <LinkHolderButton s={s} name={creator.name} />
+                    </span>
+                  )}
+                </>
+              )}
             </>
           )
         }

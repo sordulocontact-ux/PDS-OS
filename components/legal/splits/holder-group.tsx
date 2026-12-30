@@ -20,6 +20,7 @@ import type {
   PublisherDraft,
 } from "@/lib/legal/splits/draft";
 import type { SplitPersonOption } from "@/lib/legal/splits/party-actions";
+import { computedPublisherShare } from "@/lib/legal/splits/publisher-share";
 import { cn } from "@/lib/utils";
 
 const fr = { legalSplits };
@@ -83,7 +84,8 @@ export function HolderGroup({
           <ShareField
             id={`share-${p.key}`}
             name={p.name}
-            value={draft.publisherShares[p.key] ?? ""}
+            value={draft.publisherShares[p.key]}
+            computed={computedPublisherShare(draft.creators, p.represents)}
             error={errors?.publishers[p.key]}
             onChange={(share) => s.setPublisherShare(p.key, share)}
           />

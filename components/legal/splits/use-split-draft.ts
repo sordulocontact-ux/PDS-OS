@@ -82,6 +82,30 @@ export function useSplitDraft(
         };
         return { ...d, creators: [...d.creators, creator] };
       }),
+    /** « Choisir sa fiche »: the lines known by this name only now name the
+     * card; what was chosen or typed on them stays. */
+    link: (name: string, card: { contactId: string; label: string }) =>
+      setDraft((d) => {
+        const hint = hints[card.contactId];
+        return {
+          ...d,
+          creators: d.creators.map((c) =>
+            c.contactId || c.name !== name
+              ? c
+              : {
+                  ...c,
+                  name: card.label,
+                  contactId: card.contactId,
+                  ...(c.mode === null &&
+                    hint && {
+                      mode: hint.mode,
+                      coedition: hint.coedition,
+                      source: hint.source,
+                    }),
+                },
+          ),
+        };
+      }),
     remove: (key: number) =>
       setDraft((d) => ({
         ...d,

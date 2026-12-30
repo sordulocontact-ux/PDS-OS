@@ -100,27 +100,20 @@ async function roundFacts(
     }
   }
   for (const rate of round.rates) {
-    const est =
-      rate.estimateCents !== null
-        ? r.rateEstimate(formatAmount(rate.estimateCents))
-        : "";
-    facts.push(
-      r.rate(
-        t.master.stages[rate.stage],
-        formatAmount(rate.amountCents),
-        r.rateStatus[rate.status] ?? fr.budget.statuses[rate.status],
-        est,
-      ),
-    );
-    if (rate.refusal)
+    const stageName = t.master.stages[rate.stage];
+    if (rate.amountCents !== null && rate.status)
       facts.push(
-        r.rateRefused(
-          t.master.stages[rate.stage],
-          formatAmount(rate.refusal.cents),
-          shorten(rate.refusal.reason),
-          formatDay(rate.refusal.at),
+        r.rate(
+          stageName,
+          formatAmount(rate.amountCents),
+          r.rateStatus[rate.status] ?? fr.budget.statuses[rate.status],
+          rate.briefCents !== null
+            ? r.rateEstimate(formatAmount(rate.briefCents))
+            : "",
         ),
       );
+    else if (round.canSeeBudget && !round.inHouse)
+      facts.push(r.noRate(stageName));
   }
   const versions = round.versions;
   facts.push(versions.decider ? r.decider(versions.decider) : r.noDecider);
@@ -198,7 +191,7 @@ async function finalFacts(projectId: string): Promise<string[]> {
 export function masterStatusTool(_access: Access, pagePath: string | null) {
   return tool({
     description:
-      "Le Master d'un projet : chaque étape (Source, Brief, Mixage, Mastering, Master final) et son état ; pour le Mixage et le Mastering : l'ingénieur, s'il a pris le dossier en charge, son tarif (accepté ou refusé), la version en cours, la dernière décision et le texte du retour recopié, qui valide, ce qui empêche d'envoyer le dossier ; et si le master final est livré. À appeler pour « on en est à quelle version du mix ? », « qu'a dit l'ingé au dernier retour ? », « le master final est livré ? ». Sans nom de projet : celui de la page ouverte.",
+      "Le Master d'un projet : chaque étape (Source, Brief, Mixage, Mastering, Master final) et son état ; pour le Mixage et le Mastering : l'ingénieur, s'il a pris le dossier en charge, le tarif convenu, la version en cours, la dernière décision et le texte du retour recopié, qui valide, ce qui empêche d'envoyer le dossier ; et si le master final est livré. À appeler pour « on en est à quelle version du mix ? », « qu'a dit l'ingé au dernier retour ? », « le master final est livré ? ». Sans nom de projet : celui de la page ouverte.",
     inputSchema: z.object({
       project: z
         .string()

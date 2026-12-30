@@ -3,7 +3,7 @@
 import { useState, useTransition } from "react";
 
 import { FormMessage } from "@/components/auth/form-message";
-import { ficheNeeded } from "@/lib/legal/forms/completeness";
+import { ficheNeeded, ficheWished } from "@/lib/legal/forms/completeness";
 import { Button } from "@/components/ui/button";
 import { YesNoChoice, type YesNo } from "@/components/ui/yes-no-choice";
 import { legalForms } from "@/lib/i18n/fr/legal-forms";
@@ -19,6 +19,7 @@ import {
   type RolePick,
 } from "@/lib/legal/forms/picks";
 import type { FormRequester } from "@/lib/legal/forms/public";
+import { checkSubmission } from "@/lib/legal/forms/schema";
 import { submitLegalForm } from "@/lib/legal/forms/public-actions";
 
 import { FormDone } from "./form-done";
@@ -100,6 +101,9 @@ function FormSteps({
   });
   const [gates, setGates] = useState<Record<string, YesNo>>({});
   const [error, setError] = useState<string | null>(null);
+  // Set by the first try: no error before it.
+  const [tried, setTried] = useState(false);
+  // What the server refused (the client checks the same list first).
   const [flagged, setFlagged] = useState<string[]>([]);
   const [pending, startTransition] = useTransition();
 
@@ -175,6 +179,33 @@ function FormSteps({
         onSend={submit}
       />
     );
+  // What stops the fiche (the contract needs it, or it is malformed), and
+  // what PDS wishes: asked in red too, but it can leave without.
+  const checked = checkSubmission({
+    roles,
+    otherRole: otherRole || null,
+    answers: given,
+  });
+  const blocking = checked.ok ? [] : [...checked.missing, ...checked.invalid];
+  const wished = ficheWished(answers).filter(
+    (id) => asked.some((f) => f.id === id) && !answers[id]?.trim(),
+  );
+  const toFix = asked
+    .map((f) => f.id)
+    .filter((id) => blocking.includes(id) || wished.includes(id));
+  const review = (withoutWished = false) => {
+    setError(null);
+    setFlagged([]);
+    setTried(true);
+    const first = withoutWished
+      ? toFix.find((id) => blocking.includes(id))
+      : toFix[0];
+    if (first) {
+      document.querySelector<HTMLElement>(`[name="${first}"]`)?.focus();
+      return;
+    }
+    setStep("review");
+  };
   const blocks = [...new Set(asked.map((f) => f.block))] as FormBlock[];
   const company = answers.entity_type === "company";
   const set = (id: string, value: string) =>
@@ -208,11 +239,13 @@ function FormSteps({
                   .filter(Boolean)
                   .join(" ") || undefined;
               const required = isRequired(field.id, field.required);
-              const err = flagged.includes(field.id)
-                ? required && !answers[field.id]
-                  ? t.public.required
-                  : t.public.invalid
-                : undefined;
+              const err =
+                flagged.includes(field.id) ||
+                (tried && toFix.includes(field.id))
+                  ? answers[field.id]?.trim()
+                    ? t.public.invalid
+                    : (t.public.why[field.id] ?? t.public.required)
+                  : undefined;
               const input = (
                 <FormFieldInput
                   field={field}
@@ -243,6 +276,11 @@ function FormSteps({
         </fieldset>
       ))}
       {error && <FormMessage kind="error">{error}</FormMessage>}
+      {tried && toFix.length > 0 && (
+        <FormMessage kind="error">
+          {t.public.toComplete(toFix.length)}
+        </FormMessage>
+      )}
       <div className="flex flex-col-reverse gap-2 sm:flex-row sm:justify-between">
         {/* The only secondary gesture: outlined, never text alone (Sacha,
             06/11/2026, docs/DESIGN.md « Bouton secondaire »). */}
@@ -255,16 +293,23 @@ function FormSteps({
         >
           {t.public.back}
         </Button>
-        <Button
-          type="button"
-          size="lg"
-          onClick={() => {
-            setError(null);
-            setStep("review");
-          }}
-        >
-          {t.public.review.next}
-        </Button>
+        <div className="flex flex-col-reverse gap-2 sm:flex-row">
+          {tried &&
+            wished.length > 0 &&
+            !toFix.some((id) => blocking.includes(id)) && (
+              <Button
+                type="button"
+                variant="outline"
+                size="lg"
+                onClick={() => review(true)}
+              >
+                {t.public.withoutThem(wished.length)}
+              </Button>
+            )}
+          <Button type="button" size="lg" onClick={() => review()}>
+            {t.public.review.next}
+          </Button>
+        </div>
       </div>
     </div>
   );

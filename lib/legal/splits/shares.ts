@@ -37,17 +37,7 @@ export const isCreatorRole = (role: SplitRole): role is CreatorRole =>
 
 /** 100 % in units. */
 // FULL and unitsOf live in ./units (no import: node's tests run it as is).
-export { FULL, unitsOf } from "./units";
-
-/** « 33.3334 », what the database stores. */
-export const shareOf = (units: number) =>
-  `${Math.floor(units / 10_000)}.${String(units % 10_000).padStart(4, "0")}`;
-
-/** « 33,3334 », what the editor shows (exact, trailing zeros dropped). */
-export const exactShare = (units: number) =>
-  shareOf(units)
-    .replace(/\.?0+$/, "")
-    .replace(".", ",");
+export { FULL, unitsOf, shareOf, exactShare } from "./units";
 
 const shown = new Intl.NumberFormat("fr-FR", {
   minimumFractionDigits: 0,

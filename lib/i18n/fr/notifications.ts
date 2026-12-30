@@ -175,7 +175,7 @@ export const notifications = {
       `L'ingénieur de « ${project} » vous a écrit : question, retard ou fichier manquant à voir.`,
     // The engineer has no account: no actor, the project names it.
     master_transmission_received: (_actor: string, project: string) =>
-      `Le mixeur a bien reçu le dossier de « ${project} ».`,
+      `L'ingénieur a pris en charge le dossier de « ${project} ».`,
     master_mix_version_received: (actor: string, project: string) =>
       `${actor} a ajouté une version du mix de « ${project} » : vos retours sont attendus.`,
     master_source_newer: (_actor: string, project: string) =>

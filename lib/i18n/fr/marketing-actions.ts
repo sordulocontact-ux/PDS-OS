@@ -8,6 +8,7 @@ const jn = (days: number) =>
   days === 0 ? "J" : days < 0 ? `J${days}` : `J+${days}`;
 
 export const marketingActions = {
+  dueInPast: "La date ne peut pas être dans le passé.",
   title: "Marketing",
   back: "Retour au Marketing",
   jn,

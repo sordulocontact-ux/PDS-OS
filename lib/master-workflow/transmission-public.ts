@@ -26,22 +26,6 @@ const publicSchema = z.discriminatedUnion("state", [
     acknowledgedAt: z.string().nullable(),
     // The mastering added to the mix link of the same engineer.
     continued: z.boolean().default(false),
-    // The rates PDS estimated for this link's roles, and the ones given
-    // when taking the package (cents; null: not concerned or unknown).
-    estimate: z
-      .object({
-        mix: z.number().nullable().default(null),
-        mastering: z.number().nullable().default(null),
-      })
-      .nullable()
-      .default(null),
-    taken: z
-      .object({
-        mix: z.number().nullable().default(null),
-        mastering: z.number().nullable().default(null),
-      })
-      .nullable()
-      .default(null),
     // Every version of the engineer's stage, newest first, with what the
     // label sent and decided: one entry per version (PROJ-BUG-08).
     versions: z
@@ -105,42 +89,6 @@ export const getPublicPackage = trackedCache(
     return parsed.success ? parsed.data : null;
   },
 );
-
-const refusalSchema = z.object({
-  refusedCents: z.number(),
-  reason: z.string(),
-  refusedAt: z.string(),
-  // Still waiting for another amount from the engineer.
-  open: z.boolean(),
-  // The amount proposed since, once answered.
-  proposedCents: z.number().nullable(),
-});
-
-export type RateRefusals = Partial<
-  Record<"mix" | "mastering", z.infer<typeof refusalSchema>>
->;
-
-/**
- * The rates the label refused on this link's roles, with why, and the
- * amount proposed since (master_rate_refusals): nothing else of the
- * budget. Empty when none, or when the link no longer opens.
- */
-export async function getRateRefusals(token: string): Promise<RateRefusals> {
-  if (!TOKEN.test(token)) return {};
-  const supabase = await createClient();
-  const { data, error } = await supabase.rpc("master_rate_refusals", {
-    ...linkKeyArgs(token),
-  });
-  if (error) {
-    console.error("getRateRefusals:", error.message);
-    return {};
-  }
-  const parsed = z
-    .object({ mix: refusalSchema, mastering: refusalSchema })
-    .partial()
-    .safeParse(data);
-  return parsed.success ? parsed.data : {};
-}
 
 /**
  * The engineer opened their link (PROJ-UX-09): noted once by the database,

@@ -1,10 +1,15 @@
 // The split editor's model (recette Juridique V1, JUR-01): who created the
 // work, who publishes each creator's share, then the parts typed by a person.
 // Publishers are never typed: they follow from each creator's publishing
-// (PDS Éditions, another publisher picked in the Réseau, coedition, none),
-// and none ever gets a part from the code. Client-safe.
+// (PDS Éditions, another publisher picked in the Réseau, coedition, none);
+// a publisher's part follows its creators' until a person types another one
+// (publisher-share.ts). Client-safe.
 
 import { legalSplits } from "@/lib/i18n/fr/legal-splits";
+import {
+  computedPublisherShare,
+  publisherShareOf,
+} from "@/lib/legal/splits/publisher-share";
 import type { SplitLine } from "@/lib/legal/splits/queries";
 import {
   FULL,
@@ -56,7 +61,8 @@ export type PublisherDraft = {
 
 export type SplitDraft = {
   creators: CreatorDraft[];
-  // Each publisher's part, by its key.
+  // The part typed (or saved apart from the computed one) for a publisher,
+  // by its key; read through publisherShareOf.
   publisherShares: Record<string, string>;
   // The publishers (by key) whose line came from a deal.
   publishersFromDeal: string[];
@@ -134,15 +140,10 @@ export function draftOf(
     publishers.filter((p) => p.represents?.includes(positionOf.get(line)!));
   const publisherShares: Record<string, string> = {};
   const publishersFromDeal: string[] = [];
-  for (const p of publishers) {
-    const key = p.house ? HOUSE_KEY : `contact:${p.contactId}`;
-    if (p.units > 0) publisherShares[key] = exactShare(p.units);
-    if (p.origin === "deal") publishersFromDeal.push(key);
-  }
   // A version written says who has no publisher; a proposal (a deal's
   // publisher only, deal-import.ts) leaves the others to what PDS OS knows.
   const decided = publishers.length > 0 && lines.some((l) => l.id !== null);
-  return {
+  const draft: SplitDraft = {
     note: "",
     publisherShares,
     publishersFromDeal,
@@ -175,6 +176,20 @@ export function draftOf(
       };
     }),
   };
+  const represented = publishersOf(draft.creators);
+  for (const p of publishers) {
+    const key = p.house ? HOUSE_KEY : `contact:${p.contactId}`;
+    const fromDeal = p.origin === "deal";
+    if (fromDeal) publishersFromDeal.push(key);
+    if (p.units <= 0) continue;
+    // A saved part equal to the computed one keeps following the creators;
+    // another one was typed. A deal's was negotiated: always kept.
+    const represents = represented.find((r) => r.key === key)?.represents;
+    const computed = computedPublisherShare(draft.creators, represents ?? []);
+    if (fromDeal || unitsOf(computed) !== p.units)
+      publisherShares[key] = exactShare(p.units);
+  }
+  return draft;
 }
 
 export type DraftErrors = {
@@ -235,7 +250,7 @@ export function draftErrors(
     out.count += n;
   }
   for (const p of publishers)
-    if (unitsOf(draft.publisherShares[p.key] ?? "") === null) {
+    if (unitsOf(publisherShareOf(draft, p)) === null) {
       out.publishers[p.key] = t.shareMissing(p.name, true);
       shareMissing = true;
       out.count += 1;
@@ -267,7 +282,7 @@ export function totalOf(draft: SplitDraft): number {
   const publishers = publishersOf(draft.creators);
   return totalUnits([
     ...draft.creators.map((c) => unitsOf(c.share)),
-    ...publishers.map((p) => unitsOf(draft.publisherShares[p.key] ?? "")),
+    ...publishers.map((p) => unitsOf(publisherShareOf(draft, p))),
   ]);
 }
 
@@ -289,7 +304,7 @@ export function entriesOf(draft: SplitDraft) {
     ...publishersOf(draft.creators).map((p) => ({
       name: p.name,
       role: "publisher" as const,
-      share: shareOf(unitsOf(draft.publisherShares[p.key] ?? "")!),
+      share: shareOf(unitsOf(publisherShareOf(draft, p))!),
       contactId: p.contactId,
       creditId: null,
       represents: p.represents.map((k) => position.get(k)!),

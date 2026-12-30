@@ -150,13 +150,37 @@ export const legalSplits = {
     under: (points: string) =>
       `Le total ne fait pas 100 % : il reste ${points} à attribuer.`,
     over: (points: string) => `Le total dépasse 100 % de ${points}.`,
-    noContact: (name: string) =>
-      `${name} n'est pas dans le Réseau : choisissez la fiche de cette personne dans la répartition.`,
+    noContact: (name: string) => `${name} n'est pas dans le Réseau.`,
     noEmail: (name: string) =>
-      `${name} n'a pas d'adresse e-mail dans le Réseau : ajoutez-la sur sa fiche.`,
+      `${name} n'a pas d'adresse e-mail dans le Réseau.`,
     note: {
       noContact: "Pas dans le Réseau : son lien ne pourra pas lui être envoyé.",
       noEmail: "Sans adresse e-mail : son lien ne pourra pas lui être envoyé.",
+    },
+  },
+  // What stops the sending, mended where it is said (réunion du 21/12/2026):
+  // the address written on the person's Réseau card, or their card picked.
+  fix: {
+    addEmail: "Ajouter son e-mail",
+    addEmailTitle: "Ajouter son e-mail",
+    email: (name: string) => `E-mail de ${name}`,
+    addEmailSubmit: "Ajouter",
+    emailAdded: "Adresse ajoutée à sa fiche",
+    choose: "Choisir sa fiche",
+    chooseTitle: "Choisir sa fiche",
+    card: (name: string) => `Fiche de ${name}`,
+    chooseSubmit: "Choisir",
+    chosen: "Fiche choisie",
+    errors: {
+      email: "Indiquez une adresse e-mail valide.",
+      card: "Choisissez sa fiche dans le Réseau.",
+      forbidden:
+        "Vous n'avez pas le droit de modifier le Réseau : demandez à la personne qui le tient d'ajouter l'adresse.",
+      private:
+        "Les coordonnées de ce contact sont privées : demandez à la personne qui le suit d'ajouter l'adresse.",
+      already: "Sa fiche a déjà une adresse : elle n'a pas été remplacée.",
+      notFound: "Cette fiche n'est plus dans le Réseau.",
+      failed: "L'adresse n'a pas pu être ajoutée. Réessayez.",
     },
   },
   // « Relancer » a person who has not answered (spec PDS, § 8): the same

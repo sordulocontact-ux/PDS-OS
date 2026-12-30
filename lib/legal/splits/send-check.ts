@@ -33,19 +33,47 @@ export function reachNote(line: ReachLine): string | null {
   return reach === "ok" ? null : fr.legalSplits.send.note[reach];
 }
 
-/** What stops the sending, one sentence per line (and the total first);
- * empty when it can go. */
+/** One thing that stops the sending: its sentence, and what says which
+ * gesture mends it. */
+export type SendMiss = {
+  kind: "total" | "noContact" | "noEmail";
+  message: string;
+  // The right holder; "" for the total.
+  name: string;
+  contactId: string | null;
+};
+
+/** What stops the sending, one per person (and the total first); empty when
+ * it can go. */
 export function sendMisses(
   lines: Array<ReachLine & { name: string; units: number }>,
-): string[] {
+): SendMiss[] {
   const t = fr.legalSplits.send;
   const total = totalUnits(lines.map((l) => l.units));
-  const misses: string[] = [];
-  if (total < FULL) misses.push(t.under(pointsOf(FULL - total)));
-  if (total > FULL) misses.push(t.over(pointsOf(total - FULL)));
+  const misses = new Map<string, SendMiss>();
+  const add = (miss: SendMiss) => misses.set(miss.message, miss);
+  const overall = (message: string) =>
+    add({ kind: "total", message, name: "", contactId: null });
+  if (total < FULL) overall(t.under(pointsOf(FULL - total)));
+  if (total > FULL) overall(t.over(pointsOf(total - FULL)));
   for (const line of lines) {
-    const reach = reachOf(line);
-    if (reach !== "ok") misses.push(t[reach](line.name));
+    const kind = reachOf(line);
+    if (kind === "ok") continue;
+    const { name, contactId } = line;
+    add({ kind, message: t[kind](name), name, contactId });
   }
-  return misses;
+  return [...misses.values()];
+}
+
+/** Whether a miss said by the server has been mended since, as far as the
+ * lines on screen say (a line linked, an address now read). */
+export function missMended(
+  miss: SendMiss,
+  lines: Array<ReachLine & { name: string }>,
+): boolean {
+  if (miss.kind === "noContact")
+    return !lines.some((l) => !l.house && !l.contactId && l.name === miss.name);
+  if (miss.kind === "noEmail")
+    return lines.some((l) => l.contactId === miss.contactId && l.reachable);
+  return false;
 }

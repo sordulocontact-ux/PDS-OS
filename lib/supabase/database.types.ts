@@ -9528,6 +9528,7 @@ export type Database = {
       }
       legal_forms: {
         Row: {
+          complement_auto_sent_at: string | null
           opened_at: string | null
           complement_fields: string[] | null
           complement_note: string | null
@@ -9555,6 +9556,7 @@ export type Database = {
           updated_at: string
         }
         Insert: {
+          complement_auto_sent_at?: string | null
           opened_at?: string | null
           complement_fields?: string[] | null
           complement_note?: string | null
@@ -9582,6 +9584,7 @@ export type Database = {
           updated_at?: string
         }
         Update: {
+          complement_auto_sent_at?: string | null
           opened_at?: string | null
           complement_fields?: string[] | null
           complement_note?: string | null
@@ -24036,6 +24039,10 @@ export type Database = {
         Args: { p_deal_id: string; p_outcome?: string; p_reason?: string }
         Returns: undefined
       }
+      agree_master_rate: {
+        Args: { p_cents: number; p_project_id: string; p_role: string }
+        Returns: undefined
+      }
       assign_deal: {
         Args: { p_assignee_person_id?: string; p_deal_id: string }
         Returns: undefined
@@ -24051,6 +24058,19 @@ export type Database = {
       can_write_deal_objective: {
         Args: { p_org: string; p_project: string }
         Returns: boolean
+      }
+      claim_legal_fiche_reminders: {
+        Args: never
+        Returns: {
+          email: string
+          link_sealed: string
+          missing: string[]
+          organization: string
+          owner_email: string
+          owner_name: string
+          person_name: string
+          project: string
+        }[]
       }
       create_deal: {
         Args: {
@@ -24072,6 +24092,10 @@ export type Database = {
       decide_deal_objective: {
         Args: { p_approve: boolean; p_deal_id: string; p_reason?: string }
         Returns: undefined
+      }
+      legal_form_wanted_missing: {
+        Args: { p_form_id: string }
+        Returns: string[]
       }
       list_deal_negotiators: {
         Args: never

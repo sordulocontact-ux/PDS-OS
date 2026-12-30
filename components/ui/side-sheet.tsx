@@ -6,6 +6,7 @@ import { useEffect, type ComponentType, type ReactNode } from "react";
 
 import { Button } from "@/components/ui/button";
 import { useSectionThemeClass } from "@/components/ui/dialog";
+import { DialogScrim, InModalProvider } from "@/components/ui/dialog-scrim";
 import {
   sidePanelClass,
   sidePanelScrimClass,
@@ -89,7 +90,8 @@ export function SideSheet({
       onOpenChange={(next) => !next && onClose()}
     >
       <DialogPrimitive.Portal>
-        <DialogPrimitive.Backdrop className={sidePanelScrimClass} />
+        <DialogScrim className={sidePanelScrimClass} />
+        <InModalProvider value>
         <DialogPrimitive.Popup
           data-slot="side-sheet"
           initialFocus={initialFocus}
@@ -124,6 +126,7 @@ export function SideSheet({
             {children}
           </div>
         </DialogPrimitive.Popup>
+        </InModalProvider>
       </DialogPrimitive.Portal>
     </DialogPrimitive.Root>
   );

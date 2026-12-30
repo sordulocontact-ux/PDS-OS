@@ -58,11 +58,7 @@ export async function RoundStepPage({
     round.inHouse?.name ??
     "";
   const owner = round.view.canEdit;
-  const { todos, closed, answer, proposed } = roundTodos(
-    round,
-    messages,
-    engineer,
-  );
+  const { todos, closed, answer } = roundTodos(round, messages, engineer);
   // Who else the round waits for, under the owner's gestures (the
   // journey names one actor: the viewer's gesture hides the engineer's).
   const awaited = todos.length > 0 ? roundAwaited(round, engineer) : null;
@@ -106,7 +102,6 @@ export async function RoundStepPage({
           leadIds={new Set(versions.map((v) => v.id))}
           threadInLead={answer}
           closedInLead={closed}
-          ratesInLead={proposed}
         />
       )}
     </MasterStepFrame>

@@ -3,6 +3,7 @@ import { recipientsOf, sendMemoMail } from "@/lib/deals/memo-mail-out";
 import { emailEnabled } from "@/lib/email/send";
 import { getServerEnv } from "@/lib/env";
 import { dealMemos } from "@/lib/i18n/fr/deal-memos";
+import { sendFicheReminders } from "@/lib/legal/forms/auto-remind";
 import { createAdminClient } from "@/lib/supabase/admin";
 import { formatDay } from "@/lib/utils/day";
 
@@ -15,6 +16,9 @@ import { formatDay } from "@/lib/utils/day";
  * the 7th telling the sender (the database writes the notification). The
  * database says what is due; the hour of the day is checked here. Not
  * triggered by a user: the service role, cron only.
+ *
+ * The same run sends the one e-mail of a fiche de renseignements received
+ * incomplete the day before (lib/legal/forms/auto-remind.ts), from 10 h.
  */
 
 export const maxDuration = 120;
@@ -59,14 +63,17 @@ export async function GET(request: Request) {
   const supabase = createAdminClient();
   if (!supabase) return json({ error: "misconfigured" }, 503);
 
+  const hour = parisHour();
+  const fiches =
+    hour >= 10 && hour <= 19 ? await sendFicheReminders(supabase) : 0;
+
   const { data: due, error } = await supabase.rpc("due_deal_memo_reminders");
   if (error) {
     console.error("cron deal-memo-reminders:", error.code, error.message);
     return json({ error: "query_failed" }, 500);
   }
-  const hour = parisHour();
   const now = due.filter((memo) => inHours(memo.every_hours, hour));
-  const summary = { due: now.length, sent: 0, failed: 0 };
+  const summary = { due: now.length, sent: 0, failed: 0, fiches };
   for (const memo of now) {
     const recipients = recipientsOf(memo.recipients);
     if (!recipients || !memo.message_id) {

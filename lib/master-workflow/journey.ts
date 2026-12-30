@@ -465,8 +465,6 @@ export function masterJourneySteps(
         todo: t.todo.arbitrateDelay(firstName(engineer.name)),
         kind: "validate",
       });
-    if (facts.rates.some((r) => r.stage === stage && r.status === "proposed"))
-      actions.push(...ownerDoes(t.todo.acceptRate(firstName(engineer.name))));
     return actions;
   };
   const roundDone = (stage: Stage) =>

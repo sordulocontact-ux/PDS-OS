@@ -84,6 +84,7 @@ function DayField({
   min = OFFSET_BOUNDS.min,
   release,
   required = false,
+  notBefore,
   onChange,
 }: {
   label: string;
@@ -91,6 +92,9 @@ function DayField({
   min?: number;
   release: string;
   required?: boolean;
+  // The calendar's first day ("YYYY-MM-DD"), when later than `min`. A day
+  // typed before it is refused at « Enregistrer », never rewritten.
+  notBefore?: string;
   onChange: (offset: number | null) => void;
 }) {
   const id = useId();
@@ -106,7 +110,11 @@ function DayField({
         placeholder={t.toDate}
         required={required}
         value={value === null ? "" : addDays(release, value)}
-        min={addDays(release, min)}
+        min={
+          notBefore && notBefore > addDays(release, min)
+            ? notBefore
+            : addDays(release, min)
+        }
         max={addDays(release, OFFSET_BOUNDS.max)}
         onChange={(e) => {
           if (e.target.value)
@@ -133,8 +141,11 @@ export function ActionDates({
   value,
   release,
   withTiming,
+  notBefore,
   onChange,
 }: {
+  // Today, for an action written for the first time (born.ts).
+  notBefore?: string;
   value: DatesValue;
   release: BoardLane | undefined;
   withTiming: boolean;
@@ -179,6 +190,7 @@ export function ActionDates({
             label={period ? t.sheet.start : t.sheet.date}
             value={offset}
             release={day}
+            notBefore={notBefore}
             onChange={setStart}
           />
           {period && offset !== null && (
@@ -188,6 +200,7 @@ export function ActionDates({
               min={offset}
               release={day}
               required
+              notBefore={notBefore}
               onChange={(next) => next !== null && onChange({ end: next })}
             />
           )}

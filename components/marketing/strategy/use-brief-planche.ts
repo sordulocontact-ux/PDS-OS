@@ -16,6 +16,8 @@ import {
   DEFAULT_TIMING,
   type PlancheType,
 } from "@/lib/marketing/planche/types";
+import { todayInParis } from "@/lib/insights/dates";
+import { bornDays } from "@/lib/marketing/actions/born";
 import {
   moveBriefAction,
   removeBriefAction,
@@ -102,12 +104,27 @@ export function useBriefPlanche({
       name: row.name,
       type: row.type,
       releaseId,
-      offsetDays: to.offset,
+      // A need or a proposal dropped on the frieze is born there: its day
+      // computed from where it fell, today at the earliest.
+      ...born(to),
       timing: row.timing,
-      endOffsetDays: to.end ?? null,
       budgetCents: null,
     });
   };
+
+  /** An unwritten action's days on the lane it goes to (born.ts). */
+  function born(to: {
+    lane: string;
+    offset: number | null;
+    end?: number | null;
+  }) {
+    const days = bornDays(
+      { offset: to.offset, end: to.end ?? null },
+      releaseOf(to.lane)?.date ?? null,
+      todayInParis(),
+    );
+    return { offsetDays: days.offset, endOffsetDays: days.end };
+  }
 
   const lanes = releases.map((r) => ({
     key: laneKey(r.id),
@@ -134,12 +151,14 @@ export function useBriefPlanche({
     if (!editable) return;
     // The action being created moves as any other (Sacha 17/12/2026): its
     // panel takes the new day, written at « Enregistrer ».
-    if (item.key === DRAFT)
+    if (item.key === DRAFT) {
+      const days = born(to);
       return change({
         lane: to.lane,
-        offset: to.offset,
-        ...(to.end !== undefined && { end: to.end }),
+        offset: days.offsetDays,
+        ...(to.end !== undefined && { end: days.endOffsetDays }),
       });
+    }
     if (!rowOf(item.key)) return;
     moveItem(item, to);
   };
@@ -167,6 +186,7 @@ export function useBriefPlanche({
       typeLocked: r.started,
       proposal: r.ref.kind === "proposal" ? (r.source ?? "") : null,
       removable: true,
+      birth: r.ref.kind === "need" || r.ref.kind === "proposal",
     });
   };
   const startNew = () => {
@@ -191,6 +211,7 @@ export function useBriefPlanche({
       typeLocked: false,
       proposal: null,
       removable: false,
+      birth: true,
     });
   // A new action whose type changes takes the new type's sort, unless one
   // was chosen.
@@ -204,11 +225,18 @@ export function useBriefPlanche({
         next.timing === undefined &&
         v.timing === DEFAULT_TIMING[v.type];
       const timing = follows ? DEFAULT_TIMING[next.type as PlancheType] : null;
+      // « Pour » changed on an unwritten action: its J-n now counts from
+      // another release, so its computed day is brought to today.
+      const days =
+        p.birth && next.lane !== undefined && next.offset === undefined
+          ? born({ lane: next.lane, offset: v.offset, end: v.end })
+          : null;
       return {
         ...p,
         values: {
           ...v,
           ...next,
+          ...(days && { offset: days.offsetDays, end: days.endOffsetDays }),
           ...(timing && {
             timing,
             end: timing === "period" ? v.end : null,

@@ -83,8 +83,7 @@ insert into public.master_briefs (organization_id, project_id, validator_person_
                                   mastering_rate_cents)
 values (pg_temp.id_of('org'), pg_temp.id_of('project'), pg_temp.id_of('creative_person'),
         pg_temp.id_of('engineer'), true, 80000, 30000);
-insert into public.network_contacts (organization_id, kind, name, roles, artist_id)
-values (pg_temp.id_of('org'), 'person', 'Nova ' || (select v from vars where k = 'tag'), '{artist}', pg_temp.id_of('artist'));
+-- The artist's contact comes with the artist (z_network_contact, 17/12/2026).
 insert into ids select 'artist_contact', id from public.network_contacts
  where artist_id = pg_temp.id_of('artist') and name = 'Nova ' || (select v from vars where k = 'tag');
 create temp table tokens (name text primary key, token text) on commit drop;

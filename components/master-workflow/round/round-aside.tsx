@@ -10,7 +10,7 @@ import { Button } from "@/components/ui/button";
  * exchanges — in a frame anchored at the right (audit Master du
  * 04/12/2026, M-G9: folded under « Détails du mixage » or « Tarif, lien
  * privé et échanges »). They serve the follow-up, not the gesture: when one
- * asks something (a rate proposed, a question, a closed package), it heads
+ * asks something (a question, a closed package), it heads
  * the step instead (RoundStepPage's todos). No shadow nor scrim
  * (PRINCIPES 6): the step stays usable beside it.
  */

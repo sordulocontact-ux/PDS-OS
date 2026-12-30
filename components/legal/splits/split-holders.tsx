@@ -1,9 +1,11 @@
+import { AddEmailButton } from "@/components/legal/splits/add-email-button";
 import { FromDealBadge } from "@/components/legal/splits/from-deal-badge";
 import {
   holderCardClass,
   HolderNote,
   HolderWho,
 } from "@/components/legal/splits/holder-who";
+import { LinkLineButton } from "@/components/legal/splits/link-line-button";
 import { NewSplitLinkButton } from "@/components/legal/splits/split-actions";
 import { StatusBadge } from "@/components/ui/status-badge";
 import { legal } from "@/lib/i18n/fr/legal";
@@ -57,12 +59,15 @@ export function SplitHolders({
   lines,
   sent,
   open,
+  fix,
 }: {
   projectId: string;
   title: string;
   lines: SplitLine[];
   sent: boolean;
   open: boolean;
+  // Not sent and writable: what is missing to send is mended on its line.
+  fix?: { masterId: string; note: string };
 }) {
   const t = fr.legalSplits;
   const line = (i: number, publisher: boolean) => {
@@ -108,6 +113,22 @@ export function SplitHolders({
                 </span>
               )}
               {note && <HolderNote>{note}</HolderNote>}
+              {note && fix && (
+                <span className="pt-1">
+                  {!l.contactId ? (
+                    <LinkLineButton
+                      split={{ projectId, lines, ...fix }}
+                      name={l.name}
+                    />
+                  ) : (
+                    <AddEmailButton
+                      projectId={projectId}
+                      contactId={l.contactId}
+                      name={l.name}
+                    />
+                  )}
+                </span>
+              )}
               {l.origin === "deal" && <FromDealBadge />}
               {renew && (
                 <span className="pt-1">

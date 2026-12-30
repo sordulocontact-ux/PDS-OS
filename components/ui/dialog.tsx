@@ -10,6 +10,7 @@ import {
   useDialogGuard,
   useDialogGuardNote,
 } from "@/components/ui/dialog-guard";
+import { DialogScrim, InModalProvider } from "@/components/ui/dialog-scrim";
 import { ListViewsProvider } from "@/components/ui/list-views";
 import { useDesignStyle } from "@/components/shell/use-design-style";
 import {
@@ -121,7 +122,7 @@ function DialogContent({
   if (side === "right")
     return (
       <DialogPrimitive.Portal>
-        <DialogPrimitive.Backdrop className={sidePanelScrimClass} />
+        <DialogScrim className={sidePanelScrimClass} />
         <DialogPrimitive.Popup
           data-slot="dialog-content"
           className={cn(
@@ -133,7 +134,9 @@ function DialogContent({
           {...guardProps}
           {...props}
         >
-          <ListViewsProvider value={null}>{children}</ListViewsProvider>
+          <InModalProvider value>
+            <ListViewsProvider value={null}>{children}</ListViewsProvider>
+          </InModalProvider>
           {showClose && (
             <DialogPrimitive.Close
               render={
@@ -153,7 +156,7 @@ function DialogContent({
     );
   return (
     <DialogPrimitive.Portal>
-      <DialogPrimitive.Backdrop
+      <DialogScrim
         className={cn(
           "fixed inset-0 z-50 bg-[var(--glass-scrim)] backdrop-blur-[var(--glass-blur)]",
           !instant && scrimMotion,
@@ -173,7 +176,9 @@ function DialogContent({
         {...props}
       >
         {/* A search in a form never takes the page's views (list-views). */}
-        <ListViewsProvider value={null}>{children}</ListViewsProvider>
+        <InModalProvider value>
+          <ListViewsProvider value={null}>{children}</ListViewsProvider>
+        </InModalProvider>
         {showClose && (
           <DialogPrimitive.Close
             render={
