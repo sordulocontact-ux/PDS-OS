@@ -7897,6 +7897,13 @@ ni livré ni clos. Migration `20261010000301_production_delivery_and_review.sql`
   - Tout s'écrit pendant l'étape `production` en cours, se lit par quiconque voit le projet ;
     tables en `revoke all` puis droits colonne par colonne (piège : sans `revoke`, les privilèges
     par défaut de Supabase donnent tout à `authenticated`).
+- **Équipes et briefs réunis (01/01/2027, proto « Équipes d'un tournage »)** : l'étape « Équipes et matériel » montre chaque
+  équipe une seule fois (`components/production/teams/`), ses postes puis son brief ; l'étape du call n'a plus les briefs,
+  écrits avant qu'on sache qui compose l'équipe. Chaque contrôle n'écrit que ce qu'il change (`patchProductionNeed`,
+  `setAssignmentAvailability` : disponibilité ou note ; `saveTeamBrief` complète les autres champs depuis la base). Changer la
+  personne d'un poste = `change_production_holder` (migration `20270101190101`) : l'ancienne sort et la nouvelle prend sa place,
+  au même rang, en une transaction, disponibilité à confirmer. `transmitTeamBriefs` transmet une ou plusieurs équipes. La note
+  d'un poste ne se crée plus (les consignes de l'équipe la remplacent) ; une note existante reste modifiable.
 - **Source = la Fiche Livrable transférée** (migration `20261010006201_production_post.sql`) :
   `open_production_sheet` prend d'abord le dernier `design_handoffs` du livrable (via `design_sheets` →
   `design_deliverables.strategy_deliverable_id`), sinon la version validée en Conception (repli du

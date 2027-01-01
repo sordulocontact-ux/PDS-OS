@@ -34,6 +34,11 @@ export const TEAM_FAMILY: Record<Team, NeedFamily> = {
   production: "production",
 };
 
+/** The team a family of positions forms. */
+export const FAMILY_TEAM = Object.fromEntries(
+  TEAMS.map((team) => [TEAM_FAMILY[team], team]),
+) as Record<NeedFamily, Team>;
+
 // The team's own fields, stored in production_team_briefs.fields.
 export const TEAM_FIELDS = {
   director: ["notes"],

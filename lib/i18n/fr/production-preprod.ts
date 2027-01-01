@@ -32,9 +32,6 @@ export const productionPreprod = {
   },
 
   briefs: {
-    title: "Briefs d'équipe",
-    description:
-      "Chaque équipe reçoit l'extrait qui la concerne, lié à sa source et à sa version. Rien n'est envoyé hors de PDS OS.",
     teams: {
       director: "Réalisation",
       camera: "Image",
@@ -47,20 +44,8 @@ export const productionPreprod = {
       transmitted: "Transmis",
       outdated: "À retransmettre",
     },
-    recipients: (names: string) => `Destinataires : ${names}`,
-    noRecipient: "Personne n'est encore affecté à cette équipe.",
     transmittedBy: (who: string, date: string) =>
       `Transmis par ${who} le ${date}`,
-    versions: (fiche: number | null, source: number | null) =>
-      [
-        fiche !== null ? `Fiche Livrable v${fiche}` : null,
-        source !== null ? `version source v${source}` : null,
-      ]
-        .filter(Boolean)
-        .join(" · ") || "Sans version source",
-    outdatedHint:
-      "La source ou les champs ont changé depuis la transmission : retransmettez pour que l'équipe lise la même chose.",
-    own: "Propre à l'équipe",
     lines: {
       concept: "Concept",
       intention: "Intention",
@@ -85,18 +70,18 @@ export const productionPreprod = {
       rehearsals: "Répétitions",
       constraints: "Contraintes de jeu",
     },
-    editAction: "Compléter",
-    editTitle: (team: string) => `Brief ${team}`,
-    editDescription:
-      "Ce qui est propre à cette équipe. L'extrait de la Fiche et du brief se met à jour tout seul.",
     saved: "Brief enregistré.",
     transmit: "Transmettre",
     retransmit: "Retransmettre",
+    transmitAll: (n: number) => `Transmettre les ${n} briefs`,
+    transmitAllTitle: (n: number) => `Transmettre les ${n} briefs ?`,
     transmitTitle: (team: string) => `Transmettre le brief ${team} ?`,
-    transmitBody:
-      "PDS OS garde la version transmise et la version source sur laquelle elle repose. Rien n'est envoyé par e-mail.",
+    // No e-mail: PDS OS keeps what each team was given, and its version.
+    transmitBody: (names: string) =>
+      `${names ? `Pour ${names}. ` : "Personne dans cette équipe. "}PDS OS garde la version transmise. Rien n'est envoyé par e-mail.`,
     transmitting: "Transmission…",
     transmitted: "Brief transmis.",
+    transmittedAll: "Briefs transmis.",
   },
 
   call: {

@@ -1632,3 +1632,6 @@ commune du tableau (`useGroupedRows`), pas un tableau à part ; une liste reste 
 - **Plan de sortie d'un titre (01/01/2027)** : proto validé du premier coup, avec « Reprendre d'un autre titre » proposé en
   plus et accepté. **À retenir** : quand le même formulaire se remplit une fois par titre, proposer de reprendre ce qui est
   commun ; ce qui est déjà rempli n'est jamais remplacé sans être coché.
+- **Équipes d'un tournage (01/01/2027)** : entre « Formulaire » (deux écrans) et « Réuni », Sacha choisit « Réuni ». **À
+  retenir** : deux écrans qui listent les mêmes choses (les cinq équipes) n'en font qu'un ; on n'écrit pas à quelqu'un avant
+  de savoir qui c'est.

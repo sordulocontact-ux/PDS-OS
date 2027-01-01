@@ -6,7 +6,7 @@
 -- and guitar; the run of show and some needs stay empty. Run with
 -- `supabase test db`.
 begin;
-select plan(30);
+select plan(34);
 
 -- Fixtures ------------------------------------------------------------------
 create function pg_temp.new_user(p_email text) returns uuid language plpgsql as $$
@@ -175,11 +175,28 @@ update public.production_assignments set availability = 'available' where need_i
 select is((select availability_set_by from public.production_assignments where need_id = pg_temp.id_of('musician')),
           pg_temp.id_of('manager_person'), 'who confirmed an availability is written by the database');
 
+-- Another person on the same line: one gesture, the place and the rank kept.
+select public.change_production_holder(
+  (select id from public.production_assignments where need_id = pg_temp.id_of('musician')),
+  p_person_id => pg_temp.id_of('creative_person'));
+select results_eq($$ select person_id, contact_id, availability from public.production_assignments
+                      where need_id = pg_temp.id_of('musician') $$,
+                  $$ values (pg_temp.id_of('creative_person'), null::uuid, 'to_confirm'::text) $$,
+                  'the new person takes the place, their availability to confirm');
+select throws_ok($$ select public.change_production_holder(
+                      (select id from public.production_assignments where need_id = pg_temp.id_of('musician')),
+                      p_person_id => pg_temp.id_of('stranger')) $$,
+                 '23514', 'person_not_member', 'a stranger never takes a position');
+select is((select person_id from public.production_assignments where need_id = pg_temp.id_of('musician')),
+          pg_temp.id_of('creative_person'), 'a refusal leaves the former person in place');
+
 -- 4. Production call and visibility --------------------------------------------------
 select pg_temp.act_as(pg_temp.id_of('creative'));
 select throws_ok($$ select public.create_production_call(pg_temp.id_of('sheet'), 'Call technique', now(), null, '[]'::jsonb, 'Décider le dispositif', '[]'::jsonb, 'in_person') $$,
                  '42501', null, 'the production call is the owner''s');
 select pg_temp.act_as(pg_temp.id_of('outsider'));
+select throws_ok($$ select public.change_production_holder(gen_random_uuid(), p_person_id => gen_random_uuid()) $$,
+                 '42501', 'not_allowed', 'only who organizes changes a position''s holder');
 select is((select count(*)::int from public.production_sheets where project_id = pg_temp.id_of('project'))
           + (select count(*)::int from public.production_needs where project_id = pg_temp.id_of('project')),
           0, 'a manager outside the project sees nothing of its preparation');

@@ -146,6 +146,8 @@ export const productionJourney = {
     },
     progress: (done: number, total: number) =>
       `${done} / ${total} tâches faites`,
+    team: (filled: number, positions: number) =>
+      `${filled} / ${positions} ${positions > 1 ? "personnes" : "personne"}`,
     gear: (lines: number) =>
       lines === 1 ? "1 ligne de matériel" : `${lines} lignes de matériel`,
     locations: (n: number) =>

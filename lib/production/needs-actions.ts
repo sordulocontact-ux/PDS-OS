@@ -7,9 +7,11 @@ import {
   assignmentRef,
   assignSchema,
   availabilitySchema,
+  holderChangeSchema,
   invalidNeed,
   needForbidden,
   needNotFound,
+  needPatchSchema,
   needRef,
   needSchema,
   needsFailure,
@@ -66,35 +68,28 @@ export async function addProductionNeed(
   return error ? needsFailure(error) : prepDone(n.projectId);
 }
 
-/** « Modifier »: the position, its count, speciality and note; the family
- * stays. */
-export async function updateProductionNeed(
-  input: NeedInput & { needId: string },
+/** One thing changed on the line of a position: its count, its label
+ * (« Autre »), its speciality, its note; the rest stays as it is. */
+export async function patchProductionNeed(
+  input: z.input<typeof needPatchSchema>,
 ): Promise<PrepResult> {
   await requireApproved();
-  const parsed = needSchema.safeParse(input);
-  const needId = z.uuid().safeParse(input.needId);
-  if (!parsed.success || !needId.success) return invalidNeed;
-  const n = parsed.data;
+  const parsed = needPatchSchema.safeParse(input);
+  if (!parsed.success) return invalidNeed;
+  const { projectId, needId, ...patch } = parsed.data;
+  if (patch.label === null) return invalidNeed;
   const supabase = await createClient();
   const { data, error } = await supabase
     .from("production_needs")
-    .update({
-      role_key: n.roleKey,
-      label: n.label,
-      speciality: n.speciality,
-      headcount: n.headcount,
-      note: n.note,
-    })
-    .eq("id", needId.data)
-    .eq("project_id", n.projectId)
-    .eq("family", n.family)
+    .update(patch)
+    .eq("id", needId)
+    .eq("project_id", projectId)
     .select("id");
   if (error) return needsFailure(error);
-  return data?.length ? prepDone(n.projectId) : needForbidden;
+  return data?.length ? prepDone(projectId) : needForbidden;
 }
 
-/** « Supprimer » (confirmed): the need and its assignments. */
+/** The need and its assignments (confirmed when someone holds it). */
 export async function deleteProductionNeed(
   input: z.input<typeof needRef>,
 ): Promise<PrepResult> {
@@ -142,7 +137,26 @@ export async function assignProductionNeed(
   return error ? needsFailure(error) : prepDone(projectId);
 }
 
-/** « Retirer du poste » (confirmed). */
+/** Another person chosen on the same line: they take the place, their
+ * availability to confirm (change_production_holder, in one go). */
+export async function changeProductionHolder(
+  input: z.input<typeof holderChangeSchema>,
+): Promise<PrepResult> {
+  await requireApproved();
+  const parsed = holderChangeSchema.safeParse(input);
+  const holder = parsed.success ? parseHolder(parsed.data.holder) : null;
+  if (!parsed.success || !holder) return invalidNeed;
+  const supabase = await createClient();
+  const { error } = await supabase.rpc("change_production_holder", {
+    p_assignment_id: parsed.data.assignmentId,
+    ...(holder.kind === "person"
+      ? { p_person_id: holder.id }
+      : { p_contact_id: holder.id }),
+  });
+  return error ? needsFailure(error) : prepDone(parsed.data.projectId);
+}
+
+/** « Retirer du poste ». */
 export async function removeProductionAssignment(
   input: z.input<typeof assignmentRef>,
 ): Promise<PrepResult> {
@@ -160,18 +174,22 @@ export async function removeProductionAssignment(
   return data?.length ? prepDone(parsed.data.projectId) : needForbidden;
 }
 
-/** « Changer la disponibilité »: what the person answered, set by a human;
- * the trigger writes who and when. */
+/** What the person answered, set by a human (the trigger writes who and
+ * when), or the note on them: only what is given changes. */
 export async function setAssignmentAvailability(
   input: z.input<typeof availabilitySchema>,
 ): Promise<PrepResult> {
   await requireApproved();
   const parsed = availabilitySchema.safeParse(input);
   if (!parsed.success) return invalidNeed;
+  const { availability, note } = parsed.data;
   const supabase = await createClient();
   const { data, error } = await supabase
     .from("production_assignments")
-    .update({ availability: parsed.data.availability, note: parsed.data.note })
+    .update({
+      ...(availability !== undefined && { availability }),
+      ...(note !== undefined && { note }),
+    })
     .eq("id", parsed.data.assignmentId)
     .eq("project_id", parsed.data.projectId)
     .select("id");

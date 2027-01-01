@@ -6,7 +6,6 @@ import {
 import { DirectorBlock } from "@/components/production/journey/director-block";
 import { ProductionStepPanel } from "@/components/production/journey/production-step-panel";
 import { PlanSection } from "@/components/production/preprod/plan-section";
-import { TeamBriefsSection } from "@/components/production/preprod/team-briefs-section";
 import { TechnicalCallSection } from "@/components/production/preprod/technical-call-section";
 import { productionCall } from "@/lib/i18n/fr/production-call";
 import { stepContext } from "@/lib/production/journey/context";
@@ -26,11 +25,9 @@ const fr = { productionCall };
  * step with the common form, then held and filed by PO point by point;
  * what PO proposes, to confirm, correct or set aside; the tasks it becomes
  * (who, when); the summary to the participants — the company reads it on
- * its link. In internal, the teams' briefs follow.
+ * its link. The teams' briefs are with the teams (« Équipes et matériel »).
  */
-export async function ProductionCallBody({
-  params,
-}: DeliverableStepProps) {
+export async function ProductionCallBody({ params }: DeliverableStepProps) {
   const { projectId, deliverableId } = await params;
   const { access, step, steps } = await stepContext(
     projectId,
@@ -121,16 +118,6 @@ export async function ProductionCallBody({
       />
       {external && preprod.calls.some((c) => c.status === "ready") && (
         <DirectorBlock projectId={projectId} data={data} />
-      )}
-      {!external && (
-        <TeamBriefsSection
-          {...common}
-          deliverableId={deliverableId}
-          briefs={o.briefs}
-          rows={preprod.briefs}
-          needs={data.needs}
-          director={sheet.director}
-        />
       )}
     </ProductionStepPanel>
   );

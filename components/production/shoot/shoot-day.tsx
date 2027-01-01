@@ -1,4 +1,4 @@
-import { needLabel } from "@/components/production/prep/need-label";
+import { needLabel } from "@/components/production/teams/need-label";
 import { StepSection } from "@/components/shell/journey/step-section";
 import { FactList } from "@/components/ui/fact-list";
 import { productionPreprod } from "@/lib/i18n/fr/production-preprod";

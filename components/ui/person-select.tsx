@@ -34,6 +34,7 @@ export function PersonSelect({
   id,
   value,
   placeholder,
+  label,
   invalid = false,
   describedBy,
   readOnly = false,
@@ -42,6 +43,8 @@ export function PersonSelect({
   id: string;
   value: PersonShown | null;
   placeholder: string;
+  // Its name read aloud, when no label points to it (a place among several).
+  label?: string;
   invalid?: boolean;
   describedBy?: string;
   readOnly?: boolean;
@@ -78,6 +81,7 @@ export function PersonSelect({
     >
       <PopoverTrigger
         id={id}
+        aria-label={label && [label, value?.name].filter(Boolean).join(" : ")}
         aria-invalid={invalid || undefined}
         aria-describedby={describedBy}
         className={cn(

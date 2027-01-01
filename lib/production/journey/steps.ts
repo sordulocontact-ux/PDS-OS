@@ -387,7 +387,13 @@ function stepsOf(i: JourneyInput): Def[] {
       i.gear.lines === 0
         ? actor(i.dop ?? producer, t.todo.gearList)
         : actor(producer, t.todo.team),
-    summary: i.gear.lines > 0 ? t.summary.gear(i.gear.lines) : null,
+    summary:
+      [
+        i.gear.positions > 0 && t.summary.team(i.gear.filled, i.gear.positions),
+        i.gear.lines > 0 && t.summary.gear(i.gear.lines),
+      ]
+        .filter(Boolean)
+        .join(" · ") || null,
   };
 
   const proposer = ext ? i.company : producer;

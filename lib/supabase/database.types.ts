@@ -26240,6 +26240,14 @@ export type Database = {
         Returns: string[]
       }
       clearance_rights: { Args: { p_scope: string }; Returns: string[] }
+      change_production_holder: {
+        Args: {
+          p_assignment_id: string
+          p_contact_id?: string
+          p_person_id?: string
+        }
+        Returns: undefined
+      }
       clear_design_intention: {
         Args: { p_project_id: string; p_topic: string }
         Returns: undefined

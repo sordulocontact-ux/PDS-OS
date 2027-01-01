@@ -5070,3 +5070,7 @@ Suite de la Fiche en formulaire (oui de Sacha). Sans migration.
   intention, phases et actions se règlent sur place ; canal et validation dans la timeline ; les phrases sous les titres
   sont parties. « Reprendre d'un autre titre » copie plateformes, placements, phases et réglages des actions communes ; ce
   qui est déjà rempli n'est remplacé que si on le coche. Sans migration. `plan-view.tsx` (1 294 lignes) découpé.
+- **Production, équipes et briefs d'un tournage** (proto « Équipes d'un tournage », version « Réuni » choisie le 01/01) : chaque
+  équipe une fois, avec ses personnes, ce qu'elle reçoit et ses consignes ; une personne se choisit sur la ligne du poste,
+  « Transmettre les N briefs » d'un geste. Migration `20270101190101_change_production_holder.sql` (**à pousser en pré-prod et
+  en prod avec le code**), tests dans `production-preparation.test.sql`.

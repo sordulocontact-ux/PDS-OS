@@ -101,7 +101,20 @@ export const assignmentRef = z.object({
   assignmentId: z.uuid(),
 });
 
+/** What the person answered and the note on them: each saved on its own. */
 export const availabilitySchema = assignmentRef.extend({
-  availability,
-  note: optionalText(500),
+  availability: availability.optional(),
+  note: optionalText(500).optional(),
+});
+
+export const holderChangeSchema = assignmentRef.extend({
+  holder: z.string().trim().max(80),
+});
+
+/** One thing of a position changed on its line. */
+export const needPatchSchema = needRef.extend({
+  label: optionalText(120).optional(),
+  speciality: optionalText(120).optional(),
+  headcount: z.number().int().min(1).max(MAX_HEADCOUNT).optional(),
+  note: optionalText(1000).optional(),
 });

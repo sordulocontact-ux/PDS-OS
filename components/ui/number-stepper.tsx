@@ -11,7 +11,9 @@ import { cn } from "@/lib/utils";
  * field to open, no digit to type. Empty (`value` null) it says `emptyLabel`
  * in grey; « + » then starts at `startAt` (else `min`), and « − » at `min`
  * empties it again when `clearable`. `format` writes the number (« 2
- * allers-retours »). `readOnly`: the value alone, as text.
+ * allers-retours »). `compact`: a bare number, tight between its buttons (a
+ * position's count); `clearIcon`: what « − » shows once it empties the value.
+ * `readOnly`: the value alone, as text.
  */
 export function NumberStepper({
   value,
@@ -27,6 +29,8 @@ export function NumberStepper({
   moreLabel,
   disabled = false,
   readOnly = false,
+  compact = false,
+  clearIcon,
   id,
 }: {
   value: number | null;
@@ -43,13 +47,16 @@ export function NumberStepper({
   moreLabel: string;
   disabled?: boolean;
   readOnly?: boolean;
+  compact?: boolean;
+  clearIcon?: React.ReactNode;
   id?: string;
 }) {
   const shown = (
     <output
       id={id}
       className={cn(
-        "min-w-36 px-2 text-center text-sm tabular-nums",
+        "text-center text-sm tabular-nums",
+        compact ? "min-w-7" : "min-w-36 px-2",
         value === null ? "text-muted-foreground" : "font-medium",
       )}
     >
@@ -80,7 +87,11 @@ export function NumberStepper({
         disabled={disabled || value === null || (value <= min && !clearable)}
         onClick={less}
       >
-        <IconMinus aria-hidden />
+        {clearIcon && value !== null && value <= min ? (
+          clearIcon
+        ) : (
+          <IconMinus aria-hidden />
+        )}
       </Button>
       {shown}
       <Button
