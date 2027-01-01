@@ -2,6 +2,7 @@
 
 import { SettingsRow } from "@/components/settings/settings-row";
 import { ApplyAnswerButton } from "@/components/master-workflow/apply-answer-button";
+import { SavedTextArea } from "@/components/ui/saved-text-area";
 import { masterBrief } from "@/lib/i18n/fr/master-brief";
 import { saveBriefFact } from "@/lib/master-workflow/brief-fact-actions";
 
@@ -9,7 +10,6 @@ import { BRIEF_FIELDS } from "./brief-fields";
 import type { BriefFactsProps } from "./brief-facts";
 import { BriefSheetNotes } from "./brief-sheet-notes";
 import { BriefSheetTitles } from "./brief-sheet-titles";
-import { BriefTextArea } from "./brief-text-area";
 import { useBriefTried } from "./brief-tried";
 import type { BriefTitle } from "@/lib/master-workflow/brief-types";
 
@@ -93,8 +93,9 @@ export function BriefSheetDirection({
               )}
             </div>
           ) : (
-            <BriefTextArea
+            <SavedTextArea
               id={BRIEF_FIELDS.direction}
+              doneMessage={t.changed}
               label={t.sections.direction}
               value={brief.direction ?? ""}
               placeholder={t.rows.directionPlaceholder}

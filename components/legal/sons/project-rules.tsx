@@ -1,4 +1,5 @@
 import { GuestTemplateRule } from "@/components/legal/sons/guest-template-rule";
+import { sonLineRow } from "@/components/legal/sons/person-line";
 import { SonLines } from "@/components/legal/sons/son-group";
 import { StepSection } from "@/components/shell/journey/step-section";
 import { legalCollective } from "@/lib/i18n/fr/legal-collective";
@@ -12,7 +13,7 @@ const fr = { legalCollective };
  * design since 17/12/2026): the
  * main artist of a collective (no agreement, the label's artist), the guest
  * in featuring and its participation's template (GuestTemplateRule: the
- * direction chooses it on the card; a project of its own: only when it has
+ * direction chooses it on the line; a project of its own: only when it has
  * a guest, without template), the SACEM.
  */
 export function ProjectRules({
@@ -70,7 +71,7 @@ function RuleLine({
   note?: React.ReactNode;
 }) {
   return (
-    <div className="grid min-w-0 gap-x-6 gap-y-2 px-4 py-3 @2xl:grid-cols-[minmax(12rem,18rem)_1fr]">
+    <div className={sonLineRow}>
       <span className="flex min-h-[1.875rem] items-center font-medium break-words">
         {label}
       </span>

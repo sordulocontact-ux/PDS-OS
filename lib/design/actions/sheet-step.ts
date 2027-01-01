@@ -40,7 +40,11 @@ const fieldValue = z.union([
   z.null(),
 ]);
 
-/** « Enregistrer » of one field: checked, then « Modifié par … ». */
+/**
+ * One field of the Fiche, saved as it is filled: checked, then « Modifié par
+ * … ». A required one may be emptied while the sheet is written; what is
+ * missing is refused at the sending (submitSheetStep).
+ */
 export async function saveSheetField(input: {
   projectId: string;
   sheetId: string;
@@ -56,17 +60,6 @@ export async function saveSheetField(input: {
   const key = input.key;
   const patch = patchOf(key, value.data, ctx.facts);
   if (!patch) return invalid();
-  const field = fieldsFor(
-    ctx.facts,
-    ctx.deliverable,
-    ctx.data,
-    ctx.sources,
-  ).find((f) => f.key === key);
-  const blank =
-    value.data === null ||
-    (typeof value.data === "string" && !value.data.trim()) ||
-    (Array.isArray(value.data) && value.data.length === 0);
-  if (field?.required && blank) return { ok: false, error: t.required };
   const refusal = refusalOf(ctx, patch);
   if (refusal) return { ok: false, error: refusal };
   const supabase = await createClient();

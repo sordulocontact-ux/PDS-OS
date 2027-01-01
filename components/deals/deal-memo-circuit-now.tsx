@@ -1,6 +1,5 @@
 import { DealMemoDoc } from "@/components/deals/deal-memo-doc";
 import { DealMemoMailForm } from "@/components/deals/deal-memo-mail-form";
-import { DealMemoRecapNow } from "@/components/deals/deal-memo-recap-now";
 import { DealMemoReply } from "@/components/deals/deal-memo-reply";
 import { DealMemoValidateNow } from "@/components/deals/deal-memo-validate-now";
 import { nowHeading, nowSecondary } from "@/components/deals/now-classes";
@@ -93,8 +92,8 @@ function waitLine(page: MemoPage, counts: Counts): string | null {
 /**
  * « Maintenant » of a deal whose memo PDS writes (proto « Parcours d'un
  * deal » v5, `nowCard`), one gesture at a time, its result said on top
- * (ResultBanner): the negotiator writes it (« Envoyer le deal memo à la
- * direction », the request for changes signed above); the direction
+ * (ResultBanner): the negotiator writes it in the form of the terms below
+ * (DealTerms), only the request for changes said here; the direction
  * validates it, its terms read against the objective; its sender sends it
  * (the mail right here); the negotiator checks the answer PO read. Whoever
  * has no gesture reads who is awaited, quiet — the counterpart's answer
@@ -106,7 +105,6 @@ export function DealMemoCircuitNow({
   dealId,
   page,
   counts,
-  written,
   objective,
 }: {
   dealId: string;
@@ -114,8 +112,6 @@ export function DealMemoCircuitNow({
   // The terms of « Négociation » by group: PO's readings still to check,
   // the agreed ones, the empty ones.
   counts: Counts;
-  // The keys of the terms written in « Négociation » (not « à définir »).
-  written: string[];
   objective: DealObjective | null;
 }) {
   const { step, memo } = page;
@@ -124,19 +120,14 @@ export function DealMemoCircuitNow({
   const banner = <ResultBanner at={MEMO_RESULT_AT} />;
   const who = page.counterpart ?? t.page.theirSide;
   const reply = memo?.replyMails[0] ?? null;
+  // The terms below are the gesture, their form sends the memo (Sacha,
+  // 01/01/2027): only the result said and the request for changes.
   if (page.mine && step.id === "recap")
     return (
-      <NowFrame label={label}>
+      <>
         {banner}
-        <DealMemoRecapNow
-          dealId={dealId}
-          again={step.again}
-          motif={<Motif page={page} />}
-          counts={counts}
-          written={written}
-          said={page.said.toDirection}
-        />
-      </NowFrame>
+        <Motif page={page} />
+      </>
     );
   if (page.mine && step.id === "memo" && memo)
     return (

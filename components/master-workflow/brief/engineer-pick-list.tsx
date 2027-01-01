@@ -50,7 +50,7 @@ export function EngineerPickList({
   sameAs?: { id: string; name: string } | null;
   onChoose: (id: string) => Promise<WriteResult>;
   // The « new engineer » window opens or closes: the menu holding this list
-  // stays open under it (`BriefPersonSelect`).
+  // stays open under it (`PersonSelect`).
   onCreating?: (creating: boolean) => void;
 }) {
   const closeHost = usePickListDone();

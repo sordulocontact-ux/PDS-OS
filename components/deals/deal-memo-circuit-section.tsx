@@ -1,5 +1,4 @@
 import { DealMemoDoc } from "@/components/deals/deal-memo-doc";
-import { DealMemoSendButton } from "@/components/deals/deal-memo-send-button";
 import { DealMemoKeepQuestion } from "@/components/deals/deal-memo-keep-question";
 import { DealMemoReply } from "@/components/deals/deal-memo-reply";
 import { DealMemoWait } from "@/components/deals/deal-memo-wait";
@@ -44,18 +43,6 @@ export function DealMemoCircuitSection({
     <PageSection
       id="deal-memo"
       title={t.section}
-      // Its negotiator rewrites it: sent from where it is read too (Sacha
-      // 17/12/2026), as from « Maintenant ».
-      action={
-        current && step?.id === "recap" && page.mine ? (
-          <DealMemoSendButton
-            dealId={dealId}
-            said={page.said.toDirection}
-            variant="outline"
-            size="sm"
-          />
-        ) : undefined
-      }
     >
       <div className="flex flex-col gap-3">
         <DealMemoDoc

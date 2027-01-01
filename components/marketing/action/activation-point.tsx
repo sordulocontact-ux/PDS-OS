@@ -14,6 +14,7 @@ import type {
   ActionPoint,
   MarketingAction,
 } from "@/lib/marketing/actions/types";
+import { cn } from "@/lib/utils";
 
 import { BriefFact } from "@/components/marketing/strategy/brief-lines";
 
@@ -129,8 +130,15 @@ export async function ActivationPoint({
       : point.key === "launch"
         ? "launch"
         : "prepare";
+  // A form reads in one column, its title with it (the Fiche, the pitch).
+  const form = action.type === "pitch" && part === "prepare";
   return (
-    <>
+    <div
+      className={cn(
+        "flex min-w-0 flex-col gap-5",
+        form && "mx-auto w-full max-w-3xl",
+      )}
+    >
       {/* The viewer's gesture heads the point (PRINCIPES 1); its button is
           at the foot, after what it prepares (lot 6). */}
       {point.actor?.viewer && (
@@ -158,6 +166,6 @@ export async function ActivationPoint({
           }
         />
       )}
-    </>
+    </div>
   );
 }

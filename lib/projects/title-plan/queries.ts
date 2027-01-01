@@ -17,6 +17,7 @@ import {
   type TitlePlanConfig,
   type TitlePlanStatus,
 } from "@/lib/projects/title-plan/model";
+import type { PlanCopySource } from "@/lib/projects/title-plan/copy";
 import { scopeOf, loadTitleScopes } from "@/lib/projects/title-scopes";
 import { titleScopeCovers } from "@/lib/projects/title-scope-rules";
 import {
@@ -232,6 +233,33 @@ export async function loadTitlePlans(
           ),
       },
     ];
+  });
+}
+
+/** The other live titles' plans, for « Reprendre d'un autre titre »: what
+ * each holds, under the label the list gives it. */
+export async function loadPlanCopySources(
+  projectId: string,
+  titles: Pick<TitlePlanRow, "titleId" | "label" | "abandoned">[],
+): Promise<PlanCopySource[]> {
+  if (titles.length === 0) return [];
+  const supabase = await createClient();
+  const { data, error } = await supabase
+    .from("title_release_plans")
+    .select("title_id, config")
+    .eq("project_id", projectId);
+  if (error) console.error("loadPlanCopySources:", error.message);
+  return titles.flatMap((title) => {
+    const plan = data?.find((p) => p.title_id === title.titleId);
+    return plan && !title.abandoned
+      ? [
+          {
+            titleId: title.titleId,
+            label: title.label,
+            config: titlePlanConfigOf(plan.config),
+          },
+        ]
+      : [];
   });
 }
 

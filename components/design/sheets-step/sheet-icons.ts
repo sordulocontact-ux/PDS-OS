@@ -18,8 +18,8 @@ import type { SheetFieldKey } from "@/lib/design/sheet-model";
 
 type Icon = React.ComponentType<{ className?: string; "aria-hidden"?: boolean }>;
 
-/** The icon of each card of a Fiche (the Planche, Sacha 04/12/2026: a thin
- * sharp stroke, no fill, no colour by type). */
+/** The icon of each field of a Fiche in « + Ajouter » (a thin sharp stroke,
+ * no fill, no colour by type). */
 export const SHEET_ICONS: Record<SheetFieldKey, Icon> = {
   concept: IconLightbulb3,
   intention: IconFeather,

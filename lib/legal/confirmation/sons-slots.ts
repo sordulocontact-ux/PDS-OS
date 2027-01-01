@@ -25,6 +25,19 @@ export const slotsOf = (cards: SonDecisionCard[]) => [
   ),
 ];
 
+/** The card where each person's agreement is chosen: the first son they are
+ * on. Their other sons only repeat it. */
+export function firstCards(
+  cards: SonDecisionCard[],
+): Map<string, SonDecisionCard> {
+  const first = new Map<string, SonDecisionCard>();
+  for (const card of cards)
+    for (const line of card.lines)
+      if (line.state.kind === "choose" && !first.has(line.personKey))
+        first.set(line.personKey, card);
+  return first;
+}
+
 /** What is missing at « Confirmer le dossier », by person key: a slot not
  * chosen, « Pas d'accord nécessaire » without why, a main artist still to
  * add to the Réseau. */

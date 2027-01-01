@@ -51,6 +51,7 @@ export async function FichePoint({
       ctx={ctx}
       view={view}
       canWrite={state === "in_progress"}
+      publishDay={action.date}
       // Designated as soon as the Brief de sortie is validated: the
       // designation opens the Conception (B1, audit du 04/12/2026).
       canDesignate={

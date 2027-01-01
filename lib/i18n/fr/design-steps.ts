@@ -303,22 +303,32 @@ export const designSteps = {
       musts: "Ce qu'on évite",
       refs: "Références",
     },
-    slots: {
-      story: "Dire ce que la sortie doit faire ressentir",
-      tone: "Décrire le ton : lumière, rythme, couleurs",
-      look: "Décrire la palette",
-      musts: "Écrire ce qu'on évite",
-      refs: "Ajouter des images",
+    placeholders: {
+      story: "Ce que la sortie doit faire ressentir, en deux ou trois phrases.",
+      tone: "Lumière, rythme, énergie, ce que dit la voix.",
+      look: "Les couleurs, les matières, le grain.",
+      musts: "Ce qu'on ne veut voir nulle part.",
     },
+    addImages: "Ajouter des images",
+    addLink: "Ajouter un lien",
+    link: "Lien",
+    refsSending: (n: number) =>
+      n > 1 ? `Envoi de ${n} fichiers…` : "Envoi du fichier…",
+    refsAdded: (n: number) =>
+      n > 1 ? `${n} références ajoutées.` : "Référence ajoutée.",
+    refRemoved: "Référence retirée.",
+    removeRef: (name: string) => `Retirer : ${name}`,
     errors: {
       story: "Écrivez l'intention.",
       tone: "Décrivez le ton.",
       look: "Décrivez la palette.",
       musts: "Écrivez ce qu'on évite.",
       refs: "Ajoutez au moins une image.",
-      proposals: "Gardez ou écartez les propositions de l'échange.",
+      undecided: (n: number) =>
+        n > 1
+          ? "Gardez ou écartez ces propositions."
+          : "Gardez ou écartez cette proposition.",
     },
-    toCheck: "À vérifier",
     keep: "Garder",
     discard: "Écarter",
     kept: "Gardée.",
@@ -368,11 +378,8 @@ export const designSteps = {
     save: "Enregistrer",
     cancel: "Annuler",
     saved: "Modifié.",
-    proposed: (value: string, source: string) =>
-      `Proposé : ${value} · ${source}`,
     changedBy: (name: string) => `Modifié par ${name}`,
     changedHere: "Modifié dans la fiche",
-    required: "Ce champ est obligatoire.",
     datesOrder: (list: string) => `Les dates doivent se suivre : ${list}.`,
     deliveryLimit: (limit: string) => `La livraison doit précéder ${limit}.`,
     series_: "Éléments de la série",
@@ -416,10 +423,8 @@ export const designSteps = {
       "Oui, intégrés et fichier séparé",
       "Non",
     ],
-    subtitlesPlaceholder: "À choisir",
     money: (amount: string, engaged: boolean) =>
       `${amount} · ${engaged ? "engagé" : "non engagé"}`,
-    moneyPlaceholder: "En euros HT",
     engaged: "Engagé",
     notEngaged: "Non engagé",
     ratiosJoin: " et ",
@@ -448,8 +453,17 @@ export const designSteps = {
       dependencies: "Dépendances",
       production_notes: "À préciser pour la production",
     },
-    // The Fiche in cards (intention « Planche », audit du parcours
-    // Marketing, 04/12/2026, lot 2).
+    // The format's usual answers, by kind of content (Sacha, 31/12/2026;
+    // the list of the social contents is to confirm with Ibé).
+    formatChoices: {
+      other: ["Reel", "Story", "Carrousel", "Post", "Vidéo longue"],
+      campaign: ["Vidéo", "Image", "Carrousel", "Story"],
+      cover: ["3000 × 3000 px, JPG ou PNG"],
+      clip: [],
+      short: [],
+    },
+    // The Fiche as a form whose controls are in sight (Sacha, 31/12/2026),
+    // then the document sent.
     cards: {
       write: "Écrire la fiche",
       fix: "Corriger la fiche",
@@ -463,8 +477,6 @@ export const designSteps = {
       addLabel: "Ajouter un champ à la fiche",
       editLabel: (label: string) => `Modifier : ${label}`,
       readOnlyEmpty: "À écrire",
-      yes: "Oui",
-      no: "Non",
       send: (name: string) => `Envoyer à ${name}`,
       resend: "Renvoyer",
       missingCount: (n: number) =>
@@ -476,25 +488,40 @@ export const designSteps = {
       waitValidate: "valider la fiche",
       whoWrites: "Changer qui écrit la fiche",
       more: (title: string) => `Actions pour la fiche ${title}`,
-      slots: {
-        concept: "Écrire l'idée en deux ou trois phrases",
-        intention: "Écrire l'intention et le ton",
-        duration: "Choisir la durée",
-        ratios: "Choisir les formats",
-        platforms: "Choisir les plateformes",
-        subtitles: "",
-        variants: "Écrire les déclinaisons",
-        notes: "Écrire les notes et contraintes",
-        file_format: "Choisir le format",
-        shoot_date: "",
-        post_start: "",
-        post_deadline: "",
-        delivery_date: "Choisir la date de livraison",
-        budget: "Indiquer le budget",
-        dependencies: "Écrire les dépendances",
-        production_notes: "Écrire ce que la production doit préciser",
+      // The limit of the delivery, under its label.
+      deliveryBefore: (day: string) => `Au plus tard : ${day}`,
+      publishedOn: (day: string) => `Publication : ${day}`,
+      // In the empty concept, by kind of content.
+      conceptExamples: {
+        other:
+          "Ex. : trois extraits du studio, le refrain chanté face caméra, un par jour avant la sortie.",
+        clip: "Ex. : une traversée de la ville la nuit, en un seul plan, jusqu'au lever du jour.",
+        short:
+          "Ex. : les dix secondes du refrain, une image du clip, la date de sortie à la fin.",
+        cover:
+          "Ex. : un portrait de face, lumière froide, le titre en petit dans un angle.",
+        campaign:
+          "Ex. : un seul visuel, décliné en affiche et en story, avec la date de sortie.",
       },
-      deliveryBefore: (day: string) => `Choisir une date avant le ${day}`,
+      amount: "Montant hors taxes",
+      amountError: "Un montant en euros, par exemple 1 500.",
+      otherFormat: { chip: "Autre", field: "Autre format" },
+      remove: (label: string) => `Retirer : ${label}`,
+      // The one optional field left, named on the button itself.
+      addOne: {
+        intention: "Ajouter l'intention et le ton",
+        variants: "Ajouter des déclinaisons",
+        notes: "Ajouter des notes",
+        budget: "Ajouter un budget",
+        dependencies: "Ajouter des dépendances",
+        production_notes: "Ajouter une précision pour la production",
+      } as Partial<Record<string, string>>,
+      help: {
+        open: "M'aider à l'écrire",
+        loading: "PO rédige…",
+        use: "Utiliser ce texte",
+        dismiss: "Écarter",
+      },
       errors: {
         concept: "Écrivez le concept.",
         intention: "Écrivez l'intention et le ton.",
@@ -527,10 +554,10 @@ export const designSteps = {
       brief: "Brief créatif",
       milestone: (title: string) => `Calendrier de lancement › ${title}`,
       typed: (name: string) => `Saisi par ${name}`,
+      stores: "Format demandé par les plateformes",
     },
     limit: (day: string) => `l'échéance amont « Production terminée », ${day}`,
-    durationHint: "Ex. : 3 min, 0:45, 15 s",
+    durationHint: "Ex. : 3 min, 0:45",
     durationError: "Une durée comme 3 min, 0:45 ou 15 s.",
-    moneyError: "Un montant en euros, par exemple 1 500.",
   },
 };

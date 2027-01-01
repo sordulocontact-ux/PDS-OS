@@ -59,7 +59,8 @@ function failure(error: { code?: string; message: string }, where: string) {
 const refresh = (projectId: string) =>
   revalidatePath(routes.projectReleasePlans(projectId), "layout");
 
-/** One part of the draft (a dialog's), merged by the database. */
+/** One part of the draft, merged by the database: a part replaces its own
+ * (the page sends it from its latest draft, PlanDraftProvider). */
 export async function saveTitlePlan(
   projectId: string,
   planId: string,

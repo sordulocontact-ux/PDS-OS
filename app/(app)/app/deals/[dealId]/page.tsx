@@ -1,7 +1,6 @@
 import { notFound, redirect } from "next/navigation";
 import { z } from "zod";
 
-import { DealAsideFrame } from "@/components/deals/deal-aside-frame";
 import { DealInfoButton } from "@/components/deals/deal-info-button";
 import { DealPhoto } from "@/components/deals/deal-photo";
 import type { ContractStep } from "@/components/deals/deal-contract-now";
@@ -153,7 +152,7 @@ export default async function DealPage({
         </div>
       }
     >
-      <DealAsideFrame>
+      <div className="flex min-w-0 flex-col gap-[var(--section-gap)]">
         <DealTodo
           access={access}
           deal={deal}
@@ -170,7 +169,7 @@ export default async function DealPage({
             memoPage,
           }}
         />
-      </DealAsideFrame>
+      </div>
     </SectionFrame>
   );
 }

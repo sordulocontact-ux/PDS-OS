@@ -284,7 +284,6 @@ export const distributionJourney = {
     legalReady: "Prêt pour la sortie",
     validatorRole: "Valide le dossier",
     choose: {
-      priceTier: "Choisir la catégorie",
       cover: "Choisir la pochette",
       validator: "Choisir le validateur",
       territories: "Choisir les territoires",

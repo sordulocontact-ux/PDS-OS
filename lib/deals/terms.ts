@@ -41,10 +41,10 @@ export type TermDefinition = { key: string; format: TermFormat };
  * « Dossier Influence »), 18/11/2026. */
 export const DEAL_TERMS: Record<DealKind, readonly TermDefinition[]> = {
   music: [
-    { key: "songwriting_split", format: "rights" },
     { key: "master_split", format: "parties" },
-    { key: "royalties", format: "percent" },
     { key: "advance", format: "money" },
+    { key: "royalties", format: "percent" },
+    { key: "songwriting_split", format: "rights" },
     { key: "credits", format: "text" },
     { key: "territories", format: "text" },
     { key: "duration", format: "text" },

@@ -19,18 +19,11 @@ const doc = fr.distributionJourney.doc;
 /**
  * The release's UPC as a card of the delivery file: given by The Orchard at
  * the deposit, so it stays editable once the dossier is sent (never blocks
- * it). Without one, it waits behind « + UPC » (`startOpen`: opened from
- * there). The code checks it (12 or 13 digits, its check digit) and says
+ * it). Being prepared, it is a row of « Prix et dates » (`UpcRow`). The code checks it (12 or 13 digits, its check digit) and says
  * why in red.
  */
-export function UpcCard({
-  data,
-  startOpen = false,
-}: {
-  data: ParamsData;
-  startOpen?: boolean;
-}) {
-  const [open, setOpen] = useState(startOpen);
+export function UpcCard({ data }: { data: ParamsData }) {
+  const [open, setOpen] = useState(false);
   const [value, setValue] = useState(data.upc ?? "");
   const submit = useWriteSubmit(() => setOpen(false), t.saved);
   if (open && data.upcEditable)

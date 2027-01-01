@@ -2,12 +2,13 @@
 
 import { FormMessage } from "@/components/auth/form-message";
 import { useOpenPoint } from "@/components/marketing/action/use-open-point";
+import { goToField } from "@/components/shell/journey/go-to-field";
 import { Button } from "@/components/ui/button";
 import { useWriteSubmit } from "@/components/ui/use-write-submit";
 import { launchPitch } from "@/lib/activations/pitch/actions";
 import { activationPitch } from "@/lib/i18n/fr/activation-pitch";
 
-import { usePitchTried } from "./pitch-tried";
+import { PITCH_FIELD_IDS, usePitchTried } from "./pitch-tried";
 
 const fr = { activationPitch };
 
@@ -32,7 +33,7 @@ export function LaunchPitchButton({
   hasText: boolean;
   hasDestination: boolean;
 }) {
-  const { tried, setTried } = usePitchTried();
+  const { tried, setTried, saving } = usePitchTried();
   const open = useOpenPoint();
   const { pending, error, run } = useWriteSubmit(
     () => open("prepare", "launch"),
@@ -45,23 +46,17 @@ export function LaunchPitchButton({
       : null;
   return (
     <div className="flex flex-col items-start gap-2">
-      {tried && missing && (
-        <FormMessage kind="error">{missing}</FormMessage>
-      )}
+      {tried && missing && <FormMessage kind="error">{missing}</FormMessage>}
       {error && <FormMessage kind="error">{error}</FormMessage>}
       <Button
         disabled={pending}
         onClick={() => {
           setTried(true);
-          if (missing) {
-            const first = !hasText
-              ? document.getElementById("pitch-text-slot")
-              : document.querySelector<HTMLElement>(
-                  "[aria-label='Plateformes'] button, [role=group] button",
-                );
-            first?.focus();
-            return;
-          }
+          // What is on its way counts; the server checks what it receives.
+          if (!hasText && !saving.current.has("text"))
+            return goToField(PITCH_FIELD_IDS.text);
+          if (!hasDestination && !saving.current.has("platforms"))
+            return goToField(PITCH_FIELD_IDS.platforms);
           run(() => launchPitch({ projectId, activationId, releaseDate }));
         }}
       >

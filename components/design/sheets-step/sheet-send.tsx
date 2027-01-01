@@ -1,25 +1,26 @@
 "use client";
 
-import { useState } from "react";
-
 import { FormMessage } from "@/components/auth/form-message";
+import { goToField } from "@/components/shell/journey/go-to-field";
 import { Button } from "@/components/ui/button";
 import { useWriteSubmit } from "@/components/ui/use-write-submit";
 import { submitSheetStep } from "@/lib/design/actions/sheet-step";
 import type { SheetFieldKey } from "@/lib/design/sheet-model";
 import { designSteps } from "@/lib/i18n/fr/design-steps";
 
-import { useSheetErrors } from "./sheet-errors";
+import { sheetFieldId, useSheetErrors } from "./sheet-errors";
 
 const fr = { designSteps };
 
 const t = fr.designSteps.sheets;
 
 /**
- * « Envoyer à Claire Morel » / « Renvoyer » under the Fiche's cards. Tried
- * with fields missing: each turns red in its place with its reason, « 5
- * manques : ils sont en rouge. » above the button, the focus on the first;
- * never before the first try, never a disabled button (rule 4 of the forms).
+ * « Envoyer à Claire Morel » / « Renvoyer » under the Fiche. Tried with
+ * fields missing: each turns red in its place with its reason, « 5 manques :
+ * ils sont en rouge. » above the button, the focus on the first; never before
+ * the first try, never a disabled button (rule 4 of the forms). The count
+ * goes down as they are filled. A field left by this very click is being
+ * saved: it does not count, the server checks what it receives.
  */
 export function SheetSend({
   projectId,
@@ -32,29 +33,29 @@ export function SheetSend({
   label: string;
   missing: SheetFieldKey[];
 }) {
-  const { show } = useSheetErrors();
-  const [count, setCount] = useState(0);
+  const { tried, setTried, saving } = useSheetErrors();
   const { pending, error, run } = useWriteSubmit(undefined, "");
   const send = () => {
-    if (missing.length > 0) {
-      show(missing);
-      setCount(missing.length);
-      document
-        .getElementById(`sheet-missing-${sheetId}-${missing[0]}`)
-        ?.focus();
+    const lacking = missing.filter((key) => !saving.current.has(key));
+    if (lacking.length > 0) {
+      setTried(true);
+      goToField(sheetFieldId(sheetId, lacking[0]));
       return;
     }
-    show([]);
-    setCount(0);
     run(() => submitSheetStep({ projectId, sheetId }));
   };
   return (
     <div className="flex flex-col items-start gap-3 pt-2">
-      {count > 0 && missing.length > 0 && (
-        <FormMessage kind="error">{t.cards.missingCount(count)}</FormMessage>
+      {tried && missing.length > 0 && (
+        <FormMessage kind="error">
+          {t.cards.missingCount(missing.length)}
+        </FormMessage>
       )}
       {error && <FormMessage kind="error">{error}</FormMessage>}
-      <Button aria-busy={pending || undefined} onClick={() => !pending && send()}>
+      <Button
+        aria-busy={pending || undefined}
+        onClick={() => !pending && send()}
+      >
         {label}
       </Button>
     </div>

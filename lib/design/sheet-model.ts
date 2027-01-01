@@ -155,6 +155,11 @@ export type SheetFieldView = {
   // The source line under the value.
   source: string | null;
   proposal: FieldProposal | null;
+  // The usual answers of a text kept in one line, shown as chips (« Reel »,
+  // « Story »): the format of a content, of a campaign, of a cover.
+  choices?: readonly string[];
+  // What the empty concept shows, by kind of content.
+  example?: string;
 };
 
 const empty = (v: FieldValue) =>
@@ -249,11 +254,21 @@ export function sheetFields(
       text: fieldText(type, value),
       stored: written,
       source: written
-        ? (origin?.detail ?? null)
+        ? // « Modifié par … » teaches the reader nothing: where it comes from
+          // is said only for what PDS OS put there.
+          origin?.source === "manual"
+          ? null
+          : (origin?.detail ?? null)
         : value !== null
           ? (proposal?.source ?? null)
           : null,
       proposal,
+      ...(key === "concept" && {
+        example: fr.designSteps.sheets.cards.conceptExamples[format],
+      }),
+      ...(key === "file_format" && {
+        choices: fr.designSteps.sheets.formatChoices[format],
+      }),
     };
   });
 }

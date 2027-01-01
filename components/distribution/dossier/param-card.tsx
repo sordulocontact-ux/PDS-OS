@@ -10,10 +10,8 @@ import {
 } from "@/components/distribution/dossier/dossier-try";
 import { CoverThumb } from "@/components/distribution/params/cover-thumb";
 import {
-  NotesEditor,
   patchOf,
   TerritoriesEditor,
-  TierEditor,
 } from "@/components/distribution/params/param-editors";
 import { Button } from "@/components/ui/button";
 import { FactCard, FactSlot } from "@/components/ui/fact-card";
@@ -22,7 +20,6 @@ import { PickList } from "@/components/ui/pick-list";
 import { useWriteSubmit } from "@/components/ui/use-write-submit";
 import { updateDistributionParams } from "@/lib/distribution/params-actions";
 import { paramValue, type ParamsData } from "@/lib/distribution/params-view";
-import { setDistributionValidator } from "@/lib/distribution/validation-actions";
 import { distributionJourney } from "@/lib/i18n/fr/distribution-journey";
 
 const fr = { distributionJourney };
@@ -30,13 +27,14 @@ const fr = { distributionJourney };
 const t = fr.distributionJourney.params;
 const doc = fr.distributionJourney.doc;
 
-type CardField = "territories" | "priceTier" | "notes" | "cover" | "validator";
+type CardField = "territories" | "cover";
 
 /**
- * One parameter of the distribution as a card of the delivery file (audit
- * du 04/12/2026: the Paramètres folded into the Dossier). At rest it reads;
- * a click opens its field on place (a list for the cover and the
- * validator), « Enregistrer » writes it (updateDistributionParams, the
+ * The territories or the cover as a card of the delivery file, among the
+ * values read there (audit du 04/12/2026: the Paramètres folded into the
+ * Dossier; the price, the dates and who validates are a form of their own,
+ * `PricingForm`). At rest it reads; a click opens its field on place (a list
+ * for the cover), « Enregistrer » writes it (updateDistributionParams, the
  * owner only, until the sending). Still to say and expected: a dashed slot,
  * in red with its reason once a sending was tried. `hint`: where it comes
  * from, behind ⓘ, only where it teaches the reader something.
@@ -45,19 +43,16 @@ export function ParamCard({
   data,
   field,
   hint,
-  startOpen = false,
   alsoKey,
 }: {
   data: ParamsData;
   field: CardField;
   hint?: string | null;
-  // Opened from « + Notes pour la saisie ».
-  startOpen?: boolean;
   // A blocker of the Préparation this card settles (the cover not chosen
   // yet): its reason in red here, and the focus here.
   alsoKey?: string;
 }) {
-  const [open, setOpen] = useState(startOpen);
+  const [open, setOpen] = useState(false);
   const icon = fieldIcon(field);
   const [fieldError, setFieldError] = useState<string>();
   const ownError = useDossierError(`param:${field}`);
@@ -69,7 +64,7 @@ export function ParamCard({
   };
   const submit = useWriteSubmit(close, t.done[field]);
   const value = paramValue(data, field);
-  const label = field === "validator" ? doc.validatorRole : t.labels[field];
+  const label = t.labels[field];
   const id = dossierAnchor(alsoKey ?? `param:${field}`);
   // Inside a card that is itself the button: read with it, not focusable.
   const badge = hint ? (
@@ -79,7 +74,7 @@ export function ParamCard({
   if (open && data.canEdit) {
     const save = (event: React.FormEvent<HTMLFormElement>) => {
       event.preventDefault();
-      if (field === "cover" || field === "validator") return;
+      if (field === "cover") return;
       const result = patchOf(field, new FormData(event.currentTarget), data);
       if ("error" in result) return setFieldError(result.error);
       submit.run(() =>
@@ -96,11 +91,7 @@ export function ParamCard({
     const editor =
       field === "territories" ? (
         <TerritoriesEditor data={data} error={fieldError} />
-      ) : field === "priceTier" ? (
-        <TierEditor data={data} error={fieldError} />
-      ) : field === "notes" ? (
-        <NotesEditor data={data} />
-      ) : field === "cover" ? (
+      ) : (
         <PickList
           groups={[
             {
@@ -125,30 +116,6 @@ export function ParamCard({
           }
           onDone={close}
         />
-      ) : (
-        <PickList
-          groups={[
-            {
-              options: data.validatorOptions.map((v) => ({
-                id: v.personId,
-                label: v.name,
-                avatar: { pictureUrl: null },
-              })),
-            },
-          ]}
-          selectedId={
-            data.validator?.proposed ? null : (data.validator?.personId ?? null)
-          }
-          done={t.done.validator}
-          onChoose={(personId) =>
-            setDistributionValidator({
-              projectId: data.projectId,
-              releaseId: data.releaseId,
-              personId,
-            })
-          }
-          onDone={close}
-        />
       );
     return (
       <form
@@ -167,7 +134,7 @@ export function ParamCard({
           <Button type="button" variant="outline" size="sm" onClick={close}>
             {t.cancel}
           </Button>
-          {field !== "cover" && field !== "validator" && (
+          {field !== "cover" && (
             <Button
               type="submit"
               size="sm"
@@ -188,12 +155,8 @@ export function ParamCard({
         id={id}
         icon={icon}
         label={`${label}${data.canEdit && field !== "cover" ? " *" : ""}`}
-        actionText={
-          field in doc.choose
-            ? doc.choose[field as keyof typeof doc.choose]
-            : t.fill
-        }
-        emptyLabel={field === "validator" ? t.noValidator : t.toFill}
+        actionText={doc.choose[field]}
+        emptyLabel={t.toFill}
         onClick={data.canEdit ? () => setOpen(true) : undefined}
         error={error}
       />
@@ -205,7 +168,6 @@ export function ParamCard({
       icon={icon}
       label={label}
       badge={badge}
-      prose={field === "notes"}
       value={
         field === "cover" && data.cover ? (
           <span className="flex items-center gap-3">

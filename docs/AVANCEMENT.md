@@ -5038,3 +5038,35 @@ Origine : `docs/reunions/2026-12-21-ibe.md`. Migrations `20261230110101_master_r
 - Tests SQL déjà cassés en local avant ce lot, à remettre d'aplomb : ceux qui créent la fiche Réseau d'un artiste
   (`network_artist_taken`, créée d'office depuis le 17/12) ; `master-listen` est corrigé.
 - **D1** (découpage du budget) : proto montré à Sacha, rien de codé. **D3**, **D4** : protos à faire.
+
+## La Fiche d'un contenu en formulaire (31/12/2026, branche `pre-prod`)
+
+Origine : Sacha sur la fiche « Contenus réseaux » (« pas forcément ultra clair »), proto « Écrire la fiche » validé. Sans migration.
+- Toutes les fiches (contenus réseaux, clip, teaser, pochette, campagne) : champs visibles, enregistrés un à un, un seul
+  bouton « Envoyer à … » ; envoyée, la fiche se lit en lignes.
+- Format en puces selon le contenu, avec « Autre » (liste des contenus réseaux **à confirmer avec Ibé**) ; pochette
+  pré-remplie en 3000 × 3000 px, le format demandé par les plateformes.
+- « M'aider à l'écrire » sur le concept : PO s'appuie sur les intentions du contenu et la direction de la sortie.
+- Communs avec le Brief du Master : `SavedChips`, `SavedTextArea`, `SavedAmount` (son « Autre format » devient une puce).
+
+## Pitch playlists et « Prix et dates » en formulaire (01/01/2027, branche `pre-prod`)
+
+Suite de la Fiche en formulaire (oui de Sacha). Sans migration.
+- **Pitch playlists** : texte et plateformes visibles, enregistrés un à un (`PitchForm`) ; lancé, le pitch se lit en lignes.
+- **Dossier de distribution, « Prix et dates »** : précommande et avant-première avec leur date, catégorie, valideur en
+  une liste de réglages (`PricingForm`) ; notes et UPC derrière « + ». Territoires et pochette restent des cartes, parmi
+  les valeurs lues du dossier. Supprimés : `PitchTextCard`, `PitchPlatformsField`, `ParamYesNo`.
+- **Brief créatif** (proto « Écrire le brief créatif » validé le 01/01) : champs visibles, propositions de l'échange sous
+  leur champ avec la phrase dite, plusieurs images à la fois ou un lien, lu en lignes une fois envoyé. Garder une deuxième
+  proposition s'ajoute au texte (avant, elle effaçait la première). Migration `20270101100101_clear_design_intention.sql`
+  (vider un champ ; **à pousser en pré-prod et en prod avec le code**), test dans `conception.test.sql`.
+- **Deals** (proto « Négocier un deal » v3 validé le 01/01) : tous les termes dans un formulaire, ce qui a été dit au call
+  remplit son terme et se confirme dessous, deal memo envoyé du bas ; remplace les groupes de cartes, la revue guidée et
+  « Définir pas à pas ». Sans migration.
+- **Confirmation du Juridique** (proto « Confirmer le dossier » validé le 01/01) : l'accord de chaque exception dans un menu
+  sur sa ligne, le motif dessous, une personne sur plusieurs sons choisie une fois ; remplace `AgreementCard` et
+  `AgreementEditor`. Une panne réseau garde les choix. Sans migration.
+- **Plan de sortie d'un titre** (proto « Plan de sortie d'un titre » validé le 01/01) : plateformes, placements, lien,
+  intention, phases et actions se règlent sur place ; canal et validation dans la timeline ; les phrases sous les titres
+  sont parties. « Reprendre d'un autre titre » copie plateformes, placements, phases et réglages des actions communes ; ce
+  qui est déjà rempli n'est remplacé que si on le coche. Sans migration. `plan-view.tsx` (1 294 lignes) découpé.

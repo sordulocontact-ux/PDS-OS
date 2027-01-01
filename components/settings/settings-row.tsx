@@ -14,7 +14,13 @@ import { cn } from "@/lib/utils";
  * optional one. `error` / `errorId`: why a required value is missing, in red
  * under the line (the control's `aria-describedby` names `errorId`).
  * `stack`: the control under the text on the whole width (a text zone, a
- * group of chips) instead of beside it.
+ * group of chips) instead of beside it. `hint`: right after the label, an ⓘ
+ * saying where a value already there comes from (`FactSourceHint`).
+ * `note`: under the description, what the code says of the value (out of the
+ * objective). `below`: under the row on its whole width, whatever the layout
+ * (what was said in a call, to confirm).
+ * `action`: a gesture on the row itself, at the end of the label's line
+ * (« M'aider à l'écrire », removing an optional field).
  */
 export function SettingsRow({
   label,
@@ -24,6 +30,10 @@ export function SettingsRow({
   error,
   errorId,
   stack = false,
+  hint,
+  note,
+  below,
+  action,
   children,
 }: {
   label: string;
@@ -33,6 +43,10 @@ export function SettingsRow({
   error?: string | null;
   errorId?: string;
   stack?: boolean;
+  hint?: React.ReactNode;
+  note?: React.ReactNode;
+  below?: React.ReactNode;
+  action?: React.ReactNode;
   children: React.ReactNode;
 }) {
   const name = (
@@ -42,6 +56,36 @@ export function SettingsRow({
     </>
   );
   const nameClass = "text-body-md font-medium text-[color:var(--text-primary)]";
+  const title = htmlFor ? (
+    <label htmlFor={htmlFor} className={nameClass}>
+      {name}
+    </label>
+  ) : (
+    <span className={nameClass}>{name}</span>
+  );
+  const words = (
+    <div className="grid min-w-0 gap-0.5">
+      {hint ? (
+        <span className="flex items-center gap-1">
+          {title}
+          {hint}
+        </span>
+      ) : (
+        title
+      )}
+      {description && (
+        <span className="text-body-sm text-[color:var(--text-secondary)]">
+          {description}
+        </span>
+      )}
+      {note}
+      {error && (
+        <FieldError id={errorId ?? `${htmlFor ?? label}-error`}>
+          {error}
+        </FieldError>
+      )}
+    </div>
+  );
   return (
     <li
       className={cn(
@@ -49,28 +93,25 @@ export function SettingsRow({
         stack ? "flex-col" : "flex-wrap items-center justify-between",
       )}
     >
-      <div className="grid min-w-0 gap-0.5">
-        {htmlFor ? (
-          <label htmlFor={htmlFor} className={nameClass}>
-            {name}
-          </label>
-        ) : (
-          <span className={nameClass}>{name}</span>
-        )}
-        {description && (
-          <span className="text-body-sm text-[color:var(--text-secondary)]">
-            {description}
-          </span>
-        )}
-        {error && (
-          <FieldError id={errorId ?? `${htmlFor ?? label}-error`}>
-            {error}
-          </FieldError>
-        )}
-      </div>
+      {action && stack ? (
+        <div className="flex items-start justify-between gap-3">
+          {words}
+          <div className="shrink-0">{action}</div>
+        </div>
+      ) : (
+        words
+      )}
       <div className={cn("max-w-full", stack ? "w-full" : "shrink-0")}>
-        {children}
+        {action && !stack ? (
+          <div className="flex items-center gap-2">
+            {children}
+            {action}
+          </div>
+        ) : (
+          children
+        )}
       </div>
+      {below && <div className="w-full">{below}</div>}
     </li>
   );
 }

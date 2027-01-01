@@ -1,12 +1,9 @@
-// The section « Négociation » of a deal in three counted groups (proto
-// docs/protos/negociation-deal.html, v1 « Où on en est »): what PO read in
-// a call and a person has to check, what is agreed, what is still to define.
+// The terms of a deal by where they stand: what PO read in a call and a
+// person has to check, what is agreed, what is still to define.
 // Counted and sorted by the code, never by PO (CLAUDE.md, rule 6).
 // Client-safe.
 
 import type { DealCallProposal } from "@/lib/deals/call-queries";
-import type { DealObjective } from "@/lib/deals/objective";
-import { checkAgainstObjective } from "@/lib/deals/objective-check";
 import type { DealTerm } from "@/lib/deals/terms";
 
 /** A term PO read in a call, still to check. */
@@ -52,14 +49,4 @@ export function groupTerms(
 export function termCounts(terms: DealTerm[], proposals: TermProposal[]) {
   const g = groupTerms(terms, proposals);
   return { check: g.check.length, done: g.done.length, todo: g.todo.length };
-}
-
-/** How many agreed terms are out of the validated objective. */
-export function outsideCount(
-  done: DealTerm[],
-  objective: DealObjective | null,
-): number {
-  return done.filter(
-    (term) => checkAgainstObjective(term, objective)?.within === false,
-  ).length;
 }

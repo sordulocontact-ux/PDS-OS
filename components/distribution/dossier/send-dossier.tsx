@@ -38,7 +38,7 @@ export function SendDossier({
   besideAlways?: boolean;
 }) {
   const releaseId = useDistributionRelease();
-  const { tried, setTried, missing } = useDossierTry();
+  const { tried, setTried, missing, saving } = useDossierTry();
   const { pending, error, run } = useWriteSubmit(
     () => setTried(false),
     doc.sent(number, validator),
@@ -60,9 +60,12 @@ export function SendDossier({
           aria-busy={pending || undefined}
           onClick={() => {
             setTried(true);
-            if (gaps.length > 0) {
+            const lacking = gaps.filter((k) => !saving?.current.has(k));
+            if (lacking.length > 0) {
               requestAnimationFrame(() => {
-                const first = document.getElementById(dossierAnchor(gaps[0]));
+                const first = document.getElementById(
+                  dossierAnchor(lacking[0]),
+                );
                 first?.scrollIntoView({ block: "center" });
                 first
                   ?.querySelector<HTMLElement>("button, input, [tabindex]")
@@ -70,7 +73,9 @@ export function SendDossier({
               });
               return;
             }
-            run(() => submitDossier({ projectId, releaseId, number, validator }));
+            run(() =>
+              submitDossier({ projectId, releaseId, number, validator }),
+            );
           }}
         >
           {doc.send(number, validator)}

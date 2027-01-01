@@ -211,13 +211,13 @@ export const legalCollective = {
     submit: "Confirmer le dossier",
     confirming: "Confirmation…",
     slot: "À choisir",
-    // The dashed card of a person whose agreement is to choose.
+    // The menu of a person whose agreement is to choose.
     pick: "Choisir l'accord",
-    openAgreement: (name: string) => `Choisir l'accord de ${name}`,
-    cancel: "Annuler",
-    save: "Enregistrer",
+    // The same person on another son: chosen once.
+    sameAs: (son: string) => `Comme sur « ${son} »`,
     noAgreement: "Pas d'accord nécessaire",
     reason: "Pourquoi aucun accord ?",
+    reasonExample: "Ex. : sa facture porte déjà la cession de ses droits.",
     choose: (name: string) => `Choisissez l'accord de ${name}.`,
     // A project of its own: its main artist has a contract like anyone
     // else, so a fiche in the Réseau first (Sacha, 04/12/2026).

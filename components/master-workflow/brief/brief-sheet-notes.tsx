@@ -2,11 +2,11 @@
 
 import { SettingsRow } from "@/components/settings/settings-row";
 import { Label } from "@/components/ui/label";
+import { SavedTextArea } from "@/components/ui/saved-text-area";
 import { masterBrief } from "@/lib/i18n/fr/master-brief";
 import { saveBriefFact } from "@/lib/master-workflow/brief-fact-actions";
 
 import type { BriefFactsProps } from "./brief-facts";
-import { BriefTextArea } from "./brief-text-area";
 
 const fr = { masterBrief };
 
@@ -28,8 +28,9 @@ export function BriefSheetNotes({ facts }: { facts: BriefFactsProps }) {
         {FIELDS.filter((field) => canEdit || brief[field]).map((field) => (
           <div key={field} className="flex flex-col gap-1.5">
             <Label htmlFor={`brief-notes-${field}`}>{t.fields[field]}</Label>
-            <BriefTextArea
+            <SavedTextArea
               id={`brief-notes-${field}`}
+              doneMessage={t.changed}
               label={t.fields[field]}
               value={brief[field] ?? ""}
               readOnly={!canEdit}

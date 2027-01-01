@@ -21,6 +21,7 @@ export const dealTerms = {
     label: "Répartition",
     // `total` is already said with its « % » (formatShare).
     total: { ok: "100 %", todo: (total: string) => total },
+    totalIs: (total: string) => `Total : ${total}. Il faut 100 %.`,
     share: (who: string) => `Part de ${who}`,
     remove: (who: string) => `Retirer ${who}`,
     addParty: "Ajouter une partie",
@@ -46,6 +47,14 @@ export const dealTerms = {
       `La répartition doit faire 100 % : ${share} de trop.`,
     label: "Nommez le terme.",
     value: "Dites ce qui est convenu.",
+    // The form of the deal's terms, after a refused sending.
+    incomplete: "Complétez ce terme, ou videz-le.",
+    undecided: "Confirmez ou écartez ce qui a été dit.",
+    toAnswer: (n: number) =>
+      n > 1
+        ? `${n} termes à régler : ils sont en rouge.`
+        : "1 terme à régler : il est en rouge.",
+    none: "Réglez au moins un terme.",
     missingCount: (n: number) =>
       n > 1 ? `${n} champs à compléter.` : "Un champ à compléter.",
   },
@@ -62,6 +71,10 @@ export const dealTerms = {
       to_confirm: "À confirmer",
     },
     creator: "Part de l'artiste (sur 100)",
+    // In the form, where the unit is in the field.
+    share: "Part de l'artiste",
+    choose: "À choisir",
+    editorialShare: "Part éditoriale",
     publisher: "Éditeur de l'artiste",
     publishers: {
       none: "Aucun",
@@ -121,7 +134,9 @@ export const dealTerms = {
   },
   // A term PO read in a call (proto `termCard`): to check by a person.
   proposal: {
-    toCheck: "À vérifier",
+    said: "Dit au call :",
+    // What was agreed before this call said something else.
+    before: (value: string) => `Avant : ${value}`,
     confirm: "Confirmer",
     edit: "Modifier",
     dismiss: "Écarter",

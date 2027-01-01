@@ -140,12 +140,10 @@ export function DealViewSection({
       if (current && step?.id === "memo" && data.memoPage?.mine) return null;
       const open = current && (!data.memoPage || step?.id === "recap");
       const canWrite = deal.canWrite && open;
-      // Only what was negotiated (past, closed, the accord validated, the
-      // memo being decided): nothing written, no section left with its
-      // title alone.
-      const writtenOnly =
-        !open || (!data.memoPage && deal.agreementStatus === "validated");
-      if (writtenOnly && terms.every((term) => term.state === "to_define"))
+      // Frozen in the memo shown right below: the same lines once.
+      if (!open && view === "negotiation" && data.memoPage?.memo) return null;
+      // Only what was negotiated to read: nothing written, no section.
+      if (!canWrite && terms.every((term) => term.state === "to_define"))
         return null;
       return (
         // No title of its own: « Négociation » said the frieze's stage
@@ -159,10 +157,18 @@ export function DealViewSection({
             dealId={deal.id}
             terms={terms}
             canWrite={canWrite}
+            negotiatedByOther={!deal.mine && deal.assignee !== null}
             artist={deal.artistName ?? undefined}
-            // The memo PDS writes has its own « Maintenant » for them.
-            startHere={!data.memoPage}
-            writtenOnly={writtenOnly}
+            // The memo PDS writes leaves from the form, unless the reader's
+            // call to hold comes first.
+            send={
+              canWrite &&
+              step?.id === "recap" &&
+              data.memoPage?.mine &&
+              !callInNow
+                ? { said: data.memoPage.said.toDirection, again: step.again }
+                : null
+            }
             proposals={
               current
                 ? data.proposals.flatMap((p) => (p.kind === "term" ? [p] : []))
@@ -182,13 +188,16 @@ export function DealViewSection({
     }
     case "memo":
     case "loop": {
+      // The direction deciding the memo reads it in « Maintenant »: never
+      // the same lines again below, whatever the view.
+      const deciding =
+        current && data.memoPage?.step?.id === "memo" && data.memoPage.mine;
+      if (deciding && !callInNow) return null;
       // In the negotiation, only the memo PDS already wrote (being decided,
-      // or reopened to be changed); not for the direction deciding it, who
-      // reads it in « Maintenant ».
+      // or reopened to be changed).
       if (view === "negotiation") {
         const page = data.memoPage;
         if (!page?.memo || work !== "memo") return null;
-        if (current && page.step?.id === "memo" && page.mine) return null;
         return (
           <DealMemoCircuitSection
             dealId={deal.id}

@@ -1604,3 +1604,31 @@ commune du tableau (`useGroupedRows`), pas un tableau à part ; une liste reste 
 - **À retenir** : sur un écran de saisie, le contrôle d'un champ se voit sans rien déplier ; une ligne qui cache son
   contrôle derrière un clic oblige à deviner. Une feuille de faits à lire se garde en lignes ; un formulaire à remplir
   montre ses contrôles.
+
+## Fiche d'un contenu : un formulaire visible plutôt que des cartes à ouvrir (Sacha, 31/12/2026)
+
+- **Retour** : la fiche « Contenus réseaux » en cartes pointillées n'est « pas forcément ultra claire » ; des questions comme
+  au Cadrage, ou une liste de champs « vu qu'il n'y en a pas beaucoup » ? Proto des deux écrans côte à côte : « c'est
+  extrêmement bien ».
+- **Ce qui a été fait** : une colonne de champs déjà ouverts, enregistrés un à un, un seul bouton pour envoyer. Une fois
+  envoyée, la fiche se lit en lignes.
+- **À retenir** : quelques réponses courtes et indépendantes = un formulaire dont les contrôles se voient. Les questions une à
+  une se gardent pour démêler ce qui a été dit (Cadrage, Brief de sortie). Une carte qu'on ouvre, remplit et enregistre seule
+  coûte trois clics par champ et cache ce qu'on attend.
+- **Suite (01/01/2027)** : « c'est vraiment beaucoup mieux comme chose » ; étendu au pitch playlists, à « Prix et dates » de la
+  Distribution et au Brief créatif, proposé pour les termes d'un deal. **À retenir** : ce que PO a lu dans un échange se
+  décide sous le champ qu'il remplit, avec la phrase dite, jamais sur une carte ou un écran à part.
+- **Proto des deals, V1 (01/01/2027)** : « t'as repris trop le design des deals, avec les cards pour les parts du master ; c'est
+  le même fond que les choses à confirmer ». V2 : chaque partie est une ligne nom + champ, à droite comme les autres
+  contrôles. En attente de son avis. **À retenir** : un fond = un seul sens (le gris = à confirmer) ; quand un écran change de
+  forme, ses morceaux changent aussi, on ne transporte pas l'ancien composant dedans.
+- **V2, ses captures (« c'est normal ? »)** : champs vides avec la réponse écrite juste dessous, grand vide à gauche des termes
+  à plusieurs champs, flèche des menus collée au bord. V3 : ce qui a été dit au call remplit les champs, une seule ligne grise
+  dessous (la phrase, Confirmer, Écarter) ; plusieurs champs = côte à côte sous le titre, libellé au-dessus. En attente de son
+  avis. **À retenir** : ne jamais montrer un champ vide et sa valeur proposée l'un sous l'autre ; un contrôle seul va à droite
+  de son libellé, plusieurs prennent toute la largeur dessous.
+- **V3 des deals, puis la Confirmation du Juridique** : validées et codées le 01/01/2027. **À retenir** : la même personne à
+  plusieurs endroits d'un formulaire se choisit une fois, les autres lignes le répètent en disant d'où ça vient.
+- **Plan de sortie d'un titre (01/01/2027)** : proto validé du premier coup, avec « Reprendre d'un autre titre » proposé en
+  plus et accepté. **À retenir** : quand le même formulaire se remplit une fois par titre, proposer de reprendre ce qui est
+  commun ; ce qui est déjà rempli n'est jamais remplacé sans être coché.

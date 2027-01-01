@@ -6,6 +6,7 @@ import {
   fieldsFor,
   itemDates,
   loadSheetSources,
+  productionLimit,
 } from "@/lib/design/sheet-proposals";
 
 /** Every sheet with its fields (written or proposed) and what it lacks. */
@@ -25,6 +26,8 @@ export async function loadSheetViews(ctx: DesignJourneyContext) {
     return {
       ...s,
       deliverable,
+      // The last day it may be delivered (refused after it by saveSheetField).
+      deliveryLimit: productionLimit(deliverable),
       fields,
       missing: missingFields(fields),
       items: s.facts.items.map((item) => ({

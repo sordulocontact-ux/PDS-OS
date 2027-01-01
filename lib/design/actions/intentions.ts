@@ -66,6 +66,25 @@ export async function saveDesignIntention(
   return designDone(projectId, error, "saveDesignIntention");
 }
 
+/** A topic of the direction emptied in the Brief créatif: no answer any more
+ * (the former one stays as history). */
+export async function clearDesignIntention(
+  projectId: string,
+  topic: string,
+): Promise<DesignResult> {
+  const parsed = z
+    .object({ projectId: z.uuid(), topic: z.enum(DESIGN_TOPICS) })
+    .safeParse({ projectId, topic });
+  if (!parsed.success) return invalid;
+  await requireApproved();
+  const supabase = await createClient();
+  const { error } = await supabase.rpc("clear_design_intention", {
+    p_project_id: parsed.data.projectId,
+    p_topic: parsed.data.topic,
+  });
+  return designDone(projectId, error, "clearDesignIntention");
+}
+
 /**
  * A decision on PO's proposal: confirmed (attached to `target` when PO could
  * not tell, reworded when `text` is given) or set aside.

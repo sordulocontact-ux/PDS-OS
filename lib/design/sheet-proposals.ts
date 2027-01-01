@@ -139,7 +139,12 @@ export function proposalsFor(
     if (seconds)
       out.duration = { value: String(seconds), source: t.sources.strategy };
     out.file_format = { value: formatWords(format), source: t.sources.strategy };
-  }
+  } else if (facts.format === "cover")
+    // The stores' own rule (COVER_SIDE, lib/production/track.ts).
+    out.file_format = {
+      value: t.formatChoices.cover[0],
+      source: t.sources.stores,
+    };
 
   const limit = productionLimit(d);
   if (d?.dueDate)

@@ -5,6 +5,7 @@ import { useState } from "react";
 import { FormMessage } from "@/components/auth/form-message";
 import { SettingsRow } from "@/components/settings/settings-row";
 import { SegmentedControl } from "@/components/ui/segmented-control";
+import { SavedTextArea } from "@/components/ui/saved-text-area";
 import { useWriteSubmit } from "@/components/ui/use-write-submit";
 import { masterBrief } from "@/lib/i18n/fr/master-brief";
 import { saveBriefTitleFact } from "@/lib/master-workflow/brief-title-actions";
@@ -15,7 +16,6 @@ import {
 } from "@/lib/master-workflow/brief-types";
 
 import type { BriefFactsProps } from "./brief-facts";
-import { BriefTextArea } from "./brief-text-area";
 
 const fr = { masterBrief };
 
@@ -92,8 +92,9 @@ export function BriefSheetTitles({
             description={t.rows.titleHelp}
             stack
           >
-            <BriefTextArea
+            <SavedTextArea
               id={`brief-direction-${title.masterId}`}
+              doneMessage={t.changed}
               label={t.rows.titleField(title.label)}
               value={title.own.direction ?? ""}
               placeholder={t.rows.titlePlaceholder(title.label)}

@@ -149,7 +149,7 @@ export function ReferenceTile({
 }
 
 /** What stands for a picture that is missing or refused by its site. */
-function TileName({ name }: { name: string }) {
+export function TileName({ name }: { name: string }) {
   return (
     <span className="absolute inset-0 grid place-items-center px-3 text-center text-caption break-all text-[color:var(--text-secondary)]">
       {name}

@@ -3,7 +3,7 @@
 -- « à qualifier »), creative calls, sources, intentions and references.
 -- Run with `supabase test db`.
 begin;
-select plan(31);
+select plan(35);
 
 
 -- Fixtures ------------------------------------------------------------------
@@ -185,6 +185,23 @@ select is((select choices from public.design_intentions
 select throws_ok($$ select public.save_design_intention(pg_temp.prj(), pg_temp.id_of('dd'), 'tone',
                    'Intime', '["intimate"]'::jsonb) $$,
                  '23514', null, 'choices keep their shape');
+
+-- A topic of the direction emptied in the Brief créatif (20270101100101).
+select public.save_design_intention(pg_temp.prj(), null, 'musts', 'Pas de club');
+select lives_ok($$ select public.clear_design_intention(pg_temp.prj(), 'musts') $$,
+                'a topic of the direction is emptied');
+select is((select string_agg(status, ',') from public.design_intentions
+            where project_id = pg_temp.prj() and target = 'direction' and topic = 'musts'),
+          'replaced', 'emptied: no answer any more, the former one kept');
+select is((select count(*)::int from public.design_intentions
+            where design_deliverable_id = pg_temp.id_of('dd') and topic = 'story' and status = 'confirmed'),
+          1, 'the answers of a deliverable are untouched');
+reset role;
+select pg_temp.act_as(pg_temp.id_of('other'));
+select throws_ok($$ select public.clear_design_intention(pg_temp.prj(), 'musts') $$,
+                 '42501', null, 'only who writes the Conception empties a topic');
+reset role;
+select pg_temp.act_as(pg_temp.id_of('creative'));
 
 -- A source feeding two targets with one passage, and one PO could not place.
 with x as (

@@ -140,9 +140,12 @@ export const titleReleasePlans = {
   // Sections.
   sections: {
     release: {
-      title: "Couverture et sortie",
-      description:
-        "Lues sur le titre, ses participations et sa sortie. Plateformes, placements et lien d'écoute se règlent ici.",
+      title: "Sortie",
+      // « PDS feat. Aya Nour »: whose title it is.
+      who: (artist: string, guests: string) =>
+        guests ? `${artist} feat. ${guests}` : artist,
+      distributionState: (state: string) =>
+        `Distribution : ${state.toLowerCase()}`,
       cover: "Couverture",
       noCover:
         "Pas de pochette : ajoutez-la dans les fichiers du titre, au Catalogue, ou choisissez une image du moodboard.",
@@ -161,34 +164,24 @@ export const titleReleasePlans = {
       noPlacement: "Aucun",
       listening: "Lien d'écoute",
       noListening: "À ajouter",
-      edit: "Modifier",
-      editLabel: "Modifier les plateformes, les placements et le lien d'écoute",
     },
     intent: {
       title: "Intention",
-      description:
-        "Ce que la sortie du titre doit produire. La priorité reste interne : elle n'apparaît jamais dans le document partagé.",
       objective: "Objectif",
       audience: "Audience",
       message: "Message",
       priority: "Priorité",
       internal: "Interne",
+      notShared: "Jamais dans le document",
       fromStrategy: "Repris de la Stratégie validée",
       empty: "Non renseigné",
-      edit: "Modifier",
-      editLabel: "Modifier l'intention",
     },
     phases: {
       title: "Phases de campagne",
-      description: "Les temps de la campagne, chacun avec son texte.",
       empty: "Aucune phase : le document passe directement aux contenus.",
-      edit: "Modifier",
-      editLabel: "Modifier les phases de campagne",
     },
     actions: {
       title: "Actions",
-      description:
-        "Les actions marketing ciblées sur ce titre et les actions globales du projet, reprises du ciblage du Marketing. Chacune devient une page du moodboard.",
       dedicated: "Dédiées au titre",
       global: "Globales du projet",
       noDedicated:
@@ -198,25 +191,22 @@ export const titleReleasePlans = {
       inDocument: "Dans le document",
       outOfDocument: "Hors du document",
       noDate: "Sans date",
-      edit: "Modifier pour le document",
-      editShort: "Modifier",
-      editLabel: (title: string) => `Modifier « ${title} » pour le document`,
-      marketing: "Marketing",
+      include: (title: string) => `« ${title} » dans le document`,
     },
     timeline: {
       title: "Timeline",
-      description:
-        "Les dates des contenus. Les actions datées y figurent d'office ; le jour de sortie est marqué en rouge dans le document.",
       columns: {
         date: "Date",
         format: "Format",
         channel: "Canal",
         owner: "Responsable",
-        validation: "Validation",
+        validation: "Validée",
         actions: "Actions",
       },
+      channelOf: (format: string) => `Canal de « ${format} »`,
+      validatedOf: (format: string) => `« ${format} » validée`,
       releaseDay: "Jour de sortie",
-      release: (title: string) => `Sortie de « ${title} »`,
+      release: (title: string) => `Sortie de «\u00a0${title}\u00a0»`,
       fromAction: "Action",
       validated: "Validée",
       toValidate: "À valider",
@@ -230,8 +220,6 @@ export const titleReleasePlans = {
     },
     moodboard: {
       title: "Moodboard et assets",
-      description:
-        "Les images du plan (couverture, contenus, timeline) et les liens de travail de l'équipe. Les liens restent internes.",
       images: "Images",
       count: (n: number) => (n > 1 ? `${n} images` : "1 image"),
       noImage:
@@ -258,8 +246,6 @@ export const titleReleasePlans = {
     },
     versions: {
       title: "Versions",
-      description:
-        "Chaque version garde son document, son auteur, sa date et son statut. Un lien de partage montre une version, jamais l'interface.",
       empty:
         "Aucune version : la première s'enregistre en version interne, une fois le planning provisoire posé.",
       columns: {
@@ -283,61 +269,60 @@ export const titleReleasePlans = {
 
   // Dialogs.
   forms: {
+    // « Reprendre d'un autre titre » (01/01/2027).
+    copy: {
+      open: "Reprendre d'un autre titre",
+      title: "Titre",
+      parts: "À reprendre",
+      names: {
+        platforms: "Plateformes",
+        placements: "Placements",
+        phases: "Phases de campagne",
+        actions: "Actions",
+      },
+      actions: (n: number) =>
+        `${plural(n, "action réglée", "actions réglées")} : dans le document ou non, texte, images, canal`,
+      replaces: "Remplace ce qui est déjà là.",
+      none: "Cochez au moins une partie.",
+      submit: "Reprendre",
+      done: (title: string) => `Repris de « ${title} ».`,
+    },
+    images: {
+      one: "Image",
+      change: "Changer",
+      chooseCover: "Choisir la couverture",
+      changeCover: "Changer la couverture",
+      remove: (name: string) => `Retirer l'image « ${name} »`,
+    },
     release: {
-      title: "Plateformes, placements et lien d'écoute",
-      description:
-        "Ce que le document annonce sur la page de la date de sortie.",
-      platforms: "Plateformes",
-      platformsHint: "Une par ligne : Spotify, Apple Music, Deezer…",
-      placements: "Placements",
-      placementsHint:
-        "Playlists, radios… Avec son logo si vous en choisissez un parmi les images du plan, sinon son nom seul.",
-      placement: (n: number) => `Placement ${n}`,
+      other: "Autre",
+      otherPlatform: "Nom de la plateforme",
+      tooMany: "8 plateformes au plus.",
       placementLabel: (n: number) => `Nom du placement ${n}`,
       placementPlaceholder: "Placement playlist « Ilebon »",
       placementRequired: "Nommez le placement ou retirez-le.",
       placementImage: "Logo",
+      placementLogo: (n: number) => `Logo du placement ${n}`,
       addPlacement: "Ajouter un placement",
       removePlacement: (n: number) => `Retirer le placement ${n}`,
-      listening: "Lien d'écoute",
-      listeningHint: "Le lien multi-plateforme (https).",
       listeningImage: "Image de la page d'écoute",
-      chooseImage: "Choisir une image",
-      changeImage: "Changer",
-      closeImages: "Fermer",
-      removeImage: "Retirer",
       badUrl: "Un lien commence par https://",
-      tooMany: "8 lignes au plus.",
-      submit: "Enregistrer",
-    },
-    intent: {
-      title: "Intention",
-      description:
-        "Repris de la Stratégie validée tant que rien n'est écrit ici.",
-      submit: "Enregistrer",
     },
     phases: {
-      title: "Phases de campagne",
-      description: "Jusqu'à 6 phases, dans l'ordre. Le document les numérote.",
-      name: (n: number) => `Phase ${n}`,
       nameLabel: (n: number) => `Nom de la phase ${n}`,
       namePlaceholder: "Activation",
+      nextPlaceholder: "Nom de la phase",
       text: (n: number) => `Texte de la phase ${n}`,
+      textPlaceholder: "Ce qui s'y passe",
       add: "Ajouter une phase",
       remove: (n: number) => `Retirer la phase ${n}`,
       nameRequired: "Nommez la phase.",
-      submit: "Enregistrer",
     },
     action: {
-      title: (title: string) => `« ${title} » dans le document`,
-      description:
-        "Sa page du moodboard : un texte et jusqu'à 5 images. Hors du document, elle n'apparaît ni en page ni dans la timeline.",
-      include: "Dans le document",
-      text: "Texte de la page",
-      visuals: "Images (5 au plus)",
+      text: "Texte de sa page",
+      textOf: (title: string) => `Texte de la page « ${title} »`,
+      imagesOf: (title: string) => `Images de la page « ${title} »`,
       noVisual: "Ajoutez des images dans « Moodboard et assets ».",
-      tooMany: "5 images au plus.",
-      submit: "Enregistrer",
     },
     entry: {
       addTitle: "Ajouter une date",

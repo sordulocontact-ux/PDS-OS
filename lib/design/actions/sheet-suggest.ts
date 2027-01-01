@@ -48,7 +48,11 @@ export async function suggestSheetWording(
   const { data: intentions } = await supabase
     .from("design_intentions")
     .select("topic, value")
-    .eq("design_deliverable_id", sheet.design_deliverable_id)
+    .eq("project_id", projectId)
+    // The content's own, and the direction of the whole release it inherits.
+    .or(
+      `design_deliverable_id.eq.${sheet.design_deliverable_id},target.eq.direction`,
+    )
     .eq("status", "confirmed");
   if (!intentions?.length) return { ok: false, error: t.noSource };
 

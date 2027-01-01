@@ -1044,8 +1044,11 @@ sait** (les personnes en pastilles, l'accord, l'état), en deux colonnes dès 2x
 puis le reste), empilées en dessous. Le libellé de gauche fait la hauteur d'une pastille (30 px) et y est centré. Ce
 qui reste à remplir est une pastille en pointillé (`dashedChipClass` : « + Ajouter », « + Choisir l'accord ») ; une
 ligne ouverte montre ses contrôles dessous, sur `--control-bg-soft`. Composants : `SonLines`, `SonLine` (une question),
-`PersonLine` (une personne, mêmes props que `PersonCard`), `RuleLine`, `BlockCard` et `ControlLines` (« Prêt pour la
+`PersonLine` (une personne), `RuleLine`, `BlockCard` et `ControlLines` (« Prêt pour la
 sortie »). **Pas encore aligné** : « Accords » d'un son (cartes à onglet `CardTabs`, 09/12) et la Répartition.
+**La Confirmation est un formulaire** (Sacha, 01/01/2027) : colonne de 768 px (`max-w-3xl`), l'accord à choisir est un
+menu de 20 rem à droite de la personne, jamais une pastille à ouvrir ; son motif sous la ligne, en pleine largeur ; une
+personne présente sur deux sons n'est choisie qu'une fois.
 
 ### Répartition : une liste d'ayants droit (Sacha, 17/12/2026)
 
@@ -1583,7 +1586,7 @@ composant par motif, dans `components/ui/` (`docs/COMPOSANTS.md`) :
 > `FormDialog size="compact"`, `DialogButton compact`, `RowActions dialog.size: "compact"`. Règle : **centré = ce qu'on confirme,
 > ce qu'on motive (un champ), ce qu'on lit d'un coup d'œil** ; **panneau à droite = ce qu'on remplit (2 champs ou plus) ou consulte
 > comme une fiche**. Même règle pour les formulaires à **un seul champ** (renommer une liste, ajouter à une liste, lien d'un call, réassigner un deal, jours d'avance, classe d'un fichier audio, format de contenu) et `LinksDialog` (16/12). Reste en panneau : les formulaires à deux champs ou plus et `ResponsibleForm` (liste de personnes longue).
-> **Exception, les termes d'un deal** (Sacha, 17/12/2026 ; leurs valeurs aussi une taille au-dessus, `FactCard large`, écart voulu au § des cartes) : le formulaire d'un terme (`TermDialog`) et « Ajouter un terme » s'ouvrent **au centre** même avec plusieurs champs (droits d'auteur : rôle, points, éditeur), parce qu'ils s'ouvrent depuis une carte de terme : le panneau à droite éloignait le curseur de la carte et cachait les autres termes. Dans ces modales, un choix de plus de quatre options est une liste déroulante (`OptionSelect`), jamais des segments qui passent à la ligne.
+> **Les termes d'un deal** (Sacha, 01/01/2027) se règlent dans un formulaire de la page (`deals/terms/`), plus dans une modale par terme ; seul « Ajouter un terme » et le crayon d'un terme ajouté ouvrent une modale, au centre.
 > Le verre centré ne reste que pour ⌘K, la visionneuse, l'aperçu d'un fichier, la présentation et le menu du
 > téléphone (`side="center"`). PO n'a plus de modale : il s'ouvre depuis sa bulle (« Bulle de PO », plus bas). Ce qui suit décrit le **style classique**, gardé derrière l'interrupteur de Réglages.
 
@@ -1787,6 +1790,8 @@ Le formulaire d'un enregistrement reprend l'anatomie de sa fiche :
   bas). La fiche, qu'on lit, garde ses faits libellé à gauche (`SheetFactBlocks`, sans trait entre deux lignes) ;
 - pas de bloc titré en carte au milieu (« Facturation » a disparu) ;
 - un oui / non ou un choix court se fait au `SegmentedControl` (Refacturable, Règlement, Fréquence) ;
+  hors modale, un état qui a déjà une valeur et bascule d'un clic sur sa ligne est un `Switch` (« Dans le document »,
+  « Validée », 01/01/2027) ;
 - le justificatif est une ligne « Pas encore · Joindre le justificatif », comme dans la fiche, et accepte un
   fichier déposé ;
 - **seules les lignes de la fiche sont ouvertes** ; les champs rares attendent derrière « + Échéance »,

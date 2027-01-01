@@ -1,4 +1,4 @@
-import { Fragment, type ReactNode } from "react";
+import type { ReactNode } from "react";
 
 import { DealCallButton } from "@/components/deals/deal-call-button";
 import { ContractNow } from "@/components/contracts/now/contract-now";
@@ -14,10 +14,6 @@ import {
   objectiveTakesNow,
 } from "@/components/deals/deal-objective-now";
 import { DealStageFrieze } from "@/components/deals/deal-stage-frieze";
-import {
-  HiddenInReview,
-  TermsFlowProvider,
-} from "@/components/deals/terms-flow";
 import {
   DealStageLocked,
   DealViewSection,
@@ -105,17 +101,12 @@ export function DealTodoView({
     !objectiveTakesNow(nowObjective(data));
   const works = holding ? callFirst(worksOfView(view)) : worksOfView(view);
   return (
-    <TermsFlowProvider>
+    <>
       <DealStageFrieze deal={deal} events={events} view={view} />
       {/* The objective's gestures say their result in their own place
-          (ResultBanner at="deal-objective"). The guided review of the
-          terms stands alone on the page (HiddenInReview). */}
+          (ResultBanner at="deal-objective"). */}
       <StepResultProvider>
-        {now && (
-          <HiddenInReview>
-            <DealNowBlock data={data} now={now} holding={holding} />
-          </HiddenInReview>
-        )}
+        {now && <DealNowBlock data={data} now={now} holding={holding} />}
         {time === "future" && view ? (
           <>
             <DealStageLocked stage={view} />
@@ -130,25 +121,19 @@ export function DealTodoView({
             )}
           </>
         ) : (
-          works.map((work) => {
-            const section = (
-              <DealViewSection
-                work={work}
-                view={view}
-                time={time}
-                data={data}
-                callInNow={holding}
-              />
-            );
-            return work === "terms" ? (
-              <Fragment key={work}>{section}</Fragment>
-            ) : (
-              <HiddenInReview key={work}>{section}</HiddenInReview>
-            );
-          })
+          works.map((work) => (
+            <DealViewSection
+              key={work}
+              work={work}
+              view={view}
+              time={time}
+              data={data}
+              callInNow={holding}
+            />
+          ))
         )}
       </StepResultProvider>
-    </TermsFlowProvider>
+    </>
   );
 }
 
@@ -214,9 +199,6 @@ function DealNowBlock({
           dealId={deal.id}
           page={circuit}
           counts={termsCountsOf(data)}
-          written={terms
-            .filter((term) => term.state !== "to_define")
-            .map((term) => term.key)}
           objective={
             data.objective?.current?.status === "validated"
               ? data.objective.current

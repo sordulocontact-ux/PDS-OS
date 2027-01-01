@@ -96,6 +96,8 @@ export type TitlePlanChannel = (typeof TITLE_PLAN_CHANNELS)[number];
 
 const text = (max: number) => z.string().trim().max(max);
 export const MAX_PLACEMENTS = 4;
+export const MAX_PLATFORMS = 8;
+export const MAX_PHASES = 6;
 const id = z.string().regex(/^[a-z0-9-]{1,40}$/);
 const https = z
   .string()
@@ -169,12 +171,12 @@ export const titlePlanConfigSchema = z.object({
   // Internal: never in the document.
   priority: z.enum(TITLE_PLAN_PRIORITIES).nullable().optional(),
   // The streaming platforms (Spotify, Apple Music…), named only.
-  platforms: z.array(text(80).min(1)).max(8).optional(),
+  platforms: z.array(text(80).min(1)).max(MAX_PLATFORMS).optional(),
   placements: z.array(placementSchema).max(MAX_PLACEMENTS).optional(),
   listeningUrl: https.or(z.literal("")).optional(),
   // A picture of the listening page, shown above its link.
   listeningVisual: visualRef.nullable().optional(),
-  phases: z.array(phaseSchema).max(6).optional(),
+  phases: z.array(phaseSchema).max(MAX_PHASES).optional(),
   actions: z.record(actionKeySchema, actionChoiceSchema).optional(),
   actionDates: z.record(actionKeySchema, actionDateSchema).optional(),
   timeline: z.array(timelineEntrySchema).max(40).optional(),
@@ -192,7 +194,7 @@ export function titlePlanConfigOf(raw: unknown): TitlePlanConfig {
   return parsed.success ? parsed.data : {};
 }
 
-/** One part of the draft, as a dialog saves it (each key replaces its own). */
+/** One part of the draft, as a control of its page saves it (each key replaces its own). */
 export const titlePlanPatchSchema = titlePlanConfigSchema.partial();
 
 // ---------------------------------------------------------------------------

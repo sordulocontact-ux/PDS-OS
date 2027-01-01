@@ -1,10 +1,10 @@
 "use client";
 
 import { SettingsRow } from "@/components/settings/settings-row";
+import { PersonSelect } from "@/components/ui/person-select";
 import { PickList } from "@/components/ui/pick-list";
 import { masterBrief } from "@/lib/i18n/fr/master-brief";
 
-import { BriefPersonSelect } from "./brief-person-select";
 import { BRIEF_FIELDS } from "./brief-fields";
 import type { BriefFactsProps } from "./brief-facts";
 import { useBriefTried } from "./brief-tried";
@@ -21,7 +21,7 @@ const VALIDATOR_FIELD = "brief-field-validator";
  * « Personnes » of the Brief (Ibé, 02/11/2026: the people come first): the
  * engineer of the mix, the engineer of the mastering — « Le même que le
  * mix » is the first choice of its menu —, who validates the versions. Each
- * is a selector already in sight (`BriefPersonSelect`) whose menu holds the
+ * is a selector already in sight (`PersonSelect`) whose menu holds the
  * list to search and choose from (`EngineerPickList`, where an engineer is
  * also added to the Réseau); a choice is saved at once. The DG changes them
  * too (corrections, `peopleEditor`); a validated round keeps its engineer.
@@ -71,7 +71,7 @@ export function BriefSheetPeople(props: BriefFactsProps) {
         error={mixError}
         errorId={`${BRIEF_FIELDS.mix}-error`}
       >
-        <BriefPersonSelect
+        <PersonSelect
           id={BRIEF_FIELDS.mix}
           value={
             mix?.name
@@ -87,7 +87,7 @@ export function BriefSheetPeople(props: BriefFactsProps) {
           readOnly={!editable("mix")}
         >
           {(hold) => engineerList("mix", people.mixKey, hold)}
-        </BriefPersonSelect>
+        </PersonSelect>
       </SettingsRow>
       <SettingsRow
         label={t.fields.mastering}
@@ -97,7 +97,7 @@ export function BriefSheetPeople(props: BriefFactsProps) {
         error={masteringError}
         errorId={`${BRIEF_FIELDS.mastering}-error`}
       >
-        <BriefPersonSelect
+        <PersonSelect
           id={BRIEF_FIELDS.mastering}
           value={
             sameAsMix
@@ -127,14 +127,14 @@ export function BriefSheetPeople(props: BriefFactsProps) {
               hold,
             )
           }
-        </BriefPersonSelect>
+        </PersonSelect>
       </SettingsRow>
       <SettingsRow
         label={t.cards.validates}
         htmlFor={VALIDATOR_FIELD}
         description={t.rows.validator.help}
       >
-        <BriefPersonSelect
+        <PersonSelect
           id={VALIDATOR_FIELD}
           value={validator ? { name: validator.name, sub: "" } : null}
           placeholder={t.rows.validator.pick}
@@ -157,7 +157,7 @@ export function BriefSheetPeople(props: BriefFactsProps) {
               onChoose={people.chooseValidator}
             />
           )}
-        </BriefPersonSelect>
+        </PersonSelect>
       </SettingsRow>
     </>
   );

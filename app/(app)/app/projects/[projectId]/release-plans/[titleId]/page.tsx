@@ -8,6 +8,7 @@ import { routes } from "@/lib/auth/redirects";
 import { fr } from "@/lib/i18n/fr";
 import { requireLaunchedProject } from "@/lib/projects/queries";
 import {
+  loadPlanCopySources,
   loadTitlePlan,
   loadTitlePlans,
 } from "@/lib/projects/title-plan/queries";
@@ -20,7 +21,7 @@ export const metadata = { title: fr.titleReleasePlans.title };
 
 /**
  * A title's Plan de sortie (lot 14): its statuses, what its document will
- * say, its versions and their links. A collective's only (404 otherwise);
+ * say (a form for its owner), its versions and their links. A collective's only (404 otherwise);
  * the other titles' plans one click away in the trail.
  */
 export default async function ProjectReleasePlanPage({
@@ -37,6 +38,12 @@ export default async function ProjectReleasePlanPage({
     loadTitlePlans(project),
   ]);
   if (!plan) notFound();
+  const sources = plan.canEdit
+    ? await loadPlanCopySources(
+        projectId,
+        rows.filter((row) => row.titleId !== titleId),
+      )
+    : [];
   const t = fr.titleReleasePlans;
   const facts: ModuleFact[] = [
     {
@@ -89,6 +96,7 @@ export default async function ProjectReleasePlanPage({
         projectId={projectId}
         organizationId={access.organizationId}
         plan={plan}
+        sources={sources}
       />
     </div>
   );

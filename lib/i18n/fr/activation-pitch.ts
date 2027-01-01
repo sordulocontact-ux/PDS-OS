@@ -8,7 +8,8 @@ export const activationPitch = {
     angle: "Angle",
     angleSource: "Brief de sortie › Positionnement",
     text: "Texte du pitch",
-    textSlot: "Raconter le titre en quelques phrases",
+    textPlaceholder:
+      "Raconter le titre en quelques phrases : son histoire, son ambiance, à qui il parle.",
     textMissing: "Écrivez le pitch.",
     platforms: "Plateformes",
     curators: "Curateurs du Réseau",
@@ -18,11 +19,9 @@ export const activationPitch = {
     destinationMissing: "Choisissez au moins une plateforme ou un curateur.",
     launch: "Lancer la campagne",
     launched: "Campagne lancée",
-    save: "Enregistrer",
-    cancel: "Annuler",
-    edit: "Modifier : Texte du pitch",
     remove: "Retirer",
     saved: "Pitch enregistré",
+    platformsSaved: "Plateformes enregistrées",
     curatorAdded: "Curateur ajouté.",
   },
   platforms: {

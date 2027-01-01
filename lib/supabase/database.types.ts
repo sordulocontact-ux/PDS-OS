@@ -26240,6 +26240,10 @@ export type Database = {
         Returns: string[]
       }
       clearance_rights: { Args: { p_scope: string }; Returns: string[] }
+      clear_design_intention: {
+        Args: { p_project_id: string; p_topic: string }
+        Returns: undefined
+      }
       close_pitch_deposits: { Args: { p_activation_id: string }; Returns: undefined }
       declare_pitch_deposit: {
         Args: { p_activation_id: string; p_platform: string }

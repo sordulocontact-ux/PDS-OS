@@ -243,7 +243,7 @@ export const conceptionSheet = {
     dismiss: "Ignorer",
     failed: "PO n'a pas pu proposer de formulation. Réessayez.",
     noSource:
-      "Aucune intention confirmée pour ce livrable : PO n'a rien sur quoi s'appuyer.",
+      "Le Brief créatif ne dit encore rien de ce contenu : PO n'a rien sur quoi s'appuyer.",
   },
 
   review: {
