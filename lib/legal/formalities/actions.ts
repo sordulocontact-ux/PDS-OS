@@ -12,6 +12,11 @@ import {
   SACEM_725,
   SACEM_725_FIELDS,
 } from "@/lib/legal/formalities/definition";
+import type { Creator } from "@/lib/legal/formalities/definition";
+import {
+  onePerPerson,
+  performersToReread,
+} from "@/lib/legal/formalities/merge-participants";
 import type { Prefill } from "@/lib/legal/formalities/prefill";
 import { loadFormalities } from "@/lib/legal/formalities/queries";
 import { run } from "@/lib/legal/formalities/run";
@@ -131,7 +136,13 @@ function toWrite(
       if (skipInvalid) continue;
       return null;
     }
-    out[key] = { value: parsed.data, source: "Saisi" };
+    out[key] = {
+      value:
+        key === "creators"
+          ? onePerPerson(parsed.data as Creator[])
+          : parsed.data,
+      source: "Saisi",
+    };
   }
   return out;
 }
@@ -179,8 +190,23 @@ export async function regenerateRenamedBulletin(
   masterId: string,
   formalityId: string,
 ) {
+  const access = await requireApproved();
+  const project = await getProject(projectId);
+  const title = project
+    ? (await loadFormalities(project, access)).find(
+        (t) => t.masterId === masterId,
+      )
+    : null;
+  const proposed = title?.proposed;
+  // The people credited since the former version go in the new one.
   const saved = await saveFormalityValues(projectId, masterId, formalityId, {
     title: { value: "", typed: false },
+    ...(proposed && { creators: { value: proposed, typed: true } }),
+    // The guests confirmed since the former version.
+    ...(performersToReread(
+      title?.formality?.values.performers,
+      title?.titleArtists,
+    ) && { performers: { value: "", typed: false } }),
   });
   if (!saved.ok) return saved;
   return generateFormality(projectId, formalityId);

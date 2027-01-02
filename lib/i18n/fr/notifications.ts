@@ -321,6 +321,10 @@ export const notifications = {
       `${actor} a déposé un fichier demandé pour « ${project} » : la source du titre est à confirmer.`,
     participation_waiver_granted: (actor: string, project: string) =>
       `${actor} a accordé une dérogation pour un contrat de participation non signé de « ${project} ».`,
+    participation_waiver_requested: (actor: string, project: string) =>
+      `${actor} demande une dérogation à un contrat de participation de « ${project} ».`,
+    participation_waiver_refused: (actor: string, project: string) =>
+      `${actor} a refusé la dérogation demandée pour « ${project} » : le contrat reste nécessaire.`,
     participation_waiver_revoked: (actor: string, project: string) =>
       `${actor} a révoqué une dérogation à un contrat de participation de « ${project} » : le contrat redevient nécessaire.`,
     master_round_assigned: (actor: string, project: string) =>

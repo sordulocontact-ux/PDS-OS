@@ -26,7 +26,19 @@ function errorOf(error: DbError) {
       (error.details ?? "")
         .split(",")
         .filter(Boolean)
-        .map(formalityMissingLabel)
+        .map((code) => {
+          const where =
+            /^(split_|creator_share|author_total|composer_total)/.test(code)
+              ? t.whereShares
+              : /^(creator|publisher|author_|composer_|main_artist|phono)/.test(
+                    code,
+                  )
+                ? t.wherePeople
+                : code.startsWith("borrowing")
+                  ? t.whereClearances
+                  : t.whereBulletin;
+          return `${formalityMissingLabel(code)} (${where})`;
+        })
         .join(", "),
     );
   if (m.includes("formality_proof_required")) return t.proof;

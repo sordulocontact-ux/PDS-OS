@@ -1,24 +1,31 @@
 "use client";
 
 import { IconShieldCheck, IconXmark } from "nucleo-sharp-essential";
-import { useState } from "react";
+import { Fragment, useState } from "react";
 
 import { Field } from "@/components/auth/field";
 import { FormMessage } from "@/components/auth/form-message";
 import { TextareaField } from "@/components/auth/textarea-field";
-import { Button } from "@/components/ui/button";
+import { Button, ButtonRoll, buttonVariants } from "@/components/ui/button";
+import { ViewLink } from "@/components/ui/view-link";
+import { cn } from "@/lib/utils";
 import { ChipChoice } from "@/components/ui/chip-choice";
 import { DialogFormActions } from "@/components/ui/dialog-form-actions";
 import { FactList } from "@/components/ui/fact-list";
 import { FormDialog } from "@/components/ui/form-dialog";
 import { FormMore } from "@/components/ui/form-more";
 import { FormRows } from "@/components/ui/form-row";
+import { ReasonForm } from "@/components/ui/reason-form";
 import { RowActions, type RowAction } from "@/components/ui/row-actions";
 import { useWriteSubmit } from "@/components/ui/use-write-submit";
+import { routes } from "@/lib/auth/redirects";
 import { dialogs } from "@/lib/i18n/fr/dialogs";
 import { participationWaivers } from "@/lib/i18n/fr/participation-waivers";
+import type { ContractGap, WaiverRequest } from "@/lib/legal/contract-gaps";
 import {
   grantParticipationWaiver,
+  refuseParticipationWaiverRequest,
+  requestParticipationWaiver,
   revokeParticipationWaiver,
 } from "@/lib/legal/waiver-actions";
 import {
@@ -121,50 +128,192 @@ export function WaiverActions({
 }
 
 /**
- * « Accorder une dérogation » where the missing contract is read as a
- * blocker (the dossier, the releases, « Prêt pour la sortie »): the release
- * waiver of each participation still uncovered. The direction only.
+ * Where a missing contract is read as a blocker (the dossier, the releases,
+ * « Prêt pour la sortie », the shoot), for each participation still
+ * uncovered: the project's owner asks for a waiver; the direction grants it
+ * or refuses the request; anyone else reads that it is asked.
  */
-export function ReleaseWaiverButtons({
+export function ContractWaiverButtons({
   projectId,
   gaps,
+  scope = "release",
 }: {
   projectId: string;
-  gaps: Array<{ participationId: string; artist: string; title: string }>;
+  gaps: ContractGap[];
+  scope?: WaiverScope;
 }) {
-  const [open, setOpen] = useState<string | null>(null);
-  const gap = gaps.find((g) => g.participationId === open);
+  const [open, setOpen] = useState<{
+    kind: "grant" | "request" | "refuse";
+    gap: ContractGap;
+  } | null>(null);
+  const many = gaps.length > 1;
+  const close = () => setOpen(null);
+  const gesture = (
+    kind: "grant" | "request" | "refuse",
+    gap: ContractGap,
+    label: string,
+  ) => (
+    <Button
+      type="button"
+      variant="outline"
+      size="sm"
+      // Above a row's stretched link.
+      className="relative z-10"
+      onClick={() => setOpen({ kind, gap })}
+    >
+      {many ? `${label} · ${gap.artist}` : label}
+    </Button>
+  );
+  const title = (gap: ContractGap, kind: "grant" | "request" | "refuse") =>
+    t[kind].title(gap.artist, gap.title);
   return (
     <>
       {gaps.map((g) => (
-        <Button
-          key={g.participationId}
-          type="button"
-          variant="outline"
-          size="sm"
-          // Above a row's stretched link.
-          className="relative z-10"
-          onClick={() => setOpen(g.participationId)}
-        >
-          {gaps.length > 1 ? t.grant.title(g.artist, g.title) : t.actions.grant}
-        </Button>
+        <Fragment key={g.participationId}>
+          {g.request && (
+            <span className="text-body-sm text-[color:var(--text-secondary)]">
+              {g.viewer === "direction"
+                ? t.request.by(g.request.by, g.request.reason)
+                : t.request.pending}
+            </span>
+          )}
+          {!g.confirmed && g.viewer && <AgreementFirst gap={g} many={many} />}
+          {g.viewer === "direction" &&
+            g.confirmed &&
+            gesture("grant", g, t.actions.grant)}
+          {g.viewer === "direction" &&
+            g.request &&
+            gesture("refuse", g, t.actions.refuse)}
+          {g.viewer === "owner" &&
+            g.confirmed &&
+            !g.request &&
+            gesture("request", g, t.actions.request)}
+        </Fragment>
       ))}
       <FormDialog
-        open={Boolean(gap)}
-        onOpenChange={(next) => !next && setOpen(null)}
-        title={gap ? t.grant.title(gap.artist, gap.title) : ""}
+        open={Boolean(open)}
+        onOpenChange={(next) => !next && close()}
+        title={open ? title(open.gap, open.kind) : ""}
         closeLabel={fr.dialogs.close}
       >
-        {gap && (
+        {open?.kind === "grant" && (
           <GrantForm
             projectId={projectId}
-            participationId={gap.participationId}
-            grantable={["release"]}
-            onDone={() => setOpen(null)}
+            participationId={open.gap.participationId}
+            grantable={[open.gap.request?.scope ?? scope]}
+            asked={open.gap.request}
+            onDone={close}
+          />
+        )}
+        {open?.kind === "request" && (
+          <RequestForm
+            projectId={projectId}
+            participationId={open.gap.participationId}
+            scope={scope}
+            onDone={close}
+          />
+        )}
+        {open?.kind === "refuse" && open.gap.request && (
+          <ReasonForm
+            label={t.refuse.reason}
+            submitLabel={t.refuse.submit}
+            doneMessage={t.refuse.done}
+            run={(reason) =>
+              refuseParticipationWaiverRequest({
+                projectId,
+                requestId: open.gap.request!.id,
+                reason,
+              })
+            }
+            onDone={close}
           />
         )}
       </FormDialog>
     </>
+  );
+}
+
+// Not confirmed: no waiver yet, the way to the guest's deal instead.
+function AgreementFirst({ gap, many }: { gap: ContractGap; many: boolean }) {
+  const words = many ? `${t.agreementFirst} · ${gap.artist}` : t.agreementFirst;
+  return gap.dealId ? (
+    <ViewLink
+      href={routes.deal(gap.dealId)}
+      className={cn(
+        buttonVariants({ variant: "outline", size: "sm" }),
+        "relative z-10",
+      )}
+    >
+      <ButtonRoll>{words}</ButtonRoll>
+    </ViewLink>
+  ) : (
+    <span className="text-body-sm text-[color:var(--text-secondary)]">
+      {words}
+    </span>
+  );
+}
+
+function RequestForm({
+  projectId,
+  participationId,
+  scope,
+  onDone,
+}: {
+  projectId: string;
+  participationId: string;
+  scope: WaiverScope;
+  onDone: () => void;
+}) {
+  const [missing, setMissing] = useState(false);
+  const { pending, error, run } = useWriteSubmit(onDone, t.request.done);
+  return (
+    <form
+      noValidate
+      className="flex flex-col gap-4"
+      onChange={() => setMissing(false)}
+      onSubmit={(event) => {
+        event.preventDefault();
+        const data = new FormData(event.currentTarget);
+        const reason = String(data.get("reason") ?? "").trim();
+        setMissing(!reason);
+        if (!reason) return;
+        run(() =>
+          requestParticipationWaiver({
+            projectId,
+            participationId,
+            scope,
+            reason,
+            dueOn: String(data.get("dueOn") ?? ""),
+          }),
+        );
+      }}
+    >
+      <FormRows>
+        <TextareaField
+          id={`waiver-ask-${participationId}`}
+          name="reason"
+          label={t.grant.reason}
+          placeholder={t.grant.reasonPlaceholder}
+          required
+          maxLength={2000}
+          rows={3}
+          error={missing ? t.errors.reasonRequired : undefined}
+        />
+        <Field
+          id={`waiver-ask-due-${participationId}`}
+          name="dueOn"
+          type="date"
+          label={t.grant.due}
+          min={todayIso()}
+        />
+      </FormRows>
+      {error && <FormMessage kind="error">{error}</FormMessage>}
+      <DialogFormActions
+        pending={pending}
+        submitLabel={t.request.submit}
+        onCancel={onDone}
+      />
+    </form>
   );
 }
 
@@ -178,11 +327,14 @@ function GrantForm({
   projectId,
   participationId,
   grantable,
+  asked,
   onDone,
 }: {
   projectId: string;
   participationId: string;
   grantable: WaiverScope[];
+  // The owner's request it answers: its reason and date, corrigeable.
+  asked?: WaiverRequest | null;
   onDone: () => void;
 }) {
   const [scope, setScope] = useState<WaiverScope>(grantable[0] ?? "shoot");
@@ -241,6 +393,7 @@ function GrantForm({
           name="reason"
           label={t.grant.reason}
           placeholder={t.grant.reasonPlaceholder}
+          defaultValue={asked?.reason}
           aria-required
           maxLength={2000}
           rows={3}
@@ -251,6 +404,7 @@ function GrantForm({
           name="dueOn"
           type="date"
           label={t.grant.due}
+          defaultValue={asked?.dueOn ?? undefined}
           aria-required
           min={todayIso()}
           error={missing.due ? t.errors.dueRequired : undefined}

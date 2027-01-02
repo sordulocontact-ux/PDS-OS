@@ -167,7 +167,11 @@ export function ParticipationRow({
   const openWaivers = participation.waivers.filter((w) =>
     isOpenWaiver(w, today),
   );
-  const grantable = gap ? WAIVER_SCOPES.filter((scope) => !gap[scope]) : [];
+  // Only a confirmed participation takes a waiver (the database's rule).
+  const grantable =
+    gap && participation.status === "confirmed"
+      ? WAIVER_SCOPES.filter((scope) => !gap[scope])
+      : [];
   const offerButton = offer && (
     <OpenDealButton
       participationId={participation.id}

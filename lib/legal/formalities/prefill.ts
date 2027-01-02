@@ -21,6 +21,7 @@ import {
   type Publisher,
   type Quality,
 } from "@/lib/legal/formalities/definition";
+import { onePerPerson } from "@/lib/legal/formalities/merge-participants";
 import {
   CATEGORIES,
   membersOf,
@@ -46,6 +47,17 @@ export type SplitShare = {
   share: string;
   // PDS Éditions' line (JUR-01): the team, no contact.
   house?: boolean;
+  // The contact's fiche, for a creator the split names and no credit does.
+  details?: Record<string, string>;
+};
+
+// The qualities a line of the split gives its holder on the bulletin.
+export const QUALITIES_OF_SPLIT_ROLE: Partial<Record<string, Quality[]>> = {
+  author: ["author"],
+  composer: ["composer"],
+  author_composer: ["author", "composer"],
+  arranger: ["arranger"],
+  adapter: ["adapter"],
 };
 
 export type PrefillContext = {
@@ -89,7 +101,8 @@ export type PrefillContext = {
 };
 
 // The share of a person in the confirmed split: the line of their contact
-// with this role, else their only line. Never by name.
+// with this role, else their author-composer line. Never by name, and never
+// the share of another role.
 export function splitShareOf(
   shares: SplitShare[] | null,
   contactId: string | null,
@@ -97,10 +110,12 @@ export function splitShareOf(
 ): string {
   if (!shares || !contactId) return "";
   const own = shares.filter((s) => s.contactId === contactId);
-  return (
-    (own.find((s) => s.role === role) ?? (own.length === 1 ? own[0] : null))
-      ?.share ?? ""
-  );
+  const line =
+    own.find((s) => s.role === role) ??
+    (role === "author" || role === "composer"
+      ? own.find((s) => s.role === "author_composer")
+      : undefined);
+  return line?.share ?? "";
 }
 
 const minutes = (seconds: number) =>
@@ -124,8 +139,8 @@ function representedBy(
   });
 }
 
-// Each category shared as the confirmed split weighs its members, when it
-// knows them all; otherwise left to type.
+// Each category shared as the confirmed split weighs the members it knows;
+// a member it does not name keeps no share, to be set in the Répartition.
 function sharesFromSplit(
   creators: Creator[],
   publishers: Publisher[],
@@ -139,11 +154,11 @@ function sharesFromSplit(
   let any = false;
   for (const category of CATEGORIES) {
     const list = members[category];
-    const weights = list.map(weightOf);
-    if (list.length === 0 || weights.some((w) => w <= 0)) continue;
-    allocate(FULL, weights).forEach((u, k) => {
+    const known = list.filter((m) => weightOf(m) > 0);
+    if (known.length === 0) continue;
+    allocate(FULL, known.map(weightOf)).forEach((u, k) => {
       const share = shareOf(u).replace(/\.?0+$/, "");
-      const m = list[k];
+      const m = known[k];
       if (m.publisher !== undefined) publishers[m.publisher].share = share;
       else creators[m.creator!].shares[m.role!] = share;
     });
@@ -184,7 +199,30 @@ export function prefillSacem725(ctx: PrefillContext): Prefill {
       ...(c.contactId ? { contact_id: c.contactId } : {}),
     });
   }
-  const participants = [...byKey.values()];
+  // The confirmed split says who wrote and composed too: its roles are
+  // added to the person, and someone it alone names takes part.
+  const sameName = (c: Creator, name: string) =>
+    [c.pseudonym, `${c.first_name} ${c.last_name}`.trim()].includes(name);
+  for (const line of ctx.splitShares ?? []) {
+    const qualities = QUALITIES_OF_SPLIT_ROLE[line.role];
+    if (!qualities || line.house) continue;
+    let person = line.contactId
+      ? byKey.get(line.contactId)
+      : [...byKey.values()].find((c) => sameName(c, line.name));
+    if (!person) {
+      person = {
+        ...creatorIdentity(line.name, line.details ?? {}),
+        roles: [],
+        shares: {},
+        signs: true,
+        ...(line.contactId ? { contact_id: line.contactId } : {}),
+      };
+      byKey.set(line.contactId ?? line.name, person);
+    }
+    for (const quality of qualities)
+      if (!person.roles.includes(quality)) person.roles.push(quality);
+  }
+  const participants = onePerPerson([...byKey.values()]);
   const named = new Set<string>();
   // PDS Éditions: the publisher without a Réseau contact when the confirmed
   // split has the house's line — signed by the direction in PDS OS (JUR-03).
@@ -237,6 +275,17 @@ export function prefillSacem725(ctx: PrefillContext): Prefill {
         ) ?? 0),
   );
   const people = withSoleShares(participants, listed);
+  // Alone in a category but absent from the confirmed split: still to fix.
+  if (ctx.splitShares)
+    people.creators.forEach((c) => {
+      for (const role of c.roles)
+        if (!splitShareOf(ctx.splitShares, c.contact_id ?? null, role)) {
+          const named = ctx.splitShares!.some(
+            (s) => !s.contactId && sameName(c, s.name),
+          );
+          if (!named) delete c.shares[role];
+        }
+    });
   return {
     title: { value: ctx.title, source: "Fiche du titre" },
     duration:

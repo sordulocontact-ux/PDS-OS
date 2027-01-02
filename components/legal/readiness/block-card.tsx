@@ -1,4 +1,4 @@
-import { ReleaseWaiverButtons } from "@/components/legal/participations/waiver-actions";
+import { ContractWaiverButtons } from "@/components/legal/participations/waiver-actions";
 import { WaiverButton } from "@/components/legal/readiness/readiness-gestures";
 import { buttonVariants, ButtonRoll } from "@/components/ui/button";
 import { FactSourceHint } from "@/components/ui/fact-source-hint";
@@ -48,7 +48,9 @@ export function BlockCard({
         >
           {line.text}
         </span>
-        {(c.href || (canDecide && c.status === "open" && !c.final)) && (
+        {(c.href ||
+          c.gaps ||
+          (canDecide && c.status === "open" && !c.final)) && (
           <span className="flex flex-wrap gap-2">
             {c.href && (
               <ViewLink
@@ -62,8 +64,8 @@ export function BlockCard({
                 </ButtonRoll>
               </ViewLink>
             )}
-            {canDecide && c.gaps && (
-              <ReleaseWaiverButtons projectId={projectId} gaps={c.gaps} />
+            {c.gaps && (
+              <ContractWaiverButtons projectId={projectId} gaps={c.gaps} />
             )}
             {canDecide && c.status === "open" && !c.final && !c.gaps && (
               <WaiverButton

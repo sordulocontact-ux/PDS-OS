@@ -11,6 +11,7 @@ import { Button } from "@/components/ui/button";
 import { Checkbox } from "@/components/ui/checkbox";
 import { CheckboxField } from "@/components/ui/checkbox-field";
 import { FactSourceHint } from "@/components/ui/fact-source-hint";
+import { textLinkClass } from "@/components/ui/text-link";
 import { legalBulletin } from "@/lib/i18n/fr/legal-bulletin";
 import { legalFormalities } from "@/lib/i18n/fr/legal-formalities";
 import { civilName } from "@/lib/legal/formalities/bulletin-lines";
@@ -43,6 +44,7 @@ import {
   type LineRef,
 } from "@/lib/legal/formalities/phono-lines";
 import { FULL, formatShare } from "@/lib/legal/splits/shares";
+import { legalDemarcheHref } from "@/lib/ui/legal-steps";
 import { cn } from "@/lib/utils";
 
 import { CreatorDetail } from "./creator-detail";
@@ -266,6 +268,19 @@ export function PeopleList({
                 ]
                   .filter(Boolean)
                   .join(" · ")}
+                note={
+                  onBulletin(c) &&
+                  c.roles.some(
+                    (role) => lineUnits(shared, { creator: i, role }) === 0,
+                  ) && (
+                    <Link
+                      href={legalDemarcheHref(d.projectId, "split", masterId)}
+                      className={cn(textLinkClass, "w-fit text-caption")}
+                    >
+                      {t.toFix}
+                    </Link>
+                  )
+                }
                 signs={
                   onBulletin(c) && (
                     <label className="flex min-h-8 cursor-pointer items-center gap-2 text-sm">

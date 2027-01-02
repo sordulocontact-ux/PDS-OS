@@ -2,12 +2,16 @@ import "server-only";
 
 import { can, type Access } from "@/lib/auth/access";
 import type { ContributorRole } from "@/lib/catalog/master/rules";
+import { mergeParticipants } from "@/lib/legal/formalities/merge-participants";
+import { readCreators } from "@/lib/legal/formalities/participants";
 import {
+  QUALITY_OF_ROLE,
   SACEM_725,
   type FormalityStatus,
 } from "@/lib/legal/formalities/definition";
 import {
   prefillSacem725,
+  QUALITIES_OF_SPLIT_ROLE,
   type SplitShare,
 } from "@/lib/legal/formalities/prefill";
 import type {
@@ -66,7 +70,7 @@ export async function loadFormalities(
       .in("master_id", masterIds),
     supabase
       .from("master_contributors")
-      .select("master_id, name, role, contact_id")
+      .select("master_id, name, role, contact_id, created_at")
       .in("master_id", masterIds)
       .order("created_at"),
     legalClearanceRows(project.id),
@@ -111,15 +115,15 @@ export async function loadFormalities(
       .eq("project_id", project.id)
       .maybeSingle(),
     confirmedSplits(supabase, masterIds),
-    // A collective's guests are performers of their title too, credited in
-    // the Catalogue or not yet.
+    // A collective's confirmed guests are performers of their title too,
+    // credited in the Catalogue or not yet.
     supabase
       .from("title_participations")
       .select(
         "artist:artists!title_participations_artist_same_org(name), title:project_titles!title_participations_title(master_id)",
       )
       .eq("project_id", project.id)
-      .not("status", "in", "(declined,withdrawn)"),
+      .eq("status", "confirmed"),
     // Its name tells the house artist (the label) from the others.
     supabase
       .from("organizations")
@@ -147,6 +151,9 @@ export async function loadFormalities(
   const contactIds = [
     ...new Set([
       ...[
+        ...[...splits.values()]
+          .flat()
+          .map((s) => ({ contact_id: s.contactId })),
         ...(credits.data ?? []),
         ...masterIds.flatMap((id) => publishersOf(id)),
       ].flatMap((c) => (c.contact_id ? [c.contact_id] : [])),
@@ -167,7 +174,9 @@ export async function loadFormalities(
     fIds.length > 0
       ? supabase
           .from("legal_formality_values")
-          .select("formality_id, field_key, value, source, status")
+          .select(
+            "formality_id, field_key, value, source, status, validated_at",
+          )
           .in("formality_id", fIds)
       : Promise.resolve(none),
     fIds.length > 0
@@ -279,7 +288,11 @@ export async function loadFormalities(
           details: s.contact_id ? (detailsOf.get(s.contact_id) ?? {}) : {},
         })),
         signedPublishingContract: publishing.data?.title ?? null,
-        splitShares: splits.get(m.id) ?? null,
+        splitShares:
+          splits.get(m.id)?.map((s) => ({
+            ...s,
+            details: s.contactId ? detailsOf.get(s.contactId) : undefined,
+          })) ?? null,
         releaseDate: release.data?.planned_release_date ?? null,
         variantLabel: master?.variant_label ?? null,
         distribution: distribution.data
@@ -364,10 +377,45 @@ export async function loadFormalities(
           canSignHouse: can(access, "validate"),
         };
       }
+      const savedCreators = (values.data ?? []).find(
+        (v) => v.formality_id === f?.id && v.field_key === "creators",
+      );
+      const since = savedCreators?.validated_at;
+      const proposed =
+        since && prefill.creators
+          ? mergeParticipants(
+              readCreators(savedCreators.value),
+              readCreators(prefill.creators.value),
+              (person, role) =>
+                (credits.data ?? []).some(
+                  (c) =>
+                    c.master_id === m.id &&
+                    c.created_at > since &&
+                    QUALITY_OF_ROLE[c.role] === role &&
+                    (c.contact_id
+                      ? c.contact_id === person.contact_id
+                      : [
+                          person.pseudonym,
+                          `${person.first_name} ${person.last_name}`.trim(),
+                        ].includes(c.name)),
+                ) ||
+                (splits.get(m.id) ?? []).some(
+                  (s) =>
+                    s.confirmedAt > since &&
+                    s.contactId === person.contact_id &&
+                    Boolean(QUALITIES_OF_SPLIT_ROLE[s.role]?.includes(role)),
+                ),
+            )
+          : null;
       return {
         masterId: m.id,
         title: m.title,
         prefill,
+        proposed,
+        titleArtists: (performers.data ?? [])
+          .filter((p) => p.master_id === m.id)
+          .flatMap((p) => (p.artist?.name ? [p.artist.name] : []))
+          .join(", "),
         splitShares,
         borrowings: (clearances.data ?? [])
           .filter((c) => c.master_id === m.id)
@@ -390,7 +438,7 @@ export async function loadFormalities(
 async function confirmedSplits(
   supabase: Awaited<ReturnType<typeof createClient>>,
   masterIds: string[],
-): Promise<Map<string, SplitShare[]>> {
+): Promise<Map<string, Array<SplitShare & { confirmedAt: string }>>> {
   const { data: sheets } = await supabase
     .from("legal_split_sheets")
     .select("id, master_id")
@@ -398,7 +446,7 @@ async function confirmedSplits(
   if (!sheets?.length) return new Map();
   const { data: versions } = await supabase
     .from("legal_split_versions")
-    .select("id, sheet_id")
+    .select("id, sheet_id, proposed_at")
     .in(
       "sheet_id",
       sheets.map((s) => s.id),
@@ -422,7 +470,11 @@ async function confirmedSplits(
       "version_id, role, share, contact_id, house, name, position, represents",
     )
     .in("version_id", [...latest.values()]);
-  const byMaster = new Map<string, SplitShare[]>();
+  const dateOf = new Map((versions ?? []).map((v) => [v.id, v.proposed_at]));
+  const byMaster = new Map<
+    string,
+    Array<SplitShare & { confirmedAt: string }>
+  >();
   for (const e of entries ?? []) {
     const master = masterOfVersion.get(e.version_id);
     const units = unitsOf(String(e.share));
@@ -437,6 +489,7 @@ async function confirmedSplits(
         role: e.role,
         share: exactShare(units).replace(",", "."),
         house: e.house,
+        confirmedAt: dateOf.get(e.version_id) ?? "",
       },
     ]);
   }

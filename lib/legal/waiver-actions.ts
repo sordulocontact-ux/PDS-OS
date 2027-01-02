@@ -6,6 +6,7 @@ import { z } from "zod";
 import { requireApproved } from "@/lib/auth/dal";
 import { routes } from "@/lib/auth/redirects";
 import { fr } from "@/lib/i18n/fr";
+import { schedulePendingPushes } from "@/lib/notifications/push";
 import { WAIVER_SCOPES } from "@/lib/projects/title-board-rules";
 import { createClient } from "@/lib/supabase/server";
 import type { WriteResult } from "@/lib/utils/write-result";
@@ -22,6 +23,8 @@ const CODES = [
   "participation_not_confirmed",
   "title_abandoned",
   "waiver_revoked",
+  "request_open",
+  "request_decided",
 ] as const;
 function failure(where: string, error: { code?: string; message?: string }) {
   if (error.code === "42501")
@@ -91,6 +94,60 @@ export async function revokeParticipationWaiver(
     ...(v.reason ? { p_reason: v.reason } : {}),
   });
   if (error) return failure("revokeParticipationWaiver", error);
+  refresh(v.projectId);
+  return { ok: true };
+}
+
+const requestInput = z.object({
+  projectId: z.uuid(),
+  participationId: z.uuid(),
+  scope: z.enum(WAIVER_SCOPES),
+  reason: z.string().trim().max(2000),
+  dueOn: z.union([z.iso.date(), z.literal("")]),
+});
+
+/** « Demander une dérogation » (the project's owner). */
+export async function requestParticipationWaiver(
+  value: z.input<typeof requestInput>,
+): Promise<WriteResult> {
+  await requireApproved();
+  const parsed = requestInput.safeParse(value);
+  if (!parsed.success) return { ok: false, error: t.failed };
+  const v = parsed.data;
+  const supabase = await createClient();
+  const { error } = await supabase.rpc("request_participation_waiver", {
+    p_participation_id: v.participationId,
+    p_scope: v.scope,
+    p_reason: v.reason,
+    ...(v.dueOn ? { p_due_on: v.dueOn } : {}),
+  });
+  if (error) return failure("requestParticipationWaiver", error);
+  await schedulePendingPushes();
+  refresh(v.projectId);
+  return { ok: true };
+}
+
+const refuseInput = z.object({
+  projectId: z.uuid(),
+  requestId: z.uuid(),
+  reason: z.string().trim().max(2000),
+});
+
+/** « Refuser la demande » (the direction), with its reason. */
+export async function refuseParticipationWaiverRequest(
+  value: z.input<typeof refuseInput>,
+): Promise<WriteResult> {
+  await requireApproved();
+  const parsed = refuseInput.safeParse(value);
+  if (!parsed.success) return { ok: false, error: t.failed };
+  const v = parsed.data;
+  const supabase = await createClient();
+  const { error } = await supabase.rpc("refuse_participation_waiver_request", {
+    p_request_id: v.requestId,
+    p_reason: v.reason,
+  });
+  if (error) return failure("refuseParticipationWaiverRequest", error);
+  await schedulePendingPushes();
   refresh(v.projectId);
   return { ok: true };
 }

@@ -8,7 +8,7 @@ import { FormMessage } from "@/components/auth/form-message";
 import { CodeInput } from "@/components/catalog/codes/code-input";
 import { TitleCover } from "@/components/catalog/title/title-cover";
 import { IconDisc } from "@/components/icons";
-import { ReleaseWaiverButtons } from "@/components/legal/participations/waiver-actions";
+import { ContractWaiverButtons } from "@/components/legal/participations/waiver-actions";
 import { NameTitleButton } from "@/components/projects/releases/name-title-button";
 import { OptionSelect } from "@/components/projects/option-select";
 import { EmptyState } from "@/components/shell/empty-state";
@@ -263,7 +263,6 @@ type CatalogCells = {
   organizationId: string | null;
   canCatalog: boolean;
   // The direction waives a missing contract from the row.
-  canWaive: boolean;
 };
 
 function ReleaseRow({
@@ -273,7 +272,6 @@ function ReleaseRow({
   covers,
   organizationId,
   canCatalog,
-  canWaive,
 }: {
   projectId: string;
   release: CollectiveRelease;
@@ -384,9 +382,9 @@ function ReleaseRow({
                 {t.gaps(gaps)}
               </span>
             )}
-            {canWaive && gaps && !release.abandoned && (
+            {gaps && !release.abandoned && (
               <span className="flex flex-wrap gap-2">
-                <ReleaseWaiverButtons
+                <ContractWaiverButtons
                   projectId={projectId}
                   gaps={release.gaps}
                 />

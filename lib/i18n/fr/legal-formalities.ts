@@ -6,6 +6,7 @@ export const legalFormalities = {
   definitions: {
     SACEM_725_EDITED_WORK: "Bulletin SACEM 725 · œuvre éditée",
   } as Record<string, string>,
+  uneditedWork: "Bulletin SACEM 725 · œuvre non éditée",
   // What an action changed, said once it succeeded (JUR-28).
   transitions: {
     generated: "Bulletin généré : à faire signer par chaque signataire.",
@@ -354,6 +355,10 @@ export const legalFormalities = {
   },
   errors: {
     missing: (items: string) => `Il manque : ${items}.`,
+    whereShares: "Répartition",
+    wherePeople: "bulletin, Participants et parts",
+    whereClearances: "Autorisations",
+    whereBulletin: "bulletin",
     proof: "Joignez la preuve.",
     proofFile: "Joignez la preuve en PDF.",
     externalId: "L'identifiant SACEM de l'œuvre est obligatoire.",

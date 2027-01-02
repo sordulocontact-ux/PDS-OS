@@ -1,6 +1,7 @@
 // What the SACEM page shows of each title's formality (ticket Juridique 06).
 // Client-safe.
 
+import type { Creator } from "@/lib/legal/formalities/definition";
 import type { FormalityStatus } from "@/lib/legal/formalities/definition";
 import type { Prefill, SplitShare } from "@/lib/legal/formalities/prefill";
 
@@ -64,9 +65,13 @@ export type TitleFormality = {
   masterId: string;
   title: string;
   prefill: Prefill;
+  // The saved participants plus what was credited since, when there is any.
+  proposed: Creator[] | null;
   // The title's confirmed split: a creator or publisher added by hand takes
   // their Phono share from it.
   splitShares: SplitShare[] | null;
+  // The title's Catalogue artists, without the project's guests.
+  titleArtists: string;
   borrowings: Array<{ work: string; status: string }>;
   formality: FormalityView | null;
 };

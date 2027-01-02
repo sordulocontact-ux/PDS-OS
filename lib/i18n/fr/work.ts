@@ -78,6 +78,11 @@ export const work = {
       task: "Tâche",
       deliverable: "Livrable",
     },
+    waiver: {
+      title: (artist: string) =>
+        `Répondre à la demande de dérogation · ${artist}`,
+      why: "La responsable du projet demande à avancer sans contrat signé.",
+    },
     // A studio session's report to write (retour d'Ibé du 01/11/2026).
     session: {
       place: (kind: string, day: string | null) =>

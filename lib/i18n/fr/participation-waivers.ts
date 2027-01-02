@@ -15,6 +15,8 @@ export const participationWaivers = {
       `Dérogation ${scope} échue le ${due}`,
     revoked: (scope: string) => `Dérogation ${scope} révoquée`,
   },
+  // A participation not confirmed takes no waiver: what comes first.
+  agreementFirst: "Accord à obtenir d'abord",
   // The warning on a title of « Titres et artistes ».
   titleMissing: (names: string) => `Contrat non signé : ${names}`,
   // Upstream (the overview, the Production's preparation).
@@ -64,6 +66,25 @@ export const participationWaivers = {
     label: (artist: string) => `Dérogations ${de(artist)}`,
     grant: "Accorder une dérogation",
     revoke: (scope: string) => `Révoquer la dérogation ${scope}`,
+    request: "Demander une dérogation",
+    refuse: "Refuser la demande",
+  },
+  // The owner's request, answered by the direction.
+  request: {
+    title: (artist: string, title: string) =>
+      `Demander une dérogation · ${artist} · ${title}`,
+    submit: "Demander",
+    done: "Dérogation demandée à la direction.",
+    pending: "Dérogation demandée à la direction",
+    by: (who: string, reason: string) =>
+      `Dérogation demandée par ${who} : « ${reason} »`,
+  },
+  refuse: {
+    title: (artist: string, title: string) =>
+      `Refuser la dérogation · ${artist} · ${title}`,
+    reason: "Motif du refus",
+    submit: "Refuser",
+    done: "Demande refusée.",
   },
   grant: {
     title: (artist: string, title: string) =>
@@ -104,6 +125,8 @@ export const participationWaivers = {
       "Seule une participation confirmée reçoit une dérogation.",
     title_abandoned: "Ce titre est abandonné : rien n'est bloqué pour lui.",
     waiver_revoked: "Cette dérogation est déjà révoquée.",
+    request_open: "Une demande est déjà en attente pour ce contrat.",
+    request_decided: "Cette demande a déjà reçu sa réponse.",
     failed: "La dérogation n'a pas pu être enregistrée. Réessayez.",
   } as Record<string, string>,
 } as const;

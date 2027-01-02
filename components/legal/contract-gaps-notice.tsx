@@ -1,5 +1,6 @@
 import { Fragment } from "react";
 
+import { ContractWaiverButtons } from "@/components/legal/participations/waiver-actions";
 import { ToneCallout } from "@/components/ui/tone-callout";
 import { ViewLink } from "@/components/ui/view-link";
 import { routes } from "@/lib/auth/redirects";
@@ -146,6 +147,13 @@ export function ShootContractNotice({
           <span>{t.shoot.how(gaps.length)}</span>
         </>
       )}
+      <span className="flex flex-wrap items-center gap-2 empty:hidden">
+        <ContractWaiverButtons
+          projectId={projectId}
+          gaps={gaps}
+          scope="shoot"
+        />
+      </span>
       {!canOpenLegal && <LegalOwner projectId={projectId} />}
     </ToneCallout>
   );

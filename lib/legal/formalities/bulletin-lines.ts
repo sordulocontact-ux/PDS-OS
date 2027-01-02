@@ -15,7 +15,7 @@ import {
   type Signature,
 } from "@/lib/legal/formalities/signature-view";
 import type { FormalityView } from "@/lib/legal/formalities/types";
-import { totalUnits } from "@/lib/legal/splits/shares";
+import { shareOf, totalUnits } from "@/lib/legal/splits/shares";
 
 const fr = { legalFormalities };
 
@@ -27,6 +27,11 @@ export type BulletinPerson = {
   units: number | null;
   signature: Signature | null;
 };
+
+const percent = (units: number) =>
+  `${shareOf(units)
+    .replace(/\.?0+$/, "")
+    .replace(".", ",")} %`;
 
 export const civilName = (c: { first_name: string; last_name: string }) =>
   [c.first_name, c.last_name].filter((x) => x.trim()).join(" ");
@@ -64,7 +69,14 @@ export function bulletinPeople(f: FormalityView): BulletinPerson[] {
           name: civil || c.pseudonym,
           detail: [
             c.pseudonym && c.pseudonym !== civil ? c.pseudonym : null,
-            c.roles.map((r) => t.qualities[r]).join(", "),
+            c.roles.length > 1
+              ? shares.creators[i]
+                  .map((l, k) => {
+                    const role = t.qualities[l.quality];
+                    return `${k ? role.toLowerCase() : role} ${percent(l.phono)}`;
+                  })
+                  .join(" et ")
+              : c.roles.map((r) => t.qualities[r]).join(", "),
           ]
             .filter(Boolean)
             .join(" · "),

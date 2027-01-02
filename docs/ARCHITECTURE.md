@@ -6683,6 +6683,15 @@ Ticket `PDSMIC-retours-ibe-18-11.md`. Migrations `20261121200101_collective_reca
 - **Pas fait** : les vrais contrats par titre (besoins par type, plusieurs contrats par personne, contrat de production
   relié à la participation), prochain chantier à valider avec Ibé après le 23/11.
 
+**Dérogation de contrat demandée** (20270102230101, 02/01/2027) : `participation_waiver_requests` (une demande ouverte
+par participation), `request_participation_waiver` (responsable du projet), `refuse_participation_waiver_request`
+(`validate`) ; accorder reste `grant_participation_waiver`, dont l'insertion clôt la demande du même périmètre. Travail de
+la direction : `lib/legal/waiver-work.ts`.
+
+**Bulletin SACEM, participants** : `prefillSacem725` réunit crédits et Répartition confirmée (parts jamais inventées) ;
+un dossier déjà enregistré reprend ce qui a été crédité depuis (`formalities/merge-participants.ts`, `title.proposed`). Une personne = une ligne et une signature
+(`onePerPerson`) ; « Interprètes » suit le titre et ses invités confirmés tant que personne ne l'a corrigé.
+
 ## 8 septies. Master (`/master`, `lib/master-workflow/`, `components/master-workflow/`)
 
 ### Refonte du proto Master et Distribution (05/12/2026, `.tickets/2026-12-04-audit-parcours/master-distribution/SUIVI.md`)

@@ -5175,3 +5175,10 @@ Premier PDS Mic joué de la création à la clôture de la sortie (`ux-tests/202
 - **Fiche** : « Je n'ai pas d'éditeur » (Ibé, PDS MIC 3). **Titres** : bouton principal selon le format (Ibé, 09/12).
 - Reste : demande de dérogation de contrat par la cheffe de projet ; auteur crédité à rajouter au bulletin SACEM ; environ 45 clics par titre
   en distribution (liens et preuves des plateformes).
+
+## Dérogation de contrat demandée, auteurs repris au bulletin (02/01/2027)
+
+Migration `20270102230101_contract_waiver_request.sql` (pré-prod et prod le 02/01). La responsable du projet demande la dérogation d'un contrat
+non signé là où il bloque ; la direction l'accorde ou la refuse au même endroit, notifiée, avec une ligne dans Travail. Sans participation
+confirmée : « Accord à obtenir d'abord » et le lien vers le deal. Bulletin SACEM : participants repris des crédits et de la répartition, une
+personne = une ligne et une signature, « œuvre non éditée » sans éditeur.

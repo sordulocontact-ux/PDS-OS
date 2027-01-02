@@ -4,6 +4,7 @@ import { can, type Access } from "@/lib/auth/access";
 import { loadMyDealWork, type DealWork } from "@/lib/deals/work";
 import { freeTasksOf, loadMyTodo, type Todo } from "@/lib/insights/todo";
 import { handoverOf } from "@/lib/projects/handover";
+import { loadWaiverWork, type WaiverWork } from "@/lib/legal/waiver-work";
 import { listProjects } from "@/lib/projects/queries";
 import type { ProjectListItem } from "@/lib/projects/types";
 import { listSessionsToReport } from "@/lib/sessions/queries";
@@ -25,6 +26,8 @@ export type MyWork = {
   // The deals' actions (BIZ 4): the direction's decisions, the negotiator's
   // moves on the deals assigned to him (no workflow, no project needed).
   deals: DealWork[];
+  // validate: the contract waivers asked and not answered.
+  waivers: WaiverWork[];
 };
 
 /**
@@ -37,12 +40,14 @@ export type MyWork = {
  * actions. Read with the user's session (RLS).
  */
 export async function loadMyWork(access: Access): Promise<MyWork> {
-  const [todo, { projects, error }, toReport, dealWork] = await Promise.all([
-    loadMyTodo(access),
-    listProjects(),
-    listSessionsToReport(access.personId),
-    loadMyDealWork(access),
-  ]);
+  const [todo, { projects, error }, toReport, dealWork, waivers] =
+    await Promise.all([
+      loadMyTodo(access),
+      listProjects(),
+      listSessionsToReport(access.personId),
+      loadMyDealWork(access),
+      loadWaiverWork(access),
+    ]);
   const me = access.personId ?? "";
   // Only the owner writes in a launched project, so only they review.
   const owned = new Set(
@@ -55,7 +60,8 @@ export async function loadMyWork(access: Access): Promise<MyWork> {
     access,
   );
   return {
-    error: error || todo.error || toReport.error || dealWork.error,
+    error:
+      error || todo.error || toReport.error || dealWork.error || waivers.error,
     tasks: freeTasksOf(todo),
     toAccept,
     toRetransmit,
@@ -65,5 +71,6 @@ export async function loadMyWork(access: Access): Promise<MyWork> {
       : [],
     sessions: toReport.sessions,
     deals: dealWork.items,
+    waivers: waivers.items,
   };
 }

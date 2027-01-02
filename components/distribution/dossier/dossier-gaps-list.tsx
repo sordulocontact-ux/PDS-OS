@@ -1,6 +1,6 @@
 "use client";
 
-import { ReleaseWaiverButtons } from "@/components/legal/participations/waiver-actions";
+import { ContractWaiverButtons } from "@/components/legal/participations/waiver-actions";
 import { FormMessage } from "@/components/auth/form-message";
 import { useDistributionRelease } from "@/components/distribution/frame/release-scope";
 import { TitleNameField } from "@/components/projects/titles/title-name-field";
@@ -104,7 +104,7 @@ export function DossierGapsList({
                     </span>
                     <span className="flex flex-wrap items-center gap-2">
                       {gap.waive && (
-                        <ReleaseWaiverButtons
+                        <ContractWaiverButtons
                           projectId={projectId}
                           gaps={gap.waive}
                         />

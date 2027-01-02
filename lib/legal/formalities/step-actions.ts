@@ -58,6 +58,16 @@ export async function generateFormality(
       const generated = await s.rpc("generate_formality_document", {
         p_formality_id: formalityId,
       });
+      // « Not ready » says nothing: what misses is named.
+      if (generated.error?.message.includes("formality_not_ready")) {
+        const { data } = await s.rpc("formality_missing", {
+          p_formality_id: formalityId,
+        });
+        if (data?.length)
+          return {
+            error: { message: "formality_missing", details: data.join(",") },
+          };
+      }
       // Each signer's private page, made with the version to sign.
       if (!generated.error) await openSignerPages(projectId, formalityId);
       return generated;

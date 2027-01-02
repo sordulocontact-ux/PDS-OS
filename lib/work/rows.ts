@@ -3,6 +3,7 @@ import { deals } from "@/lib/i18n/fr/deals";
 import { journey } from "@/lib/i18n/fr/journey";
 import { masterPage } from "@/lib/i18n/fr/master-page";
 import { work } from "@/lib/i18n/fr/work";
+import { legalParticipationsHref } from "@/lib/ui/legal-steps";
 import {
   actionHref,
   nextOf,
@@ -270,6 +271,21 @@ export function workRowsOf(
       due: null,
       overdue: false,
       why: why.session,
+      validator: null,
+      then: [],
+    })),
+    ...work.waivers.map((w): Draft => ({
+      key: `waiver|${w.id}`,
+      kind: "validate",
+      href: legalParticipationsHref(w.projectId),
+      title: fr.work.table.waiver.title(w.artist),
+      module: "legal",
+      place: null,
+      projectId: w.projectId,
+      projectTitle: w.projectTitle,
+      due: null,
+      overdue: false,
+      why: fr.work.table.waiver.why,
       validator: null,
       then: [],
     })),

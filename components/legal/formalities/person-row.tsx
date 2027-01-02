@@ -16,6 +16,7 @@ export function PersonRow({
   id,
   name,
   sub,
+  note,
   signs,
   share,
   open,
@@ -26,6 +27,8 @@ export function PersonRow({
   id: string;
   name: string;
   sub: string;
+  // What waits for this person's line, under it.
+  note?: ReactNode;
   signs: ReactNode;
   share: ReactNode;
   open: boolean;
@@ -58,6 +61,7 @@ export function PersonRow({
         <span className="flex min-w-0 flex-col">
           <span className="font-semibold break-words">{name}</span>
           <span className="text-caption text-muted-foreground">{sub}</span>
+          {note}
           {hidden && (
             <span className="text-caption font-medium text-error">
               {t.inDetail}

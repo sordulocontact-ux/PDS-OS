@@ -12383,6 +12383,83 @@ export type Database = {
           },
         ]
       }
+      participation_waiver_requests: {
+        Row: {
+          decided_at: string | null;
+          decided_by: string | null;
+          decision_reason: string | null;
+          due_on: string | null;
+          id: string;
+          organization_id: string;
+          participation_id: string;
+          project_id: string;
+          reason: string;
+          requested_at: string;
+          requested_by: string;
+          scope: string;
+          status: string;
+        };
+        Insert: {
+          decided_at?: string | null;
+          decided_by?: string | null;
+          decision_reason?: string | null;
+          due_on?: string | null;
+          id?: string;
+          organization_id: string;
+          participation_id: string;
+          project_id: string;
+          reason: string;
+          requested_at?: string;
+          requested_by: string;
+          scope: string;
+          status?: string;
+        };
+        Update: {
+          decided_at?: string | null;
+          decided_by?: string | null;
+          decision_reason?: string | null;
+          due_on?: string | null;
+          id?: string;
+          organization_id?: string;
+          participation_id?: string;
+          project_id?: string;
+          reason?: string;
+          requested_at?: string;
+          requested_by?: string;
+          scope?: string;
+          status?: string;
+        };
+        Relationships: [
+          {
+            foreignKeyName: "participation_waiver_requests_participation";
+            columns: ["participation_id"];
+            isOneToOne: false;
+            referencedRelation: "title_participations";
+            referencedColumns: ["id"];
+          },
+          {
+            foreignKeyName: "participation_waiver_requests_project_same_org";
+            columns: ["project_id", "organization_id"];
+            isOneToOne: false;
+            referencedRelation: "projects";
+            referencedColumns: ["id", "organization_id"];
+          },
+          {
+            foreignKeyName: "participation_waiver_requests_requested_by_fkey";
+            columns: ["requested_by"];
+            isOneToOne: false;
+            referencedRelation: "people";
+            referencedColumns: ["id"];
+          },
+          {
+            foreignKeyName: "participation_waiver_requests_decided_by_fkey";
+            columns: ["decided_by"];
+            isOneToOne: false;
+            referencedRelation: "people";
+            referencedColumns: ["id"];
+          },
+        ];
+      };
       participation_waivers: {
         Row: {
           due_on: string
@@ -27967,6 +28044,19 @@ export type Database = {
         }
         Returns: undefined
       }
+      refuse_participation_waiver_request: {
+        Args: { p_reason: string; p_request_id: string };
+        Returns: undefined;
+      };
+      request_participation_waiver: {
+        Args: {
+          p_due_on?: string;
+          p_participation_id: string;
+          p_reason: string;
+          p_scope: string;
+        };
+        Returns: string;
+      };
       reject_formality: {
         Args: { p_formality_id: string; p_reason: string }
         Returns: undefined

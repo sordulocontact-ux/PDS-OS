@@ -4,6 +4,10 @@ import {
 } from "@/lib/legal/formalities/definition";
 import { filled, type Entry } from "@/lib/legal/formalities/field-states";
 import {
+  onePerPerson,
+  performersToReread,
+} from "@/lib/legal/formalities/merge-participants";
+import {
   readCreators,
   readPublishers,
 } from "@/lib/legal/formalities/participants";
@@ -25,6 +29,23 @@ export function initialEntries(title: TitleFormality): Record<string, Entry> {
     SACEM_725_FIELDS.map((field) => {
       const stored = f.values[field.key];
       const sourced = title.prefill[field.key];
+      if (
+        field.key === "performers" &&
+        sourced &&
+        performersToReread(stored, title.titleArtists)
+      )
+        return [field.key, { value: sourced.value, typed: false }];
+      if (stored && field.key === "creators" && title.proposed)
+        return [
+          field.key,
+          {
+            value: withFicheIdentity(
+              title.proposed,
+              sourced ? readCreators(sourced.value) : [],
+            ),
+            typed: true,
+          },
+        ];
       if (stored)
         return [
           field.key,
@@ -32,12 +53,17 @@ export function initialEntries(title: TitleFormality): Record<string, Entry> {
             value:
               field.key === "creators"
                 ? withFicheIdentity(
-                    readCreators(stored.value),
+                    onePerPerson(readCreators(stored.value)),
                     sourced ? readCreators(sourced.value) : [],
                   )
                 : read(field.key, stored.value),
             typed: stored.source === "Saisi",
           },
+        ];
+      if (sourced && field.key === "creators")
+        return [
+          field.key,
+          { value: onePerPerson(readCreators(sourced.value)), typed: false },
         ];
       if (sourced)
         return [
@@ -94,6 +120,8 @@ export function confirmedEntries(
 ): Record<string, Entry> {
   return Object.fromEntries(
     Object.entries(entries).map(([key, entry]) => {
+      // Left as proposed, it keeps following the title.
+      if (key === "performers" && !entry.typed) return [key, entry];
       if (!filled(entry.value))
         return [
           key,

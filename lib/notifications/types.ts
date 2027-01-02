@@ -91,6 +91,8 @@ export const NOTIFICATION_KINDS = [
   // A collective's waiver of a missing participation contract granted or
   // revoked by the direction (lot 12): to the project's owner.
   "participation_waiver_granted",
+  "participation_waiver_requested",
+  "participation_waiver_refused",
   "participation_waiver_revoked",
   // A fiche de renseignements came back through its link (JUR-11).
   "legal_form_received",

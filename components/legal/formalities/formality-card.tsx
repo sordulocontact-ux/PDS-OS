@@ -4,6 +4,7 @@ import { DossierForm } from "@/components/legal/formalities/dossier-form";
 import { OpenFormalityButton } from "@/components/legal/formalities/open-formality-button";
 import { DocumentCard } from "@/components/ui/document-card";
 import { ToneCallout } from "@/components/ui/tone-callout";
+import { readPhonoSplit } from "@/lib/legal/formalities/participants";
 import { legalDocuments } from "@/lib/i18n/fr/legal-documents";
 import { legalFormalities } from "@/lib/i18n/fr/legal-formalities";
 import { signedReturns } from "@/lib/i18n/fr/signed-returns";
@@ -52,7 +53,9 @@ export function FormalityCard({
       className="mx-auto w-full max-w-3xl"
       name={title.title}
       line={[
-        t.definitions.SACEM_725_EDITED_WORK,
+        readPhonoSplit(title.formality?.values.phono_split?.value).no_publisher
+          ? t.uneditedWork
+          : t.definitions.SACEM_725_EDITED_WORK,
         latest && fr.legalDocuments.bulletin.generatedOn(formatDay(latest.at)),
       ]
         .filter(Boolean)

@@ -24,6 +24,7 @@ export const legalBulletin = {
     newCreator: "Nouveau participant",
     newPublisher: "Nouvel éditeur",
     noRole: "Rôle à choisir",
+    toFix: "Part à fixer : Répartition",
     mainArtist: "artiste principal",
     signs: "Signe",
     noSign: "Ne signe pas",
