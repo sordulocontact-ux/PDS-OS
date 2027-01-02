@@ -13,6 +13,7 @@ import {
   formatIswc,
   formatShare,
   pLine,
+  proposedHolder,
   splitTotal,
   type MasterRights,
   type SplitKind,
@@ -52,6 +53,8 @@ export type DossierRow = {
   // Splits: what a new share may take. Declarations: organisms to qualify.
   remaining?: number;
   toQualify?: number;
+  // The ℗ holder the master split proposes while there is none.
+  proposed?: { name: string; role: "label" | "producer" } | null;
 };
 
 const SPLIT_ROW: Record<SplitKind, DossierKey> = {
@@ -142,6 +145,11 @@ export async function loadTitleDossier(input: {
           : t.rights.proposed
         : null,
       locked: false,
+      proposed: rights.rightsHolder
+        ? null
+        : proposedHolder(
+            (shares?.splits ?? []).filter((s) => s.kind === "master"),
+          ),
     },
     ...(input.withSplits ? [splitRow("master"), splitRow("publishing")] : []),
     {

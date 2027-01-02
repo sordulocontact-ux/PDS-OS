@@ -11,6 +11,7 @@ import {
   ok,
   type ActionResult,
 } from "@/lib/framing/result";
+import { todayInParis } from "@/lib/insights/dates";
 import { schedulePendingPushes } from "@/lib/notifications/push";
 import { canEditProject } from "@/lib/projects/edit-access";
 import { getProject } from "@/lib/projects/queries";
@@ -157,38 +158,61 @@ const figure = z
 const measureInput = z.object({
   projectId: z.uuid(),
   objectiveId: z.uuid(),
-  value: figure,
-  measuredOn: z.iso.date(),
+  value: figure.optional(),
+  measuredOn: z.iso.date().optional(),
   source: z
     .string()
     .trim()
     .max(200)
-    .transform((v) => v || null),
+    .transform((v) => v || null)
+    .optional(),
 });
 
 /**
- * « Noter une valeur »: a KPI's value really read somewhere, typed by the
- * owner with its date and where it was read. Never in the future.
+ * A KPI's value really read somewhere, typed by the owner in its line
+ * (01/01/2027), with where it was read and its day. Only what changed is
+ * given. Another value is a new measure of today, unless the last one is of
+ * today too (corrected); the source or the day alone corrects the last one.
+ * A measure is never updated (no such right): the corrected one is written
+ * first, then takes the place of the former.
  */
-export async function noteKpiMeasure(input: {
-  projectId: string;
-  objectiveId: string;
-  value: string;
-  measuredOn: string;
-  source: string;
-}): Promise<ActionResult> {
+export async function setKpiMeasure(
+  input: z.input<typeof measureInput>,
+): Promise<ActionResult> {
   const p = measureInput.safeParse(input);
   if (!p.success) return fail("invalid_input");
-  const ctx = await ownerContext(p.data.projectId);
+  const { projectId, objectiveId, value, measuredOn, source } = p.data;
+  const ctx = await ownerContext(projectId);
   if (!ctx) return fail("forbidden");
+  const today = todayInParis();
+  if (measuredOn && measuredOn > today) return fail("invalid_input");
   const supabase = await createClient();
+  const { data: last, error: readError } = await supabase
+    .from("strategy_kpi_measures")
+    .select("id, value, measured_on, source_note")
+    .eq("project_id", projectId)
+    .eq("objective_id", objectiveId)
+    .order("measured_on", { ascending: false })
+    .order("created_at", { ascending: false })
+    .limit(1)
+    .maybeSingle();
+  if (readError) return fromDatabaseError(readError);
+  if (!last && value === undefined) return fail("invalid_input");
   const { error } = await supabase.from("strategy_kpi_measures").insert({
     organization_id: ctx.organizationId,
-    project_id: p.data.projectId,
-    objective_id: p.data.objectiveId,
-    value: p.data.value,
-    measured_on: p.data.measuredOn,
-    source_note: p.data.source,
+    project_id: projectId,
+    objective_id: objectiveId,
+    value: value ?? Number(last!.value),
+    measured_on:
+      measuredOn ?? (value === undefined ? last!.measured_on : today),
+    source_note: source === undefined ? (last?.source_note ?? null) : source,
   });
-  return done(p.data.projectId, error);
+  if (error) return done(projectId, error);
+  const corrects = last && (value === undefined || last.measured_on === today);
+  if (!corrects) return done(projectId, null);
+  const { error: staleError } = await supabase
+    .from("strategy_kpi_measures")
+    .delete()
+    .eq("id", last.id);
+  return done(projectId, staleError);
 }

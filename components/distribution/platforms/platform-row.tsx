@@ -2,18 +2,19 @@
 
 import { useState } from "react";
 
-import { Field } from "@/components/auth/field";
-import { FormMessage } from "@/components/auth/form-message";
 import { PlatformConfirm } from "@/components/distribution/platforms/platform-confirm";
 import { PlatformProblem } from "@/components/distribution/platforms/platform-problem";
 import { IconXmark } from "nucleo-sharp-essential";
 
-import { IconRefresh as IconArrowRotateClockwise } from "@/components/icons";
-import { Button } from "@/components/ui/button";
+import {
+  IconArrowUpRight,
+  IconRefresh as IconArrowRotateClockwise,
+} from "@/components/icons";
+import { Button, buttonVariants } from "@/components/ui/button";
 import { FactSourceHint } from "@/components/ui/fact-source-hint";
 import { RowActions } from "@/components/ui/row-actions";
+import { SavedInput } from "@/components/ui/saved-input";
 import { StatusDot } from "@/components/ui/status-dot";
-import { useWriteSubmit } from "@/components/ui/use-write-submit";
 import { saveDistributionPlatform } from "@/lib/distribution/platforms-actions";
 import { distribution } from "@/lib/i18n/fr/distribution";
 import { distributionJourney } from "@/lib/i18n/fr/distribution-journey";
@@ -47,9 +48,10 @@ export type PlatformLine = {
 
 /**
  * One platform as a card (audit du 04/12/2026, lot 8, proto `ptOnline`):
- * its name and state, its link (opened in a new tab), where it comes from,
- * who verified it and what they saw behind ⓘ; « Coller le lien » while
- * none, « Tout est bon » (available and compliant, with the territory and
+ * its name and state, its link, where it comes from, who verified it and
+ * what they saw behind ⓘ; the link in its field, saved alone, until the
+ * platform is verified (01/01/2027: no window to paste it), « Tout est
+ * bon » (available and compliant, with the territory and
  * the proof, recette DIST-005) and « Il y a un problème » (what was seen,
  * and the anomaly it opens) on the card; « Revérifier » in its « ⋯ ».
  */
@@ -57,6 +59,7 @@ export function PlatformRow({
   projectId,
   line,
   canAct,
+  canEdit,
   organizationId,
   territory,
   members,
@@ -65,6 +68,8 @@ export function PlatformRow({
   projectId: string;
   line: PlatformLine;
   canAct: boolean;
+  // Writes the links (the project's owner).
+  canEdit: boolean;
   organizationId: string | null;
   // The territory typed last on another platform, proposed again.
   territory: string;
@@ -72,37 +77,30 @@ export function PlatformRow({
   ownerPersonId: string | null;
 }) {
   const releaseId = useDistributionRelease();
-  const [mode, setMode] = useState<
-    "idle" | "link" | "problem" | "recheck" | "confirm"
-  >("idle");
-  const [linkError, setLinkError] = useState<string>();
+  const [mode, setMode] = useState<"idle" | "problem" | "recheck" | "confirm">(
+    "idle",
+  );
   const reset = () => setMode("idle");
-  const { pending, error, run } = useWriteSubmit(reset, t.linkSaved);
   const ask =
     line.verification === "unchecked" ||
     mode === "recheck" ||
     mode === "confirm";
   const linkToSave = line.saved ? "" : (line.url ?? "");
 
-  const saveLink = (event: React.FormEvent<HTMLFormElement>) => {
-    event.preventDefault();
-    const url = String(
-      new FormData(event.currentTarget).get("url") ?? "",
-    ).trim();
-    if (!/^https:\/\/\S+\.\S+$/.test(url)) return setLinkError(t.linkInvalid);
-    setLinkError(undefined);
-    run(
-      () =>
-        saveDistributionPlatform({
-          projectId,
-          releaseId,
-          platform: line.platform as never,
-          label: line.extra ? line.name : "",
-          url,
-          available: false,
-        }),
-      t.linkSaved,
-    );
+  // The link typed in the card, until the platform is verified.
+  const typed = canEdit && ask && mode !== "confirm" && mode !== "problem";
+  const saveLink = async (url: string) => {
+    if (url && !/^https:\/\/\S+\.\S+$/.test(url))
+      return { ok: false as const, error: t.linkInvalid };
+    const result = await saveDistributionPlatform({
+      projectId,
+      releaseId,
+      platform: line.platform as never,
+      label: line.extra ? line.name : "",
+      url,
+      available: false,
+    });
+    return result.ok && !url ? { ...result, done: t.linkRemoved } : result;
   };
 
   const state =
@@ -154,7 +152,31 @@ export function PlatformRow({
           )}
         </span>
       </div>
-      {line.url ? (
+      {typed ? (
+        <div className="flex items-start gap-2">
+          <SavedInput
+            id={`platform-link-${line.platform}`}
+            label={t.linkOf(line.name)}
+            type="url"
+            value={line.url ?? ""}
+            placeholder={t.pasteLink}
+            doneMessage={t.linkSaved}
+            onSave={saveLink}
+          />
+          {line.url && (
+            <a
+              href={line.url}
+              target="_blank"
+              rel="noreferrer"
+              aria-label={t.openLink(line.name)}
+              title={t.openLink(line.name)}
+              className={buttonVariants({ variant: "outline", size: "icon" })}
+            >
+              <IconArrowUpRight aria-hidden />
+            </a>
+          )}
+        </div>
+      ) : line.url ? (
         <a
           href={line.url}
           target="_blank"
@@ -174,47 +196,33 @@ export function PlatformRow({
           {line.proof.label}
         </a>
       )}
-      {canAct &&
-        (mode === "idle" || mode === "recheck") &&
-        (!line.url || ask) && (
-          <div className="mt-auto flex flex-wrap items-center gap-2 pt-1">
-            {!line.url ? (
-              <Button
-                size="sm"
-                variant="outline"
-                onClick={() => setMode("link")}
-              >
-                {t.pasteLink}
-              </Button>
-            ) : ask ? (
-              <>
-                <Button size="sm" onClick={() => setMode("confirm")}>
-                  {t.allGood}
-                </Button>
-                <Button
-                  size="sm"
-                  variant="outline"
-                  onClick={() => setMode("problem")}
-                >
-                  {t.problem}
-                </Button>
-                {mode === "recheck" && (
-                  <RowActions
-                    label={t.more}
-                    actions={[
-                      {
-                        key: "cancel",
-                        label: t.cancel,
-                        icon: IconXmark,
-                        onSelect: reset,
-                      },
-                    ]}
-                  />
-                )}
-              </>
-            ) : null}
-          </div>
-        )}
+      {canAct && line.url && ask && (mode === "idle" || mode === "recheck") && (
+        <div className="mt-auto flex flex-wrap items-center gap-2 pt-1">
+          <Button size="sm" onClick={() => setMode("confirm")}>
+            {t.allGood}
+          </Button>
+          <Button
+            size="sm"
+            variant="outline"
+            onClick={() => setMode("problem")}
+          >
+            {t.problem}
+          </Button>
+          {mode === "recheck" && (
+            <RowActions
+              label={t.more}
+              actions={[
+                {
+                  key: "cancel",
+                  label: t.cancel,
+                  icon: IconXmark,
+                  onSelect: reset,
+                },
+              ]}
+            />
+          )}
+        </div>
+      )}
       {mode === "confirm" && (
         <PlatformConfirm
           projectId={projectId}
@@ -227,28 +235,6 @@ export function PlatformRow({
           onCancel={reset}
         />
       )}
-      {mode === "link" && (
-        <form noValidate onSubmit={saveLink} className="flex flex-col gap-2">
-          <Field
-            name="url"
-            type="url"
-            label={t.linkLabel}
-            required
-            placeholder="https://…"
-            hint={t.linkHint}
-            error={linkError}
-            autoFocus
-          />
-          <div className="flex justify-end gap-2">
-            <Button type="button" size="sm" variant="outline" onClick={reset}>
-              {t.cancel}
-            </Button>
-            <Button type="submit" size="sm" disabled={pending}>
-              {t.save}
-            </Button>
-          </div>
-        </form>
-      )}
       {mode === "problem" && (
         <PlatformProblem
           projectId={projectId}
@@ -259,9 +245,6 @@ export function PlatformRow({
           ownerPersonId={ownerPersonId}
           onCancel={reset}
         />
-      )}
-      {mode === "idle" && error && (
-        <FormMessage kind="error">{error}</FormMessage>
       )}
     </div>
   );

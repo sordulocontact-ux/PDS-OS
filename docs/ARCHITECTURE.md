@@ -647,9 +647,13 @@ Migration `…004001_titles_audio_state.sql`, règles `lib/catalog/title-rules.t
   seule source, la prochaine action lit ses manques via `missingOf`) : une ligne par pièce avec
   sa valeur (ISRC, ℗, parts, contributeurs, résumé des déclarations), « Pour la sortie » puis
   « Ensuite », seulement les déclarations applicables, « Master final » verrouillé jusqu'à sa
-  validation dans Audio ; chaque manque se remplit **sur place** (`DossierAction` ouvre la
-  fenêtre de l'onglet : `MasterEditForm`, `RightsForm`, `ContributorForm`, `SplitForm`), les
-  déclarations et l'audio mènent à leur onglet. Les identifiants ne sont plus répétés dans
+  validation dans Audio ; chaque manque se remplit **sur place** : ISRC, ISWC et ℗ dans leurs
+  champs (`CodeInput`, `PLineFields`, 01/01/2027), contributeurs et splits dans la fenêtre de
+  l'onglet (`DossierAction`), les déclarations et l'audio mènent à leur onglet.
+  **Écritures partielles** (`lib/catalog/master/codes-actions.ts`) : `saveMasterCode`, `saveMasterCodes` (une liste
+  collée, chaque code enregistré seul, les refusés reviennent avec leur raison) et `savePLine` ne touchent que la colonne
+  donnée, jamais `update_master` ni `saveMasterRights`, qui réécrivent tout. L'ISRC est unique par organisation ; l'ISWC
+  ne l'est pas (deux enregistrements d'une même œuvre), il est seulement signalé. Les identifiants ne sont plus répétés dans
   « Informations » (variante, durée, artistes). « Créer un projet » est secondaire dans l'en-tête.
 - **Création automatique depuis Studio (à venir)** : elle devra appeler `create_master`,
   seule porte d'entrée, avec l'état `demo` et le fichier rattaché comme ci-dessus, sans
@@ -2585,7 +2589,9 @@ livrable, les libellés ou l'action d'import en props.
     libellé correspond, pire état de leurs livrables), coordination (tâches, échéances amont),
     validations (documents et étapes en attente).
   - **Après la sortie** : chaque KPI face à sa **dernière donnée réelle** (fans Deezer lus par
-    le code, ou valeur notée par une personne avec date et source dans `strategy_kpi_measures`),
+    le code, ou valeur notée par une personne avec date et source dans `strategy_kpi_measures`, sur la ligne de
+    l'objectif : `setKpiMeasure`, une autre valeur = une mesure du jour, la source, la date ou la valeur du même jour
+    corrigent la dernière),
     pourcentage et écart calculés par le code ; KPI qualitatif = signal à observer, sans chiffre ;
     sans donnée : « Pas encore de donnée ».
   - **Recommandations** fondées uniquement sur des données réelles (`recommendations.ts`) :
@@ -6489,7 +6495,8 @@ Ticket `PDSMIC-retours-ibe-18-11.md`. Migrations `20261121200101_collective_reca
   section `tracks` couvre `/tracks` et `/titles`. Les deux pages ont le même en-tête (`TitlesHeader` : artiste
   principal, titres, artistes ; « Ajouter un titre », « Changer l'artiste principal », « Participations et contrats »)
   et les vues `TitlesViews` (`DataTableViews` à liens) : **Par titre** (`/tracks`, les parcours) et **Par artiste**
-  (`/titles`, le récap où se font les gestes). Sur la Vue d'ensemble, le récap s'appelle « Artistes » (« Titres »
+  (`/titles`, le récap où se font les gestes). Troisième vue depuis le 01/01/2027 : **ISRC et ISWC**
+  (`/titles/codes`, `loadTitleCodes`, `TitleCodes`), les codes de tous les titres d'un coup. Sur la Vue d'ensemble, le récap s'appelle « Artistes » (« Titres »
   avant le lancement, tableau complet). Un titre qui sort avec la compilation (`TitleDeposit.withCompilation`) :
   `TitleProgress.withCompilation`, carte Distribution avec `scope` « avec la compilation » (après le nom dans
   `OverviewProgress`, sous l'étape dans « Titres » : « Avec la compilation », « À vous · compilation »).
@@ -6583,7 +6590,7 @@ Ticket `PDSMIC-retours-ibe-18-11.md`. Migrations `20261121200101_collective_reca
   1280 px, seules celles qui ont une valeur passent sous le nom ; collectif non accepté : tableau complet en bas
   d'`UnlaunchedOverview` (après le bloc de transmission), `TitlesBoard notes={false}`, la page Titres y est 404.
 - **Actions** (`lib/projects/participation-actions.ts`, `title-actions.ts`) : `setParticipationContact`,
-  `createParticipationContact`, `setContactPhone` (change le numéro dans le Réseau ; contact privé : propriétaire ou
+  `setContactPhone` (change le numéro dans le Réseau ; contact privé : propriétaire ou
   direction), `setParticipationNote`, `setTitleRelease` ; revalidation du projet en `"layout"`. SQL :
   `project_titles.release_decision` (oui / non / nul, sans conséquence ailleurs), `set_project_title_release`,
   `set_title_participation_contact`, `set_title_participation_note`.

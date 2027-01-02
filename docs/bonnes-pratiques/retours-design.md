@@ -1635,3 +1635,7 @@ commune du tableau (`useGroupedRows`), pas un tableau à part ; une liste reste 
 - **Équipes d'un tournage (01/01/2027)** : entre « Formulaire » (deux écrans) et « Réuni », Sacha choisit « Réuni ». **À
   retenir** : deux écrans qui listent les mêmes choses (les cinq équipes) n'en font qu'un ; on n'écrit pas à quelqu'un avant
   de savoir qui c'est.
+- **Les derniers formulaires (01/01/2027)** : « tout est presque parfait », sauf le Montage, « vraiment moche et vraiment pas
+  claire », avec ses étapes à passer à la main de « À faire » à « Fait ». **À retenir** : un état que l'app peut déduire (une
+  version déposée, validée) se calcule, on ne le demande pas ; une page de travail commence par ce qui est en cours et qui doit
+  agir, les consignes et les références viennent après. La même valeur à remplir pour dix titres = une liste où l'on colle.

@@ -160,6 +160,7 @@ export const marketingTopics: GuideTopic[] = [
     facts: [
       "La frise du Bilan : Suivi (les KPIs notés et les recommandations, avant et après la sortie), Bilan provisoire (préparé par la cheffe de projet, figé et versionné, validé par la direction ; possible avec des actions encore ouvertes, qui restent des réserves), Réserves (arbitrées : à lever, à suivre après clôture, limite acceptée par la direction, non applicable, doublon), Clôture du Marketing (demandée par la cheffe de projet, décidée par la direction, réouverture motivée).",
       "« Où on en est » résume les actions, les preuves, les statistiques et le budget ; le détail chiffré se déplie.",
+      "Dans Suivi, une fois le projet sorti, la responsable du projet écrit la valeur lue de chaque objectif et où elle l'a lue directement sur sa ligne ; elle est datée du jour, « Autre date » la corrige. Les fans Deezer sont lus par l'application.",
       "La clôture du Marketing est distincte de la clôture du projet.",
     ],
     permissions: ["validate"],

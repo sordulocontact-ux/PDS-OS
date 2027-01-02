@@ -5074,3 +5074,7 @@ Suite de la Fiche en formulaire (oui de Sacha). Sans migration.
   équipe une fois, avec ses personnes, ce qu'elle reçoit et ses consignes ; une personne se choisit sur la ligne du poste,
   « Transmettre les N briefs » d'un geste. Migration `20270101190101_change_production_holder.sql` (**à pousser en pré-prod et
   en prod avec le code**), tests dans `production-preparation.test.sql`.
+- **Les derniers formulaires** (proto « Les derniers formulaires » validé le 01/01, cinq pages sur six) : vue « ISRC et ISWC »
+  des Titres d'un collectif (saisie à la suite ou liste collée) ; ISRC, ISWC et ℗ écrits sur leur ligne dans la fiche d'un
+  titre ; lien d'une plateforme toujours dans son champ ; chiffres du Bilan notés sur leur ligne ; statut, contact et note
+  d'un artiste changés dans sa fiche. Sans migration. La sixième (Montage) est refaite en proto : « La page Montage », à valider.

@@ -9,12 +9,13 @@ import { legalParticipationsHref } from "@/lib/ui/legal-steps";
 
 const fr = { projectTitles, titleTracks };
 
-// « Titres » of a collective (Maël 25/11/2026): one entry, two views of
+// « Titres » of a collective (Maël 25/11/2026): one entry, three views of
 // the same titles — « Suivi » (/titles: each title's five steps, where a
 // collective opens since 12/12/2026, and where the titles and their artists
 // are edited) and « Parcours » (/tracks: each title's journeys, the way into
-// its page). Both pages share this head and these views, so that switching
-// view changes the table alone.
+// its page) and « ISRC et ISWC » (/titles/codes, 01/01/2027: every title's
+// codes typed or pasted in one go). The pages share this head and these
+// views, so that switching view changes the table alone.
 
 /**
  * The head of « Titres », the same on both views: the main artist, the
@@ -67,8 +68,8 @@ export function TitlesHeader({
 }
 
 // « Suivi » (/titles), where a collective opens, then « Parcours »
-// (/tracks).
-type TitleView = "tracks" | "artists";
+// (/tracks), then « ISRC et ISWC » (/titles/codes).
+type TitleView = "tracks" | "artists" | "codes";
 
 function titleViews(projectId: string, current: TitleView) {
   const t = fr.projectTitles.board.views;
@@ -83,10 +84,15 @@ function titleViews(projectId: string, current: TitleView) {
       label: t.journeys,
       current: current === "tracks",
     },
+    {
+      href: routes.projectTitleCodes(projectId),
+      label: t.codes,
+      current: current === "codes",
+    },
   ];
 }
 
-/** « Suivi » and « Parcours » above the table, each its own page. */
+/** The views above the table, each its own page. */
 export function TitlesViews({
   projectId,
   current,
@@ -106,7 +112,7 @@ export function TitlesViews({
   );
 }
 
-/** The two views alone, for a list that puts its filter button beside
+/** The views alone, for a list that puts its filter button beside
  * them (« Suivi », TitlesBoard `views`). */
 export function TitlesViewsSwitch({
   projectId,

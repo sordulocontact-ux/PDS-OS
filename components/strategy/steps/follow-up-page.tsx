@@ -4,7 +4,7 @@ import { notFound } from "next/navigation";
 import { StepSection } from "@/components/shell/journey/step-section";
 import { FollowUpGroups } from "@/components/strategy/follow-up/follow-up-groups";
 import { BilanFrame } from "@/components/marketing/plan/bilan-frame";
-import { KpiTable } from "@/components/strategy/follow-up/kpi-table";
+import { KpiList } from "@/components/strategy/follow-up/kpi-list";
 import { RecommendationCard } from "@/components/strategy/follow-up/recommendation-card";
 import { SettledRecommendations } from "@/components/strategy/follow-up/settled-recommendations";
 import { ToneCallout } from "@/components/ui/tone-callout";
@@ -63,7 +63,7 @@ export async function StrategyFollowUpBody({
           title={t.after.title}
           description={t.after.body(formatBriefDate(ref))}
         >
-          <KpiTable
+          <KpiList
             projectId={projectId}
             kpis={followUp.kpis}
             canNote={canAct}

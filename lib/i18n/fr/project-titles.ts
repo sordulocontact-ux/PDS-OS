@@ -215,9 +215,9 @@ export const projectTitles = {
       },
       call: "Appeler",
       whatsapp: "WhatsApp",
-      // A block still empty, for whoever may fill it.
-      addContact: "Ajouter le contact",
-      addNote: "Ajouter une note",
+      openContact: "Fiche Réseau",
+      // A manager kept on the artist's page only.
+      openArtist: "Fiche de l'artiste",
     },
     // A title without any artist yet.
     noArtist: "Aucun artiste invité",
@@ -272,6 +272,22 @@ export const projectTitles = {
     views: {
       steps: "Suivi",
       journeys: "Parcours",
+      codes: "ISRC et ISWC",
+    },
+    // « ISRC et ISWC »: the codes of every title, typed or pasted.
+    codes: {
+      list: "ISRC et ISWC des titres",
+      title: "Titre",
+      count: (isrc: number, iswc: number, total: number) =>
+        `${isrc} / ${total} ISRC · ${iswc} / ${total} ISWC`,
+      noSound: "Aucun son au Catalogue",
+      sameIswc: (title: string) => `Même ISWC que « ${title} »`,
+      pasted: (n: number) =>
+        n > 1 ? `${n} codes enregistrés` : `${n} code enregistré`,
+      tooMany: (n: number) =>
+        n > 1
+          ? `${n} codes de trop n'ont pas été repris.`
+          : "Un code de trop n'a pas été repris.",
     },
     // « Relancer » in a late row's « ⋯ »: the person's private page
     // e-mailed again (their fiche, their contract to sign).
@@ -572,13 +588,8 @@ export const projectTitles = {
       done: "Titre nommé.",
     },
     note: {
-      // No note yet: an icon and its tooltip, so that it never reads as a
-      // note (Maël 25/11/2026).
-      addFor: (artist: string) => `Ajouter une note sur ${artist}`,
-      edit: (artist: string) => `Modifier la note sur ${artist}`,
       title: (artist: string) => `Note sur ${artist}`,
-      label: "Note",
-      submit: "Enregistrer la note",
+      placeholder: "Écrire une note",
       done: "Note enregistrée.",
     },
     accord: {
@@ -617,29 +628,16 @@ export const projectTitles = {
       // the label, written on the participation as a free label: the Réseau's
       // `producer` role says « Réalisateur·rice ».
       kinds: { manager: "Manager", producer: "Producteur", other: "Autre" },
-      title: "Contact de l'artiste",
-      // The icon's tooltip and name, none yet.
-      addFor: (artist: string) => `Ajouter le contact ${de(artist)}`,
-      edit: (artist: string) => `Modifier le contact ${de(artist)}`,
+      // Its selector, for a screen reader; what it says while there is none.
+      of: (artist: string) => `Contact ${de(artist)}`,
+      choose: "Choisir dans le Réseau",
+      clear: "Retirer le contact",
       hidden: "Coordonnées privées",
-      modes: {
-        phone: "Numéro",
-        pick: "Autre contact",
-        create: "Nouveau contact",
-      },
-      modesLabel: "Que faire",
       phone: (name: string) => `Numéro de ${name}`,
-      phoneSubmit: "Enregistrer le numéro",
-      pick: "Contact du Réseau",
-      pickRequired: "Choisissez un contact du Réseau.",
-      pickSubmit: "Choisir ce contact",
       picked: "Contact de l'artiste changé.",
-      name: "Nom",
-      newPhone: "Numéro",
       // What the contact is for this artist (Manager, Producteur, Autre).
       role: "Rôle",
-      createSubmit: "Ajouter au Réseau",
-      created: "Contact ajouté au Réseau.",
+      roleSaved: "Rôle du contact changé",
     },
     legal: {
       // The fiche in three words (RecapFicheState, Maël 22/11/2026:
@@ -670,8 +668,6 @@ export const projectTitles = {
       failed: "La modification n'a pas pu être enregistrée. Réessayez.",
       networkForbidden:
         "Vous ne pouvez pas modifier le Réseau : un membre qui le gère peut ajouter ce contact.",
-      nameRequired: "Donnez le nom du contact.",
-      nameTooLong: "Le nom fait 200 caractères au plus.",
       phoneTooLong: "Le numéro fait 40 caractères au plus.",
       contactNotFound: "Ce contact n'existe plus dans le Réseau.",
       // A private contact (BIZ 8): its owner and the direction only.

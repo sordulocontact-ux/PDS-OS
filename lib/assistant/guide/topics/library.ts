@@ -60,6 +60,7 @@ export const libraryTopics: GuideTopic[] = [
       "Onglets de la liste : Tous, En création, En production, Finalisés (un master final validé).",
       "Les maquettes ont leur propre onglet : des morceaux en travail, pas encore décidés pour une sortie. Une maquette retenue passe au catalogue des masters sans rien recréer.",
       "La fiche d'un titre a six onglets : Vue d'ensemble, Audio, Crédits, Droits, Projets & sorties, Fichiers.",
+      "L'ISRC, l'ISWC, le titulaire et l'année du ℗ s'écrivent directement dans le « Dossier du titre », sur la Vue d'ensemble ; « Confirmer » tient la mention ℗ pour vérifiée.",
       "Le titre est la source des crédits, parts, identifiants et droits que le Master, le Juridique et la Distribution relisent.",
     ],
     faq: [

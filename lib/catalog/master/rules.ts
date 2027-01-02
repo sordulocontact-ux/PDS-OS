@@ -279,6 +279,20 @@ export function pLine(rights: MasterRights): string | null {
     .join(" ");
 }
 
+/** Who the master split says holds the recording: its label, else its
+ * producer, the largest share first. Proposed for an empty ℗ holder (Sacha,
+ * 07/10/2026), never saved without a person. */
+export function proposedHolder(
+  splits: readonly { party: string; role: string; share: number }[],
+): { name: string; role: "label" | "producer" } | null {
+  const first = (role: "label" | "producer") =>
+    splits.filter((s) => s.role === role).sort((a, b) => b.share - a.share)[0];
+  const label = first("label");
+  const producer = first("producer");
+  if (label) return { name: label.party, role: "label" };
+  return producer ? { name: producer.party, role: "producer" } : null;
+}
+
 // State of the master page forms (useActionState).
 export type MasterFormState =
   | { status: "idle" }

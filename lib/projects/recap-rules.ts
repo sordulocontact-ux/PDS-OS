@@ -129,10 +129,10 @@ export type ContactKind = (typeof CONTACT_KINDS)[number];
 /** The longest label the participation keeps (the column's check). */
 export const CONTACT_LABEL_MAX = 40;
 
-/** The label written on the participation for a kind: the words of the
- * kind, none for « Autre ». */
-export function contactLabelOf(kind: ContactKind): string | null {
-  return kind === "other" ? null : projectTitles.recap.contact.kinds[kind];
+/** The label written on the participation for a kind: its words, « Autre »
+ * too (without it, a manager of the Réseau would still read « Manager »). */
+export function contactLabelOf(kind: ContactKind): string {
+  return projectTitles.recap.contact.kinds[kind];
 }
 
 /** The kind a participation's label says (« Producteur », « Manager »), else
@@ -156,7 +156,8 @@ export function contactRoleOf(
   label: string | null,
   roles: readonly NetworkRole[],
 ): string | null {
-  if (label) return label;
+  if (label && label !== projectTitles.recap.contact.kinds.other) return label;
+  if (label) return null;
   return roles.includes("manager")
     ? projectTitles.recap.contact.kinds.manager
     : null;

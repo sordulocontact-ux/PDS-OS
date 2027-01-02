@@ -290,6 +290,8 @@ export const routes = {
     `/app/projects/${id}/tracks/${titleId}`,
   // « Titres et artistes » of a collective (lot 6 of docs/pds-mic-plan.md).
   projectTitles: (id: string) => `/app/projects/${id}/titles`,
+  // Its titles' ISRC and ISWC, all at once.
+  projectTitleCodes: (id: string) => `/app/projects/${id}/titles/codes`,
   // A collective's releases (lot 13 of docs/pds-mic-plan.md).
   projectReleases: (id: string) => `/app/projects/${id}/releases`,
   // A collective's Plans de sortie, one per title (lot 14).

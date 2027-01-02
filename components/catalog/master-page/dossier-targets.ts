@@ -1,6 +1,6 @@
 import { routes } from "@/lib/auth/redirects";
+import { codeInputId, P_LINE_HOLDER_ID } from "@/lib/catalog/master/codes";
 import type { DossierRow } from "@/lib/catalog/master/dossier";
-import type { MasterRights } from "@/lib/catalog/master/rules";
 import { masterPage } from "@/lib/i18n/fr/master-page";
 
 import type { DossierActionTarget } from "./dossier-action";
@@ -11,15 +11,15 @@ const fr = { masterPage };
 export function dossierTarget(
   row: DossierRow,
   masterId: string,
-  rights: MasterRights,
 ): DossierActionTarget | null {
   if (row.locked) return null;
   switch (row.key) {
+    // Typed in the dossier: « Maintenant » leads to their field.
     case "isrc":
-      return { kind: "title" };
-    case "rightsHolder":
     case "iswc":
-      return { kind: "rights", rights };
+      return { kind: "field", fieldId: codeInputId(row.key, masterId) };
+    case "rightsHolder":
+      return { kind: "field", fieldId: P_LINE_HOLDER_ID };
     case "contributors":
       return row.done
         ? { kind: "link", href: routes.masterCredits(masterId) }

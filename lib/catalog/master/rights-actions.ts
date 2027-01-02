@@ -6,6 +6,7 @@ import { retainedValues } from "@/lib/auth/schemas";
 import {
   afterWrite,
   parseMasterForm,
+  refreshMaster,
 } from "@/lib/catalog/master/action-helpers";
 import {
   SPLIT_KINDS,
@@ -176,7 +177,7 @@ export async function confirmMasterRights(
         : fr.masterPage.rights.confirmFailed,
     };
   }
-  revalidatePath(routes.masterRights(id.data));
+  refreshMaster(id.data);
   return { ok: true };
 }
 

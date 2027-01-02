@@ -1,6 +1,9 @@
 import { IconCheck, IconLock } from "nucleo-sharp-essential";
 
+import { CodeInput } from "@/components/catalog/codes/code-input";
+import { PLineFields } from "@/components/catalog/codes/p-line-fields";
 import { PageSection } from "@/components/shell/page-section";
+import { FactSourceHint } from "@/components/ui/fact-source-hint";
 import { ProgressBar } from "@/components/ui/progress-bar";
 import type { DossierRow } from "@/lib/catalog/master/dossier";
 import type { MasterRights } from "@/lib/catalog/master/rules";
@@ -18,18 +21,23 @@ const caption =
 /**
  * « Dossier du titre » (proto `docs/protos/titre.html`, Sacha 29/10/2026):
  * one row per piece — its value and where it stands, or « À renseigner »
- * and the gesture that fills it on the spot; the Master final locked until
- * it is validated in Audio. What the release needs first, then the rest.
+ * and the gesture that fills it on the spot; the codes and the ℗ typed in
+ * their row, saved alone (01/01/2027); the Master final locked until it is
+ * validated in Audio. What the release needs first, then the rest.
  * Acting changes a row, never its place. Replaces the completeness list
  * and the identifiers of « Informations ».
  */
 export function TitleDossier({
   masterId,
+  title,
+  isrc,
   rows,
   rights,
   canEdit,
 }: {
   masterId: string;
+  title: string;
+  isrc: string | null;
   rows: DossierRow[];
   rights: MasterRights;
   canEdit: boolean;
@@ -87,6 +95,8 @@ export function TitleDossier({
                   <DossierLine
                     key={row.key}
                     masterId={masterId}
+                    title={title}
+                    isrc={isrc}
                     row={row}
                     rights={rights}
                     canEdit={canEdit}
@@ -110,17 +120,28 @@ export function TitleDossier({
 
 function DossierLine({
   masterId,
+  title,
+  isrc,
   row,
   rights,
   canEdit,
 }: {
   masterId: string;
+  title: string;
+  isrc: string | null;
   row: DossierRow;
   rights: MasterRights;
   canEdit: boolean;
 }) {
   const t = fr.masterPage.overview.dossier;
-  const target = canEdit ? dossierTarget(row, masterId, rights) : null;
+  const field = canEdit
+    ? fieldOf({ masterId, title, isrc, row, rights })
+    : null;
+  const target = canEdit ? dossierTarget(row, masterId) : null;
+  // Typed in the row: where its value comes from, or who confirmed it, in ⓘ.
+  const note = row.proposed
+    ? fr.masterPage.rights.fields.rightsHolderSuggested(row.proposed.role)
+    : row.note;
   const mono = row.key === "isrc" || row.key === "iswc";
   return (
     <li
@@ -145,38 +166,81 @@ function DossierLine({
           />
         )}
         {t.labels[row.key]}
+        {field && note && <FactSourceHint label={note} />}
       </span>
-      <span className="col-span-2 row-start-2 flex min-w-0 flex-col sm:col-span-1 sm:row-start-auto">
-        {row.value ? (
-          <span
-            className={cn(
-              "text-[length:var(--type-body-md)] leading-[var(--type-body-md-lh)] break-words",
-              mono && "font-mono",
+      {field && (
+        <div className="col-span-2 row-start-2 min-w-0 sm:row-start-auto">
+          {field}
+        </div>
+      )}
+      {!field && (
+        <>
+          <span className="col-span-2 row-start-2 flex min-w-0 flex-col sm:col-span-1 sm:row-start-auto">
+            {row.value ? (
+              <span
+                className={cn(
+                  "text-[length:var(--type-body-md)] leading-[var(--type-body-md-lh)] break-words",
+                  mono && "font-mono",
+                )}
+              >
+                {row.value}
+              </span>
+            ) : (
+              <span className="text-[length:var(--type-body-md)] leading-[var(--type-body-md-lh)] text-[color:var(--text-tertiary)]">
+                {row.locked ? t.masterFileLocked : t.missing}
+              </span>
             )}
-          >
-            {row.value}
+            {row.note && (
+              <span className="text-[length:var(--type-micro)] leading-[var(--type-micro-lh)] text-[color:var(--text-tertiary)]">
+                {row.note}
+              </span>
+            )}
           </span>
-        ) : (
-          <span className="text-[length:var(--type-body-md)] leading-[var(--type-body-md-lh)] text-[color:var(--text-tertiary)]">
-            {row.locked ? t.masterFileLocked : t.missing}
+          <span className="col-start-2 row-start-1 justify-self-end sm:col-start-auto sm:row-start-auto">
+            {target && (
+              <DossierAction
+                masterId={masterId}
+                target={target}
+                label={row.done ? t.edit : dossierVerb(row)}
+                variant={row.done ? "ghost" : "outline"}
+              />
+            )}
           </span>
-        )}
-        {row.note && (
-          <span className="text-[length:var(--type-micro)] leading-[var(--type-micro-lh)] text-[color:var(--text-tertiary)]">
-            {row.note}
-          </span>
-        )}
-      </span>
-      <span className="col-start-2 row-start-1 justify-self-end sm:col-start-auto sm:row-start-auto">
-        {target && (
-          <DossierAction
-            masterId={masterId}
-            target={target}
-            label={row.done ? t.edit : dossierVerb(row)}
-            variant={row.done ? "ghost" : "outline"}
-          />
-        )}
-      </span>
+        </>
+      )}
     </li>
   );
+}
+
+/** The pieces that are typed: their field, always there for who edits. */
+function fieldOf({
+  masterId,
+  title,
+  isrc,
+  row,
+  rights,
+}: {
+  masterId: string;
+  title: string;
+  isrc: string | null;
+  row: DossierRow;
+  rights: MasterRights;
+}) {
+  const code = { masterId, title };
+  switch (row.key) {
+    case "isrc":
+      return <CodeInput kind="isrc" {...code} code={isrc} />;
+    case "iswc":
+      return <CodeInput kind="iswc" {...code} code={rights.iswc} />;
+    case "rightsHolder":
+      return (
+        <PLineFields
+          masterId={masterId}
+          rights={rights}
+          proposed={row.proposed?.name ?? null}
+        />
+      );
+    default:
+      return null;
+  }
 }

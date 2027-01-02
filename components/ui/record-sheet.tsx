@@ -43,15 +43,23 @@ export function SheetBlock({
 export function SheetLine({
   icon: Icon,
   label,
+  field = false,
   children,
 }: {
   icon: IconType;
   label: string;
+  // A field of 40 px instead of a value: the label on its middle.
+  field?: boolean;
   children: ReactNode;
 }) {
   return (
     <div className="grid grid-cols-[minmax(0,10rem)_minmax(0,1fr)] items-start gap-3">
-      <span className="flex min-h-7 items-center gap-2.5 text-[color:var(--text-secondary)]">
+      <span
+        className={cn(
+          "flex items-center gap-2.5 text-[color:var(--text-secondary)]",
+          field ? "min-h-10" : "min-h-7",
+        )}
+      >
         <Icon aria-hidden className="size-4 shrink-0" />
         <span className="truncate">{label}</span>
       </span>

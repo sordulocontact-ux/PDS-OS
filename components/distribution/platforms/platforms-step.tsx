@@ -126,6 +126,7 @@ export function PlatformsStep({ ctx }: { ctx: DistributionContext }) {
               projectId={ctx.project.id}
               line={line}
               canAct={mine}
+              canEdit={mine && view.canEdit}
               organizationId={view.organizationId}
               territory={territory}
               members={ctx.closure.members}

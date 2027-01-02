@@ -78,13 +78,14 @@ export default async function MasterOverviewPage({
           missing: missingOf(rows),
         })}
         rows={rows}
-        rights={rights}
         canEdit={canEdit}
       />
 
       <div className="grid items-start gap-[var(--section-gap)] lg:grid-cols-[minmax(0,1fr)_20rem] lg:gap-6">
         <TitleDossier
           masterId={masterId}
+          title={master.title}
+          isrc={master.isrc}
           rows={rows}
           rights={rights}
           canEdit={canEdit}

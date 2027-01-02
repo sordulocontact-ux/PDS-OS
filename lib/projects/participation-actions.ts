@@ -12,13 +12,9 @@ import {
   PARTICIPATION_ROLES,
   PARTICIPATION_STATUSES,
 } from "@/lib/projects/participation-rules";
-import {
-  CONTACT_KINDS,
-  CONTACT_LABEL_MAX,
-  contactLabelOf,
-} from "@/lib/projects/recap-rules";
+import { CONTACT_LABEL_MAX } from "@/lib/projects/recap-rules";
 import { createClient } from "@/lib/supabase/server";
-import type { WriteDone, WriteResult } from "@/lib/utils/write-result";
+import type { WriteResult } from "@/lib/utils/write-result";
 
 // The two gestures on the artists of a collective's titles
 // (docs/pds-mic-plan.md, lot 3). The database decides who may (the owner
@@ -31,7 +27,6 @@ import type { WriteDone, WriteResult } from "@/lib/utils/write-result";
 const idSchema = z.uuid();
 const roleSchema = z.enum(PARTICIPATION_ROLES);
 const statusSchema = z.enum(PARTICIPATION_STATUSES);
-const contactKindSchema = z.enum(CONTACT_KINDS);
 
 type RpcError = { code?: string; message: string };
 
@@ -165,7 +160,6 @@ const contactLabelSchema = z
   .max(CONTACT_LABEL_MAX)
   .nullable()
   .transform((value) => value || null);
-const contactNameSchema = z.string().trim().min(1).max(200);
 // Blank: no number (null), as the Réseau stores it.
 const phoneSchema = z
   .string()
@@ -217,104 +211,6 @@ export async function setParticipationContact(input: {
     };
   refresh(projectId.data, false);
   return { ok: true };
-}
-
-/**
- * « Nouveau contact » from the recap: a contact of the Réseau (shared, a
- * person, a manager of the Réseau or not), created with the user's session
- * (manage_network), then set as the participation's interlocutor with what
- * it is for the artist (manager, producer or other: « Producteur » is the
- * participation's free label, no role of the Réseau). The right to write the
- * participation is checked first, so that a refusal leaves no contact
- * behind.
- */
-export async function createParticipationContact(input: {
-  projectId: string;
-  participationId: string;
-  name: string;
-  phone: string;
-  // What it is for the artist (manager, producer, other): manager is
-  // its role in the Réseau, producer the participation's label.
-  kind: string;
-}): Promise<
-  (WriteDone & { contactId: string }) | { ok: false; error: string }
-> {
-  const t = fr.projectTitles.participations.errors;
-  const r = fr.projectTitles.recap.errors;
-  const access = await requireApproved();
-  const projectId = idSchema.safeParse(input.projectId);
-  const participationId = idSchema.safeParse(input.participationId);
-  if (!projectId.success || !participationId.success)
-    return { ok: false, error: t.failed };
-  if (!access.organizationId || !can(access, "manage_network"))
-    return { ok: false, error: r.networkForbidden };
-  const name = contactNameSchema.safeParse(input.name);
-  if (!name.success)
-    return {
-      ok: false,
-      error: input.name.trim() ? r.nameTooLong : r.nameRequired,
-    };
-  const phone = phoneSchema.safeParse(input.phone);
-  if (!phone.success) return { ok: false, error: r.phoneTooLong };
-  const kind = contactKindSchema.safeParse(input.kind);
-  if (!kind.success) return { ok: false, error: r.failed };
-
-  const supabase = await createClient();
-  // Rewriting the interlocutor it has checks who may write it, and that
-  // its title is not abandoned (lock_title_participation), changing nothing.
-  const { data: current } = await supabase
-    .from("title_participations")
-    .select("contact_id, contact_label")
-    .eq("id", participationId.data)
-    .maybeSingle();
-  if (!current) return { ok: false, error: t.notFound };
-  const check = await supabase.rpc("set_title_participation_contact", {
-    p_participation_id: participationId.data,
-    p_contact_id: current.contact_id,
-    p_label: current.contact_label,
-  });
-  if (check.error)
-    return {
-      ok: false,
-      error: participationError("createParticipationContact", check.error),
-    };
-
-  const { data: contact, error } = await supabase
-    .from("network_contacts")
-    .insert({
-      organization_id: access.organizationId,
-      kind: "person",
-      name: name.data,
-      phone: phone.data,
-      // « Producteur » is no role of the Réseau (it is the label's
-      // producer, not the artistic one): « other », its label on the
-      // participation.
-      roles: [kind.data === "manager" ? "manager" : "other"],
-    })
-    .select("id")
-    .single();
-  if (error || !contact) {
-    if (error?.code === "42501")
-      return { ok: false, error: r.networkForbidden };
-    if (error) console.error("createParticipationContact:", error.message);
-    return { ok: false, error: r.failed };
-  }
-  const { error: setError } = await supabase.rpc(
-    "set_title_participation_contact",
-    {
-      p_participation_id: participationId.data,
-      p_contact_id: contact.id,
-      // A manager says it by its role of the Réseau.
-      p_label: kind.data === "producer" ? contactLabelOf("producer") : null,
-    },
-  );
-  if (setError)
-    return {
-      ok: false,
-      error: participationError("createParticipationContact", setError),
-    };
-  refreshContact(projectId.data, contact.id);
-  return { ok: true, contactId: contact.id };
 }
 
 /**

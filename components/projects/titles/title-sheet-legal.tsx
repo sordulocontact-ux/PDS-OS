@@ -3,31 +3,28 @@
 import {
   IconClipboard,
   IconHandshake,
-  IconPenWriting2,
   IconTriangleWarning,
 } from "nucleo-sharp-essential";
-import { useState } from "react";
 
 import {
   rowAlerts,
   type BoardContext,
   type BoardRow,
 } from "@/components/projects/titles/board-rows";
-import { NoteDialog } from "@/components/projects/titles/recap-edits";
 import {
   ContractFacts,
   FichePill,
   caption,
   contractStatePill,
 } from "@/components/projects/titles/recap-facts";
-import { Button } from "@/components/ui/button";
-import { IconAction } from "@/components/ui/icon-action";
 import {
   SheetBlock,
   SheetLine,
   SheetLines,
 } from "@/components/ui/record-sheet";
+import { SavedTextArea } from "@/components/ui/saved-text-area";
 import { projectTitles } from "@/lib/i18n/fr/project-titles";
+import { setParticipationNote } from "@/lib/projects/participation-actions";
 import type { RecapParticipation } from "@/lib/projects/recap-rules";
 import { cn } from "@/lib/utils";
 
@@ -96,56 +93,36 @@ export function LegalBlock({ row, ctx }: Props) {
   );
 }
 
-/** « Notes »: the artist's note in full, changed by the pencil; « Ajouter
- * une note » while there is none, for whoever writes the title. Absent on
- * an overview (`notes` false) and for a reader without a note. */
+/** « Notes »: the artist's note in its zone, saved when it is left
+ * (01/01/2027), for whoever writes the title; in full for the others. Absent
+ * on an overview (`notes` false) and for a reader without a note. */
 export function NotesBlock({ row, ctx }: Props) {
   const s = fr.projectTitles.board.sheet;
   const t = fr.projectTitles.recap.note;
   const { participation: p } = row;
   const note = p.recap.note;
   const canEdit = ctx.canManage && row.title.status !== "abandoned";
-  const [open, setOpen] = useState(false);
   if (!ctx.notes || (!note && !canEdit)) return null;
   return (
-    <SheetBlock
-      title={s.blocks.notes}
-      aside={
-        note &&
-        canEdit && (
-          <IconAction
-            label={t.edit(p.artist.name)}
-            icon={IconPenWriting2}
-            variant="ghost"
-            size="icon-sm"
-            onClick={() => setOpen(true)}
-          />
-        )
-      }
-    >
-      {note ? (
-        <p className="break-words whitespace-pre-line">{note}</p>
-      ) : (
-        <div className="flex">
-          <Button
-            type="button"
-            variant="outline"
-            size="sm"
-            onClick={() => setOpen(true)}
-          >
-            {s.addNote}
-          </Button>
-        </div>
-      )}
-      {canEdit && (
-        <NoteDialog
-          open={open}
-          onOpenChange={setOpen}
-          projectId={ctx.projectId}
-          participationId={p.id}
-          artist={p.artist.name}
-          note={note}
+    <SheetBlock title={s.blocks.notes}>
+      {canEdit ? (
+        <SavedTextArea
+          id={`note-${p.id}`}
+          label={t.title(p.artist.name)}
+          value={note ?? ""}
+          placeholder={t.placeholder}
+          rows={2}
+          doneMessage={t.done}
+          onSave={(text) =>
+            setParticipationNote({
+              projectId: ctx.projectId,
+              participationId: p.id,
+              note: text || null,
+            })
+          }
         />
+      ) : (
+        <p className="break-words whitespace-pre-line">{note}</p>
       )}
     </SheetBlock>
   );

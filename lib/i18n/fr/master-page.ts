@@ -33,6 +33,23 @@ export const masterPage = {
   deleteFailed: "La suppression n'a pas abouti. Réessayez.",
   archivedNote: "Ce titre est archivé : il n'est plus modifiable.",
 
+  // The two codes of a title, typed in their field (its dossier, « ISRC et
+  // ISWC » of a collective).
+  codes: {
+    isrc: {
+      label: (title: string) => `ISRC de ${title}`,
+      placeholder: "FR-Z03-26-00001",
+      saved: "ISRC enregistré",
+    },
+    iswc: {
+      label: (title: string) => `ISWC de ${title}`,
+      placeholder: "T-034.524.680-1",
+      saved: "ISWC enregistré",
+    },
+    takenBy: (title: string) => `Déjà celui de « ${title} ».`,
+    failed: "Le code n'a pas pu être enregistré. Réessayez.",
+  },
+
   overview: {
     facts: "Informations",
     artists: "Artistes",
@@ -119,6 +136,9 @@ export const masterPage = {
       remaining: (share: string) => `Reste ${share}`,
       masterFileDone: "Validé",
       masterFileLocked: "Se valide dans Audio, après le Master",
+      year: "Année",
+      confirm: "Confirmer",
+      pLineSaved: "Droits enregistrés",
       labels: {
         isrc: "ISRC",
         rightsHolder: "Titulaire du ℗",

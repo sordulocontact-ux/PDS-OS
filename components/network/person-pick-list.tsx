@@ -35,6 +35,10 @@ export function PersonPickList({
   createKind = "person",
   refOfContact = (id) => id,
   done,
+  menu = false,
+  canCreate = true,
+  onCreating,
+  clear,
 }: {
   load: (fresh?: boolean) => Promise<PersonOption[]>;
   linkedIds?: string[];
@@ -47,12 +51,25 @@ export function PersonPickList({
   // The option id of a contact just added to the Réseau.
   refOfContact?: (contactId: string) => string;
   done?: string;
+  // In a person's selector (`PersonSelect`): the list is open under its
+  // search.
+  menu?: boolean;
+  // Adds to the Réseau (manage_network).
+  canCreate?: boolean;
+  // The contact's window opens or closes: the menu stays open under it.
+  onCreating?: (creating: boolean) => void;
+  // Takes the chosen person off.
+  clear?: { label: string; run: () => Promise<WriteResult> };
 }) {
   const closeHost = usePickListDone();
   const [options, setOptions] = useState<PersonOption[] | null>(null);
   const [creating, setCreating] = useState<string | null>(null);
   const [nameMissing, setNameMissing] = useState(false);
   const { pending, error, run } = useWriteSubmit(closeHost, done ?? t.done);
+  const create = (name: string | null) => {
+    setCreating(name);
+    onCreating?.(name !== null);
+  };
 
   useEffect(() => {
     void load().then(setOptions);
@@ -76,6 +93,7 @@ export function PersonPickList({
     <>
       <PickList
         searchable
+        openList={menu}
         groups={[
           { label: t.linked, options: linked.map(row) },
           { label: t.network, options: network.map(row) },
@@ -86,14 +104,26 @@ export function PersonPickList({
         footer={(query) => (
           <div className="flex flex-col gap-2">
             <div className="flex flex-wrap gap-2">
-              <Button
-                variant="outline"
-                size="sm"
-                disabled={pending}
-                onClick={() => setCreating(query.trim())}
-              >
-                {t.createContact}
-              </Button>
+              {canCreate && (
+                <Button
+                  variant="outline"
+                  size="sm"
+                  disabled={pending}
+                  onClick={() => create(query.trim())}
+                >
+                  {t.createContact}
+                </Button>
+              )}
+              {clear && (
+                <Button
+                  variant="outline"
+                  size="sm"
+                  disabled={pending}
+                  onClick={() => run(clear.run)}
+                >
+                  {clear.label}
+                </Button>
+              )}
               {onKeepName && (
                 <Button
                   variant="outline"
@@ -117,12 +147,12 @@ export function PersonPickList({
       />
       <CreateContactDialog
         open={creating !== null}
-        onOpenChange={(open) => !open && setCreating(null)}
+        onOpenChange={(open) => !open && create(null)}
         name={creating ?? ""}
         roles={createRoles}
         kind={createKind}
         onCreated={(id) => {
-          setCreating(null);
+          create(null);
           void load(true).then((list) => {
             setOptions(list);
             run(() => onChoose(refOfContact(id)));

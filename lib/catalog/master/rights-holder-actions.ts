@@ -3,6 +3,7 @@
 import { z } from "zod";
 
 import { requireApproved } from "@/lib/auth/dal";
+import { proposedHolder } from "@/lib/catalog/master/rules";
 import { createClient } from "@/lib/supabase/server";
 
 /**
@@ -23,14 +24,9 @@ export async function suggestRightsHolder(
     .select("party, role, share")
     .eq("master_id", id.data)
     .eq("kind", "master")
-    .in("role", ["label", "producer"])
-    .order("share", { ascending: false });
+    .in("role", ["label", "producer"]);
   if (error) console.error("suggestRightsHolder:", error.message);
-  const rows = data ?? [];
-  const row =
-    rows.find((r) => r.role === "label") ??
-    rows.find((r) => r.role === "producer");
-  return row
-    ? { name: row.party, role: row.role === "label" ? "label" : "producer" }
-    : null;
+  return proposedHolder(
+    (data ?? []).map((row) => ({ ...row, share: Number(row.share) })),
+  );
 }

@@ -494,7 +494,9 @@ export const distributionJourney = {
     // detection only helps (D-B4); one card per platform.
     detectionLine: (day: string | null) =>
       `La détection cherche les liens ${day ? `à partir du ${day}` : "à partir de la sortie"} ; vous pouvez les coller vous-même.`,
-    pasteLink: "Coller le lien",
+    pasteLink: "Coller le lien officiel",
+    linkOf: (name: string) => `Lien officiel ${name}`,
+    openLink: (name: string) => `Ouvrir sur ${name}`,
     toFind: "Lien à trouver",
     problemSaid: "Problème signalé",
     detected: (n: number) =>
@@ -523,12 +525,9 @@ export const distributionJourney = {
     problem: "Il y a un problème",
     recheck: "Revérifier",
     cancel: "Annuler",
-    fillLink: "Renseigner le lien",
-    linkLabel: "Lien officiel",
-    linkHint:
-      "Commence par https://. Changer le lien remet sa vérification à faire.",
     linkInvalid: "Collez le lien officiel : il commence par https://.",
     linkSaved: "Lien enregistré : il reste à le vérifier",
+    linkRemoved: "Lien retiré",
     save: "Enregistrer",
     problemBody:
       "Ce que vous avez constaté en ouvrant le lien. Une anomalie s'ouvre, à corriger dans son module.",

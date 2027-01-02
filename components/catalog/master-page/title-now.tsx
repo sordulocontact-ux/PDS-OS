@@ -6,7 +6,6 @@ import { ViewLink } from "@/components/ui/view-link";
 import { routes } from "@/lib/auth/redirects";
 import type { NumberedVersion } from "@/lib/catalog/audio-versions";
 import type { DossierRow } from "@/lib/catalog/master/dossier";
-import type { MasterRights } from "@/lib/catalog/master/rules";
 import type { TitleNextAction } from "@/lib/catalog/master/title-status";
 import { catalog } from "@/lib/i18n/fr/catalog";
 import { masterPage } from "@/lib/i18n/fr/master-page";
@@ -127,14 +126,12 @@ export function TitleNow({
   title,
   next,
   rows,
-  rights,
   canEdit,
 }: {
   masterId: string;
   title: string;
   next: TitleNextAction;
   rows: DossierRow[];
-  rights: MasterRights;
   canEdit: boolean;
 }) {
   const t = fr.masterPage.overview.now;
@@ -153,7 +150,7 @@ export function TitleNow({
     );
 
   const mine = canEdit && next.kind !== "awaiting_review";
-  const target = lead.row ? dossierTarget(lead.row, masterId, rights) : null;
+  const target = lead.row ? dossierTarget(lead.row, masterId) : null;
   return (
     <NowFrame label={t.label}>
       <div className="flex flex-wrap items-center gap-2 text-[length:var(--type-caption)] leading-[var(--type-caption-lh)] text-[color:var(--text-secondary)]">
