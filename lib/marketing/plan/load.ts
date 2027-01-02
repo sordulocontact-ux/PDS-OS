@@ -8,7 +8,10 @@ import { marketingJourneys } from "@/lib/journey/marketing";
 import { loadMarketingActions } from "@/lib/marketing/actions/load";
 import { loadMarketingReleases } from "@/lib/marketing/actions/releases";
 import { costOf, type MarketingAction } from "@/lib/marketing/actions/types";
-import { canEditProject, canSeeProjectBudget } from "@/lib/projects/edit-access";
+import {
+  canEditProject,
+  canSeeProjectBudget,
+} from "@/lib/projects/edit-access";
 import { getProject } from "@/lib/projects/queries";
 import { isStageValidated } from "@/lib/projects/types";
 import { createClient } from "@/lib/supabase/server";
@@ -69,6 +72,10 @@ export async function loadMarketingPlan(projectId: string) {
     canMove: validated && canEditProject(access, project),
     actions,
     releases: releases.list.length > 0 ? releases.list : [releases.main],
+    // A collective (PDS Mic): one row for the whole project, one per title
+    // pushed, and the titles that may be.
+    collective: releases.collective,
+    titles: releases.titles.filter((title) => !title.abandoned),
     strategy: {
       href: routes.projectMarketingStrategy(projectId),
       state: lineState(part("strategy"), t.lines.validated, t.lines.notStarted),

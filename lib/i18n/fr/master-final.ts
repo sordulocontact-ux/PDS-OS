@@ -1,3 +1,4 @@
+import { de } from "@/lib/utils/french";
 // The Master final step (proto `master-v2.html`, `master:final`): the file
 // at the Catalogue, where it comes from, what it unlocks, the other
 // deliverables.
@@ -7,7 +8,7 @@ const duration = (s: number) =>
 
 export const masterFinal = {
   isrcLine: (isrc: string) => `ISRC ${isrc}`,
-  waitingFor: (name: string) => `En attente de ${name}`,
+  waitingFor: (name: string) => `En attente ${de(name)}`,
   validated: (n: number, by: string | null, day: string) =>
     `Master V${n} validé${by ? ` par ${by}` : ""} le ${day}`,
   before: (day: string) =>
@@ -45,7 +46,7 @@ export const masterFinal = {
   receivedVia: (day: string, by: string | null) =>
     `Reçu le ${day} par son lien${by ? ` · ${by}` : ""}`,
   waitingEngineer: (name: string, n: number) =>
-    `En attente de ${name} (lien privé) : ${n > 1 ? `déposer ${n} livrables` : "déposer le livrable"}.`,
+    `En attente ${de(name)} (lien privé) : ${n > 1 ? `déposer ${n} livrables` : "déposer le livrable"}.`,
   link: {
     title: "Autres livrables",
     states: { todo: "À vous", done: "Reçus" },

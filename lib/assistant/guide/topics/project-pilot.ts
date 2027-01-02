@@ -2,6 +2,19 @@ import type { GuideTopic } from "@/lib/assistant/guide/types";
 
 export const projectPilotTopics: GuideTopic[] = [
   {
+    key: "project_planning",
+    title: "Planning du projet",
+    summary: "Toutes les dates d'un projet sur une frise, une ligne par sujet.",
+    keywords: ["planning", "frise", "dates", "jalons", "retroplanning"],
+    projectSection: "planning",
+    where: "Dans un projet › Pilotage › Planning",
+    facts: [
+      "Une ligne par sujet : Deals, Contrats, Sons et master, SACEM, Marketing, Distribution ; une ligne sans date ne s'affiche pas. « Planning » ou « Liste » (la liste par défaut sur téléphone). Aujourd'hui, le tournage et la sortie sont marqués.",
+      "Un jalon regroupe ce qui tombe le même jour, avec son compte (« Accords · 3 sur 8 ») ; en retard, il est en rouge. Un clic ouvre à droite les artistes ou les titres concernés et leur état, avec un bouton vers la bonne page ; une action du Marketing ouvre sa page.",
+      "Se déplacent (glisser ou flèches), pour qui en a le droit : les actions du Marketing et, en PDS Mic, les accords et les contrats signés. Le tournage et ces échéances se changent aussi par le crayon en haut. Le reste se change sur sa page.",
+    ],
+  },
+  {
     key: "budget",
     title: "Budget",
     summary: "L'enveloppe du projet et chaque dépense, d'estimée à payée.",
@@ -20,14 +33,15 @@ export const projectPilotTopics: GuideTopic[] = [
     projectSection: "budget",
     where: "Dans un projet lancé › Pilotage › Budget.",
     facts: [
-      "La page Budget montre l'enveloppe fixée à la création du projet et chaque ligne de dépense.",
-      "Une ligne passe par les statuts Estimé, Proposé, Engagé, Facturé, Payé. Un montant proposé ne consomme pas l'enveloppe : accepté, il devient engagé.",
-      "Les totaux et ce qui reste sont calculés à partir des lignes, jamais saisis. Un dépassement est écrit en toutes lettres.",
+      "La page Budget est un tableau écrit sur place : le responsable découpe le budget du projet en catégories (Location, Équipe technique…) et en lignes, chacune avec son détail, son état et son montant TTC. « Partir du modèle » pose les catégories et les lignes habituelles à 0 €, « Partir de zéro » crée une première catégorie ; « Ajouter une ligne » est au bas de chaque catégorie, Entrée passe à la suite.",
+      "L'état d'une ligne est Prévu, En attente de paiement (montant en orange) ou Réglé (montant en vert). En bas restent visibles le total, le budget, ce qui reste (ou le dépassement) et le déjà réglé, calculés à partir des lignes, jamais saisis.",
+      "« Envoyer à valider » envoie le découpage à la direction, qui est notifiée et le trouve aussi dans Travail et Validations ; elle le valide ou demande une modification en disant quoi. Pendant ce temps les lignes ne se modifient plus (« Reprendre » les rouvre), mais un paiement peut toujours être noté. Après la validation, tout changement de montant est dit sur la page et peut être renvoyé à valider.",
+      "Le menu « ⋯ » d'une ligne ouvre la dépense complète : montant HT, TVA, fournisseur, échéance, justificatif, et ses statuts détaillés (Estimé, Proposé, Engagé, Facturé, Payé). Une ligne qui suit une facture garde le montant et l'état de la facture.",
       "Chaque dépense a un poste (production de contenus, photo et vidéo, publicité, studio, prestations, transport, hébergement, per diem, restauration, livraison de repas, frais divers, autre…), proposé d'après son libellé, et une date.",
       "Une dépense peut être liée à un livrable et porter son justificatif (une photo du ticket ou un PDF, facultatif, demandé en premier dans le formulaire). Une dépense facturée ou payée sans justificatif est marquée « Sans justificatif » et se filtre dans le tableau.",
       "Une dépense appartient à un projet ou à un artiste, jamais aux deux. Les dépenses directes d'un artiste se saisissent par la direction, les chefs de projet et les business managers, qui seuls les lisent.",
       "Le Budget n'est visible que par le responsable du projet et la direction. La Finance (direction, business) ajoute aussi des dépenses à tout projet, depuis Dépenses (liste « Pour ») ou Finance › Budgets, et les modifie depuis Dépenses ou Finance › Dépenses.",
-      "Quand la Finance a découpé le budget du projet en sous-budgets (Marketing, Enregistrement…), le responsable range chaque dépense dans l'un d'eux : champ « Sous-budget » sous le montant du formulaire, ou directement dans la liste « Pour » d'une dépense ajoutée depuis Dépenses (« Ciel ouvert › Marketing »). Découper le budget reste à la Finance.",
+      "Chaque ligne du découpage est une dépense du projet : une dépense ajoutée ailleurs (Marketing, « + », Dépenses, Finance) y apparaît sous « Sans catégorie » et se range d'un clic (« Ranger dans… »), ou par le champ « Catégorie » de son formulaire. Le même découpage se lit dans Finance › Budgets.",
       "Un bouton « Ajouter une dépense » existe aussi dans les pages du Marketing.",
     ],
     faq: [

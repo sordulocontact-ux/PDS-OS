@@ -14,6 +14,8 @@ import { useTitleActions } from "@/components/projects/titles/use-title-actions"
 import { RowActions } from "@/components/ui/row-actions";
 import type { SharedNegotiationCall } from "@/lib/deals/negotiation-call-rules";
 import { projectTitles } from "@/lib/i18n/fr/project-titles";
+import { isActiveParticipation } from "@/lib/projects/participation-rules";
+import { titleHasSound } from "@/lib/projects/title-board-rules";
 import {
   contractDue,
   negotiationNudge,
@@ -63,6 +65,16 @@ export function rowNudges(
     ctx.today,
   );
   return person || negotiator ? { person, negotiator } : null;
+}
+
+/** The row's title id when its artist leaving it empties it: nobody else
+ * in play, no sound. */
+function emptiedBy({ title, participation }: BoardRow) {
+  if (!participation || title.status === "abandoned") return null;
+  const others = title.participations.some(
+    (p) => p.id !== participation.id && isActiveParticipation(p.status),
+  );
+  return others || titleHasSound(title.masterState) ? null : title.id;
 }
 
 /**
@@ -116,6 +128,7 @@ export function BoardRowMenu({
       titleActions={titleActions}
       move={move}
       nudge={nudge}
+      empties={emptiedBy(row)}
     />
   );
 }

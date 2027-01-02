@@ -86,6 +86,8 @@ export type CollectiveRelease = {
   position: number;
   // Its title abandoned: kept (history), out of the counts.
   abandoned: boolean;
+  // The title's master in the Catalogue (its ISRC and cover).
+  masterId: string | null;
   // The title's ISRC in the Catalogue (a compilation has none).
   isrc: string | null;
   upc: string | null;
@@ -97,7 +99,7 @@ export type CollectiveRelease = {
   gaps: ContractGap[];
   // Its title, or one of the compilation's, still under a provisional name
   // (lot 7): never submitted (lot 15).
-  provisional: string[];
+  provisional: { titleId: string; label: string }[];
   // Its deposit in the Distribution (lot 15).
   distribution: ReleaseDistribution;
 };

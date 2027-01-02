@@ -217,7 +217,7 @@ export async function loadBriefStep(
     masterFinalFromFraming:
       framing.masterFinalDue !== null &&
       dates.masterFinalDue.value === framing.masterFinalDue,
-    missing: briefMissing(brief),
+    missing: briefMissing(brief, view.engineersNeeded),
     sentAt,
     usualRevisions,
   };

@@ -11,6 +11,8 @@ import { documentFileName } from "@/lib/legal/contracts/document-name";
 import { contractPdf } from "@/lib/legal/contracts/document-pdf";
 import { loadContractLetterhead } from "@/lib/legal/contracts/letterhead";
 import { routes } from "@/lib/auth/redirects";
+import { readGuestTemplate } from "@/lib/legal/confirmation/guest-template";
+import { guestTemplateRank } from "@/lib/legal/contracts/guest-order";
 import {
   dealFieldValues,
   type DealFieldValue,
@@ -18,6 +20,8 @@ import {
 import { dealContractDefaults } from "@/lib/deals/contract-defaults";
 import { dealFailure } from "@/lib/deals/errors";
 import { loadDeal } from "@/lib/deals/queries";
+import { loadSaidTerms, payTerm } from "@/lib/deals/said-terms";
+import { termLabel } from "@/lib/deals/term-format";
 import { deals } from "@/lib/i18n/fr/deals";
 import { dealMemos } from "@/lib/i18n/fr/deal-memos";
 import { createClient } from "@/lib/supabase/server";
@@ -37,6 +41,9 @@ export type DealContractDraft = {
   // The first of them, chosen at once.
   recommended: string | null;
   values: Record<string, DealFieldValue>;
+  // The agreed terms, to say which ones the chosen template leaves out.
+  terms: Array<{ key: string; label: string }>;
+  payKey: string | null;
 };
 
 /** « Générer le contrat », opened: the validated templates of Contrats and
@@ -61,10 +68,19 @@ export async function loadDealContractDraft(
       .maybeSingle(),
   ]);
   // Its legal name (Réglages › Coordonnées), else its name in PDS OS.
-  const values = await dealFieldValues(
-    deal,
-    organization?.billing?.[0]?.legal_name ?? organization?.name ?? null,
-  );
+  const [values, said, guest] = await Promise.all([
+    dealFieldValues(
+      deal,
+      organization?.billing?.[0]?.legal_name ?? organization?.name ?? null,
+    ),
+    loadSaidTerms(deal.id, deal.kind),
+    // A participation: its person is a guest of the project.
+    deal.participationId && deal.projectId
+      ? readGuestTemplate(deal.projectId)
+      : Promise.resolve(null),
+  ]);
+  const rank = (t: { id: string; fields: string[] }) =>
+    deal.participationId ? guestTemplateRank(t, guest?.id ?? null) : 0;
   const wanted = dealContractDefaults(deal, null).type;
   const filled = (fields: string[]) =>
     fields.filter((id) => values[id]).length / Math.max(fields.length, 1);
@@ -75,7 +91,10 @@ export async function loadDealContractDraft(
     fields.some((id) => id.startsWith("deal."));
   const sorted = [...(templates ?? [])].sort(
     (a, b) =>
+      Number(rank(b) === 3) - Number(rank(a) === 3) ||
+      Number(rank(b) > 0) - Number(rank(a) > 0) ||
       Number(b.type === wanted) - Number(a.type === wanted) ||
+      rank(b) - rank(a) ||
       Number(forDeals(b.fields)) - Number(forDeals(a.fields)) ||
       filled(b.fields) - filled(a.fields) ||
       a.name.localeCompare(b.name, "fr"),
@@ -88,6 +107,8 @@ export async function loadDealContractDraft(
     })),
     recommended: sorted[0]?.id ?? null,
     values,
+    terms: said.map((t) => ({ key: t.key, label: termLabel(t) })),
+    payKey: payTerm(said)?.key ?? null,
   };
 }
 

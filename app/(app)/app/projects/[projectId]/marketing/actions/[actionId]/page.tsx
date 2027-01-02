@@ -82,6 +82,12 @@ export default async function MarketingActionPage({
     <ObjectPage
       projectId={projectId}
       title={actionLabel(action, several)}
+      {...(action.title && {
+        heading: action.name,
+        titleAside: [action.title.name, action.title.artist]
+          .filter(Boolean)
+          .join(" · "),
+      })}
       actions={
         <>
           {deliverableId && (
@@ -90,7 +96,7 @@ export default async function MarketingActionPage({
               deliverableId={deliverableId}
             />
           )}
-          {/* « ⋯ » › « Changer la date » (Sacha 17/12/2026). */}
+          {/* Its date, the project's owner and « ⋯ ». */}
           <ActionDateGesture projectId={projectId} action={action} />
         </>
       }

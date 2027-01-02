@@ -265,14 +265,11 @@ liste.
 
 Ordre, sans rien d'autre au-dessus :
 
-1. **Une ligne d'outils** (`SearchableList` + `ListToolbar`), dans cet ordre (Sacha 30/11/2026) : le filtre
-   **segmenté des vues** avec leurs comptes à gauche (`DataTableViews`), la **recherche** (elle prend la place,
-   `flex-[2_1_12rem]`), le bouton **« Filtres »** (`UrlFilters`, état dans l'URL ; sur cette ligne les axes sont
-   toujours dans son panneau, jamais en listes déroulantes), le menu **« Colonnes »** si le tableau a des
-   colonnes optionnelles, puis l'**action** calée à droite : « + » en bouton-icône noir (`iconOnly`, infobulle
-   150 ms) ou le bouton à libellé de la page. Câblé dans les briques communes (30/11/2026, Projets avait les vues sur une
-   ligne à part) : `DataTableViews` passe vues et action à son `ListToolbar` (`ui/list-views.tsx`), aucune page
-   n'a à les placer elle-même.
+1. **Une ligne d'outils** (`SearchableList` + `ListToolbar`), une seule, dans cet ordre (Sacha 30/11 et 31/12/2026) :
+   à gauche les **vues** segmentées avec leurs comptes, la **recherche** (256 px au plus, toute la ligne si elle est
+   seule), l'**icône de filtre** (jamais de texte ni de liste déroulante), « Effacer » si un filtre est posé, le menu
+   « Colonnes » ; à droite l'**action**. `DataTableViews` passe vues et action à son `ListToolbar`, aucune page n'a à les
+   placer elle-même. **Les listes d'une page sont une entrée en dossiers, jamais une ligne de plus.**
 2. **Le tableau** (§ 6.3).
 3. **Le total** de ce qui est listé, sous le tableau, aligné à droite, 14 px secondaire, le nombre puis les
    montants (`tabular-nums`), le total final à l'encre ; il **suit la recherche et les filtres** (modèle `Total`
@@ -290,11 +287,9 @@ de la page ; `EmptyNote` quand un filtre ne garde rien. Formulation positive qua
 
 - Un filtre se place **juste au-dessus de ce qu'il filtre** (le budget d'un camembert dans sa carte, le statut
   au-dessus des postes), jamais en tête de page s'il ne filtre qu'un bloc.
-- **3 axes de filtre ou moins** : une liste déroulante à choix unique par axe, en ligne (`FilterBar`).
-  **Plus de 3 axes** : plus aucune liste déroulante, un seul bouton « Filtres » en contour (icône, nombre de
-  cases cochées) qui ouvre un panneau listant tous les axes en groupes de cases à cocher (`FilterPanel`),
-  plusieurs choix possibles : dans un axe = OU, entre axes = ET (Sacha 24/11/2026, d'après Accordee).
-  Actifs / Archivés reste un choix unique. « Effacer les filtres » à côté dès qu'un filtre est posé.
+- **Tous les axes derrière l'icône de filtre** (`FilterPanel`, Sacha 31/12/2026) : cases à cocher, plusieurs choix
+  possibles (dans un axe = OU, entre axes = ET), nombre de cases cochées sur l'icône. Actifs / Archivés reste un choix
+  unique. « Effacer » à côté dès qu'un filtre est posé.
 - Un choix de 2 à 4 vues = **segmenté** avec comptes (« À rattacher 12 »), jamais des onglets.
 - Horizon d'une page de synthèse (30/60/90 j) : à **gauche** ; les actions : à **droite**.
 

@@ -22,7 +22,7 @@ export function BriefDrift({
   if (changes.length === 0) return null;
   return (
     <ToneCallout tone="warning" role="status">
-      {t.body([...new Set(changes.map((c) => c.label))])}{" "}
+      {t.body}{" "}
       <Link
         href={routes.projectFramingBrief(projectId)}
         className="underline underline-offset-4"

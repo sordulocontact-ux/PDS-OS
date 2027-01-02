@@ -2,7 +2,7 @@ import {
   SACEM_725_FIELDS,
   type Creator,
 } from "@/lib/legal/formalities/definition";
-import type { Entry } from "@/lib/legal/formalities/field-states";
+import { filled, type Entry } from "@/lib/legal/formalities/field-states";
 import {
   readCreators,
   readPublishers,
@@ -72,4 +72,46 @@ function withFicheIdentity(saved: Creator[], known: Creator[]): Creator[] {
       ...(!c.ipi && k.ipi ? { ipi: k.ipi } : {}),
     };
   });
+}
+
+// An empty answer of each kind of field, written as such.
+const EMPTY: Record<string, unknown> = {
+  creators: [],
+  publishers: [],
+  phono_split: {},
+  dep_dr: { choice: "" },
+  arrangement: { scope: "", detail: "" },
+  publishing_contract: { provided: false, rubric_g: "" },
+};
+
+/** The dossier once the foot's confirmation is checked: every value taken
+ * from a source is the person's, DEP and DR are checked, and the main
+ * artist's roles are confirmed. A field the SACEM reopened and left empty is
+ * an answer too: not written, it would stay reopened for good. Pure. */
+export function confirmedEntries(
+  entries: Record<string, Entry>,
+  reopened: readonly string[],
+): Record<string, Entry> {
+  return Object.fromEntries(
+    Object.entries(entries).map(([key, entry]) => {
+      if (!filled(entry.value))
+        return [
+          key,
+          reopened.includes(key)
+            ? { value: entry.value ?? EMPTY[key] ?? "", typed: true }
+            : entry,
+        ];
+      const value =
+        key === "dep_dr"
+          ? { ...(entry.value as object), checked: true }
+          : key === "creators"
+            ? readCreators(entry.value).map((c) =>
+                c.main_artist && (c.roles.length > 0 || c.performer_only)
+                  ? { ...c, confirmed: true }
+                  : c,
+              )
+            : entry.value;
+      return [key, { value, typed: true }];
+    }),
+  );
 }

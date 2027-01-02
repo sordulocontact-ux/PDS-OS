@@ -4,7 +4,11 @@ import { FormMessage } from "@/components/auth/form-message";
 import { useDistributionRelease } from "@/components/distribution/frame/release-scope";
 import { Button } from "@/components/ui/button";
 import { useWriteSubmit } from "@/components/ui/use-write-submit";
-import type { CheckKey, CheckResult } from "@/lib/distribution/checks";
+import {
+  isMarkable,
+  type CheckKey,
+  type CheckResult,
+} from "@/lib/distribution/checks";
 import { recordDistributionCheck } from "@/lib/distribution/validation-actions";
 import { distribution } from "@/lib/i18n/fr/distribution";
 import { distributionJourney } from "@/lib/i18n/fr/distribution-journey";
@@ -23,15 +27,8 @@ export type CheckLine = {
   computed: { status: "coherent" | "gap" | "human"; text: string };
 };
 
-/** The checks « Marquer conformes » may record: not recorded yet, read as
- * coherent by PDS OS, never « Droits et territoires ». */
 export const coherentChecks = (checks: CheckLine[]) =>
-  checks.filter(
-    (k) =>
-      k.result === "unchecked" &&
-      k.computed.status === "coherent" &&
-      k.key !== "rights",
-  );
+  checks.filter(isMarkable);
 
 /**
  * « Marquer conformes les n contrôles cohérents » (decided by Sacha on

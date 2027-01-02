@@ -15,7 +15,7 @@ import { formatAmount } from "@/lib/utils/money";
  * The « Récurrentes » view of Finance › Dépenses (Sacha 30/11/2026: one
  * page, one « + » for spends and charges): in place of the spends' table and
  * under the same tools, the monthly total of the charges still running, then
- * the charges. `tools`: the page's views and its « + », at the end of the
+ * the charges. `views` and `add`: the page's, at both ends of the
  * search's line.
  */
 export function RecurringView({
@@ -25,7 +25,8 @@ export function RecurringView({
   targets,
   canManage,
   today,
-  tools,
+  views,
+  add,
   empty,
 }: {
   // The charges of the view shown (running, or stopped).
@@ -35,7 +36,8 @@ export function RecurringView({
   targets: FinanceTarget[];
   canManage: boolean;
   today: string;
-  tools: ReactNode;
+  views: ReactNode;
+  add?: ReactNode;
   empty: string;
 }) {
   return (
@@ -51,7 +53,8 @@ export function RecurringView({
         label={t.searchLabel}
         placeholder={t.search}
         noResult={t.noResult}
-        filters={tools}
+        views={views}
+        action={add}
         empty={<EmptyNote>{empty}</EmptyNote>}
       >
         {(visible) => (

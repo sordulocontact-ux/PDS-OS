@@ -6,6 +6,7 @@ import { siteUrl } from "@/lib/auth/site-url";
 import { unsealLinkToken } from "@/lib/legal/forms/link-seal";
 import { readInventoryRows } from "@/lib/legal/inventory-rows";
 import type { PublishingHint } from "@/lib/legal/splits/draft";
+import { loadDeclared } from "@/lib/legal/splits/declared";
 import { contactEmails } from "@/lib/legal/splits/contact-emails";
 import {
   dealContactIds,
@@ -227,6 +228,8 @@ export async function loadSplits(
       })),
   });
 
+  const declared = await loadDeclared(project.id, rows);
+
   // Who created each title, once each (by contact, else by name), with all
   // their creator credits (words and music: author and composer).
   const creatorsOf = (masterId: string) => {
@@ -235,7 +238,7 @@ export async function loadSplits(
       {
         name: string;
         contactId: string | null;
-        creditId: string;
+        creditId: string | null;
         roles: ContributorRole[];
       }
     >();
@@ -250,6 +253,14 @@ export async function loadSplits(
           creditId: c.id,
           roles: [c.role],
         });
+    }
+    // Then who declared it on their fiche, proposed with the others.
+    for (const d of declared.byTitle.get(masterId) ?? []) {
+      // A credit by this name only is the same person.
+      const known =
+        byKey.get(d.contactId) ?? byKey.get(normalizeSearch(d.name));
+      if (known) known.roles.push(...d.roles);
+      else byKey.set(d.contactId, { ...d, creditId: null });
     }
     return [...byKey.values()].flatMap((c) => {
       const role = splitRoleOf(c.roles);
@@ -274,7 +285,7 @@ export async function loadSplits(
     ]),
   );
   const [hints, emails] = await Promise.all([
-    loadPublishingHints(project.id, contactIds),
+    loadPublishingHints(project.id, contactIds, declared.noPublisher),
     contactEmails(supabase, [
       ...contactIds,
       ...[...titleLinesOf.values()].flatMap((lines) =>

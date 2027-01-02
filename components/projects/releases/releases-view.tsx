@@ -1,18 +1,16 @@
 "use client";
 
-import {
-  IconCalendarDays,
-  IconChevronExpandY,
-  IconPenWriting2,
-} from "nucleo-sharp-essential";
+import { IconCalendarDays, IconPenWriting2 } from "nucleo-sharp-essential";
 import { useState } from "react";
 
 import { Field } from "@/components/auth/field";
 import { FormMessage } from "@/components/auth/form-message";
+import { CodeInput } from "@/components/catalog/codes/code-input";
+import { TitleCover } from "@/components/catalog/title/title-cover";
 import { IconDisc } from "@/components/icons";
+import { NameTitleButton } from "@/components/projects/releases/name-title-button";
 import { OptionSelect } from "@/components/projects/option-select";
 import { EmptyState } from "@/components/shell/empty-state";
-import { Button } from "@/components/ui/button";
 import {
   DataTable,
   DataTableActionsCell,
@@ -28,9 +26,11 @@ import {
 import { DialogFormActions } from "@/components/ui/dialog-form-actions";
 import { FormDialog } from "@/components/ui/form-dialog";
 import { RowActions, type RowAction } from "@/components/ui/row-actions";
+import { SavedInput } from "@/components/ui/saved-input";
 import { StatusBadge } from "@/components/ui/status-badge";
 import { ViewLink } from "@/components/ui/view-link";
 import { routes } from "@/lib/auth/redirects";
+import type { MasterCover } from "@/lib/catalog/cover-rules";
 import { withRelease } from "@/lib/distribution/scope";
 import { useWriteSubmit } from "@/components/ui/use-write-submit";
 import { normalizeUpc, upcError } from "@/lib/distribution/upc";
@@ -62,8 +62,8 @@ const muted = "text-[color:var(--text-tertiary)]";
 // A project's content is 1180 px at most: four columns beside the name.
 const COLUMN = {
   date: "w-32",
-  upc: "w-36",
-  isrc: "w-36",
+  upc: "w-40",
+  isrc: "w-44",
   state: "w-28",
   distribution: "w-40",
 } as const;
@@ -74,49 +74,8 @@ const stateTone = {
   online: "success",
 } as const;
 
-/**
- * The release mode, for who writes the titles: the button says the mode in
- * force and opens its change (Sacha, 27/11/2026: no « Mode de sortie » fact
- * floating under the title).
- */
-export function ReleaseModeButton({
-  projectId,
-  mode,
-}: {
-  projectId: string;
-  mode: ReleaseMode;
-}) {
-  const [open, setOpen] = useState(false);
-  return (
-    <>
-      <Button
-        variant="outline"
-        aria-label={t.mode.editLabel}
-        onClick={() => setOpen(true)}
-      >
-        {t.modes[mode]}
-        <IconChevronExpandY aria-hidden className="size-3.5 shrink-0" />
-      </Button>
-      <FormDialog
-        open={open}
-        onOpenChange={setOpen}
-        title={t.mode.title}
-        description={t.mode.description}
-        closeLabel={fr.dialogs.close}
-      >
-        {open && (
-          <ModeForm
-            projectId={projectId}
-            mode={mode}
-            onDone={() => setOpen(false)}
-          />
-        )}
-      </FormDialog>
-    </>
-  );
-}
-
-function ModeForm({
+/** The release mode, for who writes the titles. */
+export function ModeForm({
   projectId,
   mode,
   onDone,
@@ -172,10 +131,11 @@ function ModeForm({
 export function ReleasesView({
   projectId,
   data,
+  ...cells
 }: {
   projectId: string;
   data: CollectiveReleases;
-}) {
+} & CatalogCells) {
   if (!data.launched)
     return (
       <EmptyState
@@ -208,6 +168,7 @@ export function ReleasesView({
         projectId={projectId}
         release={release}
         canEdit={data.canEdit && !release.abandoned}
+        {...cells}
       />
     ));
   return (
@@ -293,15 +254,26 @@ function GroupLabel({ children }: { children: React.ReactNode }) {
   );
 }
 
+/** What the cells of the Catalogue are written with: the title's cover and
+ * ISRC. */
+type CatalogCells = {
+  covers: Record<string, MasterCover>;
+  organizationId: string | null;
+  canCatalog: boolean;
+};
+
 function ReleaseRow({
   projectId,
   release,
   canEdit,
+  covers,
+  organizationId,
+  canCatalog,
 }: {
   projectId: string;
   release: CollectiveRelease;
   canEdit: boolean;
-}) {
+} & CatalogCells) {
   const [dialog, setDialog] = useState<"date" | "upc" | null>(null);
   const compilation = release.kind === "compilation";
   const date = release.date ? formatShortDate(release.date) : t.noDate;
@@ -310,6 +282,10 @@ function ReleaseRow({
   const gaps = release.gaps
     .map((g) => (compilation ? `${g.artist} (${g.title})` : g.artist))
     .join(", ");
+  // Typed in the row until the dossier is sent; the UPC, given at the
+  // deposit, stays open after (as in the dossier).
+  const unsent = release.distribution.key === "to_prepare";
+  const masterId = release.abandoned ? null : release.masterId;
   // Its deposit, opened from here (lot 15).
   const deposit = release.distribution;
   const depositHref = withRelease(routes.projectRelease(projectId), release.id);
@@ -342,69 +318,92 @@ function ReleaseRow({
   return (
     <DataTableRow>
       <DataTableCell fill className="whitespace-normal">
-        <span className="flex min-w-0 flex-col gap-0.5">
-          <span className="flex flex-wrap items-center gap-x-2 gap-y-1">
-            <span
-              className={cn(
-                "break-words",
-                release.abandoned && "text-[color:var(--text-secondary)]",
-              )}
-            >
-              {release.label}
-            </span>
-            {/* On a phone, the state beside the name (its column hidden). */}
-            <span className="sm:hidden">
-              <StatusBadge tone={stateTone[release.state]} size="sm">
-                {t.states[release.state]}
-              </StatusBadge>
-            </span>
-          </span>
-          {compilation && (
-            <span className={caption}>{t.tracks(release.tracks)}</span>
+        <span className="flex items-center gap-3">
+          {masterId && (
+            <TitleCover
+              masterId={masterId}
+              organizationId={organizationId}
+              title={release.label}
+              cover={covers[masterId] ?? null}
+              canEdit={canCatalog && unsent}
+              small
+            />
           )}
-          {/* Under 1280 px: the hidden columns, under the name. */}
-          <span className="flex flex-wrap gap-x-3 gap-y-0.5 xl:hidden">
-            <span className={caption}>
-              {`${t.caption.date} : `}
-              <span className="text-[color:var(--text-secondary)]">{date}</span>
+          <span className="flex min-w-0 flex-col gap-0.5">
+            <span className="flex flex-wrap items-center gap-x-2 gap-y-1">
+              <span
+                className={cn(
+                  "break-words",
+                  release.abandoned && "text-[color:var(--text-secondary)]",
+                )}
+              >
+                {release.label}
+              </span>
+              {/* On a phone, the state beside the name (its column hidden). */}
+              <span className="sm:hidden">
+                <StatusBadge tone={stateTone[release.state]} size="sm">
+                  {t.states[release.state]}
+                </StatusBadge>
+              </span>
             </span>
-            <span className={caption}>
-              {`${t.caption.upc} : `}
-              <span className="text-[color:var(--text-secondary)]">{upc}</span>
-            </span>
-            {isrc && (
+            {compilation && (
+              <span className={caption}>{t.tracks(release.tracks)}</span>
+            )}
+            {/* Under 1280 px: the hidden columns, under the name. */}
+            <span className="flex flex-wrap gap-x-3 gap-y-0.5 xl:hidden">
               <span className={caption}>
-                {`${t.caption.isrc} : `}
+                {`${t.caption.date} : `}
                 <span className="text-[color:var(--text-secondary)]">
-                  {isrc}
+                  {date}
                 </span>
               </span>
+              <span className={caption}>
+                {`${t.caption.upc} : `}
+                <span className="text-[color:var(--text-secondary)]">
+                  {upc}
+                </span>
+              </span>
+              {isrc && (
+                <span className={caption}>
+                  {`${t.caption.isrc} : `}
+                  <span className="text-[color:var(--text-secondary)]">
+                    {isrc}
+                  </span>
+                </span>
+              )}
+            </span>
+            {gaps && !release.abandoned && (
+              <span
+                className={cn(caption, "text-[color:var(--tone-warning-fg)]")}
+              >
+                {t.gaps(gaps)}
+              </span>
             )}
-          </span>
-          {gaps && !release.abandoned && (
+            {!release.abandoned &&
+              release.provisional.map((title) => (
+                <NameTitleButton
+                  key={title.titleId}
+                  projectId={projectId}
+                  titleId={title.titleId}
+                  label={title.label}
+                  // A compilation names which one.
+                  named={Boolean(compilation)}
+                  canName={canEdit}
+                />
+              ))}
+            {/* Under 1024 px: the deposit, under the name. */}
             <span
-              className={cn(caption, "text-[color:var(--tone-warning-fg)]")}
+              className={cn(caption, "flex items-center gap-1.5 lg:hidden")}
             >
-              {t.gaps(gaps)}
+              {`${t.caption.distribution} : `}
+              <ViewLink
+                href={depositHref}
+                aria-label={`${t.actions.distribution} · ${release.label} · ${t.distribution[deposit.key](deposit.number)}`}
+                className="relative z-10 rounded-full focus-visible:outline-2"
+              >
+                {depositBadge}
+              </ViewLink>
             </span>
-          )}
-          {release.provisional.length > 0 && !release.abandoned && (
-            <span
-              className={cn(caption, "text-[color:var(--tone-warning-fg)]")}
-            >
-              {t.provisional(release.provisional.join(", "))}
-            </span>
-          )}
-          {/* Under 1024 px: the deposit, under the name. */}
-          <span className={cn(caption, "flex items-center gap-1.5 lg:hidden")}>
-            {`${t.caption.distribution} : `}
-            <ViewLink
-              href={depositHref}
-              aria-label={`${t.actions.distribution} · ${release.label} · ${t.distribution[deposit.key](deposit.number)}`}
-              className="relative z-10 rounded-full focus-visible:outline-2"
-            >
-              {depositBadge}
-            </ViewLink>
           </span>
         </span>
       </DataTableCell>
@@ -415,12 +414,33 @@ function ReleaseRow({
         </span>
       </DataTableCell>
       <DataTableCell hideBelow="xl" className={COLUMN.upc}>
-        <span className={cn("classic:tabular-nums", !release.upc && muted)}>
-          {upc}
-        </span>
+        {canEdit ? (
+          <SavedInput
+            id={`upc-${release.id}`}
+            label={`${t.caption.upc} · ${release.label}`}
+            value={release.upc ?? ""}
+            placeholder={t.noUpc}
+            inputMode="numeric"
+            maxLength={40}
+            cell
+            doneMessage={fr.distributionJourney.upc.saved}
+            onSave={(text) => setReleaseUpc(projectId, text, release.id)}
+          />
+        ) : (
+          <span className={cn("classic:tabular-nums", !release.upc && muted)}>
+            {upc}
+          </span>
+        )}
       </DataTableCell>
       <DataTableCell hideBelow="xl" className={COLUMN.isrc}>
-        {isrc ? (
+        {masterId && canCatalog && unsent && !compilation ? (
+          <CodeInput
+            kind="isrc"
+            masterId={masterId}
+            title={release.label}
+            code={release.isrc}
+          />
+        ) : isrc ? (
           <span className={cn("classic:tabular-nums", !release.isrc && muted)}>
             {isrc}
           </span>

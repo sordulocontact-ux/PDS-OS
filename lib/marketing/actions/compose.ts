@@ -30,7 +30,12 @@ import {
   shortName,
 } from "./kinds";
 import { actionPoints, type FicheInput } from "./points";
-import type { MarketingRelease, MarketingReleases } from "./releases";
+import {
+  groupLevers,
+  placeRelease,
+  titleIdOf,
+  type MarketingReleases,
+} from "./title-of";
 import type { ActionRelease, MarketingAction } from "./types";
 
 export type LeverRow = {
@@ -44,6 +49,7 @@ export type LeverRow = {
   // Its sort and a period's end (null: its type's sort, no end).
   timing_kind: string | null;
   release_end_offset_days: number | null;
+  title_id: string | null;
 };
 export type DeliverableRow = {
   id: string;
@@ -79,8 +85,9 @@ export type ProductionInput = {
 
 export type ComposeInput = {
   releases: MarketingReleases;
-  // The title each collective deliverable is for, when it is one title.
-  titleOf: Map<string, string>;
+  // By deliverable, the titles written on it: its one title, null when
+  // there are several.
+  titleOf: Map<string, string | null>;
   levers: LeverRow[];
   deliverables: DeliverableRow[];
   designDeliverables: DesignDeliverableRow[];
@@ -95,20 +102,6 @@ export type ComposeInput = {
   owner: JourneyPerson | null;
   today: string;
 };
-
-function releaseOf(
-  r: MarketingReleases,
-  releaseId: string | null,
-  titleId: string | null,
-): ActionRelease {
-  const byId = (id: string | null) =>
-    id ? r.list.find((x: MarketingRelease) => x.id === id) : undefined;
-  const byTitle = titleId
-    ? r.list.find((x) => x.titleId === titleId)
-    : undefined;
-  const found = byId(releaseId) ?? byTitle ?? r.main;
-  return { id: found.id, name: found.name, date: found.date };
-}
 
 /** Its date: its release's + its offset, else the date it carries. */
 function dated(
@@ -159,6 +152,23 @@ export function composeActions(i: ComposeInput): MarketingAction[] {
     if (a) usedActivations.add(a.id);
     return a ?? null;
   };
+  const titles = new Map(i.releases.titles.map((t) => [t.id, t]));
+  // Where an action stands: the title it is for, the release it counts from.
+  const placed = (
+    explicit: string | null | undefined,
+    releaseId: string | null,
+  ) => {
+    const titleId = titleIdOf(i.releases, explicit, releaseId);
+    return {
+      title: (titleId && titles.get(titleId)) || null,
+      release: placeRelease(i.releases, releaseId, titleId),
+      releaseRowId: releaseId,
+    };
+  };
+  const leverTitle = (l: LeverRow) =>
+    titleIdOf(i.releases, l.title_id ?? undefined, l.release_id);
+  // What a row without a release of its own stands on.
+  const main: ActionRelease = i.releases.main;
   const budgetOf = (pred: (b: BudgetRow) => boolean) => {
     const lines = i.budget.filter(pred);
     return {
@@ -249,11 +259,6 @@ export function composeActions(i: ComposeInput): MarketingAction[] {
       (alone
         ? take((a) => a.kind === "content" && a.leverId === d.lever_id)
         : null);
-    const release = releaseOf(
-      i.releases,
-      d.release_id,
-      i.titleOf.get(d.id) ?? null,
-    );
     const budget = budgetOf(
       (b) =>
         b.deliverable_id === d.id ||
@@ -267,7 +272,12 @@ export function composeActions(i: ComposeInput): MarketingAction[] {
           type: deliverableType(d, lever?.label ?? null),
           name: d.title,
           description: null,
-          release,
+          ...placed(
+            i.titleOf.has(d.id)
+              ? i.titleOf.get(d.id)
+              : (lever?.title_id ?? undefined),
+            d.release_id,
+          ),
           estimateCents: budget.estimateCents,
           quoteCents: i.quotes.get(d.id) ?? null,
           refs: {
@@ -307,7 +317,7 @@ export function composeActions(i: ComposeInput): MarketingAction[] {
           type: contentType(name, lever?.label ?? null),
           name,
           description: null,
-          release: i.releases.main,
+          ...placed(lever?.title_id ?? undefined, null),
           estimateCents: 0,
           quoteCents: null,
           refs: {
@@ -329,16 +339,13 @@ export function composeActions(i: ComposeInput): MarketingAction[] {
   const loose = i.levers.filter(
     (l) => l.state !== "rejected" && !sdByLever.has(l.id),
   );
-  const groups: LeverRow[][] = [];
-  for (const l of loose) {
-    const g = groups.find(
-      (x) =>
-        kindOfLeverRow(x[0]).family === kindOfLeverRow(l).family &&
-        x.some((y) => sameThing(y.label, l.label)),
-    );
-    if (g) g.push(l);
-    else groups.push([l]);
-  }
+  const groups = groupLevers(
+    loose,
+    (a, b) =>
+      kindOfLeverRow(a).family === kindOfLeverRow(b).family &&
+      sameThing(a.label, b.label),
+    leverTitle,
+  );
   for (const g of groups) {
     const sorted = [...g].sort((a, b) => a.label.length - b.label.length);
     const head = sorted[0];
@@ -371,7 +378,7 @@ export function composeActions(i: ComposeInput): MarketingAction[] {
             ]
               .filter(Boolean)
               .join(" · ") || null,
-          release: releaseOf(i.releases, head.release_id, null),
+          ...placed(head.title_id ?? undefined, head.release_id),
           quoteCents: null,
           refs: {
             strategyDeliverableId: null,
@@ -410,7 +417,9 @@ export function composeActions(i: ComposeInput): MarketingAction[] {
           type: content ? contentType(a.title, null) : a.kind,
           name: shortName(a.title),
           description: a.title !== shortName(a.title) ? a.title : null,
-          release: i.releases.main,
+          release: main,
+          releaseRowId: null,
+          title: null,
           quoteCents: null,
           refs: {
             strategyDeliverableId: null,

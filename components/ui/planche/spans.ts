@@ -26,9 +26,11 @@ export type Span = {
   left: number;
   width: number;
   anchor: number;
+  // A deadline without room before its day: its card after it.
+  flipped?: boolean;
 };
 
-type Geo = Pick<Geometry, "min" | "px" | "cardWidth" | "anchor">;
+type Geo = Pick<Geometry, "min" | "px" | "cardWidth" | "anchor" | "flip">;
 
 /** A card's place for a start (and a period's end), null « À dater ». */
 export function spanOf(
@@ -41,7 +43,13 @@ export function spanOf(
   const x = xOf(offset, geo);
   switch (item.timing) {
     case "deadline":
-      return { left: x - geo.cardWidth, width: geo.cardWidth, anchor: geo.cardWidth };
+      if (geo.flip && x - geo.cardWidth < 0)
+        return { left: x, width: geo.cardWidth, anchor: 0, flipped: true };
+      return {
+        left: x - geo.cardWidth,
+        width: geo.cardWidth,
+        anchor: geo.cardWidth,
+      };
     case "launch":
       return { left: x, width: geo.cardWidth, anchor: 0 };
     case "period": {

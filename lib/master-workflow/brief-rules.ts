@@ -11,13 +11,25 @@ const fr = { masterBrief };
 const t = fr.masterBrief.missing;
 
 /** « l'ingénieur du mix », « la direction artistique »… in this order. */
-export function briefMissing(brief: MasterBrief): string[] {
+export function briefMissing(
+  brief: MasterBrief,
+  // A round every title is past asks for no engineer.
+  needed: { mix: boolean; mastering: boolean } = { mix: true, mastering: true },
+): string[] {
   return [
     // A contact of the Réseau, or a member of PDS (in-house engineer).
-    ...(brief.mixContactId || brief.mixPersonId ? [] : [t.mix]),
-    ...(!brief.masteringSameEngineer &&
+    ...(!needed.mix || brief.mixContactId || brief.mixPersonId ? [] : [t.mix]),
+    ...(needed.mastering &&
+    !brief.masteringSameEngineer &&
     !brief.masteringContactId &&
     !brief.masteringPersonId
+      ? [t.mastering]
+      : []),
+    ...(!needed.mix &&
+    needed.mastering &&
+    brief.masteringSameEngineer &&
+    !brief.mixContactId &&
+    !brief.mixPersonId
       ? [t.mastering]
       : []),
     ...(brief.direction || brief.references || brief.constraints

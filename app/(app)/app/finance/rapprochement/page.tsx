@@ -88,26 +88,24 @@ export default async function FinanceReconcilePage({
           proofLines={proofLines}
           canManage={canManage}
           empty={<EmptyNote>{t.emptyView}</EmptyNote>}
-          filters={
-            <>
-              <SegmentedLinks
-                label={t.views.label}
-                options={VIEWS.map((key) => ({
-                  key,
-                  href: `${routes.financeReconcile}?vue=${key}`,
-                  label: (
-                    <>
-                      {labels[key]}
-                      <span className="text-[color:var(--text-tertiary)] tabular-nums">
-                        {lists[key].length}
-                      </span>
-                    </>
-                  ),
-                  current: view === key,
-                }))}
-              />
-              {action}
-            </>
+          action={action}
+          views={
+            <SegmentedLinks
+              label={t.views.label}
+              options={VIEWS.map((key) => ({
+                key,
+                href: `${routes.financeReconcile}?vue=${key}`,
+                label: (
+                  <>
+                    {labels[key]}
+                    <span className="text-[color:var(--text-tertiary)] tabular-nums">
+                      {lists[key].length}
+                    </span>
+                  </>
+                ),
+                current: view === key,
+              }))}
+            />
           }
         />
       )}

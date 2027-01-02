@@ -223,7 +223,8 @@ async function readStepView(
     const audio = rows.audioOf.get(title.id) ?? [];
     if (hasMasterFinal(audio)) return [];
     if (role === "mix" && mixFinal.has(title.id)) return [];
-    const sourceId = rows.sourceOf.get(title.id)?.fileId;
+    const current = rows.sourceOf.get(title.id);
+    const sourceId = current?.vocalsAwaited ? undefined : current?.fileId;
     return [
       {
         id: title.id,
@@ -302,7 +303,7 @@ async function readStepView(
       : rec.content_changed_at > rec.recorded_at
         ? [{ text: r.briefDirty(contact?.name ?? ""), href: at("brief") }]
         : []),
-    ...(contact
+    ...(contact || titles.length === 0
       ? []
       : [
           {
@@ -314,8 +315,11 @@ async function readStepView(
     ...(titles.length === 0
       ? [{ text: mixedAll ? t.allMixed : t.noTitle, href: null }]
       : []),
+    // A package leaves with the titles that are ready (a confirmed source, a
+    // Mix final), the others follow (added by sending again): they hold it
+    // only when no title is ready.
     ...titles
-      .filter((title) => !title.source)
+      .filter((title) => !title.source && !titles.some((x) => x.source))
       .map((title) =>
         role === "mix"
           ? { text: t.source(title.title), href: at("source", title.id) }

@@ -52,6 +52,16 @@ export type ReadinessItem = {
   source: string | null;
   // Where it is corrected: always its owner module, never Distribution.
   href: string;
+  // A value the dossier's foot may type on its line, written by the
+  // Catalogue's own action (the ISRC, the ℗).
+  fill?:
+    | { kind: "isrc"; masterId: string; title: string }
+    | {
+        kind: "pline";
+        masterId: string;
+        holder: string | null;
+        year: number | null;
+      };
   // The master final itself, listened and downloaded here without a new
   // import: the same file as the Master's (PROJ-BUG-10).
   media?: { fileName: string; listenUrl: string; downloadUrl: string | null };
@@ -218,6 +228,7 @@ export function distributionReadiness(
         label: t.items.isrc,
         state: title.isrc ? "available" : "missing",
         detail: title.isrc ?? d.noIsrc,
+        fill: { kind: "isrc", masterId: title.id, title: title.label },
         source: updated(title.updatedAt, d.titleSheet),
         href: withReturn(routes.master(title.id), back),
       },
@@ -236,6 +247,12 @@ export function distributionReadiness(
         ...catalog,
         key: `pline-${title.id}`,
         label: t.items.pLine,
+        fill: {
+          kind: "pline",
+          masterId: title.id,
+          holder: title.rightsHolder,
+          year: title.rightsYear,
+        },
         state: title.rightsHolder && title.rightsYear ? "available" : "missing",
         detail:
           title.rightsHolder && title.rightsYear

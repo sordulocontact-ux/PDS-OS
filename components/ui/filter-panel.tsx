@@ -16,6 +16,11 @@ import {
   PopoverTrigger,
 } from "@/components/ui/popover";
 import { SegmentedControl } from "@/components/ui/segmented-control";
+import {
+  Tooltip,
+  TooltipContent,
+  TooltipTrigger,
+} from "@/components/ui/tooltip";
 import { core } from "@/lib/i18n/fr/core";
 
 const fr = { urlFilters: core.urlFilters };
@@ -24,40 +29,47 @@ const fr = { urlFilters: core.urlFilters };
 const ALL = "all";
 
 /**
- * Every axis of a list behind one « Filtres » button (more than 3 axes,
- * Sacha 24/11/2026, after Accordee): a panel with a group of boxes per axis,
- * several ticked at once (any of them within an axis, every axis at once).
- * A one-choice axis (`menuOnly`) stays one choice, as segments. The panel
- * stays open while one ticks; the count of what is ticked on the button.
+ * Every axis of a list behind one button, its icon alone (Sacha,
+ * 31/12/2026), named by a tooltip and to screen readers, how many boxes are
+ * ticked on its corner. A panel with a group of boxes per axis, several
+ * ticked at once (any of them within an axis, every axis at once; Sacha
+ * 24/11/2026, after Accordee). A one-choice axis (`menuOnly`) stays one
+ * choice, as segments. The panel stays open while one ticks.
  */
-export function FilterPanel({
-  filters,
-  align = "end",
-}: {
-  filters: FilterControl[];
-  // « start » when the button opens a row (no search before it).
-  align?: "start" | "end";
-}) {
+export function FilterPanel({ filters }: { filters: FilterControl[] }) {
   const t = fr.urlFilters;
   const count = filters.reduce((sum, filter) => sum + filter.values.length, 0);
 
   return (
     <Popover>
-      <PopoverTrigger
-        render={
-          <Button
-            variant="outline"
-            aria-label={count > 0 ? t.panelCount(count) : undefined}
-            className="shrink-0 border-input bg-[var(--control-bg)]"
-          >
-            <IconFilter aria-hidden data-icon="inline-start" />
-            {t.panel}
-            {count > 0 && <CountBadge count={count} />}
-          </Button>
-        }
-      />
+      <Tooltip>
+        <TooltipTrigger
+          render={
+            <PopoverTrigger
+              render={
+                <Button
+                  variant="outline"
+                  size="icon"
+                  aria-label={count > 0 ? t.panelCount(count) : t.panel}
+                  className="relative shrink-0 border-input bg-[var(--control-bg)]"
+                />
+              }
+            />
+          }
+        >
+          <IconFilter aria-hidden />
+          {count > 0 && (
+            <CountBadge
+              count={count}
+              size="sm"
+              className="absolute -top-1 -right-1"
+            />
+          )}
+        </TooltipTrigger>
+        <TooltipContent side="bottom">{t.panel}</TooltipContent>
+      </Tooltip>
       <PopoverContent
-        align={align}
+        align="start"
         aria-label={t.panel}
         className="w-[min(20rem,calc(100vw-2rem))]"
       >

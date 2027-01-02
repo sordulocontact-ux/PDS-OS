@@ -18,6 +18,7 @@ export type BriefFactsProps = {
   // Who changes the people: the owner, or the DG (corrections).
   peopleEditor: "owner" | "direction" | null;
   validatedRounds: { mix: boolean; mastering: boolean };
+  engineersNeeded: { mix: boolean; mastering: boolean };
   canSeeBudget: boolean;
   brief: MasterBrief;
   engineers: NetworkEngineer[];

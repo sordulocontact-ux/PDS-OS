@@ -114,12 +114,13 @@ export function CalendarMonth({
   month,
   items,
   today,
-  weekHref,
+  weekHrefs,
 }: BoardProps & {
   // "YYYY-MM": the month read.
   month: string;
   // The week view around a day (its number, « n autres »).
-  weekHref: (day: string) => string;
+  // The week view of each day drawn.
+  weekHrefs: Record<string, string>;
 }) {
   const t = fr.calendar.page;
   const moves = useCalendarMoves(items, today);
@@ -152,7 +153,7 @@ export function CalendarMonth({
                 day={day}
                 today={today}
                 muted={outside}
-                href={weekHref(day)}
+                href={weekHrefs[day] ?? ""}
               />
               {visibleOf(own, moves.heldKey).map((item) => (
                 <CalendarEntry
@@ -165,7 +166,7 @@ export function CalendarMonth({
               ))}
               {own.length > SHOWN && (
                 <ViewLink
-                  href={weekHref(day)}
+                  href={weekHrefs[day] ?? ""}
                   className={cn(
                     "self-start rounded-sm px-1 text-[length:var(--type-micro)] font-medium text-muted-foreground [@media(hover:hover)]:hover:text-foreground",
                     focusRing,

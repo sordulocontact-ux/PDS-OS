@@ -11,6 +11,18 @@ export const assistantReadPilot = {
     envelope: (amount: string) => `Enveloppe du projet : ${amount}.`,
     noEnvelope: "Le projet n'a pas d'enveloppe définie.",
     noLines: "Le budget ne contient encore aucune ligne.",
+    breakdown: {
+      status: {
+        draft: "Découpage du budget en préparation, pas encore envoyé.",
+        submitted: "Découpage du budget envoyé, en attente de la direction.",
+        changes: "La direction a demandé une modification du découpage.",
+        approved: "Découpage du budget validé par la direction.",
+      },
+      category: (name: string, amount: string, lines: number) =>
+        `Catégorie « ${name} » : ${amount}, ${lines} ligne${lines > 1 ? "s" : ""}.`,
+      total: (total: string, pending: string, paid: string) =>
+        `Total du découpage : ${total}, dont ${pending} en attente de paiement et ${paid} réglés.`,
+    },
     total: (label: string, amount: string) => `${label} : ${amount}.`,
     committedNote:
       "Le total « Engagé » compte aussi ce qui est facturé ou payé ; « Proposé » (un devis non accepté) ne consomme pas l'enveloppe.",

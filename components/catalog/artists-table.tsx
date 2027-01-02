@@ -1,4 +1,8 @@
 import { RecordSelection } from "@/components/archive/record-selection";
+import {
+  ListSelectionGestures,
+  type TableLists,
+} from "@/components/record-lists/list-selection-gestures";
 import { ArtistActions } from "@/components/catalog/artist-actions";
 import { Avatar } from "@/components/ui/avatar";
 import {
@@ -50,19 +54,23 @@ export function ArtistsTable({
   showRelation = false,
   rights,
   selectable = false,
+  lists,
 }: {
   artists: ArtistRow[];
   // "Signé" / "Collaboration" as plain text, when the list mixes both.
   showRelation?: boolean;
   // Row actions ("⋯"); none when the viewer may neither edit nor archive.
   rights?: RecordRights;
-  // Checkboxes to delete several at once (main list, director only).
+  // Checkboxes to archive or delete several at once (main list, director
+  // only), and to put them in a list (`lists`, everyone).
   selectable?: boolean;
+  lists?: TableLists;
 }) {
   const t = fr.catalog.artists.columns;
   const relationLabels = fr.catalog.relation.labels;
   const withActions = rights && (rights.canEdit || rights.canArchive);
-  const withSelection = selectable && rights?.canArchive;
+  const withSelection =
+    selectable && (rights?.canArchive || lists !== undefined);
   const selection = fr.records.selection;
 
   const table = (
@@ -175,7 +183,12 @@ export function ArtistsTable({
   );
 
   return withSelection ? (
-    <RecordSelection kind="artist" archived={rights?.archived}>
+    <RecordSelection
+      kind="artist"
+      archived={rights?.archived}
+      manage={rights?.canArchive ?? false}
+      actions={lists && <ListSelectionGestures {...lists} />}
+    >
       {table}
     </RecordSelection>
   ) : (

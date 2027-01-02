@@ -21,6 +21,8 @@ export function useRevealCard(
   id: string | null,
   // Changes when the card moves (its days), to follow it.
   position: string,
+  // Covered at the left (the column of the lanes' names).
+  inset = 0,
 ) {
   useEffect(() => {
     const el = frame.current;
@@ -33,8 +35,8 @@ export function useRevealCard(
       const right = left + card.offsetWidth;
       const view = el.clientWidth;
       let to: number | null = null;
-      if (right - left + MARGIN * 2 > view || left < el.scrollLeft + MARGIN)
-        to = left - MARGIN;
+      if (right - left + inset + MARGIN * 2 > view || left < el.scrollLeft + inset + MARGIN)
+        to = left - inset - MARGIN;
       else if (right > el.scrollLeft + view - MARGIN) to = right - view + MARGIN;
       if (to === null) return;
       el.scrollTo({ left: Math.max(0, to), behavior: reduced() ? "auto" : "smooth" });
@@ -49,5 +51,5 @@ export function useRevealCard(
       cancelAnimationFrame(frameId);
       observer.disconnect();
     };
-  }, [frame, id, position]);
+  }, [frame, id, position, inset]);
 }

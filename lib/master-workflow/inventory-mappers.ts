@@ -120,6 +120,8 @@ export function currentSources(
     master_id: string;
     file_id: string;
     created_at: string;
+    vocals_final: boolean | null;
+    plan: string | null;
     confirmer: { first_name: string; last_name: string | null } | null;
   }>,
 ): Map<string, FlowSource> {
@@ -129,6 +131,7 @@ export function currentSources(
       sourceOf.set(row.master_id, {
         fileId: row.file_id,
         confirmedAt: row.created_at,
+        vocalsAwaited: row.vocals_final === false && row.plan === "wait",
         confirmedBy: row.confirmer
           ? personName(row.confirmer.first_name, row.confirmer.last_name)
           : null,

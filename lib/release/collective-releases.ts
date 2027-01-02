@@ -86,7 +86,9 @@ export async function loadCollectiveReleases(
       artists: titleGuestNames(t.participations),
     });
   const provisionalOf = (list: typeof titles) =>
-    list.filter((t) => t.master?.provisional).map(labelOf);
+    list
+      .filter((t) => t.master?.provisional)
+      .map((t) => ({ titleId: t.id, label: labelOf(t) }));
   const live = titles.filter((t) => t.status !== "abandoned");
   const gapsOf = (titleId: string | null): ContractGap[] =>
     titleId ? gaps.filter((g) => g.titleId === titleId) : gaps;
@@ -108,6 +110,7 @@ export async function loadCollectiveReleases(
             label: project.title,
             position: 0,
             abandoned: false,
+            masterId: null,
             isrc: null,
             upc: r.upc,
             date: r.planned_release_date,
@@ -128,6 +131,7 @@ export async function loadCollectiveReleases(
           label: labelOf(title),
           position: title.position,
           abandoned: title.status === "abandoned",
+          masterId: title.master?.id ?? null,
           isrc: title.master ? (isrcOf.get(title.master.id) ?? null) : null,
           upc: r.upc,
           date: r.planned_release_date,

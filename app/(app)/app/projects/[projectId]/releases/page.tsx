@@ -1,12 +1,14 @@
 import { notFound } from "next/navigation";
 
 import { ProjectHeader } from "@/components/projects/project-header";
-import {
-  ReleaseModeButton,
-  ReleasesView,
-} from "@/components/projects/releases/releases-view";
+import { ReleaseActions } from "@/components/projects/releases/release-actions";
+import { ReleasesView } from "@/components/projects/releases/releases-view";
+import { can } from "@/lib/auth/access";
 import { requireApproved } from "@/lib/auth/dal";
+import { listMasterCovers } from "@/lib/catalog/covers";
+import { loadCommonSettings } from "@/lib/distribution/common-settings-queries";
 import { fr } from "@/lib/i18n/fr";
+import { canEditProject } from "@/lib/projects/edit-access";
 import { requireLaunchedProject } from "@/lib/projects/queries";
 import { loadCollectiveReleases } from "@/lib/release/collective-releases";
 import type { ModuleFact } from "@/lib/ui/module-frame";
@@ -32,6 +34,15 @@ export default async function ProjectReleasesPage({
   if (!project.collective) notFound();
   const data = await loadCollectiveReleases(project, access);
   const t = fr.collectiveReleases;
+  // The dossiers are the owner's (RLS): her common gestures only.
+  const owns = canEditProject(access, project);
+  const masterIds = data.releases.flatMap((r) =>
+    r.masterId ? [r.masterId] : [],
+  );
+  const [settings, covers] = await Promise.all([
+    owns ? loadCommonSettings(projectId, data.releases) : null,
+    masterIds.length ? listMasterCovers(masterIds) : new Map(),
+  ]);
   // The mode is the button's label for who may change it; anyone else
   // reads it as the only fact (the releases are counted by their list).
   const facts: ModuleFact[] = data.canEdit
@@ -45,11 +56,22 @@ export default async function ProjectReleasesPage({
         facts={facts}
         actions={
           data.canEdit ? (
-            <ReleaseModeButton projectId={projectId} mode={data.mode} />
+            <ReleaseActions
+              projectId={projectId}
+              mode={data.mode}
+              settings={settings}
+              canEditRights={can(access, "manage_catalog")}
+            />
           ) : undefined
         }
       />
-      <ReleasesView projectId={projectId} data={data} />
+      <ReleasesView
+        projectId={projectId}
+        data={data}
+        covers={Object.fromEntries(covers)}
+        organizationId={access.organizationId}
+        canCatalog={can(access, "manage_catalog")}
+      />
     </div>
   );
 }

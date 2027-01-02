@@ -1,3 +1,4 @@
+import { de } from "@/lib/utils/french";
 /** The calls of a deal (BIZ 6): « Caler le call » (the same for everyone
  * since 21/11/2026), its list, PO's proposals from its report. */
 export const dealCalls = {
@@ -25,7 +26,7 @@ export const dealCalls = {
     who: "Business manager",
     noNegotiator:
       "Aucun membre ne négocie : la direction donne le poste de business manager dans Équipe.",
-    slotsTitle: (who: string) => `Créneaux libres de ${who}`,
+    slotsTitle: (who: string) => `Créneaux libres ${de(who)}`,
     slotsNone: "Aucun créneau libre ce mois-ci.",
     slotsError: "Ses créneaux n'ont pas pu être lus.",
     slotsOf: (day: string) => `Créneaux du ${day}`,

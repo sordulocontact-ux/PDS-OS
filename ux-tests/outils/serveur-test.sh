@@ -1,0 +1,2 @@
+# Serveur de test local sans e-mails, agenda ni Notion réels. usage : zsh ux-tests/outils/serveur-test.sh [port]
+cd "${0:A:h}/../.."; export EMAIL_SMTP_USER= EMAIL_SMTP_PASSWORD= GOOGLE_CALENDAR_CLIENT_ID= GOOGLE_CALENDAR_CLIENT_SECRET= GOOGLE_CALENDAR_REFRESH_TOKEN= GOOGLE_CONNECT_CLIENT_ID= GOOGLE_CONNECT_CLIENT_SECRET= NOTION_TOKEN= NOTION_FEEDBACK_DATABASE_ID= NEXT_PUBLIC_SITE_URL=http://localhost:${1:-3002}; exec pnpm exec next start -p ${1:-3002}

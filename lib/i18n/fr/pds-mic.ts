@@ -83,6 +83,7 @@ export const pdsMic = {
   // A project's heading laid on the columns (Sacha 09/12/2026): its accords
   // over its deals still running, under « Étape ».
   // « 0 accord sur 2 »: none is singular in French.
+  lateCount: (n: number) => `${n} en retard`,
   agreedOf: (agreed: number, running: number) =>
     `${agreed} ${agreed > 1 ? "accords" : "accord"} sur ${running}`,
   // The deals alone in their project, and those without one, after the

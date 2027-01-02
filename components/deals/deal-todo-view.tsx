@@ -2,6 +2,7 @@ import type { ReactNode } from "react";
 
 import { DealCallButton } from "@/components/deals/deal-call-button";
 import { ContractNow } from "@/components/contracts/now/contract-now";
+import { AbsentTermsNote } from "@/components/deals/absent-terms-note";
 import {
   DealContractNow,
   type ContractStep,
@@ -63,6 +64,8 @@ export type DealNowData = {
   // Its document there: the contract's own « Maintenant » (ContractNow), the
   // same as on its page in Contrats.
   contractCircuit: { contract: ContractDetail; data: ContractPageData } | null;
+  // Agreed on the deal, absent from that document's template.
+  absentTerms: string[];
 };
 
 /**
@@ -152,6 +155,9 @@ function nowObjective(data: DealViewData) {
 function holdsCall(deal: Deal, data: DealViewData): boolean {
   if (isClosedStage(deal.stage)) return false;
   const hold = dealCallToHold(data.calls, deal.stage);
+  // A report that failed gives way once the memo is written: the direction
+  // decides, the negotiator goes on (test PDS Mic of 01/01/2027).
+  if (hold?.status === "failed" && data.memoPage?.memo) return false;
   return hold !== null && recordsDealCall(deal, hold, data.access.personId);
 }
 
@@ -230,10 +236,13 @@ function DealNowBlock({
           }
           contractNow={
             now.contractCircuit ? (
-              <ContractNow
-                contract={now.contractCircuit.contract}
-                data={now.contractCircuit.data}
-              />
+              <>
+                <ContractNow
+                  contract={now.contractCircuit.contract}
+                  data={now.contractCircuit.data}
+                />
+                <AbsentTermsNote terms={now.absentTerms} />
+              </>
             ) : (
               now.contractStep && (
                 <NowFrame label={t.page.now}>

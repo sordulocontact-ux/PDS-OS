@@ -180,7 +180,7 @@ export async function transmitPackage(
           .map((x) => x.title)
       : [];
   const reason = withoutStemsReason?.trim().slice(0, 1000) || null;
-  if (noStems.length > 0 && !reason)
+  if (noStems.length > 0 && withoutStemsReason === null)
     return { ok: false, error: t.stemsMissing(noStems) };
 
   const { data: token, error: sendError } = await supabase.rpc(

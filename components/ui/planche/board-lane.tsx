@@ -1,12 +1,18 @@
 import type { HTMLAttributes, ReactNode } from "react";
 
+import { ViewLink } from "@/components/ui/view-link";
 import { planche } from "@/lib/i18n/fr/planche";
 import { dayOf, weekdayOf } from "@/lib/ui/planche/days";
-import { ticks, xOf, type Geometry } from "@/lib/ui/planche/scale";
+import {
+  markerRows,
+  ticks,
+  xOf,
+  type Geometry,
+} from "@/lib/ui/planche/scale";
 import { formatDay } from "@/lib/utils/day";
 import { cn } from "@/lib/utils";
 
-import type { BoardLane } from "./model";
+import type { BoardLane, BoardMarker } from "./model";
 
 const t = planche;
 
@@ -36,6 +42,47 @@ function Grid({ geo }: { geo: Geometry }) {
 // starts in it, so the label is never under one nor under the lane's name.
 export const TODAY_BAND = 18;
 
+const markerLine: Record<BoardMarker["tone"], string> = {
+  today: "border-l border-dashed border-[color:var(--selection)]",
+  strong: "-ml-px w-0.5 bg-[var(--text-primary)] opacity-55",
+};
+
+/** The names of the marked days, above the lanes. */
+export function BoardMarkers({
+  markers,
+  geo,
+}: {
+  markers: BoardMarker[];
+  geo: Geometry;
+}) {
+  // Days close together: a name that would cover another goes a line down.
+  const xs = markers.map((m) => ({ ...m, x: xOf(m.offset, geo) }));
+  const lines = markerRows(xs);
+  const placed = xs.map((m, i) => ({ ...m, row: lines[i] }));
+  const rows = Math.max(0, ...lines) + 1;
+  return (
+    <div
+      className="relative border-b border-[color:var(--border-hairline)]"
+      style={{ height: rows * 28 + 8, marginLeft: geo.label }}
+    >
+      {placed.map((m) => (
+        <span
+          key={m.key}
+          className={cn(
+            "absolute -translate-x-1/2 rounded-[var(--radius-sm)] border px-2 text-[length:var(--type-micro)] leading-[22px] whitespace-nowrap",
+            m.tone === "strong"
+              ? "border-transparent bg-[var(--surface-inverse)] font-[550] text-[color:var(--text-on-dark)]"
+              : "border-[color:var(--selection)] bg-card text-[color:var(--selection)]",
+          )}
+          style={{ left: m.x, top: 4 + m.row * 28 }}
+        >
+          {m.label}
+        </span>
+      ))}
+    </div>
+  );
+}
+
 export function BoardLaneRow({
   lane,
   geo,
@@ -43,6 +90,7 @@ export function BoardLaneRow({
   today,
   guide,
   guideEnd = null,
+  markers,
   children,
 }: {
   lane: BoardLane;
@@ -54,6 +102,8 @@ export function BoardLaneRow({
   // period's end.
   guide: number | null;
   guideEnd?: number | null;
+  // Days marked across the lanes, named by BoardMarkers above them.
+  markers?: BoardMarker[];
   children: ReactNode;
 }) {
   const showToday = today !== null && today > geo.min && today < geo.max;
@@ -61,22 +111,59 @@ export function BoardLaneRow({
   return (
     <div
       data-lane={lane.key}
-      className="relative border-b border-[color:var(--border-hairline)] last-of-type:border-b-0"
+      className={cn(
+        "relative border-b border-[color:var(--border-hairline)] last-of-type:border-b-0",
+        geo.label && "flex",
+      )}
     >
-      <div className="sticky left-0 z-[2] flex w-max items-baseline gap-2 bg-card px-4 pt-2.5">
-        <span className="font-[550]">{lane.name}</span>
-        {lane.date && (
+      <div
+        className={cn(
+          "sticky left-0 z-[2] flex bg-card px-4 pt-2.5",
+          geo.label
+            ? "shrink-0 flex-col items-start border-r border-[color:var(--border-hairline)] pb-2.5"
+            : "w-max items-baseline gap-2",
+        )}
+        style={geo.label ? { width: geo.label } : undefined}
+      >
+        {lane.href ? (
+          <ViewLink
+            href={lane.href}
+            className="font-[550] text-foreground no-underline hover:underline"
+          >
+            {lane.name}
+          </ViewLink>
+        ) : (
+          <span className="font-[550]">{lane.name}</span>
+        )}
+        {lane.late && (
+          <span className="text-[length:var(--type-caption)] text-[color:var(--tone-danger-fg)]">
+            {lane.late}
+          </span>
+        )}
+        {lane.date && !lane.hideDate && (
           <span className="text-[length:var(--type-caption)] text-[color:var(--text-tertiary)]">
             {formatDay(lane.date)}
           </span>
         )}
+        {lane.action && <span className="self-center">{lane.action}</span>}
       </div>
       <div
         data-track
         className="relative"
-        style={{ height: rows * geo.rowHeight + 12 + band }}
+        style={{
+          height: rows * geo.rowHeight + 12 + band,
+          width: geo.label ? geo.width : undefined,
+        }}
       >
         <Grid geo={geo} />
+        {markers?.map((m) => (
+          <span
+            key={m.key}
+            aria-hidden
+            className={cn("absolute inset-y-0", markerLine[m.tone])}
+            style={{ left: xOf(m.offset, geo) }}
+          />
+        ))}
         {showToday && (
           // In its own band at the top of the track; its dashed line runs
           // down under it.
@@ -117,14 +204,17 @@ export function BoardAxis({
   geo,
   releaseDay,
   handlers,
+  tick,
 }: {
   geo: Geometry;
   // A single release: its day, for the days of the week.
   releaseDay: string | null;
   // The zoom by the axis (useBoardZoom): press, drag sideways, double-click.
   handlers: HTMLAttributes<HTMLDivElement>;
+  // A tick's own words (the date), instead of J-n.
+  tick?: (j: number) => { main: string; sub?: string };
 }) {
-  const weekdays = geo.mode === "close" && releaseDay !== null;
+  const weekdays = !tick && geo.mode === "close" && releaseDay !== null;
   return (
     // Its graduations are drawn for the eye; the gesture is named for
     // assistive technologies, its keyboard way is + / − / 0 on the board.
@@ -135,8 +225,9 @@ export function BoardAxis({
       {...handlers}
       className={cn(
         "relative cursor-ew-resize touch-none border-t border-[color:var(--border-hairline)] select-none [@media(hover:hover)]:hover:bg-[var(--surface-soft)]",
-        weekdays ? "h-13" : "h-10",
+        weekdays || tick ? "h-13" : "h-10",
       )}
+      style={{ marginLeft: geo.label }}
     >
       {ticks(geo).map((j) => (
         <span
@@ -149,8 +240,11 @@ export function BoardAxis({
               j === 0 && "font-[550] text-[color:var(--text-secondary)]",
             )}
           >
-            {t.jn(j)}
+            {tick ? tick(j).main : t.jn(j)}
           </span>
+          {tick && (
+            <span className="text-[color:var(--text-muted)]">{tick(j).sub}</span>
+          )}
           {weekdays && releaseDay && (
             <span className="text-[color:var(--text-muted)]">
               {weekdayOf(dayOf(releaseDay, j) ?? releaseDay)}

@@ -5,7 +5,7 @@ import { requireApproved } from "@/lib/auth/dal";
 import { routes } from "@/lib/auth/redirects";
 import { fr } from "@/lib/i18n/fr";
 import { requireLaunchedProject } from "@/lib/projects/queries";
-import { sessionGroupOf } from "@/lib/sessions/group";
+import { sessionFiltersOf } from "@/lib/sessions/filters";
 import { listStudioSessions } from "@/lib/sessions/queries";
 import { sessionViewOf } from "@/lib/sessions/state";
 import { allInOrder } from "@/lib/utils/parallel";
@@ -35,7 +35,7 @@ export default async function ProjectSessionsPage({
         rows={sessions}
         error={error}
         view={sessionViewOf(query.vue)}
-        groupBy={sessionGroupOf(query.grouper)}
+        filters={sessionFiltersOf(query)}
         path={routes.projectSessions(projectId)}
         canCreate={can(access, "manage_sessions")}
         scope={{ projectId }}

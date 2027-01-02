@@ -12,6 +12,8 @@ export type ContractNowKind =
   | "send"
   | "countersign"
   | "mark_signed"
+  // The signed copy is there, its proof of signature is not.
+  | "proof"
   // Someone else does.
   | "await_decide"
   | "await_submit"
@@ -19,6 +21,7 @@ export type ContractNowKind =
   | "await_signer"
   | "await_countersign"
   | "await_mark_signed"
+  | "await_proof"
   // Nothing left.
   | "signed"
   | "expired"
@@ -34,6 +37,7 @@ export type ContractNowInput = {
   // The signed copy is back (by the person's link, or dropped by the team).
   returned: boolean;
   countersigned: boolean;
+  proofMissing?: boolean;
   // It has a document: generated, or a PDF filed (draft or signed).
   documented: boolean;
 };
@@ -49,7 +53,10 @@ export function contractNowOf(c: ContractNowInput): ContractNowKind {
     case "approved":
       return c.can.send ? "send" : "await_send";
     case "sent":
-      if (!c.returned) return "await_signer";
+      if (!c.returned) {
+        if (!c.proofMissing) return "await_signer";
+        return c.can.sign ? "proof" : "await_proof";
+      }
       if (c.generated && !c.countersigned)
         return c.canCountersign ? "countersign" : "await_countersign";
       return c.can.sign ? "mark_signed" : "await_mark_signed";
@@ -67,4 +74,5 @@ export const isMine = (kind: ContractNowKind) =>
     "send",
     "countersign",
     "mark_signed",
+    "proof",
   ].includes(kind);

@@ -53,6 +53,9 @@ const shortOf = (url: string) => {
  * SACEM bulletin: « En attente », « Signé »). `bare`: the link's row alone,
  * in the card of what it carries (a person's Fiche de renseignements in
  * « Accords », where it takes the e-mail's place once sent, Sacha 17/12/2026).
+ * `inline`: on the line of a list that says the person and their state
+ * already (the SACEM bulletin's signers, Sacha 02/01/2027) — « Copier le
+ * lien » (or `empty`), every other gesture in « ⋯ ».
  */
 export function PersonLinkCard({
   name,
@@ -69,6 +72,7 @@ export function PersonLinkCard({
   badge,
   bare = false,
   open = false,
+  inline = false,
   children,
 }: {
   name: string;
@@ -94,9 +98,63 @@ export function PersonLinkCard({
   // Open on arrival though there is a link: the page waits for it (the
   // « Montage »'s editor).
   open?: boolean;
+  // Its gestures alone, on a list's line.
+  inline?: boolean;
   children?: ReactNode;
 }) {
   const hasLink = state !== "none";
+  if (inline)
+    return (
+      <span className="flex min-w-0 flex-wrap items-center justify-end gap-1.5">
+        {!hasLink
+          ? empty
+          : url && (
+              <CopyButton
+                value={url}
+                label={t.copy}
+                copiedLabel={t.copied}
+                size="sm"
+              />
+            )}
+        {tools}
+        <RowActions
+          label={t.more(name)}
+          actions={[
+            ...(onRemind
+              ? [
+                  {
+                    key: "remind",
+                    label: t.remind,
+                    icon: IconBell,
+                    onSelect: onRemind,
+                  },
+                ]
+              : remindHref
+                ? [
+                    {
+                      key: "remind",
+                      label: t.remind,
+                      icon: IconBell,
+                      href: remindHref,
+                    },
+                  ]
+                : []),
+            ...(hasLink && onRenew
+              ? [
+                  {
+                    key: "renew",
+                    label: t.renew,
+                    icon: IconArrowDottedRotateAnticlockwise,
+                    onSelect: onRenew,
+                  },
+                ]
+              : []),
+            ...actions,
+          ]}
+        />
+        {children}
+      </span>
+    );
   // Bare, the card it sits in gives the padding.
   const body = (
       <div className={cn("flex flex-col gap-3", !bare && "p-3.5")}>

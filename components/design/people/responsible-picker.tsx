@@ -57,9 +57,9 @@ export function ResponsiblePicker({
               : t.sheetResponsibleTitle)}
         </p>
         <p className="text-caption text-muted-foreground">
-          {current
+          {current?.since
             ? t.since(current.name, formatDay(current.since.slice(0, 10)))
-            : t.none}
+            : (current?.name ?? t.none)}
         </p>
       </div>
       {canAssign && (

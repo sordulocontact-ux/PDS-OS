@@ -298,7 +298,7 @@ export const legalContracts = {
     needed: "Accord nécessaire",
     noAgreement: "Pas d'accord",
     noCompatible: "Aucun modèle validé pour ces rôles",
-    feeLabel: (name: string) => `Rémunération de ${name}`,
+    feeLabel: (name: string) => `Rémunération ${deOf(name)}`,
     feeFromFiche: "d'après la fiche",
     existing: (title: string) => `Contrat existant : ${title}`,
     // The proto's « Contrats à prévoir », before the launch (lot 9 J3).
@@ -325,7 +325,7 @@ export const legalContracts = {
       // Said before the click, with the names (audit du 29/11/2026).
       launchFirst: (names: string, many: boolean) =>
         many
-          ? `Avant de lancer le plan, décidez les accords de ${names}.`
+          ? `Avant de lancer le plan, décidez les accords ${deOf(names)}.`
           : `Avant de lancer le plan, décidez l'accord ${deOf(names)}.`,
       decideOf: (name: string) => `Décider l'accord ${deOf(name)}`,
       done: "Contrats nécessaires confirmés",
@@ -426,7 +426,7 @@ export const legalContracts = {
     generate: "Générer le contrat",
     generating: "Génération…",
     open: "Ouvrir le contrat",
-    fieldsTitle: (name: string) => `Contrat de ${name}`,
+    fieldsTitle: (name: string) => `Contrat ${deOf(name)}`,
     fieldsDescription: (template: string) =>
       `Modèle « ${template} ». Chaque valeur vient d'une source ; une valeur manquante se complète à sa source.`,
     filled: "Rempli automatiquement",

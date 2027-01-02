@@ -1,5 +1,6 @@
 "use server";
 
+import { collectiveParticipation } from "@/lib/deals/collective-subject";
 import { revalidatePath } from "next/cache";
 import { z } from "zod";
 
@@ -85,10 +86,16 @@ export async function createDeal(
   await requireApproved();
   const p = createInput.safeParse(input);
   if (!p.success) return { ok: false, error: t.errors.invalid };
+  let { participationId, projectId } = p.data;
+  if (p.data.kind === "music" && projectId && p.data.artistId) {
+    const own = await collectiveParticipation(projectId, p.data.artistId);
+    if (own && "error" in own) return { ok: false, error: own.error };
+    if (own) [participationId, projectId] = [own.participationId, null];
+  }
   const supabase = await createClient();
   const { data, error } = await supabase.rpc("create_deal", {
-    p_participation_id: p.data.participationId ?? undefined,
-    p_project_id: p.data.projectId ?? undefined,
+    p_participation_id: participationId ?? undefined,
+    p_project_id: projectId ?? undefined,
     p_artist_id: p.data.artistId ?? undefined,
     p_assignee_person_id: p.data.assigneeId ?? undefined,
     p_kind: p.data.kind,

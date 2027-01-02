@@ -54,6 +54,7 @@ export function SearchPicker({
   uniqueLabels = false,
   excludedNote,
   chosen,
+  limit = 8,
 }: {
   label: string;
   placeholder: string;
@@ -85,6 +86,8 @@ export function SearchPicker({
   excludedNote?: (option: PickerOption) => string;
   // The pills of the chosen ones (null while none); see above.
   chosen?: React.ReactNode;
+  // How many rows are listed before anything is typed.
+  limit?: number;
 }) {
   const id = useId();
   const listId = `${id}-list`;
@@ -110,11 +113,11 @@ export function SearchPicker({
         suggestedIds
           ? available.filter((o) => suggestedIds.has(o.id))
           : available
-      ).slice(0, 8);
+      ).slice(0, limit);
     return available
       .filter((o) => normalize(`${o.label} ${o.detail ?? ""}`).includes(q))
       .slice(0, 8);
-  }, [available, query, suggestedIds]);
+  }, [available, query, suggestedIds, limit]);
 
   // Rows: results, the create shortcut (with `onCreate`, unless the name
   // exists), then « keep the name » once typed.

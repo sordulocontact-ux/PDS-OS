@@ -8,11 +8,13 @@ import {
 } from "@/components/projects/titles/board-rows";
 import {
   AccordStage,
+  ContactStatePill,
   ContractFacts,
   LinkedPill,
   caption,
 } from "@/components/projects/titles/recap-facts";
 import { projectTitles } from "@/lib/i18n/fr/project-titles";
+import { isActiveParticipation } from "@/lib/projects/participation-rules";
 import {
   contractDue,
   negotiationDue,
@@ -74,7 +76,11 @@ export function NegotiationCell({
 }) {
   const p = row.participation;
   const accord = p?.recap.accord;
-  if (!p || !accord?.stage || abandoned(row)) return <Empty />;
+  if (!p || abandoned(row)) return <Empty />;
+  // One state (PDS MIC, 02/01/2027): the deal's; without a deal, or the
+  // artist out of play, where the artist stands.
+  if (!accord?.stage || !isActiveParticipation(p.status))
+    return <ContactStatePill status={p.status} />;
   return (
     <WithDue due={negotiationDue(accord, steps.schedule, today)}>
       <AccordStage accord={accord} artist={p.artist.name} />

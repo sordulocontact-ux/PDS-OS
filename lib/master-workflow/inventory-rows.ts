@@ -124,7 +124,7 @@ export async function readMasterRows(
         ? supabase
             .from("master_flow_sources")
             .select(
-              "master_id, file_id, created_at, confirmer:people!master_flow_sources_created_by_fkey(first_name, last_name)",
+              "master_id, file_id, created_at, vocals_final, plan, confirmer:people!master_flow_sources_created_by_fkey(first_name, last_name)",
             )
             .eq("project_id", projectId)
             .order("created_at", { ascending: false })

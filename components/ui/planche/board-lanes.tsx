@@ -4,7 +4,7 @@ import { offsetOf } from "@/lib/ui/planche/days";
 import type { Geometry } from "@/lib/ui/planche/scale";
 
 import { BoardLaneRow, TODAY_BAND } from "./board-lane";
-import type { BoardItem, BoardLane, BoardMove } from "./model";
+import type { BoardItem, BoardLane, BoardMarker, BoardMove } from "./model";
 import { spanOf, stackSpans, type Span } from "./spans";
 
 /**
@@ -20,6 +20,7 @@ export function BoardLanes({
   today,
   target,
   card,
+  markers,
 }: {
   lanes: BoardLane[];
   items: BoardItem[];
@@ -28,6 +29,7 @@ export function BoardLanes({
   // Where a card being moved or stretched would land.
   target: BoardMove | null;
   card: (item: BoardItem, span: Span, top: number) => ReactNode;
+  markers?: BoardMarker[];
 }) {
   return lanes.map((lane) => {
     const placed = items.flatMap((item) => {
@@ -51,6 +53,7 @@ export function BoardLanes({
         geo={geo}
         rows={count}
         today={now}
+        markers={markers}
         guide={here?.offset ?? null}
         guideEnd={here?.end ?? null}
       >

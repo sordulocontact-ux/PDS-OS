@@ -33,6 +33,7 @@ export function DesignStartWays({
   callData,
   started = false,
   startedOn = null,
+  directOnly = false,
 }: {
   projectId: string;
   // The call way chosen (« Départ »), by whom and when; null: to choose.
@@ -41,6 +42,8 @@ export function DesignStartWays({
   started?: boolean;
   // « 28/10 »: when it was started, said on « Reprendre la Conception ».
   startedOn?: string | null;
+  // The responsible créatif: the exchange is the project owner's to create.
+  directOnly?: boolean;
 }) {
   const [pending, start] = useTransition();
   const [chosenWay, setChosenWay] = useState<"direct" | "call" | null>(null);
@@ -92,15 +95,19 @@ export function DesignStartWays({
     <StepSection title={started ? t.changeLegend : t.title}>
       <div aria-busy={pending || undefined}>
         <StartChoices
-          recommended="call"
+          recommended={directOnly ? "direct" : "call"}
           pending={pending ? chosenWay : null}
           choices={[
-            {
-              value: "call",
-              title: t.call.title,
-              body: t.call.body,
-              onChoose: () => choose("call"),
-            },
+            ...(directOnly
+              ? []
+              : [
+                  {
+                    value: "call" as const,
+                    title: t.call.title,
+                    body: t.call.body,
+                    onChoose: () => choose("call"),
+                  },
+                ]),
             started
               ? {
                   value: "direct",

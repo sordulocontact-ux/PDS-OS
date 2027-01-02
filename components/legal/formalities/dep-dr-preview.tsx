@@ -75,36 +75,55 @@ export function DepDrPreview({
       ? t.publisher
       : (fr.legalFormalities.qualities as Record<string, string>)[q] || "—";
 
+  const cell = "py-1.5 pl-3 text-right whitespace-nowrap tabular-nums";
   return (
-    // The shares only, one line per right holder, no card nor title (proto
-    // « Épurée v3 », Sacha 21/12/2026); what DEP and DR are sits behind the
-    // field's ⓘ. The other choice is said only when it changes something.
+    // One line per right holder, the three shares side by side (proto V2,
+    // 02/01/2027). The other choice is said only when it changes something.
     <div className="flex flex-col gap-2">
       {shown.alerts.map((alert, i) => (
         <ToneCallout key={i} tone="warning">
           {alertText(alert, quality)}
         </ToneCallout>
       ))}
-      <ul className="flex flex-col gap-1.5 text-body-sm">
-        {shown.lines.map((line, i) => (
-          <li
-            key={i}
-            className="flex flex-wrap items-baseline justify-between gap-x-4"
-          >
-            <span className="min-w-0 break-words">
-              {line.name}
-              <span className="text-[color:var(--text-tertiary)]">
-                {" · "}
-                {quality(line.quality)}
-              </span>
-            </span>
-            <span className="tabular-nums">
-              {t.columns.dep} {share(line.dep)} · {t.columns.dr}{" "}
-              {share(line.dr)}
-            </span>
-          </li>
-        ))}
-      </ul>
+      <table className="w-full border-collapse text-caption">
+        <thead className="text-muted-foreground">
+          <tr>
+            <th scope="col" className="py-1 text-left font-normal">
+              {t.columns.name}
+            </th>
+            {([t.columns.phono, t.columns.dep, t.columns.dr] as const).map(
+              (label) => (
+                <th
+                  key={label}
+                  scope="col"
+                  className="py-1 pl-3 text-right font-normal"
+                >
+                  {label}
+                </th>
+              ),
+            )}
+          </tr>
+        </thead>
+        <tbody>
+          {shown.lines.map((line, i) => (
+            <tr
+              key={i}
+              className="border-t border-[color:var(--border-hairline)]"
+            >
+              <td className="py-1.5 break-words">
+                {line.name}
+                <span className="text-[color:var(--text-tertiary)]">
+                  {" · "}
+                  {quality(line.quality)}
+                </span>
+              </td>
+              <td className={cell}>{share(line.phono)}</td>
+              <td className={cell}>{share(line.dep)}</td>
+              <td className={cell}>{share(line.dr)}</td>
+            </tr>
+          ))}
+        </tbody>
+      </table>
       {effects.length > 0 && (
         <p className="text-caption text-muted-foreground">
           {t.effectIntro} {effects.join(" ; ")}.

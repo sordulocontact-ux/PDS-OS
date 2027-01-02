@@ -4,6 +4,7 @@
 // le code »). A module not linked to the titles yet reads as neutral. Pure:
 // shared by the server and the client.
 
+import type { AudioState } from "@/lib/catalog/title-rules";
 import type { ContractState } from "@/lib/contracts/types";
 import type { AgreementStatus, DealStage } from "@/lib/deals/types";
 import { projectTitles } from "@/lib/i18n/fr/project-titles";
@@ -37,7 +38,8 @@ export type TitleVersion = {
  */
 export type TitleMasterState =
   | { kind: "none" }
-  | { kind: "todo"; sourced?: boolean }
+  // `audio`: the file the Catalogue already has, its source not confirmed.
+  | { kind: "todo"; sourced?: boolean; audio?: AudioState | null }
   | { kind: "mixed" }
   | { kind: "final"; before: boolean }
   | {
@@ -54,6 +56,7 @@ export function titleMasterState(input: {
   finalInCatalogue: boolean;
   versions: TitleVersion[];
   sourced?: boolean;
+  audio?: AudioState | null;
 }): TitleMasterState {
   if (!input.hasMaster) return { kind: "none" };
   const latest = (stage: TitleVersion["stage"]) =>
@@ -92,7 +95,7 @@ export function titleMasterState(input: {
       decision:
         mix.decision === "changes_requested" ? "changes_requested" : "pending",
     };
-  return { kind: "todo", sourced: input.sourced };
+  return { kind: "todo", sourced: input.sourced, audio: input.audio };
 }
 
 /** The common status a title's Master state reads as (its pill's tone,
@@ -131,6 +134,12 @@ export function titleMixFact(state: TitleMasterState): {
   status: NonNullable<ReturnType<typeof titleMasterStatus>>;
 } | null {
   const t = fr.projectTitles.board.master;
+  // A file is in the Catalogue: said as what it is, never « Son attendu ».
+  if (state.kind === "todo" && !state.sourced && state.audio)
+    return {
+      label: state.audio === "demo" ? t.demo : t.mix,
+      status: "in_progress",
+    };
   if (state.kind === "todo" && state.sourced !== undefined)
     return state.sourced
       ? { label: t.sourceReceived, status: "in_progress" }
@@ -373,3 +382,8 @@ export function titleCounts(titles: Array<Pick<ProjectTitle, "status">>) {
     abandoned: titles.filter((title) => title.status === "abandoned").length,
   };
 }
+
+/** Whether a title has a sound somewhere: an audio file in the Catalogue,
+ * or a version in the project's Master. */
+export const titleHasSound = (state: TitleMasterState) =>
+  state.kind !== "none" && !(state.kind === "todo" && !state.audio);

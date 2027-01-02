@@ -13,25 +13,16 @@ export const sessions = {
     done: "Terminées",
     all: "Toutes",
   },
-  // « Grouper » in the list's tool line (Sacha, 08/12/2026): the rows under
-  // a heading each, by state or by month; none = the flat table.
-  group: {
-    label: "Grouper",
-    none: "Aucun",
-    state: "État",
-    month: "Mois",
-    // A heading of the « État » grouping, in the tabs' words.
-    states: {
-      toReport: "À compléter",
-      ongoing: "En cours",
-      planned: "À venir",
-      done: "Terminées",
-      cancelled: "Annulées",
-    },
-    // The heading of the sessions whose day is not fixed yet.
-    noDate: "Date à fixer",
+  // The filters of a list of sessions (lib/sessions/filters.ts).
+  filters: {
+    inge: "Ingé son",
+    artiste: "Artiste",
+    projet: "Projet",
+    studio: "Studio",
+    all: "Toutes les sessions",
+    empty: "Aucune session ne correspond à ces filtres.",
+    emptyBody: "Retirez un filtre pour en voir plus.",
   },
-  // One fact a column (Sacha, 27/11/2026).
   columns: {
     session: "Séance",
     date: "Date",
@@ -89,7 +80,10 @@ export const sessions = {
     artists: "Artistes",
     artistsPlaceholder: "Choisir des artistes",
     titles: "Titres ou maquettes",
-    titlesPlaceholder: "Choisir des titres",
+    titlesPlaceholder: "Chercher un titre",
+    noTitle: (query: string) => `Aucun titre ne correspond à « ${query} ».`,
+    allTitles: "Tous les titres sont choisis.",
+    removeTitle: (name: string) => `Retirer ${name}`,
     titlesHint: "Leur projet est rattaché tout seul à la session.",
     // A title of a collective not in the Catalogue yet (lot 7): created
     // there under a provisional name when the session is saved.

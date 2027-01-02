@@ -2,7 +2,6 @@
 
 import { Button } from "@/components/ui/button";
 import { MailCard } from "@/components/ui/mail-card";
-import { ToneCallout } from "@/components/ui/tone-callout";
 import { legal } from "@/lib/i18n/fr/legal";
 import { legalForms } from "@/lib/i18n/fr/legal-forms";
 import type { FormRow } from "@/lib/legal/forms/queries";
@@ -38,7 +37,6 @@ export function FicheSend({
   if (!row.canEmail || !row.email)
     return (
       <div className="flex flex-col gap-3 p-3.5">
-        <ToneCallout tone="info">{p.noAddress(row.name)}</ToneCallout>
         <Button
           className="self-start"
           disabled={pending}

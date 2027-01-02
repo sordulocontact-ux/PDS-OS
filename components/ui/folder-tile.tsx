@@ -3,6 +3,7 @@ import type { ComponentType, ReactNode } from "react";
 import { Avatar } from "@/components/ui/avatar";
 import { ViewLink } from "@/components/ui/view-link";
 import { cn } from "@/lib/utils";
+import { initials } from "@/lib/utils/initials";
 
 // The look of a folder tile, shared by the link and the dashed « new » one.
 export const folderTileClass = cn(
@@ -128,11 +129,17 @@ export function RoundFolderRow({ children }: { children: ReactNode }) {
 export function RoundFolderTile({
   href,
   icon: Icon,
+  person = false,
   name,
   meta,
+  alert,
 }: {
   href: string;
   icon: FolderIcon;
+  // What is late in it, in the danger ink under the line.
+  alert?: string;
+  // Someone's folder: their initials in the disc rather than the icon.
+  person?: boolean;
   name: string;
   meta: string;
 }) {
@@ -142,15 +149,26 @@ export function RoundFolderTile({
       className="group flex w-24 min-w-0 flex-col items-center gap-2 rounded-xl p-1 text-center no-underline focus-visible:ring-3 focus-visible:ring-ring/50 focus-visible:outline-none sm:w-28"
     >
       <span className="flex size-16 items-center justify-center rounded-[var(--radius-circle)] border border-[color:var(--border-hairline)] bg-[var(--surface-raised)] text-[color:var(--text-secondary)] [@media(hover:hover)]:group-hover:border-[color:var(--border-hover)] [@media(hover:hover)]:group-hover:text-[color:var(--text-primary)]">
-        <Icon aria-hidden className="size-6" />
+        {person ? (
+          <span aria-hidden className="text-body-md font-medium">
+            {initials(name)}
+          </span>
+        ) : (
+          <Icon aria-hidden className="size-6" />
+        )}
       </span>
       <span className="flex min-w-0 flex-col gap-0.5">
         <span className="text-body-sm font-semibold text-balance [overflow-wrap:anywhere] text-[color:var(--text-primary)]">
           {name}
         </span>
-        <span className="text-body-sm text-[color:var(--text-secondary)] tabular-nums">
+        <span className="text-body-sm text-balance text-[color:var(--text-secondary)] tabular-nums">
           {meta}
         </span>
+        {alert && (
+          <span className="text-body-sm text-[color:var(--tone-danger-fg)] tabular-nums">
+            {alert}
+          </span>
+        )}
       </span>
     </ViewLink>
   );

@@ -1,7 +1,5 @@
 "use client";
 
-import { useState } from "react";
-
 import { NetworkTable } from "@/components/network/network-table";
 import { SearchableList } from "@/components/ui/searchable-list";
 import type { RecordRights } from "@/lib/archive/types";
@@ -21,6 +19,7 @@ export function NetworkList({
   filters,
   empty,
   folders,
+  views,
   searchLabel,
 }: {
   contacts: NetworkContactRow[];
@@ -34,11 +33,12 @@ export function NetworkList({
   // The entry's folders, shown in place of the table while the search is
   // empty: typing searches the whole network (Ibé, 30/11/2026).
   folders?: React.ReactNode;
+  // The segments of a family, before the search.
+  views?: React.ReactNode;
   // Names the search when it differs from the table's (the entry's).
   searchLabel?: string;
 }) {
   const t = fr.network.search;
-  const [typed, setTyped] = useState("");
   return (
     <SearchableList
       items={contacts}
@@ -56,20 +56,17 @@ export function NetworkList({
       noResult={t.noResult}
       filters={filters}
       empty={empty}
-      onQueryChange={folders ? setTyped : undefined}
+      folders={folders}
+      views={views}
     >
-      {(visible) =>
-        folders && !typed ? (
-          folders
-        ) : (
-          <NetworkTable
-            contacts={visible}
-            projects={projects}
-            rights={rights}
-            lists={lists}
-          />
-        )
-      }
+      {(visible) => (
+        <NetworkTable
+          contacts={visible}
+          projects={projects}
+          rights={rights}
+          lists={lists}
+        />
+      )}
     </SearchableList>
   );
 }

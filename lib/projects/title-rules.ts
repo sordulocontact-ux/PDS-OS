@@ -149,3 +149,18 @@ export function handoverTitlesOf(
       guests: titleGuestNames(title.participations),
     }));
 }
+
+export type InvitedTitle = {
+  status: string;
+  participations: ReadonlyArray<{ status: string; artist: { id: string } }>;
+};
+
+/** The artists on a title not abandoned, neither declined nor withdrawn. */
+export const invitedArtistIds = (titles: ReadonlyArray<InvitedTitle>) =>
+  titles
+    .filter((title) => title.status !== "abandoned")
+    .flatMap((title) =>
+      title.participations
+        .filter((p) => p.status !== "declined" && p.status !== "withdrawn")
+        .map((p) => p.artist.id),
+    );

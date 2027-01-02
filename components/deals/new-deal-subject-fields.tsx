@@ -7,14 +7,13 @@ import { cn } from "@/lib/utils";
 
 const fr = { deals };
 
-export type NewDealSubject = "participation" | "project" | "artist";
+export type NewDealSubject = "project" | "artist";
 
 const optionsOf = (list: Record<string, string>) =>
   Object.entries(list).map(([id, label]) => ({ id, label }));
 
 /**
- * What a new deal is about (BIZ 4): a participation of a collective, else a
- * project and/or an artist. Each is searched, then shown as a card with a ✕
+ * What a new deal is about (BIZ 4): a project and/or an artist. Each is searched, then shown as a card with a ✕
  * that takes it back (Sacha 20/11/2026: an optional choice must be
  * removable, like the label or brand above it). For a music deal they are
  * required as the database asks (the direction may name an artist alone, a
@@ -26,49 +25,31 @@ const optionsOf = (list: Record<string, string>) =>
 export function NewDealSubjectFields({
   options,
   music,
-  byParticipation,
   values,
   onChange,
   missing,
 }: {
   options: NewDealOptions;
   music: boolean;
-  byParticipation: boolean;
   values: Record<NewDealSubject, string>;
   onChange: (field: NewDealSubject, value: string) => void;
   missing: string[];
 }) {
   const t = fr.deals.create;
   const projectRequired = music && !options.artistAlone;
-  const artistRequired = music && options.own;
+  // A collective's guests lead the list; its deal names one.
+  const guests = options.projectGuests[values.project];
+  const artistRequired = music && (options.own || Boolean(guests));
+  const artists = optionsOf(options.artists).sort(
+    (a, b) =>
+      Number(guests?.includes(b.id) ?? false) -
+      Number(guests?.includes(a.id) ?? false),
+  );
   const common = {
     noResultLabel: t.noResult,
     allSelectedLabel: t.allSelected,
     removeLabel: t.remove,
   };
-
-  if (byParticipation)
-    return (
-      <div id="new-deal-participation" className="flex flex-col gap-1.5">
-        <SinglePicker
-          {...common}
-          name="participationId"
-          legend={t.participation}
-          required
-          options={optionsOf(options.participations)}
-          selectedId={values.participation || null}
-          onSelect={(id) => onChange("participation", id ?? "")}
-          searchLabel={t.participationSearch}
-          placeholder={t.participationPlaceholder}
-          hint={t.participationHint}
-          error={
-            missing.includes("participation")
-              ? t.required.participation
-              : undefined
-          }
-        />
-      </div>
-    );
 
   const projectError = missing.includes("project")
     ? t.required.project
@@ -101,7 +82,7 @@ export function NewDealSubjectFields({
           name="artistId"
           legend={t.artist}
           required={artistRequired}
-          options={optionsOf(options.artists)}
+          options={artists}
           selectedId={values.artist || null}
           onSelect={(id) => onChange("artist", id ?? "")}
           searchLabel={t.artistSearch}

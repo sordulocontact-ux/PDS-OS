@@ -26,7 +26,12 @@ export async function PitchPoint({
   part: "prepare" | "launch" | "measure";
 }) {
   const a = fiche.activation;
-  const view = await loadPitch(projectId, a.id, action.release.id);
+  // Its own release (a title's listen link), not a collective's single row.
+  const view = await loadPitch(
+    projectId,
+    a.id,
+    action.releaseRowId ?? action.release.id,
+  );
   const today = todayInParis();
   if (part === "prepare")
     return (
@@ -36,7 +41,8 @@ export async function PitchPoint({
         view={view}
         releaseDate={action.release.date}
         editable={
-          fiche.canWrite && (a.status === "to_prepare" || a.status === "blocked")
+          fiche.canWrite &&
+          (a.status === "to_prepare" || a.status === "blocked")
         }
       />
     );

@@ -28,8 +28,9 @@ const t = fr.projectTitles.lines;
  * line a title, read left to right — name, duration, artists, audio, credits
  * — and its the title's name opens its page, and its credits state, while a composer
  * or an author is missing, leads to its credits at the Catalogue (no button
- * in the rows). The real titles first, then the titles still to be
- * named with their proposed guests, apart, then the abandoned ones.
+ * in the rows). The named titles only: those still to be named had nothing
+ * in any column (01/01/2027, « trop chargée »), they are one band with their
+ * count, which opens « Titres »; the abandoned ones are read there.
  * Rendered on the server; every state is computed (title-lines-rules.ts).
  */
 export function TitleLines({
@@ -57,7 +58,6 @@ export function TitleLines({
   }
   const real = lines.filter((l) => l.group === "real");
   const toName = lines.filter((l) => l.group === "to_name");
-  const abandoned = lines.filter((l) => l.group === "abandoned");
   const row = (line: TitleLine) => (
     <TitleLineRow
       key={line.id}
@@ -66,20 +66,6 @@ export function TitleLines({
       mainArtist={mainArtist}
     />
   );
-  const group = (label: string, list: TitleLine[]) =>
-    list.length > 0 && (
-      <>
-        <DataTableGroupRow columns={5}>
-          <span className="text-[length:var(--type-body-md)] font-semibold">
-            {label}
-            <span className="ml-1.5 font-medium text-[color:var(--text-tertiary)]">
-              {list.length}
-            </span>
-          </span>
-        </DataTableGroupRow>
-        {list.map(row)}
-      </>
-    );
   return (
     <DataTable>
       <DataTableHeader>
@@ -101,8 +87,19 @@ export function TitleLines({
       </DataTableHeader>
       <DataTableBody>
         {real.map(row)}
-        {group(t.toName, toName)}
-        {group(fr.projectTitles.board.abandonedGroup, abandoned)}
+        {toName.length > 0 && (
+          <DataTableGroupRow columns={5}>
+            <ViewLink
+              href={routes.projectTracks(projectId)}
+              className="text-[length:var(--type-body-md)] font-semibold outline-offset-2 hover:underline focus-visible:outline-2 focus-visible:outline-[color:var(--focus-ring)]"
+            >
+              {t.toName}
+              <span className="ml-1.5 font-medium text-[color:var(--text-tertiary)]">
+                {toName.length}
+              </span>
+            </ViewLink>
+          </DataTableGroupRow>
+        )}
       </DataTableBody>
     </DataTable>
   );

@@ -19,12 +19,15 @@ export function SessionFormButton({
   session = null,
   artistId,
   projectId,
+  engineer,
   size = "lg",
   variant = "default",
 }: {
   session?: StudioSession | null;
   artistId?: string;
   projectId?: string;
+  // Opened from an engineer's folder: already written.
+  engineer?: string;
   size?: "lg" | "sm";
   variant?: "default" | "outline";
 }) {
@@ -45,6 +48,7 @@ export function SessionFormButton({
           session={session}
           defaultArtistIds={artistId ? [artistId] : []}
           defaultProjectIds={projectId ? [projectId] : []}
+          defaults={engineer ? { engineer } : undefined}
           onDone={close}
         />
       )}

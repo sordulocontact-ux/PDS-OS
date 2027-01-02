@@ -1,5 +1,7 @@
 // Fiches de renseignements (ticket Juridique 02): the public page an outside
 // person fills, and the project's page that prepares and follows them.
+import { de } from "@/lib/utils/french";
+
 export const legalForms = {
   public: {
     title: "Fiche de renseignements",
@@ -278,7 +280,7 @@ export const legalForms = {
     notInNetwork: (name: string) =>
       `${name} est en featuring : ajoutez cette personne au Réseau, reliée à sa fiche artiste, avant de lui envoyer une fiche.`,
     newLink: "Nouveau lien",
-    linkTitle: (name: string) => `Lien de la fiche de ${name}`,
+    linkTitle: (name: string) => `Lien de la fiche ${de(name)}`,
     linkBody:
       "Copiez ce lien et envoyez-le à la personne. Il ne sera plus affiché : en cas de perte, créez-en un nouveau (l'ancien ne marchera plus). Il expire dans 30 jours.",
     copy: "Copier le lien",
@@ -367,7 +369,7 @@ export const legalForms = {
     remind: "Relancer",
     // The private link's card (Figma PDS OS, node 229:2257).
     // The card says whose answer it waits for; the pill, where the link is.
-    linkOf: (name: string) => `Confirmation de ${name}`,
+    linkOf: (name: string) => `Confirmation ${de(name)}`,
     linkState: {
       opened: "Lien ouvert",
       sent: "Lien envoyé",
@@ -380,11 +382,11 @@ export const legalForms = {
       who ? `Envoyé par ${who} le ${at}` : `Envoyé le ${at}`,
     openedOn: (at: string) => `Ouvert le ${at}`,
     waitingFor: (name: string) =>
-      `En attente de ${name} (lien privé) : remplir sa fiche de renseignements.`,
+      `En attente ${de(name)} (lien privé) : remplir sa fiche de renseignements.`,
     noLink:
       "Le lien n'est plus affichable : créez-en un nouveau pour le lui renvoyer.",
     answers: "Voir les réponses",
-    answersTitle: (name: string) => `Fiche de ${name}`,
+    answersTitle: (name: string) => `Fiche ${de(name)}`,
     roles: "Rôles",
     person: "Personne (gardé dans le Réseau)",
     contribution: "Sur ce projet",

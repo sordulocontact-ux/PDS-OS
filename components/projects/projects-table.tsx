@@ -80,11 +80,11 @@ export function ProjectsTable({
         <DataTableHead icon="artist" hideBelow="md">
           {t.columns.artist}
         </DataTableHead>
+        <DataTableHead icon="kind" hideBelow="lg">
+          {t.columns.type}
+        </DataTableHead>
         <DataTableHead icon="person" hideBelow="xl">
           {t.columns.responsible}
-        </DataTableHead>
-        <DataTableHead icon="kind" hideBelow="2xl">
-          {t.columns.type}
         </DataTableHead>
         <DataTableHead icon="date" hideBelow="sm">
           {t.columns.due}
@@ -95,7 +95,7 @@ export function ProjectsTable({
             {t.columns.step}
           </DataTableHead>
         )}
-        <DataTableHead icon="priority" hideBelow="lg" fill>
+        <DataTableHead icon="priority" hideBelow="2xl" fill>
           {t.columns.priority}
         </DataTableHead>
         {withActions && <DataTableActionsHead label={fr.records.menu.column} />}
@@ -127,14 +127,14 @@ export function ProjectsTable({
                 </span>
               </DataTableCell>
               <DataTableCell hideBelow="md">{EMPTY_CELL}</DataTableCell>
-              <DataTableCell hideBelow="xl">{EMPTY_CELL}</DataTableCell>
-              <DataTableCell hideBelow="2xl">
+              <DataTableCell hideBelow="lg">
                 {draft.kind ? (
                   <ProjectKindBadge kind={draft.kind} />
                 ) : (
                   EMPTY_CELL
                 )}
               </DataTableCell>
+              <DataTableCell hideBelow="xl">{EMPTY_CELL}</DataTableCell>
               <DataTableCell
                 hideBelow="sm"
                 className="text-[color:var(--text-secondary)]"
@@ -149,7 +149,7 @@ export function ProjectsTable({
               {withStep && (
                 <DataTableCell hideBelow="lg">{EMPTY_CELL}</DataTableCell>
               )}
-              <DataTableCell hideBelow="lg" fill>
+              <DataTableCell hideBelow="2xl" fill>
                 {EMPTY_CELL}
               </DataTableCell>
               {withActions && (
@@ -198,18 +198,15 @@ export function ProjectsTable({
                   EMPTY_CELL
                 )}
               </DataTableCell>
+              <DataTableCell hideBelow="lg">
+                <ProjectKindBadge kind={project} />
+              </DataTableCell>
               <DataTableCell hideBelow="xl">
                 {project.responsibleName ? (
                   <DataTableText>{project.responsibleName}</DataTableText>
                 ) : (
                   EMPTY_CELL
                 )}
-              </DataTableCell>
-              <DataTableCell hideBelow="2xl">
-                <ProjectKindBadge
-                  kind={project}
-                  collective={project.collective}
-                />
               </DataTableCell>
               <DataTableCell
                 hideBelow="sm"
@@ -233,7 +230,7 @@ export function ProjectsTable({
                   <ProjectStepCell project={project} />
                 </DataTableCell>
               )}
-              <DataTableCell hideBelow="lg" fill>
+              <DataTableCell hideBelow="2xl" fill>
                 {project.priority ? (
                   <StatusBadge
                     tone={projectPriorityTone[project.priority]}

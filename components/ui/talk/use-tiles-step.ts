@@ -19,8 +19,9 @@ type Local = {
 
 /**
  * One question's screen in tiles (proto brief-questions, version 10): the
- * same answers offered as the panel's rows (`panelModel`), a tile kept
- * until « Continuer » (the current answer already chosen), the pencil tile
+ * same answers offered as the panel's rows (`panelModel`), a single choice
+ * recorded as soon as its tile is touched (the current one already marked),
+ * the pencil tile
  * that opens one's own answer under the tiles — or the field alone when
  * there is nothing to choose (a date never said, an amount, a sentence).
  * A step of the question (the measure, the deadline) and a box to check
@@ -53,9 +54,11 @@ export function useTilesStep(talk: Talk, q: TalkQuestion, w: TalkWords) {
   const missing = q.required ? w.tiles.required : w.tiles.choose;
 
   const choose = (row: PanelRowModel) => {
-    if (row.act.type === "answer" || row.act.type === "keep")
-      return set({ selected: row.key, open: false });
-    talk.setError(null);
+    // A single choice is taken as soon as it is touched (02/01/2027).
+    if (row.act.type === "answer" || row.act.type === "keep") {
+      if (talk.busy) return;
+      set({ selected: row.key, open: false });
+    } else talk.setError(null);
     talk.act(q, row.act, w.errors.pick);
   };
 

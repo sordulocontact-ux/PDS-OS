@@ -71,9 +71,14 @@ export async function RoundStep({
       </div>
     );
   const sent = link !== null || Boolean(inHouse?.assignedAt);
-  const noStems = view.titles.filter((x) => x.stems === 0).map((x) => x.title);
+  // A title without its source is not in the package: it follows.
+  const awaitedSources = view.titles.filter((x) => !x.source);
+  const noStems = view.titles
+    .filter((x) => x.source && x.stems === 0)
+    .map((x) => x.title);
   const sameEngineer =
-    stage === "mastering" && view.brief?.masteringSameEngineer === true;
+    stage === "mastering" &&
+    (view.brief?.masteringSameEngineer === true || view.reusesMixLink);
   const { blockers } = round;
   // Every title has its final version: the step shows it, the rate, link
   // and thread wait in the anchored frame (Ibé, 04/11/2026: « que
@@ -193,6 +198,19 @@ export async function RoundStep({
           links={round.missingElsewhere.map((x) => ({
             key: x.id,
             href: `${masterStepHref(view.projectId, stage)}?titre=${x.id}`,
+            label: t.send.openTitle(x.title),
+          }))}
+        />
+      )}
+
+      {sent && awaitedSources.length > 0 && (
+        <TitlesCallout
+          text={(stage === "mix" ? t.send.awaitedSources : t.send.awaitedMixes)(
+            awaitedSources.map((x) => x.title),
+          )}
+          links={awaitedSources.map((x) => ({
+            key: x.id,
+            href: `${masterStepHref(view.projectId, stage === "mix" ? "source" : "mix")}?titre=${x.id}`,
             label: t.send.openTitle(x.title),
           }))}
         />

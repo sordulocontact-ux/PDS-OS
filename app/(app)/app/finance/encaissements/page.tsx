@@ -141,26 +141,24 @@ export default async function FinanceIncomesPage({
             organizationId={access.organizationId ?? ""}
             ownerId={access.personId}
             empty={<EmptyNote>{v.emptyView}</EmptyNote>}
-            filters={
-              <>
-                <SegmentedLinks
-                  label={v.views.label}
-                  options={VIEWS.map((key) => ({
-                    key,
-                    href: `${routes.financeIncomes}?vue=${key}`,
-                    label: (
-                      <>
-                        {labels[key]}
-                        <span className="text-[color:var(--text-tertiary)] tabular-nums">
-                          {lists[key].length}
-                        </span>
-                      </>
-                    ),
-                    current: view === key,
-                  }))}
-                />
-                {add}
-              </>
+            action={add}
+            views={
+              <SegmentedLinks
+                label={v.views.label}
+                options={VIEWS.map((key) => ({
+                  key,
+                  href: `${routes.financeIncomes}?vue=${key}`,
+                  label: (
+                    <>
+                      {labels[key]}
+                      <span className="text-[color:var(--text-tertiary)] tabular-nums">
+                        {lists[key].length}
+                      </span>
+                    </>
+                  ),
+                  current: view === key,
+                }))}
+              />
             }
           />
         </>

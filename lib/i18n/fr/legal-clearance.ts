@@ -1,5 +1,7 @@
 // Autorisations d'utilisation d'une œuvre existante (ticket Juridique 05, JUR-09): the clearance of an element taken
 // from an existing work, from the qualification of its usage to the proof.
+import { de } from "@/lib/utils/french";
+
 export const legalClearance = {
   statuses: {
     to_investigate: "À instruire",
@@ -185,7 +187,7 @@ export const legalClearance = {
     element: "Ce qui est repris",
     work: "Œuvre existante",
     usage: "Usage",
-    holder: (right: string) => `Ayant droit de ${right}`,
+    holder: (right: string) => `Ayant droit ${de(right)}`,
     noHolder: "À identifier",
     linked: (name: string) => `${name} est dans le Réseau`,
     rightsTitle: (n: number) =>
@@ -260,6 +262,7 @@ export const legalClearance = {
         "Déposez ici le contrat signé et sa preuve : ils sont rangés dans le contrat.",
       signedSlot: "Contrat signé",
       evidenceSlot: "Preuve de signature",
+      evidenceRequired: "Ajoutez la preuve de signature.",
       slotHint: "Glissez un fichier ou cliquez",
       evidenceHint: "E-mail de retour, certificat, accusé",
       uploading: "Envoi…",
@@ -328,9 +331,9 @@ export const legalClearance = {
     sending: "Envoi…",
     subject: (taken: string) => `Demande d'autorisation · ${taken}`,
     toPending: "L'ayant droit choisi ci-dessus",
-    addressOf: (name: string) => `Adresse e-mail de ${name}`,
+    addressOf: (name: string) => `Adresse e-mail ${de(name)}`,
     addressMissing: "Écrivez son adresse e-mail.",
-    addressPlaceholder: (name: string) => `Adresse e-mail de ${name}`,
+    addressPlaceholder: (name: string) => `Adresse e-mail ${de(name)}`,
     addressSaved: "Gardée dans sa fiche du Réseau à l'envoi",
     openMail: "Ouvrir dans ma messagerie",
     requestTemplate: (element: string, work: string, title: string | null) =>
@@ -365,7 +368,7 @@ export const legalClearance = {
     replyLabel: "Leur réponse",
     // A reply filed from PO's mailbox (cron), put in « Leur réponse ».
     replyReceived: (from: string, at: string) =>
-      `Reçue par e-mail de ${from}, le ${at}.`,
+      `Reçue par e-mail ${de(from)}, le ${at}.`,
     replyEmpty: "(Message sans texte)",
     replyAttachments: (names: string) => `Pièces jointes : ${names}`,
     replyPlaceholder: "Collez leur e-mail ou leur message",

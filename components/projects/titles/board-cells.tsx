@@ -1,5 +1,6 @@
 import type { ReactNode } from "react";
 
+import { IconDisc } from "@/components/icons";
 import {
   isUnnamed,
   titleHrefOf,
@@ -8,6 +9,7 @@ import {
 } from "@/components/projects/titles/board-rows";
 import { releaseValueOf } from "@/components/projects/titles/recap-edits-words";
 import { LinkedPill, muted } from "@/components/projects/titles/recap-facts";
+import { Button } from "@/components/ui/button";
 import { EMPTY_CELL } from "@/components/ui/data-table";
 import { ViewLink } from "@/components/ui/view-link";
 import { projectTitles } from "@/lib/i18n/fr/project-titles";
@@ -49,21 +51,42 @@ export function TitleCell({
   row,
   projectId,
   links,
+  onAttach,
 }: {
   row: BoardRow;
   projectId: string;
   links: BoardLinks;
+  onAttach?: (row: BoardRow) => void;
 }) {
   const label = row.title.recap.label;
   const ink = isUnnamed(row.title)
     ? "text-[color:var(--text-tertiary)]"
     : "text-[color:var(--text-primary)]";
   const href = titleHrefOf(projectId, row.title, links);
-  if (!href) return <Text className={ink}>{label}</Text>;
-  return (
+  const name = !href ? (
+    <Text className={ink}>{label}</Text>
+  ) : (
     <ViewLink href={href} className={cn(NAME_LINK, ink)}>
       {label}
     </ViewLink>
+  );
+  if (!onAttach || row.title.master || !isUnnamed(row.title)) return name;
+  const attach = fr.projectTitles.catalogAttach.action;
+  return (
+    <span className="flex min-w-0 items-center gap-1">
+      <span className="min-w-0">{name}</span>
+      <Button
+        type="button"
+        variant="ghost"
+        size="icon-sm"
+        className="relative z-10 shrink-0"
+        aria-label={`${attach} : ${label}`}
+        title={attach}
+        onClick={() => onAttach(row)}
+      >
+        <IconDisc aria-hidden />
+      </Button>
+    </span>
   );
 }
 

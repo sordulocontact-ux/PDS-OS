@@ -3,7 +3,7 @@
 -- business manager's rule stays (none when there are several); a member who does not negotiate
 -- is refused. Run with `supabase test db`.
 begin;
-select plan(6);
+select plan(8);
 
 create function pg_temp.new_user(p_email text) returns uuid language plpgsql as $$
 declare v_id uuid := gen_random_uuid();
@@ -48,9 +48,9 @@ grant execute on function pg_temp.tag() to authenticated;
 
 insert into public.artists (organization_id, name, relation)
 select pg_temp.id_of('org'), v.label || ' ' || pg_temp.tag(), 'collaboration'
-  from (values ('PDS'), ('Nadia'), ('Lou')) as v (label);
+  from (values ('PDS'), ('Nadia'), ('Lou'), ('Kim')) as v (label);
 insert into ids select v.name, a.id
-  from (values ('pds', 'PDS'), ('nadia', 'Nadia'), ('lou', 'Lou')) as v (name, label)
+  from (values ('pds', 'PDS'), ('nadia', 'Nadia'), ('lou', 'Lou'), ('kim', 'Kim')) as v (name, label)
   join public.artists a on a.name = v.label || ' ' || pg_temp.tag();
 
 create function pg_temp.collective(p_name text, p_negotiator uuid) returns uuid language sql as $$
@@ -94,6 +94,20 @@ select pg_temp.act_as(pg_temp.id_of('director'));
 select throws_ok($$ select pg_temp.collective('Refus', pg_temp.id_of('owner_person')) $$,
   '22023', 'assignee_cannot_negotiate', 'a member who does not negotiate is refused');
 reset role;
+
+-- 5. A guest added later: the negotiator of the project's other deals, told.
+delete from public.notifications where project_id = pg_temp.id_of('c1');
+insert into public.title_participations (organization_id, project_id, title_id, artist_id, status)
+select organization_id, project_id, title_id, pg_temp.id_of('kim'), 'proposed'
+  from public.title_participations
+ where project_id = pg_temp.id_of('c1') limit 1;
+select is((select assignee_person_id from public.deals
+            where project_id = pg_temp.id_of('c1') and artist_id = pg_temp.id_of('kim')),
+  pg_temp.id_of('dev_person'), 'a guest added later gets the project''s negotiator');
+select is((select count(*)::int from public.notifications
+            where recipient_person_id = pg_temp.id_of('dev_person') and kind = 'deals_transmitted'
+              and project_id = pg_temp.id_of('c1')),
+  1, 'he is told of it');
 
 select * from finish();
 rollback;

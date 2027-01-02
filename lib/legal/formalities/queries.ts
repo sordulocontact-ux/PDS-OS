@@ -16,6 +16,7 @@ import type {
 } from "@/lib/legal/formalities/types";
 import { exactShare, unitsOf } from "@/lib/legal/splits/shares";
 import { legalClearanceRows } from "@/lib/legal/shared-rows";
+import { houseArtistId } from "@/lib/projects/collective-rules";
 import { createClient } from "@/lib/supabase/server";
 
 // The SACEM 725 formality of each title of a project (ticket Juridique 06),
@@ -50,6 +51,8 @@ export async function loadFormalities(
     release,
     distribution,
     splits,
+    guests,
+    organization,
   ] = await Promise.all([
     supabase
       .from("masters")
@@ -108,6 +111,21 @@ export async function loadFormalities(
       .eq("project_id", project.id)
       .maybeSingle(),
     confirmedSplits(supabase, masterIds),
+    // A collective's guests are performers of their title too, credited in
+    // the Catalogue or not yet.
+    supabase
+      .from("title_participations")
+      .select(
+        "artist:artists!title_participations_artist_same_org(name), title:project_titles!title_participations_title(master_id)",
+      )
+      .eq("project_id", project.id)
+      .not("status", "in", "(declined,withdrawn)"),
+    // Its name tells the house artist (the label) from the others.
+    supabase
+      .from("organizations")
+      .select("name")
+      .eq("id", access.organizationId ?? "")
+      .maybeSingle(),
   ]);
   // The publishers of a title: those of its confirmed split when it names
   // any (PDS Éditions among them, JUR-03), else those of the title's own
@@ -216,11 +234,25 @@ export async function loadFormalities(
         durationSeconds: master?.duration_seconds ?? null,
         audioState: master?.audio_state ?? null,
         iswc: master?.iswc ?? null,
-        performers: (performers.data ?? [])
-          .filter((p) => p.master_id === m.id)
-          .flatMap((p) => (p.artist?.name ? [p.artist.name] : [])),
+        performers: [
+          ...new Set([
+            ...(performers.data ?? [])
+              .filter((p) => p.master_id === m.id)
+              .flatMap((p) => (p.artist?.name ? [p.artist.name] : [])),
+            ...(guests.data ?? [])
+              .filter((g) => g.title?.master_id === m.id)
+              .flatMap((g) => (g.artist?.name ? [g.artist.name] : [])),
+          ]),
+        ],
         mainArtists: (performers.data ?? [])
           .filter((p) => p.master_id === m.id && p.role === "main")
+          // The label as main artist (a PDS Mic single) writes nothing and
+          // signs nothing: never a participant of the bulletin.
+          .filter(
+            (p) =>
+              !p.artist ||
+              !houseArtistId([p.artist], organization.data?.name ?? null),
+          )
           .flatMap((p) => {
             if (!p.artist?.name) return [];
             const contactId = artistContact(p);

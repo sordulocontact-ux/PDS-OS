@@ -1,35 +1,44 @@
 import { notFound } from "next/navigation";
 
 import { FormMessage } from "@/components/auth/form-message";
-import { BudgetByFamily } from "@/components/budget/budget-by-family";
-import { BudgetLines } from "@/components/budget/budget-lines";
-import { BudgetSummary } from "@/components/budget/budget-summary";
+import {
+  BreakdownActions,
+  ProjectBreakdown,
+} from "@/components/budget/breakdown/project-breakdown";
+import { breakdownState } from "@/components/budget/breakdown/breakdown-status";
 import { ProjectEnvelopeShare } from "@/components/budget/envelope/project-envelope-share";
 import { PayList } from "@/components/invoices/pay-list";
+import { ProjectHeader } from "@/components/projects/project-header";
+import { can } from "@/lib/auth/access";
 import { requireApproved } from "@/lib/auth/dal";
+import { loadBreakdown } from "@/lib/budget/breakdown-queries";
 import { loadProjectEnvelopeShare } from "@/lib/budget/envelope-queries";
 import { loadBudget } from "@/lib/budget/queries";
-import { budgetTotals } from "@/lib/budget/types";
-import { fr } from "@/lib/i18n/fr";
+import { budget as t } from "@/lib/i18n/fr/budget";
 import { loadProjectInvoices } from "@/lib/invoices/queries";
-import { canSeeProjectBudget } from "@/lib/projects/edit-access";
+import {
+  canEditProject,
+  canSeeProjectBudget,
+} from "@/lib/projects/edit-access";
 import { requireLaunchedProject } from "@/lib/projects/queries";
 import { allInOrder } from "@/lib/utils/parallel";
 
-export const metadata = { title: fr.budget.title };
+export const metadata = { title: t.title };
 
-// Envelope and spending of a launched project. Totals are computed by code
-// from the lines; only the owner writes, the owner and the direction read
-// (RLS, can_read_project_budget): no page for anyone else.
+// The budget of a launched project, cut into categories and lines (Ibé,
+// 21/12/2026). Totals are computed by code from the lines; only the owner
+// writes, the owner and the direction read (RLS, can_read_project_budget):
+// no page for anyone else.
 export default async function ProjectBudgetPage({
   params,
 }: PageProps<"/app/projects/[projectId]/budget">) {
   const { projectId } = await params;
-  const [access, project, { error, lines, levers, deliverables }] =
+  const [access, project, { error, lines, levers, deliverables }, cut] =
     await allInOrder([
       requireApproved(),
       requireLaunchedProject(projectId),
       loadBudget(projectId),
+      loadBreakdown(projectId),
     ]);
   if (!canSeeProjectBudget(access, project)) notFound();
   // « À payer », for the direction: the invoices received and not paid;
@@ -38,28 +47,48 @@ export default async function ProjectBudgetPage({
     loadProjectInvoices(projectId, project.ownerPersonId),
     loadProjectEnvelopeShare(projectId),
   ]);
-  const t = fr.budget;
+
+  const isOwner = canEditProject(access, project);
 
   return (
     // A column, not a grid: a grid track grows to the tab bar's min-content
     // and the page scrolled sideways at 390 px (recette 19/10).
     <div className="flex min-w-0 flex-col gap-6">
-      {error && <FormMessage kind="error">{t.loadError}</FormMessage>}
-      <PayList projectId={projectId} view={invoices} />
-      <BudgetSummary
-        envelopeCents={project.budgetCents}
-        totals={budgetTotals(lines, project.budgetCents)}
+      <ProjectHeader
+        projectId={projectId}
+        facts={[]}
+        status={breakdownState(cut.review, lines)}
+        actions={
+          <BreakdownActions
+            projectId={projectId}
+            budgetCents={project.budgetCents}
+            parts={cut.parts}
+            lines={lines}
+            review={cut.review}
+            isOwner={isOwner}
+            canDecide={
+              can(access, "validate") &&
+              cut.review.submittedBy !== access.personId
+            }
+          />
+        }
       />
+      {(error || cut.error) && (
+        <FormMessage kind="error">{t.loadError}</FormMessage>
+      )}
+      <PayList projectId={projectId} view={invoices} />
       <ProjectEnvelopeShare share={share} />
-      <BudgetLines
-        target={{ kind: "project", id: projectId }}
+      <ProjectBreakdown
+        projectId={projectId}
+        budgetCents={project.budgetCents}
+        parts={cut.parts}
         lines={lines}
+        review={cut.review}
         levers={levers}
         deliverables={deliverables}
         organizationId={access.organizationId}
+        isOwner={isOwner}
       />
-      {/* What each poste adds up to (retour du 09/11/2026). */}
-      <BudgetByFamily lines={lines} />
     </div>
   );
 }

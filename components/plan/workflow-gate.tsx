@@ -41,7 +41,7 @@ export async function WorkflowGate({
     workflow === "distribution" &&
     !applicableWorkflows({
       type: project.type,
-      masterCount: project.masters.length,
+      masterCount: project.masters.length + project.emptyTitles,
       collective: project.collective,
     }).includes("distribution")
   )

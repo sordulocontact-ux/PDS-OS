@@ -35,7 +35,7 @@ export const projectShell = {
     },
   },
   // The overview (retour d'Akili du 05/11/2026, proto validated by Sacha
-  // 10/11): one title per zone, no state pills, the Cadrage's deliverable.
+  // 10/11): one title per zone, no state pills.
   overview: {
     info: "Informations",
     infoTitle: "Informations du projet",
@@ -62,13 +62,6 @@ export const projectShell = {
       state: { done: "fait", current: "en cours", later: "à venir" },
       steps: (done: number, total: number) =>
         `${done} étape${done > 1 ? "s" : ""} faite${done > 1 ? "s" : ""} sur ${total}`,
-    },
-    deliverable: {
-      label: "Livrable du cadrage",
-      locked:
-        "Il se rédige à partir des 6 dimensions, puis la direction le valide. C'est la référence du Plan du projet.",
-      open: "Ouvrir le Brief",
-      mine: (todo: string) => `À vous : ${todo}.`,
     },
   },
   // The project's image (lib/projects/cover-rules.ts).

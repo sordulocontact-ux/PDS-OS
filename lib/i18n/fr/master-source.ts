@@ -78,8 +78,7 @@ export const masterSource = {
     version: "Choisissez la version de départ du mix.",
     vocals: "Dites si les voix de cette version sont définitives.",
     plan: "Choisissez : attendre les voix définitives, ou anticiper avec une version de travail.",
-    reason:
-      "Dites pourquoi ce mix est le bon : c'est ce que l'historique gardera.",
+    reason: "Texte trop long.",
     choice: "Choisissez : utiliser ce mix, ou refaire un mixage.",
     failed: "La source n'a pas pu être enregistrée. Réessayez.",
     forbidden: "Seul le responsable du projet confirme la source.",

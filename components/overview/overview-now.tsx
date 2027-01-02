@@ -25,17 +25,21 @@ const caption =
  * then reads as « Aussi à vous ». « Tout ce qui vous concerne est fait »
  * only once the workflows are `finished`, else « Rien à faire pour vous »
  * (Sacha, same day: a title waiting for its master is not « fait »).
+ * `showPlace` false: « Cadrage › Démarrer » left out, the progression beside
+ * already says it (the due date stays).
  */
 export function OverviewNow({
   mine,
   waiting,
   lead,
   finished,
+  showPlace = true,
 }: {
   mine: NowItem[];
   waiting: NowItem[];
   lead?: { todo: string; gesture: React.ReactNode } | null;
   finished: boolean;
+  showPlace?: boolean;
 }) {
   const t = fr.projectShell.overview.now;
   if (lead)
@@ -53,24 +57,19 @@ export function OverviewNow({
   const place = (item: NowItem) =>
     [item.place, item.step.title].filter(Boolean).join(" › ");
   const where = first ?? awaited;
+  const eyebrow = [
+    where && showPlace ? place(where) : null,
+    first?.step.due
+      ? fr.journey.now.due(formatShortDay(first.step.due, { bare: true }))
+      : null,
+  ]
+    .filter(Boolean)
+    .join(" · ");
 
   return (
     <ContentCard title={t.label} quietTitle className="gap-5 p-6">
       <div className="flex flex-col gap-2">
-        {where && (
-          <p className={caption}>
-            {[
-              place(where),
-              first?.step.due
-                ? fr.journey.now.due(
-                    formatShortDay(first.step.due, { bare: true }),
-                  )
-                : null,
-            ]
-              .filter(Boolean)
-              .join(" · ")}
-          </p>
-        )}
+        {eyebrow && <p className={caption}>{eyebrow}</p>}
         <h3 className="text-[length:var(--type-display-sm)] leading-[var(--type-display-sm-lh)] font-semibold tracking-[var(--type-display-tracking)] text-balance">
           {first
             ? first.step.actor?.todo

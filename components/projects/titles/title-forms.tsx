@@ -46,6 +46,8 @@ const NO_MASTER = "none";
 export type ArtistChoices = {
   options: Record<string, string>;
   mainArtistId: string | null;
+  // Master id → the artists credited on it.
+  credits?: Record<string, string[]>;
 };
 
 /** « Ajouter un titre »: a working title or none (« Titre 3 (à nommer) »),
@@ -125,6 +127,7 @@ export function AttachCatalogTitleForm({
   masterOptions,
   onDone,
   inline = false,
+  first,
 }: {
   projectId: string;
   titleId: string;
@@ -133,9 +136,18 @@ export function AttachCatalogTitleForm({
   // In a page (the Juridique's « Rattacher au Catalogue »), not a dialog:
   // the main button alone, nothing to cancel, the field at a form's width.
   inline?: boolean;
+  // The title's guests: their titles lead the list.
+  first?: { artistIds: string[]; credits: Record<string, string[]> };
 }) {
   const t = fr.projectTitles;
   const [masterId, setMasterId] = useState("");
+  const theirs = (id: string) =>
+    (first?.credits[id] ?? []).some((a) => first?.artistIds.includes(a));
+  const ordered = Object.fromEntries(
+    Object.entries(masterOptions).sort(
+      ([a], [b]) => Number(theirs(b)) - Number(theirs(a)),
+    ),
+  );
   const [missing, setMissing] = useState(false);
   const { pending, error, run } = useWriteSubmit(onDone, t.catalogAttach.done);
   return (
@@ -161,7 +173,7 @@ export function AttachCatalogTitleForm({
           <SearchSelect
             id={`attach-master-${titleId}`}
             label={t.add.master}
-            options={masterOptions}
+            options={ordered}
             value={masterId}
             onChange={(value) => {
               setMasterId(value);

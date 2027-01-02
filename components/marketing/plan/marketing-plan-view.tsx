@@ -1,6 +1,6 @@
 import { IconLock } from "nucleo-sharp-essential";
 
-import type { BoardItem } from "@/components/ui/planche/model";
+import type { BoardItem, BoardLane } from "@/components/ui/planche/model";
 import { routes } from "@/lib/auth/redirects";
 import { marketingActions } from "@/lib/i18n/fr/marketing-actions";
 import { actionState } from "@/lib/marketing/actions/href";
@@ -14,6 +14,32 @@ import { PlanLine } from "./plan-line";
 
 const t = marketingActions;
 const laneKey = (id: string | null) => id ?? "project";
+const titleKey = (id: string) => `title:${id}`;
+
+/** The rows of the Planche: the releases, then in a collective one row per
+ * title pushed, in the titles' order (no day: it is the show's). */
+function lanesOf(plan: MarketingPlan): BoardLane[] {
+  const pushed = new Map(
+    plan.actions.flatMap((a) =>
+      a.title ? [[a.title.id, { title: a.title, date: a.release.date }]] : [],
+    ),
+  );
+  return [
+    ...plan.releases.map((r) => ({
+      key: laneKey(r.id),
+      name: r.name,
+      date: r.date,
+    })),
+    ...[...pushed.values()]
+      .sort((a, b) => a.title.position - b.title.position)
+      .map(({ title, date }) => ({
+        key: titleKey(title.id),
+        name: title.artist ? `${title.name} · ${title.artist}` : title.name,
+        date,
+        hideDate: true,
+      })),
+  ];
+}
 
 /** A card's identity: the piece the action is read from, and its id (an
  * action is a Brief line, a Conception deliverable, a lever or an
@@ -48,16 +74,12 @@ export function MarketingPlanView({
   view?: BoardView | null;
 }) {
   const { project, today, actions } = plan;
-  const lanes = plan.releases.map((r) => ({
-    key: laneKey(r.id),
-    name: r.name,
-    date: r.date,
-  }));
+  const lanes = lanesOf(plan);
   const items: BoardItem[] = actions.map((a) => ({
     key: actionKey(a),
     name: a.name,
     type: plancheTypeOf(a.type),
-    lane: laneKey(a.release.id),
+    lane: a.title ? titleKey(a.title.id) : laneKey(a.release.id),
     offset: a.offsetDays,
     // Its sort by its shape, a period to its end (12/12/2026).
     timing: a.timing,
@@ -71,14 +93,18 @@ export function MarketingPlanView({
   // What a move writes: the Brief's deliverable, else its one lever
   // (move_marketing_action); nothing for an activation alone.
   const refs: Record<string, ActionRef | null> = Object.fromEntries(
-    actions.map((a) => [
-      actionKey(a),
-      a.refs.strategyDeliverableId
+    actions.map((a) => {
+      const ref = a.refs.strategyDeliverableId
         ? { kind: "deliverable" as const, id: a.refs.strategyDeliverableId }
         : a.refs.leverIds.length === 1
           ? { kind: "lever" as const, id: a.refs.leverIds[0] }
-          : null,
-    ]),
+          : null;
+      // A collective's card stays in its row: moved, it keeps its release.
+      return [
+        actionKey(a),
+        ref && plan.collective ? { ...ref, releaseId: a.releaseRowId } : ref,
+      ];
+    }),
   );
   return (
     <div className="flex min-w-0 flex-col gap-3">
@@ -109,6 +135,8 @@ export function MarketingPlanView({
             today={today}
             view={view}
             canMove={plan.canMove}
+            collective={plan.collective}
+            titles={plan.titles}
           />
         </div>
       )}

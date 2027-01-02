@@ -1228,3 +1228,26 @@ projet → Transmettre**. Elle reste légère : ce n'est pas un Cadrage avant le
   projets) ; plusieurs DC par projet. Un DC ne voit que les projets de son équipe créative.
 - Un compte s'inscrit **sans poste** ; c'est le DG qui le fixe en l'approuvant.
 
+## Créer un projet collectif (Sacha, 02/01/2027)
+
+- Types toujours affichés : **Musical** seul ouvert ; **Contenu et Événement « Bientôt »** (ils viendront plus tard ; un projet
+  déjà de ce type reste modifiable). La case « Projet collectif » est sous le type. Cochée : « Format » = PDS Mic, Album, Mixtape,
+  Compilation. À l'écran tous sont musicaux ; en base, un PDS Mic reste un contenu sur ce format. Single et EP ne sont plus
+  proposés ; un projet ou un brouillon qui les a les garde.
+- PDS Mic : artistes invités puis « Sons déjà prêts », facultatifs. Les autres formats : au moins un titre.
+- Un PDS Mic a ses titres du Catalogue, qui valide le master, une date de sortie, et une « Date du tournage »
+  facultative dont les deals tirent leur échéance dès la création.
+- Un titre rattaché après la création est crédité comme à la création (PDS en principal, invités en featuring, hors
+  invités retirés ou ayant refusé), sauf un master aussi lié à un projet non collectif.
+
+## Cadrage, Master, Sessions, SACEM : audit PDS Mic (02/01/2027)
+
+- Brief en conversation : « Passer » n'existe que sur une question facultative ; une obligatoire porte « * ».
+- Le Master existe dans un projet collectif dès qu'il a un titre, avec ou sans audio.
+- Master : la dérogation écrite sans pistes séparées et « Pourquoi ce mix est le bon » ne sont plus obligatoires
+  (migration `20270102120101`). L'envoi sans pistes se confirme.
+- Plan : ajouter un titre ou un invité à un collectif n'est pas un écart au Brief ; une étape sans pilote est au
+  responsable du projet.
+- SACEM : une seule confirmation avant « Générer la version à signer » ; le label (artiste du nom de l'organisation)
+  n'est jamais proposé comme participant.
+

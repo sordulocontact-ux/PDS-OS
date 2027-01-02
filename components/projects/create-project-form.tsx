@@ -27,13 +27,21 @@ import { FormSection } from "@/components/ui/form-section";
 import { toast } from "@/components/ui/toast";
 import { routes } from "@/lib/auth/redirects";
 import type { ArtistOption, MasterOption } from "@/lib/catalog/types";
-import type { CollectiveContext } from "@/lib/projects/collective-rules";
+import {
+  collectiveKind,
+  initialCollectiveFormat,
+} from "@/lib/projects/collective-format";
+import {
+  collectiveModelFormatId,
+  type CollectiveContext,
+} from "@/lib/projects/collective-rules";
 import type { GuestPlacement } from "@/lib/projects/guest-placements";
 import { projectShell } from "@/lib/i18n/fr/project-shell";
 import { shell } from "@/lib/i18n/fr/shell";
 import { createProject } from "@/lib/projects/actions";
 import type { CreativeMember } from "@/lib/projects/creatives";
 import { updateProject } from "@/lib/projects/edit-actions";
+import { isReleaseDated } from "@/lib/projects/labels";
 import { uploadProjectCover } from "@/lib/projects/upload-cover";
 import {
   PRIORITIES,
@@ -68,6 +76,8 @@ export type ProjectFormDefaults = {
   creativePersonIds?: string[];
   masterValidatorPersonId?: string | null;
   dueDate?: string;
+  // A PDS Mic's shoot date (creation only).
+  shootOn?: string;
   budget?: string;
   priority?: Priority | null;
   initialContext?: string;
@@ -123,7 +133,11 @@ export function CreateProjectForm({
   );
   const values = state.status === "error" ? (state.values ?? {}) : {};
   const errors = state.status === "error" ? (state.fieldErrors ?? {}) : {};
-  const [type, setType] = useState<ProjectType | null>(defaults.type);
+  const [type, setType] = useState<ProjectType | null>(
+    // The only type open to a new project (Sacha 02/01/2027).
+    // Unticked, a collective opened as a PDS Mic is a musical project.
+    defaults.collective ? "music_release" : (defaults.type ?? "music_release"),
+  );
   const [priority, setPriority] = useState(defaults.priority ?? null);
   const holder = projectId ? null : (collectiveContext?.holder ?? null);
   const collectiveMode: CollectiveMode | null = projectId
@@ -138,6 +152,14 @@ export function CreateProjectForm({
   const [collective, setCollective] = useState(
     Boolean(defaults.collective) || collectiveMode === "holder",
   );
+  const modelFormatId = collectiveModelFormatId(contentFormats);
+  const [collectiveFormat, setCollectiveFormat] = useState(() =>
+    initialCollectiveFormat(defaults, modelFormatId),
+  );
+  // A collective's format says its type; `type` keeps the one chosen before.
+  const sentType = collective
+    ? collectiveKind(collectiveFormat, modelFormatId).type
+    : type;
   const [selectionId, setSelectionId] = useState(defaults.selectionId ?? null);
   const selection =
     collectiveContext?.selections.find((s) => s.id === selectionId) ?? null;
@@ -229,7 +251,8 @@ export function CreateProjectForm({
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [state]);
 
-  const music = type === "music_release";
+  const music = sentType === "music_release";
+  const release = isReleaseDated({ type: sentType, collective });
   const contextField = (
     <TextareaField
       name="initialContext"
@@ -280,6 +303,8 @@ export function CreateProjectForm({
             type={type}
             onTypeChange={setType}
             defaults={{
+              type: defaults.type,
+              collective: Boolean(defaults.collective),
               musicFormat: defaults.musicFormat ?? null,
               contentMode: defaults.contentMode ?? null,
               contentFormatId: defaults.contentFormatId ?? null,
@@ -307,6 +332,8 @@ export function CreateProjectForm({
             onCollectiveChange={setCollective}
             collectiveMode={collectiveMode}
             collectiveContext={collectiveContext}
+            collectiveFormat={collectiveFormat}
+            onCollectiveFormatChange={setCollectiveFormat}
             selectionId={selectionId}
             onSelectionChange={(next) => {
               setSelectionId(next?.id ?? null);
@@ -343,11 +370,19 @@ export function CreateProjectForm({
             <Field
               name="dueDate"
               type="date"
-              label={music ? t.fields.releaseDate : t.fields.dueDate}
-              hint={music ? t.fields.releaseDateHint : undefined}
+              label={release ? t.fields.releaseDate : t.fields.dueDate}
               defaultValue={values.dueDate ?? defaults.dueDate ?? ""}
               error={errors.dueDate}
             />
+            {!projectId && collective && collectiveFormat === "pds_mic" && (
+              <Field
+                name="shootOn"
+                type="date"
+                label={t.fields.shootDate}
+                defaultValue={values.shootOn ?? defaults.shootOn ?? ""}
+                error={errors.shootOn}
+              />
+            )}
             <Field
               name="budget"
               label={t.fields.budget}
@@ -410,7 +445,8 @@ export function CreateProjectForm({
                   ? parseIds(values.creativePersonIds)
                   : (defaults.creativePersonIds ?? [])
               }
-              withMasterValidator={music}
+              // A collective has a Master whatever its format.
+              withMasterValidator={music || collective}
               defaultMasterValidatorId={
                 values.masterValidatorPersonId ||
                 defaults.masterValidatorPersonId ||
@@ -427,12 +463,6 @@ export function CreateProjectForm({
       )}
       {state.status === "error" && !state.formError && errorCount > 0 && (
         <FormMessage kind="error">{t.missingCount(errorCount)}</FormMessage>
-      )}
-
-      {!projectId && (
-        <p className="text-sm text-muted-foreground sm:text-right">
-          {holder ? t.collective.submitHint : t.submitHint}
-        </p>
       )}
 
       {withDraft && (

@@ -1,10 +1,14 @@
 import { AskDerogation } from "@/components/distribution/dossier/ask-derogation";
-import { type CheckLine, MarkCoherent } from "@/components/distribution/dossier/checks-block";
+import {
+  type CheckLine,
+  MarkCoherent,
+} from "@/components/distribution/dossier/checks-block";
 import { DecideDossier } from "@/components/distribution/dossier/decide-dossier";
 import { DerogationForm } from "@/components/distribution/dossier/derogation-form";
 import { DerogationNote } from "@/components/distribution/dossier/derogation-note";
 import { DossierDocument } from "@/components/distribution/dossier/dossier-document";
 import { PrepareNext } from "@/components/distribution/dossier/dossier-gestures";
+import type { DossierGap } from "@/components/distribution/dossier/dossier-gaps-list";
 import { DossierTryProvider } from "@/components/distribution/dossier/dossier-try";
 import { SendDossier } from "@/components/distribution/dossier/send-dossier";
 import { ToneCallout } from "@/components/ui/tone-callout";
@@ -19,6 +23,7 @@ import {
   type DriftLine,
 } from "@/lib/distribution/validation";
 import { distribution } from "@/lib/i18n/fr/distribution";
+import { isMarkable, type CheckKey } from "@/lib/distribution/checks";
 import { distributionJourney } from "@/lib/i18n/fr/distribution-journey";
 import { legalReadiness } from "@/lib/i18n/fr/legal-readiness";
 import { loadDirectionPerson } from "@/lib/master-workflow/journey-context";
@@ -124,9 +129,50 @@ export async function DossierStep({ ctx }: { ctx: DistributionContext }) {
         blockers,
         checks: v.checks,
         params: ctx.paramsData,
-        checksWaived: Boolean(gate.derogated && v.derogation?.scope.includes("checks")),
+        checksWaived: Boolean(
+          gate.derogated && v.derogation?.scope.includes("checks"),
+        ),
       })
     : {};
+  // One count of what this dossier lacks, each line named, with its gesture.
+  const names = Object.fromEntries(
+    Object.keys(gaps).map((key): [string, Omit<DossierGap, "key">] => {
+      const [kind, name] = [
+        key.slice(0, key.indexOf(":")),
+        key.slice(key.indexOf(":") + 1),
+      ];
+      if (kind === "check") {
+        const check = checks.find((c) => c.key === name);
+        return [
+          key,
+          {
+            label: fr.distribution.checks.items[name as CheckKey].label,
+            check:
+              check && v.canCheck && isMarkable(check) ? check.key : undefined,
+          },
+        ];
+      }
+      if (kind === "param")
+        return [
+          key,
+          {
+            label:
+              fr.distributionJourney.params.labels[
+                name as keyof typeof fr.distributionJourney.params.labels
+              ],
+          },
+        ];
+      const item = blockers.find((b) => b.key === name);
+      return [
+        key,
+        {
+          label: [item?.label, item?.subject].filter(Boolean).join(" · "),
+          href: item?.href,
+          fill: v.canEdit ? item?.fill : undefined,
+        },
+      ];
+    }),
+  );
   const document = (
     <DossierDocument
       projectId={ctx.project.id}
@@ -136,8 +182,15 @@ export async function DossierStep({ ctx }: { ctx: DistributionContext }) {
         !open
           ? t.preparing
           : open.status === "pending"
-            ? t.submittedLine(formatShortInstant(open.submittedAt), open.submittedBy, open.validatorName)
-            : t.approvedLine(formatShortInstant(open.decidedAt ?? open.submittedAt), open.decidedBy)
+            ? t.submittedLine(
+                formatShortInstant(open.submittedAt),
+                open.submittedBy,
+                open.validatorName,
+              )
+            : t.approvedLine(
+                formatShortInstant(open.decidedAt ?? open.submittedAt),
+                open.decidedBy,
+              )
       }
       pill={
         !open
@@ -158,20 +211,32 @@ export async function DossierStep({ ctx }: { ctx: DistributionContext }) {
       }}
       checks={checks}
       // The validator records the checks left while the version waits.
-      checksEditable={(!open && v.canCheck) || (open?.status === "pending" && v.canDecide)}
+      checksEditable={
+        (!open && v.canCheck) || (open?.status === "pending" && v.canDecide)
+      }
       coverFromTitle={ctx.paramsData.coverFromTitle}
       validatorName={open?.validatorName ?? ctx.validator?.name ?? null}
-      legal={{
-        value:
-          legal.allowed && legal.readiness
-            ? legal.readiness.verdict === "no"
-              ? fr.legalReadiness.verdictBody.no(legal.readiness.blocking.length)
-              : fr.legalReadiness.verdictBody[legal.readiness.verdict]
-            : fr.distributionJourney.legalReady.restricted,
-        source: ctx.legalReady.source ?? null,
-        done: ctx.legalReady.done,
-        href: legal.allowed ? routes.projectLegalStep(ctx.project.id, LEGAL_READY_KEY) : null,
-      }}
+      // A collective's release reads its own contracts (its « Contrats »
+      // line), never the whole project's count.
+      legal={
+        ctx.release
+          ? null
+          : {
+              value:
+                legal.allowed && legal.readiness
+                  ? legal.readiness.verdict === "no"
+                    ? fr.legalReadiness.verdictBody.no(
+                        legal.readiness.blocking.length,
+                      )
+                    : fr.legalReadiness.verdictBody[legal.readiness.verdict]
+                  : fr.distributionJourney.legalReady.restricted,
+              source: ctx.legalReady.source ?? null,
+              done: ctx.legalReady.done,
+              href: legal.allowed
+                ? routes.projectLegalStep(ctx.project.id, LEGAL_READY_KEY)
+                : null,
+            }
+      }
       change={change}
       failed={!open && v.sources.failed}
     />
@@ -183,14 +248,19 @@ export async function DossierStep({ ctx }: { ctx: DistributionContext }) {
         {/* Who is awaited is said once, by the step (StepPanel), never
             again here (audit du 04/12/2026, D-G5). */}
         {open?.derogation && (
-          <DerogationNote derogation={open.derogation} head={d.onVersion(open.number)} />
+          <DerogationNote
+            derogation={open.derogation}
+            head={d.onVersion(open.number)}
+          />
         )}
         {document}
         {open?.status === "approved" &&
           v.canEdit &&
           (v.drift.length > 0 ? (
             <section className="flex flex-col gap-2.5 modern:gap-2">
-              <h3 className="text-[length:var(--type-body-md)] font-semibold">{t.prepareTitle(number + 1)}</h3>
+              <h3 className="text-[length:var(--type-body-md)] font-semibold">
+                {t.prepareTitle(number + 1)}
+              </h3>
               <PrepareNext
                 projectId={ctx.project.id}
                 number={number + 1}
@@ -199,7 +269,10 @@ export async function DossierStep({ ctx }: { ctx: DistributionContext }) {
               />
             </section>
           ) : anomalies.length > 0 ? (
-            <VersionCard title={t.prepareTitle(number + 1)} meta={t.openAnomalies(anomalies.length)}>
+            <VersionCard
+              title={t.prepareTitle(number + 1)}
+              meta={t.openAnomalies(anomalies.length)}
+            >
               <PrepareNext
                 projectId={ctx.project.id}
                 number={number + 1}
@@ -209,24 +282,40 @@ export async function DossierStep({ ctx }: { ctx: DistributionContext }) {
             </VersionCard>
           ) : null)}
         {!open && v.derogation && (
-          <DerogationNote derogation={v.derogation} revoke={v.canDerogate ? ctx.project.id : undefined} />
+          <DerogationNote
+            derogation={v.derogation}
+            revoke={v.canDerogate ? ctx.project.id : undefined}
+          />
         )}
-        {!open && v.canDerogate && gate.derogable.length > 0 && !gate.derogated && (
-          <DerogationForm projectId={ctx.project.id} blocking={gate.derogable.map((x) => x.scope)} asked={asked} />
-        )}
+        {!open &&
+          v.canDerogate &&
+          gate.derogable.length > 0 &&
+          !gate.derogated && (
+            <DerogationForm
+              projectId={ctx.project.id}
+              blocking={gate.derogable.map((x) => x.scope)}
+              asked={asked}
+            />
+          )}
         {edit && (
           <>
             {/* What only the direction can let through, said quietly before
                 the sending (red only after a try: D-G4). */}
             {/* The checks not recorded are said on their own lines. */}
             {gate.derogable.some((x) => x.scope !== "checks") && (
-              <ToneCallout tone="neutral" as="div" contentClassName="flex flex-col gap-1">
+              <ToneCallout
+                tone="neutral"
+                as="div"
+                contentClassName="flex flex-col gap-1"
+              >
                 {gate.derogable
                   .filter((x) => x.scope !== "checks")
                   .map((x) => (
                     <span key={x.scope}>{x.text}</span>
                   ))}
-                {gate.derogated && <span>{t.derogated(v.derogation?.grantedBy ?? null)}</span>}
+                {gate.derogated && (
+                  <span>{t.derogated(v.derogation?.grantedBy ?? null)}</span>
+                )}
               </ToneCallout>
             )}
             <MarkCoherent projectId={ctx.project.id} checks={checks} />
@@ -234,8 +323,12 @@ export async function DossierStep({ ctx }: { ctx: DistributionContext }) {
               projectId={ctx.project.id}
               number={number}
               validator={validator}
+              names={names}
+              titleId={ctx.release?.titleId ?? null}
               // Before a try, only for what the owner cannot do herself.
-              besideAlways={asked || gate.derogable.some((x) => x.scope !== "checks")}
+              besideAlways={
+                asked || gate.derogable.some((x) => x.scope !== "checks")
+              }
               beside={
                 asking && direction ? (
                   <AskDerogation
@@ -252,14 +345,22 @@ export async function DossierStep({ ctx }: { ctx: DistributionContext }) {
         )}
         {open?.status === "pending" && v.canDecide && (
           <>
-            {checks.some((x) => x.result === "unchecked") && !open.derogation?.scope.includes("checks") && (
-              <ToneCallout tone="warning">
-                {t.checksBeforeApproval(checks.filter((x) => x.result === "unchecked").length)}
-              </ToneCallout>
-            )}
+            {checks.some((x) => x.result === "unchecked") &&
+              !open.derogation?.scope.includes("checks") && (
+                <ToneCallout tone="warning">
+                  {t.checksBeforeApproval(
+                    checks.filter((x) => x.result === "unchecked").length,
+                  )}
+                </ToneCallout>
+              )}
             {/* No explanation banners (« Pas encore connu : l'UPC… », « En
                 validant, Lina pourra… »: audit du 04/12/2026, D-G11). */}
-            <DecideDossier projectId={ctx.project.id} versionId={open.id} number={open.number} owner={owner} />
+            <DecideDossier
+              projectId={ctx.project.id}
+              versionId={open.id}
+              number={open.number}
+              owner={owner}
+            />
           </>
         )}
         <PreviousVersions ctx={ctx} current={number} />

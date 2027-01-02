@@ -230,13 +230,18 @@ export async function loadRoundStep(
     : null;
   // The titles whose final vocals hold the package (« Attendre »), each
   // with its own Source.
-  const awaited = stage === "mix" ? vocalsWaitedFor(facts) : [];
+  // They hold the sending only when no title can leave without them.
+  const awaited =
+    stage === "mix" && !view.titles.some((x) => x.source)
+      ? vocalsWaitedFor(facts)
+      : [];
   const nameOf = (id: string, fallback: string) => {
     const title = facts.titles.find((x) => x.id === id);
     return title ? masterTitleName(title) : fallback;
   };
+  // Ready and not sent: a title without its source is awaited, not missing.
   const outOfPackage = live?.packageTitles
-    ? view.titles.filter((x) => !live.packageTitles?.includes(x.id))
+    ? view.titles.filter((x) => x.source && !live.packageTitles?.includes(x.id))
     : [];
   return {
     stage,
@@ -326,7 +331,7 @@ export async function loadRoundStep(
     ],
     mixReady:
       inRound.length > 0 &&
-      inRound.every((t) =>
+      inRound.some((t) =>
         mixVersions.some(
           (v) => v.masterId === t.id && v.decision === "approved",
         ),

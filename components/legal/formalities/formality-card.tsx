@@ -1,35 +1,31 @@
-import {
-  BulletinDownload,
-  bulletinGenerated,
-} from "@/components/legal/formalities/bulletin-download";
+import type { ReactNode } from "react";
+
 import { DossierForm } from "@/components/legal/formalities/dossier-form";
 import { OpenFormalityButton } from "@/components/legal/formalities/open-formality-button";
-import { SignaturesSection } from "@/components/legal/formalities/signatures-section";
-import { StepsPanel } from "@/components/legal/formalities/steps-panel";
 import { DocumentCard } from "@/components/ui/document-card";
-import { Fold } from "@/components/ui/fold";
-import { FILLING } from "@/lib/legal/formalities/editable";
-import { bulletinSummary } from "@/lib/legal/formalities/summary";
-import { StatusBadge } from "@/components/ui/status-badge";
 import { ToneCallout } from "@/components/ui/tone-callout";
 import { legalDocuments } from "@/lib/i18n/fr/legal-documents";
 import { legalFormalities } from "@/lib/i18n/fr/legal-formalities";
-import type { TitleFormality } from "@/lib/legal/formalities/types";
-import { formalityTone } from "@/lib/ui/state-tones";
-import { formatInstant } from "@/lib/utils/instant";
+import { signedReturns } from "@/lib/i18n/fr/signed-returns";
+import { FILLING } from "@/lib/legal/formalities/editable";
+import type {
+  FormalityView,
+  TitleFormality,
+} from "@/lib/legal/formalities/types";
+import { formatDay } from "@/lib/utils/day";
 
-const fr = { legalDocuments, legalFormalities };
+import { BulletinRead } from "./bulletin-read";
+import { BulletinView } from "./bulletin-view";
 
-// Generated and waiting for its signatures or its deposit: read open.
-const READ_OPEN = ["document_ready", "signatures_pending", "ready_to_submit"];
+const fr = { legalDocuments, legalFormalities, signedReturns };
 
-/** One title's SACEM 725, a document (Sacha, 09/11/2026: « pour la SACEM
- * c'est un peu un document ») — one `DocumentCard` per title: in its head
- * the title, the bulletin, when it was generated, where it stands and
- * « Télécharger »; in its body the dossier in its five sections — each miss
- * on its own line (JUR-02) —. Under the card, not in it (Sacha,
- * 10/11/2026): the signatures, each signer's link card as on the Master,
- * then what follows (partial declaration, deposit, answer). */
+/**
+ * One title's SACEM 725, a document on one page (proto « Le bulletin
+ * SACEM » V2, Sacha 02/01/2027): filled, what is left to fill, who takes
+ * part with their shares, the work; generated, where it stands with the one
+ * thing left to do, the same people with their signatures, the work.
+ * « Modifier » puts the form back in its place.
+ */
 export function FormalityCard({
   projectId,
   projectTitle,
@@ -47,110 +43,88 @@ export function FormalityCard({
 }) {
   const t = fr.legalFormalities;
   const f = title.formality;
-  const editing = Boolean(f && FILLING.includes(f.status));
+  const latest = f?.documents[0];
+  const form = f && <DossierForm projectId={projectId} title={title} />;
   return (
-    // A document being composed: narrower than the page and centred, its
-    // fields full width inside it (Sacha, 21/12/2026).
-    <div className="mx-auto flex w-full max-w-3xl flex-col gap-6">
-      <DocumentCard
-        name={title.title}
-        line={[t.definitions.SACEM_725_EDITED_WORK, f && bulletinGenerated(f)]
-          .filter(Boolean)
-          .join(" · ")}
-        // Folded, a bulletin still says where it stands; folded on arrival
-        // (Sacha, 10/11/2026), its signatures and next step read under it.
-        collapsible
-        defaultOpen={Boolean(f) && (editing || READ_OPEN.includes(f!.status))}
-        action={
-          f ? (
-            <span className="flex flex-wrap items-center gap-2">
-              <StatusBadge tone={formalityTone[f.status]}>
-                {t.statuses[f.status]}
-              </StatusBadge>
-              <BulletinDownload title={title.title} f={f} />
-            </span>
-          ) : locked ? null : (
-            <OpenFormalityButton
-              projectId={projectId}
-              masterId={title.masterId}
-            />
-          )
-        }
-      >
-        {f && (
-          // `section-card`: the pieces inside drop their own frame, as in a
-          // section card.
-          <div className="section-card flex flex-col gap-6 p-4 md:p-6">
-            {(f.submittedAt || f.completedAt) && (
-              <div className="flex flex-wrap items-center gap-2">
-                {f.submittedAt && (
-                  <span className="text-sm text-muted-foreground">
-                    {t.page.submittedNote(formatInstant(f.submittedAt))}
-                  </span>
-                )}
-                {f.completedAt && (
-                  <span className="text-sm text-muted-foreground">
-                    {t.page.completed(formatInstant(f.completedAt))}
-                  </span>
-                )}
-              </div>
-            )}
-            {f.status === "rejected" && (
-              <ToneCallout tone="danger">
-                {t.page.rejected(
-                  f.rejectedAt ? formatInstant(f.rejectedAt) : "",
-                  f.rejectionReason ?? "",
-                )}
-              </ToneCallout>
-            )}
-            {f.reopened.length > 0 && (
-              <ToneCallout tone="warning">
-                {t.page.reopened(
-                  f.reopened.map((k) => t.fields[k] ?? k).join(", "),
-                )}
-              </ToneCallout>
-            )}
-            {f.partialReason && (
-              <ToneCallout tone="neutral">
-                {t.page.partialDone(f.partialReason)}
-              </ToneCallout>
-            )}
-            {/* Being filled: the dossier, « À décider » first. Generated:
-                the bulletin read as a document, the dossier behind « Modifier
-                le bulletin », which warns that the signatures will no longer
-                count (audit du Juridique du 04/12/2026, lot 5). */}
-            {editing ? (
-              <DossierForm projectId={projectId} title={title} />
-            ) : (
-              <>
-                <div className="flex flex-col gap-3 text-body-md leading-relaxed">
-                  {bulletinSummary(f.values).map((line) => (
-                    <p key={line.label}>
-                      <b className="font-semibold">{line.label}</b> {line.text}
-                    </p>
-                  ))}
-                </div>
-                <Fold summary={t.summary.edit}>
-                  <div className="pt-3">
-                    <DossierForm projectId={projectId} title={title} />
-                  </div>
-                </Fold>
-              </>
-            )}
-          </div>
-        )}
-      </DocumentCard>
-      {f && (
-        <>
-          <SignaturesSection
+    // A document being composed: narrower than the page and centred
+    // (Sacha, 21/12/2026).
+    <DocumentCard
+      className="mx-auto w-full max-w-3xl"
+      name={title.title}
+      line={[
+        t.definitions.SACEM_725_EDITED_WORK,
+        latest && fr.legalDocuments.bulletin.generatedOn(formatDay(latest.at)),
+      ]
+        .filter(Boolean)
+        .join(" · ")}
+      action={
+        f || locked ? null : (
+          <OpenFormalityButton
             projectId={projectId}
-            projectTitle={projectTitle}
-            f={f}
-            direction={direction}
+            masterId={title.masterId}
           />
-          <StepsPanel projectId={projectId} f={f} />
-        </>
+        )
+      }
+    >
+      {f && (
+        // `section-card`: the pieces inside drop their own frame, as in a
+        // section card.
+        <div className="section-card @container flex flex-col gap-6 p-4 md:p-6">
+          <Notices f={f} />
+          {FILLING.includes(f.status) ? (
+            form
+          ) : (
+            <BulletinView
+              // A new version starts read again.
+              key={latest?.version ?? 0}
+              read={
+                <BulletinRead
+                  projectId={projectId}
+                  projectTitle={projectTitle}
+                  title={title}
+                  f={f}
+                  direction={direction}
+                />
+              }
+              form={form}
+            />
+          )}
+        </div>
       )}
-    </div>
+    </DocumentCard>
+  );
+}
+
+/** What the SACEM said, what a correction reopened, why some signatures are
+ * missing, and that a version no longer holds. */
+function Notices({ f }: { f: FormalityView }): ReactNode {
+  const t = fr.legalFormalities.page;
+  const replaced =
+    FILLING.includes(f.status) && f.signatures.some((s) => s.superseded);
+  return (
+    <>
+      {f.status === "rejected" && f.rejectionReason && (
+        <ToneCallout tone="danger">{f.rejectionReason}</ToneCallout>
+      )}
+      {f.reopened.length > 0 && (
+        <ToneCallout tone="warning">
+          {t.reopened(
+            f.reopened
+              .map((k) => fr.legalFormalities.fields[k] ?? k)
+              .join(", "),
+          )}
+        </ToneCallout>
+      )}
+      {f.partialReason && !FILLING.includes(f.status) && (
+        <ToneCallout tone="neutral">
+          {t.partialDone(f.partialReason)}
+        </ToneCallout>
+      )}
+      {replaced && (
+        <ToneCallout tone="info">
+          {fr.signedReturns.sacem.supersededNote}
+        </ToneCallout>
+      )}
+    </>
   );
 }

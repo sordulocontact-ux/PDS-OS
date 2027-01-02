@@ -1,28 +1,27 @@
 "use client";
 
 import { IconPlus } from "nucleo-sharp-essential";
-import { useState, useTransition } from "react";
+import { useState } from "react";
 
-import { FormMessage } from "@/components/auth/form-message";
-import {
-  SearchPicker,
-  type PickerOption,
-} from "@/components/catalog/search-picker";
+import { FieldError, FormMessage } from "@/components/auth/form-message";
+import type { PickerOption } from "@/components/catalog/search-picker";
 import { CreateContactDialog } from "@/components/network/create-contact-dialog";
 import { Button } from "@/components/ui/button";
+import { CheckList } from "@/components/ui/check-list";
 import { DialogButton } from "@/components/ui/dialog-button";
-import { toast } from "@/components/ui/toast";
+import { DialogFormActions } from "@/components/ui/dialog-form-actions";
+import { useWriteSubmit } from "@/components/ui/use-write-submit";
 import { networkLists } from "@/lib/i18n/fr/network-lists";
 import { addContactsToNetworkList } from "@/lib/network/lists-actions";
 
 const fr = { networkLists };
 
 /**
- * « Ajouter des personnes » to a list: the Réseau searched as typed, each
- * person picked joins the list at once (those already in it are not
- * offered); « Créer « X » dans le Réseau » adds a contact without leaving,
- * then to the list. The main gesture of a list's page, and its empty
- * state's action.
+ * « Ajouter des personnes » to a list: the Réseau searched as typed, several
+ * people ticked, added together on the button, in the centred modal (Sacha,
+ * 31/12/2026: a click added at once, in a panel too big for it); « Créer
+ * « X » dans le Réseau » adds a contact without leaving, then ticks it. The
+ * main gesture of a list's page, and its empty state's action.
  */
 export function AddPeopleButton({
   listId,
@@ -45,11 +44,11 @@ export function AddPeopleButton({
       icon={IconPlus}
       variant={variant}
       size="lg"
+      compact
       title={t.title}
-      description={t.description}
     >
       {(close) => (
-        <AddPeople
+        <AddPeopleForm
           listId={listId}
           listName={listName}
           options={options}
@@ -61,7 +60,9 @@ export function AddPeopleButton({
   );
 }
 
-function AddPeople({
+const ERROR_ID = "add-people-error";
+
+function AddPeopleForm({
   listId,
   listName,
   options,
@@ -75,66 +76,75 @@ function AddPeople({
   onDone: () => void;
 }) {
   const t = fr.networkLists.addPeople;
-  const [pending, startTransition] = useTransition();
-  const [error, setError] = useState<string | null>(null);
-  // Picked here: not offered again before the page comes back.
-  const [added, setAdded] = useState<string[]>([]);
+  const { pending, error, run } = useWriteSubmit(onDone, "");
+  const [ids, setIds] = useState<string[]>([]);
+  const [missing, setMissing] = useState(false);
+  // Made from here: ticked before the page knows them.
+  const [created, setCreated] = useState<PickerOption[]>([]);
   const [creating, setCreating] = useState<string | null>(null);
-
-  function add(contactId: string, name: string) {
-    setError(null);
-    setAdded((current) => [...current, contactId]);
-    startTransition(async () => {
-      const result = await addContactsToNetworkList({
-        listId,
-        listName,
-        contactIds: [contactId],
-      });
-      if (!result.ok) {
-        setAdded((current) => current.filter((id) => id !== contactId));
-        return setError(result.error);
-      }
-      toast.success(t.added(name));
-    });
-  }
+  const held = new Set(inList);
+  const known = new Set(options.map((o) => o.id));
+  const offered = [
+    ...created.filter((o) => !known.has(o.id)),
+    ...options.filter((o) => !held.has(o.id)),
+  ];
 
   return (
-    <div className="flex flex-col gap-4">
-      <SearchPicker
-        label={t.label}
-        placeholder={t.placeholder}
-        options={options}
-        excludedIds={new Set([...inList, ...added])}
-        onPick={(id) => add(id, options.find((o) => o.id === id)?.label ?? "")}
-        onCreate={(query) => setCreating(query)}
-        createLabel={(query) => (query ? t.createNamed(query) : t.create)}
-        noResultLabel={t.noResult}
-        allSelectedLabel={t.allIn}
-        openOnFocus={false}
-      />
-      {error && <FormMessage kind="error">{error}</FormMessage>}
-      <div>
-        <Button
-          type="button"
-          variant="outline"
-          size="lg"
-          disabled={pending}
-          onClick={onDone}
-        >
-          {t.close}
-        </Button>
+    <form
+      noValidate
+      className="flex flex-col gap-4"
+      onSubmit={(event) => {
+        event.preventDefault();
+        setMissing(ids.length === 0);
+        if (ids.length > 0)
+          run(() =>
+            addContactsToNetworkList({ listId, listName, contactIds: ids }),
+          );
+      }}
+    >
+      <div className="flex flex-col gap-1.5">
+        <CheckList
+          label={t.label}
+          noResult={t.none}
+          options={offered}
+          value={ids}
+          onChange={(next) => {
+            setIds(next);
+            setMissing(false);
+          }}
+          invalid={missing}
+          describedBy={missing ? ERROR_ID : undefined}
+          create={(query) => (
+            <Button
+              type="button"
+              variant="ghost"
+              className="justify-start px-2"
+              onClick={() => setCreating(query)}
+            >
+              <IconPlus aria-hidden data-icon="inline-start" />
+              {query ? t.createNamed(query) : t.create}
+            </Button>
+          )}
+        />
+        {missing && <FieldError id={ERROR_ID}>{t.required}</FieldError>}
       </div>
+      {error && <FormMessage kind="error">{error}</FormMessage>}
+      <DialogFormActions
+        pending={pending}
+        submitLabel={t.submit(ids.length)}
+        onCancel={onDone}
+      />
       <CreateContactDialog
         open={creating !== null}
         onOpenChange={(open) => !open && setCreating(null)}
         name={creating ?? ""}
         roles={[]}
         onCreated={(id) => {
-          const name = creating ?? "";
+          setCreated((list) => [{ id, label: creating ?? "" }, ...list]);
+          setIds((list) => [...list, id]);
           setCreating(null);
-          add(id, name);
         }}
       />
-    </div>
+    </form>
   );
 }

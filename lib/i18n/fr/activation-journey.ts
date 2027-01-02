@@ -5,6 +5,12 @@
 const plural = (n: number, one: string, many: string) => (n === 1 ? one : many);
 
 export const activationJourney = {
+  // An influence campaign with nobody to run it is not launched.
+  launchRefusal: {
+    message: (missing: string) => `Avant de lancer : ajoutez ${missing}.`,
+    creator: "un créateur",
+    concept: "un concept",
+  },
   crumb: "Activations",
   levers: {
     step: "Leviers à préparer",

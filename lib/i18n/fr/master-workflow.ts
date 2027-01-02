@@ -97,8 +97,7 @@ export const masterWorkflow = {
     },
     brief: {
       title: "Brief du master",
-      empty:
-        "Pas encore enregistré : ce que le projet sait déjà y est pré-rempli, à relire.",
+      empty: "Pas encore enregistré.",
       notNeeded: "Facultatif : il n'y a rien à mixer ni à masteriser.",
       noEngineer: "Enregistré, sans ingénieur du mix.",
       engineer: (name: string) => `Mix confié à ${name}.`,
@@ -121,8 +120,7 @@ export const masterWorkflow = {
       "Ce que l'ingénieur du mix et celui du mastering doivent savoir : la source, qui fait quoi, la direction, les livrables et le calendrier. Rempli par le chef de projet.",
     saved: (date: string, by: string | null) =>
       by ? `Enregistré le ${date} par ${by}` : `Enregistré le ${date}`,
-    notSaved:
-      "Pas encore enregistré : ce qui est déjà connu du projet est pré-rempli.",
+    notSaved: "Pas encore enregistré.",
     allFinal:
       "Tous les titres du projet ont déjà leur master final : il n'y a rien à mixer ni à masteriser. Le Brief reste facultatif, pour garder une trace.",
     submit: "Enregistrer le Brief",
@@ -881,7 +879,9 @@ export const masterWorkflow = {
     // A closed link's way out (audit du 04/12/2026, M-B5).
     askLink: {
       button: (owner: string | null) =>
-        owner ? `Demander un nouveau lien à ${owner}` : "Demander un nouveau lien",
+        owner
+          ? `Demander un nouveau lien à ${owner}`
+          : "Demander un nouveau lien",
       subject: (project: string, person: string | null) =>
         `« ${project} » : un nouveau lien${person ? ` pour ${person}` : ""}`,
       body: (owner: string | null) =>

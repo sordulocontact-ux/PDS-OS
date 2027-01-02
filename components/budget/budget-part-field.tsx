@@ -60,12 +60,14 @@ export function BudgetPartField({
 
   const parts = loaded?.key === key ? loaded.parts : [];
   if (parts.length === 0 || value === undefined) return null;
+  // A project's budget is cut into categories (lib/budget/breakdown.ts).
+  const label = kind === "project" ? t.category : t.part;
   return (
-    <FormRow label={t.part} htmlFor="budget-part">
+    <FormRow label={label} htmlFor="budget-part">
       <OptionSelect
         id="budget-part"
         fill
-        label={t.part}
+        label={label}
         options={{
           "": t.partNone,
           ...Object.fromEntries(parts.map((p) => [p.id, p.name])),

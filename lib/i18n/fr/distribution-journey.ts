@@ -2,6 +2,8 @@
 // docs/protos/distribution.html, lib/distribution/journey.ts): titles, why,
 // what each one gave, who acts and the module's frame. The proto's words.
 
+import { de } from "@/lib/utils/french";
+
 const plural = (n: number, one: string, many: string) =>
   `${n} ${n > 1 ? many : one}`;
 
@@ -192,7 +194,7 @@ export const distributionJourney = {
     checksBeforeApproval: (n: number) =>
       `${n} contrôle${n > 1 ? "s" : ""} sur 6 à enregistrer avant de valider : faites-le ci-dessous, ou refusez la version.`,
     derogated: (who: string | null) =>
-      `Ce qui reste passe par la dérogation${who ? ` de ${who}` : ""} : elle sera jointe à la version.`,
+      `Ce qui reste passe par la dérogation${who ? ` ${de(who)}` : ""} : elle sera jointe à la version.`,
     refuseModules: "À corriger dans",
     refuseModulesHint:
       "Les contrôles de ces modules sont à refaire ; la version suivante ne passe que si ce qui en vient a changé.",
@@ -205,7 +207,7 @@ export const distributionJourney = {
     notReady:
       "La Préparation n'est pas prête : corrigez d'abord à la source ce qui bloque.",
     waiting: (who: string, n: number) =>
-      `En attente de ${who} : valider la V${n}.`,
+      `En attente ${de(who)} : valider la V${n}.`,
     unknown: "l'UPC et l'identifiant The Orchard, attribués au dépôt.",
     unknownLabel: "Pas encore connu :",
     approveNote: (who: string) =>
@@ -263,6 +265,18 @@ export const distributionJourney = {
   // Préparation and the parameters laid in the document, each check at
   // the foot of the section it checks (intention « Dans le document »).
   doc: {
+    lacking: (n: number) =>
+      n === 1 ? "Il manque 1 élément" : `Il manque ${n} éléments`,
+    // The block at the foot of the dossier: one count, two groups.
+    gaps: {
+      title: "Avant l'envoi",
+      left: (n: number) => (n === 1 ? "1 restant" : `${n} restants`),
+      complete: "À compléter",
+      verify: "À vérifier",
+      fill: "Compléter",
+      check: "Vérifier",
+      compliant: "Marquer conforme",
+    },
     sections: {
       release: "Sortie",
       tracks: "Pistes",
@@ -295,8 +309,6 @@ export const distributionJourney = {
     checkMissing: "Enregistrez ce contrôle.",
     checkKo: "Non conforme : corrigez à la source, puis refaites ce contrôle.",
     blockerMissing: (detail: string) => `${detail} : à régler à la source.`,
-    derogable:
-      "Ce qui reste ne se règle qu'à la source, ou par une dérogation de la direction.",
     send: (n: number, who: string) => `Envoyer la V${n} à ${who}`,
     sent: (n: number, who: string) => `V${n} envoyée à ${who}`,
   },
@@ -404,7 +416,11 @@ export const distributionJourney = {
     doneCard: "Dépôt fait",
     declared: "Dépôt déclaré",
     declaredLine: (on: string | null, id: string | null, proven: boolean) =>
-      [on ?? "date non renseignée", id ? `identifiant ${id}` : null, proven ? "preuve jointe" : "sans preuve"]
+      [
+        on ?? "date non renseignée",
+        id ? `identifiant ${id}` : null,
+        proven ? "preuve jointe" : "sans preuve",
+      ]
         .filter(Boolean)
         .join(" · "),
     answers: {
@@ -609,7 +625,7 @@ export const distributionJourney = {
     proposedBy: (at: string, by: string | null) =>
       `Proposée le ${at}${by ? ` par ${by}` : ""}`,
     reservesKept: "Réserves qui resteront non vérifiées",
-    waiting: (who: string) => `En attente de ${who} : valider la clôture.`,
+    waiting: (who: string) => `En attente ${de(who)} : valider la clôture.`,
     decideNote:
       "Le suivi de la distribution sera fermé. Une réouverture reste possible et sera tracée.",
     approve: "Valider la clôture",
@@ -820,7 +836,7 @@ export const distributionJourney = {
     compilationSource: "Échéance du projet (compilation)",
   },
   // Back to the choice of a collective's release (lot 15).
-  releases: "Sorties",
+  releases: "Distribution",
   views: {
     anomalies: "Anomalies",
   },

@@ -77,6 +77,7 @@ export async function loadContractPage(
     canCountersign: canValidate,
     generated,
     returned,
+    proofMissing: generated && Boolean(proof?.signed && !proof.evidence),
     countersigned: Boolean(proof?.countersign),
     documented:
       generated ||

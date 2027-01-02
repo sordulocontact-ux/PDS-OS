@@ -58,6 +58,10 @@ export function answeredOnScreen(
       return Boolean((values.dep_dr as { checked?: boolean } | null)?.checked);
     case "creators":
       return creators.some(onBulletin);
+    case "author_missing":
+      return members().author.length > 0;
+    case "composer_missing":
+      return members().composer.length > 0;
     case "creators_max":
       return creators.filter(onBulletin).length <= 5;
     case "publishers_max":

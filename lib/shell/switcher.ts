@@ -11,7 +11,6 @@ export const SWITCHER_KINDS = [
   "artist",
   "master",
   "demo",
-  "selection",
 ] as const;
 export type SwitcherKind = (typeof SWITCHER_KINDS)[number];
 

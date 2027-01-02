@@ -14,6 +14,7 @@ import { calendar } from "@/lib/i18n/fr/calendar";
 import { masterPage } from "@/lib/i18n/fr/master-page";
 import { timeInParis, todayInParis } from "@/lib/insights/dates";
 import { freeTasksOf, loadMyTodo } from "@/lib/insights/todo";
+import { isReleaseDated } from "@/lib/projects/labels";
 import { listProjects } from "@/lib/projects/queries";
 import { isSessionMovable, sessionRowState } from "@/lib/sessions/move";
 import { createClient } from "@/lib/supabase/server";
@@ -164,7 +165,7 @@ export async function loadCalendar(
         key: `release|${p.id}`,
         day: p.dueDate,
         minute: null,
-        label: p.type === "music_release" ? t.release : t.projectDue,
+        label: isReleaseDated(p) ? t.release : t.projectDue,
         projectId: p.id,
         href: routes.project(p.id),
       });

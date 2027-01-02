@@ -1605,6 +1605,48 @@ commune du tableau (`useGroupedRows`), pas un tableau à part ; une liste reste 
   contrôle derrière un clic oblige à deviner. Une feuille de faits à lire se garde en lignes ; un formulaire à remplir
   montre ses contrôles.
 
+## Protos « Listes » et « titre d'un PDS Mic » : surchargés, puis « grand public » (Sacha, 30/12/2026)
+
+- **Premier retour** (tableau de quarante dates, sept rangées de contrôles) : « impossible à comprendre », « trop
+  d'informations, c'est illisible », « Sélections, je sais pas ce que ça veut dire ». Il autorise un proto à supprimer ou
+  déplacer l'existant.
+- **Deuxième retour** (téléphone d'abord, grandes images, presque plus de données) : « tu penses vraiment que c'est utilisable
+  dans une application ? », « c'est d'abord desktop first, il faut que toutes les informations soient lisibles, seulement les
+  informations nécessaires, on surcharge pas », « regarde les références » (Accordee, Revelator).
+- **Ce qui a été fait** : repartir des vraies pages à 1440 px et des références du vault. Artistes : une liste est un onglet de
+  plus (Accordee), recherche et bouton dans la barre du titre, cinq colonnes sur une ligne, barre d'actions quand on coche.
+  Marketing d'un PDS Mic : plan commun en un bandeau, dix titres sur quatre colonnes (sortie, prochaine action, en plus),
+  détail et ajout d'un clip dans le panneau de droite. En attente de son avis.
+- **À retenir** : un proto de PDS OS est un écran de travail, à 1440 px, dans le style de l'app. Ouvrir Accordee et Revelator
+  avant de dessiner. Montrer la prochaine chose à faire plutôt que toutes les dates ; le détail va dans le panneau.
+
+## Liste des projets : le type se lit d'un coup d'œil (Sacha, 31/12/2026)
+
+- **Retour** : « il faudrait rajouter le type de projet, si c'est un single, un PDS Mic ». La colonne existait, masquée sous
+  1536 px, avec trois informations à la suite (« Musical », « EP », « Projet collectif »).
+- **Ce qui a été fait** : une seule pastille, le format, dans la teinte du type, juste après Artiste et dès 1024 px ; Priorité
+  passe à 1536 px. Le filtre Type propose les formats présents dans la liste.
+- **À retenir** : ce qui distingue deux lignes au premier regard vient avant ce qui les qualifie. Une colonne masquée sur un
+  portable n'existe pas pour l'équipe : vérifier à 1440 px.
+
+## Pages liste : trop compliquées, à simplifier (31/12/2026)
+
+- **Ce que Sacha a dit** : le bouton « Filtres » n'a pas besoin de texte, l'icône suffit ; « Sélections » (Artistes) et
+  « Grouper » (Sessions studio) ne servent à rien ; sur une liste du Réseau les colonnes se resserrent et le filtre est à
+  droite, « tout doit être du même côté » ; ajouter quelqu'un à une liste ne doit pas se faire au clic sans validation, et
+  dans une modale centrée, l'actuelle est trop grosse ; pouvoir créer des listes sur la plupart des pages.
+- **Ce que l'audit a trouvé** : page d'une liste et d'une sélection bridées à `max-w-5xl` (tableau de 958 px au lieu de
+  1 144 à 1 440 px d'écran) ; largeur des colonnes dictée par le contenu (« Nom » : 290 px dans Réseau, 177 dans
+  Artistes du Réseau, 192 dans une liste) ; trois ordres de barre d'outils pour le seul Réseau ; `AddPeopleButton` écrit
+  à chaque clic, dans le panneau de droite.
+- **Remplace** : « Grouper » des Sessions (demandé le 08/12/2026), une fois le lot codé.
+- **À retenir** : une liste est une vue du même tableau (mêmes colonnes, même largeur, mêmes outils à la même place), pas
+  une page à part.
+- **Suite, sur le proto** : la rangée de listes sous les outils est refusée (« sur deux lignes ça fait bizarre, on a
+  beaucoup d'informations au-dessus »). Sacha préfère le Réseau : ses listes en dossiers, puis le tableau entier que l'on
+  trie par liste. **À retenir** : une seule ligne d'outils au-dessus d'un tableau ; les listes sont une entrée, pas une
+  barre de plus. Codé le 31/12/2026.
+
 ## Fiche d'un contenu : un formulaire visible plutôt que des cartes à ouvrir (Sacha, 31/12/2026)
 
 - **Retour** : la fiche « Contenus réseaux » en cartes pointillées n'est « pas forcément ultra claire » ; des questions comme
@@ -1646,3 +1688,45 @@ commune du tableau (`useGroupedRows`), pas un tableau à part ; une liste reste 
   une décision). Deux façons de faire = la principale d'abord, l'autre dite « Ou … vous-même ». Un trait sépare deux gestes,
   jamais deux informations. Une pièce jointe ressemble à une pièce, pas à un lien souligné. En simplifiant, relire la page
   d'origine fonction par fonction : un ajout de référence, une alerte, un mot pour la personne se perdent sans bruit.
+
+## Vue d'ensemble d'un projet : trop chargée (Sacha, 01/01/2027)
+
+- **Retour** : « la vue d'ensemble me paraît chargée » (PDSMIC 4, avant le plan).
+- **Ce que l'audit a trouvé** : l'action du moment écrite deux fois (« Maintenant » et le bouton du « Livrable du cadrage ») ;
+  les artistes sans contrat nommés dans l'encadré puis sur trois boutons ; neuf titres à nommer, neuf lignes de tirets ; un
+  second tableau « Artistes » qui répète la page Titres, où le projet s'ouvre déjà.
+- **Ce qui a été fait** : carte du livrable retirée (l'étape « Brief de cadrage » est dans la Progression) ; les noms de
+  l'encadré sont les liens, partout où il sert ; « À nommer 9 » en une ligne ; tableau « Artistes » retiré.
+- **À retenir** : sous un texte qui nomme des choses, pas de rangée de boutons qui les renomme : le nom est le lien. Une vue
+  d'ensemble ne liste pas des lignes vides, elle les compte.
+
+## 01/01/2027 : Budget d'un projet, les boutons sur la ligne du titre
+
+- **Ce que Sacha a dit** : « comment on ajoute une catégorie ? » (le bouton était sous le tableau, hors de l'écran), et un grand
+  vide entre « Budget » et le tableau : mettre « Envoyer à valider » à droite du titre.
+- **Fait** : « Ajouter une catégorie » et « Envoyer à valider » dans `actions` du `ProjectHeader`, l'état en pastille à côté du titre.
+- **À retenir** : les gestes d'une page vont sur la ligne de son titre, jamais dans une bande vide au-dessus du tableau ; un geste
+  qu'on ne voit qu'en faisant défiler n'existe pas.
+
+## 02/01/2027 : Bulletin SACEM déposé, trois boutons et deux fois les mêmes personnes (proto V2)
+
+- **Ce que Sacha a dit** : une fois déposé, « les trois boutons, c'est bizarre » ; « Participants et parts » : « c'est pareil ».
+- **Fait** (V2 validée puis codée le 02/01) : une seule liste (personne, signature, part) ; les PDF en liens sous le titre ; un seul bouton, le
+  geste qui reste à faire. « En traitement » devient une réponse de la SACEM dans la même fenêtre.
+- **À retenir** : deux listes des mêmes personnes sur un écran = une liste avec une colonne de plus. Un document à ouvrir est un
+  lien, pas un bouton à côté de l'action principale.
+
+## 02/01/2027 : Distribution, trop de boutons ; types de projet toujours visibles ; Planning
+
+- **Ce que Sacha a dit** : « Réglage commun plus un bouton trois petits points… c'est quand même beaucoup de boutons. » Types : « le
+  contenu, événements, ça va arriver pour bientôt ». Planning : « je le trouve pas très beau ».
+- **Fait** : un seul « … » en tête de la Distribution (`ReleaseActions`), le mode en vigueur dit dans son libellé ; « Nouveau projet » montre
+  toujours Musical, Contenu et Événement, les deux derniers « Bientôt », même pour un projet collectif.
+- **À retenir** : un bouton à côté d'un « … » dont les actions ont le même poids = tout dans le « … ». Une option à venir reste visible,
+  grisée, jamais retirée. Une page hors du menu (`/planning`) ne se présente pas comme un écran de l'équipe.
+- **Dossier de livraison** : « la partie il manque 7 éléments, je la trouve mal designée » (une colonne de liens soulignés). Refait en « Avant
+  l'envoi » : une ligne par manque, son geste à droite, « À compléter » séparé de « À vérifier ». **À retenir** : ce qui manque se règle
+  sur sa ligne ; jamais une liste de liens nus.
+- **Planning de tout le projet** : proto montré le 02/01 (https://claude.ai/artifact/R8G95yWKC1g7Q4cF7eFrvr). Sacha : « j'aime bien ce que tu
+  as fait avec les catégories deals, contrats, etc., ça nous permet de voir plus facilement ». Retenu : la Planche du Marketing, une ligne
+  par catégorie, tournage et sortie marqués ; ni calendrier, ni vue par artiste.

@@ -91,6 +91,8 @@ function asLine(spend: FinanceSpend, targetLabel: string | null): BudgetLine {
     dueOn: spend.dueOn,
     rebillable: spend.rebillable,
     validatorId: spend.validatorId,
+    // Read by the form itself (BudgetPartField).
+    partId: null,
   };
 }
 

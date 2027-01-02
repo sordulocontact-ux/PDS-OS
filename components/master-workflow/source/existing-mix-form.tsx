@@ -16,7 +16,7 @@ const t = fr.masterSource;
 
 /**
  * A mix found in the Catalogue (proto `master:mixdone`): use it as the Mix
- * final, saying why (rule 6), or mix again — then the source form below
+ * final, saying why when there is something to say, or mix again — then the source form below
  * applies (`onRedo`).
  */
 export function ExistingMixForm({
@@ -40,7 +40,6 @@ export function ExistingMixForm({
   const [reason, setReason] = useState("");
   const [tried, setTried] = useState(false);
   const submit = useWriteSubmit(() => undefined, t.existing.done);
-  const reasonError = !reason.trim() ? t.errors.reason : undefined;
   return (
     <form
       noValidate
@@ -48,7 +47,7 @@ export function ExistingMixForm({
       onSubmit={(event) => {
         event.preventDefault();
         setTried(true);
-        if (choice !== "use" || reasonError) return;
+        if (choice !== "use") return;
         submit.run(() =>
           declareExistingMix({ projectId, masterId, fileId, reason }),
         );
@@ -86,11 +85,9 @@ export function ExistingMixForm({
           <TextareaField
             name={`reason-${masterId}`}
             label={t.existing.reason}
-            required
             rows={3}
             maxLength={2000}
             value={reason}
-            error={tried ? reasonError : undefined}
             onChange={(e) => setReason(e.target.value)}
           />
           <FormMessage kind="error">{submit.error}</FormMessage>

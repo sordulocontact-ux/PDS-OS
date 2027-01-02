@@ -1,11 +1,18 @@
 // The titles of a collective project (docs/pds-mic-plan.md, lot 2): the
 // board (lot 6, « Titres » by artist since 25/11/2026), its gestures, their
 // history.
-// « de » elides before a vowel: « Ouvrir le deal d'Iris Moon ».
-const de = (name: string) =>
-  /^[aeiouyàâéèêëîïôûüh]/i.test(name) ? `d'${name}` : `de ${name}`;
+import { de } from "@/lib/utils/french";
 
 export const projectTitles = {
+  guest: {
+    add: "Ajouter un invité",
+    search: "Rechercher un artiste",
+    empty: "Aucun artiste à inviter",
+    done: "Invité ajouté",
+    failedReason: "Invité non ajouté",
+    abandonTitle: "Abandonner aussi le titre",
+    abandonedReason: "Plus aucun artiste invité",
+  },
   empty: "Aucun titre pour l'instant.",
   // « Titres » of a launched collective, one line a title with its next
   // gesture (TitleLines, Ibé « PDS MIC 3 », subject 01).
@@ -233,6 +240,8 @@ export const projectTitles = {
       // The recap's Mix cell before the first mix: is the source there?
       sourceReceived: "Son reçu",
       sourceExpected: "Son attendu",
+      demo: "Maquette",
+      mix: "Mix",
       mixed: "Mix validé",
       final: "Master final",
       // « Mix V2 à valider », « Master V3 attendu » (after changes asked on
@@ -659,8 +668,6 @@ export const projectTitles = {
         "Au Juridique une fois l'artiste crédité sur le titre au Catalogue",
     },
     overview: {
-      // The section of the overview, as on a title's page.
-      title: "Artistes",
       seeAll: "Tout voir",
       empty: "Aucun artiste invité pour l'instant.",
     },

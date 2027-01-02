@@ -1,3 +1,4 @@
+import { de } from "@/lib/utils/french";
 // The terms of a deal, named parties and terms added by hand (Ibé, réunion
 // du 30/11/2026; proto « Parcours d'un deal » v5, fiches `term` and `add`).
 
@@ -22,7 +23,7 @@ export const dealTerms = {
     // `total` is already said with its « % » (formatShare).
     total: { ok: "100 %", todo: (total: string) => total },
     totalIs: (total: string) => `Total : ${total}. Il faut 100 %.`,
-    share: (who: string) => `Part de ${who}`,
+    share: (who: string) => `Part ${de(who)}`,
     remove: (who: string) => `Retirer ${who}`,
     addParty: "Ajouter une partie",
     addPartyTitle: "Ajouter une partie",

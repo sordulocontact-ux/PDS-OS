@@ -151,7 +151,8 @@ select lives_ok($$ select pg_temp.start('s_clip') $$, 'with the waiver, the shoo
 -- The release ----------------------------------------------------------------------------
 select pg_temp.act_as(pg_temp.id_of('creative'));
 select is((select array_agg(artist_name) from public.list_contract_gaps(pg_temp.id_of('c1'), 'release')),
-  array['Nadia ' || pg_temp.tag()], 'a shoot waiver never covers the release');
+  array['Nadia ' || pg_temp.tag(), 'Lou ' || pg_temp.tag()],
+  'a shoot waiver never covers the release, which waits for a proposed guest too');
 select is((select count(*)::int from public.list_contract_gaps(pg_temp.id_of('simple'), 'release')),
   0, 'a simple project has no gap');
 reset role;
@@ -202,8 +203,8 @@ update public.title_participations
    set contract_id = (select id from public.contracts where title = 'Participation ' || pg_temp.tag())
  where id = pg_temp.id_of('p_nadia');
 alter table public.title_participations enable trigger b_agreement_before_contract;
-select is((select count(*)::int from public.contract_gaps(pg_temp.id_of('c1'), 'release')),
-  0, 'the contract signed covers the release');
+select is((select array_agg(artist_name) from public.contract_gaps(pg_temp.id_of('c1'), 'release')),
+  array['Lou ' || pg_temp.tag()], 'the contract signed covers the release');
 select pg_temp.act_as(pg_temp.id_of('director'));
 select throws_ok($$ select public.grant_participation_waiver(pg_temp.id_of('p_nadia'), 'release', 'Sortie', current_date + 7) $$,
   'P0001', 'contract_signed', 'nothing to waive once signed');

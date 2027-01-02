@@ -29,6 +29,12 @@ export function roundAwaited(
     const [last] = title.versions;
     if (last?.decision === "approved" && !round.extras[last.id]?.reopenedAt)
       continue;
+    // Not in any package yet (no source, no Mix final): nobody's to deposit.
+    if (
+      !last &&
+      round.view.titles.some((x) => x.id === title.masterId && !x.source)
+    )
+      continue;
     const name = several ? title.title : null;
     const reopened = Boolean(last && round.extras[last.id]?.reopenedAt);
     if (!last || last.decision === "changes_requested" || reopened)

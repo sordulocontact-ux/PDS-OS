@@ -11,6 +11,7 @@ import {
   useSessionKind,
 } from "@/components/catalog/master-page/session-fields";
 import { OptionSelect } from "@/components/projects/option-select";
+import { SessionTitlesField } from "@/components/sessions/session-titles-field";
 import { FormSection } from "@/components/ui/form-section";
 import type { PrepPerson } from "@/lib/calls/prep/types";
 import { sessions } from "@/lib/i18n/fr/sessions";
@@ -68,6 +69,23 @@ export function StudioSessionForm({
     const keys = session?.attendees.map((a) => a.key) ?? [];
     return data.people.filter((p) => keys.includes(p.key));
   });
+  const [chosenArtists, setChosenArtists] = useState(
+    () => session?.artists.map((a) => a.id) ?? artistIds,
+  );
+  const [projectIds, setProjectIds] = useState(
+    () => session?.linkedProjectIds ?? defaultProjectIds,
+  );
+  const [titleIds, setTitleIds] = useState<string[]>([]);
+  // A title picked brings its artists (a guest's title: the guest).
+  const addArtistsOf = (titleId: string) =>
+    setChosenArtists((current) => [
+      ...new Set([
+        ...current,
+        ...(data.titleArtists[titleId] ?? []).filter(
+          (id) => id in data.artists,
+        ),
+      ]),
+    ]);
   return (
     <MasterForm
       action={saveStudioSession}
@@ -97,7 +115,8 @@ export function StudioSessionForm({
               required
               placeholder={t.artistsPlaceholder}
               items={data.artists}
-              defaultValue={session?.artists.map((a) => a.id) ?? artistIds}
+              value={chosenArtists}
+              onValueChange={setChosenArtists}
               error={error("artistIds")}
             />
             <SessionEngineerField
@@ -122,13 +141,14 @@ export function StudioSessionForm({
           </FormSection>
           <FormSection plain title={t.what}>
             {!session && (
-              <OptionSelect
-                multiple
-                name="titleIds"
-                label={t.titles}
-                placeholder={t.titlesPlaceholder}
-                items={data.titles}
-                defaultValue={[]}
+              <SessionTitlesField
+                titles={data.titles}
+                suggested={projectIds.flatMap(
+                  (id) => data.projectTitles[id] ?? [],
+                )}
+                value={titleIds}
+                onChange={setTitleIds}
+                onPick={addArtistsOf}
                 error={error("titleIds")}
               />
             )}
@@ -138,7 +158,8 @@ export function StudioSessionForm({
               label={t.projects}
               placeholder={t.projectsPlaceholder}
               items={data.projects}
-              defaultValue={session?.linkedProjectIds ?? defaultProjectIds}
+              value={projectIds}
+              onValueChange={setProjectIds}
               error={error("projectIds")}
             />
             <SessionNotesField

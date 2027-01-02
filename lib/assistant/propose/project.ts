@@ -51,7 +51,7 @@ const said = (what: string) =>
 export function proposeProjectTool({ access, verbatim }: ProposeContext) {
   return tool({
     description:
-      "Prépare la création d'un projet, ou la modification d'un projet pas encore lancé : titre, type (music_release = musical, content = contenu ; pas d'événement ni de partenariat), format musical et masters du catalogue pour un projet musical, format PDS existant (PDS Mic…) et artiste facultatif pour un contenu, projet collectif (plusieurs artistes et plusieurs titres dans un seul projet, modèle PDS Mic : artiste principal, PDS par défaut, et sélection d'artistes à importer ; création seulement), chef de projet et direction créative (création seulement), échéance, budget, priorité, contexte initial. N'enregistre RIEN : l'utilisateur relit le formulaire pré-rempli et enregistre lui-même.",
+      "Prépare la création d'un projet, ou la modification d'un projet pas encore lancé : titre, type (music_release = musical, content = contenu, seulement un projet collectif PDS Mic ou un projet déjà de ce type : les autres contenus et les événements viendront plus tard), format musical d'un projet musical, masters du catalogue pour un projet musical ou collectif (facultatifs sur PDS Mic), format PDS existant (PDS Mic…) et artiste facultatif pour un contenu, projet collectif (plusieurs artistes et plusieurs titres dans un seul projet, modèle PDS Mic : artiste principal, PDS par défaut, et liste d'artistes à importer ; création seulement), chef de projet et direction créative (création seulement), échéance, budget, priorité, contexte initial. N'enregistre RIEN : l'utilisateur relit le formulaire pré-rempli et enregistre lui-même.",
     inputSchema: z.object({
       existingProject: z
         .string()
@@ -76,7 +76,7 @@ export function proposeProjectTool({ access, verbatim }: ProposeContext) {
         .max(120)
         .optional()
         .describe(
-          "Nom du format PDS existant d'un contenu ; absent pour un contenu ponctuel, et pour un projet collectif sur le modèle PDS Mic (choisi d'office). Jamais le nom d'une sélection d'artistes",
+          "Nom du format PDS existant d'un contenu ; absent pour un contenu ponctuel, et pour un projet collectif sur le modèle PDS Mic (choisi d'office). Jamais le nom d'une liste d'artistes",
         ),
       artist: z
         .string()
@@ -96,7 +96,7 @@ export function proposeProjectTool({ access, verbatim }: ProposeContext) {
         .max(120)
         .optional()
         .describe(
-          "Nom de la sélection d'artistes du Catalogue à importer dans un projet collectif (chaque artiste reçoit un titre sans nom et une participation proposée)",
+          "Nom de la liste d'artistes du Catalogue à importer dans un projet collectif (chaque artiste reçoit un titre sans nom et une participation proposée)",
         ),
       masters: z
         .array(z.string().max(200))

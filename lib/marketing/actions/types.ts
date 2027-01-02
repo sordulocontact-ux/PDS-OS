@@ -47,6 +47,16 @@ export type ActionRelease = {
   date: string | null;
 };
 
+/** A title of a collective an action is for. */
+export type ActionTitle = {
+  id: string;
+  name: string;
+  // Who is on it, null when its name says it already.
+  artist: string | null;
+  position: number;
+  abandoned: boolean;
+};
+
 export type ActionPoint = {
   key: ActionPointKey;
   label: string;
@@ -77,6 +87,11 @@ export type MarketingAction = {
   // The longer words of a lever folded into it (two « clip » levers).
   description: string | null;
   release: ActionRelease;
+  // The release its row is written with (moving it keeps that one in a
+  // collective, where `release` is the project's).
+  releaseRowId: string | null;
+  // The one title of a collective it is for; null: the whole project.
+  title: ActionTitle | null;
   offsetDays: number | null;
   // ISO day: its release's date + its offset, else the date it carries.
   date: string | null;
@@ -109,6 +124,12 @@ export type MarketingAction = {
 export const costOf = (
   a: Pick<MarketingAction, "estimateCents" | "quoteCents">,
 ) => a.quoteCents ?? a.estimateCents;
+
+/** Its name where no row says which title it is for. */
+export const titledName = (name: string, title: string | null) =>
+  title ? `${name} · ${title}` : name;
+export const actionName = (a: Pick<MarketingAction, "name" | "title">) =>
+  titledName(a.name, a.title?.name ?? null);
 
 /** An action already started: its Fiche, its production (or its quote) or
  * its activation exists. Its type is then said, never changed (the Planche

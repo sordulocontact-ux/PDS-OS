@@ -181,7 +181,6 @@ export default async function NetworkListPage({
   return (
     <SectionFrame
       list={false}
-      className="max-w-5xl"
       parent={[
         { label: fr.shell.nav.network, href: routes.network },
         { label: t.title, href: networkListRoutes.lists },

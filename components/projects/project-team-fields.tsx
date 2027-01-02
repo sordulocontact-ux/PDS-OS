@@ -87,7 +87,6 @@ export function ProjectTeamFields({
         <div className="flex flex-col gap-1.5">
           <span className="text-sm leading-none font-medium">{t.manager}</span>
           <p className="text-sm font-medium">{c.managerSelf}</p>
-          <p className="text-xs text-muted-foreground">{c.managerSelfHint}</p>
           <input type="hidden" name="assigneePersonId" value={self.personId} />
         </div>
       ) : managers.length === 0 ? (
@@ -96,7 +95,6 @@ export function ProjectTeamFields({
         <OptionSelect
           name="assigneePersonId"
           label={t.manager}
-          hint={t.managerHint}
           required
           placeholder={t.managerPlaceholder}
           items={managerItems}
@@ -113,7 +111,6 @@ export function ProjectTeamFields({
         label={t.creatives}
         emptyLabel={t.creativesNone}
         candidates={creatives}
-        hint={t.creativesHint}
         summary={t.creativesSelected}
         defaultSelectedIds={defaultCreativeIds}
         onChange={setCreativeIds}

@@ -58,7 +58,16 @@ export function WorkLead({
     .join(" · ");
   const facts = [
     row.validator ? { label: t.validator, value: row.validator } : null,
-    row.then.length > 0 ? { label: t.then, value: row.then.join(", ") } : null,
+    // Two of what follows, the rest counted: never a wall of names.
+    row.then.length > 0
+      ? {
+          label: t.then,
+          value: [
+            ...row.then.slice(0, 2),
+            ...(row.then.length > 2 ? [`+${row.then.length - 2}`] : []),
+          ].join(", "),
+        }
+      : null,
   ].filter((fact) => fact !== null);
   return (
     <NowFrame label={t.label}>

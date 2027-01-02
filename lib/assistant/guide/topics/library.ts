@@ -18,6 +18,8 @@ export const libraryTopics: GuideTopic[] = [
     ],
     nav: "/app/catalog/artists",
     facts: [
+      "La page s'ouvre sur ses dossiers, comme le Réseau : vos listes d'artistes, puis un rond par projet lancé, qui se remplit seul. L'icône de tableau, à droite de la recherche, montre tous les artistes ; l'icône de filtre garde aussi ceux d'une liste.",
+      "Une liste d'artistes se fait par « Nouvelle liste », ou en cochant des lignes du tableau puis « Ajouter à une liste ». Dans une liste, « Ajouter des artistes » en coche plusieurs d'un coup. Elle est à vous seul, ou partagée avec l'équipe ; seul son auteur la renomme, la partage ou la supprime. « Créer le projet » en fait un projet collectif (la direction, ou son auteur s'il gère le Catalogue). Les anciennes « sélections d'artistes » sont devenues des listes partagées.",
       "Chaque artiste a une relation avec PDS : Signé (intégré au roster, accompagné dans la durée) ou Collaboration (projets ponctuels). Elle se choisit à la création et se change sans perdre la fiche.",
       "La liste a les onglets Tous, Signés, Collaborations, et la direction a aussi une vue Archivés.",
       "La fiche d'un artiste a des onglets : Vue d'ensemble, Titres, Projets, Sessions, Fichiers, Discographie et Identité.",
@@ -91,7 +93,8 @@ export const libraryTopics: GuideTopic[] = [
     where:
       "Aussi dans un projet lancé › Pilotage › Sessions studio, et dans la fiche d'un artiste ou d'un titre.",
     facts: [
-      "La page liste les séances avec les onglets À venir, À compléter, Terminées, Toutes (ouverte sur Toutes). « Grouper » range le tableau sous des en-têtes qui se replient, par état ou par mois ; « Aucun » rend le tableau à plat.",
+      "La page s'ouvre sur ses dossiers : vos listes, puis un rond par ingé son, qui se remplit seul. L'icône de tableau, à droite de la recherche, montre toutes les séances avec les onglets Toutes, À venir, À compléter, Terminées ; l'icône de filtre garde un ingé son, un artiste, un projet, un studio ou une liste.",
+      "Une liste de sessions se fait à la main : « Nouvelle liste », ou cocher des lignes du tableau puis « Ajouter à une liste ». Elle est à vous seul, ou partagée avec l'équipe ; seul son auteur la renomme, la partage ou la supprime. La supprimer ne supprime aucune session.",
       "« Nouvelle session » se remplit en trois parties : la séance (type, date, horaires, lieu), avec qui (au moins un artiste, ingénieur, participants), ce qu'on travaille (titres ou maquettes, projets, notes de préparation).",
       "Une session n'appartient pas forcément à un projet : elle peut précéder tout projet.",
       "L'état est calculé : Prévue, En cours, Compte rendu à compléter une fois la séance finie, Terminée dès que le compte rendu est écrit. Seule « Annulée » se choisit à la main.",

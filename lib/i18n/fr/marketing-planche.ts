@@ -58,7 +58,46 @@ export const marketingPlanche = {
     openAction: "Ouvrir l'action",
     // The « ⋯ » of an action's page (17/12/2026).
     menu: "Actions de l'action",
-    changeDate: "Changer la date",
+  },
+  // The head of an action's page (proto « Marketing d'un PDS Mic » v6).
+  head: {
+    undated: "À dater",
+    period: (from: string, to: string) => `${from} – ${to}`,
+    changeDate: (date: string) => `${date}, changer la date`,
+    late: (date: string) => `En retard, ${date}`,
+    owner: (name: string) => `Responsable : ${name}`,
+    remove: "Retirer du plan",
+    removed: (name: string) => `Action « ${name} » retirée`,
+  },
+  // The Marketing page of a collective (PDS Mic, proto v6, 30/12/2026): an
+  // action added after the validation, for the whole show or for a title.
+  collective: {
+    addCommon: "Ajouter une action commune",
+    push: "Pousser un titre",
+    // What a title may be pushed with, also the name its action takes.
+    pushTypes: {
+      clip: "Clip",
+      influence: "Influenceurs",
+      press: "Presse",
+      event: "Live",
+      other: "Autre",
+    },
+    submit: "Ajouter",
+    missing: "Il manque 1 champ.",
+    added: (name: string) => `${name} ajouté`,
+    addedTo: (name: string, title: string) => `${name} ajouté à « ${title} »`,
+    errors: {
+      invalid_input: "Saisie invalide.",
+      not_the_project_owner:
+        "Seul le responsable du projet peut modifier ses actions.",
+      project_not_found: "Projet introuvable.",
+      project_archived: "Le projet est archivé.",
+      strategy_not_validated: "La Stratégie n'est pas validée.",
+      title_not_found: "Ce titre ne fait plus partie du projet.",
+      title_abandoned: "Ce titre est abandonné.",
+      action_not_found: "Cette action n'existe plus.",
+      action_started: "L'action a commencé, elle ne peut plus être retirée.",
+    },
   },
   added: "Action ajoutée.",
   saved: "Action enregistrée.",

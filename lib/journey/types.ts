@@ -15,6 +15,9 @@ export const JOURNEY_MODULES = [
 ] as const;
 export type JourneyModuleKey = (typeof JOURNEY_MODULES)[number];
 
+/** Where an action is: a workflow, or the project's Budget. */
+export type ActionModuleKey = JourneyModuleKey | "budget";
+
 /** One journey of the project: a workflow, or a part of it (a Marketing
  * sub-module, one deliverable's Production). */
 export type ModuleJourney = {
@@ -33,7 +36,8 @@ export type ModuleJourney = {
 
 /** An open step of a journey with someone to act on it, and where it is. */
 export type ProjectAction = {
-  module: JourneyModuleKey;
+  // « budget »: its breakdown to decide, no workflow (lib/budget/breakdown-work.ts).
+  module: ActionModuleKey;
   // « Marketing › Production › Pochette »
   place: string;
   // The journey's part key (« strategy », « production:<id> »), if any.

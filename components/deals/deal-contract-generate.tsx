@@ -5,6 +5,7 @@ import { useState } from "react";
 
 import { Field } from "@/components/auth/field";
 import { FormMessage } from "@/components/auth/form-message";
+import { AbsentTermsNote } from "@/components/deals/absent-terms-note";
 import { OptionSelect } from "@/components/projects/option-select";
 import { EmptyNote } from "@/components/shell/empty-state";
 import { DialogFormActions } from "@/components/ui/dialog-form-actions";
@@ -15,6 +16,7 @@ import {
   loadDealContractDraft,
   type DealContractDraft,
 } from "@/lib/deals/contract-generate-actions";
+import { absentTerms } from "@/lib/deals/absent-terms";
 import { dealMemos } from "@/lib/i18n/fr/deal-memos";
 import { dialogs } from "@/lib/i18n/fr/dialogs";
 import { legalContracts } from "@/lib/i18n/fr/legal-contracts";
@@ -121,6 +123,11 @@ function GenerateForm({
             );
           })}
         </fieldset>
+      )}
+      {template && (
+        <AbsentTermsNote
+          terms={absentTerms(draft.terms, draft.payKey, template.fields)}
+        />
       )}
       {error && <FormMessage kind="error">{error}</FormMessage>}
       <DialogFormActions

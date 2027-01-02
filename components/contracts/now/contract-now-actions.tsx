@@ -219,6 +219,7 @@ export function ContractNowActions({
           />
         </div>
       );
+    case "proof":
     case "mark_signed":
       return signStep("gate");
     case "signed":

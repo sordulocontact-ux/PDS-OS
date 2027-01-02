@@ -1,3 +1,4 @@
+import { de } from "@/lib/utils/french";
 // The Brief step of the Master as a document (proto `master-v2.html`):
 // how to start it, each fact with its source, changed in place, then
 // « Enregistrer le Brief ».
@@ -30,8 +31,7 @@ export const masterBrief = {
     title: "Brief du master",
     saved: (day: string, by: string | null) =>
       by ? `Enregistré ${day} par ${by}` : `Enregistré ${day}`,
-    notSaved:
-      "Pas encore enregistré : ce qui est déjà connu du projet est pré-rempli · ce que l'ingénieur recevra, sans les tarifs",
+    notSaved: "Ce que l'ingénieur recevra, sans les tarifs",
     states: {
       incomplete: "Incomplet",
       draft: "Brouillon",
@@ -53,7 +53,7 @@ export const masterBrief = {
     act: "Y aller",
     mix: "Choisir l'ingénieur du mix",
     mastering: "Choisir l'ingénieur du mastering",
-    answer: (person: string) => `Ajouter la réponse de ${person} au Brief`,
+    answer: (person: string) => `Ajouter la réponse ${de(person)} au Brief`,
     direction: "Donner la direction artistique",
     masterFinal: "Fixer la date du master final",
     dates: "Vérifier les dates proposées",
@@ -94,8 +94,8 @@ export const masterBrief = {
     perTitleHelp: "Par défaut, la même pour tous les titres.",
     perTitleOptions: { common: "La même pour tous", each: "Une par titre" },
     titleHelp: "Direction propre à ce titre.",
-    titleField: (title: string) => `Direction de ${title}`,
-    titlePlaceholder: (title: string) => `Direction de ${title}…`,
+    titleField: (title: string) => `Direction ${de(title)}`,
+    titlePlaceholder: (title: string) => `Direction ${de(title)}…`,
     notesHelp: "Une référence à écouter, une contrainte, un mot pour eux.",
     deliverables: "Livrables en plus",
     deliverablesHelp: "Mix final et Master final sont toujours livrés.",
@@ -171,7 +171,7 @@ export const masterBrief = {
     givesIt: (name: string) => `${name} la donne`,
     notGiven: (name: string) =>
       `${name} n'a pas encore donné la direction : écrivez-la à sa place, ou attendez sa réponse.`,
-    answerOf: (name: string) => `Réponse de ${name}`,
+    answerOf: (name: string) => `Réponse ${de(name)}`,
     writtenBy: (name: string, day: string) =>
       `Écrit par ${name} le ${day.slice(8, 10)}/${day.slice(5, 7)}`,
     // The header's « ⋯ » (BriefMenu).
@@ -198,7 +198,7 @@ export const masterBrief = {
   sources: {
     usualRate: (engineer: string) =>
       engineer
-        ? `Réseau · tarif habituel de ${engineer}`
+        ? `Réseau · tarif habituel ${de(engineer)}`
         : "Réseau · tarif habituel",
     usualRevisions: (project: string) =>
       project
@@ -247,7 +247,7 @@ export const masterBrief = {
   },
   toConfirm: "À vérifier",
   directionAsked: (person: string) => `Demandée à ${person}`,
-  directionAnswered: (person: string) => `Réponse de ${person} à ajouter`,
+  directionAnswered: (person: string) => `Réponse ${de(person)} à ajouter`,
   // « En attente de X : remplir le Brief » (StepWaiting).
   ownerTodo: "Remplir le Brief",
   errors: {

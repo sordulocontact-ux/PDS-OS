@@ -1,5 +1,6 @@
 import "server-only";
 
+import { audioStateOf } from "@/lib/catalog/title-rules";
 import { can, type Access } from "@/lib/auth/access";
 import { listArtistOptions, listMasterOptions } from "@/lib/catalog/queries";
 import {
@@ -167,6 +168,10 @@ export async function loadTitleBoard(
       .map((master) => master.id),
   );
 
+  const audioOf = new Map(
+    (audio.data ?? []).map((m) => [m.id, audioStateOf(m.audio_state)]),
+  );
+
   const today = todayInParis(new Date());
   const contractOf = new Map(
     (contracts.data ?? []).map((row) => [
@@ -241,6 +246,7 @@ export async function loadTitleBoard(
           : false,
         versions: title.master ? (versionsOf.get(title.master.id) ?? []) : [],
         sourced: title.master ? sourced.has(title.master.id) : false,
+        audio: title.master ? audioOf.get(title.master.id) : null,
       }),
       participations: title.participations.map((participation) => {
         const linked = contractOf.get(participation.id);
@@ -276,7 +282,11 @@ export async function titleBoardChoices(
   canManage: boolean,
 ): Promise<{
   masterOptions: Record<string, string>;
-  artists: { options: Record<string, string>; mainArtistId: string | null };
+  artists: {
+    options: Record<string, string>;
+    mainArtistId: string | null;
+    credits?: Record<string, string[]>;
+  };
 }> {
   if (!canManage)
     return {
@@ -299,6 +309,11 @@ export async function titleBoardChoices(
     ),
     artists: {
       options: Object.fromEntries(artists.map((a) => [a.id, a.name])),
+      // Who is credited on each title of the Catalogue: an artist's own
+      // titles come first in « Rattacher ».
+      credits: Object.fromEntries(
+        masters.map((m) => [m.id, m.credited.map((a) => a.id)]),
+      ),
       mainArtistId: project.artistId,
     },
   };

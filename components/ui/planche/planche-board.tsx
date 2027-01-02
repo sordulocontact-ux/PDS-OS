@@ -3,6 +3,7 @@
 import { useRef, type KeyboardEvent, type ReactNode } from "react";
 
 import { planche } from "@/lib/i18n/fr/planche";
+import type { BoardCards } from "@/lib/ui/planche/scale";
 import type { BoardView } from "@/lib/ui/planche/view";
 import { cn } from "@/lib/utils";
 
@@ -10,13 +11,20 @@ import { Button } from "@/components/ui/button";
 import { SegmentedControl } from "@/components/ui/segmented-control";
 
 import { BoardCard } from "./board-card";
-import { BoardAxis } from "./board-lane";
+import { BoardAxis, BoardMarkers } from "./board-lane";
 import { BoardLanes } from "./board-lanes";
 import { BoardLegend } from "./board-legend";
 import { BoardList } from "./board-list";
 import { BoardTray } from "./board-tray";
 import { cardTexts } from "./card-text";
-import type { BoardItem, BoardKinds, BoardLane, BoardMove } from "./model";
+import type {
+  BoardDayText,
+  BoardItem,
+  BoardKinds,
+  BoardLane,
+  BoardMarker,
+  BoardMove,
+} from "./model";
 import {
   boardOffsets,
   ghostBox,
@@ -62,6 +70,13 @@ export function PlancheBoard({
   view: asked = null,
   notice,
   trayDrop = true,
+  keepLane = false,
+  laneFooter,
+  heading,
+  markers,
+  tick,
+  dayText,
+  cards,
 }: {
   // « Rétroplanning », « Échéances ».
   title: string;
@@ -91,9 +106,25 @@ export function PlancheBoard({
   // A card may be dropped in « À dater » (an action); false: what has a day
   // keeps one (a deadline of the Cadrage), the bin shows only when not empty.
   trayDrop?: boolean;
+  // A dragged card stays in its lane (each lane is a thing of its own).
+  keepLane?: boolean;
+  // A gesture under the lanes, in the frame and under the list.
+  laneFooter?: ReactNode;
+  // Said at the left of the bar instead of the title (the Planning, whose
+  // page already names it).
+  heading?: ReactNode;
+  // Days marked across the lanes, named above them (they replace `today`).
+  markers?: BoardMarker[];
+  // The axis and the cards say days in their own words (not J-n).
+  tick?: (j: number) => { main: string; sub?: string };
+  dayText?: BoardDayText;
+  cards?: BoardCards;
 }) {
   const tray = useRef<HTMLDivElement>(null);
-  const offsets = boardOffsets(items);
+  const offsets = [
+    ...boardOffsets(items),
+    ...(markers ?? []).map((m) => m.offset),
+  ];
   const { chosen, narrow, choose } = useBoardView(asked);
   // No view asked on the Marketing page: the frieze, a list on a phone, both
   // drawn and one hidden by CSS (no jump while it hydrates).
@@ -103,12 +134,25 @@ export function PlancheBoard({
   const { frame, geo, fit, zoomed, onKeyDown, axisHandlers } = useBoardZoom(
     offsets,
     items.some((i) => i.href !== undefined || i.follow === true),
+    cards && {
+      ...cards,
+      lastStart: cards.fitLast
+        ? items.reduce<number | undefined>(
+            (last, i) =>
+              i.timing === "launch" && i.offset !== null
+                ? Math.max(i.offset, last ?? i.offset)
+                : last,
+            undefined,
+          )
+        : undefined,
+    },
   );
   const { drag, begin, swallowClick } = useBoardDrag({
     enabled: Boolean(onMove),
     frame,
     tray,
     geo,
+    keepLane,
     onDrop: (item, to) => onMove?.(item, to),
   });
   const resize = usePeriodResize({
@@ -135,8 +179,9 @@ export function PlancheBoard({
     chosenItem
       ? `${chosenItem.lane}:${chosenItem.offset}:${chosenItem.end}:${geo.px}`
       : "",
+    geo.label,
   );
-  const { when, labelOf } = cardTexts(lanes, kinds);
+  const { when, labelOf } = cardTexts(lanes, kinds, dayText);
   const open = (item: BoardItem) =>
     onOpen &&
     (() => {
@@ -192,6 +237,7 @@ export function PlancheBoard({
       onOpen={open(item)}
       onPointerDown={onMove ? (e) => begin(item, e) : undefined}
       onKeyDown={keys(item)}
+      flipped={placed?.span.flipped}
     />
   );
   const dragged = drag ? items.find((i) => i.key === drag.key) : null;
@@ -211,9 +257,11 @@ export function PlancheBoard({
     <section aria-label={title} className="flex min-w-0 flex-col gap-3">
       <div className="flex flex-wrap items-center justify-between gap-3">
         <div className="flex min-w-0 flex-wrap items-center gap-3">
-          <h2 className="text-[length:var(--type-body-md)] font-semibold">
-            {title}
-          </h2>
+          {heading ?? (
+            <h2 className="text-[length:var(--type-body-md)] font-semibold">
+              {title}
+            </h2>
+          )}
           {notice}
         </div>
         <div className="flex flex-wrap items-center gap-2">
@@ -247,6 +295,8 @@ export function PlancheBoard({
           onOpen={onOpen}
           selectedKey={selectedKey}
           cardIds={!auto}
+          footer={laneFooter}
+          dayText={dayText}
           className={cn(auto && "sm:hidden")}
         />
       )}
@@ -263,8 +313,10 @@ export function PlancheBoard({
             onKeyDown={onKeyDown}
             className="touch-pan-x touch-pan-y overflow-x-auto overscroll-x-contain rounded-xl border border-[color:var(--border-hairline)] bg-card focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[color:var(--focus-ring)]"
           >
-            <div className="relative pt-1" style={{ width: geo.width }}>
+            <div className="relative pt-1" style={{ width: geo.width + (geo.label ?? 0) }}>
+              {markers && <BoardMarkers markers={markers} geo={geo} />}
               <BoardLanes
+                markers={markers}
                 lanes={lanes}
                 items={shownItems}
                 geo={geo}
@@ -272,10 +324,18 @@ export function PlancheBoard({
                 target={target}
                 card={(item, span, top) => card(item, { span, top })}
               />
+              {laneFooter && (
+                <div className="border-t border-[color:var(--border-hairline)]">
+                  <div className="sticky left-0 w-max px-4 py-2">
+                    {laneFooter}
+                  </div>
+                </div>
+              )}
               <BoardAxis
                 geo={geo}
                 releaseDay={single}
                 handlers={axisHandlers}
+                tick={tick}
               />
             </div>
           </div>

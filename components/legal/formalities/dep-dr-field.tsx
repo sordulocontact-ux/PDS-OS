@@ -1,101 +1,98 @@
 "use client";
 
 import { FieldError } from "@/components/auth/form-message";
-import { CheckboxField } from "@/components/ui/checkbox-field";
-import { ChoiceCards } from "@/components/ui/choice-cards";
+import { Fold } from "@/components/ui/fold";
+import { SegmentedControl } from "@/components/ui/segmented-control";
+import { legalBulletin } from "@/lib/i18n/fr/legal-bulletin";
 import { legalFormalities } from "@/lib/i18n/fr/legal-formalities";
 import {
   DEP_DR_CHOICES,
-  type Creator,
   type PhonoSplit,
-  type Publisher,
 } from "@/lib/legal/formalities/definition";
-import type { DossierErrors } from "@/lib/legal/formalities/field-errors";
+import type { Shared } from "@/lib/legal/formalities/phono-lines";
 import { CURRENT_SHARING_RULE } from "@/lib/legal/formalities/sharing-rule";
 
 import { DepDrPreview } from "./dep-dr-preview";
 
-const fr = { legalFormalities };
+const fr = { legalBulletin, legalFormalities };
 
 export type DepDr = { choice?: string; rule?: string; checked?: boolean };
 
-/** « 4. Répartition » of the bulletin (JUR-02): what DEP and DR are, the
- * rubrique D, the shares the code computes from it, and « J'ai vérifié les
- * parts DEP et DR » — required before the version to sign. */
+/** The bulletin's rubrique D (JUR-02): two short choices, then the shares the
+ * code computes from it, folded; checked by the one confirmation at the foot
+ * of the dossier. What DEP and DR are is behind the label's ⓘ. */
 export function DepDrField({
   id,
   label,
   value,
-  creators,
-  publishers,
-  split,
-  errors,
+  shared,
+  disabled,
+  error,
   onChange,
 }: {
   id: string;
   label: string;
   value: DepDr;
-  creators: Creator[];
-  publishers: Publisher[];
-  split: PhonoSplit;
-  errors: DossierErrors | null;
+  shared: Shared;
+  disabled: boolean;
+  error?: string;
   onChange: (value: DepDr) => void;
 }) {
   const t = fr.legalFormalities;
   return (
-    // 12 px around the preview's card (Sacha, 10/11/2026: « la carte
-    // au-dessus et le texte vérifié les parts sont un peu trop collés »).
-    <div className="flex flex-col gap-3">
-      {/* Two short choices, one under the other; what DEP and DR are and
-          what the rubrique D keeps is behind the label's ⓘ (proto « Épurée
-          v3 », Sacha 21/12/2026: as few words as possible on screen). */}
-      <div className="flex flex-col gap-1.5">
-        <ChoiceCards
-          name={`${id}-dep-dr`}
-          legend={label}
-          hideLegend
-          choices={DEP_DR_CHOICES.map((v) => ({
+    <div className="flex flex-col gap-2">
+      <fieldset disabled={disabled} className="flex flex-col gap-1.5">
+        <SegmentedControl
+          fill
+          aria-label={label}
+          aria-describedby={error ? `${id}-dep-dr-error` : undefined}
+          options={DEP_DR_CHOICES.map((v) => ({
             value: v,
             label: t.depDrChoices[v].label,
           }))}
           value={DEP_DR_CHOICES.find((v) => v === value.choice) ?? null}
-          onChange={(v) =>
+          onChange={(choice) =>
+            choice &&
             onChange({
-              choice: v,
+              choice,
               // The rule the preview used is kept with the dossier: a later
               // rule never changes it (JUR-23).
               rule: value.rule ?? CURRENT_SHARING_RULE,
-              // Another choice, other shares: checked again.
+              // Another choice, other shares: confirmed again.
               checked: false,
             })
           }
         />
-        <FieldError id={`${id}-dep-dr-error`}>
-          {errors?.fields.dep_dr}
-        </FieldError>
-      </div>
-      {/* The shares once a choice is made: nothing to read before. */}
+        <FieldError id={`${id}-dep-dr-error`}>{error}</FieldError>
+      </fieldset>
       {value.choice && (
-        <DepDrPreview
-          creators={creators}
-          publishers={publishers}
-          split={split}
+        <DepDrShares
+          shared={shared}
           choice={value.choice}
-          ruleId={value.rule ?? CURRENT_SHARING_RULE}
+          rule={value.rule ?? null}
         />
       )}
-      {value.choice && (
-        <div className="flex flex-col gap-1">
-          <CheckboxField
-            label={t.sharing.check}
-            checked={Boolean(value.checked)}
-            onChange={(checked) => onChange({ ...value, checked })}
-          />
-          <FieldError id={`${id}-dep-dr-check-error`}>
-            {errors?.fields.dep_dr_check}
-          </FieldError>
-        </div>
-      )}
     </div>
+  );
+}
+
+/** « Voir les parts »: what each one gets, folded. */
+export function DepDrShares({
+  shared,
+  choice,
+  rule,
+}: {
+  shared: Omit<Shared, "split"> & { split: PhonoSplit };
+  choice: string;
+  rule: string | null;
+}) {
+  return (
+    <Fold summary={fr.legalBulletin.work.seeShares}>
+      <DepDrPreview
+        {...shared}
+        choice={choice}
+        ruleId={rule ?? CURRENT_SHARING_RULE}
+      />
+    </Fold>
   );
 }

@@ -20,6 +20,7 @@ import type { ObjectiveStep } from "@/lib/deals/objective";
 import type { MemoPage } from "@/lib/deals/page-memo";
 import type { DealWork, StageTime } from "@/lib/deals/stage-views";
 import type { DealTerm } from "@/lib/deals/terms";
+import { dealCallToHold } from "@/lib/deals/call-queries";
 import { type Deal, type MovableDealStage } from "@/lib/deals/types";
 import { dealContacts } from "@/lib/i18n/fr/deal-contacts";
 import { deals as t } from "@/lib/i18n/fr/deals";
@@ -165,7 +166,10 @@ export function DealViewSection({
               canWrite &&
               step?.id === "recap" &&
               data.memoPage?.mine &&
-              !callInNow
+              // A call whose report failed never holds the memo back: its
+              // card keeps « Réessayer ».
+              (!callInNow ||
+                dealCallToHold(data.calls, deal.stage)?.status === "failed")
                 ? { said: data.memoPage.said.toDirection, again: step.again }
                 : null
             }

@@ -330,7 +330,7 @@ export const shell = {
       titleFromMaster: (title: string) =>
         `Repris du titre « ${title} », modifiable.`,
       type: "Type",
-      eventSoon: "Bientôt",
+      typeSoon: "Bientôt",
       format: "Format",
       contentModes: {
         format: "Format PDS existant",
@@ -345,17 +345,14 @@ export const shell = {
       singleHint: "Un seul titre pour un single.",
       dueDate: "Échéance du projet",
       releaseDate: "Date de sortie visée",
-      // Retour Catalogue 66: kept apart from the confirmed and effective dates.
-      releaseDateHint:
-        "L'intention de départ. La date confirmée se saisit ensuite dans la Sortie, sans effacer celle-ci.",
+      shootDate: "Date du tournage",
       budget: "Budget prévisionnel",
       priority: "Priorité",
       priorityHint: "Haute : en tête de l'accueil, de Travail et des projets.",
       // The project's image (retour d'Akili du 05/11/2026): optional.
       cover: "Pochette",
       coverDrop: "Déposer une image ou choisir un fichier",
-      coverHint:
-        "JPG, PNG ou WebP, carrée de préférence. Sans image, PDS OS reprend la pochette du titre au Catalogue, sinon un visuel par défaut. Le chef de projet pourra la changer depuis le projet.",
+      coverHint: "JPG, PNG ou WebP",
       coverChosen: (name: string) => `Image choisie : ${name}`,
       coverRemove: "Retirer l'image",
       // The project exists: only its image could not be filed.
@@ -366,15 +363,10 @@ export const shell = {
         "Ajoutez ici les informations déjà connues au moment de créer le projet.",
       team: "Équipe",
       manager: "Chef de projet",
-      // Retour Catalogue 71: two responsibilities, two kinds of access.
-      managerHint:
-        "Pilotage opérationnel : il reçoit le projet, l'accepte et le mène. Seul lui écrit dans le projet lancé.",
       managerPlaceholder: "Choisir un chef de projet",
       managerNone:
         "Aucun chef de projet dans l'organisation : créez d'abord son compte depuis Membres.",
       creatives: "Direction créative",
-      creativesHint:
-        "Responsabilité créative : conçoit les livrables et répond aux questions de direction artistique. Touchez un nom pour l'ajouter ou le retirer.",
       creativesSelected: (names: string[]) =>
         names.length === 0
           ? "Aucun directeur créatif choisi."
@@ -418,17 +410,19 @@ export const shell = {
       hint: "Plusieurs artistes et plusieurs titres dans un seul projet, chacun avec son propre suivi. Le cadrage reste commun au projet.",
       // A project manager converting the selection handed to her.
       fromSelection:
-        "Créé depuis votre sélection d'artistes, ce projet est collectif.",
+        "Créé depuis votre liste d'artistes, ce projet est collectif.",
+      // The titles of a content collective (PDS Mic), which may have none.
+      readySons: "Sons déjà prêts",
       // The edit form of a collective: the flag is chosen at creation.
       kept: "Un projet reste collectif après sa création : son artiste principal est crédité en tête sur chaque titre.",
       mainArtist: "Artiste principal",
       mainArtistSearch: "Choisir l'artiste principal",
-      selection: "Sélection d'artistes",
-      selectionSearch: "Choisir une sélection d'artistes",
-      selectionPlaceholder: "Rechercher une sélection…",
+      selection: "Liste d'artistes",
+      selectionSearch: "Choisir une liste d'artistes",
+      selectionPlaceholder: "Rechercher une liste…",
       selectionNoResult: (query: string) =>
-        `Aucune sélection ne s'appelle « ${query} ».`,
-      selectionAllSelected: "Aucune autre sélection.",
+        `Aucune liste ne s'appelle « ${query} ».`,
+      selectionAllSelected: "Aucune autre liste.",
       selectionRemove: (name: string) => `Retirer ${name}`,
       // Under the selection chosen: who comes, and how.
       guests: (count: number) =>
@@ -436,16 +430,13 @@ export const shell = {
       mainInSelection: (name: string) =>
         `${name}, artiste principal, n'est pas ajouté comme invité.`,
       emptySelection:
-        "Cette sélection n'a aucun artiste : vous les ajouterez dans le projet.",
+        "Cette liste n'a aucun artiste : vous les ajouterez dans le projet.",
       titleFromSelection: (name: string) =>
-        `Repris de la sélection « ${name} », modifiable.`,
+        `Repris de la liste « ${name} », modifiable.`,
       // The holder converting: she runs the project.
       managerSelf: "Vous",
-      managerSelfHint:
-        "Pilotage opérationnel : vous menez ce projet, sans transmission.",
       subtitle:
-        "Un projet collectif créé depuis votre sélection : vous le pilotez, il est lancé dès sa création.",
-      submitHint: "Vous le pilotez : il est lancé dès sa création.",
+        "Un projet collectif créé depuis votre liste : vous le pilotez, il est lancé dès sa création.",
       backToSelection: (name: string) => `Retour à ${name}`,
       // The guests named in the form (test UX du 12/11/2026: a collective
       // was created without them), beside or instead of a selection.
@@ -473,10 +464,8 @@ export const shell = {
       },
       dealsOpenedLink: "Voir les deals",
     },
-    // Creating transmits it to the chosen project manager (submitHint).
     submit: "Créer le projet",
     submitting: "Création…",
-    submitHint: "Il est transmis au chef de projet choisi.",
     // A refused creation: what is missing, counted beside the button, the
     // first field in error focused (UX test of 12/11/2026: the message
     // stood at the top, out of view).
@@ -486,7 +475,6 @@ export const shell = {
         : `${count} champs à corriger, signalés en rouge.`,
     // Kept as it is typed (feedback n°6), resumed from this page.
     draft: {
-      idle: "Votre saisie est gardée en brouillon : vous pouvez quitter la page et la reprendre ici.",
       saving: "Enregistrement du brouillon…",
       saved: "Brouillon enregistré.",
       error: "Le brouillon n'a pas pu être enregistré. Vérifiez la connexion.",
@@ -547,16 +535,15 @@ export const shell = {
           : titles.length === 1
             ? `Cet artiste participe au titre « ${titles[0]} ». Retirez sa participation avant d'en faire l'artiste principal.`
             : `Cet artiste participe aux titres ${new Intl.ListFormat("fr-FR", { type: "conjunction" }).format(titles.map((t) => `« ${t} »`))}. Retirez ses participations avant d'en faire l'artiste principal.`,
-      selectionRequired: "Choisissez une de vos sélections d'artistes.",
+      selectionRequired: "Choisissez une de vos listes d'artistes.",
       invalidGuests: "Choisissez les artistes invités dans la liste.",
       guestTitleNotChosen:
         "Un invité est sur un titre retiré du projet. Retirez-le ou placez-le sur un titre choisi.",
-      selectionNotFound:
-        "Cette sélection n'existe plus. Choisissez-en une autre.",
+      selectionNotFound: "Cette liste n'existe plus. Choisissez-en une autre.",
       invalidDealNegotiator:
         "Cette personne ne négocie pas les deals. Choisissez-en une autre.",
       notSelectionHolder:
-        "Cette sélection n'est plus à vous : seuls son responsable et la direction en créent le projet.",
+        "Cette liste n'est pas à vous : seuls son auteur et la direction en créent le projet.",
     },
   },
 
@@ -732,7 +719,6 @@ export const shell = {
         artist: "Rechercher un artiste",
         master: "Rechercher un titre",
         demo: "Rechercher une maquette",
-        selection: "Rechercher une sélection",
       },
       all: {
         budget: "Tous les budgets",
@@ -743,7 +729,6 @@ export const shell = {
         artist: "Tous les artistes",
         master: "Tout le catalogue",
         demo: "Toutes les maquettes",
-        selection: "Toutes les sélections",
       },
     },
   },

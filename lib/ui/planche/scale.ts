@@ -18,7 +18,12 @@ export type BoardMode = "compact" | "normal" | "close";
 /** The view the board opens on (« la vue entière »): the whole plan in its
  * frame, within readable bounds (a narrow frame scrolls). Double-click on
  * the axis, « Ajuster » and 0 come back to it. */
-export const defaultPx = (fit: number) => Math.max(14, Math.min(24, fit));
+export const defaultPx = (fit: number, least = 14) =>
+  Math.max(least, Math.min(24, fit));
+
+/** The least for a board that keeps its last card in the frame: closer days
+ * than the others, never so close that a card loses its name (`modeOf`). */
+const LEAST_FIT_LAST = 11;
 
 /** Pixels of an axis drag for a factor e (about x2.7). */
 export const AXIS_DRAG = 160;
@@ -63,6 +68,23 @@ export type Geometry = {
   rowHeight: number;
   // Width of the drawing, axis and both pads.
   width: number;
+  // A deadline without room before its day is drawn after it.
+  flip?: boolean;
+  // The column of the lanes' names, left of the drawing (not in `width`).
+  label?: number;
+};
+
+/** A board's own card size, and its deadlines flipped (the Planning). */
+export type BoardCards = {
+  width: number;
+  row: number;
+  flip?: boolean;
+  // The lanes' names in a column of this width, left of their cards.
+  label?: number;
+  // The axis runs on until the last card starting on its day fits: asked by
+  // `fitLast`, its day (`lastStart`) given by the board.
+  fitLast?: boolean;
+  lastStart?: number;
 };
 
 export const modeOf = (px: number): BoardMode =>
@@ -98,22 +120,34 @@ export function geometry(
   px: number | null,
   from: number | null,
   wide = false,
+  cards?: BoardCards,
 ): Geometry {
   const range = planRange(offsets);
   const span = range.max - range.min;
-  const fit = Math.max(1, inner) / span;
-  const scale = clampPx(px ?? defaultPx(fit));
+  const last = cards?.lastStart;
+  // The last card is as wide at any scale: the days share what it leaves.
+  const fit = Math.min(
+    Math.max(1, inner) / span,
+    last === undefined
+      ? Infinity
+      : Math.max(1, inner - cards!.width) / (last - range.min),
+  );
+  const scale = clampPx(
+    px ?? defaultPx(fit, last === undefined ? undefined : LEAST_FIT_LAST),
+  );
   const visible = Math.max(1, inner) / scale;
   let { min, max } = range;
+  if (last !== undefined) max = Math.max(max, last + cards!.width / scale);
   // Zoomed out past the plan: the frame shows more days, the plan a bit
   // right of the middle (what precedes the release is the plan).
-  if (visible > span) {
-    const wanted = from ?? range.min - (visible - span) * 0.55;
-    min = Math.max(range.max - visible, Math.min(range.min, wanted));
+  if (visible > max - min) {
+    const wanted = from ?? range.min - (visible - (max - min)) * 0.55;
+    min = Math.max(max - visible, Math.min(range.min, wanted));
     max = min + visible;
   }
   const mode = modeOf(scale);
-  const card = wide ? WIDE[mode] : CARD[mode];
+  const card =
+    cards && mode !== "compact" ? cards : wide ? WIDE[mode] : CARD[mode];
   return {
     min,
     max,
@@ -124,6 +158,7 @@ export function geometry(
     // Compact: the icon's centre; else the card's middle (a tick marks it).
     anchor: mode === "compact" ? 16 : Math.round(card.width / 2),
     rowHeight: card.row,
+    flip: cards?.flip,
     width: Math.round((max - min) * scale + BOARD_PAD * 2),
   };
 }
@@ -203,3 +238,21 @@ export function stepDay(
 
 /** The bounds of an action's offset (the base refuses beyond a year). */
 export const OFFSET_BOUNDS = { min: -365, max: 365 } as const;
+
+/** The line of each name above the lanes, so that none covers another: the
+ * earliest first, on the first line where it starts after the one before
+ * (its width estimated from its length). */
+export function markerRows(marks: { x: number; label: string }[]): number[] {
+  const ends: number[] = [];
+  const rows = marks.map(() => 0);
+  marks
+    .map((m, i) => ({ ...m, i, half: (m.label.length * 7 + 18) / 2 }))
+    .sort((a, b) => a.x - b.x)
+    .forEach((m) => {
+      let row = ends.findIndex((end) => m.x - m.half >= end + 4);
+      if (row < 0) row = ends.push(0) - 1;
+      ends[row] = m.x + m.half;
+      rows[m.i] = row;
+    });
+  return rows;
+}

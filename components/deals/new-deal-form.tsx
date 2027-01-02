@@ -1,7 +1,7 @@
 "use client";
 
 import { useRouter } from "next/navigation";
-import { useMemo, useRef, useState } from "react";
+import { useRef, useState } from "react";
 
 import { Field } from "@/components/auth/field";
 import { DealCounterpartField } from "@/components/deals/deal-counterpart-field";
@@ -21,13 +21,12 @@ import { deals } from "@/lib/i18n/fr/deals";
 
 const fr = { deals };
 
-type Missing =
-  "participation" | "project" | "subject" | "artist" | "counterpart";
+type Missing = "project" | "subject" | "artist" | "counterpart";
 
 /**
- * « Nouveau deal » (BIZ 4): its kind first. A music deal is for an artist
- * of a collective (his participation, which names the project and the
- * title), else for a project and/or an artist; a label or brand deal names
+ * « Nouveau deal » (BIZ 4): its kind first. A music deal is for a project
+ * and/or an artist (a collective's: createDeal finds or opens the artist's
+ * participation); a label or brand deal names
  * its label or brand in the Réseau, the artist and the project beside it if
  * known (Ibé 18/11/2026) — always chosen among what exists; then the member
  * who negotiates it and, if known, the next action. Missing choices turn red
@@ -43,50 +42,25 @@ export function NewDealForm({
   // An artist already chosen (a new deal after an abandoned one).
   artistId?: string | null;
   // The project whose page opened the form: chosen already, still
-  // changeable. A collective's project (its deals go through a
-  // participation) offers its own participations.
+  // changeable.
   projectId?: string | null;
   onDone: () => void;
 }) {
   const t = fr.deals.create;
   const router = useRouter();
   const created = useRef<string | null>(null);
-  const ofProject = Boolean(projectId && !options.projects[projectId]);
-  // Seen from a collective's page: only its participations.
-  const choices = useMemo<NewDealOptions>(
-    () =>
-      ofProject
-        ? {
-            ...options,
-            participations: Object.fromEntries(
-              Object.entries(options.participations).filter(
-                ([id]) => options.participationProjects[id] === projectId,
-              ),
-            ),
-          }
-        : options,
-    [options, ofProject, projectId],
-  );
-  const hasParticipations = Object.keys(choices.participations).length > 0;
   const presetProject =
     projectId && options.projects[projectId] ? projectId : "";
   // What PDS OS knows of the project: its artist.
-  const projectArtist = presetProject
-    ? (options.projectArtists[presetProject] ?? "")
-    : "";
+  const projectArtist =
+    presetProject && !options.projectGuests[presetProject]
+      ? (options.projectArtists[presetProject] ?? "")
+      : "";
   const preset =
     artistId && options.artists[artistId] ? artistId : projectArtist;
   const [kind, setKind] = useState<DealKind>("music");
   const [counterpart, setCounterpart] = useState("");
-  const [mode, setMode] = useState<"participation" | "other">(
-    ofProject || (hasParticipations && !preset && !presetProject)
-      ? "participation"
-      : "other",
-  );
   const music = kind === "music";
-  // A label or brand deal is never a participation's.
-  const byParticipation = music && mode === "participation";
-  const [participation, setParticipation] = useState("");
   const [project, setProject] = useState(presetProject);
   const [artist, setArtist] = useState(preset);
   // The artist the chosen project filled in, followed by another project
@@ -104,7 +78,8 @@ export function NewDealForm({
 
   const missingOf = (): Missing[] => {
     if (!music) return counterpart ? [] : ["counterpart"];
-    if (mode === "participation") return participation ? [] : ["participation"];
+    // A collective's deal is an artist's.
+    if (options.projectGuests[project]) return artist ? [] : ["artist"];
     if (!options.artistAlone && !project) return ["project"];
     if (options.own) return artist ? [] : ["artist"];
     return project || artist ? [] : ["subject"];
@@ -131,9 +106,9 @@ export function NewDealForm({
           const result = await createDeal({
             kind,
             counterpartId: music ? null : counterpart,
-            participationId: byParticipation ? participation : null,
-            projectId: byParticipation ? null : project,
-            artistId: byParticipation ? null : artist,
+            participationId: null,
+            projectId: project,
+            artistId: artist,
             assigneeId: String(data.get("assignee") ?? ""),
             nextAction: String(data.get("nextAction") ?? ""),
             nextActionOn: String(data.get("nextActionOn") ?? ""),
@@ -176,37 +151,21 @@ export function NewDealForm({
             }}
           />
         )}
-        {music && (hasParticipations || ofProject) && (
-          <ChipChoice
-            name="for"
-            legend={t.for}
-            required
-            fill
-            options={[
-              { value: "participation" as const, label: t.forParticipation },
-              { value: "other" as const, label: t.forOther },
-            ]}
-            value={mode}
-            onChange={(v) => {
-              if (v) setMode(v);
-              setMissing([]);
-            }}
-          />
-        )}
         <NewDealSubjectFields
-          options={choices}
+          options={options}
           music={music}
-          byParticipation={byParticipation}
-          values={{ participation, project, artist }}
+          values={{ project, artist }}
           onChange={(field, value) => {
             ({
-              participation: setParticipation,
               project: setProject,
               artist: setArtist,
             })[field](value);
             if (field === "project" && (!artist || artist === filled)) {
               // What PDS OS knows of the project: its artist, still changeable.
-              const own = options.projectArtists[value] ?? "";
+              // A collective's artist is its guest, never prefilled.
+              const own = options.projectGuests[value]
+                ? ""
+                : (options.projectArtists[value] ?? "");
               setArtist(own || (artist === filled ? "" : artist));
               setFilled(own);
             }

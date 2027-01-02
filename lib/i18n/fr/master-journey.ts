@@ -1,3 +1,4 @@
+import { de } from "@/lib/utils/french";
 // The Master as a journey of five steps (docs/VISION-UX.md § 4, proto
 // `master-v2.html`): title, why, what each person does now and what a done
 // step gave. Written
@@ -12,7 +13,7 @@ export const masterJourney = {
   nextLine: {
     mine: (todo: string) => `Fait. La suite est à vous : ${todo}.`,
     other: (name: string, todo: string) =>
-      `Fait. En attente de ${name} : ${todo}.`,
+      `Fait. En attente ${de(name)} : ${todo}.`,
     // Every step of the Master is masculine (Brief, Mixage, Mastering…).
     go: (step: string) => `Aller au ${step}`,
   },
@@ -68,8 +69,8 @@ export const masterJourney = {
     // A collective's title: the package leaves for every title at once.
     othersSource: (titles: string, many: boolean) =>
       many
-        ? `Sources de ${titles} confirmées`
-        : `Source de ${titles} confirmée`,
+        ? `Sources ${de(titles)} confirmées`
+        : `Source ${de(titles)} confirmée`,
     // The shortcut to a title's Source, under « Se débloque quand … ».
     sourceLink: (title: string, missing: boolean) =>
       missing
@@ -89,15 +90,6 @@ export const masterJourney = {
     },
     // The shortcut to a title's Source while its final vocals are awaited.
     vocalsLink: (title: string) => `Aller à la Source de « ${title} »`,
-    // Other titles of the package waiting for their final vocals (« Attendre
-    // les voix définitives » chosen at their Source).
-    othersVocals: (titles: string) => `Voix définitives de ${titles}`,
-    // Other titles of the mastering's package without their mix final.
-    othersMix: (titles: string, many: boolean) =>
-      many
-        ? `Mix finals de ${titles} validés`
-        : `Mix final de ${titles} validé`,
-    mixLink: (title: string) => `Aller au Mixage de « ${title} »`,
     team: "Équipe et temporalité",
     teamLink: "Aller au Brief de cadrage",
     teamSource: (day: string | null) =>
@@ -157,14 +149,14 @@ export const masterJourney = {
     // A title not in the package the engineer received (a collective's
     // title added after the sending, audit du 28/11/2026).
     addToPackage: (engineer: string, titles: string) =>
-      `Ajouter ${titles} au dossier de ${engineer}`,
+      `Ajouter ${titles} au dossier ${de(engineer)}`,
     deposit: (label: string, n: number, title: string | null) =>
       `Déposer le ${label} V${n}${title ? ` de « ${title} »` : ""}`,
     validate: (label: string, n: number, title: string | null) =>
       `Valider le ${label} V${n}${title ? ` de « ${title} »` : ""}`,
     answerEngineer: (first: string, n: number) =>
       n > 1 ? `Répondre à ${first} (${n} messages)` : `Répondre à ${first}`,
-    arbitrateDelay: (first: string) => `Arbitrer le retard de ${first}`,
+    arbitrateDelay: (first: string) => `Arbitrer le retard ${de(first)}`,
     depositDeliverables: (n: number) =>
       n > 1 ? `Déposer ${n} livrables` : "Déposer le livrable",
     checkReceived: (n: number) =>

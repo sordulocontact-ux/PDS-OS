@@ -19,6 +19,8 @@ export type ParticipationStep = {
   // The template PDS OS proposes (or the one chosen), and the fee.
   template: string | null;
   feeCents: number | null;
+  // Agreed on the deal, with no place in that template.
+  absentTerms: string[];
   // What their fiche de renseignements still lacks.
   missing: string[];
   // A guest artist's accord awaited (§ 3.5): the titles.

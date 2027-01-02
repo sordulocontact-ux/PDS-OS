@@ -323,7 +323,7 @@ export const designSteps = {
       tone: "Décrivez le ton.",
       look: "Décrivez la palette.",
       musts: "Écrivez ce qu'on évite.",
-      refs: "Ajoutez au moins une image.",
+      refs: "Ajoutez une image ou un lien.",
       undecided: (n: number) =>
         n > 1
           ? "Gardez ou écartez ces propositions."

@@ -12,6 +12,7 @@ import { FormMessage } from "@/components/auth/form-message";
 import { IconBan } from "@/components/icons";
 import { Button } from "@/components/ui/button";
 import { PersonLinkCard } from "@/components/ui/person-link-card";
+import type { RowAction } from "@/components/ui/row-actions";
 import { ReasonForm } from "@/components/ui/reason-form";
 import { useWriteSubmit } from "@/components/ui/use-write-submit";
 import { contactLinks } from "@/lib/i18n/fr/contact-links";
@@ -55,6 +56,8 @@ export function ContactLinkCard({
   tools,
   bare = false,
   open = false,
+  inline = false,
+  more = [],
   children,
 }: {
   projectId: string;
@@ -72,6 +75,10 @@ export function ContactLinkCard({
   bare?: boolean;
   // Open on arrival (`PersonLinkCard`).
   open?: boolean;
+  // Its gestures alone, on a list's line (`PersonLinkCard`).
+  inline?: boolean;
+  // The module's own gestures, first in « ⋯ ».
+  more?: RowAction[];
   // Under the link: what it carries (a signature of the SACEM bulletin).
   children?: ReactNode;
 }) {
@@ -80,6 +87,16 @@ export function ContactLinkCard({
   const write = useWriteSubmit(() => undefined, t.reminded);
   const link = row.link;
   const url = link?.path && origin ? `${origin}${link.path}` : null;
+  const revokeForm = (linkId: string, close: () => void) => (
+    <ReasonForm
+      label={t.revokeReason}
+      hint={t.revokeDescription}
+      submitLabel={t.revoke}
+      doneMessage={t.revoked}
+      run={(reason) => revokeContactLink(projectId, linkId, reason)}
+      onDone={close}
+    />
+  );
   const state = !link
     ? "none"
     : link.openedAt
@@ -99,6 +116,7 @@ export function ContactLinkCard({
       tools={tools}
       bare={bare}
       open={open}
+      inline={inline}
       state={state}
       url={url}
       pending={write.pending}
@@ -130,6 +148,7 @@ export function ContactLinkCard({
       actions={
         canEdit && link
           ? [
+              ...more,
               ...(!link.sentAt && canEmail
                 ? [
                     {
@@ -162,18 +181,25 @@ export function ContactLinkCard({
                 key: "revoke",
                 label: t.revoke,
                 icon: IconBan,
-                onSelect: () => setRevoking(true),
+                // A line has no room for the reason: it is asked in a dialog.
+                ...(inline
+                  ? {
+                      dialog: {
+                        title: t.revokeTitle(row.name),
+                        size: "compact" as const,
+                        body: (close: () => void) => revokeForm(link.id, close),
+                      },
+                    }
+                  : { onSelect: () => setRevoking(true) }),
               },
             ]
-          : []
+          : more
       }
       empty={
-        <div className="flex flex-wrap items-center justify-between gap-3">
-          <span className="text-[color:var(--text-secondary)]">
-            {t.noLink(row.name)}
-          </span>
-          {canEdit && (
+        inline ? (
+          canEdit && (
             <Button
+              variant="outline"
               size="sm"
               disabled={write.pending}
               onClick={() =>
@@ -185,20 +211,31 @@ export function ContactLinkCard({
             >
               {t.create}
             </Button>
-          )}
-        </div>
+          )
+        ) : (
+          <div className="flex flex-wrap items-center justify-between gap-3">
+            <span className="text-[color:var(--text-secondary)]">
+              {t.noLink(row.name)}
+            </span>
+            {canEdit && (
+              <Button
+                size="sm"
+                disabled={write.pending}
+                onClick={() =>
+                  write.run(
+                    () => issueContactLink(projectId, row.contactId),
+                    t.created,
+                  )
+                }
+              >
+                {t.create}
+              </Button>
+            )}
+          </div>
+        )
       }
     >
-      {revoking && link && (
-        <ReasonForm
-          label={t.revokeReason}
-          hint={t.revokeDescription}
-          submitLabel={t.revoke}
-          doneMessage={t.revoked}
-          run={(reason) => revokeContactLink(projectId, link.id, reason)}
-          onDone={() => setRevoking(false)}
-        />
-      )}
+      {revoking && link && revokeForm(link.id, () => setRevoking(false))}
       <FormMessage kind="error">{write.error}</FormMessage>
       {children}
     </PersonLinkCard>

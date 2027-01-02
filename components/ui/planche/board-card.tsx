@@ -16,7 +16,7 @@ import { cn } from "@/lib/utils";
 
 import { PeriodGrips, TimingMarks, timingFrame } from "./board-card-marks";
 import { BoardRowBody } from "./board-row-body";
-import type { BoardItem, BoardKind } from "./model";
+import { fullName, type BoardItem, type BoardKind } from "./model";
 
 const t = planche;
 
@@ -51,6 +51,7 @@ export function BoardCard({
   iconOnly = false,
   flush = false,
   onStretch,
+  flipped = false,
 }: {
   item: BoardItem;
   // Its kind's name and icon (the board's `kinds`).
@@ -80,6 +81,8 @@ export function BoardCard({
   flush?: boolean;
   // A period's grips pressed (the board stretches it).
   onStretch?: (edge: "start" | "end", e: PointerEvent<HTMLElement>) => void;
+  // A deadline drawn after its day (no room before it).
+  flipped?: boolean;
 }) {
   const compact = (mode === "compact" || iconOnly) && layout === "frieze";
   const row = layout === "row";
@@ -121,6 +124,11 @@ export function BoardCard({
             )}
             {item.proposal && <StatusDot tone="warning" label={t.proposal} />}
             <span className="truncate">{item.name}</span>
+            {item.count && (
+              <span className="shrink-0 whitespace-nowrap">
+                · {item.count}
+              </span>
+            )}
           </span>
         )}
         <span
@@ -159,7 +167,7 @@ export function BoardCard({
           )}
         />
       )}
-      {timing && <TimingMarks timing={timing} />}
+      {timing && <TimingMarks timing={timing} flipped={flipped} />}
       {timing === "period" && onStretch && !ghost && (
         <PeriodGrips shown={selected} onStretch={onStretch} />
       )}
@@ -169,7 +177,7 @@ export function BoardCard({
           aria-hidden
           className="pointer-events-none absolute bottom-[calc(100%+6px)] left-0 z-10 hidden rounded-[var(--radius-sm)] bg-[var(--surface-inverse)] px-2 py-1 text-[length:var(--type-micro)] whitespace-nowrap text-[color:var(--text-on-dark)] group-hover/card:block group-focus-visible/card:block"
         >
-          {item.name}
+          {fullName(item)}
         </span>
       )}
     </>
@@ -202,7 +210,9 @@ export function BoardCard({
         (onOpen || item.href) &&
           "cursor-pointer transition-[border-color,box-shadow] duration-[var(--duration-fast)] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[color:var(--focus-ring)] [@media(hover:hover)]:hover:border-[color:var(--border-hover)]",
         item.movable && onOpen && "[@media(pointer:fine)]:cursor-grab",
-        timing && timingFrame[timing],
+        timing &&
+          (flipped ? "rounded-l-none" : timingFrame[timing]),
+        placed && item.lateFrame && "border-[color:var(--tone-danger-fg)]",
         // A tick over the card marks its day (normal and close views).
         placed &&
           !timing &&
@@ -234,6 +244,7 @@ export function BoardCard({
         type="button"
         id={id}
         aria-label={label}
+        data-flipped={flipped || undefined}
         aria-keyshortcuts={
           item.movable
             ? `ArrowLeft ArrowRight Shift+ArrowLeft Shift+ArrowRight${

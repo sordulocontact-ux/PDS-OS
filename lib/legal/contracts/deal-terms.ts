@@ -1,11 +1,15 @@
 import "server-only";
 
-import { loadDealMemos } from "@/lib/deals/memo-queries";
+import { centsOf, loadSaidTerms, payTerm } from "@/lib/deals/said-terms";
 import { formatTermValue } from "@/lib/deals/term-format";
-import { loadDealTerms } from "@/lib/deals/term-queries";
 import type { DealKind } from "@/lib/deals/types";
 import { dealFieldOf } from "@/lib/legal/contracts/fields";
 import { createClient } from "@/lib/supabase/server";
+
+export type LinkedDealTerms = {
+  values: Record<string, string>;
+  feeCents: number | null;
+};
 
 /**
  * The terms of the deal of the module Business linked to each person of a
@@ -13,15 +17,16 @@ import { createClient } from "@/lib/supabase/server";
  * d'artiste » asks a duration, an exclusivity… that no source of a project
  * gives): the deal whose counterpart is their contact, or whose artist is
  * theirs, this project's first, not abandoned; its validated memo's terms,
- * else its terms already written. As {{deal.<term>}} values, by contact.
+ * else its terms already written. As {{deal.<term>}} values and the amount
+ * that pays them (the contract's fee, prefilled), by contact.
  * Each stays correctable in the contract (typed_values win). Read with the
  * viewer's session: a deal they cannot see gives nothing.
  */
 export async function linkedDealTerms(
   projectId: string,
   contacts: Array<{ id: string; artistId: string | null }>,
-): Promise<Map<string, Record<string, string>>> {
-  const out = new Map<string, Record<string, string>>();
+): Promise<Map<string, LinkedDealTerms>> {
+  const out = new Map<string, LinkedDealTerms>();
   if (contacts.length === 0) return out;
   const supabase = await createClient();
   const ids = contacts.map((c) => c.id);
@@ -54,21 +59,14 @@ export async function linkedDealTerms(
   }
   await Promise.all(
     [...chosen.entries()].map(async ([contactId, deal]) => {
-      const kind = deal.kind as DealKind;
-      const [memos, terms] = await Promise.all([
-        loadDealMemos(deal.id, kind),
-        loadDealTerms(deal.id, kind),
-      ]);
-      const validated = memos.find((m) => m.status === "validated");
-      const said = validated
-        ? validated.terms
-        : terms.filter((t) => t.state !== "to_define");
+      const said = await loadSaidTerms(deal.id, deal.kind as DealKind);
       const values: Record<string, string> = {};
       for (const term of said) {
         const value = formatTermValue(term.format, term.value);
         if (value) values[dealFieldOf(term.key)] = value;
       }
-      if (Object.keys(values).length > 0) out.set(contactId, values);
+      const feeCents = centsOf(payTerm(said)?.value ?? null);
+      out.set(contactId, { values, feeCents });
     }),
   );
   return out;

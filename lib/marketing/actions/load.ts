@@ -79,7 +79,7 @@ async function readActions(projectId: string): Promise<MarketingAction[]> {
     supabase
       .from("levers")
       .select(
-        "id, label, state, release_id, release_offset_days, action_type, timing_kind, release_end_offset_days",
+        "id, label, state, release_id, release_offset_days, action_type, timing_kind, release_end_offset_days, title_id",
       )
       .eq("project_id", projectId)
       .order("created_at"),
@@ -136,7 +136,7 @@ async function readActions(projectId: string): Promise<MarketingAction[]> {
   const delivered = new Set(
     (deliveries.data ?? []).map((d) => d.deliverable_id),
   );
-  const titleOf = new Map<string, string>();
+  const titleOf = new Map<string, string | null>();
   const perDeliverable = new Map<string, string[]>();
   for (const row of scopes.data ?? [])
     if (row.strategy_deliverable_id && row.title_id)
@@ -145,7 +145,7 @@ async function readActions(projectId: string): Promise<MarketingAction[]> {
         row.title_id,
       ]);
   for (const [id, titles] of perDeliverable)
-    if (titles.length === 1) titleOf.set(id, titles[0]);
+    titleOf.set(id, titles.length === 1 ? titles[0] : null);
 
   // Each production opened: its journey, the one the Production computes.
   const titleById = new Map(
@@ -206,7 +206,7 @@ async function readActions(projectId: string): Promise<MarketingAction[]> {
 export const loadMarketingActions = trackedCache(
   // « -2 »: the points changed (frieze in six points, 05/12/2026); a kept
   // view of the former shape is never served again.
-  byProjectVersion("marketing-actions-6", readActions),
+  byProjectVersion("marketing-actions-7", readActions),
 );
 
 /** One action by any of its pieces' ids (its Brief line, a lever folded

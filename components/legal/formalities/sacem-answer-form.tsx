@@ -11,6 +11,7 @@ import { DialogFormActions } from "@/components/ui/dialog-form-actions";
 import { FilePickField } from "@/components/ui/file-pick-field";
 import { FormRows } from "@/components/ui/form-row";
 import { useWriteSubmit } from "@/components/ui/use-write-submit";
+import { legalBulletin } from "@/lib/i18n/fr/legal-bulletin";
 import { legalFormalities } from "@/lib/i18n/fr/legal-formalities";
 import { SACEM_725_FIELDS } from "@/lib/legal/formalities/definition";
 import {
@@ -21,21 +22,33 @@ import {
 
 import { isProofPdf, uploadProof } from "./upload-proof";
 
-const fr = { legalFormalities };
+const fr = { legalBulletin, legalFormalities };
 
 const t = fr.legalFormalities.page;
-type Outcome = "registered" | "fix" | "rejected";
+type Outcome = "registered" | "processing" | "fix" | "rejected";
+
+const LABELS: Record<Outcome, string> = {
+  ...t.outcomes,
+  processing: fr.legalBulletin.answer.processing,
+};
+
+// Who takes part and their shares are one list on the page, and one change
+// moves the others: a correction of one reopens the three.
+const SHARING = ["creators", "publishers", "phono_split"];
 
 /** « Enregistrer la réponse de la SACEM » (JUR-03): registered — never
  * without its proof (a PDF) and the work's SACEM identifier —, to correct
- * (the field it reopens, what it asks) or rejected (why). */
+ * (the field it reopens, what it asks) or rejected (why). « En traitement »
+ * (`canProcess`, once) says only that it is being read. */
 export function SacemAnswerForm({
   projectId,
   formalityId,
+  canProcess,
   onDone,
 }: {
   projectId: string;
   formalityId: string;
+  canProcess: boolean;
   onDone: () => void;
 }) {
   const [outcome, setOutcome] = useState<Outcome>("registered");
@@ -60,7 +73,7 @@ export function SacemAnswerForm({
             ? fr.legalFormalities.errors.reason
             : undefined,
         note:
-          outcome !== "registered" && !note.trim()
+          ["fix", "rejected"].includes(outcome) && !note.trim()
             ? fr.legalFormalities.errors.reason
             : undefined,
       }
@@ -68,6 +81,11 @@ export function SacemAnswerForm({
 
   function send() {
     setTried(true);
+    if (outcome === "processing")
+      return submit.run(
+        () => formalityStep(projectId, formalityId, "processing", ""),
+        tr.processing,
+      );
     if (outcome === "registered") {
       if (!isProofPdf(file) || !externalId.trim()) return;
       return submit.run(async () => {
@@ -87,7 +105,12 @@ export function SacemAnswerForm({
     submit.run(
       () =>
         outcome === "fix"
-          ? requireFormalityAction(projectId, formalityId, [field], note)
+          ? requireFormalityAction(
+              projectId,
+              formalityId,
+              SHARING.includes(field) ? SHARING : [field],
+              note,
+            )
           : formalityStep(projectId, formalityId, "reject", note),
       outcome === "fix" ? tr.correction : tr.reject,
     );
@@ -106,10 +129,9 @@ export function SacemAnswerForm({
           name={`${formalityId}-outcome`}
           legend={t.outcome}
           required
-          options={(["registered", "fix", "rejected"] as const).map((v) => ({
-            value: v,
-            label: t.outcomes[v],
-          }))}
+          options={(["registered", "processing", "fix", "rejected"] as const)
+            .filter((v) => v !== "processing" || canProcess)
+            .map((v) => ({ value: v, label: LABELS[v] }))}
           value={outcome}
           onChange={(v) => {
             setOutcome(v ?? "registered");
@@ -159,22 +181,24 @@ export function SacemAnswerForm({
             onValueChange={setField}
           />
         )}
-        <TextareaField
-          name={`${formalityId}-answer-note`}
-          label={
-            outcome === "registered"
-              ? t.submitProof
-              : outcome === "fix"
-                ? t.correctionNote
-                : t.rejectReason
-          }
-          aria-required={outcome !== "registered" || undefined}
-          rows={2}
-          maxLength={2000}
-          value={note}
-          error={errors?.note}
-          onChange={(e) => setNote(e.target.value)}
-        />
+        {outcome !== "processing" && (
+          <TextareaField
+            name={`${formalityId}-answer-note`}
+            label={
+              outcome === "registered"
+                ? t.submitProof
+                : outcome === "fix"
+                  ? t.correctionNote
+                  : t.rejectReason
+            }
+            aria-required={outcome !== "registered" || undefined}
+            rows={2}
+            maxLength={2000}
+            value={note}
+            error={errors?.note}
+            onChange={(e) => setNote(e.target.value)}
+          />
+        )}
       </FormRows>
       <FormMessage kind="error">{submit.error}</FormMessage>
       <DialogFormActions

@@ -9,6 +9,7 @@ import { fr } from "@/lib/i18n/fr";
 import { SACEM_725_FIELDS } from "@/lib/legal/formalities/definition";
 import { run } from "@/lib/legal/formalities/run";
 import { openSignerPages } from "@/lib/legal/formalities/signer-pages";
+import { addLegalPlanItems } from "@/lib/legal/plan/actions";
 
 // The steps after the dossier (ticket Juridique 06): the bulletin, its
 // signatures, the deposit, the processing, a correction, the result —
@@ -70,8 +71,9 @@ export async function formalityStep(
   formalityId: string,
   action: "partial" | "submit" | "processing" | "reject" | "restart",
   text: string,
-  // The deposit's receipt (submit).
+  // The deposit's receipt and its day (submit).
   file?: string,
+  on?: string,
 ) {
   const p = z
     .object({
@@ -79,8 +81,9 @@ export async function formalityStep(
       formalityId: id,
       text: z.string().trim().max(2000),
       file: proofPath.optional(),
+      on: z.iso.date().optional(),
     })
-    .safeParse({ projectId, formalityId, text, file });
+    .safeParse({ projectId, formalityId, text, file, on });
   if (!p.success)
     return { ok: false as const, error: fr.auth.errors.forbidden };
   return run(
@@ -96,6 +99,7 @@ export async function formalityStep(
               p_formality_id: formalityId,
               p_proof: p.data.text,
               p_file: p.data.file,
+              p_on: p.data.on,
             })
           : action === "reject"
             ? s.rpc("reject_formality", {
@@ -177,4 +181,50 @@ export async function completeFormality(
       }),
     done.completed,
   );
+}
+
+const ELEMENTS = [
+  "topline",
+  "sample",
+  "interpolation",
+  "cover",
+  "other",
+] as const;
+
+/** A work the title borrows from, declared from its bulletin (Sacha,
+ * 02/01/2027): one more authorisation to obtain, in the plan at once. */
+export async function addBorrowing(input: {
+  projectId: string;
+  masterId: string;
+  formalityId: string;
+  element: string;
+  work: string;
+  author: string;
+}) {
+  const p = z
+    .object({
+      projectId: id,
+      masterId: id,
+      formalityId: id,
+      element: z.enum(ELEMENTS),
+      work: z.string().trim().min(1).max(300),
+      author: z.string().trim().max(300),
+    })
+    .safeParse(input);
+  if (!p.success)
+    return {
+      ok: false as const,
+      error: fr.legalBulletin.borrowing.workMissing,
+    };
+  const d = p.data;
+  const result = await run(d.projectId, (s) =>
+    s.rpc("add_formality_clearance", {
+      p_formality_id: d.formalityId,
+      p_element: d.element,
+      p_work: d.work,
+      p_author: d.author || undefined,
+    }),
+  );
+  if (result.ok) await addLegalPlanItems(d.projectId, d.masterId);
+  return result;
 }

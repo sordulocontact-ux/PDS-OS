@@ -3,7 +3,6 @@ import { notFound, redirect } from "next/navigation";
 import { ProjectDealButton } from "@/components/deals/project-deal-button";
 import { ContractGapsCallout } from "@/components/legal/contract-gaps-notice";
 import { loadContractGaps } from "@/lib/legal/contract-gaps";
-import { FramingDeliverable } from "@/components/overview/framing-deliverable";
 import { OverviewNow } from "@/components/overview/overview-now";
 import { OverviewProgress } from "@/components/overview/overview-progress";
 import { ProjectInfoButton } from "@/components/overview/project-info-button";
@@ -15,7 +14,6 @@ import { ProjectHeader } from "@/components/projects/project-header";
 import { TitlesActions } from "@/components/projects/titles/titles-actions";
 import { TitlesBoard } from "@/components/projects/titles/titles-board";
 import { TitleLines } from "@/components/projects/titles/title-lines";
-import { TitlesRecapCompact } from "@/components/projects/titles/titles-recap-compact";
 import { UnlaunchedOverview } from "@/components/projects/unlaunched-overview";
 import { PageSection } from "@/components/shell/page-section";
 import { buttonVariants, ButtonRoll } from "@/components/ui/button";
@@ -33,7 +31,7 @@ import {
   listProjectCreatives,
 } from "@/lib/projects/creatives";
 import { canEditProject } from "@/lib/projects/edit-access";
-import { handoverTitlesOf } from "@/lib/projects/title-rules";
+import { handoverTitlesOf, invitedArtistIds } from "@/lib/projects/title-rules";
 import { projectCoverUrls } from "@/lib/projects/covers";
 import { projectKindLabel } from "@/lib/projects/labels";
 import { getProject, listAssignablePeople } from "@/lib/projects/queries";
@@ -52,14 +50,14 @@ import { loadWorkflowStates } from "@/lib/workflow-status/load";
  * Type », « Informations » as a quiet action; then two zones, one title
  * each — « Maintenant » (the viewer's first action, the Cadrage first) and
  * « Progression » (the Cadrage's steps before « Lancer le plan », the
- * workflows after); then, before the launch, the Cadrage's deliverable
- * (« Ce qui dépend d'un autre workflow » removed 23/11/2026). No state pills, no rules between sections.
+ * workflows after). The Cadrage's deliverable is its step « Brief de
+ * cadrage » in the progression: its own card, which repeated the action, was
+ * removed on 01/01/2027. No state pills, no rules between sections.
  * Everything read from the journeys and the workflows (docs/ARCHITECTURE.md
  * § 3 ter, § 8 ter), nothing stored. A project not accepted yet shows its
  * one gesture and what is transmitted (UnlaunchedOverview). A collective
- * shows its recap (retours d'Ibé du 18/11/2026, lot 2): one row per
- * artist, read only, « Tout voir » to « Titres et artistes »; last, since
- * it is long (23/11/2026). Any other project: unchanged.
+ * shows its named titles last; its artists' recap (Ibé 18/11/2026) is the
+ * page it opens on, « Titres », no longer repeated here (01/01/2027).
  * A launched collective opens on its titles (Ibé 09/12/2026, D9; Sacha
  * 11/12/2026): « Titres », each title's five steps; its overview stays
  * here, asked for by name (`?vue=ensemble`, its « Vue d'ensemble » entry,
@@ -130,8 +128,8 @@ export default async function ProjectOverviewPage({
   }
 
   // A collective's titles have their own section once accepted (« Titres
-  // et artistes », lot 6 of docs/pds-mic-plan.md); the overview opens on
-  // their recap, read only (its « Caler le call » is not read).
+  // et artistes », lot 6 of docs/pds-mic-plan.md); their recap is read
+  // for « Informations » (its « Caler le call » is not).
   const [
     all,
     flows,
@@ -163,7 +161,6 @@ export default async function ProjectOverviewPage({
   ]);
   const framing =
     all.journeys.find((journey) => journey.module === "framing")?.steps ?? [];
-  const brief = framing.find((step) => step.key === "brief");
   // A launched project: only its owner writes (is_project_owner).
   const canEditCover = canEditProject(access, project);
   // canEditCover: its owner while she pilots projects.
@@ -247,6 +244,8 @@ export default async function ProjectOverviewPage({
           mine={all.mine}
           waiting={all.waiting}
           finished={workflowsFinished(cards)}
+          // Before the plan, « Progression » beside it names the step.
+          showPlace={Boolean(launchedAt && flows)}
         />
         {launchedAt && flows ? (
           <OverviewProgress workflows={cards} />
@@ -254,7 +253,6 @@ export default async function ProjectOverviewPage({
           <OverviewProgress framing={framing} />
         )}
       </div>
-      {!(launchedAt && flows) && brief && <FramingDeliverable brief={brief} />}
       {/* Its titles, one line each with its next gesture (Ibé « PDS MIC 3 »,
           subject 01). */}
       {titleLines && (
@@ -275,32 +273,6 @@ export default async function ProjectOverviewPage({
             lines={titleLines}
             mainArtist={project.artistName}
             canManage={canEditProject(access, project)}
-          />
-        </PageSection>
-      )}
-      {/* Last (retour de Maël du 23/11/2026): long, it hid the rest. */}
-      {recap && (
-        <PageSection
-          id="titles"
-          title={fr.projectTitles.recap.overview.title}
-          action={
-            <ViewLink
-              href={routes.projectTitles(project.id)}
-              className={buttonVariants({ variant: "outline", size: "sm" })}
-            >
-              <ButtonRoll>{fr.projectTitles.recap.overview.seeAll}</ButtonRoll>
-            </ViewLink>
-          }
-        >
-          <TitlesRecapCompact
-            projectId={project.id}
-            recap={recap}
-            href={routes.projectTitles(project.id)}
-            masterHref={
-              flows?.workflows.includes("master")
-                ? routes.projectMaster(project.id)
-                : null
-            }
           />
         </PageSection>
       )}
@@ -353,6 +325,7 @@ async function collectiveTitles(project: ProjectDetail, access: Access) {
             masterOptions={masterOptions}
             artists={artists}
             mainArtist={false}
+            invited={invitedArtistIds(board.titles)}
           />
         ) : undefined
       }

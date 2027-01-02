@@ -89,6 +89,8 @@ select public.ensure_project_title_master(pg_temp.id_of('t' || n)) from generate
 select public.rename_project_title(pg_temp.id_of('t1'), 'Néons');
 select public.rename_project_title(pg_temp.id_of('t2'), 'Marina');
 select public.set_title_participation_status(pg_temp.id_of('p2'), 'confirmed');
+-- A proposed guest would hold title 1's release too.
+select public.set_title_participation_status(pg_temp.id_of('p1'), 'declined');
 reset role;
 update public.projects set due_date = date '2027-03-01'
  where id in (pg_temp.id_of('simple'), pg_temp.id_of('c'));

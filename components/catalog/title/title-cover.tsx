@@ -30,7 +30,10 @@ import { cn } from "@/lib/utils";
 
 const fr = { catalog };
 
-const SQUARE = "relative size-20 shrink-0 rounded-2xl";
+const SQUARE = "relative shrink-0";
+const LARGE = "size-20 rounded-2xl";
+// In a table's row.
+const SMALL = "size-10 rounded-lg";
 const FOCUS =
   "outline-none focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[color:var(--focus-ring)]";
 
@@ -47,6 +50,7 @@ export function TitleCover({
   title,
   cover,
   canEdit,
+  small = false,
 }: {
   masterId: string;
   // Where the image is sent; a writer always has one.
@@ -54,6 +58,7 @@ export function TitleCover({
   title: string;
   cover: MasterCover | null;
   canEdit: boolean;
+  small?: boolean;
 }) {
   const t = fr.catalog.master.cover;
   const router = useRouter();
@@ -61,6 +66,7 @@ export function TitleCover({
   const [pending, startTransition] = useTransition();
 
   const writable = canEdit && organizationId !== null;
+  const size = small ? SMALL : LARGE;
 
   function upload(file: File | undefined) {
     if (!file || pending || !organizationId) return;
@@ -101,12 +107,9 @@ export function TitleCover({
         target="_blank"
         rel="noopener noreferrer"
         aria-label={t.open}
-        className={cn(SQUARE, FOCUS)}
+        className={cn(SQUARE, size, FOCUS)}
       >
-        <ReleaseCover
-          coverUrl={cover.thumbUrl}
-          className="size-20 rounded-2xl"
-        />
+        <ReleaseCover coverUrl={cover.thumbUrl} className={size} />
       </a>
     );
   }
@@ -138,7 +141,7 @@ export function TitleCover({
 
   if (!cover)
     return (
-      <div {...handlers} className={SQUARE}>
+      <div {...handlers} className={cn(SQUARE, size)}>
         <button
           type="button"
           onClick={() => input.current?.click()}
@@ -146,16 +149,18 @@ export function TitleCover({
           aria-label={t.add}
           aria-busy={pending || undefined}
           className={cn(
-            "flex size-full flex-col items-center justify-center gap-1 rounded-2xl border border-dashed border-border bg-card text-muted-foreground transition-colors duration-[var(--duration-fast)] ease-[var(--ease-standard)] hover:border-[color:var(--border-hover)] hover:bg-muted hover:text-foreground",
+            "flex size-full flex-col items-center justify-center gap-1 rounded-[inherit] border border-dashed border-border bg-card text-muted-foreground transition-colors duration-[var(--duration-fast)] ease-[var(--ease-standard)] hover:border-[color:var(--border-hover)] hover:bg-muted hover:text-foreground",
             dragging && "border-solid border-ring bg-muted text-foreground",
             pending && "opacity-40",
             FOCUS,
           )}
         >
           <IconImage aria-hidden className="size-5" />
-          <span aria-hidden className="text-sm font-medium">
-            {t.short}
-          </span>
+          {!small && (
+            <span aria-hidden className="text-sm font-medium">
+              {t.short}
+            </span>
+          )}
         </button>
         {busy}
         {picker}
@@ -163,24 +168,21 @@ export function TitleCover({
     );
 
   return (
-    <div {...handlers} className={SQUARE}>
+    <div {...handlers} className={cn(SQUARE, size)}>
       <DropdownMenu>
         <DropdownMenuTrigger
           disabled={pending}
           aria-label={t.menu(title)}
           aria-busy={pending || undefined}
           className={cn(
-            "block size-full rounded-2xl transition-[scale] duration-[var(--duration-fast)] ease-[var(--ease-out)] motion-safe:active:scale-[.97]",
+            "block size-full rounded-[inherit] transition-[scale] duration-[var(--duration-fast)] ease-[var(--ease-out)] motion-safe:active:scale-[.97]",
             dragging &&
               "outline-2 outline-offset-2 outline-[color:var(--focus-ring)]",
             pending && "opacity-40",
             FOCUS,
           )}
         >
-          <ReleaseCover
-            coverUrl={cover.thumbUrl}
-            className="size-20 rounded-2xl"
-          />
+          <ReleaseCover coverUrl={cover.thumbUrl} className={size} />
         </DropdownMenuTrigger>
         <DropdownMenuContent align="start">
           <DropdownMenuItem

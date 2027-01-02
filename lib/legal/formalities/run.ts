@@ -38,6 +38,8 @@ function errorOf(error: DbError) {
   )
     return t.reason;
   if (m.includes("formality_iswc_invalid")) return t.iswc;
+  if (m.includes("formality_day_invalid"))
+    return fr.legalBulletin.deposit.onMissing;
   if (m.includes("formality_closed")) return t.closed;
   if (
     m.includes("formality_not_") ||

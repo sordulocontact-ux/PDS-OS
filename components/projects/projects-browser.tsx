@@ -33,11 +33,8 @@ import {
   type ProjectFilters,
   type ProjectView,
 } from "@/lib/projects/list-view";
-import {
-  PROJECT_TYPES,
-  type ProjectListItem,
-  type ProjectType,
-} from "@/lib/projects/types";
+import { projectKindTags } from "@/lib/projects/labels";
+import type { ProjectListItem } from "@/lib/projects/types";
 
 const fr = { shell, records };
 
@@ -98,12 +95,21 @@ export function ProjectsBrowser({
       ? (initialView as ProjectView)
       : "all",
   );
+  // The kinds the list holds, drafts included (« Single », « PDS Mic »…).
+  const kinds = useMemo(
+    () =>
+      projectKindTags([
+        ...projects,
+        ...drafts.flatMap((draft) => draft.kind ?? []),
+      ]),
+    [projects, drafts],
+  );
   const [filters, setFilters] = useState<ProjectFilters>(() => {
     const read = (key: FilterKey) =>
       filterValues(params.get(FILTER_PARAMS[key]));
     return {
       query: params.get("q") ?? "",
-      type: known<ProjectType>(read("type"), PROJECT_TYPES),
+      type: known(read("type"), kinds),
       artist: read("artist"),
       responsible: read("responsible"),
       status: known(read("status"), ADMIN_STATUSES),
@@ -146,7 +152,10 @@ export function ProjectsBrowser({
     ? []
     : drafts.filter((draft) =>
         draftMatches(
-          { title: draft.title || fr.shell.newProject.draft.untitled },
+          {
+            title: draft.title || fr.shell.newProject.draft.untitled,
+            kind: draft.kind,
+          },
           filters,
         ),
       );
@@ -228,7 +237,7 @@ export function ProjectsBrowser({
       "type",
       f.type,
       f.allTypes,
-      PROJECT_TYPES.map((type) => [type, fr.shell.projectTypes[type]]),
+      kinds.map((kind) => [kind, kind]),
     ),
     control("responsible", f.responsible, f.allResponsibles, [...responsibles]),
     control(

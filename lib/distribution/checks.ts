@@ -199,3 +199,14 @@ export function checksOf(rows: RecordedCheck[]): RecordedCheck[] {
       },
   );
 }
+
+/** A check « Marquer conformes » may record: not recorded yet, read as
+ * coherent by PDS OS, never « Droits et territoires ». */
+export const isMarkable = (check: {
+  key: CheckKey;
+  result: CheckResult;
+  computed: ComputedSignal;
+}) =>
+  check.result === "unchecked" &&
+  check.computed.status === "coherent" &&
+  check.key !== "rights";

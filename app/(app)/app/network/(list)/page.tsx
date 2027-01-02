@@ -1,9 +1,4 @@
-import {
-  IconBoxArchive,
-  IconFolderOpen,
-  IconNodes,
-  IconUnorderedList,
-} from "nucleo-sharp-essential";
+import { IconBoxArchive, IconNodes } from "nucleo-sharp-essential";
 
 import { LiveViewLink } from "@/components/archive/live-view-link";
 import { FormMessage } from "@/components/auth/form-message";
@@ -18,7 +13,7 @@ import { PageContainer } from "@/components/shell/page-container";
 import { PageHeader } from "@/components/shell/page-header";
 import { SectionFrame } from "@/components/shell/section-frame";
 import { DataTableViews } from "@/components/ui/data-table";
-import { ViewToggle } from "@/components/ui/view-toggle";
+import { FoldersToggle } from "@/components/ui/folders-toggle";
 import { archiveFilterGroup } from "@/lib/archive/filter";
 import { isArchivedView } from "@/lib/archive/types";
 import { can } from "@/lib/auth/access";
@@ -244,35 +239,14 @@ export default async function NetworkPage({
             // Folders or table: not in the archive, nor inside a category.
             !archived &&
             !categoryId && (
-              <ViewToggle
-                label={networkFolders.view.label}
-                options={[
-                  {
-                    href: routes.network,
-                    label: (
-                      <ViewIcon
-                        icon={IconFolderOpen}
-                        label={networkFolders.view.folders}
-                      />
-                    ),
-                    current: folders,
-                  },
-                  {
-                    href: folders
-                      ? viewHref(routes.network, { tab: "all" })
-                      : viewHref(routes.network, {
-                          tab: tab ?? "all",
-                          ...filters,
-                        }),
-                    label: (
-                      <ViewIcon
-                        icon={IconUnorderedList}
-                        label={networkFolders.view.table}
-                      />
-                    ),
-                    current: !folders,
-                  },
-                ]}
+              <FoldersToggle
+                words={networkFolders.view}
+                folders={folders}
+                foldersHref={routes.network}
+                tableHref={viewHref(
+                  routes.network,
+                  folders ? { tab: "all" } : { tab: tab ?? "all", ...filters },
+                )}
               />
             )
           }
@@ -332,54 +306,38 @@ export default async function NetworkPage({
               searchLabel={folders ? networkFolders.searchAll : undefined}
               filters={
                 folders ? undefined : (
-                  <>
-                    {categoryId && (
-                      <FamilyFilter
-                        family={categoryId}
-                        roles={rolesHeldInCategory(all, categoryId)}
-                        role={scope.role ?? null}
-                        status={scope.status ?? null}
-                        params={filters}
-                      />
-                    )}
-                    <UrlFilters
-                      path={routes.network}
-                      params={{
-                        tab: tab ?? (params.tab === "all" ? "all" : null),
-                        famille: categoryId,
-                        metier: scope.role ?? null,
-                        statut: scope.status ?? null,
-                      }}
-                      groups={[
-                        ...filterGroups(ofTab, chosen, !categoryId),
-                        ...(canArchive ? [archiveFilterGroup(archived)] : []),
-                      ]}
-                    />
-                  </>
+                  <UrlFilters
+                    path={routes.network}
+                    params={{
+                      tab: tab ?? (params.tab === "all" ? "all" : null),
+                      famille: categoryId,
+                      metier: scope.role ?? null,
+                      statut: scope.status ?? null,
+                    }}
+                    groups={[
+                      ...filterGroups(ofTab, chosen, !categoryId),
+                      ...(canArchive ? [archiveFilterGroup(archived)] : []),
+                    ]}
+                  />
                 )
               }
               empty={empty}
+              views={
+                categoryId && (
+                  <FamilyFilter
+                    family={categoryId}
+                    roles={rolesHeldInCategory(all, categoryId)}
+                    role={scope.role ?? null}
+                    status={scope.status ?? null}
+                    params={filters}
+                  />
+                )
+              }
             />
           )}
         </DataTableViews>
       )}
     </SectionFrame>
-  );
-}
-
-// A view of the toggle: its icon, named for who does not see it.
-function ViewIcon({
-  icon: Icon,
-  label,
-}: {
-  icon: typeof IconFolderOpen;
-  label: string;
-}) {
-  return (
-    <>
-      <Icon aria-hidden className="size-4" />
-      <span className="sr-only">{label}</span>
-    </>
   );
 }
 

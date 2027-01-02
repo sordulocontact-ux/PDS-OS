@@ -45,7 +45,8 @@ type DbError = Parameters<typeof dbWrite>[0];
 
 export type Target = { lever_id?: string; deliverable_id?: string };
 export type Dates = {
-  release_id: string | null;
+  // Left out: kept as stored (a collective's single row).
+  release_id?: string | null;
   release_offset_days: number | null;
   // Its sort and a period's end (12/12/2026); left out: kept as stored.
   timing_kind?: TimingKind;
@@ -158,7 +159,20 @@ export async function contentToLever(
   deliverableId: string,
   row: { name: string; type: PlancheType; dates: Dates },
 ): Promise<{ target: Target; error: DbError }> {
-  const lever = await insertLever(db, project, row);
+  // A campaign's title cannot be written here (levers.title_id is not
+  // granted): the content's release, kept, still says it for any title but
+  // the first one released.
+  let dates = row.dates;
+  if (dates.release_id === undefined) {
+    const { data, error } = await db
+      .from("strategy_deliverables")
+      .select("release_id")
+      .eq("id", deliverableId)
+      .single();
+    if (error) return { target: {}, error };
+    dates = { ...dates, release_id: data.release_id };
+  }
+  const lever = await insertLever(db, project, { ...row, dates });
   if (lever.error || !lever.id) return { target: {}, error: lever.error };
   const moved = await db
     .from("budget_lines")

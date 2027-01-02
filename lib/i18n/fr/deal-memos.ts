@@ -1,3 +1,4 @@
+import { de } from "@/lib/utils/french";
 /** The deal memo and the contract of a deal (BIZ 7). */
 export const dealMemos = {
   section: "Deal memo",
@@ -5,7 +6,7 @@ export const dealMemos = {
   // A memo found in the member's own Gmail (Sacha 23/11/2026).
   gmail: {
     found: (from: string, day: string) =>
-      `Reçu dans votre Gmail de ${from}, le ${day}`,
+      `Reçu dans votre Gmail ${de(from)}, le ${day}`,
     file: "Ranger dans le deal",
     filing: "Rangement…",
     filed: "Deal memo rangé dans le deal",
@@ -31,22 +32,22 @@ export const dealMemos = {
     write: "Rédiger le deal memo",
     // Its button, not the heading again: the memo is made from the terms.
     writeButton: "Créer le deal memo",
-    waiting: (who: string) => `En attente du deal memo de ${who}`,
+    waiting: (who: string) => `En attente du deal memo ${de(who)}`,
     correct: (who: string) => `Demander la correction à ${who}`,
     resend: (who: string) => `Renvoyer l'accord validé à ${who}`,
     rewrite: "Rédiger la nouvelle version du deal memo",
     waitingAgain: (who: string) =>
-      `En attente de la nouvelle version du deal memo de ${who}`,
+      `En attente de la nouvelle version du deal memo ${de(who)}`,
     // The direction on a deal someone else negotiates (Sacha 24/11/2026):
     // the work is theirs, she may still write it.
     waitingWrite: (who: string) =>
-      `En attente de ${who} : rédiger le deal memo`,
+      `En attente ${de(who)} : rédiger le deal memo`,
     waitingRewrite: (who: string) =>
-      `En attente de ${who} : rédiger la nouvelle version du deal memo`,
+      `En attente ${de(who)} : rédiger la nouvelle version du deal memo`,
   },
   toValidate: "À valider",
   receivedFrom: (from: string | null, day: string) =>
-    from ? `Reçu de ${from}, le ${day}` : `Reçu le ${day}`,
+    from ? `Reçu ${de(from)}, le ${day}` : `Reçu le ${day}`,
   depositedBy: (who: string | null, day: string) =>
     who ? `Déposé par ${who}, le ${day}` : `Déposé le ${day}`,
   submittedBy: (who: string | null, day: string) =>
@@ -213,6 +214,7 @@ export const dealMemos = {
     importDescription: "Rempli depuis le deal ; il lui est lié dès l'import.",
     imported: "Contrat importé et lié au deal",
     openPdf: "Ouvrir le PDF",
+    absentTerms: (terms: string) => `Absents de ce modèle : ${terms}.`,
     // The contracting's gesture in « Maintenant » (DealContractNow).
     now: {
       create: "Créer le contrat",
@@ -222,7 +224,7 @@ export const dealMemos = {
         "Le contrat de la participation est lancé par le chef de projet : il est prévenu de l'accord validé.",
       // The participation's contract as its project's Juridique knows it
       // (DealParticipationNow, Sacha 24/11/2026).
-      plan: (person: string) => `Prévoir le contrat de ${person}`,
+      plan: (person: string) => `Prévoir le contrat ${de(person)}`,
       planWith: (template: string) => `Modèle proposé : ${template}`,
       fee: "Rémunération",
       feeHint: "En euros, vide si aucune.",
@@ -231,7 +233,7 @@ export const dealMemos = {
       noTemplate:
         "Aucun modèle validé ne correspond : choisissez-le dans le Juridique.",
       choose: "Choisir dans le Juridique",
-      info: (person: string) => `En attente des renseignements de ${person}`,
+      info: (person: string) => `En attente des renseignements ${de(person)}`,
       missing: (fields: string) => `Il manque : ${fields}.`,
       fiche: "Ouvrir sa fiche",
       generate: "Générer le contrat",
@@ -240,7 +242,7 @@ export const dealMemos = {
         `En attente de l'accord validé sur ${titles}.`,
       notNeeded: (person: string) => `Pas de contrat nécessaire pour ${person}`,
       noLine: (person: string, project: string) =>
-        `Le contrat de ${person} se prépare dans le Juridique de « ${project} ».`,
+        `Le contrat ${de(person)} se prépare dans le Juridique de « ${project} ».`,
       demarche: "Ouvrir dans le Juridique",
       // Who prepares it, for the others.
       waitOwner: (owner: string, todo: string) =>
@@ -297,8 +299,8 @@ export const dealMemos = {
       validateButton: "Valider le deal memo",
       send: (who: string | null) =>
         who ? `Envoyer le deal memo à ${who}` : "Envoyer le deal memo",
-      reply: (who: string) => `Vérifier la réponse de ${who}`,
-      waitFor: (who: string, act: string) => `En attente de ${who} : ${act}.`,
+      reply: (who: string) => `Vérifier la réponse ${de(who)}`,
+      waitFor: (who: string, act: string) => `En attente ${de(who)} : ${act}.`,
       direction: "la direction",
       theDirection: "La direction",
       theirSide: "l'autre partie",
@@ -337,10 +339,10 @@ export const dealMemos = {
             : `Deal memo envoyé à ${who}`,
         other: (how: string) => `Envoi noté (${how})`,
         noteReply: (who: string) =>
-          `noter la réponse de ${who} quand elle arrive`,
+          `noter la réponse ${de(who)} quand elle arrive`,
         confirmed: (who: string) => `Accord confirmé par ${who}`,
         reopened: (who: string) =>
-          `Le deal memo revient en négociation avec la demande de ${who}`,
+          `Le deal memo revient en négociation avec la demande ${de(who)}`,
         noted: (who: string | null) =>
           who
             ? `Réponse notée : le deal memo revient à ${who}`
@@ -355,7 +357,7 @@ export const dealMemos = {
       memo: "valider le deal memo",
       send: (who: string) => `envoyer le deal memo à ${who}`,
       wait: "répondre au mail du deal memo",
-      reply: (who: string) => `vérifier la réponse de ${who}`,
+      reply: (who: string) => `vérifier la réponse ${de(who)}`,
       ctr: "préparer le contrat",
     },
     toDirection: "Envoyer le deal memo à la direction",
@@ -399,7 +401,7 @@ export const dealMemos = {
       to: "À",
       // In the empty « À »: whom it is for.
       toPlaceholder: (who: string) =>
-        who ? `Adresse e-mail de ${who}` : "Adresse e-mail",
+        who ? `Adresse e-mail ${de(who)}` : "Adresse e-mail",
       cc: "Cc",
       attachment: "Pièce jointe",
       subject: "Objet",
@@ -439,7 +441,7 @@ export const dealMemos = {
       keep: {
         title: (email: string) => `Enregistrer ${email} dans le deal ?`,
         update: (name: string) =>
-          `Elle devient l'adresse de ${name} dans le Réseau.`,
+          `Elle devient l'adresse ${de(name)} dans le Réseau.`,
         create:
           "Un contact du Réseau est créé avec cette adresse et ajouté au deal.",
         name: "Nom",
@@ -447,7 +449,7 @@ export const dealMemos = {
         submit: "Enregistrer",
         pending: "Enregistrement…",
         decline: "Non merci",
-        done: (name: string) => `Adresse de ${name} enregistrée`,
+        done: (name: string) => `Adresse ${de(name)} enregistrée`,
         created: (name: string) => `${name} ajouté au deal`,
         failed: "L'adresse n'a pas pu être enregistrée. Réessayez.",
       },

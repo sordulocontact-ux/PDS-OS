@@ -1,6 +1,7 @@
 import "server-only";
 
 import { fr } from "@/lib/i18n/fr";
+import { NO_PUBLISHER } from "@/lib/legal/splits/declared";
 import type { PublishingHint } from "@/lib/legal/splits/draft";
 import { createClient } from "@/lib/supabase/server";
 
@@ -14,6 +15,8 @@ import { createClient } from "@/lib/supabase/server";
 export async function loadPublishingHints(
   projectId: string,
   contactIds: string[],
+  // Those whose validated fiche says they have no publisher.
+  noPublisher: Set<string>,
 ): Promise<Record<string, PublishingHint>> {
   if (contactIds.length === 0) return {};
   const t = fr.legalSplits.editor.hint;
@@ -41,10 +44,12 @@ export async function loadPublishingHints(
   const out: Record<string, PublishingHint> = {};
   for (const id of contactIds) {
     const raw = (details.data ?? []).find((d) => d.contact_id === id)?.details;
-    const named =
+    // « Aucun » typed as a publisher names nobody.
+    const typed =
       raw && typeof raw === "object" && !Array.isArray(raw)
         ? String((raw as Record<string, unknown>).publisher ?? "").trim()
         : "";
+    const named = NO_PUBLISHER.test(typed) ? "" : typed;
     const planned = (needs.data ?? []).some(
       (n) => n.contact_id === id && n.contract_type === "publishing",
     );
@@ -59,6 +64,8 @@ export async function loadPublishingHints(
       out[id] = { mode: "house", coedition: false, source: t.planned };
     else if (reason)
       out[id] = { mode: "none", coedition: false, source: t.none(reason) };
+    else if (noPublisher.has(id))
+      out[id] = { mode: "none", coedition: false, source: t.ficheNone };
   }
   return out;
 }

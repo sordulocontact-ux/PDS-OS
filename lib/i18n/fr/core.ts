@@ -53,15 +53,11 @@ export const core = {
   },
   // « Filtres » of a list page (components/ui/url-filters.tsx).
   urlFilters: {
-    // The filter button of FilterBar: the filters beyond the first ones.
-    more: "Plus de filtres",
-    moreCount: (count: number) =>
-      `Plus de filtres, ${count} actif${count > 1 ? "s" : ""}`,
-    // More than 3 axes: one button, a panel of boxes to tick (FilterPanel).
+    // The filter icon of a list (FilterPanel), then what clears it.
     panel: "Filtres",
     panelCount: (count: number) =>
       `Filtres, ${count} choix coché${count > 1 ? "s" : ""}`,
-    clear: "Effacer les filtres",
+    clear: "Effacer",
   },
   // components/ui/audio-file.tsx, components/ui/audio-player.tsx
   // Every e-mail PDS OS sends with a private link (lib/email/link-email.ts).

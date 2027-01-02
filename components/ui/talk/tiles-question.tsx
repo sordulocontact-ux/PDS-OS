@@ -3,6 +3,7 @@
 import { useEffect, useId, useRef } from "react";
 
 import { AnswerTiles, TILE } from "@/components/ui/answer-tiles";
+import { RequiredMark } from "@/components/ui/required-mark";
 import type { TalkQuestion } from "@/lib/brief-talk/types";
 import type { TalkWords } from "@/lib/i18n/fr/brief-talk";
 import { cn } from "@/lib/utils";
@@ -69,7 +70,9 @@ export function TilesQuestion({
             : at === 0
               ? (before ?? null)
               : null;
-  const pass = fixing || screen
+  // A question the send needs has no « Passer » but its « * » (02/01/2027):
+  // passed is passed, and this one could only come back.
+  const pass = fixing || screen || q.required
     ? null
     : talk.reposed
       ? last
@@ -129,7 +132,11 @@ export function TilesQuestion({
         }
         if (e.key !== "Enter" || e.shiftKey) return;
         const t = e.target as HTMLElement;
-        if (t.tagName === "BUTTON" && !t.hasAttribute("data-answer-tile"))
+        // A tile of a single choice answers by its own click.
+        if (
+          t.tagName === "BUTTON" &&
+          (!t.hasAttribute("data-answer-tile") || q.kind !== "multi")
+        )
           return;
         e.preventDefault();
         proceed();
@@ -137,7 +144,10 @@ export function TilesQuestion({
     >
       {counted && bar}
       <div className="flex flex-col gap-0.5" aria-live="polite">
-        <h2 className="text-display-md text-balance">{m.title}</h2>
+        <h2 className="text-display-md text-balance">
+          {m.title}
+          {q.required && <RequiredMark announce />}
+        </h2>
         {m.example && (
           <p className="text-body-lg text-[color:var(--text-tertiary)]">
             {m.example}

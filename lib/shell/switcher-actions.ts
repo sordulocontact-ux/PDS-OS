@@ -3,7 +3,6 @@
 import { getAccess, requireApproved } from "@/lib/auth/dal";
 import { routes } from "@/lib/auth/redirects";
 import { listArtists, listMasters } from "@/lib/catalog/queries";
-import { listSelections } from "@/lib/catalog/selections";
 import { listContracts } from "@/lib/contracts/queries";
 import { dealName } from "@/lib/deals/names";
 import { loadDeals } from "@/lib/deals/queries";
@@ -104,16 +103,6 @@ async function read(kind: SwitcherKind): Promise<SwitcherItem[] | null> {
         label: m.title,
         detail: m.artists || null,
         href: routes.master(m.id),
-      }));
-    }
-    case "selection": {
-      const { selections, error } = await listSelections();
-      if (error) return null;
-      return selections.map((s) => ({
-        id: s.id,
-        label: s.name,
-        detail: null,
-        href: routes.artistSelection(s.id),
       }));
     }
   }

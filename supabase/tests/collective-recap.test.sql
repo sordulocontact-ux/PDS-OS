@@ -274,8 +274,9 @@ select is(public.project_title_label(pg_temp.id_of('t3')), 'Titre 3 (à nommer)'
   'no guest: its number');
 select is(public.contract_gaps_text(pg_temp.id_of('c1'), 'release'),
   'Jay ' || pg_temp.tag() || ' (Titre de Jay ' || pg_temp.tag() || ' & LOU ' || pg_temp.tag()
+    || ' (à nommer)), LOU ' || pg_temp.tag() || ' (Titre de Jay ' || pg_temp.tag() || ' & LOU ' || pg_temp.tag()
     || ' (à nommer)), Iris ' || pg_temp.tag() || ' (Titre d''Iris ' || pg_temp.tag() || ' (à nommer))',
-  'the missing contracts name the titles the same way');
+  'the missing contracts name the titles the same way, a guest still in negotiation included (01/01/2027)');
 select is(public.title_release_name(pg_temp.id_of('t2')), public.project_title_label(pg_temp.id_of('t2')),
   'a title''s release is named the same way');
 -- Its provisional master in the Catalogue is never its name.

@@ -1,3 +1,4 @@
+import { de } from "@/lib/utils/french";
 // The creative director's answer read by PO, with its quotes (proto
 // `daQuestion`, docs/projet-complet/master.md § 2, VISION-UX rule 12).
 
@@ -27,5 +28,5 @@ export const masterAnswer = {
   answered: (name: string, day: string) =>
     `${name} a répondu le ${day}. Rien n'entre dans le Brief avant que vous l'ajoutiez.`,
   source: (name: string, day: string) =>
-    `Réponse de ${name}, le ${day} · chaque élément est repris mot pour mot`,
+    `Réponse ${de(name)}, le ${day} · chaque élément est repris mot pour mot`,
 } as const;

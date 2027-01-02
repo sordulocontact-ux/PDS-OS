@@ -22,6 +22,7 @@ import {
   type ValueProvider,
   type ValueStatus,
 } from "@/lib/legal/contracts/completeness";
+import { guestTemplateRank } from "@/lib/legal/contracts/guest-order";
 import {
   agreementStateOf,
   type AgreementState,
@@ -158,6 +159,10 @@ export type MappingInput = {
   }>;
   contextOf: Map<string, Omit<ValueContext, "feeCents">>;
   ficheFeeOf: Map<string, number>;
+  // The amount of the person's deal, when their fiche gives none.
+  dealFeeOf?: Map<string, number>;
+  // The direction's template for the project's guests.
+  guestTemplateId?: string | null;
   financialNeedOf: Map<string, number>;
   // Contacts whose fiche is out, not back yet (JUR-16).
   ficheWaitingOf?: Set<string>;
@@ -204,6 +209,10 @@ export function agreementRows(input: MappingInput): AgreementRow[] {
       .filter((t) => overlap(t.roles, person.formRoles) > 0)
       .sort(
         (a, b) =>
+          (person.performer?.featuring
+            ? guestTemplateRank(b, input.guestTemplateId ?? null) -
+              guestTemplateRank(a, input.guestTemplateId ?? null)
+            : 0) ||
           fits(b) - fits(a) ||
           overlap(b.roles, person.formRoles) -
             overlap(a.roles, person.formRoles) ||
@@ -338,7 +347,11 @@ export function agreementRows(input: MappingInput): AgreementRow[] {
         : {
             needed: person.contactId !== null && existing === null,
             templateId: compatible[0]?.id ?? null,
-            feeCents: ficheFee,
+            feeCents:
+              ficheFee ??
+              (person.contactId
+                ? (input.dealFeeOf?.get(person.contactId) ?? null)
+                : null),
             feeFromFiche: ficheFee !== null,
             nature: proposedNature({ ...person, featuring }),
           },

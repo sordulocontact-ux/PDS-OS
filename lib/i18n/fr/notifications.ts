@@ -115,6 +115,12 @@ export const notifications = {
       `${actor} vous a livré un livrable de « ${project} ». Livré ne veut pas dire publié.`,
     production_schedule_changed: (actor: string, project: string) =>
       `${actor} a changé la date du tournage de « ${project} » : le planning est à revoir.`,
+    budget_breakdown_submitted: (actor: string, project: string) =>
+      `${actor} vous demande de valider le découpage du budget de « ${project} ».`,
+    budget_breakdown_approved: (actor: string, project: string) =>
+      `${actor} a validé le découpage du budget de « ${project} ».`,
+    budget_breakdown_changes: (actor: string, project: string) =>
+      `${actor} demande une modification du découpage du budget de « ${project} ».`,
     production_ready_requested: (actor: string, project: string) =>
       `${actor} demande de valider la préparation du tournage de « ${project} » malgré des points critiques : votre décision est attendue.`,
     production_ready_decided: (actor: string, project: string) =>

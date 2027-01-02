@@ -7,6 +7,7 @@ import { fr } from "@/lib/i18n/fr";
 import { todayInParis } from "@/lib/insights/dates";
 import { bornLate } from "@/lib/marketing/actions/born";
 import { loadMarketingReleases } from "@/lib/marketing/actions/releases";
+import { keepsStoredRelease } from "@/lib/marketing/actions/title-of";
 import {
   endAfter,
   PLANCHE_TYPES,
@@ -72,6 +73,8 @@ const Row = z
     timing: z.enum(TIMING_KINDS).optional(),
     endOffsetDays: Offset.nullable().optional(),
     budgetCents: z.number().int().min(0).max(100_000_000).nullable(),
+    // « Annuler » only: the title of the content written again.
+    titleId: z.uuid().nullable().optional(),
   })
   .refine(
     (r) =>
@@ -147,6 +150,11 @@ async function writeBriefAction(
   if (!p) return invalid;
   const supabase = await createClient();
   const dates = datesOf(r.releaseId, r.offsetDays, r.timing, r.endOffsetDays);
+  if (
+    (r.ref.kind === "deliverable" || r.ref.kind === "lever") &&
+    keepsStoredRelease(await loadMarketingReleases(projectId), r.releaseId)
+  )
+    delete dates.release_id;
   const row = { name: r.name, type: r.type, dates };
   const content = typeFamily(r.type) === "content";
   const id = r.ref.id ?? "";
@@ -165,6 +173,15 @@ async function writeBriefAction(
       error = res.error;
       if (res.id)
         target = content ? { deliverable_id: res.id } : { lever_id: res.id };
+      // A content's title is a row of its own (the owner's function).
+      if (restoring && content && r.titleId && res.id)
+        error = (
+          await supabase.rpc("set_marketing_title_scope", {
+            p_scope: "titles",
+            p_title_ids: [r.titleId],
+            p_strategy_deliverable_id: res.id,
+          })
+        ).error;
       break;
     }
     case "need": {
@@ -277,6 +294,8 @@ export async function moveBriefAction(
   if (!ok || !(await ownedProject(projectId))) return invalid;
   const supabase = await createClient();
   const dates = datesOf(releaseId, offsetDays, timing?.kind, timing?.end);
+  if (keepsStoredRelease(await loadMarketingReleases(projectId), releaseId))
+    delete dates.release_id;
   const { error } =
     ref.kind === "deliverable"
       ? await supabase

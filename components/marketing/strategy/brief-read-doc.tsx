@@ -31,12 +31,15 @@ const stateTone: Record<StrategyDocument["state"], Tone> = {
  * the document, a line per action (BriefPlanningRead, Sacha 17/12/2026:
  * no longer the frieze, read only), and under the
  * reading the decision (« Valider la stratégie », « Demander une
- * modification » with its reason) when it is the viewer's to take.
+ * modification » with its reason) when it is the viewer's to take. Sent or
+ * validated, it shows the version as it was sent (`brief.frozen`), not the
+ * live lines: an action added to the plan since was not validated by the
+ * direction (Sacha 30/12/2026).
  */
 export function BriefReadDoc({
   projectId,
   projectTitle,
-  brief,
+  brief: live,
   document: latest,
   mineToDecide,
   cover,
@@ -48,6 +51,7 @@ export function BriefReadDoc({
   mineToDecide: boolean;
   cover: React.ReactNode;
 }) {
+  const brief: BriefData = { ...live, ...live.frozen };
   const changes =
     latest.state === "changes_requested" && latest.changeComment
       ? t.note(

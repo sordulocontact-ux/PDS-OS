@@ -142,6 +142,9 @@ Jamais de couleur en dur sur une icône ; changer la couleur du parent.
 
 ### Rangée de boutons
 
+**Le bouton principal de création** d’une page liste porte « + » (`IconPlus`, `data-icon="inline-start"`,
+ou `icon={IconPlus}` de `DialogButton`) : « Nouveau deal », « Nouveau projet », « Ajouter un titre » (02/01/2027).
+
 **Jamais trois boutons à texte côte à côte**, nulle part (Sacha, 27/11/2026, après le 24/10/2026 qui ne
 le disait que des rangées denses) : au plus **deux** boutons avec un libellé (le geste principal, et un
 secondaire), le reste soit en **boutons-icônes seuls** (`IconAction`, `DialogButton iconOnly` : icône

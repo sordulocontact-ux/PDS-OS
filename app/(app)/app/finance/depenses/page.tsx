@@ -217,15 +217,15 @@ export default async function FinanceSpendsPage({
                 ? recurring.emptyView
                 : recurring.emptyRunning
           }
-          tools={
+          views={
             <>
               {views}
               {stopped.length > 0 && (
                 <RecurringStateViews showStopped={showStopped} />
               )}
-              {add}
             </>
           }
+          add={add}
         />
       ) : nothing ? (
         <EmptyState
@@ -243,36 +243,34 @@ export default async function FinanceSpendsPage({
           empty={<EmptyNote>{t.emptyView}</EmptyNote>}
           add={add}
           partNames={partNames}
+          views={views}
           filters={
-            <>
-              <UrlFilters
-                path={spendsHref({})}
-                params={{ justificatif: keep.justificatif }}
-                groups={[
-                  {
-                    key: "enveloppe",
-                    label: t.filters.envelope,
-                    allLabel: t.filters.allEnvelopes,
-                    options: [
-                      ...envelopeOptions,
-                      { value: OFF_BUDGET_SLUG, label: budget.form.offBudget },
-                    ],
-                    current: envelopes,
-                  },
-                  {
-                    key: "statut",
-                    label: t.filters.status,
-                    allLabel: t.filters.allStatuses,
-                    options: SPEND_STATUS_SLUGS.map((s) => ({
-                      value: s,
-                      label: t.filters.statuses[s],
-                    })),
-                    current: statuses,
-                  },
-                ]}
-              />
-              {views}
-            </>
+            <UrlFilters
+              path={spendsHref({})}
+              params={{ justificatif: keep.justificatif }}
+              groups={[
+                {
+                  key: "enveloppe",
+                  label: t.filters.envelope,
+                  allLabel: t.filters.allEnvelopes,
+                  options: [
+                    ...envelopeOptions,
+                    { value: OFF_BUDGET_SLUG, label: budget.form.offBudget },
+                  ],
+                  current: envelopes,
+                },
+                {
+                  key: "statut",
+                  label: t.filters.status,
+                  allLabel: t.filters.allStatuses,
+                  options: SPEND_STATUS_SLUGS.map((s) => ({
+                    value: s,
+                    label: t.filters.statuses[s],
+                  })),
+                  current: statuses,
+                },
+              ]}
+            />
           }
         />
       )}

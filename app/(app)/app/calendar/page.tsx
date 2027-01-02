@@ -163,7 +163,10 @@ async function CalendarBody({
         month={period.date.slice(0, 7)}
         items={items}
         today={today}
-        weekHref={weekHref}
+        // Addresses, not the function: the board is a client component.
+        weekHrefs={Object.fromEntries(
+          period.days.map((day) => [day, weekHref(day)]),
+        )}
       />
     ) : (
       <CallsCalendar

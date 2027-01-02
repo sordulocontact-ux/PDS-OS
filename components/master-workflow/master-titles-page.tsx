@@ -98,6 +98,7 @@ export async function MasterTitlesPage({
                   askedOf: c.request?.name ?? null,
                 }))}
                 recipients={recipients}
+                inMenu={Boolean(brief)}
               />
             )}
             <WhoDoesWhatButton

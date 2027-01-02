@@ -29,7 +29,7 @@ export async function distributionJourneys(
     !project ||
     !applicableWorkflows({
       type: project.type,
-      masterCount: project.masters.length,
+      masterCount: project.masters.length + project.emptyTitles,
       collective: project.collective,
     }).includes("distribution")
   )

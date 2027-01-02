@@ -1,16 +1,18 @@
 "use client";
 
+import { IconUsers2 } from "nucleo-sharp-essential";
 import { useState } from "react";
 
-import { Button } from "@/components/ui/button";
 import { FormDialog } from "@/components/ui/form-dialog";
 import { dialogs } from "@/lib/i18n/fr/dialogs";
 import { roles } from "@/lib/i18n/fr/roles";
+import { stepTools } from "@/lib/i18n/fr/step-tools";
 
+import { ModuleMenu } from "./module-menu";
 import { RolesPanel, type RolesPanelProps } from "./roles-panel";
 import { useStepWhy } from "./step-why";
 
-const fr = { dialogs, roles };
+const fr = { dialogs, roles, stepTools };
 
 const t = fr.roles;
 
@@ -43,7 +45,8 @@ export function RolesDialog({
 }
 
 /**
- * The « Qui fait quoi » button of a module's header (ghost, small), which
+ * « Qui fait quoi » of a module's header: an entry of its « ⋯ »
+ * (02/01/2027: repeated on every page, never a button of its own), which
  * opens `RolesDialog`. Stand-alone: `ModuleHeader` lays it in its actions;
  * the module builds the roles, links and history (models:
  * `ProductionRoles`, `DesignRoles`).
@@ -52,14 +55,19 @@ export function WhoDoesWhatButton(props: RolesPanelProps) {
   const [open, setOpen] = useState(false);
   return (
     <>
-      <Button
-        type="button"
-        variant="ghost"
-        size="sm"
-        onClick={() => setOpen(true)}
-      >
-        {t.button}
-      </Button>
+      <ModuleMenu
+        menuKey="roles"
+        order={-1}
+        label={fr.stepTools.more}
+        actions={[
+          {
+            key: "roles",
+            label: t.button,
+            icon: IconUsers2,
+            onSelect: () => setOpen(true),
+          },
+        ]}
+      />
       <RolesDialog {...props} open={open} onOpenChange={setOpen} />
     </>
   );

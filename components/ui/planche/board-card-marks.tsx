@@ -29,12 +29,22 @@ const tick =
  * d'arrivée »). A launch: a dot on its left edge (« le départ »). A period:
  * a tick over each end.
  */
-export function TimingMarks({ timing }: { timing: BoardTiming }) {
+export function TimingMarks({
+  timing,
+  flipped = false,
+}: {
+  timing: BoardTiming;
+  // A deadline's post on its left edge.
+  flipped?: boolean;
+}) {
   if (timing === "deadline")
     return (
       <span
         aria-hidden
-        className="pointer-events-none absolute -top-1.5 -right-px -bottom-px w-0.5 rounded-t-full bg-[var(--text-secondary)]"
+        className={cn(
+          "pointer-events-none absolute -top-1.5 -bottom-px w-0.5 rounded-t-full bg-[var(--text-secondary)]",
+          flipped ? "-left-px" : "-right-px",
+        )}
       />
     );
   if (timing === "launch")

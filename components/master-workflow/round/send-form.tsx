@@ -3,10 +3,8 @@
 import { useState } from "react";
 
 import { FormMessage } from "@/components/auth/form-message";
-import { TextareaField } from "@/components/auth/textarea-field";
 import { Button } from "@/components/ui/button";
-import { DialogFormActions } from "@/components/ui/dialog-form-actions";
-import { FormDialog } from "@/components/ui/form-dialog";
+import { ConfirmDialog } from "@/components/ui/confirm-dialog";
 import { MailCard } from "@/components/ui/mail-card";
 import { useWriteSubmit } from "@/components/ui/use-write-submit";
 import { masterRound } from "@/lib/i18n/fr/master-round";
@@ -36,10 +34,9 @@ export type SendMail = {
 /**
  * The sending gesture (proto): `mail`, the e-mail card (À, Objet, the
  * message written here — kept as the package's note — and the private link
- * added at the end), then « Envoyer à Karim Haddou ». Stems missing: the
- * written waiver is asked **after** « Envoyer », in a window (audit Master
- * du 04/12/2026, M-G8: a yellow banner and a required field shown before
- * any try).
+ * added at the end), then « Envoyer à Karim Haddou ». Stems missing: a plain
+ * confirmation **after** « Envoyer » (audit Master du 04/12/2026, M-G8;
+ * nothing to write since the 02/01/2027).
  */
 export function SendForm({
   projectId,
@@ -56,16 +53,13 @@ export function SendForm({
   // « Envoyer à Karim Haddou », « Transmettre au mastering », « Renvoyer… ».
   label: string;
   done: string;
-  // Titles without stems: the waiver is needed.
+  // Titles without stems: the send is confirmed.
   withoutStems: boolean;
   mail?: SendMail | null;
 }) {
-  const [reason, setReason] = useState("");
   const [message, setMessage] = useState(mail?.defaultMessage ?? "");
-  const [tried, setTried] = useState(false);
   const [asking, setAsking] = useState(false);
   const submit = useWriteSubmit(() => {
-    setReason("");
     setAsking(false);
   }, done);
   const send = () =>
@@ -74,7 +68,8 @@ export function SendForm({
         projectId,
         stage,
         mail ? message : "",
-        withoutStems ? reason.trim() : null,
+        // Not null: the send without stems is confirmed.
+        withoutStems ? "" : null,
         done,
         Boolean(mail?.sends),
       ),
@@ -86,10 +81,7 @@ export function SendForm({
         className="flex flex-col gap-3"
         onSubmit={(event) => {
           event.preventDefault();
-          if (withoutStems) {
-            setTried(false);
-            return setAsking(true);
-          }
+          if (withoutStems) return setAsking(true);
           send();
         }}
       >
@@ -121,41 +113,19 @@ export function SendForm({
           {submit.pending ? t.send.sending : label}
         </Button>
       </form>
-      <FormDialog
+      <ConfirmDialog
         open={asking}
         onOpenChange={setAsking}
         title={t.stems.title}
         description={t.stems.missing}
+        cancelLabel={fr.dialogs.cancel}
         closeLabel={fr.dialogs.close}
-      >
-        <form
-          noValidate
-          className="flex flex-col gap-5"
-          onSubmit={(event) => {
-            event.preventDefault();
-            setTried(true);
-            if (reason.trim()) send();
-          }}
-        >
-          <TextareaField
-            name={`stems-reason-${stage}`}
-            label={t.stems.reason}
-            required
-            rows={3}
-            maxLength={1000}
-            value={reason}
-            autoFocus
-            error={tried && !reason.trim() ? t.stems.reasonError : undefined}
-            onChange={(e) => setReason(e.target.value)}
-          />
-          <FormMessage kind="error">{submit.error}</FormMessage>
-          <DialogFormActions
-            pending={submit.pending}
-            submitLabel={t.send.toWaiver(engineer)}
-            onCancel={() => setAsking(false)}
-          />
-        </form>
-      </FormDialog>
+        confirmLabel={t.send.to(engineer)}
+        pendingLabel={t.send.sending}
+        pending={submit.pending}
+        error={submit.error}
+        onConfirm={send}
+      />
     </>
   );
 }

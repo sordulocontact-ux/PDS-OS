@@ -88,6 +88,7 @@ export async function createProject(
           p_assignee_person_id: input.assigneePersonId,
           p_selection_id: input.selectionId ?? undefined,
           p_deal_negotiator: input.dealNegotiatorId ?? undefined,
+          p_shoot_on: input.shootOn ?? undefined,
           p_guest_artist_ids:
             input.guestArtistIds.length > 0 ? input.guestArtistIds : undefined,
           // Each guest on their son, or on none (03/12/2026).

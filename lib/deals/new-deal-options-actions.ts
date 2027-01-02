@@ -5,7 +5,6 @@ import {
   loadNewDealOptions,
   type NewDealOptions,
 } from "@/lib/deals/new-deal-options";
-import { loadDeals } from "@/lib/deals/queries";
 
 /**
  * « Nouveau deal » options for a form opened outside the Deals page (the
@@ -14,13 +13,5 @@ import { loadDeals } from "@/lib/deals/queries";
  */
 export async function loadNewDealOptionsForReader(): Promise<NewDealOptions | null> {
   const access = await requireApproved();
-  const { deals } = await loadDeals(access);
-  return loadNewDealOptions(
-    access,
-    new Set(
-      deals.flatMap((d) =>
-        d.participationId && d.stage !== "abandoned" ? [d.participationId] : [],
-      ),
-    ),
-  );
+  return loadNewDealOptions(access);
 }

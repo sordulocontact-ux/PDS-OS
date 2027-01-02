@@ -27,12 +27,16 @@ const VALIDATOR_FIELD = "brief-field-validator";
  * too (corrections, `peopleEditor`); a validated round keeps its engineer.
  */
 export function BriefSheetPeople(props: BriefFactsProps) {
-  const { brief, canEdit, peopleEditor, validatedRounds } = props;
+  const { brief, canEdit, peopleEditor, validatedRounds, engineersNeeded } =
+    props;
   const people = useBriefPeople(props);
   const [tried] = useBriefTried();
   const { mix, mastering, validator, sameAsMix } = people;
   // « Le même que le mix » answers the mastering (briefMissing's rule).
-  const masteringMissing = !sameAsMix && !mastering;
+  // (Unless no title is left to mix and no mix engineer is named.)
+  const masteringMissing =
+    engineersNeeded.mastering &&
+    (sameAsMix ? !engineersNeeded.mix && !mix : !mastering);
   // An in-house engineer has no link (a member: no link, no invoice).
   const viaLink = (contactId: string | null) =>
     contactId ? t.cards.viaLink : "";
@@ -58,7 +62,7 @@ export function BriefSheetPeople(props: BriefFactsProps) {
       onCreating={hold}
     />
   );
-  const mixError = tried && !mix ? t.required.mix : null;
+  const mixError = tried && engineersNeeded.mix && !mix ? t.required.mix : null;
   const masteringError =
     tried && masteringMissing ? t.required.mastering : null;
   return (
@@ -67,7 +71,7 @@ export function BriefSheetPeople(props: BriefFactsProps) {
         label={t.fields.mix}
         htmlFor={BRIEF_FIELDS.mix}
         description={t.rows.mix.help}
-        required={canEdit}
+        required={canEdit && engineersNeeded.mix}
         error={mixError}
         errorId={`${BRIEF_FIELDS.mix}-error`}
       >
@@ -93,7 +97,7 @@ export function BriefSheetPeople(props: BriefFactsProps) {
         label={t.fields.mastering}
         htmlFor={BRIEF_FIELDS.mastering}
         description={t.rows.mastering.help}
-        required={canEdit}
+        required={canEdit && engineersNeeded.mastering}
         error={masteringError}
         errorId={`${BRIEF_FIELDS.mastering}-error`}
       >

@@ -73,7 +73,7 @@ export function HandoverFacts({
         <BlockFact label={t.type}>
           {[kind, project.artistName].filter(Boolean).join(" · ")}
         </BlockFact>
-        <BlockFact label={projectDateLabel(project.type)}>
+        <BlockFact label={projectDateLabel(project)}>
           {project.dueDate ? formatDay(project.dueDate) : <Missing />}
         </BlockFact>
       </FactBlockRow>

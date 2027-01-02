@@ -68,7 +68,24 @@ export type ContactState = (typeof CONTACT_STATES)[number];
 /** Null: declined or withdrawn, no longer in play. */
 export function contactStateOf(
   status: ParticipationStatus,
+  // The deal's stage when the reader sees one: it leads (one state).
+  deal?: { stage: string | null; agreementStatus: string | null } | null,
 ): ContactState | null {
+  if (status === "proposed" || status === "invited") {
+    const stage = deal?.stage;
+    if (
+      stage === "contracting" ||
+      stage === "signed" ||
+      (stage === "agreement" && deal?.agreementStatus === "validated")
+    )
+      return "agreed";
+    if (
+      stage === "call_planned" ||
+      stage === "negotiation" ||
+      stage === "agreement"
+    )
+      return "contacted";
+  }
   switch (status) {
     case "proposed":
       return "to_contact";

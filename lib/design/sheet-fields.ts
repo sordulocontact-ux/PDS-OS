@@ -73,7 +73,12 @@ export function isRatio(value: string): boolean {
 
 // Where a content is published (Sacha, 07/12/2026): PDS OS publishes
 // nothing there, it says where; the publication reads them from the Fiche.
-export const PLATFORMS = ["youtube", "instagram", "tiktok", "facebook"] as const;
+export const PLATFORMS = [
+  "youtube",
+  "instagram",
+  "tiktok",
+  "facebook",
+] as const;
 export type Platform = (typeof PLATFORMS)[number];
 export const isPlatform = (v: unknown): v is Platform =>
   PLATFORMS.includes(v as Platform);
@@ -81,15 +86,25 @@ export const isPlatform = (v: unknown): v is Platform =>
 export const SUBTITLE_MODES = ["burned", "file", "both"] as const;
 export type SubtitleMode = (typeof SUBTITLE_MODES)[number];
 
-/** "3:00", "3 min", "180" (seconds) → seconds; null if unreadable. */
+/** "3:00", "3 min", "3 minutes", "1 h 30", "2 min 30", "180" (seconds) →
+ * seconds; null if unreadable. */
 export function parseDuration(value: string): number | null {
   const text = value.trim().toLowerCase();
   if (!text) return null;
   const clock = /^(\d{1,3}):([0-5]\d)$/.exec(text);
   if (clock) return Number(clock[1]) * 60 + Number(clock[2]);
-  const minutes = /^(\d{1,3})\s*min$/.exec(text);
-  if (minutes) return Number(minutes[1]) * 60;
-  const seconds = /^(\d{1,5})\s*s?$/.exec(text);
+  // « 1 h », « 1h30 », « 1 heure 30 min ».
+  const hours =
+    /^(\d{1,2})\s*(?:h|heures?)\s*(?:([0-5]?\d)\s*(?:min|mn|minutes?)?)?$/.exec(
+      text,
+    );
+  if (hours) return Number(hours[1]) * 3600 + Number(hours[2] ?? 0) * 60;
+  const minutes =
+    /^(\d{1,3})\s*(?:min|mn|minutes?)\s*(?:([0-5]?\d)\s*(?:s|sec|secondes?)?)?$/.exec(
+      text,
+    );
+  if (minutes) return Number(minutes[1]) * 60 + Number(minutes[2] ?? 0);
+  const seconds = /^(\d{1,5})\s*(?:s|sec|secondes?)?$/.exec(text);
   return seconds ? Number(seconds[1]) : null;
 }
 

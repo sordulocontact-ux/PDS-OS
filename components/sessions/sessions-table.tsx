@@ -1,6 +1,10 @@
 "use client";
 
 import { sessionHours } from "@/components/sessions/session-format";
+import {
+  ListSelection,
+  type TableLists,
+} from "@/components/record-lists/list-selection-gestures";
 import { SessionSheet } from "@/components/sessions/session-sheet";
 import { StatusBadge } from "@/components/ui/status-badge";
 import {
@@ -14,21 +18,18 @@ import {
   DataTableText,
   EMPTY_CELL,
 } from "@/components/ui/data-table";
-import {
-  TableSortProvider,
-  useTableSortState,
-} from "@/components/ui/table-sort";
-import { useGroupedRows } from "@/components/ui/use-grouped-rows";
+import { SelectAllHead, SelectRowCell } from "@/components/ui/row-selection";
+import { TableSortProvider } from "@/components/ui/table-sort";
 import { useSheetRow } from "@/components/ui/use-sheet-row";
 import { formatShortDate } from "@/lib/release/format";
 import { masterPage } from "@/lib/i18n/fr/master-page";
+import { records } from "@/lib/i18n/fr/records";
 import { sessions } from "@/lib/i18n/fr/sessions";
 import type { SessionDoor } from "@/lib/sessions/door";
-import { groupSessions, type SessionGroup } from "@/lib/sessions/group";
 import type { SessionRef, StudioSessionRow } from "@/lib/sessions/types";
 import { sessionStateTone } from "@/lib/ui/state-tones";
 
-const fr = { masterPage, sessions };
+const fr = { masterPage, records, sessions };
 
 const secondary = "text-[color:var(--text-secondary)]";
 
@@ -56,70 +57,49 @@ export function SessionsTable({
   sessions: rows,
   door,
   hide,
-  groupBy = "none",
+  lists,
 }: {
   sessions: StudioSessionRow[];
   // Where « Ouvrir la session » leads (inside a project, back to an artist…).
   door: SessionDoor;
   hide?: "artists" | "projects";
-  // « Grouper »: a heading, foldable, per state or per month (the date's
-  // sort orders the months); none = the flat table.
-  groupBy?: SessionGroup;
+  // Rows ticked for the lists (the menu's page).
+  lists?: TableLists;
 }) {
-  return (
+  const grid = (
     <TableSortProvider>
-      <SessionsGrid rows={rows} door={door} hide={hide} groupBy={groupBy} />
+      <SessionsGrid
+        rows={rows}
+        door={door}
+        hide={hide}
+        selects={lists !== undefined}
+      />
     </TableSortProvider>
   );
+  return lists ? <ListSelection {...lists}>{grid}</ListSelection> : grid;
 }
-
-// The date is the table's second column.
-const DATE_COLUMN = 1;
 
 function SessionsGrid({
   rows,
   door,
   hide,
-  groupBy,
+  selects,
 }: {
   rows: StudioSessionRow[];
   door: SessionDoor;
   hide?: "artists" | "projects";
-  groupBy: SessionGroup;
+  selects: boolean;
 }) {
   const t = fr.sessions.columns;
   // On a title's page, its titles go without saying.
   const titles = door.kind !== "title";
-  const sort = useTableSortState();
-  const dateSort = sort?.column === DATE_COLUMN ? sort.direction : null;
-  const g = fr.sessions.group;
-  const { nodes, shown } = useGroupedRows({
-    groups:
-      groupBy === "none"
-        ? []
-        : groupSessions(rows, groupBy, g, dateSort).map((group) => ({
-            ...group,
-            key: `${groupBy}:${group.key}`,
-          })),
-    columns: 10,
-    renderRow: (session, index) => (
-      <SessionTableRow
-        key={session.id}
-        session={session}
-        hide={hide}
-        titles={titles}
-        onOpen={() => setSheet(index)}
-      />
-    ),
-  });
-  // The rows as the page shows them: what the side sheet's ↑ ↓ go through.
-  const ordered = groupBy === "none" ? rows : shown;
-  const [sheet, setSheet] = useSheetRow(ordered.map((row) => row.id));
+  const [sheet, setSheet] = useSheetRow(rows.map((row) => row.id));
 
   return (
     <>
       <DataTable framed>
         <DataTableHeader>
+          {selects && <SelectAllHead label={fr.records.selection.all} />}
           <DataTableHead icon="session">{t.session}</DataTableHead>
           <DataTableHead icon="date">{t.date}</DataTableHead>
           <DataTableHead icon="hours" hideBelow="lg">
@@ -128,7 +108,7 @@ function SessionsGrid({
           <DataTableHead icon="place" hideBelow="md">
             {t.studio}
           </DataTableHead>
-          <DataTableHead icon="person" hideBelow="2xl">
+          <DataTableHead icon="person" hideBelow="lg">
             {t.engineer}
           </DataTableHead>
           {hide !== "artists" && (
@@ -137,7 +117,7 @@ function SessionsGrid({
             </DataTableHead>
           )}
           {titles && (
-            <DataTableHead icon="master" hideBelow="xl">
+            <DataTableHead icon="master" hideBelow="2xl">
               {t.titles}
             </DataTableHead>
           )}
@@ -154,21 +134,20 @@ function SessionsGrid({
           </DataTableHead>
         </DataTableHeader>
         <DataTableBody>
-          {groupBy === "none"
-            ? rows.map((session, index) => (
-                <SessionTableRow
-                  key={session.id}
-                  session={session}
-                  hide={hide}
-                  titles={titles}
-                  onOpen={() => setSheet(index)}
-                />
-              ))
-            : nodes}
+          {rows.map((session, index) => (
+            <SessionTableRow
+              key={session.id}
+              session={session}
+              hide={hide}
+              titles={titles}
+              selects={selects}
+              onOpen={() => setSheet(index)}
+            />
+          ))}
         </DataTableBody>
       </DataTable>
       <SessionSheet
-        rows={ordered}
+        rows={rows}
         door={door}
         index={sheet}
         onClose={() => setSheet(null)}
@@ -182,16 +161,31 @@ function SessionTableRow({
   session,
   hide,
   titles,
+  selects,
   onOpen,
 }: {
   session: StudioSessionRow;
   hide?: "artists" | "projects";
   titles: boolean;
+  selects: boolean;
   onOpen: () => void;
 }) {
   const refs = (list: SessionRef[]) => names(list.map((r) => r.name));
   return (
     <DataTableRow>
+      {selects && (
+        <SelectRowCell
+          row={{
+            id: session.id,
+            name: fr.masterPage.sessions.kinds[session.kind],
+          }}
+          label={fr.records.selection.row(
+            [fr.masterPage.sessions.kinds[session.kind], refs(session.artists)]
+              .filter(Boolean)
+              .join(" · "),
+          )}
+        />
+      )}
       <DataTableCell>
         <DataTableLink href={null} onOpen={onOpen}>
           {fr.masterPage.sessions.kinds[session.kind]}
@@ -213,7 +207,7 @@ function SessionTableRow({
       <DataTableCell hideBelow="md">
         <Text value={session.studio} />
       </DataTableCell>
-      <DataTableCell hideBelow="2xl">
+      <DataTableCell hideBelow="lg">
         <Text value={session.engineer} />
       </DataTableCell>
       {hide !== "artists" && (
@@ -222,7 +216,7 @@ function SessionTableRow({
         </DataTableCell>
       )}
       {titles && (
-        <DataTableCell hideBelow="xl">
+        <DataTableCell hideBelow="2xl">
           <Text value={names(session.titles.map((m) => m.title))} />
         </DataTableCell>
       )}

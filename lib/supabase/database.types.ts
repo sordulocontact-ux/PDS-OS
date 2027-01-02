@@ -9742,6 +9742,129 @@ export type Database = {
         }
         Relationships: []
       }
+      record_list_items: {
+        Row: {
+          added_by: string | null
+          artist_id: string | null
+          created_at: string
+          deal_id: string | null
+          id: string
+          kind: string
+          list_id: string
+          organization_id: string
+          position: number
+          session_id: string | null
+        }
+        Insert: {
+          added_by?: string | null
+          artist_id?: string | null
+          created_at?: string
+          deal_id?: string | null
+          id?: string
+          kind: string
+          list_id: string
+          organization_id: string
+          position?: never
+          session_id?: string | null
+        }
+        Update: {
+          added_by?: string | null
+          artist_id?: string | null
+          created_at?: string
+          deal_id?: string | null
+          id?: string
+          kind?: string
+          list_id?: string
+          organization_id?: string
+          position?: never
+          session_id?: string | null
+        }
+        Relationships: [
+          {
+            foreignKeyName: "record_list_items_added_by_fkey"
+            columns: ["added_by"]
+            isOneToOne: false
+            referencedRelation: "people"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "record_list_items_artist_same_org"
+            columns: ["artist_id", "organization_id"]
+            isOneToOne: false
+            referencedRelation: "artists"
+            referencedColumns: ["id", "organization_id"]
+          },
+          {
+            foreignKeyName: "record_list_items_deal_same_org"
+            columns: ["deal_id", "organization_id"]
+            isOneToOne: false
+            referencedRelation: "deals"
+            referencedColumns: ["id", "organization_id"]
+          },
+          {
+            foreignKeyName: "record_list_items_list_same_org"
+            columns: ["list_id", "organization_id", "kind"]
+            isOneToOne: false
+            referencedRelation: "record_lists"
+            referencedColumns: ["id", "organization_id", "kind"]
+          },
+          {
+            foreignKeyName: "record_list_items_session_same_org"
+            columns: ["session_id", "organization_id"]
+            isOneToOne: false
+            referencedRelation: "master_sessions"
+            referencedColumns: ["id", "organization_id"]
+          },
+        ]
+      }
+      record_lists: {
+        Row: {
+          created_at: string
+          id: string
+          kind: string
+          name: string
+          organization_id: string
+          owner_person_id: string
+          shared: boolean
+          updated_at: string
+        }
+        Insert: {
+          created_at?: string
+          id?: string
+          kind: string
+          name: string
+          organization_id: string
+          owner_person_id?: string
+          shared?: boolean
+          updated_at?: string
+        }
+        Update: {
+          created_at?: string
+          id?: string
+          kind?: string
+          name?: string
+          organization_id?: string
+          owner_person_id?: string
+          shared?: boolean
+          updated_at?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "record_lists_organization_id_fkey"
+            columns: ["organization_id"]
+            isOneToOne: false
+            referencedRelation: "organizations"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "record_lists_owner_person_id_fkey"
+            columns: ["owner_person_id"]
+            isOneToOne: false
+            referencedRelation: "people"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       release_readiness_policies: {
         Row: {
           organization_id: string
@@ -10456,6 +10579,7 @@ export type Database = {
           source_type: string
           state: string
           timing_kind: string | null
+          title_id: string | null
           updated_at: string
         }
         Insert: {
@@ -10482,6 +10606,7 @@ export type Database = {
           source_type?: string
           state?: string
           timing_kind?: string | null
+          title_id?: string | null
           updated_at?: string
         }
         Update: {
@@ -10508,6 +10633,7 @@ export type Database = {
           source_type?: string
           state?: string
           timing_kind?: string | null
+          title_id?: string | null
           updated_at?: string
         }
         Relationships: [
@@ -10516,6 +10642,13 @@ export type Database = {
             columns: ["release_id", "project_id"]
             isOneToOne: false
             referencedRelation: "releases"
+            referencedColumns: ["id", "project_id"]
+          },
+          {
+            foreignKeyName: "levers_title_same_project"
+            columns: ["title_id", "project_id"]
+            isOneToOne: false
+            referencedRelation: "project_titles"
             referencedColumns: ["id", "project_id"]
           },
           {
@@ -23248,6 +23381,64 @@ export type Database = {
           },
         ]
       }
+      project_budget_breakdowns: {
+        Row: {
+          approved_lines: Json | null
+          decided_at: string | null
+          decided_by: string | null
+          organization_id: string
+          project_id: string
+          reason: string | null
+          status: string
+          submitted_at: string | null
+          submitted_by: string | null
+        }
+        Insert: {
+          approved_lines?: Json | null
+          decided_at?: string | null
+          decided_by?: string | null
+          organization_id: string
+          project_id: string
+          reason?: string | null
+          status?: string
+          submitted_at?: string | null
+          submitted_by?: string | null
+        }
+        Update: {
+          approved_lines?: Json | null
+          decided_at?: string | null
+          decided_by?: string | null
+          organization_id?: string
+          project_id?: string
+          reason?: string | null
+          status?: string
+          submitted_at?: string | null
+          submitted_by?: string | null
+        }
+        Relationships: [
+          {
+            foreignKeyName: "project_budget_breakdowns_decided_by_fkey"
+            columns: ["decided_by"]
+            isOneToOne: false
+            referencedRelation: "people"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "project_budget_breakdowns_project_same_org"
+            columns: ["project_id", "organization_id"]
+            isOneToOne: false
+            referencedRelation: "projects"
+            referencedColumns: ["id", "organization_id"]
+          },
+          {
+            foreignKeyName: "project_budget_breakdowns_submitted_by_fkey"
+            columns: ["submitted_by"]
+            isOneToOne: false
+            referencedRelation: "people"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       finance_budget_parts: {
         Row: {
           amount_cents: number
@@ -24039,6 +24230,10 @@ export type Database = {
         Args: { p_deal_id: string; p_outcome?: string; p_reason?: string }
         Returns: undefined
       }
+      add_records_to_list: {
+        Args: { p_list_id: string; p_record_ids: string[] }
+        Returns: string[]
+      }
       agree_master_rate: {
         Args: { p_cents: number; p_project_id: string; p_role: string }
         Returns: undefined
@@ -24082,6 +24277,16 @@ export type Database = {
           p_next_action_on?: string
           p_participation_id?: string
           p_project_id?: string
+        }
+        Returns: string
+      }
+      create_record_list: {
+        Args: {
+          p_kind: string
+          p_name: string
+          p_organization_id: string
+          p_record_ids: string[]
+          p_shared: boolean
         }
         Returns: string
       }
@@ -24188,6 +24393,10 @@ export type Database = {
           type: string
           visible: boolean
         }[]
+      }
+      remove_records_from_list: {
+        Args: { p_list_id: string; p_record_ids: string[] }
+        Returns: number
       }
       set_deal_memo_check: {
         Args: {
@@ -24339,6 +24548,23 @@ export type Database = {
       send_deal_memo_to_direction: {
         Args: { p_deal_id: string }
         Returns: string
+      }
+      submit_budget_breakdown: {
+        Args: { p_project_id: string }
+        Returns: undefined
+      }
+      withdraw_budget_breakdown: {
+        Args: { p_project_id: string }
+        Returns: undefined
+      }
+      decide_budget_breakdown: {
+        Args: {
+          p_approve: boolean
+          p_project_id: string
+          p_reason: string | null
+          p_seen_cents: number
+        }
+        Returns: undefined
       }
       submit_deal_memo: {
         Args: { p_memo_id: string }
@@ -24890,6 +25116,7 @@ export type Database = {
           p_organization_id: string
           p_priority?: string
           p_selection_id?: string
+          p_shoot_on?: string
           p_title: string
           p_type: string
         }
@@ -26605,6 +26832,9 @@ export type Database = {
       confirm_design_target_proposals: { Args: { p_deliverable_id: string | null; p_project_id: string }; Returns: number }
       assign_design_responsible: { Args: { p_person_id: string; p_project_id: string; p_scope: string; p_sheet_id: string | null }; Returns: string }
       assign_design_creative: { Args: { p_person_id: string; p_project_id: string; p_writes_sheets: boolean }; Returns: undefined }
+      add_marketing_action: { Args: { p_action_type: string; p_end_offset_days?: number | null; p_name: string; p_offset_days?: number | null; p_project_id: string; p_timing_kind?: string | null; p_title_id?: string | null }; Returns: { id: string; kind: string }[] }
+      marketing_action_begun: { Args: { p_id: string; p_kind: string }; Returns: boolean | null }
+      remove_marketing_action: { Args: { p_id: string; p_kind: string }; Returns: undefined }
       move_marketing_action: { Args: { p_end_offset_days?: number | null; p_id: string; p_kind: string; p_offset_days: number | null; p_release_id: string | null; p_timing_kind?: string | null }; Returns: undefined }
       set_design_validators: { Args: { p_people: string[]; p_project_id: string; p_scope: string; p_sheet_id: string | null }; Returns: undefined }
       set_design_validation_mode: { Args: { p_mode: string; p_project_id: string }; Returns: undefined }
@@ -27718,8 +27948,22 @@ export type Database = {
         Args: { p_project_id: string }
         Returns: undefined
       }
+      add_formality_clearance: {
+        Args: {
+          p_author?: string
+          p_element: string
+          p_formality_id: string
+          p_work: string
+        }
+        Returns: string
+      }
       submit_formality: {
-        Args: { p_file?: string; p_formality_id: string; p_proof: string }
+        Args: {
+          p_file?: string
+          p_formality_id: string
+          p_on?: string
+          p_proof: string
+        }
         Returns: undefined
       }
       reject_formality: {

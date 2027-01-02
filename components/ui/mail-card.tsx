@@ -140,9 +140,11 @@ export function MailCard({
           />
           <span className="flex min-w-0 flex-col">
             <b className="font-semibold">{title ?? t.title}</b>
-            <span className="text-[length:var(--type-body-sm)] leading-[var(--type-body-sm-lh)] text-[color:var(--text-secondary)]">
-              {line ?? t.line}
-            </span>
+            {(line ?? t.line) && (
+              <span className="text-[length:var(--type-body-sm)] leading-[var(--type-body-sm-lh)] text-[color:var(--text-secondary)]">
+                {line ?? t.line}
+              </span>
+            )}
           </span>
         </p>
         {body}

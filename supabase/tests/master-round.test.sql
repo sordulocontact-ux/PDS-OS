@@ -91,12 +91,12 @@ values (pg_temp.id_of('org'), pg_temp.id_of('project'), pg_temp.id_of('creative_
 create temp table tokens (name text primary key, token text) on commit drop;
 grant all on tokens to authenticated, anon;
 
--- 1. The waiver says why; the link is read back by the owner only.
+-- 1. The waiver names its titles; the link is read back by the owner only.
 select throws_ok(format($$ select public.create_master_transmission(%L, 'mix',
   jsonb_build_object('titles', jsonb_build_array(jsonb_build_object('masterId', %L::text, 'title', 'Sauvéé'))),
-  null, now() + interval '60 days', '{"withoutStems": ["Sauvéé"]}'::jsonb) $$,
-  pg_temp.id_of('project'), pg_temp.id_of('title')), '23514', 'stems_reason_required',
-  'a title without stems leaves only with a written reason');
+  null, now() + interval '60 days', '{}'::jsonb) $$,
+  pg_temp.id_of('project'), pg_temp.id_of('title')), '23514', 'stems_missing',
+  'a title without stems leaves only once confirmed');
 insert into tokens select 'link', public.create_master_transmission(pg_temp.id_of('project'), 'mix',
   jsonb_build_object('titles', jsonb_build_array(jsonb_build_object('masterId', pg_temp.id_of('title')::text, 'title', 'Sauvéé'))),
   null, now() + interval '60 days',

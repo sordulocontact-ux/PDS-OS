@@ -1,5 +1,7 @@
 import "server-only";
 
+import { z } from "zod";
+
 import { contentType, leverType } from "@/lib/marketing/actions/kinds";
 import { loadMarketingActions } from "@/lib/marketing/actions/load";
 import { loadMarketingReleases } from "@/lib/marketing/actions/releases";
@@ -10,11 +12,13 @@ import {
 } from "@/lib/marketing/actions/types";
 import { restOf } from "@/lib/marketing/plan/load";
 import {
+  isPlancheType,
   plancheTypeOf,
   timingOf,
   type PlancheType,
   type TimingKind,
 } from "@/lib/marketing/planche/types";
+import { canSeeProjectBudget } from "@/lib/projects/edit-access";
 import { latestOf } from "@/lib/strategy/documents/model";
 import type { StrategyStepData } from "@/lib/strategy/step-data";
 import { createClient } from "@/lib/supabase/server";
@@ -26,6 +30,13 @@ export type BriefRow = {
   // kept or removed one by one (rule 21).
   ref: { kind: "deliverable" | "lever" | "need" | "proposal"; id: string };
   name: string;
+  // The one title of a collective it is for, said beside its name; its name
+  // stays the one that is edited.
+  titleName: string | null;
+  // That title and the release its row is written with: « Annuler » after
+  // « Supprimer » gives them back.
+  titleId: string | null;
+  releaseRowId: string | null;
   family: ActionFamily;
   // One of the eight types of the Planche (its icon, its tile).
   type: PlancheType;
@@ -44,6 +55,76 @@ export type BriefRow = {
   pending: boolean;
   source: string | null;
 };
+
+// The Brief as sendMarketingBrief stores it (`v: 2`, send.ts). `timing` and
+// `endOffsetDays` came on 12/12/2026: a version sent before has neither.
+const Frozen = z.object({
+  v: z.literal(2),
+  releases: z.array(
+    z.object({
+      id: z.string().nullable(),
+      name: z.string(),
+      date: z.string().nullable(),
+    }),
+  ),
+  envelopeCents: z.number().nullable(),
+  objective: z.string().nullable(),
+  kpis: z.array(
+    z.object({ metric: z.string(), target: z.number(), period: z.string() }),
+  ),
+  priority: z.string().nullable(),
+  positioning: z.string().nullable(),
+  audience: z.string().nullable(),
+  actions: z.array(
+    z.object({
+      name: z.string(),
+      // Since the single row of a collective (30/12/2026).
+      titleName: z.string().nullable().optional(),
+      family: z.enum(["content", "campaign"]),
+      type: z.custom<PlancheType>(isPlancheType),
+      releaseId: z.string().nullable(),
+      offsetDays: z.number().nullable(),
+      timing: z.string().optional(),
+      endOffsetDays: z.number().nullable().optional(),
+      date: z.string().nullable(),
+      budgetCents: z.number(),
+    }),
+  ),
+  restCents: z.number().nullable(),
+});
+
+/**
+ * A sent version read back from its own content; null when it was written
+ * before `v: 2`. The money is what its author saw: the rest and the
+ * estimates only for who reads the project's budget (RLS hides them from
+ * the live Brief the same way).
+ */
+function frozenBrief(
+  document: { id: string; content: unknown },
+  readsBudget: boolean,
+) {
+  const parsed = Frozen.safeParse(document.content);
+  if (!parsed.success) return null;
+  const { actions, ...brief } = parsed.data;
+  const rows: BriefRow[] = actions.map((a, i) => {
+    const end = a.endOffsetDays ?? null;
+    return {
+      ...a,
+      // Its place in the version, a key to list it and nothing to write to.
+      ref: { kind: "deliverable", id: `${document.id}-${i}` },
+      started: true,
+      titleName: a.titleName ?? null,
+      titleId: null,
+      releaseRowId: null,
+      timing: timingOf(a.timing, a.type, a.offsetDays, end),
+      endOffsetDays: end,
+      budgetCents: readsBudget ? a.budgetCents : 0,
+      pending: false,
+      source: null,
+    };
+  });
+  return { ...brief, restCents: readsBudget ? brief.restCents : null, rows };
+}
 
 /**
  * The Brief de sortie as its page reads it (proto marketing-action.html,
@@ -79,6 +160,9 @@ export async function loadBriefData(projectId: string, ctx: StrategyStepData) {
       : // The lever that names the action (compose's id), whose dates it reads.
         { kind: "lever", id: a.id },
     name: a.name,
+    titleName: a.title?.name ?? null,
+    titleId: a.title?.id ?? null,
+    releaseRowId: a.releaseRowId,
     family: a.family,
     type: plancheTypeOf(a.type),
     started: actionStarted(a),
@@ -97,6 +181,9 @@ export async function loadBriefData(projectId: string, ctx: StrategyStepData) {
     rows.push({
       ref: { kind: "need", id: n.id },
       name: n.label,
+      titleName: null,
+      titleId: null,
+      releaseRowId: null,
       family: kind.family,
       type,
       started: false,
@@ -115,6 +202,9 @@ export async function loadBriefData(projectId: string, ctx: StrategyStepData) {
     rows.push({
       ref: { kind: "proposal", id: p.id },
       name: p.text,
+      titleName: null,
+      titleId: null,
+      releaseRowId: null,
       family: "content",
       type,
       started: false,
@@ -134,6 +224,7 @@ export async function loadBriefData(projectId: string, ctx: StrategyStepData) {
     .reduce((sum, l) => sum + l.amount_cents, 0);
   const field = (key: string) =>
     ctx.data.fields.find((f) => f.key === key) ?? null;
+  const positioning = field("positioning");
   const audience =
     field("audiences")?.value ??
     (ctx.data.audiences
@@ -142,18 +233,40 @@ export async function loadBriefData(projectId: string, ctx: StrategyStepData) {
       .join(", ") ||
       null);
   const latest = latestOf(ctx.docs.documents, "brief");
+  // The version the direction reads or validated, as it was sent: an action
+  // added, moved or removed since (add_marketing_action, Sacha 30/12/2026)
+  // must not look validated. A revision open over the validated one is a
+  // draft again: its live lines.
+  const settled =
+    latest?.state === "sent" ||
+    (latest?.state === "approved" && !ctx.docs.revisionOpen);
+  const frozen =
+    latest && settled
+      ? frozenBrief(latest, canSeeProjectBudget(ctx.access, ctx.project))
+      : null;
   return {
     releases: releases.list.length > 0 ? releases.list : [releases.main],
     envelopeCents: ctx.project.budgetCents,
     objective: ctx.data.framingObjective.text,
     kpis: ctx.data.framingObjective.measures,
     priority: ctx.data.framingObjective.priority,
-    positioning: field("positioning"),
+    positioning,
     audience: { value: audience, field: field("audiences") },
     narrative: field("narrative")?.value ?? null,
     rows,
     restCents: restOf(ctx.project.budgetCents, inBrief, others),
     latest,
+    // What is read in place of the live Brief once it is settled (null: the
+    // live one, always for a version sent before `v: 2`). Never written
+    // from: the gestures and the send keep the live lines above.
+    frozen: frozen && {
+      ...frozen,
+      positioning: positioning && {
+        ...positioning,
+        value: frozen.positioning,
+      },
+      audience: { value: frozen.audience, field: field("audiences") },
+    },
   };
 }
 

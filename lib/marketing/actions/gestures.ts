@@ -20,6 +20,7 @@ import type { WriteResult } from "@/lib/utils/write-result";
 
 import { activationKindOf } from "./kinds";
 import { findAction, loadMarketingActions } from "./load";
+import { actionName } from "./types";
 
 // The gestures an action adds to the ones it reuses (the Fiche's, the
 // production's, the activation's): starting its Fiche, starting its
@@ -120,7 +121,8 @@ export async function startActionActivation(
           organization_id: org?.organization_id ?? "",
           kind,
           mode: kind === "influence" || kind === "press" ? "internal" : null,
-          title: action.name,
+          // Read outside its row (Calendrier, Bilan): it says its title.
+          title: actionName(action),
           description: action.description,
           source_kind: action.refs.strategyDeliverableId
             ? "deliverable"

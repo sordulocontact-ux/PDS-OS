@@ -27,6 +27,7 @@ export function ConfirmDialog({
   destructive = false,
   error,
   onConfirm,
+  children,
 }: {
   open: boolean;
   onOpenChange: (open: boolean) => void;
@@ -42,6 +43,8 @@ export function ConfirmDialog({
   destructive?: boolean;
   error?: string | null;
   onConfirm?: () => void;
+  // A choice that goes with the action (a box ticked).
+  children?: React.ReactNode;
 }) {
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
@@ -50,6 +53,7 @@ export function ConfirmDialog({
           <DialogTitle>{title}</DialogTitle>
           <DialogDescription>{description}</DialogDescription>
         </DialogHeader>
+        {children}
         {error && <FormMessage kind="error">{error}</FormMessage>}
         {/* « Annuler » then the main button, on the right; the main one on
             top when stacked (DialogFormActions). */}

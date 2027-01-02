@@ -79,8 +79,8 @@ select throws_ok($$ select public.assign_budget_part(array[pg_temp.id_of('line2'
   '42501', null, 'nor takes a spend of another project out of its part');
 select throws_ok($$ insert into public.finance_budget_parts
                       (organization_id, target_kind, target_id, name, amount_cents)
-                    values (pg_temp.id_of('org'), 'project', pg_temp.id_of('project'), 'Studio', 1) $$,
-  '42501', null, 'cutting the budget stays the Finance''s');
+                    values (pg_temp.id_of('org'), 'project', pg_temp.id_of('project2'), 'Studio', 1) $$,
+  '42501', null, 'nor cuts the budget of a project they do not own');
 
 -- Another manager ------------------------------------------------------------------------------
 reset role;

@@ -128,6 +128,8 @@ export type BriefView = {
   peopleEditor: "owner" | "direction" | null;
   // A validated round keeps its engineer.
   validatedRounds: { mix: boolean; mastering: boolean };
+  // Rounds a title still waits for: the others ask for no engineer.
+  engineersNeeded: { mix: boolean; mastering: boolean };
   // The owner and the direction: the rates and the budget section are
   // theirs (UX test of 09/10/2026); for anyone else the rates are null.
   canSeeBudget: boolean;

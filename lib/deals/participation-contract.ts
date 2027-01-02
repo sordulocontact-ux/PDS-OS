@@ -3,6 +3,7 @@ import "server-only";
 import type { Access } from "@/lib/auth/access";
 import { can } from "@/lib/auth/access";
 import { routes } from "@/lib/auth/redirects";
+import { loadAbsentTerms } from "@/lib/deals/absent-terms-queries";
 import type { Deal } from "@/lib/deals/types";
 import type { ParticipationStep } from "@/lib/deals/participation-types";
 import { ficheOfDemarche } from "@/lib/legal/contracts/fix";
@@ -17,7 +18,10 @@ import { legalDemarcheHref } from "@/lib/ui/legal-steps";
 // state), with the viewer's session.
 
 export async function loadParticipationStep(
-  deal: Pick<Deal, "participationId" | "projectId" | "artistName">,
+  deal: Pick<
+    Deal,
+    "id" | "kind" | "participationId" | "projectId" | "artistName"
+  >,
   access: Access,
 ): Promise<ParticipationStep | null> {
   if (!deal.participationId || !deal.projectId) return null;
@@ -54,6 +58,8 @@ export async function loadParticipationStep(
     row?.compatible.find((t) => t.id === row.proposal.templateId)?.label ??
     null;
 
+  const templateId = row?.template?.id ?? row?.proposal.templateId ?? null;
+
   return {
     projectId: project.id,
     projectTitle: project.title,
@@ -65,6 +71,10 @@ export async function loadParticipationStep(
     state: row?.state ?? null,
     template,
     feeCents: row?.proposal.feeCents ?? null,
+    absentTerms:
+      templateId && !row?.contract
+        ? await loadAbsentTerms(deal, templateId)
+        : [],
     missing: (row?.fields ?? [])
       .filter((f) => f.status === "missing" && f.home === "fiche")
       .map((f) => f.label),

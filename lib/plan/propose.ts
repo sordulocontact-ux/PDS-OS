@@ -101,9 +101,8 @@ export function proposePlan(k: FramingKnowledge): ProposedItem[] {
   // Juridique and the Marketing always — the same rule as its navigation.
   const applies = applicableWorkflows({
     type: k.project.type,
-    // The masters (a collective's titles without one count for the Master's
-    // work below, not for whether it applies).
-    masterCount: k.project.masters.length,
+    // A collective's titles count, with or without any audio yet.
+    masterCount: k.project.masters.length + k.project.emptyTitles,
     collective: k.project.collective,
   });
   const music = applies.includes("distribution");

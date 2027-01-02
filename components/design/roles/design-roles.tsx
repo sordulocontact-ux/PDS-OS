@@ -60,7 +60,9 @@ function designRoles(p: Props): RolesPanelProps {
       holder: responsible
         ? {
             name: responsible.name,
-            detail: t.since(formatDayMonth(responsible.since)),
+            detail: responsible.since
+              ? t.since(formatDayMonth(responsible.since))
+              : undefined,
           }
         : null,
       what: t.responsibleWhat,

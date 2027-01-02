@@ -105,7 +105,7 @@ export const titleReleasePlans = {
     reopen: "Plan rouvert.",
   } as Record<string, string>,
   noDateHint:
-    "La date cible vient de la sortie du titre : fixez-la dans « Sorties ».",
+    "La date cible vient de la sortie du titre : fixez-la dans « Distribution ».",
   noDateLink: "Sorties",
   record: {
     internalTitle: "Enregistrer la version interne",
@@ -366,7 +366,7 @@ export const titleReleasePlans = {
     status_changed:
       "Le plan a changé entre-temps (un autre onglet ?) : rechargez la page pour voir son état actuel.",
     no_target_date:
-      "La date cible manque : fixez la date de la sortie du titre dans « Sorties ».",
+      "La date cible manque : fixez la date de la sortie du titre dans « Distribution ».",
     not_provisional: "Passez d'abord le plan en planning provisoire.",
     plan_archived: "Le plan est archivé : il est en lecture seule.",
     note_required: "Écrivez le bilan en une phrase.",

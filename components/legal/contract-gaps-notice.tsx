@@ -1,4 +1,5 @@
-import { buttonVariants, ButtonRoll } from "@/components/ui/button";
+import { Fragment } from "react";
+
 import { ToneCallout } from "@/components/ui/tone-callout";
 import { ViewLink } from "@/components/ui/view-link";
 import { routes } from "@/lib/auth/redirects";
@@ -11,12 +12,12 @@ const fr = { participationWaivers };
 const t = fr.participationWaivers;
 
 /**
- * Where each missing contract is made (audit du 29/11/2026: one generic
- * link, for the Juridique only): whoever opens the Juridique gets one link
- * per person, on their title's journey; anyone else reads who answers for
- * the Juridique (the project's owner).
+ * Who has not signed, each name the way to their contract on its title's
+ * journey (01/01/2027: the names were written once in the warning and again
+ * on a row of buttons under it); plain names for anyone without the
+ * Juridique. The same words as `gapNames`, each entry once.
  */
-async function GapWays({
+function GapPeople({
   projectId,
   gaps,
   canOpenLegal,
@@ -25,41 +26,39 @@ async function GapWays({
   gaps: ContractGap[];
   canOpenLegal: boolean;
 }) {
-  if (!canOpenLegal) {
-    const owner = (await getProject(projectId))?.ownerName;
-    return owner ? (
-      <ToneCallout tone="info">{t.callout.owner(owner)}</ToneCallout>
-    ) : null;
-  }
-  const ways = [
+  const people = [
     ...new Map(
       gaps.map((gap) => [`${gap.titleId}|${gap.artist}`, gap] as const),
-    ).values(),
+    ).entries(),
   ];
-  return (
-    <div className="flex flex-wrap gap-2">
-      {ways.map((gap) => (
+  return people.map(([key, gap], index) => (
+    <Fragment key={key}>
+      {index > 0 && ", "}
+      {canOpenLegal ? (
         <ViewLink
-          key={`${gap.titleId}|${gap.artist}`}
           href={withTitre(routes.projectLegal(projectId), gap.titleId)}
-          className={buttonVariants({ variant: "outline", size: "sm" })}
+          title={t.callout.open(gap.artist)}
+          className="rounded-sm font-semibold text-inherit underline underline-offset-2 outline-offset-2 hover:decoration-2 focus-visible:outline-2 focus-visible:outline-[color:var(--focus-ring)]"
         >
-          <ButtonRoll>
-            {gap.named
-              ? t.callout.openOn(gap.artist, gap.title)
-              : t.callout.open(gap.artist)}
-          </ButtonRoll>
+          {gapNames([gap])}
         </ViewLink>
-      ))}
-    </div>
-  );
+      ) : (
+        gapNames([gap])
+      )}
+    </Fragment>
+  ));
+}
+
+/** Anyone without the Juridique: who answers for it (the project's owner). */
+async function LegalOwner({ projectId }: { projectId: string }) {
+  const owner = (await getProject(projectId))?.ownerName;
+  return owner ? <span>{t.callout.owner(owner)}</span> : null;
 }
 
 /**
  * A collective's missing participation contracts, upstream (lot 12,
- * décision 6): what the shoot and the release would refuse, named; the
- * preparation and the recording go on. Nothing when every contract is
- * signed or waived.
+ * décision 6): what the shoot and the release would refuse, and for whom.
+ * Nothing when every contract is signed or waived.
  */
 export function ContractGapsCallout({
   projectId,
@@ -71,7 +70,7 @@ export function ContractGapsCallout({
   projectId: string;
   shoot: ContractGap[];
   release: ContractGap[];
-  // manage_legal: a link per missing contract, else who answers for it.
+  // manage_legal: each name opens its contract, else who answers for it.
   canOpenLegal: boolean;
   // Outside the project's pages (a studio session): which project.
   projectTitle?: string;
@@ -79,34 +78,29 @@ export function ContractGapsCallout({
   if (shoot.length === 0 && release.length === 0) return null;
   // The same participations for both: said once.
   const same = gapNames(shoot) === gapNames(release);
+  const lines = same
+    ? [{ label: t.callout.both, gaps: shoot }]
+    : [
+        { label: t.callout.shoot, gaps: shoot },
+        { label: t.callout.release, gaps: release },
+      ].filter((line) => line.gaps.length > 0);
   return (
-    <div className="flex flex-col items-start gap-3">
-      <ToneCallout tone="warning">
-        <span className="flex flex-col gap-1">
-          <b className="font-semibold">
-            {projectTitle ? t.callout.titleOf(projectTitle) : t.callout.title}
-          </b>
-          {same ? (
-            <span>{t.callout.both(gapNames(shoot))}</span>
-          ) : (
-            <>
-              {shoot.length > 0 && (
-                <span>{t.callout.shoot(gapNames(shoot))}</span>
-              )}
-              {release.length > 0 && (
-                <span>{t.callout.release(gapNames(release))}</span>
-              )}
-            </>
-          )}
-          <span>{t.callout.body}</span>
+    <ToneCallout tone="warning" contentClassName="flex flex-col gap-1">
+      <b className="font-semibold">
+        {projectTitle ? t.callout.titleOf(projectTitle) : t.callout.title}
+      </b>
+      {lines.map((line) => (
+        <span key={line.label}>
+          {line.label}{" "}
+          <GapPeople
+            projectId={projectId}
+            gaps={line.gaps}
+            canOpenLegal={canOpenLegal}
+          />
         </span>
-      </ToneCallout>
-      <GapWays
-        projectId={projectId}
-        gaps={[...shoot, ...release]}
-        canOpenLegal={canOpenLegal}
-      />
-    </div>
+      ))}
+      {!canOpenLegal && <LegalOwner projectId={projectId} />}
+    </ToneCallout>
   );
 }
 
@@ -127,20 +121,32 @@ export function ShootContractNotice({
   upstream?: boolean;
 }) {
   if (gaps.length === 0) return null;
-  const names = gapNames(gaps);
+  const words = upstream ? t.shoot.readiness : t.shoot.blocked;
+  const sentence = (
+    <>
+      {words.before(gaps[0].artist)}
+      <GapPeople
+        projectId={projectId}
+        gaps={gaps}
+        canOpenLegal={canOpenLegal}
+      />
+      {words.after}
+    </>
+  );
   return (
-    <div className="flex flex-col items-start gap-3">
-      <ToneCallout tone={upstream ? "info" : "warning"}>
-        {upstream ? (
-          t.shoot.readiness(names)
-        ) : (
-          <span className="flex flex-col gap-1">
-            <b className="font-semibold">{t.shoot.blocked(names)}</b>
-            <span>{t.shoot.how(gaps.length)}</span>
-          </span>
-        )}
-      </ToneCallout>
-      <GapWays projectId={projectId} gaps={gaps} canOpenLegal={canOpenLegal} />
-    </div>
+    <ToneCallout
+      tone={upstream ? "info" : "warning"}
+      contentClassName="flex flex-col gap-1"
+    >
+      {upstream ? (
+        <span>{sentence}</span>
+      ) : (
+        <>
+          <b className="font-semibold">{sentence}</b>
+          <span>{t.shoot.how(gaps.length)}</span>
+        </>
+      )}
+      {!canOpenLegal && <LegalOwner projectId={projectId} />}
+    </ToneCallout>
   );
 }

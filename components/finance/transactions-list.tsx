@@ -19,7 +19,8 @@ export function TransactionsList({
   doubles,
   proofLines,
   canManage,
-  filters,
+  views,
+  action,
   empty,
 }: {
   transactions: BankTransaction[];
@@ -27,7 +28,8 @@ export function TransactionsList({
   doubles: string[];
   proofLines: string[];
   canManage: boolean;
-  filters: ReactNode;
+  views: ReactNode;
+  action?: ReactNode;
   empty: ReactNode;
 }) {
   return (
@@ -37,7 +39,8 @@ export function TransactionsList({
       label={t.searchLabel}
       placeholder={t.search}
       noResult={t.noResult}
-      filters={filters}
+      views={views}
+      action={action}
       empty={empty}
     >
       {(visible) => {

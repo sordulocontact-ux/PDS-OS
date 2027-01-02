@@ -2,71 +2,111 @@
 
 import { FormMessage } from "@/components/auth/form-message";
 import { Button } from "@/components/ui/button";
+import { Checkbox } from "@/components/ui/checkbox";
+import { legalBulletin } from "@/lib/i18n/fr/legal-bulletin";
 import { legalDocuments } from "@/lib/i18n/fr/legal-documents";
 import { legalFormalities } from "@/lib/i18n/fr/legal-formalities";
-import type { TitleFormality } from "@/lib/legal/formalities/types";
 import { cn } from "@/lib/utils";
 
-import { FutureSigners } from "./signatures-list";
-
-const fr = { legalDocuments, legalFormalities };
-
-type Formality = NonNullable<TitleFormality["formality"]>;
+const fr = { legalBulletin, legalDocuments, legalFormalities };
 
 /**
- * The foot of the SACEM dossier (DossierForm): who will sign, read again
- * just before generating (Sacha, 10/11/2026); the refusal and its count;
- * « Générer la version à signer » and « Générer un brouillon »; where the
- * autosave stands.
+ * The foot of the SACEM dossier: who will sign, read again just before
+ * generating; the one confirmation of everything above; what is missing once
+ * « Générer » was tried; where the autosave stands; « Annuler » while a
+ * generated version is modified.
  */
 export function DossierFooter({
-  f,
-  refused,
+  signers,
+  checked,
+  onCheck,
+  tried,
+  left,
   pending,
   autosave,
   onGenerate,
   onDraft,
+  onCancel,
 }: {
-  f: Formality;
-  refused: string | null;
+  signers: string[];
+  checked: boolean;
+  onCheck: (checked: boolean) => void;
+  // « Générer la version à signer » was refused here.
+  tried: boolean;
+  left: number;
   pending: boolean;
   autosave: "idle" | "saving" | "saved" | "failed";
   onGenerate: () => void;
   onDraft: () => void;
+  onCancel?: () => void;
 }) {
-  const t = fr.legalFormalities;
-  const b = fr.legalDocuments.bulletin;
+  const t = fr.legalBulletin.foot;
+  const unchecked = tried && !checked;
   return (
-    // No rule above the buttons, no sentence under them (proto « Épurée
-    // v3 », 21/12/2026): « Générer un brouillon » says what it is.
-    <div className="flex flex-col gap-3 pt-4">
-      {f.signatures.length === 0 && <FutureSigners f={f} />}
-      {refused && <FormMessage kind="error">{refused}</FormMessage>}
-      <div className="flex flex-wrap justify-end gap-2">
-        <Button variant="outline" disabled={pending} onClick={onDraft}>
-          {b.draft}
-        </Button>
+    <div className="flex flex-col gap-3 pt-2">
+      <p className="text-sm">
+        <span className="text-muted-foreground">{t.willSign}</span>{" "}
+        {signers.join(", ") || t.nobody}
+      </p>
+      <div className="flex flex-col gap-1">
+        <label className="flex w-fit cursor-pointer items-center gap-2.5 text-sm">
+          <Checkbox
+            size="md"
+            checked={checked}
+            aria-invalid={unchecked || undefined}
+            aria-describedby={unchecked ? "bulletin-confirm-error" : undefined}
+            onChange={(e) => onCheck(e.target.checked)}
+          />
+          {t.confirm}
+        </label>
+        {unchecked && (
+          <p
+            id="bulletin-confirm-error"
+            className="text-caption font-medium text-error"
+          >
+            {t.confirmMissing}
+          </p>
+        )}
+      </div>
+      {tried && left > 0 && (
+        <FormMessage kind="error">{t.missing(left)}</FormMessage>
+      )}
+      <div className="flex flex-wrap items-center justify-end gap-2">
+        {autosave !== "idle" && (
+          <span
+            role="status"
+            className={cn(
+              "mr-auto text-caption",
+              autosave === "failed"
+                ? "text-[color:var(--tone-danger-fg)]"
+                : "text-muted-foreground",
+            )}
+          >
+            {fr.legalFormalities.page.autosave[autosave]}
+          </span>
+        )}
+        {onCancel && (
+          <Button variant="outline" disabled={pending} onClick={onCancel}>
+            {t.cancel}
+          </Button>
+        )}
+        {/* A draft saves the dossier: on a generated version, that alone
+            would void its signatures. */}
+        {!onCancel && (
+          <Button variant="outline" disabled={pending} onClick={onDraft}>
+            {t.draft}
+          </Button>
+        )}
         <Button
           disabled={pending}
           aria-busy={pending || undefined}
           onClick={onGenerate}
         >
-          {pending ? t.page.validating : b.generate}
+          {pending
+            ? fr.legalFormalities.page.validating
+            : fr.legalDocuments.bulletin.generate}
         </Button>
       </div>
-      {autosave !== "idle" && (
-        <p
-          role="status"
-          className={cn(
-            "text-caption",
-            autosave === "failed"
-              ? "text-[color:var(--tone-danger-fg)]"
-              : "text-muted-foreground",
-          )}
-        >
-          {t.page.autosave[autosave]}
-        </p>
-      )}
     </div>
   );
 }

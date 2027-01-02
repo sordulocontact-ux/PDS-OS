@@ -1,3 +1,4 @@
+import { de } from "@/lib/utils/french";
 import type { MovableDealStage } from "@/lib/deals/types";
 
 /** The Business module's deals (BIZ 2 to 4): stages, gestures, errors. */
@@ -97,19 +98,19 @@ export const deals = {
     decide: "Valider l'accord de principe",
     // The deal named in the title: two accords side by side on the home
     // differed by their tag only (UX test of 12/11/2026).
-    decideOf: (name: string) => `Valider l'accord de principe de ${name}`,
+    decideOf: (name: string) => `Valider l'accord de principe ${de(name)}`,
     followUp: "Relancer",
     // The deal memo's steps (proto STEPS).
     memo: {
-      recap: (name: string) => `Rédiger le deal memo de ${name}`,
+      recap: (name: string) => `Rédiger le deal memo ${de(name)}`,
       recapAgain: (name: string) =>
-        `Rédiger la nouvelle version du deal memo de ${name}`,
-      validate: (name: string) => `Valider le deal memo de ${name}`,
+        `Rédiger la nouvelle version du deal memo ${de(name)}`,
+      validate: (name: string) => `Valider le deal memo ${de(name)}`,
       sendTo: (contact: string) => `Envoyer le deal memo à ${contact}`,
-      send: (name: string) => `Envoyer le deal memo de ${name}`,
-      replyFrom: (contact: string) => `Vérifier la réponse de ${contact}`,
-      reply: (name: string) => `Vérifier la réponse au deal memo de ${name}`,
-      contract: (name: string) => `Préparer le contrat de ${name}`,
+      send: (name: string) => `Envoyer le deal memo ${de(name)}`,
+      replyFrom: (contact: string) => `Vérifier la réponse ${de(contact)}`,
+      reply: (name: string) => `Vérifier la réponse au deal memo ${de(name)}`,
+      contract: (name: string) => `Préparer le contrat ${de(name)}`,
     },
     todo: {
       to_contact: "Prendre contact",
@@ -209,19 +210,11 @@ export const deals = {
     kind: "Type de deal",
     // Who a label or brand deal is negotiated with (Ibé 18/11/2026).
     counterpart: { label: "Label", brand_partnership: "Marque" },
-    for: "Pour",
     // Short, side by side as segments (Sacha 30/11/2026: two long choices
     // stacked in their frame).
-    forParticipation: "Artiste d'un collectif",
-    forOther: "Projet ou artiste",
-    participation: "Participation",
-    participationPlaceholder: "Choisir un artiste d'un titre",
-    participationSearch: "Rechercher un artiste, un titre",
     participationEmpty: "Aucune participation ne correspond.",
     // A collective's deal goes through its guest's participation
     // (20261112130101): the guest is invited on a title first.
-    participationHint:
-      "Absent de la liste : invitez-le d'abord sur un titre du projet.",
     project: "Projet",
     projectPlaceholder: "Choisir un projet",
     projectSearch: "Rechercher un projet",
@@ -243,7 +236,6 @@ export const deals = {
     nextActionOn: "Me le rappeler le",
     submit: "Créer le deal",
     required: {
-      participation: "Choisissez la participation.",
       project: "Choisissez le projet.",
       subject: "Choisissez un projet ou un artiste.",
       artist: "Choisissez l'artiste.",

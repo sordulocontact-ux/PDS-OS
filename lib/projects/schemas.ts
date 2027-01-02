@@ -185,9 +185,11 @@ function normalize<
 >(data: T) {
   const music = data.type === "music_release";
   const content = data.type === "content";
+  // A collective keeps its titles whatever its type (PDS Mic).
+  const titled = music || (content && data.collective);
   return {
     ...data,
-    masterIds: music ? data.masterIds : [],
+    masterIds: titled ? data.masterIds : [],
     musicFormat: music ? data.musicFormat : null,
     contentFormatId:
       content && data.contentMode === "format" ? data.contentFormatId : null,
@@ -200,16 +202,25 @@ function normalize<
     guestPlacements: data.collective
       ? sentPlacements(
           data.guestPlacements,
-          music ? data.masterIds : [],
+          titled ? data.masterIds : [],
           data.mainArtistId,
         )
       : [],
   };
 }
 
+const hasMaster = (data: Pick<Shape, "type" | "collective">) =>
+  data.type === "music_release" || data.collective;
+
 export const createProjectSchema = z
   .object({
     ...projectFields,
+    // A PDS Mic's shoot date, at creation only: its deals are due from it.
+    shootOn: z
+      .string()
+      .optional()
+      .transform((value) => value || null)
+      .pipe(z.iso.date({ error: pe.invalidDate }).nullable()),
     // Transmitted at creation: the project always starts with its manager.
     assigneePersonId: z.uuid({ error: pe.managerRequired }),
     creativePersonIds: uuidListSchema(pe.invalidCreatives, 20),
@@ -228,7 +239,7 @@ export const createProjectSchema = z
     checkShape(data, ctx);
     const validator = data.masterValidatorPersonId;
     if (
-      data.type === "music_release" &&
+      hasMaster(data) &&
       validator &&
       validator !== data.assigneePersonId &&
       !data.creativePersonIds.includes(validator)
@@ -239,11 +250,13 @@ export const createProjectSchema = z
         message: pe.invalidMasterValidator,
       });
   })
-  // Only a music release has a Master (it works on the titles it links).
+  // A music release and a collective have a Master (on their titles).
   .transform((data) => ({
     ...normalize(data),
-    masterValidatorPersonId:
-      data.type === "music_release" ? data.masterValidatorPersonId : null,
+    shootOn: data.collective ? data.shootOn : null,
+    masterValidatorPersonId: hasMaster(data)
+      ? data.masterValidatorPersonId
+      : null,
   }));
 
 // Before launch only; the team changes by transmission, not here.

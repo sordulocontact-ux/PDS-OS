@@ -2,6 +2,10 @@
 
 import { FormMessage } from "@/components/auth/form-message";
 import {
+  DossierGapsList,
+  type DossierGap,
+} from "@/components/distribution/dossier/dossier-gaps-list";
+import {
   dossierAnchor,
   useDossierTry,
 } from "@/components/distribution/dossier/dossier-try";
@@ -29,6 +33,8 @@ export function SendDossier({
   validator,
   beside,
   besideAlways = false,
+  names,
+  titleId,
 }: {
   projectId: string;
   number: number;
@@ -36,6 +42,10 @@ export function SendDossier({
   beside?: React.ReactNode;
   // Shown before a try too (otherwise only once a try found gaps).
   besideAlways?: boolean;
+  // Each gap's name and the gesture of its line.
+  names: Record<string, Omit<DossierGap, "key">>;
+  // A title's release: its provisional name is typed on place.
+  titleId: string | null;
 }) {
   const releaseId = useDistributionRelease();
   const { tried, setTried, missing, saving } = useDossierTry();
@@ -44,14 +54,27 @@ export function SendDossier({
     doc.sent(number, validator),
   );
   const gaps = Object.keys(missing);
-  const blockers = gaps.some((k) => k.startsWith("blocker:"));
+  // An element of this page: brought to the middle, its first field focused.
+  const goTo = (key: string) => {
+    const first = document.getElementById(dossierAnchor(key));
+    first?.scrollIntoView({ block: "center" });
+    first
+      ?.querySelector<HTMLElement>("button, input, [tabindex]")
+      ?.focus({ preventScroll: true });
+  };
   return (
     <div className="flex flex-col gap-2.5">
-      {tried && gaps.length > 0 && (
-        <FormMessage kind="error">
-          {fr.distributionJourney.params.missing(gaps.length)}
-          {blockers ? ` ${doc.derogable}` : ""}
-        </FormMessage>
+      {gaps.length > 0 && (
+        <DossierGapsList
+          projectId={projectId}
+          titleId={titleId}
+          gaps={gaps.map((key) => ({
+            key,
+            ...(names[key] ?? { label: missing[key] }),
+          }))}
+          tried={tried}
+          goTo={goTo}
+        />
       )}
       <FormMessage kind="error">{error}</FormMessage>
       <div className="flex flex-wrap items-center gap-2">
@@ -62,15 +85,7 @@ export function SendDossier({
             setTried(true);
             const lacking = gaps.filter((k) => !saving?.current.has(k));
             if (lacking.length > 0) {
-              requestAnimationFrame(() => {
-                const first = document.getElementById(
-                  dossierAnchor(lacking[0]),
-                );
-                first?.scrollIntoView({ block: "center" });
-                first
-                  ?.querySelector<HTMLElement>("button, input, [tabindex]")
-                  ?.focus({ preventScroll: true });
-              });
+              requestAnimationFrame(() => goTo(lacking[0]));
               return;
             }
             run(() =>

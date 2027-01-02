@@ -25,9 +25,7 @@ const t = fr.designSteps.home;
  * sortie; « Ajouter un livrable » is a revision of the Brief). Started
  * directly, the two ways in stay offered until the brief is sent.
  */
-export async function DesignHomeBody({
-  params,
-}: ProjectStepProps) {
+export async function DesignHomeBody({ params }: ProjectStepProps) {
   const { projectId } = await params;
   const ctx = await designJourneyContext(projectId);
   if (!ctx) notFound();
@@ -70,7 +68,7 @@ export async function DesignHomeBody({
       </FactRows>
     );
   else if (ctx.call) way = <DesignExchange ctx={ctx} />;
-  else if (ctx.isOwner && home.status !== "blocked")
+  else if ((ctx.isOwner || ctx.isCreative) && home.status !== "blocked")
     way = (
       <DesignStartWays
         projectId={projectId}
@@ -83,6 +81,7 @@ export async function DesignHomeBody({
             : null
         }
         callData={callData}
+        directOnly={!ctx.isOwner}
       />
     );
   else if (ctx.people.direction.responsible) way = <StepWaiting step={home} />;

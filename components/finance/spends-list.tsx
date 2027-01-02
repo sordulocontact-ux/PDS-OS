@@ -32,6 +32,7 @@ export function SpendsList({
   organizationId,
   ownerId,
   filters,
+  views,
   add,
   empty,
   partNames,
@@ -42,6 +43,7 @@ export function SpendsList({
   organizationId: string;
   ownerId: string | null;
   filters: ReactNode;
+  views?: ReactNode;
   // « + » at the end of the tools, after the columns' menu.
   add?: ReactNode;
   empty: ReactNode;
@@ -70,9 +72,10 @@ export function SpendsList({
         <>
           {filters}
           <SpendColumnsMenu shown={columns} onToggle={toggle} />
-          {add}
         </>
       }
+      views={views}
+      action={add}
       empty={empty}
     >
       {(visible) => (

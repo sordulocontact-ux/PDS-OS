@@ -1,4 +1,4 @@
-/** Project pages read from the Strategy: Livrables, Activations, Planning. */
+/** Project pages read from the Strategy: Livrables, Activations. */
 export const projectPlan = {
   editInStrategy: "Modifier dans la Stratégie",
   deliverables: {
@@ -49,26 +49,5 @@ export const projectPlan = {
     emptyTitle: "Aucun levier pour l'instant",
     emptyBody:
       "Le dispositif se construit dans la Stratégie, à partir des besoins du Brief.",
-  },
-  planning: {
-    title: "Planning",
-    description:
-      "Tout ce qui est daté dans le projet, dans l'ordre : temps forts, calls, échéances et sortie.",
-    reference: (date: string) => `Décompte depuis la sortie du ${date}`,
-    noReference:
-      "Aucune date de sortie connue (onglet Sortie ou échéance du projet) : pas de décompte.",
-    today: "Aujourd'hui",
-    kinds: {
-      milestone: "Temps fort",
-      call: "Call",
-      deliverable: "Livrable",
-      task: "Tâche",
-      release: "Sortie prévue",
-      project_due: "Échéance du projet",
-    },
-    taskDone: "Faite",
-    emptyTitle: "Rien de daté pour l'instant",
-    emptyBody:
-      "Les temps forts se saisissent dans la Stratégie ; les calls et les échéances des livrables et des tâches s'y ajoutent ici.",
   },
 } as const;

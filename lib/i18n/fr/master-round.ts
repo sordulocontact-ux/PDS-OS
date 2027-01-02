@@ -1,3 +1,4 @@
+import { de } from "@/lib/utils/french";
 // The Mixage and Mastering steps of the Master (proto `master-v2.html`):
 // before sending, the private link, the rate, the versions, the feedback,
 // the decision and the reopening.
@@ -13,7 +14,7 @@ export const masterRound = {
     stemsCount: (n: number) =>
       n > 1 ? `${n} fichiers de pistes` : "1 fichier de pistes",
     stemsNone: (titles: string) => `Aucune piste pour ${titles}`,
-    stemsAdd: (title: string) => `Ajouter les pistes séparées de ${title}`,
+    stemsAdd: (title: string) => `Ajouter les pistes séparées ${de(title)}`,
     stemsAddShort: "Ajouter les pistes",
     stemsDialog: {
       title: (title: string) => `Ajouter les pistes séparées · ${title}`,
@@ -73,7 +74,7 @@ export const masterRound = {
     },
     internal: "Les tarifs restent internes : ils ne sont pas dans le dossier.",
     sameLink: (name: string) =>
-      `Le dossier s'ajoute au lien de ${first(name)} : aucun nouveau lien n'est créé.`,
+      `Le dossier s'ajoute au lien ${de(first(name))} : aucun nouveau lien n'est créé.`,
   },
   // A validated round keeps only its final version in view (Ibé, 04/11).
   finished: {
@@ -112,9 +113,8 @@ export const masterRound = {
     sendTitle: "L'e-mail que PDS OS enverra",
     declaredTitle: "L'e-mail à envoyer",
     sendLine: (sender: string) =>
-      `Envoyé depuis l'adresse de PO, au nom de ${sender}`,
-    declaredLine:
-      "PDS OS crée le lien privé : copiez-le ou écrivez l'e-mail depuis votre messagerie, puis « Marquer comme envoyé ».",
+      `Envoyé depuis l'adresse de PO, au nom ${de(sender)}`,
+    declaredLine: "",
     toSource: "Réseau",
     added: "Ajouté automatiquement à la fin de l'e-mail :",
     addedSame:
@@ -142,14 +142,10 @@ export const masterRound = {
   },
   stems: {
     title: "Envoyer sans les pistes séparées ?",
-    missing:
-      "Il manque les pistes séparées. L'envoi n'est possible qu'avec une dérogation, écrite et gardée dans l'historique.",
-    reason: "Pourquoi envoyer quand même",
-    reasonError: "Écrivez pourquoi le dossier part sans pistes.",
+    missing: "Le dossier partira sans elles.",
   },
   send: {
     to: (name: string) => `Envoyer à ${name}`,
-    toWaiver: (name: string) => `Envoyer à ${name} avec une dérogation`,
     sameEngineer: "Transmettre au mastering",
     sending: "Envoi…",
     done: (name: string) => `Dossier envoyé à ${name}`,
@@ -159,18 +155,21 @@ export const masterRound = {
       `Le Brief a changé depuis l'envoi : ${first(name)} a toujours l'ancien dossier.`,
     // A collective's title added after the sending (audit du 28/11/2026).
     missing: (name: string, titles: string[]) =>
-      `${titles.map((x) => `« ${x} »`).join(", ")} ${titles.length > 1 ? "ne sont pas" : "n'est pas"} dans le dossier de ${first(name)} : renvoyez-le pour ${titles.length > 1 ? "les" : "l'"}ajouter.`,
+      `${titles.map((x) => `« ${x} »`).join(", ")} ${titles.length > 1 ? "ne sont pas" : "n'est pas"} dans le dossier ${de(first(name))} : renvoyez-le pour ${titles.length > 1 ? "les" : "l'"}ajouter.`,
     // On another title's page: said, sent again from that title's page.
     missingElsewhere: (name: string, titles: string[]) =>
-      `${titles.map((x) => `« ${x} »`).join(", ")} ${titles.length > 1 ? "ne sont pas" : "n'est pas"} encore dans le dossier de ${first(name)}.`,
+      `${titles.map((x) => `« ${x} »`).join(", ")} ${titles.length > 1 ? "ne sont pas" : "n'est pas"} encore dans le dossier ${de(first(name))}.`,
     openTitle: (title: string) => `Ouvrir « ${title} »`,
+    awaitedMixes: (titles: string[]) =>
+      `Mix attendu : ${titles.map((x) => `« ${x} »`).join(", ")}.`,
+    awaitedSources: (titles: string[]) =>
+      `Source attendue : ${titles.map((x) => `« ${x} »`).join(", ")}.`,
   },
   mastering: {
     ready: "Le Mix final est validé. Le Mastering peut commencer.",
     same: (name: string) =>
       `Même ingénieur que le mix : poursuivez avec ${name}.`,
-    other: (name: string) =>
-      `Ingénieur du mastering : ${name}, qui reçoit son propre lien : il ne voit que le mastering.`,
+    other: (name: string) => `Ingénieur du mastering : ${name}.`,
     choose: "Choisissez l'ingénieur du mastering dans le Brief.",
   },
   // The e-mails to the engineer after a gesture of the team (Sacha,
@@ -227,7 +226,7 @@ export const masterRound = {
   // The engineer's page by project, opened on the package (Figma 378-6581,
   // Sacha 04/11): one link for all PDS expects from them.
   link: {
-    title: (name: string) => `Lien de ${name}`,
+    title: (name: string) => `Lien ${de(name)}`,
     dates: (stage: "mix" | "mastering", day: string) =>
       `Dossier de ${dossierOf(stage)} accessible jusqu'au ${day}`,
     noLink: (name: string) =>
@@ -259,8 +258,8 @@ export const masterRound = {
     marked: "Lien marqué comme envoyé",
     expires: (name: string, days: number, day: string) =>
       days <= 0
-        ? `Le dossier de ${first(name)} se ferme aujourd'hui (${day}).`
-        : `Le dossier de ${first(name)} se ferme dans ${days} jour${days > 1 ? "s" : ""} (${day}).`,
+        ? `Le dossier ${de(first(name))} se ferme aujourd'hui (${day}).`
+        : `Le dossier ${de(first(name))} se ferme dans ${days} jour${days > 1 ? "s" : ""} (${day}).`,
     expired: (day: string) => `Le dossier s'est fermé ${day}.`,
   },
   // The round's follow-up in the anchored frame (RoundAside, M-G9).
@@ -276,11 +275,11 @@ export const masterRound = {
   // du 04/12/2026, M-B1).
   closed: {
     expiredTitle: (name: string, day: string) =>
-      `Le dossier de ${first(name)} s'est fermé ${day}`,
+      `Le dossier ${de(first(name))} s'est fermé ${day}`,
     expiredLine:
       "Son lien a expiré à la date prévue ; ce qu'il a déposé reste.",
     withdrawnTitle: (name: string, day: string) =>
-      `Le dossier de ${first(name)} a été retiré ${day}`,
+      `Le dossier ${de(first(name))} a été retiré ${day}`,
     withdrawnLine: (reason: string) =>
       `« ${reason} » · ce qu'il a déposé reste.`,
     resend: "Renvoyer le dossier",
@@ -291,7 +290,7 @@ export const masterRound = {
   sendLink: {
     title: (name: string) => `Envoyer son lien à ${name}`,
     line: (name: string) =>
-      `PDS OS n'a pas l'adresse de ${first(name)} : copiez le lien, envoyez-le-lui, puis marquez-le comme envoyé.`,
+      `PDS OS n'a pas l'adresse ${de(first(name))} : copiez le lien, envoyez-le-lui, puis marquez-le comme envoyé.`,
     copy: "Copier le lien",
     copied: "Lien copié",
   },
@@ -394,7 +393,7 @@ export const masterRound = {
     commentHint: (engineer: string) =>
       `Visible par l'équipe et par ${engineer}. Chaque ligne garde son auteur.`,
     commentRequired: (engineer: string) =>
-      `Écrivez ce qu'il faut changer : ce sera le retour de ${first(engineer)}.`,
+      `Écrivez ce qu'il faut changer : ce sera le retour ${de(first(engineer))}.`,
     approved: (label: string) => `${label} validé`,
     changed: "Modification demandée",
     working: (file: string) =>

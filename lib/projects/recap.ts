@@ -525,7 +525,7 @@ export async function loadTitleRecap(
           return {
             ...p,
             recap: {
-              contactState: contactStateOf(p.status),
+              contactState: contactStateOf(p.status, accord),
               note: row?.note ?? null,
               contact,
               fiche: canReadLegal ? ficheOf(person, demarche) : null,

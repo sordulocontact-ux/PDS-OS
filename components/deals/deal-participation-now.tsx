@@ -6,6 +6,7 @@ import { useState } from "react";
 
 import { Field } from "@/components/auth/field";
 import { FormMessage } from "@/components/auth/form-message";
+import { AbsentTermsNote } from "@/components/deals/absent-terms-note";
 import { nowHeading, nowSecondary } from "@/components/deals/now-classes";
 import { Button, buttonVariants } from "@/components/ui/button";
 import { useWriteSubmit } from "@/components/ui/use-write-submit";
@@ -158,6 +159,7 @@ export function DealParticipationNow({ step }: { step: ParticipationStep }) {
   return (
     <>
       {body}
+      <AbsentTermsNote terms={step.absentTerms} />
       {error && <FormMessage kind="error">{error}</FormMessage>}
     </>
   );

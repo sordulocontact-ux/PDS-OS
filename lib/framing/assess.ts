@@ -437,9 +437,12 @@ function recordOf(key: QuestionKey, k: FramingKnowledge): Record_ {
   }
 }
 
-/** Whether the engineers' roles are offered (a music project with titles). */
+/** Whether the engineers' roles are offered (a music project or a collective,
+ * with titles). */
 export const rolesContext = (k: FramingKnowledge) => ({
-  music: k.project.type === "music_release" && k.titles.length > 0,
+  music:
+    (k.project.type === "music_release" || k.project.collective) &&
+    k.titles.length > 0,
   creatives: k.creatives,
 });
 

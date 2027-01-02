@@ -10,6 +10,12 @@ const fr = { shell };
 
 // Coalesces a burst of changes (one action writes several rows).
 const DEBOUNCE_MS = 400;
+// How often a refresh held by an open form looks again.
+const HELD_MS = 1000;
+// A form being filled in a dialog: the header's are mounted in a zone the
+// refresh makes anew (ProjectFresh), which closed them, the entry lost.
+const OPEN_FORM =
+  '[role="dialog"] :is(input, textarea, select, [contenteditable="true"])';
 
 type LiveRow = { version?: number; changed_by?: string | null };
 
@@ -26,7 +32,9 @@ type LiveRow = { version?: number; changed_by?: string | null };
  *   that wrote it already re-read the page (revalidatePath);
  * - coming back to the tab, after sleep, a lost network or a Realtime
  *   reconnection, the version is compared first (one small read): no
- *   change, no refresh.
+ *   change, no refresh;
+ * - a form open in a dialog is never taken away: the refresh waits for it
+ *   to close (test PDS Mic, 02/01/2027).
  */
 export function ProjectLive({
   projectId,
@@ -45,14 +53,18 @@ export function ProjectLive({
     // The version this tab shows; null until read (nothing to compare yet).
     let shown: number | null = null;
 
-    const refresh = () => {
+    const refresh = (delay = DEBOUNCE_MS) => {
       if (timer.current) clearTimeout(timer.current);
       timer.current = setTimeout(() => {
         if (!active) return;
+        if (document.querySelector(OPEN_FORM)) {
+          refresh(HELD_MS);
+          return;
+        }
         startTransition(async () => {
           await refreshProjectData(projectId);
         });
-      }, DEBOUNCE_MS);
+      }, delay);
     };
 
     const readVersion = async (): Promise<number | null> => {

@@ -29,6 +29,8 @@ export function ContractProofSlot({
   present,
   invalid = false,
   onUploaded,
+  required = false,
+  error,
 }: {
   organizationId: string;
   contractId: string;
@@ -42,6 +44,9 @@ export function ContractProofSlot({
   // What the drop itself does next (PDS's countersignature: one gesture,
   // two writes, audit du Juridique du 04/12/2026).
   onUploaded?: () => void;
+  // Asked for (« * ») and what is missing, in red under the zone.
+  required?: boolean;
+  error?: string;
 }) {
   const t = fr.legalClearance.stages.sign;
   const [busy, setBusy] = useState(false);
@@ -120,12 +125,20 @@ export function ContractProofSlot({
   return (
     <div
       className={
-        invalid ? "rounded-lg ring-1 ring-[color:var(--error)]" : undefined
+        invalid || error
+          ? "rounded-lg ring-1 ring-[color:var(--error)]"
+          : undefined
       }
     >
       <FileDropZone
-        label={busy ? t.uploading : label}
-        hint={hint}
+        label={busy ? t.uploading : required ? `${label} *` : label}
+        hint={
+          error ? (
+            <span className="text-[color:var(--error)]">{error}</span>
+          ) : (
+            hint
+          )
+        }
         icon={IconFile}
         disabled={busy}
         onFiles={async ([file]) => {

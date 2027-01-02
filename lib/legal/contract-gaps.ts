@@ -6,7 +6,7 @@ import { trackedCache } from "@/lib/projects/live-deps";
 import { createClient } from "@/lib/supabase/server";
 import type { WaiverScope } from "@/lib/projects/title-board-rules";
 
-/** A confirmed participation not covered for a scope (lot 12): its artist
+/** A participation not covered for a scope (lot 12): its artist
  * and its title's name in the project. */
 export type ContractGap = {
   participationId: string;
@@ -21,7 +21,8 @@ export type ContractGap = {
 
 /**
  * What blocks a collective's shoot or release (list_contract_gaps, the
- * locks' own rule): the confirmed participations of the titles concerned
+ * locks' own rule): the confirmed participations (for a release, those still
+ * proposed or invited too) of the titles concerned
  * (a deliverable's targets, else every title not abandoned) with neither
  * their contract signed nor an open waiver of the scope. Empty for any
  * other project. Names only, never a contact.

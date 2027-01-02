@@ -1,9 +1,10 @@
 "use client";
 
-import { useState, type FormEvent } from "react";
+import { useEffect, useState, type FormEvent } from "react";
 
 import { FormMessage } from "@/components/auth/form-message";
 import { TextareaField } from "@/components/auth/textarea-field";
+import { CheckboxField } from "@/components/ui/checkbox-field";
 import { ChipChoice } from "@/components/ui/chip-choice";
 import { DialogFormActions } from "@/components/ui/dialog-form-actions";
 import { FormRows } from "@/components/ui/form-row";
@@ -13,8 +14,14 @@ import { DEAL_OUTCOMES, type DealOutcome } from "@/lib/deals/types";
 import { deals } from "@/lib/i18n/fr/deals";
 import { dialogs } from "@/lib/i18n/fr/dialogs";
 import { pdsMic } from "@/lib/i18n/fr/pds-mic";
+import { projectTitles } from "@/lib/i18n/fr/project-titles";
+import {
+  abandonEmptiedTitle,
+  emptiedTitleOfDeal,
+  type EmptiedTitle,
+} from "@/lib/projects/empty-title-actions";
 
-const fr = { deals, dialogs, pdsMic };
+const fr = { deals, dialogs, pdsMic, projectTitles };
 
 type Errors = { outcome?: string; reason?: string };
 
@@ -40,6 +47,20 @@ export function DealAbandonForm({
     onDone,
     fr.deals.done.abandoned,
   );
+  // The title this deal's end would leave empty, offered with it.
+  const [emptied, setEmptied] = useState<EmptiedTitle | null>(null);
+  const [drop, setDrop] = useState(true);
+  useEffect(() => {
+    let live = true;
+    void emptiedTitleOfDeal(dealId).then((title) => {
+      if (live) setEmptied(title);
+    });
+    return () => {
+      live = false;
+    };
+  }, [dealId]);
+  const offered =
+    emptied !== null && (outcome === "refused" || outcome === "withdrawn");
   const missing = Object.values(errors).filter(Boolean).length;
   const ids = {
     outcome: `deal-${dealId}-outcome`,
@@ -69,9 +90,16 @@ export function DealAbandonForm({
       return;
     }
     if (!outcome) return;
-    run(() =>
-      abandonDeal(dealId, outcome, outcome === "other" ? reason : null),
-    );
+    run(async () => {
+      const result = await abandonDeal(
+        dealId,
+        outcome,
+        outcome === "other" ? reason : null,
+      );
+      if (!result.ok || !offered || !drop) return result;
+      const dropped = await abandonEmptiedTitle(emptied);
+      return dropped.ok ? result : dropped;
+    });
   }
 
   return (
@@ -94,6 +122,14 @@ export function DealAbandonForm({
             error={errors.outcome}
           />
         </div>
+        {offered && (
+          <CheckboxField
+            pick
+            label={fr.projectTitles.guest.abandonTitle}
+            checked={drop}
+            onChange={setDrop}
+          />
+        )}
         {outcome === "other" && (
           <TextareaField
             id={ids.reason}

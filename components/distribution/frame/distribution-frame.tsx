@@ -254,7 +254,12 @@ export async function DistributionFrame({
                         }
                       : undefined
                   }
-                  actions={[anomaliesLink, roles]}
+                  // Nothing sent nor declared: no empty list to open.
+                  actions={
+                    ctx.anomalies.length > 0 || ctx.view.versions.length > 0
+                      ? [anomaliesLink, roles]
+                      : [roles]
+                  }
                 />
                 {attention}
                 {readOnly}

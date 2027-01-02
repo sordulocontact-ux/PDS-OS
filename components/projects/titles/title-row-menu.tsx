@@ -17,6 +17,7 @@ import type {
 import { MoveParticipationForm } from "@/components/projects/titles/move-participation-form";
 import { PlanCallDialog } from "@/components/projects/titles/recap-edits";
 import { ParticipationStatusForm } from "@/components/projects/titles/title-forms";
+import { CheckboxField } from "@/components/ui/checkbox-field";
 import { ConfirmDialog } from "@/components/ui/confirm-dialog";
 import { FormDialog } from "@/components/ui/form-dialog";
 import { RowActions, type RowAction } from "@/components/ui/row-actions";
@@ -31,6 +32,7 @@ import { projectTitles } from "@/lib/i18n/fr/project-titles";
 import { setTitleParticipationStatus } from "@/lib/projects/participation-actions";
 import { isActiveParticipation } from "@/lib/projects/participation-rules";
 import type { RecapParticipation } from "@/lib/projects/recap-rules";
+import { abandonProjectTitle } from "@/lib/projects/title-actions";
 import { nudgeTitleParticipation } from "@/lib/projects/title-nudge-actions";
 
 const fr = { dealCalls, deals, dialogs, projectTitles };
@@ -55,6 +57,7 @@ export function TitleRowMenu({
   titleActions,
   move = null,
   nudge = null,
+  empties = null,
 }: {
   projectId: string;
   participation: RecapParticipation;
@@ -70,6 +73,8 @@ export function TitleRowMenu({
   move?: { targets: MoveTarget[]; alone: boolean } | null;
   // « Relancer »: who, its Contrat or its Négociation being late.
   nudge?: RowNudges | null;
+  // Its title's id when withdrawing him leaves it empty, without a sound.
+  empties?: string | null;
 }) {
   const t = fr.projectTitles.participations;
   const [open, setOpen] = useState<
@@ -77,6 +82,7 @@ export function TitleRowMenu({
   >(null);
   const [pending, startTransition] = useTransition();
   const [error, setError] = useState<string | null>(null);
+  const [drop, setDrop] = useState(true);
   const close = () => {
     setOpen(null);
     setError(null);
@@ -91,6 +97,14 @@ export function TitleRowMenu({
       if (!result.ok) {
         if (status === "withdrawn") return void setError(result.error);
         return void toast.error(result.error);
+      }
+      if (status === "withdrawn" && empties && drop) {
+        const dropped = await abandonProjectTitle({
+          projectId,
+          titleId: empties,
+          reason: fr.projectTitles.guest.abandonedReason,
+        });
+        if (!dropped.ok) toast.error(dropped.error);
       }
       // A credit written on the way is said by the action's own message;
       // the period added as usePublishResult does.
@@ -244,7 +258,16 @@ export function TitleRowMenu({
             pending={pending}
             error={error}
             onConfirm={() => setStatus("withdrawn", t.withdraw.done)}
-          />
+          >
+            {empties && (
+              <CheckboxField
+                pick
+                label={fr.projectTitles.guest.abandonTitle}
+                checked={drop}
+                onChange={setDrop}
+              />
+            )}
+          </ConfirmDialog>
         </>
       )}
     </>

@@ -3,7 +3,10 @@ import "server-only";
 import { fr } from "@/lib/i18n/fr";
 import { loadMarketingActions } from "@/lib/marketing/actions/load";
 import { actionPointHref, actorAnchor } from "@/lib/marketing/actions/href";
-import type { MarketingAction } from "@/lib/marketing/actions/types";
+import {
+  actionName,
+  type MarketingAction,
+} from "@/lib/marketing/actions/types";
 import { strategyFrieze } from "@/lib/marketing/strategy/data";
 import { strategyStepData } from "@/lib/strategy/step-data";
 import type { JourneyStep } from "@/lib/ui/journey";
@@ -16,14 +19,17 @@ const label = () => fr.shell.project.sidebar.marketing;
 
 /** An action's points as the journey's steps: each opens on its point, the
  * gesture on its section (a production step's anchor). */
-export function actionSteps(projectId: string, a: MarketingAction): JourneyStep[] {
+export function actionSteps(
+  projectId: string,
+  a: MarketingAction,
+): JourneyStep[] {
   return a.points.map((p) => {
     const href = actionPointHref(projectId, a.id, p.key);
     return {
       key: `${a.id}:${p.key}`,
       href,
       title: p.label,
-      subject: a.name,
+      subject: actionName(a),
       why: "",
       status: p.status,
       owner: null,
@@ -48,10 +54,10 @@ export function actionSteps(projectId: string, a: MarketingAction): JourneyStep[
   });
 }
 
-/** The Marketing's name of an action: its release beside it when the
- * project has several (« Clip · Dernier tram »). */
+/** The Marketing's name of an action: the title it is for, else its release
+ * when the project has several (« Clip · Dernier tram »). */
 export const actionLabel = (a: MarketingAction, several: boolean) =>
-  several ? `${a.name} · ${a.release.name}` : a.name;
+  several && !a.title ? `${a.name} · ${a.release.name}` : actionName(a);
 
 /**
  * The Marketing by action for loadProjectJourneys (proto
@@ -95,6 +101,9 @@ export async function marketingJourneys(
     });
   }
   for (const j of review)
-    out.push({ ...j, part: { key: "review", label: fr.marketingActions.page.bilan } });
+    out.push({
+      ...j,
+      part: { key: "review", label: fr.marketingActions.page.bilan },
+    });
   return out;
 }

@@ -14,6 +14,11 @@ import {
   DataTableText,
   EMPTY_CELL,
 } from "@/components/ui/data-table";
+import {
+  ListSelection,
+  type TableLists,
+} from "@/components/record-lists/list-selection-gestures";
+import { SelectAllHead, SelectRowCell } from "@/components/ui/row-selection";
 import { StatusBadge } from "@/components/ui/status-badge";
 import { DealPhoto } from "@/components/deals/deal-photo";
 import { useFoldedGroups } from "@/components/ui/use-folded-groups";
@@ -32,11 +37,12 @@ import {
 import { dealName, negotiatorLabel } from "@/lib/deals/names";
 import type { Deal } from "@/lib/deals/types";
 import { deals } from "@/lib/i18n/fr/deals";
+import { records } from "@/lib/i18n/fr/records";
 import { pdsMic } from "@/lib/i18n/fr/pds-mic";
 import { contracts as contractsFr } from "@/lib/i18n/fr/contracts";
 import { contractStateTone } from "@/lib/ui/state-tones";
 
-const fr = { deals, pdsMic, contracts: contractsFr };
+const fr = { deals, pdsMic, records, contracts: contractsFr };
 
 type Group = { key: string; label: string; rows: Deal[] };
 
@@ -60,16 +66,24 @@ export function DealsTable({
   projectHeads,
   contracts,
   today,
+  grouped = true,
+  lists,
 }: {
   rows?: Deal[];
   groups?: Group[];
   projectHeads?: Record<string, DealProjectHead>;
   contracts?: Record<string, { title: string; status: string }>;
   today: string;
+  // False in one list or one project: no heading over its rows.
+  grouped?: boolean;
+  // The rows are ticked for the lists (the Deals page).
+  lists?: TableLists;
 }) {
   const t = fr.deals.table;
   const { isOpen, toggle } = useFoldedGroups<string>();
-  const byProject = projectHeads ? groupDealRows(rows, projectHeads) : [];
+  const selects = lists !== undefined;
+  const byProject =
+    projectHeads && grouped ? groupDealRows(rows, projectHeads) : [];
   const split = byProject.length > 1 ? splitDealRowGroups(byProject) : null;
   const sections = split && split.projects.length > 0 ? split : null;
   // Only the reader's own deals (a negotiator): who negotiates says nothing
@@ -82,7 +96,10 @@ export function DealsTable({
   const showProject =
     projectHeads !== undefined && outside.some((d) => d.projectTitle);
   const columns =
-    (contracts ? 7 : 5) - (showAssignee ? 0 : 1) + (showProject ? 1 : 0);
+    (contracts ? 7 : 5) -
+    (showAssignee ? 0 : 1) +
+    (showProject ? 1 : 0) +
+    (selects ? 1 : 0);
   // The text columns share the width (Sacha, 12/11/2026: everything sat on
   // the left, the space left unused after « Négocié par »); the stage keeps
   // its 192 px.
@@ -95,6 +112,12 @@ export function DealsTable({
     const titleDeal = deal.titleLabel !== null || deal.titlePosition !== null;
     return (
       <DataTableRow key={deal.id}>
+        {selects && (
+          <SelectRowCell
+            row={{ id: deal.id, name: dealName(deal) }}
+            label={fr.records.selection.row(dealName(deal))}
+          />
+        )}
         <DataTableCell fill>
           <DataTableMedia
             visual={<DealPhoto deal={deal} />}
@@ -134,7 +157,7 @@ export function DealsTable({
             {underHeading ? null : <DealProjectCell deal={deal} />}
           </DataTableCell>
         )}
-        <DataTableCell hideBelow="xl" className="w-40">
+        <DataTableCell hideBelow={selects ? "2xl" : "xl"} className="w-40">
           <DataTableText>{fr.deals.kinds[deal.kind]}</DataTableText>
         </DataTableCell>
         <DataTableCell hideBelow="sm">
@@ -167,9 +190,10 @@ export function DealsTable({
       </DataTableRow>
     );
   };
-  return (
+  const table = (
     <DataTable>
       <DataTableHeader>
+        {selects && <SelectAllHead label={fr.records.selection.all} />}
         <DataTableHead icon="deal" fill>
           {t.deal}
         </DataTableHead>
@@ -178,7 +202,12 @@ export function DealsTable({
             {t.project}
           </DataTableHead>
         )}
-        <DataTableHead icon="kind" hideBelow="xl" className="w-40">
+        {/* With the boxes to tick, « Négocié par » was pushed out at 1440. */}
+        <DataTableHead
+          icon="kind"
+          hideBelow={selects ? "2xl" : "xl"}
+          className="w-40"
+        >
           {t.kind}
         </DataTableHead>
         <DataTableHead icon="step" hideBelow="sm">
@@ -222,6 +251,7 @@ export function DealsTable({
                     onToggle={() => toggle(group.key)}
                     project={showProject}
                     assignee={showAssignee}
+                    selects={selects}
                   />,
                   ...(isOpen(group.key)
                     ? group.rows.map((deal) => row(deal, true))
@@ -247,6 +277,7 @@ export function DealsTable({
       </DataTableBody>
     </DataTable>
   );
+  return lists ? <ListSelection {...lists}>{table}</ListSelection> : table;
 }
 
 /** A deal's project in its own column: its page when the reader sees it

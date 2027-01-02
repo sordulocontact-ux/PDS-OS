@@ -44,12 +44,15 @@ export function useBoardDrag({
   frame,
   tray,
   geo,
+  keepLane = false,
   onDrop,
 }: {
   enabled: boolean;
   frame: RefObject<HTMLDivElement | null>;
   tray: RefObject<HTMLDivElement | null>;
   geo: Geometry;
+  // The card lands in its own lane, whichever is under the pointer.
+  keepLane?: boolean;
   onDrop: (item: BoardItem, to: BoardMove) => void;
 }) {
   const [drag, setDrag] = useState<DragState | null>(null);
@@ -60,6 +63,8 @@ export function useBoardDrag({
     dx: number;
     dy: number;
     width: number;
+    // A flipped deadline stands on its day by its left edge.
+    flipped: boolean;
     // A period dated before: its length, kept as it moves.
     length: number | null;
     on: boolean;
@@ -89,7 +94,7 @@ export function useBoardDrag({
       const s = start.current;
       if (!s) return;
       const g = geoRef.current;
-      const anchor = anchorOf(s.item, g);
+      const anchor = s.flipped ? 0 : anchorOf(s.item, g);
       let left = x - s.dx;
       const top = y - s.dy;
       let target: BoardMove | null = null;
@@ -107,7 +112,7 @@ export function useBoardDrag({
           const trackLeft = track.getBoundingClientRect().left;
           const day = dayAt(left + anchor - trackLeft, g);
           target = {
-            lane: lane.dataset.lane ?? "",
+            lane: keepLane ? s.item.lane : (lane.dataset.lane ?? ""),
             offset: day,
             ...(s.length !== null && {
               end: Math.min(OFFSET_BOUNDS.max, day + s.length),
@@ -133,9 +138,10 @@ export function useBoardDrag({
       if (!el || !pointer || !start.current?.on) return;
       const r = el.getBoundingClientRect();
       if (pointer.y < r.top || pointer.y > r.bottom) return;
+      const left = r.left + (geoRef.current.label ?? 0);
       const depth =
-        pointer.x < r.left + EDGE
-          ? -(r.left + EDGE - pointer.x)
+        pointer.x < left + EDGE
+          ? -(left + EDGE - pointer.x)
           : pointer.x > r.right - EDGE
             ? pointer.x - (r.right - EDGE)
             : 0;
@@ -205,7 +211,7 @@ export function useBoardDrag({
       window.removeEventListener("pointerup", onUp);
       window.removeEventListener("pointercancel", onUp);
     };
-  }, [frame, tray]);
+  }, [frame, tray, keepLane]);
 
   /** On a movable card's pointerdown. */
   const begin = (item: BoardItem, e: ReactPointerEvent<HTMLElement>) => {
@@ -224,6 +230,7 @@ export function useBoardDrag({
       dx: e.clientX - r.left,
       dy: e.clientY - r.top,
       width: r.width,
+      flipped: e.currentTarget.dataset.flipped !== undefined,
       length:
         item.timing === "period" && item.offset !== null && item.end != null
           ? item.end - item.offset

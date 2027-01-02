@@ -97,12 +97,14 @@ export function TalkPanel({ talk, w }: { talk: Talk; w: TalkWords }) {
             ? talk.close()
             : talk.nextMissing()
           : talk.pass(shown);
+    // No « Passer » on a question the send needs (its « * »).
+    const passable = fixing || !shown.required;
     const at = state.list.indexOf(shown);
     const pencil = m.pencil;
     const counted = !fixing && !talk.reposed && at >= 0;
     props = {
       ...base,
-      title: m.title,
+      title: shown.required ? `${m.title} *` : m.title,
       example: m.example,
       counter: counted
         ? {
@@ -110,7 +112,7 @@ export function TalkPanel({ talk, w }: { talk: Talk; w: TalkWords }) {
             prevLabel: w.panel.previous,
             nextLabel: w.panel.next,
             onPrev: at > 0 ? talk.prev : undefined,
-            onNext: () => talk.pass(shown),
+            onNext: passable ? () => talk.pass(shown) : undefined,
           }
         : null,
       step: m.step
@@ -137,9 +139,9 @@ export function TalkPanel({ talk, w }: { talk: Talk; w: TalkWords }) {
             placeholder: pencil.placeholder,
             defaultValue: pencil.value,
             submitLabel: w.panel.reply,
-            skipLabel,
+            skipLabel: passable ? skipLabel : undefined,
             clearOnSubmit: pencil.mode === "addPick",
-            onSkip: skip,
+            onSkip: passable ? skip : undefined,
             invalid: Boolean(talk.error),
             onSubmit: (value) => {
               const result = pencilAct(shown, draft, pencil.mode, value, w);
@@ -148,8 +150,8 @@ export function TalkPanel({ talk, w }: { talk: Talk; w: TalkWords }) {
             },
           }
         : null,
-      foot: { label: skipLabel, onClick: skip },
-      onEscape: skip,
+      foot: passable ? { label: skipLabel, onClick: skip } : null,
+      onEscape: passable ? skip : talk.close,
       focusKey: `${override?.mode ?? "q"}-${shown.key}-${draft.sub}`,
     };
   } else return null;

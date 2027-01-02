@@ -308,6 +308,10 @@ export const getProject = trackedCache(
             t.status === "abandoned" && t.master_id ? [t.master_id] : [],
           )
         : [],
+      emptyTitles: data.collective
+        ? data.titles.filter((t) => t.status !== "abandoned" && !t.master_id)
+            .length
+        : 0,
       stages,
       currentStage: currentStageOf(stages),
     };

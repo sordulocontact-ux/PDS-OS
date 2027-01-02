@@ -2,6 +2,8 @@
 
 import { z } from "zod";
 
+import { influenceLaunchRefusal } from "@/lib/activations/influence/launch-check";
+
 import {
   ACTIVATION_KINDS,
   ACTIVATION_MODES,
@@ -151,6 +153,10 @@ export async function setActivationStatus(
   const v = parsed.data;
   const reasoned = (REASONED_STATUSES as readonly string[]).includes(v.status);
   if (reasoned && !v.reason.trim()) return invalid(e.reasonRequired);
+  if (v.status === "in_progress") {
+    const refusal = await influenceLaunchRefusal(v.activationId);
+    if (refusal) return invalid(refusal);
+  }
   const supabase = await createClient();
   const { error } = await supabase
     .from("marketing_activations")

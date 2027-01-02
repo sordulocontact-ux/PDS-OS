@@ -17,6 +17,7 @@ import { masterExchangeAgenda } from "@/lib/master-workflow/exchange-agenda";
 import { loadFramingDefaults } from "@/lib/master-workflow/framing-defaults";
 import { hasMasterFinal } from "@/lib/master-workflow/audio-source";
 import { readMasterRows } from "@/lib/master-workflow/inventory-rows";
+import { roundLock } from "@/lib/master-workflow/round-lock";
 import {
   networkEngineers,
   networkOthers,
@@ -109,7 +110,7 @@ export async function loadMasterBrief(
     // A validated round keeps its engineer (the DG's corrections).
     supabase
       .from("master_mix_versions")
-      .select("stage")
+      .select("stage, master_id, decided_at, created_at")
       .eq("project_id", project.id)
       .eq("decision", "approved"),
     access.organizationId
@@ -138,7 +139,6 @@ export async function loadMasterBrief(
     : can(access, "validate")
       ? ("direction" as const)
       : null;
-  const stages = new Set((validated.data ?? []).map((v) => v.stage));
   const canSeeBudget = canSeeProjectBudget(access, project);
   const canEditCatalog = can(access, "manage_catalog");
 
@@ -190,6 +190,27 @@ export async function loadMasterBrief(
           masterFinalDue: framing.masterFinalDue,
         },
       };
+
+  const approved = (validated.data ?? []).map((v) => ({
+    masterId: v.master_id,
+    stage: v.stage,
+    // declare_mix_final creates and decides in one transaction.
+    declared: v.stage === "mix" && v.decided_at === v.created_at,
+  }));
+  const titles = rows.titles.map((title) => ({
+    id: title.id,
+    masterFinal: hasMasterFinal(rows.audioOf.get(title.id) ?? []),
+  }));
+  const mixDesignated = Boolean(brief.mixContactId ?? brief.mixPersonId);
+  const mixRound = roundLock("mix", titles, approved, mixDesignated);
+  const masteringRound = roundLock(
+    "mastering",
+    titles,
+    approved,
+    brief.masteringSameEngineer
+      ? mixDesignated
+      : Boolean(brief.masteringContactId ?? brief.masteringPersonId),
+  );
 
   const sources = rows.titles.flatMap((title) => [
     ...sourceFacts(
@@ -265,8 +286,12 @@ export async function loadMasterBrief(
     canEdit,
     peopleEditor,
     validatedRounds: {
-      mix: stages.has("mix"),
-      mastering: stages.has("mastering"),
+      mix: mixRound.locked,
+      mastering: masteringRound.locked,
+    },
+    engineersNeeded: {
+      mix: mixRound.needed,
+      mastering: masteringRound.needed,
     },
     canAddContact: can(access, "manage_network"),
     organizationId: canEditCatalog ? access.organizationId : null,

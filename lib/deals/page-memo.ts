@@ -171,6 +171,11 @@ export async function loadMemoPage(
     said: memoSaids({
       dealName: name,
       negotiator: negotiator?.name ?? null,
+      // Who prepares the contract once agreed (the `ctr` step).
+      preparer: deal.projectOwnerName ?? negotiator?.name ?? null,
+      prepares:
+        access.personId !== null &&
+        access.personId === (deal.projectOwnerId ?? negotiator?.id),
       sender: circuit.sender?.name ?? null,
       counterpart,
       nextNumber: (latest?.number ?? 0) + 1,

@@ -46,6 +46,7 @@ export default async function ProjectTitleCodesPage({
   return (
     <div className="flex flex-col gap-6">
       <TitlesHeader
+        titles={titles}
         project={project}
         canManage={canManage}
         canOpenLegal={can(access, "manage_legal")}

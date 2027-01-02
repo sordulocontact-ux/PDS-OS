@@ -13,6 +13,7 @@ import { flushSync } from "react-dom";
 
 import {
   axisDragPx,
+  type BoardCards,
   BOARD_PAD,
   fromForDay,
   geometry,
@@ -49,7 +50,11 @@ function smoothly(update: () => void) {
  * only; + / − / 0 on the focused board. The frame scrolls sideways, never the
  * page.
  */
-export function useBoardZoom(offsets: number[], wide = false) {
+export function useBoardZoom(
+  offsets: number[],
+  wide = false,
+  cards?: BoardCards,
+) {
   const frame = useRef<HTMLDivElement>(null);
   const [inner, setInner] = useState(0);
   const [scale, setScale] = useState<{
@@ -60,7 +65,18 @@ export function useBoardZoom(offsets: number[], wide = false) {
     from: null,
   });
   const keep = useRef<{ day: number; at: number } | null>(null);
-  const geo = geometry(offsets, inner || 800, scale.px, scale.from, wide);
+  const label = cards?.label ?? 0;
+  const geo: Geometry = {
+    ...geometry(
+      offsets,
+      (inner || 800) - label,
+      scale.px,
+      scale.from,
+      wide,
+      cards,
+    ),
+    label,
+  };
   const geoRef = useRef<Geometry>(geo);
   useLayoutEffect(() => {
     geoRef.current = geo;
@@ -85,8 +101,8 @@ export function useBoardZoom(offsets: number[], wide = false) {
     const el = frame.current;
     if (!el || opened.current || inner === 0) return;
     opened.current = true;
-    if (geo.width > el.clientWidth)
-      el.scrollLeft = scrollFor(geo, 0, el.clientWidth * 0.75);
+    if (geo.width + label > el.clientWidth)
+      el.scrollLeft = scrollFor(geo, 0, (el.clientWidth - label) * 0.75);
   });
 
   useLayoutEffect(() => {
@@ -103,21 +119,24 @@ export function useBoardZoom(offsets: number[], wide = false) {
     const z = zoomAround(
       geoRef.current,
       px,
-      { width: rect.width, scroll: el.scrollLeft },
-      clientX === null ? null : clientX - rect.left,
+      { width: rect.width - label, scroll: el.scrollLeft },
+      clientX === null ? null : clientX - rect.left - label,
     );
     keep.current = { day: z.day, at: z.at };
     setScale({ px: z.px, from: z.from });
-  }, []);
+  }, [label]);
 
   /** Back to the view the board opened on (« Ajuster », double-click, 0). */
   const fit = useCallback(
     () =>
       smoothly(() => {
-        keep.current = { day: 0, at: (frame.current?.clientWidth ?? 0) * 0.75 };
+        keep.current = {
+          day: 0,
+          at: ((frame.current?.clientWidth ?? 0) - label) * 0.75,
+        };
         setScale({ px: null, from: null });
       }),
-    [],
+    [label],
   );
 
   // A drag on the axis: the day pressed, the scale then, and whether the
@@ -135,7 +154,9 @@ export function useBoardZoom(offsets: number[], wide = false) {
     const g = geoRef.current;
     axis.current = {
       x: e.clientX,
-      day: (e.clientX - rect.left + el.scrollLeft - BOARD_PAD) / g.px + g.min,
+      day:
+        (e.clientX - rect.left - label + el.scrollLeft - BOARD_PAD) / g.px +
+        g.min,
       px: g.px,
       moved: false,
     };
@@ -149,7 +170,7 @@ export function useBoardZoom(offsets: number[], wide = false) {
     if (!a.moved && Math.abs(dx) < 3) return;
     a.moved = true;
     const px = axisDragPx(a.px, dx);
-    const at = e.clientX - el.getBoundingClientRect().left;
+    const at = e.clientX - el.getBoundingClientRect().left - label;
     keep.current = { day: a.day, at };
     setScale({ px, from: fromForDay(px, a.day, at) });
   };

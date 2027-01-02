@@ -1,9 +1,7 @@
 // « Participations et contrats » of a collective's Juridique (lot 11 of
 // docs/pds-mic-plan.md): each artist on each title, the contract of the
 // participation and its deal (Business module), read under their rights.
-// « de » elides before a vowel: « Ouvrir le deal d'Iris Moon ».
-const de = (name: string) =>
-  /^[aeiouyàâéèêëîïôûüh]/i.test(name) ? `d'${name}` : `de ${name}`;
+import { de } from "@/lib/utils/french";
 
 export const legalParticipations = {
   title: "Participations et contrats",

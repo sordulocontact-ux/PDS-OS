@@ -3,7 +3,13 @@ import { dayOf, shortDay, shortWeekday } from "@/lib/ui/planche/days";
 import type { BoardMode } from "@/lib/ui/planche/scale";
 import { formatDay } from "@/lib/utils/day";
 
-import type { BoardItem, BoardKinds, BoardLane } from "./model";
+import {
+  fullName,
+  type BoardDayText,
+  type BoardItem,
+  type BoardKinds,
+  type BoardLane,
+} from "./model";
 
 const t = planche;
 
@@ -12,7 +18,11 @@ const t = planche;
  * phone's list say the same; a card with a sort says it in words in the
  * list and aloud (« échéance J-7 · sam. 28/11 », « du 10 au 20 déc. »),
  * by its shape on the frieze. */
-export function cardTexts(lanes: BoardLane[], kinds: BoardKinds) {
+export function cardTexts(
+  lanes: BoardLane[],
+  kinds: BoardKinds,
+  dayText?: BoardDayText,
+) {
   const laneOf = (key: string) => lanes.find((l) => l.key === key) ?? lanes[0];
   const dayOfItem = (item: BoardItem, offset: number) =>
     dayOf(laneOf(item.lane)?.date ?? null, offset);
@@ -33,6 +43,7 @@ export function cardTexts(lanes: BoardLane[], kinds: BoardKinds) {
     end: number | null | undefined = item.end,
   ) => {
     if (offset === null) return item.note ?? t.toDate;
+    if (dayText) return dayText(item, offset, mode, end);
     if (item.timing === "period" && end != null) {
       if (mode === "row")
         return `${spanOf(item, offset, end, true)} · ${t.spanJn(offset, end)}`;
@@ -54,13 +65,15 @@ export function cardTexts(lanes: BoardLane[], kinds: BoardKinds) {
     const said =
       item.offset === null
         ? (item.note ?? t.undated)
-        : item.timing === "period" && item.end != null
+        : dayText
+          ? dayText(item, item.offset, "row", item.end)
+          : item.timing === "period" && item.end != null
           ? `${t.timingWord.period} ${spanOf(item, item.offset, item.end, true)}`
           : item.timing
             ? t.timed(item.timing, t.when(item.offset, day ? formatDay(day) : null))
             : t.when(item.offset, day ? formatDay(day) : null);
     return t.cardLabel(
-      item.name,
+      fullName(item),
       kinds[item.type]?.label ?? "",
       said,
       [

@@ -295,7 +295,8 @@ Distribution, Clôture) ont la même forme. On l'apprend une fois.
 Les écrans transverses reprennent les mêmes briques : la **Vue d'ensemble** a en tête la
 pochette du projet, puis deux zones à un seul titre, sans pastille : « Maintenant » (ma première
 action en grand) et « Progression » (les étapes du Cadrage, puis une ligne par workflow et « Étape n
-sur N »), et avant le plan le livrable du Cadrage, le Brief de cadrage *(retour d'Akili du 05/11,
+sur N » ; le livrable du Cadrage est son étape « Brief de cadrage », sans carte à part depuis le
+01/01/2027) *(retour d'Akili du 05/11,
 proto validé par Sacha le 10/11/2026 : un titre dit une chose une fois, pas « Prochaine action » et
 « À faire maintenant »)*, **Travail** la liste de **mes**
 actions tirées des parcours (« Module › Étape », pour quand), **Validations** les mêmes filtrées

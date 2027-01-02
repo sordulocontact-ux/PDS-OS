@@ -147,7 +147,8 @@ export function soundStep(
 ): { label: string; tone: Tone } {
   const t = fr.projectTitles.board.steps;
   const before =
-    state.kind === "none" || (state.kind === "todo" && !state.sourced);
+    state.kind === "none" ||
+    (state.kind === "todo" && !state.sourced && !state.audio);
   if (before && session !== undefined)
     return {
       label: session

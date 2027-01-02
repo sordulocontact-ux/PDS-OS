@@ -32,6 +32,8 @@ export type FlowSource = {
   fileId: string;
   confirmedAt: string;
   confirmedBy: string | null;
+  // Final vocals chosen to be waited for: out of the package meanwhile.
+  vocalsAwaited: boolean;
 };
 
 export type SourceRights = {

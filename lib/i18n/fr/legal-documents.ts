@@ -3,6 +3,8 @@
 // d'action, a contract's document in head of its card. Exact words of the
 // proto.
 
+import { de } from "@/lib/utils/french";
+
 const plural = (n: number, one: string, many: string) =>
   `${n} ${n > 1 ? many : one}`;
 
@@ -38,7 +40,7 @@ export const legalDocuments = {
     pending: (name: string, direction: string) =>
       `Modèle « ${name} » envoyé à ${direction} : en attente de sa validation`,
     waits: (person: string, direction: string) =>
-      `Le modèle de ${person} attend la validation de ${direction}.`,
+      `Le modèle ${de(person)} attend la validation ${de(direction)}.`,
     // The modal (« Nouveau modèle de contrat »).
     modalBody:
       "Il entre dans la bibliothèque une fois validé par la direction, et sera proposé pour ces rôles sur tous les projets.",
@@ -136,12 +138,12 @@ export const legalDocuments = {
       missing: "À faire",
     },
     required: "Obligatoire pour la SACEM : sans lui, pas de version à signer",
-    // Under a value PDS OS took, beside « Confirmer » (proto v3, 21/12/2026).
+    // Under a value PDS OS took (proto v3, 21/12/2026).
     proposed: (source: string) => `Repris de : ${source}`,
     proposedNoSource: "Repris par PDS OS",
-    confirm: "Confirmer",
     generate: "Générer la version à signer",
-    draft: "Générer un brouillon",
+    draft: "Brouillon",
+    check: "J'ai vérifié les informations reprises",
     draftNote:
       "Le brouillon porte « BROUILLON — ne pas signer » sur chaque page : il sert à relire, jamais à signer.",
     // What still stands between the dossier and the version to sign, said

@@ -1,3 +1,4 @@
+import { de } from "@/lib/utils/french";
 // Title page ("master" in the code): header, tabs and the sections below them.
 
 const form = {
@@ -37,12 +38,12 @@ export const masterPage = {
   // ISWC » of a collective).
   codes: {
     isrc: {
-      label: (title: string) => `ISRC de ${title}`,
+      label: (title: string) => `ISRC ${de(title)}`,
       placeholder: "FR-Z03-26-00001",
       saved: "ISRC enregistré",
     },
     iswc: {
-      label: (title: string) => `ISWC de ${title}`,
+      label: (title: string) => `ISWC ${de(title)}`,
       placeholder: "T-034.524.680-1",
       saved: "ISWC enregistré",
     },
@@ -78,7 +79,7 @@ export const masterPage = {
       awaiting_review: (label: string) =>
         `${label} attend la validation de l'équipe catalogue`,
       deposit_correction: (label: string) =>
-        `Déposer la version corrigée de ${label}`,
+        `Déposer la version corrigée ${de(label)}`,
       deposit_next: (state: string) => `Déposer une version « ${state} »`,
       link_project: "Créer ou rattacher un projet pour ce titre",
     },
@@ -395,7 +396,7 @@ export const masterPage = {
       changesRequested: "Corrections demandées.",
       replace: "Remplacer",
       reclassify: "Corriger l'étape",
-      reclassifyTitle: (label: string) => `Corriger l'étape de ${label}`,
+      reclassifyTitle: (label: string) => `Corriger l'étape ${de(label)}`,
       reclassifyLabel: "Étape de ce fichier",
       reclassifyHint:
         "Possible tant que personne n'a examiné ni utilisé cette version. Les numéros V1, V2… suivent.",
@@ -406,7 +407,7 @@ export const masterPage = {
       delete: "Supprimer",
       deleteTitle: (label: string) => `Supprimer ${label} ?`,
       deleteBody: (label: string) =>
-        `Le fichier de ${label} sera supprimé définitivement, avec ses commentaires. Le journal du titre garde la trace de son dépôt et de sa suppression.`,
+        `Le fichier ${de(label)} sera supprimé définitivement, avec ses commentaires. Le journal du titre garde la trace de son dépôt et de sa suppression.`,
       deleteBlocked: {
         approved:
           "Cette version est validée : elle ne se supprime pas, pour que l'historique des décisions reste vrai.",
@@ -562,7 +563,7 @@ export const masterPage = {
       validatedBy: (who: string) =>
         who ? `Validée par ${who} le` : "Validée le",
       changedNote: (who: string) =>
-        `Les parts ont changé depuis la validation${who ? ` de ${who}` : ""}. La version validée reste celle-ci tant que la nouvelle n'est pas validée :`,
+        `Les parts ont changé depuis la validation${who ? ` ${de(who)}` : ""}. La version validée reste celle-ci tant que la nouvelle n'est pas validée :`,
       notLegal:
         "Une répartition complète n'est pas une preuve de droits : seule sa validation l'atteste.",
     },

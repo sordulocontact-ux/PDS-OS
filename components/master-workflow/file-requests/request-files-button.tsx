@@ -1,10 +1,12 @@
 "use client";
 
+import { IconFolderOpen } from "nucleo-sharp-essential";
 import { useState } from "react";
 
 import { FormMessage } from "@/components/auth/form-message";
 import { TextareaField } from "@/components/auth/textarea-field";
 import { OptionSelect } from "@/components/projects/option-select";
+import { ModuleMenu } from "@/components/shell/module/module-menu";
 import { Button } from "@/components/ui/button";
 import { ChipMultiChoice } from "@/components/ui/chip-choice";
 import { DialogFormActions } from "@/components/ui/dialog-form-actions";
@@ -14,9 +16,14 @@ import { FormRows } from "@/components/ui/form-row";
 import { useWriteSubmit } from "@/components/ui/use-write-submit";
 import { dialogs } from "@/lib/i18n/fr/dialogs";
 import { masterFileRequests } from "@/lib/i18n/fr/master-file-requests";
+import { stepTools } from "@/lib/i18n/fr/step-tools";
 import { requestMasterFiles } from "@/lib/master-workflow/file-request-actions";
 
-const fr = { dialogs, masterFileRequests };
+const fr = {
+  stepTools,
+  dialogs,
+  masterFileRequests,
+};
 const t = fr.masterFileRequests;
 
 /** A title waiting for its source, as the dialog offers it. */
@@ -43,22 +50,41 @@ export function RequestFilesButton({
   projectId,
   titles,
   recipients,
+  inMenu = false,
 }: {
   projectId: string;
   titles: RequestableTitle[];
   recipients: RequestRecipient[];
+  // An entry of the header's « ⋯ », beside the page's one visible action.
+  inMenu?: boolean;
 }) {
   const [open, setOpen] = useState(false);
   return (
     <>
-      <Button
-        size="sm"
-        variant="outline"
-        className="self-start"
-        onClick={() => setOpen(true)}
-      >
-        {t.button}
-      </Button>
+      {inMenu ? (
+        <ModuleMenu
+          menuKey="file-requests"
+          order={0}
+          label={fr.stepTools.more}
+          actions={[
+            {
+              key: "file-requests",
+              label: t.button,
+              icon: IconFolderOpen,
+              onSelect: () => setOpen(true),
+            },
+          ]}
+        />
+      ) : (
+        <Button
+          size="sm"
+          variant="outline"
+          className="self-start"
+          onClick={() => setOpen(true)}
+        >
+          {t.button}
+        </Button>
+      )}
       <FormDialog
         open={open}
         onOpenChange={setOpen}

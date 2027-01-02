@@ -9,7 +9,10 @@ import { TableSortProvider } from "@/components/ui/table-sort";
 import { ReceiptSheet } from "@/components/finance/receipts/receipt-sheet";
 import { ReceiptsDropLayer } from "@/components/finance/receipts/receipts-drop-layer";
 import { ReceiptsTable } from "@/components/finance/receipts/receipts-table";
-import { ReceiptsToolbar } from "@/components/finance/receipts/receipts-toolbar";
+import {
+  ReceiptsDropButton,
+  ReceiptsViews,
+} from "@/components/finance/receipts/receipts-toolbar";
 import { useProofIntake } from "@/components/finance/receipts/use-proof-intake";
 import { EmptyState } from "@/components/shell/empty-state";
 import { CopyButton } from "@/components/ui/copy-button";
@@ -86,14 +89,11 @@ export function ReceiptsBox({
         label={t.searchLabel}
         placeholder={t.search}
         noResult={t.noResult}
-        filters={
-          <ReceiptsToolbar
-            view={view}
-            counts={counts}
-            canManage={canManage}
-            busy={intake.busy}
-            onFiles={intake.upload}
-          />
+        views={<ReceiptsViews view={view} counts={counts} />}
+        action={
+          canManage && (
+            <ReceiptsDropButton busy={intake.busy} onFiles={intake.upload} />
+          )
         }
         empty={
           <>

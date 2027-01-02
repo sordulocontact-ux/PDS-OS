@@ -13,6 +13,8 @@ import { normalizeSearch } from "@/lib/utils/search";
  * `filters`: the page's filters on the search's line (`UrlFilters`);
  * `empty`: what stands for a list with no item at all (filters that keep
  * nothing), under the same line so a filter can still be removed.
+ * `folders`: the page's folders (Réseau, Artistes, Sessions, Deals), in place
+ * of the list while the search is empty: typing searches every item.
  */
 export function SearchableList<T>({
   items,
@@ -25,6 +27,9 @@ export function SearchableList<T>({
   autoFocus = false,
   extraMatch,
   onQueryChange,
+  folders,
+  views,
+  action,
   children,
 }: {
   items: T[];
@@ -40,6 +45,11 @@ export function SearchableList<T>({
   autoFocus?: boolean;
   extraMatch?: (item: T) => boolean;
   onQueryChange?: (query: string) => void;
+  folders?: React.ReactNode;
+  // The views and the action of a page without `DataTableViews` (Finance, a
+  // list of the Réseau): before the search and at the end, as everywhere.
+  views?: React.ReactNode;
+  action?: React.ReactNode;
   children: (visible: T[]) => React.ReactNode;
 }) {
   const [query, setQuery] = useState("");
@@ -60,6 +70,8 @@ export function SearchableList<T>({
   return (
     <div className="flex flex-col gap-4">
       <ListToolbar
+        views={views}
+        action={action}
         search={
           <SearchField
             aria-label={label}
@@ -73,7 +85,9 @@ export function SearchableList<T>({
       >
         {filters}
       </ListToolbar>
-      {items.length === 0 && empty ? (
+      {folders && !typed ? (
+        folders
+      ) : items.length === 0 && empty ? (
         empty
       ) : visible.length > 0 ? (
         children(visible)

@@ -6,30 +6,32 @@ import { useState } from "react";
 import { FieldError } from "@/components/auth/form-message";
 import { MasterPicker } from "@/components/catalog/master-picker";
 import { IconBriefcase } from "@/components/icons";
+import { CollectiveOption } from "@/components/projects/collective-fields";
 import {
-  CollectiveOption,
-  CollectiveSelectionField,
-} from "@/components/projects/collective-fields";
-import { CollectiveGuests } from "@/components/projects/collective-guests";
+  CollectiveFormatField,
+  CollectivePeopleFields,
+  CollectiveSourceFields,
+} from "@/components/projects/collective-kind-fields";
 import { CollectiveSons } from "@/components/projects/collective-sons";
-import { OptionSelect } from "@/components/projects/option-select";
 import { ContentFormatField } from "@/components/projects/content-format-field";
 import { ProjectArtistField } from "@/components/projects/project-artist-field";
 import { ChipChoice } from "@/components/ui/chip-choice";
-import { FieldFrame, useFormLayout } from "@/components/ui/form-layout";
+import { useFormLayout } from "@/components/ui/form-layout";
 import { ChoiceCards } from "@/components/ui/choice-cards";
 import type { FieldErrors } from "@/lib/auth/form-state";
 import type { ArtistOption, MasterOption } from "@/lib/catalog/types";
 import { shell } from "@/lib/i18n/fr/shell";
-import type {
-  CollectiveContext,
-  SelectionOption,
-} from "@/lib/projects/collective-rules";
 import {
-  sentPlacements,
-  syncSons,
-  type GuestPlacement,
-} from "@/lib/projects/guest-placements";
+  collectiveKind,
+  initialCollectiveFormat,
+  type CollectiveFormat,
+} from "@/lib/projects/collective-format";
+import {
+  collectiveModelFormatId,
+  type CollectiveContext,
+  type SelectionOption,
+} from "@/lib/projects/collective-rules";
+import { syncSons, type GuestPlacement } from "@/lib/projects/guest-placements";
 import {
   CONTENT_MODES,
   MUSIC_FORMATS,
@@ -58,16 +60,19 @@ export type CollectiveMode = "choose" | "holder" | "fixed";
 
 /**
  * "Le projet" of the project form: Type → Format → linked objects. Music:
- * its format, then the masters (one for a single). Content: an existing PDS
- * format or a one-off content, then the artist if there is one. Event: shown,
- * closed in V1. The branch not chosen stays mounted, hidden, so going back
+ * its format, then the masters (one for a single). Content and event: shown,
+ * « Bientôt » (Sacha 02/01/2027), open only on a project or a draft already
+ * of that type: an existing PDS format or a one-off content, then the artist
+ * if there is one. The branch not chosen stays mounted, hidden, so going back
  * and forth loses nothing; the server drops what the type does not use.
- * A collective (ticked under the type): the PDS Mic model proposed (content,
- * PDS Mic), its main artist (PDS proposed) in place of the content's
- * artist, its artists invited without a son (CollectiveGuests) and the
- * selection it copies. Its titles show as cards bringing their credited
- * artists, read only (CollectiveSons, Sacha 15/12/2026): who takes part in
- * a son changes in « Titres », once the project is created.
+ * A collective (ticked under the type) is musical on screen: its « Format »
+ * (`collectiveFormat`, held by the form) says what is sent, a PDS Mic being
+ * kept as a content; the format chosen before stays mounted, disabled, for
+ * when it is unticked. Its main artist (PDS proposed), its artists invited without a
+ * son and the selection it copies. Its titles show as cards bringing their
+ * credited artists, read only (CollectiveSons, Sacha 15/12/2026): who takes
+ * part in a son changes in « Titres », once the project is created. A PDS
+ * Mic invites first and its sons are optional.
  */
 export function ProjectKindFields({
   type,
@@ -82,6 +87,8 @@ export function ProjectKindFields({
   onCollectiveChange,
   collectiveMode = null,
   collectiveContext = null,
+  collectiveFormat,
+  onCollectiveFormatChange,
   selectionId = null,
   onSelectionChange,
 }: {
@@ -90,6 +97,8 @@ export function ProjectKindFields({
   // The titles chosen: the project's name follows a single one.
   onMastersChange?: (masters: MasterOption[]) => void;
   defaults: {
+    type: ProjectType | null;
+    collective: boolean;
     musicFormat: MusicFormat | null;
     contentMode: ContentMode | null;
     contentFormatId: string | null;
@@ -108,12 +117,15 @@ export function ProjectKindFields({
   onCollectiveChange?: (collective: boolean) => void;
   collectiveMode?: CollectiveMode | null;
   collectiveContext?: CollectiveContext | null;
+  collectiveFormat: CollectiveFormat;
+  onCollectiveFormatChange: (format: CollectiveFormat) => void;
   selectionId?: string | null;
   onSelectionChange?: (selection: SelectionOption | null) => void;
 }) {
   const t = fr.shell.newProject.fields;
   const rows = useFormLayout() === "rows";
   const c = fr.shell.newProject.collective;
+  const modelFormatId = collectiveModelFormatId(contentFormats);
   const [musicFormat, setMusicFormat] = useState(defaults.musicFormat);
   const [contentMode, setContentMode] = useState(defaults.contentMode);
   const [contentFormatId, setContentFormatId] = useState(
@@ -151,9 +163,14 @@ export function ProjectKindFields({
   }>({});
   const errorOf = (field: "mainArtistId" | "selectionId") =>
     corrected[field] === errors ? undefined : errors[field];
-  // An event created before V1 stays one when it is edited.
-  const [eventOpen] = useState(type === "event");
-  const single = musicFormat === "single";
+  // A content or an event made before stays one when it is edited.
+  const [openedType] = useState(type);
+  const chosen = collective
+    ? collectiveKind(collectiveFormat, modelFormatId)
+    : { type, musicFormat };
+  const single = chosen.musicFormat === "single";
+  // A content collective (PDS Mic): people first, sons optional.
+  const readySons = collective && chosen.type === "content";
   const inviting = collectiveMode === "choose";
 
   /** A son added brings the artists it credits, on it; a son removed
@@ -167,39 +184,103 @@ export function ProjectKindFields({
       );
   }
 
-  // Ticked: the PDS Mic model, where nothing else was chosen yet (a music
-  // collective keeps its type and its titles).
+  // Ticked: the artists of the sons already chosen come with them.
   function toggleCollective(next: boolean) {
     onCollectiveChange?.(next);
-    if (next && inviting && type === "music_release")
+    if (next && inviting)
       setPlacements((current) =>
         syncSons(current, [], chosenMasters, mainArtistId),
       );
-    if (!next || type === "music_release") return;
-    if (type !== "content") onTypeChange("content");
-    if (!contentMode) setContentMode("format");
-    if (!contentFormatId && collectiveContext?.modelFormatId)
-      setContentFormatId(collectiveContext.modelFormatId);
   }
+
+  const column = rows ? "flex flex-col gap-4" : "flex flex-col gap-5";
+  const people = collectiveMode && (
+    <div key="people" className={cn(column, !collective && "hidden")}>
+      <CollectivePeopleFields
+        mode={collectiveMode}
+        artists={artists}
+        allArtists={allArtists}
+        mainArtistId={mainArtistId}
+        // Any change answers the refusal: the artist it named is gone
+        // (emptied, the form asks again on submit).
+        onMainArtistChange={(id) => {
+          setMainArtistId(id);
+          setCorrected((c) => ({ ...c, mainArtistId: errors }));
+        }}
+        sons={chosenMasters}
+        placements={placements}
+        onPlacementsChange={setPlacements}
+        onArtistCreated={(artist) =>
+          setCreatedArtists((current) => [...current, artist])
+        }
+        errors={errors}
+        mainArtistError={errorOf("mainArtistId")}
+      />
+    </div>
+  );
+  const sons = (
+    <div
+      key="sons"
+      className={cn(!collective && type !== "music_release" && "hidden")}
+    >
+      <MasterPicker
+        masters={masters}
+        artists={artists}
+        // « Nouveau titre » credits the collective's main artist at once.
+        mainArtist={
+          collective
+            ? (allArtists.find((a) => a.id === mainArtistId) ?? null)
+            : null
+        }
+        renderChosen={
+          collective && inviting
+            ? (chosenSons, removeSon) => (
+                <CollectiveSons
+                  sons={chosenSons}
+                  onRemoveSon={removeSon}
+                  placements={placements}
+                  artistNames={new Map(allArtists.map((a) => [a.id, a.name]))}
+                  mainArtistId={mainArtistId}
+                />
+              )
+            : undefined
+        }
+        defaultSelectedIds={defaults.masterIds}
+        label={readySons ? c.readySons : single ? t.master : t.masters}
+        required={!readySons}
+        max={single ? 1 : undefined}
+        hint={single ? t.singleHint : undefined}
+        error={
+          errors.masterIds ??
+          (collective && inviting ? errors.guestPlacements : undefined)
+        }
+        onSelectionChange={changeMasters}
+      />
+    </div>
+  );
 
   return (
     <>
       <div className="flex flex-col gap-1.5">
         <ChoiceCards
-          name="type"
+          // A collective sends its type with its format.
+          name={collective ? "typeShown" : "type"}
           legend={t.type}
           required
           variant="tile"
           columns={3}
-          value={type}
-          onChange={onTypeChange}
+          value={collective ? "music_release" : type}
+          onChange={(value) => {
+            if (!collective) onTypeChange(value);
+          }}
           choices={(["music_release", "content", "event"] as const).map(
             (value) => ({
               value,
               label: fr.shell.projectTypes[value],
               icon: TYPE_ICONS[value],
-              ...(value === "event" && !eventOpen
-                ? { hint: t.eventSoon, disabled: true }
+              ...(value !== "music_release" &&
+              (collective || value !== openedType)
+                ? { hint: t.typeSoon, disabled: true }
                 : {}),
             }),
           )}
@@ -221,205 +302,92 @@ export function ProjectKindFields({
         />
       )}
 
-      <div
-        className={cn(
-          rows ? "flex flex-col gap-4" : "flex flex-col gap-5",
-          type !== "music_release" && "hidden",
-        )}
-      >
-        <ChipChoice
-          name="musicFormat"
-          legend={t.format}
-          required
-          options={MUSIC_FORMATS.map((value) => ({
-            value,
-            label: fr.shell.musicFormats[value],
-          }))}
-          value={musicFormat}
-          onChange={setMusicFormat}
-          error={errors.musicFormat}
-        />
-        <MasterPicker
-          masters={masters}
-          artists={artists}
-          // « Nouveau titre » credits the collective's main artist at once.
-          mainArtist={
-            collective
-              ? (allArtists.find((a) => a.id === mainArtistId) ?? null)
-              : null
-          }
-          renderChosen={
-            collective && inviting
-              ? (sons, removeSon) => (
-                  <CollectiveSons
-                    sons={sons}
-                    onRemoveSon={removeSon}
-                    placements={placements}
-                    artistNames={new Map(allArtists.map((a) => [a.id, a.name]))}
-                    mainArtistId={mainArtistId}
-                  />
-                )
-              : undefined
-          }
-          defaultSelectedIds={defaults.masterIds}
-          label={single ? t.master : t.masters}
-          required
-          max={single ? 1 : undefined}
-          hint={single ? t.singleHint : undefined}
+      {collective && (
+        <CollectiveFormatField
+          value={collectiveFormat}
+          saved={initialCollectiveFormat(defaults, modelFormatId)}
+          onChange={onCollectiveFormatChange}
+          modelFormatId={modelFormatId}
+          contentFormats={contentFormats}
           error={
-            errors.masterIds ??
-            (collective && inviting ? errors.guestPlacements : undefined)
+            errors.musicFormat ?? errors.contentFormatId ?? errors.contentMode
           }
-          onSelectionChange={changeMasters}
         />
-      </div>
+      )}
 
-      <div
-        className={cn(
-          rows ? "flex flex-col gap-4" : "flex flex-col gap-5",
-          type !== "content" && "hidden",
-        )}
-      >
-        <ChipChoice
-          name="contentMode"
-          legend={t.format}
-          required
-          options={CONTENT_MODES.map((value) => ({
-            value,
-            label: t.contentModes[value],
-          }))}
-          value={contentMode}
-          onChange={setContentMode}
-          error={errors.contentMode}
-        />
-        <div className={cn(contentMode !== "format" && "hidden")}>
-          <ContentFormatField
-            formats={contentFormats}
-            defaultSelectedId={defaults.contentFormatId}
-            selectedId={contentFormatId}
-            onSelect={setContentFormatId}
-            error={errors.contentFormatId}
-          />
-        </div>
-        {/* A collective names its main artist below instead. */}
-        <div className={cn(collective && "hidden")}>
-          <ProjectArtistField
-            artists={artists}
-            defaultSelectedId={defaults.artistId}
-            error={errors.artistId}
-          />
-        </div>
-      </div>
-
-      {collectiveMode && (
-        <div
-          className={cn(
-            rows ? "flex flex-col gap-4" : "flex flex-col gap-5",
-            (!collective || type === null) && "hidden",
-          )}
+      <div className={column}>
+        <fieldset
+          key="music"
+          disabled={collective}
+          className={cn((collective || type !== "music_release") && "hidden")}
         >
-          <ProjectArtistField
-            name="mainArtistId"
-            legend={c.mainArtist}
-            searchLabel={c.mainArtistSearch}
+          <ChipChoice
+            name="musicFormat"
+            legend={t.format}
             required
-            artists={artists}
-            defaultSelectedId={mainArtistId}
-            // Any change answers the refusal: the artist it named is gone
-            // (emptied, the form asks again on submit).
-            onChange={(id) => {
-              setMainArtistId(id);
-              setCorrected((c) => ({ ...c, mainArtistId: errors }));
-            }}
-            error={errorOf("mainArtistId")}
+            options={MUSIC_FORMATS.map((value) => ({
+              value,
+              label: fr.shell.musicFormats[value],
+            }))}
+            value={musicFormat}
+            onChange={setMusicFormat}
+            error={errors.musicFormat}
           />
-          {/* The artists without a son (15/12/2026): those a son brings come
-              with it, above. */}
-          {collectiveMode === "choose" && (
-            <FieldFrame
-              label={c.guestsField}
-              error={
-                type === "music_release"
-                  ? errors.guestArtistIds
-                  : (errors.guestPlacements ?? errors.guestArtistIds)
-              }
-              className="gap-2"
-            >
-              <CollectiveGuests
-                sons={type === "music_release" ? chosenMasters : []}
-                placements={placements}
-                onChange={setPlacements}
-                artists={allArtists}
-                mainArtistId={mainArtistId}
-                onArtistCreated={(artist) =>
-                  setCreatedArtists((current) => [...current, artist])
-                }
+        </fieldset>
+        {readySons ? [people, sons] : [sons, people]}
+        <fieldset
+          key="content"
+          disabled={collective}
+          className={cn((collective || type !== "content") && "hidden")}
+        >
+          <div className={column}>
+            <ChipChoice
+              name="contentMode"
+              legend={t.format}
+              required
+              options={CONTENT_MODES.map((value) => ({
+                value,
+                label: t.contentModes[value],
+              }))}
+              value={contentMode}
+              onChange={setContentMode}
+              error={errors.contentMode}
+            />
+            <div className={cn(contentMode !== "format" && "hidden")}>
+              <ContentFormatField
+                formats={contentFormats}
+                defaultSelectedId={defaults.contentFormatId}
+                selectedId={contentFormatId}
+                onSelect={setContentFormatId}
+                error={errors.contentFormatId}
               />
-            </FieldFrame>
-          )}
-          {/* Who negotiates their deals (15/12/2026): the only business
-              manager proposed, none when there are several. */}
-          {collectiveMode !== "fixed" &&
-            collectiveContext &&
-            collectiveContext.negotiators.length > 0 && (
-              <OptionSelect
-                id="project-deal-negotiator"
-                name="dealNegotiatorId"
-                label={c.dealNegotiator}
-                placeholder={c.dealNegotiatorPlaceholder}
-                items={Object.fromEntries(
-                  collectiveContext.negotiators.map((n) => [n.id, n.name]),
-                )}
-                defaultValue={
-                  defaults.dealNegotiatorId ??
-                  onlyBusinessManager(collectiveContext.negotiators)
-                }
-                error={errors.dealNegotiatorId}
-              />
-            )}
-          {collectiveMode !== "fixed" && collectiveContext && (
-            <CollectiveSelectionField
-              selections={collectiveContext.selections}
-              selectedId={selectionId}
+            </div>
+            <ProjectArtistField
+              artists={artists}
+              defaultSelectedId={defaults.artistId}
+              error={errors.artistId}
+            />
+          </div>
+        </fieldset>
+        {collectiveMode && (
+          <div key="source" className={cn(column, !collective && "hidden")}>
+            <CollectiveSourceFields
+              mode={collectiveMode}
+              context={collectiveContext}
+              defaultNegotiatorId={defaults.dealNegotiatorId ?? null}
+              selectionId={selectionId}
               onSelect={(selection) => {
                 onSelectionChange?.(selection);
                 setCorrected((c) => ({ ...c, selectionId: errors }));
               }}
               mainArtistId={mainArtistId}
-              placedIds={new Set(placements.map((p) => p.artistId))}
-              required={collectiveMode === "holder"}
-              error={errorOf("selectionId")}
+              placements={placements}
+              errors={errors}
+              selectionError={errorOf("selectionId")}
             />
-          )}
-          {collectiveMode === "choose" && (
-            <input
-              type="hidden"
-              name="guestPlacements"
-              value={JSON.stringify(
-                sentPlacements(
-                  placements,
-                  type === "music_release"
-                    ? chosenMasters.map((m) => m.id)
-                    : [],
-                  mainArtistId,
-                ),
-              )}
-            />
-          )}
-        </div>
-      )}
+          </div>
+        )}
+      </div>
     </>
   );
-}
-
-/** The negotiator proposed (as organization_business_manager in SQL): the
- * only business manager, else the only member who negotiates. */
-function onlyBusinessManager(
-  negotiators: CollectiveContext["negotiators"],
-): string | null {
-  const managers = negotiators.filter((n) => n.role === "business_manager");
-  if (managers.length === 1) return managers[0].id;
-  return managers.length === 0 && negotiators.length === 1
-    ? negotiators[0].id
-    : null;
 }

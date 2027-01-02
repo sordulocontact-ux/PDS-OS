@@ -62,7 +62,7 @@ export const loadProjectJourneys = trackedCache(
   // « -2 »: the Marketing's points changed (05/12/2026).
   // « -4 »: the Master's Brief has no start choice (05/12/2026).
   // « -5 »: the Juridique's « Accords », a person at /legal/accords (05/12).
-  byProjectVersion("journeys-19", (projectId: string) =>
+  byProjectVersion("journeys-20", (projectId: string) =>
     readProjectJourneys(projectId),
   ),
 );

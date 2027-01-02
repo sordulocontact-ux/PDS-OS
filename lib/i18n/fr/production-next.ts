@@ -1,4 +1,6 @@
 /** Production › one deliverable: the one next action (PROD-001, PROD-007). */
+import { de } from "@/lib/utils/french";
+
 export const productionNext = {
   label: {
     act: "Prochaine action",
@@ -159,7 +161,7 @@ export const productionNext = {
     contracts: {
       title: "Faire signer les contrats avant le tournage",
       why: (names: string) =>
-        `Tournage bloqué : contrat non signé de ${names}. Faites-les signer, ou demandez à la direction une dérogation de tournage.`,
+        `Tournage bloqué : contrat non signé ${de(names)}. Faites-les signer, ou demandez à la direction une dérogation de tournage.`,
       link: "Ouvrir Participations et contrats",
     },
     launch: {
@@ -190,7 +192,7 @@ export const productionNext = {
     },
     awaitVersion: {
       title: (n: number, who: string | null) =>
-        who ? `Recevoir la V${n} de ${who}` : `Recevoir la V${n}`,
+        who ? `Recevoir la V${n} ${de(who)}` : `Recevoir la V${n}`,
       why: (n: number) =>
         n === 1
           ? "Le monteur prépare sa première version à partir des rushes et du brief."

@@ -3,6 +3,7 @@ import "server-only";
 import { trackedCache } from "@/lib/projects/live-deps";
 
 import { requireApproved } from "@/lib/auth/dal";
+import { budgetActionsOf } from "@/lib/budget/breakdown-work";
 import {
   loadProjectJourneys,
   readProjectJourneys,
@@ -18,12 +19,14 @@ import { getProject } from "@/lib/projects/queries";
 
 import { framingFallback } from "./framing-steps";
 
-// `acting`: the journeys whose actions count; `journeys`: all of them.
+// `acting`: the journeys whose actions count; `journeys`: all of them;
+// `others`: the actions of no workflow (the Budget's breakdown), last.
 function gather(
   acting: ModuleJourney[],
+  others: ProjectAction[],
   journeys: ModuleJourney[] = acting,
 ): ProjectJourneys {
-  const actions: ProjectAction[] = acting.flatMap((journey) =>
+  const own: ProjectAction[] = acting.flatMap((journey) =>
     journey.steps
       .filter((step) => step.actor)
       .map((step) => ({
@@ -33,6 +36,7 @@ function gather(
         step,
       })),
   );
+  const actions = [...own, ...others];
   const mine = actions.filter((a) => a.step.actor?.viewer);
   return {
     journeys,
@@ -59,6 +63,7 @@ export const loadShellJourneys = trackedCache(
       planLaunchedAt(projectId),
     ]);
     if (!project || project.stages.length === 0) return all;
+    const others = await budgetActionsOf(access, project);
     const framing = all.journeys.some((j) => j.module === "framing")
       ? []
       : [await framingFallback(project, access)];
@@ -68,6 +73,7 @@ export const loadShellJourneys = trackedCache(
     const journeys = [...framing, ...all.journeys];
     return gather(
       launched ? journeys : journeys.filter((j) => j.module === "framing"),
+      others,
       journeys,
     );
   },
@@ -89,11 +95,15 @@ export const loadShellActions = trackedCache(
     ]);
     if (launched || !project || project.stages.length === 0)
       return loadShellJourneys(projectId);
-    const framing = await readProjectJourneys(projectId, ["framing"]);
+    const [framing, others] = await Promise.all([
+      readProjectJourneys(projectId, ["framing"]),
+      budgetActionsOf(access, project),
+    ]);
     return gather(
       framing.journeys.length > 0
         ? framing.journeys
         : [await framingFallback(project, access)],
+      others,
     );
   },
 );

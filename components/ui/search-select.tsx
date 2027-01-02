@@ -5,9 +5,11 @@ import {
   IconCheck,
   IconChevronDown,
   IconMagnifier,
+  IconPlus,
 } from "nucleo-sharp-essential";
-import { useMemo, type ReactNode } from "react";
+import { useMemo, useState, type ReactNode } from "react";
 
+import { buttonVariants } from "@/components/ui/button";
 import {
   formFieldControlClassName,
   selectTriggerClassName,
@@ -15,6 +17,9 @@ import {
 import { cn } from "@/lib/utils";
 
 type Option = { value: string; label: string };
+
+// The last row that creates what was not found.
+const CREATE = "__create__";
 
 // Accents and case forgotten: « hebergement » finds « Hébergement ».
 const fold = (text: string) =>
@@ -51,6 +56,9 @@ export function SearchSelect({
   describedBy,
   badge,
   keywords,
+  button,
+  onCreate,
+  createLabel,
 }: {
   id: string;
   label: string;
@@ -70,21 +78,38 @@ export function SearchSelect({
   describedBy?: string;
   badge?: (value: string) => ReactNode;
   keywords?: (value: string) => string;
+  // A main gesture that picks (« Ajouter un invité »): a button of this
+  // label opens the choices, instead of the closed box.
+  button?: string;
+  // A last row that creates what is missing, named after what was typed
+  // (as SearchPicker's).
+  onCreate?: (query: string) => void;
+  createLabel?: (query: string) => string;
 }) {
-  const items = useMemo<Option[]>(
-    () => Object.entries(options).map(([key, text]) => ({ value: key, label: text })),
-    [options],
-  );
+  const [query, setQuery] = useState("");
+  const creation = onCreate ? createLabel?.(query.trim()) : undefined;
+  const items = useMemo<Option[]>(() => {
+    const list = Object.entries(options).map(([key, text]) => ({
+      value: key,
+      label: text,
+    }));
+    return creation ? [...list, { value: CREATE, label: creation }] : list;
+  }, [options, creation]);
   const selected = items.find((item) => item.value === value) ?? null;
 
   return (
     <Combobox.Root
       items={items}
       value={selected}
-      onValueChange={(next) => next && onChange(next.value)}
+      onValueChange={(next) => {
+        if (next?.value === CREATE) onCreate?.(query.trim());
+        else if (next) onChange(next.value);
+      }}
+      onInputValueChange={setQuery}
       itemToStringLabel={(item) => item.label}
       isItemEqualToValue={(item, current) => item.value === current.value}
       filter={(item, query) =>
+        item.value === CREATE ||
         fold(`${item.label} ${keywords?.(item.value) ?? ""}`).includes(
           fold(query),
         )
@@ -92,6 +117,16 @@ export function SearchSelect({
       autoHighlight
       disabled={disabled}
     >
+      {button ? (
+        <Combobox.Trigger
+          id={id}
+          aria-label={label}
+          className={buttonVariants()}
+        >
+          <IconPlus aria-hidden />
+          {button}
+        </Combobox.Trigger>
+      ) : (
       <Combobox.Trigger
         id={id}
         // The height of SelectTrigger's default size (h-8): the same box.
@@ -120,6 +155,7 @@ export function SearchSelect({
           className="pointer-events-none size-4 text-muted-foreground"
         />
       </Combobox.Trigger>
+      )}
       <Combobox.Portal>
         <Combobox.Positioner sideOffset={4} className="isolate z-50">
           <Combobox.Popup

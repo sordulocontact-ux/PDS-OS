@@ -246,6 +246,9 @@ export type ProjectDetail = {
   // Distribution, workflows' states; lot 9, countedTitlesProject). Empty for
   // any other project.
   abandonedMasterIds: string[];
+  // A collective's live titles without any master yet (« à nommer »): they
+  // count for having a Master workflow (02/01/2027).
+  emptyTitles: number;
   stages: ProjectStage[];
   currentStage: ProjectStage | null;
 };

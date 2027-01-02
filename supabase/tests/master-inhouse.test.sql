@@ -2,7 +2,7 @@
 -- a member mixes; assigned by the owner, he sees the project and deposits his
 -- versions in the app. Run with `supabase test db`.
 begin;
-select plan(8);
+select plan(9);
 
 -- Fixtures ------------------------------------------------------------------
 create function pg_temp.new_user(p_email text) returns uuid language plpgsql as $$
@@ -94,6 +94,27 @@ select pg_temp.act_as(pg_temp.id_of('creative'));
 select throws_ok(format($$ select public.assign_master_round(%L, 'mix') $$, pg_temp.id_of('project')),
   '42501', null, 'only the owner assigns');
 reset role;
+-- PDS Mic (…20270101210101): awaited vocals hold their title, not the round.
+select pg_temp.add_audio('demo', 'demo');
+insert into public.master_flow_sources (organization_id, project_id, master_id, file_id, vocals_final, plan)
+values (pg_temp.id_of('org'), pg_temp.id_of('project'), pg_temp.id_of('title'), pg_temp.id_of('demo'), false, 'wait');
+select pg_temp.act_as(pg_temp.id_of('owner'));
+select throws_ok(format($$ select public.assign_master_round(%L, 'mix') $$, pg_temp.id_of('project')),
+  '23514', 'vocals_awaited', 'no title can leave: the round waits');
+reset role;
+select pg_temp.act_as(pg_temp.id_of('director'));
+insert into ids select 'ready', public.create_master(pg_temp.id_of('org'), 'Prêt',
+  jsonb_build_array(jsonb_build_object('artist_id', pg_temp.id_of('artist'))));
+reset role;
+insert into public.project_masters (organization_id, project_id, master_id, position)
+values (pg_temp.id_of('org'), pg_temp.id_of('project'), pg_temp.id_of('ready'), 2);
+insert into public.master_files (organization_id, master_id, category, audio_state, path, file_name, mime, bytes)
+values (pg_temp.id_of('org'), pg_temp.id_of('ready'), 'audio', 'demo',
+        pg_temp.id_of('org') || '/' || pg_temp.id_of('ready') || '/' || gen_random_uuid() || '.wav',
+        'ready.wav', 'audio/wav', 1000);
+insert into public.master_flow_sources (organization_id, project_id, master_id, file_id)
+select pg_temp.id_of('org'), pg_temp.id_of('project'), pg_temp.id_of('ready'), id
+  from public.master_files where master_id = pg_temp.id_of('ready');
 select pg_temp.act_as(pg_temp.id_of('owner'));
 select public.assign_master_round(pg_temp.id_of('project'), 'mix');
 reset role;

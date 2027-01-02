@@ -4,6 +4,7 @@ import { IconPlus } from "nucleo-sharp-essential";
 
 import { ActionPanel } from "@/components/marketing/planche/action-panel";
 import { MARKETING_KINDS } from "@/components/marketing/planche/type-icons";
+import { BoardNotice } from "@/components/ui/planche/board-notice";
 import { PlancheBoard } from "@/components/ui/planche/planche-board";
 import { Button } from "@/components/ui/button";
 import { marketingPlanche } from "@/lib/i18n/fr/marketing-planche";
@@ -65,22 +66,7 @@ export function BriefPlanche({
         selectedKey={p.selectedKey}
         view={view}
         notice={
-          p.notice && (
-            <span
-              role="status"
-              className="flex items-center gap-2 text-[length:var(--type-body-sm)] text-[color:var(--text-secondary)]"
-            >
-              {p.notice}
-              <Button
-                size="sm"
-                variant="link"
-                className="h-auto px-0"
-                onClick={p.undoNotice}
-              >
-                {fr.marketingPlanche.undo}
-              </Button>
-            </span>
-          )
+          p.notice && <BoardNotice text={p.notice} onUndo={p.undoNotice} />
         }
         action={
           editable && (

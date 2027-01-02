@@ -1,8 +1,10 @@
 // « Sorties » of a collective (lot 13 of docs/pds-mic-plan.md, décision 7):
 // a release per title, a compilation, or both; each with its own date and
 // UPC.
+import { de } from "@/lib/utils/french";
+
 export const collectiveReleases = {
-  title: "Sorties",
+  title: "Distribution",
   modes: {
     singles: "Sorties individuelles",
     compilation: "Compilation finale",
@@ -58,8 +60,9 @@ export const collectiveReleases = {
     closing: () => "Clôture à valider",
     closed: () => "Clôturée",
   },
-  provisional: (names: string) =>
-    `Titre provisoire : ${names}. Donnez-lui son nom pour qu'il puisse partir.`,
+  // Under a release still under a provisional name: named on place.
+  provisional: (name: string) => `Titre provisoire : ${name}`,
+  nameTitle: (name: string) => `Nommer « ${name} »`,
   states: {
     planned: "Prévue",
     delivered: "Livrée",
@@ -73,7 +76,7 @@ export const collectiveReleases = {
     titles.length === 0
       ? "Aucun titre au Catalogue"
       : `${titles.length} titre${titles.length > 1 ? "s" : ""} : ${titles.join(", ")}`,
-  gaps: (names: string) => `Sortie bloquée : contrat non signé de ${names}`,
+  gaps: (names: string) => `Sortie bloquée : contrat non signé ${de(names)}`,
   // Before the links to the titles still out of the Catalogue.
   waiting: "Pas encore au Catalogue, leur sortie viendra avec leur master :",
   empty: {
@@ -106,6 +109,35 @@ export const collectiveReleases = {
       "L'UPC de cette sortie seulement (12 ou 13 chiffres). Vide : attribué par le distributeur au dépôt.",
     label: "UPC",
     submit: "Enregistrer",
+  },
+  // One entry for every release not sent yet (PDS Mic, 01/01/2027).
+  common: {
+    open: "Réglages communs",
+    more: "Autres actions sur les sorties",
+    releases: "Sorties concernées",
+    search: "Chercher une sortie",
+    noResult: "Aucune sortie.",
+    territories: "Territoires",
+    countries: "Pays",
+    preorder: "Précommande",
+    preorderOn: "Début de la précommande",
+    prelisten: "Écoute en avant-première",
+    prelistenOn: "Début de l'écoute",
+    priceTier: "Catégorie tarifaire",
+    holder: "Titulaire du ℗",
+    year: "Année du ℗",
+    yes: "Oui",
+    no: "Non",
+    unchanged: "Inchangé",
+    submit: "Appliquer",
+    done: (n: number) => `Réglages appliqués à ${n} sortie${n > 1 ? "s" : ""}.`,
+    none: "Choisissez au moins une sortie.",
+    empty: "Rien à appliquer : remplissez au moins un réglage.",
+    stopped: (release: string, error: string) => `${release} : ${error}`,
+    markCoherent: "Marquer conformes les contrôles cohérents",
+    marked: (checks: number, releases: number) =>
+      `${checks} contrôle${checks > 1 ? "s" : ""} marqué${checks > 1 ? "s" : ""} sur ${releases} sortie${releases > 1 ? "s" : ""}.`,
+    nothingToMark: "Aucun contrôle cohérent à marquer.",
   },
   errors: {
     mode_unchanged: "C'est déjà le mode de sortie du projet.",

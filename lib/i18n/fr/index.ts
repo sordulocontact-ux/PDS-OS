@@ -63,6 +63,7 @@ import { legalClearance } from "./legal-clearance";
 import { legalContracts } from "./legal-contracts";
 import { legalDemarches } from "./legal-demarches";
 import { legalDocuments } from "./legal-documents";
+import { legalBulletin } from "./legal-bulletin";
 import { legalFormalities } from "./legal-formalities";
 import { legalForms } from "./legal-forms";
 import { invoices } from "./invoices";
@@ -150,6 +151,7 @@ import { distributionJourney } from "./distribution-journey";
 import { projectDates } from "./project-dates";
 import { projectTitles } from "./project-titles";
 import { artistSelections } from "./artist-selections";
+import { recordLists } from "./record-lists";
 import { marketing } from "./marketing";
 import { marketingActions } from "./marketing-actions";
 import { marketingStrategy } from "./marketing-strategy";
@@ -282,6 +284,7 @@ export const fr = {
   projectDates,
   projectTitles,
   artistSelections,
+  recordLists,
   assistant,
   assistantFinanceDrafts,
   assistantRecords,
@@ -306,6 +309,7 @@ export const fr = {
   legalContracts,
   legalDemarches,
   legalDocuments,
+  legalBulletin,
   legalFormalities,
   legalForms,
   invoices,

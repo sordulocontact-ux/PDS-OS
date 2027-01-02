@@ -321,6 +321,8 @@ export function snapshotOf(content: unknown): BriefSnapshot | null {
 }
 
 export type BriefChange = {
+  // The Brief form's line it is (two versions of the form).
+  field?: string;
   dimension: Dimension;
   label: string;
   before: string;
@@ -358,6 +360,7 @@ export function briefChanges(
       return [
         {
           dimension: FIELD_DIMENSION[f.key],
+          field: f.key,
           label: f.label,
           before: old?.value ?? none,
           after: f.value ?? none,

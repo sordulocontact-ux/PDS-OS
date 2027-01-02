@@ -41,6 +41,7 @@ export function contractNowTitle({
     await_signer: [signer, t.todos.signer, viaLink],
     await_countersign: [direction, t.todos.countersign, false],
     await_mark_signed: [contract.ownerName, t.todos.mark_signed, false],
+    await_proof: [contract.ownerName, t.todos.proof, false],
   };
   const wait = waitOf[kind];
   const changesAsked =

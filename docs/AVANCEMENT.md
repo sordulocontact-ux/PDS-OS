@@ -5037,7 +5037,17 @@ Origine : `docs/reunions/2026-12-21-ibe.md`. Migrations `20261230110101_master_r
 - **B7** : une action du Marketing ne naît jamais en retard (`lib/marketing/actions/born.ts`) ; les dates en base ne changent pas.
 - Tests SQL déjà cassés en local avant ce lot, à remettre d'aplomb : ceux qui créent la fiche Réseau d'un artiste
   (`network_artist_taken`, créée d'office depuis le 17/12) ; `master-listen` est corrigé.
-- **D1** (découpage du budget) : proto montré à Sacha, rien de codé. **D3**, **D4** : protos à faire.
+- **D1** (découpage du budget) : codé le 01/01/2027 (voir plus bas). **D3**, **D4** : protos à faire.
+
+## Listes d'artistes, de sessions et de deals ; barre d'outils des listes (31/12/2026, branche `pre-prod`)
+
+Origine : audit des pages liste demandé par Sacha, puis proto « Comme le Réseau » retenu. Migration
+`20261231120101_record_lists.sql` (**à pousser en pré-prod et en prod avec le code**).
+- Artistes, Sessions studio et Deals s'ouvrent sur des dossiers : listes à la main, puis projets ou ingés son.
+- Filtres : une icône, au même endroit partout ; nouveaux filtres sur les Sessions (ingé son, artiste, projet, studio).
+- « Grouper » (Sessions) et « Sélections » (Artistes) retirés ; les sélections existantes deviennent des listes partagées.
+- Réseau : page d'une liste en pleine largeur, suivi à gauche ; « Ajouter des personnes » se coche puis se valide.
+- Tests SQL : `record-lists` (27).
 
 ## La Fiche d'un contenu en formulaire (31/12/2026, branche `pre-prod`)
 
@@ -5074,6 +5084,7 @@ Suite de la Fiche en formulaire (oui de Sacha). Sans migration.
   équipe une fois, avec ses personnes, ce qu'elle reçoit et ses consignes ; une personne se choisit sur la ligne du poste,
   « Transmettre les N briefs » d'un geste. Migration `20270101190101_change_production_holder.sql` (**à pousser en pré-prod et
   en prod avec le code**), tests dans `production-preparation.test.sql`.
+
 - **Les derniers formulaires** (proto « Les derniers formulaires » validé le 01/01, cinq pages sur six) : vue « ISRC et ISWC »
   des Titres d'un collectif (saisie à la suite ou liste collée) ; ISRC, ISWC et ℗ écrits sur leur ligne dans la fiche d'un
   titre ; lien d'une plateforme toujours dans son champ ; chiffres du Bilan notés sur leur ligne ; statut, contact et note
@@ -5081,3 +5092,73 @@ Suite de la Fiche en formulaire (oui de Sacha). Sans migration.
 - **Montage à un seul monteur** (proto « La page Montage » validé le 02/01) : envoyer le lien au monteur ou déposer la vidéo
   soi-même, la regarder, valider ou demander des corrections ; plus d'étapes à programmer. La page du monteur reçoit le Brief et
   les références. Migration `20270102130101_montage_editor_page.sql` (**à pousser en pré-prod et en prod avec le code**).
+
+## Test PDS Mic : les dix blocages corrigés (01/01/2027, branche `pre-prod`)
+
+Origine : `ux-tests/2027-01-01-pds-mic/rapport.md` (C1 à C10). Migrations `20270101200101_participation_deal_negotiator.sql` et
+`20270101210101_pds_mic_blockers.sql` (**à pousser en pré-prod et en prod avec le code**).
+- **Calendrier** : s'ouvre de nouveau (`weekHrefs`, des adresses et non une fonction, vers un composant client).
+- **Deals** : droits d'auteur gardés sans éditeur (« À confirmer ») ; un compte rendu en échec ne bloque plus ni l'envoi ni la
+  validation ; un invité ajouté reprend le négociateur des autres deals du projet.
+- **Contrat d'un invité** : modèle de la direction, puis de titre, puis de projet (`guest-order.ts`), jamais d'abord celui d'un artiste
+  signé ; rémunération pré-remplie ; « Absents de ce modèle : … » avant l'envoi.
+- **Master** : Brief, mix et mastering partent avec les titres prêts, les autres suivent ; l'ingénieur ne se verrouille plus pour tout
+  le projet (`round-lock.ts`).
+- **SACEM** : version à signer refusée (écran et SQL) avec un titre provisoire ou une part sans ayant droit ; brouillon possible. Seul un
+  titre « Instrumental » se passe d'auteur. **Distribution** : un invité sans contrat, même en négociation, bloque la sortie.
+- À faire : créditer PDS en principal sur un son rattaché après la création (Ibé, 18/11). À voir avec l'avocat : termes absents du modèle « Contrat d'artiste invité » (part du master, droits d'auteur).
+
+## Vue d'ensemble d'un projet allégée (01/01/2027, branche `pre-prod`)
+
+Retour de Sacha (« me paraît chargée »). `FramingDeliverable` supprimé ; encadrés de contrats non signés sans rangée de
+boutons (`ContractGapsCallout`, `ShootContractNotice` : chaque nom ouvre son contrat) ; titres à nommer en une bande ; récap
+« Artistes » retiré de la Vue d'ensemble d'un collectif (il reste dans Titres et sur la page d'un titre). Sans migration.
+
+## Découper le budget d'un projet (01/01/2027, branche `pre-prod`)
+
+Origine : `docs/reunions/2026-12-21-ibe.md`, D1, et la feuille d'Ibé. Migration `20270101220101_project_budget_breakdown.sql`
+(**à pousser en pré-prod et en prod avec le code**). Détail : `docs/ARCHITECTURE.md` « Découpage du budget d'un projet ».
+- Le Budget d'un projet est un tableau écrit sur place : catégories, lignes, détail, état, montant TTC, totaux en bas.
+- « Partir du modèle » pose les lignes de la feuille d'Ibé à 0 € ; « Partir de zéro » crée une première catégorie.
+- Envoi à la direction (notification, Travail, Validations), qui valide ou demande une modification.
+- Le même découpage se lit dans Finance › Budgets › le projet.
+- Retirés : les quatre tuiles (`BudgetSummary`) et « Par poste » (`BudgetByFamily`) du Budget d'un projet.
+- Écartés pour rester simple : colonnes prix unitaire et quantité (le détail les dit), reprendre un projet passé (dans le proto).
+
+## Lot « Créer un collectif par son format » (02/01/2027)
+
+Types affichés (Musical ouvert, Contenu et Événement « Bientôt »), case dessous, un seul « Format », sons déjà prêts d'un PDS Mic, date du tournage, formulaire sans phrases
+d'explication, crédit au rattachement d'un titre. Migration `20270102100101_collective_creation_format.sql`
+(**à pousser en pré-prod et en prod avec le code**), pgTAP `collective-creation-format.test.sql`.
+
+## Parcours et design du test PDS Mic (02/01/2027, branche `pre-prod`)
+
+Origine : `ux-tests/2027-01-01-pds-mic/rapport.md` § 2 et 3, accord de Sacha du 02/01. Comparaison avant / après :
+`ux-tests/2027-01-01-pds-mic/avant-apres/`. Migrations (**à pousser en pré-prod et en prod avec le code**) : `20270102100101` (création d'un
+collectif), `20270102110101` et `20270102160101` (noms des titres provisoires), `20270102120101` (justifications du Master facultatives),
+`20270102150101` (direction créative d'office),
+`20270102170101` (accord confirmé = invité confirmé et crédité en featuring).
+- **Titres et deals** : « Ajouter un invité » en deux clics, un seul état (celui du deal), un seul nom par titre, Projet sur « Nouveau deal »
+  (direction et responsable ; pas le business manager, ses droits ne changent pas), retards visibles.
+- **Cadrage, Juridique, Master** : « Passer » passe vraiment, Master dans le plan dès qu'il y a des titres, auteurs repris des fiches, une
+  seule confirmation sur le bulletin SACEM, « Qui fait quoi » dans « … » sur tous les modules.
+- **Marketing, Distribution** : la direction créative choisie à la création commence sans attendre, réglages communs des sorties, ISRC, UPC
+  et pochette dans la ligne, un seul compte de ce qui manque.
+- **En direct** : une fenêtre ouverte ne se ferme plus quand un collègue modifie le projet (`ProjectLive`).
+- À décider : une case « Je n'ai pas d'éditeur » sur la fiche de renseignements.
+
+## Bulletin SACEM sur une page (02/01/2027, proto V2 validé par Sacha)
+
+Migration `20270102180101_sacem_bulletin_page.sql` (**à pousser en pré-prod et en prod avec le code**), pgTAP `legal-formalities.test.sql`
+(57), `scripts/phono-lines.test.mjs`. Détail : `docs/ARCHITECTURE.md` « Bulletin SACEM sur une page ».
+- À remplir : ce qui manque d'abord et compté, les participants et leurs parts en une liste, l'œuvre corrigée sur place, une confirmation.
+- Généré : un seul bouton (ce qui reste à faire), les PDF en liens, signatures et parts dans la même liste.
+- Nouveau : date du dépôt à la main, œuvre préexistante déclarée depuis le bulletin.
+- Retirés : cadres par participant, parts par catégorie, cartes de lien sous le bulletin, « Marquer en traitement » en bouton.
+
+## Planning de tout le projet (02/01/2027, branche `pre-prod`)
+
+Proto validé par Sacha le 02/01 (« les catégories deals, contrats, etc. »). « Planning » revient dans le menu du projet, sous Pilotage : la
+Planche du Marketing avec une ligne par catégorie (Deals, Contrats, Sons et master, SACEM, Marketing, Distribution), tournage et sortie
+marqués, « n sur m » et retards comptés par le code, panneau des personnes concernées. Dates réelles seulement ; une action du Marketing
+déplacée ici l'est aussi là-bas. Sans migration. Aussi ce jour : « Avant l'envoi » du dossier de livraison (à compléter / à vérifier).

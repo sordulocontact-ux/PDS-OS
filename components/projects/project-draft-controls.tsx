@@ -55,7 +55,7 @@ export function ProjectDraftControls({
           status === "error" ? "text-error" : "text-muted-foreground",
         )}
       >
-        {t[status]}
+        {status === "idle" ? null : t[status]}
       </p>
       {draftId && (
         <>

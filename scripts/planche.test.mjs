@@ -9,6 +9,7 @@ import {
   BOARD_PAD,
   dayAt,
   geometry,
+  markerRows,
   axisDragPx,
   defaultPx,
   fromForDay,
@@ -62,11 +63,17 @@ test("a drag on the axis: to the right enlarges, to the left shrinks, within bou
   assert.equal(axisDragPx(16, 5000), ZOOM_MAX);
   assert.equal(axisDragPx(16, -5000), ZOOM_MIN);
   // Continuous: two half drags make one whole.
-  assert.ok(Math.abs(axisDragPx(axisDragPx(16, 60), 60) - axisDragPx(16, 120)) < 1e-9);
+  assert.ok(
+    Math.abs(axisDragPx(axisDragPx(16, 60), 60) - axisDragPx(16, 120)) < 1e-9,
+  );
 });
 
 test("the day pressed on the axis stays under the pointer as the scale changes", () => {
-  for (const [px, at] of [[44, 300], [30, 700], [20, 500]]) {
+  for (const [px, at] of [
+    [44, 300],
+    [30, 700],
+    [20, 500],
+  ]) {
     const day = -12.4;
     const g = geometry([], 800, px, fromForDay(px, day, at));
     const scroll = scrollFor(g, day, at);
@@ -175,4 +182,16 @@ test("the view in the address: ?vue=liste or ?vue=planning, else the default", a
   assert.equal(boardViewOf(undefined), null);
   assert.equal(boardViewOf("tableau"), null);
   assert.equal(viewParam("list"), "liste");
+});
+
+test("names above the lanes never cover each other", () => {
+  const at = (x) => ({ x, label: "Sortie · 05/02" });
+  assert.deepEqual(markerRows([at(100), at(110), at(120)]), [0, 1, 2]);
+  assert.deepEqual(markerRows([at(100), at(400)]), [0, 0]);
+});
+
+test("the axis runs on until the last card starting on its day fits", () => {
+  const cards = { width: 188, row: 56, lastStart: 30 };
+  const g = geometry([-7, 30], 1000, null, null, false, cards);
+  assert.ok(xOf(30, g) + 188 <= g.width);
 });

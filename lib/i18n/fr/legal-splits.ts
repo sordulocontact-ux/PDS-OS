@@ -1,6 +1,8 @@
 // Répartitions confirmées (ticket Juridique 04): the project's page that
 // prepares a title's split and follows the answers, and the public page a
 // contributor answers from.
+import { de } from "@/lib/utils/french";
+
 export const legalSplits = {
   roles: {
     author: "Paroles",
@@ -92,7 +94,7 @@ export const legalSplits = {
     coeditionOff: "Retirer la coédition de PDS Éditions",
     removeHolder: "Retirer de la répartition",
     actions: (name: string) => `Actions pour ${name}`,
-    shareLabel: (name: string) => `Part de ${name}`,
+    shareLabel: (name: string) => `Part ${de(name)}`,
     sharePlaceholder: "Part",
     totalLabel: "Total",
     totalRest: (value: string) => `Reste ${value} à répartir`,
@@ -107,6 +109,7 @@ export const legalSplits = {
         `Sa fiche : « ${name} » · contrat d'édition prévu au plan d'action`,
       planned: "Plan d'action · contrat d'édition prévu avec PDS",
       none: (reason: string) => `Plan d'action · « ${reason} »`,
+      ficheNone: "Sa fiche : pas d'éditeur",
     },
     represents: (names: string[]) =>
       `Éditeur · représente ${names.join(" et ")}`,
@@ -131,7 +134,7 @@ export const legalSplits = {
       "Choisissez la personne dans le Réseau, ou gardez seulement son nom.",
     roleMissing: "Indiquez ce qu'il ou elle a créé.",
     musicMissing: "Ajoutez qui a composé la musique.",
-    modeMissing: "Dites qui édite sa part : PDS OS ne le devine pas.",
+    modeMissing: "Choisissez qui édite sa part.",
     publisherMissing:
       "Choisissez son éditeur dans le Réseau : PDS OS ne le choisit pas à votre place.",
     shareMissing: (name: string, publisher: boolean) =>
@@ -163,12 +166,12 @@ export const legalSplits = {
   fix: {
     addEmail: "Ajouter son e-mail",
     addEmailTitle: "Ajouter son e-mail",
-    email: (name: string) => `E-mail de ${name}`,
+    email: (name: string) => `E-mail ${de(name)}`,
     addEmailSubmit: "Ajouter",
     emailAdded: "Adresse ajoutée à sa fiche",
     choose: "Choisir sa fiche",
     chooseTitle: "Choisir sa fiche",
-    card: (name: string) => `Fiche de ${name}`,
+    card: (name: string) => `Fiche ${de(name)}`,
     chooseSubmit: "Choisir",
     chosen: "Fiche choisie",
     errors: {

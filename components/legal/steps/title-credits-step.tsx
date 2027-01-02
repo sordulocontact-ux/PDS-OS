@@ -1,13 +1,17 @@
 import { notFound, redirect } from "next/navigation";
 
 import { LegalStepFrame } from "@/components/legal/legal-step-frame";
+import { DeclaredCreators } from "@/components/legal/steps/declared-creators";
 import { TitleCreditsAdd } from "@/components/legal/steps/title-credits-add";
 import { buttonVariants, ButtonRoll } from "@/components/ui/button";
 import { ViewLink } from "@/components/ui/view-link";
 import { routes } from "@/lib/auth/redirects";
 import { legalDemarches } from "@/lib/i18n/fr/legal-demarches";
+import { readInventoryRows } from "@/lib/legal/inventory-rows";
 import { scopeEntryHref } from "@/lib/legal/points";
+import { loadDeclared } from "@/lib/legal/splits/declared";
 import { legalTitleLayout } from "@/lib/legal/title-layout";
+import { getProject } from "@/lib/projects/queries";
 import { loadProjectTitles } from "@/lib/projects/titles";
 import {
   legalTitleCreditsHref,
@@ -53,13 +57,27 @@ export async function TitleCreditsStep({
     return (
       <LegalStepFrame projectId={projectId} stepKey={key} titre={titleId} />
     );
+  const project = await getProject(projectId);
+  const rows = await readInventoryRows(
+    projectId,
+    project?.masters ?? [],
+    false,
+  );
+  const declared =
+    (await loadDeclared(projectId, rows)).byTitle.get(title.master.id) ?? [];
   // What is expected, then the credits with the way back to this step
   // (audit du 29/11/2026: the button left the project without either).
   return (
     <LegalStepFrame projectId={projectId} stepKey={key} titre={titleId}>
       <p>{fr.legalDemarches.titleCredits.expected(scope.label)}</p>
+      {declared.length > 0 && (
+        <DeclaredCreators masterId={title.master.id} people={declared} />
+      )}
       <div className="flex flex-wrap items-center gap-2">
-        <TitleCreditsAdd projectId={projectId} masterId={title.master.id} />
+        <TitleCreditsAdd
+          masterId={title.master.id}
+          secondary={declared.length > 0}
+        />
         <ViewLink
           href={withReturn(
             routes.masterCredits(title.master.id),

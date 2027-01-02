@@ -20,6 +20,9 @@ export type ProjectContracts =
   | { state: "unavailable" }
   // Its legal plan is not confirmed yet: its contracts are not planned.
   | { state: "unplanned" }
+  // Confirmed, no agreement to draft yet: a collective's are born of its
+  // deals.
+  | { state: "none"; collective: boolean }
   | {
       state: "ready";
       rows: AgreementRow[];
@@ -48,8 +51,9 @@ export async function loadProjectContracts(
   if (!project || project.stages.length === 0) return { state: "unavailable" };
   const { plan, agreements, clearances, templateRequests, direction } =
     await legalJourneyContext(id.data);
-  if (plan.state === "needs_confirmation" || agreements.rows.length === 0)
-    return { state: "unplanned" };
+  if (plan.state === "needs_confirmation") return { state: "unplanned" };
+  if (agreements.rows.length === 0)
+    return { state: "none", collective: project.collective };
   return {
     state: "ready",
     rows: agreements.rows,

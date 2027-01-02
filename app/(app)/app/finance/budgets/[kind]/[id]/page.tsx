@@ -1,6 +1,8 @@
 import { notFound } from "next/navigation";
 
 import { FormMessage } from "@/components/auth/form-message";
+import { breakdownState } from "@/components/budget/breakdown/breakdown-status";
+import { ProjectBreakdown } from "@/components/budget/breakdown/project-breakdown";
 import {
   AddEnvelopeSpendButton,
   EnvelopeMenu,
@@ -12,11 +14,17 @@ import { PostPie } from "@/components/finance/post-pie";
 import { PostsTable } from "@/components/finance/posts-table";
 import { SpendsTable } from "@/components/finance/spends-table";
 import { EmptyNote } from "@/components/shell/empty-state";
+import { buttonVariants } from "@/components/ui/button";
 import { MetricCard } from "@/components/ui/metric-card";
 import { SegmentedLinks } from "@/components/ui/segmented-control";
+import { StatusBadge } from "@/components/ui/status-badge";
+import { ViewLink } from "@/components/ui/view-link";
 import { can } from "@/lib/auth/access";
 import { requirePermission } from "@/lib/auth/dal";
 import { routes } from "@/lib/auth/redirects";
+import { loadBreakdown } from "@/lib/budget/breakdown-queries";
+import { loadBudget } from "@/lib/budget/queries";
+import { budgetBreakdown } from "@/lib/i18n/fr/budget-breakdown";
 import { partNamesOf } from "@/lib/finance/budget-envelope";
 import { loadBudgetParts } from "@/lib/finance/budget-envelope-queries";
 import { loadBudgets } from "@/lib/finance/budget-queries";
@@ -66,7 +74,7 @@ export default async function FinanceEnvelopePage({
   searchParams,
 }: PageProps<"/app/finance/budgets/[kind]/[id]">) {
   const today = parisPlace(new Date()).day;
-  const [access, { kind: slug, id }, query, data, treasury, cut] =
+  const [access, { kind: slug, id }, query, data, treasury, cut, project] =
     await allInOrder([
       requirePermission("read_finance"),
       params,
@@ -78,6 +86,12 @@ export default async function FinanceEnvelopePage({
         const k = kindOfSlug(p.kind);
         return k ? loadBudgetParts(k, p.id) : null;
       }),
+      // A project's budget, as its owner cuts it (Ibé, 21/12/2026).
+      params.then((p) =>
+        kindOfSlug(p.kind) === "project"
+          ? Promise.all([loadBreakdown(p.id), loadBudget(p.id)])
+          : null,
+      ),
     ]);
   const kind = kindOfSlug(slug);
   const envelope = data.envelopes.find((e) => e.kind === kind && e.id === id);
@@ -100,6 +114,13 @@ export default async function FinanceEnvelopePage({
   // A spend is added to a project's budget by the Finance too (24/11/2026).
   const canAddSpend = canImport || (kind === "project" && canManage);
   const share = envelope.pdsShareBp;
+  // Cut by the project's owner: read here as on the project's Budget. Parts
+  // with an amount are the Finance's own sub-budgets, kept as they are.
+  const breakdown =
+    project && parts.length > 0 && parts.every((p) => p.amountCents === 0)
+      ? { ...project[0], lines: project[1].lines }
+      : null;
+  const state = breakdown && breakdownState(breakdown.review, breakdown.lines);
 
   return (
     <FinanceFrame
@@ -149,10 +170,15 @@ export default async function FinanceEnvelopePage({
           .join(" · ")}
       </p>
       {data.error && <FormMessage kind="error">{t.loadError}</FormMessage>}
-      <div className="grid items-start gap-4 lg:grid-cols-[minmax(0,1.5fr)_minmax(0,1fr)]">
-        <EnvelopeFigures row={row} totals={totalsOf(lines)} />
-        <PostPie posts={posts} />
-      </div>
+      {/* A budget cut by its project says it all itself, incl. tax: figures
+          excl. tax above it gave another « Reste », and its lines were listed
+          twice (the parcours of 01/01/2027). */}
+      {!breakdown && (
+        <div className="grid items-start gap-4 lg:grid-cols-[minmax(0,1.5fr)_minmax(0,1fr)]">
+          <EnvelopeFigures row={row} totals={totalsOf(lines)} />
+          <PostPie posts={posts} />
+        </div>
+      )}
       {envelope.revisions.length > 0 && (
         <div className="grid items-start gap-4">
           <MetricCard
@@ -181,16 +207,46 @@ export default async function FinanceEnvelopePage({
           </MetricCard>
         </div>
       )}
-      <BudgetParts
-        kind={kind}
-        id={id}
-        budgetCents={envelope.currentCents}
-        parts={parts}
-        partOf={partOf}
-        spends={all}
-        canManage={canManage}
-      />
-      {all.length === 0 ? (
+      {breakdown ? (
+        <section className="flex flex-col gap-3">
+          <div className="flex flex-wrap items-center justify-between gap-3">
+            <div className="flex flex-wrap items-center gap-3">
+              <h3 className="text-body-lg font-medium">
+                {budgetBreakdown.finance.title}
+              </h3>
+              {state && (
+                <StatusBadge tone={state.tone}>{state.label}</StatusBadge>
+              )}
+            </div>
+            {can(access, "view_all_projects") && (
+              <ViewLink
+                href={routes.projectBudget(id)}
+                className={buttonVariants({ variant: "outline", size: "sm" })}
+              >
+                {budgetBreakdown.finance.open}
+              </ViewLink>
+            )}
+          </div>
+          <ProjectBreakdown
+            projectId={id}
+            budgetCents={envelope.currentCents}
+            parts={breakdown.parts}
+            lines={breakdown.lines}
+            review={breakdown.review}
+          />
+        </section>
+      ) : (
+        <BudgetParts
+          kind={kind}
+          id={id}
+          budgetCents={envelope.currentCents}
+          parts={parts}
+          partOf={partOf}
+          spends={all}
+          canManage={canManage}
+        />
+      )}
+      {breakdown ? null : all.length === 0 ? (
         <EmptyNote>{t.detail.noLines}</EmptyNote>
       ) : (
         <>

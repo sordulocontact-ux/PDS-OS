@@ -2,9 +2,7 @@
 // waivers (lot 12 of docs/pds-mic-plan.md, décision 6): preparing and
 // recording stay possible, warned; the shoot and the release are blocked
 // without the contract signed or a waiver of that scope.
-// « de » elides before a vowel: « Ouvrir le deal d'Iris Moon ».
-const de = (name: string) =>
-  /^[aeiouyàâéèêëîïôûüh]/i.test(name) ? `d'${name}` : `de ${name}`;
+import { de } from "@/lib/utils/french";
 
 export const participationWaivers = {
   scopes: { shoot: "Tournage", release: "Sortie" },
@@ -24,36 +22,41 @@ export const participationWaivers = {
     title: "Contrats de participation non signés",
     titleOf: (project: string) =>
       `Contrats de participation non signés · ${project}`,
-    both: (names: string) =>
-      `Tournage et sortie bloqués sans dérogation : ${names}.`,
-    shoot: (names: string) => `Tournage bloqué sans dérogation : ${names}.`,
-    release: (names: string) => `Sortie bloquée sans dérogation : ${names}.`,
-    body: "La préparation et l'enregistrement continuent. Faites signer les contrats, ou demandez à la direction une dérogation.",
-    // One way per missing contract (audit du 29/11/2026), on its title's
-    // Juridique.
+    // Followed by the names, each the way to its contract.
+    both: "Tournage et sortie bloqués sans dérogation :",
+    shoot: "Tournage bloqué sans dérogation :",
+    release: "Sortie bloquée sans dérogation :",
+    // What a name's link opens, for a screen reader.
     open: (artist: string) => `Contrat ${de(artist)}`,
-    openOn: (artist: string, title: string) =>
-      `Contrat ${de(artist)} · ${title}`,
     // Anyone without the Juridique: who answers for it.
     owner: (name: string) => `Le Juridique est suivi par ${name}.`,
   },
   // The shoot step.
   shoot: {
-    blocked: (names: string) =>
-      `Tournage bloqué : contrat non signé de ${names}, et aucune dérogation de tournage ouverte.`,
+    // Around the names, each the way to its contract ; `before` takes the
+    // first one, for « de » or « d' ».
+    blocked: {
+      before: (first: string) =>
+        `Tournage bloqué : contrat non signé ${de(first).slice(0, -first.length)}`,
+      after: ", et aucune dérogation de tournage ouverte.",
+    },
     how: (count: number) =>
       count > 1
         ? "Faites signer les contrats, ou demandez à la direction une dérogation de tournage pour chacun."
         : "Faites signer le contrat, ou demandez à la direction une dérogation de tournage.",
-    readiness: (names: string) =>
-      `Avant le tournage : contrat non signé de ${names}. « Prête pour tournage » reste possible, mais le tournage sera bloqué sans contrat signé ni dérogation de tournage.`,
+    readiness: {
+      before: (first: string) =>
+        `Avant le tournage : contrat non signé ${de(first).slice(0, -first.length)}`,
+      after:
+        ". « Prête pour tournage » reste possible, mais le tournage sera bloqué sans contrat signé ni dérogation de tournage.",
+    },
   },
   // Refusals of the database, the missing contracts named.
   refused: {
     shoot: (names: string) =>
-      `Tournage impossible : contrat non signé de ${names}, et aucune dérogation de tournage ouverte.`,
+      `Tournage impossible : contrat non signé ${de(names)}, et aucune dérogation de tournage ouverte.`,
     release: (names: string) =>
-      `Dépôt impossible : contrat non signé de ${names}, et aucune dérogation de sortie ouverte.`,
+      `Dépôt impossible : contrat non signé ${de(names)}, et aucune dérogation de sortie ouverte.`,
     someone: "une participation",
   },
   // The direction's gestures, in « Participations et contrats ».

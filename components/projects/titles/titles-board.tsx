@@ -57,6 +57,20 @@ export type {
 
 const fr = { projectTitles };
 
+/** The columns with nothing to say on any row, left out of the table. */
+function emptyColumns(rows: BoardRow[]): string[] {
+  const filled: Record<string, (row: BoardRow) => unknown> = {
+    contact: (r) => r.participation?.recap.contact?.name,
+    phone: (r) =>
+      r.participation?.recap.contact?.phone ??
+      r.participation?.recap.contact?.hidden,
+    rate: (r) => r.participation?.recap.accord?.rate,
+    beatmaker: (r) => r.title.recap.beatmakers.length,
+    note: (r) => r.participation?.recap.note,
+  };
+  return Object.keys(filled).filter((key) => !rows.some(filled[key]));
+}
+
 /**
  * « Titres » of a collective project, where it opens (Ibé 09/12/2026, D9:
  * « tous les titres alignés et où ça en est sur chaque point »), the team's
@@ -163,6 +177,11 @@ export function TitlesBoard({
     roles: variedRoles(recap),
     notes,
     today,
+    hidden: emptyColumns(rows),
+    onAttach:
+      canManage && Object.keys(masterOptions).length > 0
+        ? (row) => setTitleDialog({ titleId: row.title.id, dialog: "attach" })
+        : undefined,
   });
   const invitedOn = invitedOnOf(recap);
   // « Déplacer sur un son », for a guest on a title « à nommer ».

@@ -344,9 +344,8 @@ export const framingIntel = {
   },
   // The plan rests on a Brief the Cadrage no longer matches (PROJ-BUG-04).
   drift: {
-    body: (labels: string[]) =>
-      `Le plan s'appuie sur le Brief validé, qui ne correspond plus au Cadrage : ${labels.join(", ")}. Vérifiez le plan avant d'avancer.`,
-    open: "Voir le Brief",
+    body: "Le Brief a changé",
+    open: "Voir",
   },
   // Contradictions found by code before the Brief (PROJ-BUG-04).
   conflicts: {
@@ -428,7 +427,8 @@ export const framingIntel = {
         },
         artist_contract: {
           title: "Contrat d'artiste",
-          clauses: "Exclusivité, durée, territoire, redevances, avance, crédits.",
+          clauses:
+            "Exclusivité, durée, territoire, redevances, avance, crédits.",
         },
         other: {
           title: "Autre accord",

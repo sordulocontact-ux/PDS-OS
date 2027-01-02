@@ -4,7 +4,7 @@ import type {
   ActionRelease,
   MarketingAction,
 } from "@/lib/marketing/actions/types";
-import { costOf } from "@/lib/marketing/actions/types";
+import { actionName, costOf } from "@/lib/marketing/actions/types";
 import type { MarketingPlan } from "@/lib/marketing/plan/load";
 import { formatAmount } from "@/lib/utils/money";
 
@@ -39,6 +39,7 @@ export function BudgetBlock({
   const several = releases.length > 1;
   const rows = several
     ? releases.map((r) => ({
+        key: r.id ?? "project",
         label: r.name,
         cents: live
           .filter((a) => a.release.id === r.id)
@@ -46,7 +47,8 @@ export function BudgetBlock({
         quote: false,
       }))
     : live.map((a) => ({
-        label: a.name,
+        key: a.id,
+        label: actionName(a),
         cents: costOf(a),
         quote: a.quoteCents !== null,
       }));
@@ -70,7 +72,7 @@ export function BudgetBlock({
         .filter((r) => r.cents > 0)
         .map((r) => (
           <Row
-            key={r.label}
+            key={r.key}
             label={r.label}
             value={`${formatAmount(r.cents)}${r.quote ? `, ${t.page.quoteApproved}` : ""}`}
           />

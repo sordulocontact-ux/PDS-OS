@@ -19,7 +19,12 @@ import { getProject } from "@/lib/projects/queries";
 import { projectVersion } from "@/lib/projects/version-cache";
 
 import { loadProjectJourneys, readProjectJourneys } from "./project";
-import type { JourneyModuleKey, ProjectAction, ProjectJourneys } from "./types";
+import type {
+  ActionModuleKey,
+  JourneyModuleKey,
+  ProjectAction,
+  ProjectJourneys,
+} from "./types";
 
 // Four lines at most (proto « Projet complet »).
 const MAX = 4;
@@ -106,7 +111,8 @@ function only(
   all: ProjectJourneys,
   modules: readonly JourneyModuleKey[],
 ): ProjectJourneys {
-  const kept = (a: { module: JourneyModuleKey }) => modules.includes(a.module);
+  const kept = (a: { module: ActionModuleKey }) =>
+    modules.some((module) => module === a.module);
   return {
     journeys: all.journeys.filter(kept),
     mine: all.mine.filter(kept),

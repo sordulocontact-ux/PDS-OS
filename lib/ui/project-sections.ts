@@ -198,6 +198,12 @@ export function projectSections(
     // Pilotage (proto): Travail, the project's Calls (the second door to
     // them, like Travail; Sacha 05/11/2026), Validations, Activité, then the
     // Budget (ticket MKT-S1-15).
+    section(
+      "planning",
+      t.planning,
+      routes.projectPlanning(projectId),
+      "steering",
+    ),
     section("work", t.work, routes.projectWork(projectId), "steering"),
     // The Notes (calls and written notes); lit too on a call's pages, which
     // stay under /calls/<id>.
@@ -236,7 +242,6 @@ export function projectSections(
     ...(
       [
         ["team", t.team, routes.projectTeam(projectId)],
-        ["planning", t.planning, routes.projectPlanning(projectId)],
         ["deliverables", t.deliverables, routes.projectDeliverables(projectId)],
         ["files", t.files, routes.projectFiles(projectId)],
       ] as const

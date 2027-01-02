@@ -21,5 +21,10 @@ export function briefDrift(k: FramingKnowledge): BriefChange[] {
   // the lines of the Brief form)
   // a comparison would report the code's change, not the project's.
   if (!stored || stored.schema === 1) return [];
-  return briefChanges(stored, buildBriefSnapshot(k));
+  const changes = briefChanges(stored, buildBriefSnapshot(k));
+  // A collective grows by its guests and their titles: never a gap with the
+  // Brief (02/01/2027).
+  return k.project.collective
+    ? changes.filter((c) => c.field !== "titles")
+    : changes;
 }

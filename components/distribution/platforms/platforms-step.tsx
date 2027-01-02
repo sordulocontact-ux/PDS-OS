@@ -15,9 +15,7 @@ import type { DistributionContext } from "@/lib/distribution/journey-context";
 import { platformLabel } from "@/lib/distribution/platforms";
 import { distribution } from "@/lib/i18n/fr/distribution";
 import { distributionJourney } from "@/lib/i18n/fr/distribution-journey";
-import {
-  distributionStepHref,
-} from "@/lib/ui/distribution-steps";
+import { distributionStepHref } from "@/lib/ui/distribution-steps";
 import { formatShortDay, formatShortInstant } from "@/lib/utils/day";
 
 const fr = { distribution, distributionJourney };
@@ -68,7 +66,10 @@ export function PlatformsStep({ ctx }: { ctx: DistributionContext }) {
         : null,
       seen:
         x.verification === "verified" && x.observedOn
-          ? t.seenLine(formatShortDay(x.observedOn, { bare: true }), x.territory)
+          ? t.seenLine(
+              formatShortDay(x.observedOn, { bare: true }),
+              x.territory,
+            )
           : null,
       proof: x.proof
         ? { label: t.proofLabel(x.proof.name), href: x.proof.href }
@@ -94,7 +95,8 @@ export function PlatformsStep({ ctx }: { ctx: DistributionContext }) {
         <span className="flex flex-wrap items-center gap-x-2 gap-y-0.5">
           <span>{t.availability}</span>
           <span className="text-[color:var(--text-secondary)]">
-            {p.availabilityStates[view.availability.state]} · {t.count(view.availability.verified)}
+            {p.availabilityStates[view.availability.state]} ·{" "}
+            {t.count(view.availability.verified)}
           </span>
           <FactSourceHint
             label={t.summary(
@@ -109,7 +111,9 @@ export function PlatformsStep({ ctx }: { ctx: DistributionContext }) {
             )}
           />
         </span>
-        {mine && view.canEdit && !declared && <DeclareAvailability projectId={ctx.project.id} />}
+        {mine && view.canEdit && !declared && (
+          <DeclareAvailability projectId={ctx.project.id} />
+        )}
       </div>
       {/* The detection only helps: a person pastes the links (D-B4). */}
       {step?.status === "waiting" && (

@@ -84,20 +84,19 @@ export const legalDemarches = {
     open: "Ouvrir les crédits du titre",
     // The credit added here, in a dialog, without leaving the Juridique.
     add: "Ajouter un compositeur ou un auteur",
+    // Declared on their fiche, credited in one click.
+    confirm: "Confirmer",
+    confirmOf: (name: string) => `Confirmer ${name}`,
+    ipi: (ipi: string) => `IPI ${ipi}`,
+    failed: (name: string) => `${name} n'a pas été ajouté.`,
     expected: (title: string) =>
       `Ajoutez au moins un compositeur, un auteur ou un arrangeur de « ${title} ».`,
   },
   // Its split and SACEM declaration, not in the plan launched before it: a
-  // step of its own, on its title (audit du 29/11/2026).
+  // step of its own, on its title, added without a gesture.
   titlePlan: {
     title: "Ajouter au plan",
     summary: "Sa répartition et sa déclaration SACEM",
-    expected: (title: string) =>
-      `Ces démarches de « ${title} » ne sont pas encore dans le plan d'action :`,
-    others: (count: number) =>
-      count > 1
-        ? `Les ${count} autres nouvelles actions du projet sont ajoutées en même temps.`
-        : "L'autre nouvelle action du projet est ajoutée en même temps.",
   },
   // The contracts a collective's title needs (Ibé, 18/11/2026, § 3.4): one
   // step in the title's group, a reminder in the Plan d'action.
@@ -589,7 +588,7 @@ export const legalDemarches = {
     leadRole: "Artiste principal",
     leadAdd: "Ajouter son contrat au plan",
     leadToNetwork: "À ajouter au Réseau",
-    leadAdded: (name: string) => `Contrat de ${name} ajouté au plan`,
+    leadAdded: (name: string) => `Contrat ${de(name)} ajouté au plan`,
     leadFailed: "Le contrat n'a pas pu être ajouté. Réessayez.",
     // A person who works on the project without a credit (studio, lawyer).
     addPerson: "Ajouter une personne",

@@ -7,7 +7,7 @@
 -- release lock of lot 12 holds for a title's release and the compilation.
 -- Run with `supabase test db`.
 begin;
-select plan(30);
+select plan(31);
 
 -- Fixtures ------------------------------------------------------------------
 create function pg_temp.new_user(p_email text) returns uuid language plpgsql as $$
@@ -211,6 +211,10 @@ select is((select count(*)::int from public.project_title_events
   3, 'each change is in the collective''s journal');
 
 -- A title's release delivered: « compilation » would take it away.
+-- Its guests left: one still in negotiation would hold the release (01/01/2027).
+update public.title_participations set status = 'withdrawn'
+ where (title_id = pg_temp.id_of('c_both_t2') or project_id = pg_temp.id_of('c_compil'))
+   and status in ('proposed', 'invited');
 select pg_temp.deliver('c_both_t2');
 select pg_temp.act_as(pg_temp.id_of('owner'));
 select throws_ok($$ select public.set_collective_release_mode(pg_temp.id_of('c_both'), 'compilation') $$,
@@ -237,8 +241,11 @@ select public.set_title_participation_status(pg_temp.id_of('p_lou'), 'confirmed'
 reset role;
 select throws_like($$ select pg_temp.deliver('c_singles_t2') $$,
   '%contract_missing%', 'a title''s release with a contract not signed is not delivered');
+select throws_like($$ select pg_temp.deliver('c_singles_t1') $$,
+  '%contract_missing%', 'a guest still in negotiation holds its release too (01/01/2027)');
+update public.title_participations set status = 'withdrawn' where title_id = pg_temp.id_of('c_singles_t1');
 select lives_ok($$ select pg_temp.deliver('c_singles_t1') $$,
-  'another title''s release is (its title has no confirmed participation)');
+  'another title''s release is (no guest left on its title)');
 select pg_temp.act_as(pg_temp.id_of('director'));
 select public.grant_participation_waiver(pg_temp.id_of('p_lou'), 'release', 'Sortie calée', current_date + 7);
 reset role;

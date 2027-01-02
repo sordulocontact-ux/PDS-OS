@@ -110,6 +110,9 @@ export type BudgetLine = {
   dueOn: string | null;
   rebillable: boolean;
   validatorId: string | null;
+  // The part of its budget it is filed in: a project's category
+  // (lib/budget/breakdown.ts), a sub-budget elsewhere.
+  partId: string | null;
 };
 
 export type BudgetLever = { id: string; label: string };
@@ -199,46 +202,6 @@ export function budgetTotals(
       real: rest(realCents),
     },
   };
-}
-
-/** What one poste adds up to (« Par poste », retour du 09/11/2026). */
-export type BudgetFamilyTotal = {
-  // Null: the lines with no poste chosen.
-  family: BudgetFamily | null;
-  count: number;
-  // Every line, whatever its state: the forecast of the poste.
-  totalCents: number;
-  // Of which not engaged yet (estimated or quoted).
-  pendingCents: number;
-};
-
-/** The postes the project's lines use, the costliest first, the lines
- * without one last; computed by code, never by PO. */
-export function budgetFamilyTotals(
-  lines: Pick<BudgetLine, "amountCents" | "status" | "family">[],
-): BudgetFamilyTotal[] {
-  const totals = new Map<BudgetFamily | null, BudgetFamilyTotal>();
-  for (const line of lines) {
-    const row = totals.get(line.family) ?? {
-      family: line.family,
-      count: 0,
-      totalCents: 0,
-      pendingCents: 0,
-    };
-    row.count += 1;
-    row.totalCents += line.amountCents;
-    if (line.status === "planned" || line.status === "proposed")
-      row.pendingCents += line.amountCents;
-    totals.set(line.family, row);
-  }
-  const order = (family: BudgetFamily | null) =>
-    family === null ? BUDGET_FAMILIES.length : BUDGET_FAMILIES.indexOf(family);
-  return [...totals.values()].sort(
-    (a, b) =>
-      Number(a.family === null) - Number(b.family === null) ||
-      b.totalCents - a.totalCents ||
-      order(a.family) - order(b.family),
-  );
 }
 
 // The poste and the lever a label suggests (lib/budget/suggest.ts), kept

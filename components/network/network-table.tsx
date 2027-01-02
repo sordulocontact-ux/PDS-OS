@@ -103,7 +103,11 @@ export function NetworkTable({
         {withSelection && <SelectAllHead label={selection.all} />}
         {/* One fact a column (after Accordee, Sacha 24/11/2026); no column
             takes the rest: the width is shared evenly (Sacha, 29/10). */}
-        <DataTableHead icon="contact">{t.columns.name}</DataTableHead>
+        {/* One width whatever the rows (Sacha, 31/12/2026: « les colonnes se
+            resserrent » from one view to the next). */}
+        <DataTableHead icon="contact" className="min-w-60">
+          {t.columns.name}
+        </DataTableHead>
         <DataTableHead icon="organization" hideBelow="md">
           {t.columns.organization}
         </DataTableHead>

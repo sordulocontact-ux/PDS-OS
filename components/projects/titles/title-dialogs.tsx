@@ -14,6 +14,7 @@ import { FormDialog } from "@/components/ui/form-dialog";
 import { ReasonForm } from "@/components/ui/reason-form";
 import { dialogs } from "@/lib/i18n/fr/dialogs";
 import { projectTitles } from "@/lib/i18n/fr/project-titles";
+import { isActiveParticipation } from "@/lib/projects/participation-rules";
 import { abandonProjectTitle } from "@/lib/projects/title-actions";
 import type { RecapTitle } from "@/lib/projects/recap-rules";
 
@@ -116,6 +117,12 @@ export function TitleDialogs({
             projectId={projectId}
             titleId={title.id}
             masterOptions={masterOptions}
+            first={{
+              artistIds: title.participations
+                .filter((p) => isActiveParticipation(p.status))
+                .map((p) => p.artist.id),
+              credits: artists.credits ?? {},
+            }}
             onDone={close}
           />
         </FormDialog>

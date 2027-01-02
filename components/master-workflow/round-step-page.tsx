@@ -98,7 +98,11 @@ export async function RoundStepPage({
         <RoundStep
           round={round}
           viewerIsOwner={owner}
-          projectTitle={packageSubject(project, round.view.titles)}
+          // The titles the package takes: those whose file is there.
+          projectTitle={packageSubject(
+            project,
+            round.view.titles.filter((title) => title.source),
+          )}
           leadIds={new Set(versions.map((v) => v.id))}
           threadInLead={answer}
           closedInLead={closed}

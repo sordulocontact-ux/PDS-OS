@@ -11,8 +11,8 @@ import { treasury } from "@/lib/i18n/fr/treasury";
 const t = treasury.incomes;
 
 /**
- * Finance › Entrées as Dépenses' page: the search on the left, the views
- * and the « + » on the right (set by the page), then the table; the search
+ * Finance › Entrées as Dépenses' page: the views and the search on the
+ * left, the « + » on the right (set by the page), then the table; the search
  * runs on the invoice, its label, the client and its project or artist.
  */
 export function IncomesList({
@@ -22,7 +22,8 @@ export function IncomesList({
   canManage,
   organizationId,
   ownerId,
-  filters,
+  views,
+  action,
   empty,
 }: {
   incomes: Income[];
@@ -31,7 +32,8 @@ export function IncomesList({
   canManage: boolean;
   organizationId: string;
   ownerId: string | null;
-  filters: ReactNode;
+  views: ReactNode;
+  action?: ReactNode;
   empty: ReactNode;
 }) {
   const name = new Map(targets.map((x) => [x.id, x.name]));
@@ -49,7 +51,8 @@ export function IncomesList({
       label={t.searchLabel}
       placeholder={t.search}
       noResult={t.noResult}
-      filters={filters}
+      views={views}
+      action={action}
       empty={empty}
     >
       {(visible) => (

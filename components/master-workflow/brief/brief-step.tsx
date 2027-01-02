@@ -103,6 +103,7 @@ export function BriefStep({
     canEdit,
     peopleEditor: view.peopleEditor,
     validatedRounds: view.validatedRounds,
+    engineersNeeded: view.engineersNeeded,
     canSeeBudget: view.canSeeBudget,
     brief: view.brief,
     engineers: view.engineers,

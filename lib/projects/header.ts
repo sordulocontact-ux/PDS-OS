@@ -9,6 +9,7 @@ import {
   canEditProject,
   canSeeProjectBudget,
 } from "@/lib/projects/edit-access";
+import { isReleaseDated } from "@/lib/projects/labels";
 import { getProject } from "@/lib/projects/queries";
 import { distributionSteps } from "@/lib/ui/distribution-steps";
 import { masterSteps } from "@/lib/ui/master-steps";
@@ -75,10 +76,7 @@ export const projectHeaderData = trackedCache(
     if (release)
       facts.push({
         key: "release",
-        label:
-          project.type === "music_release"
-            ? t.release
-            : fr.shell.projectDate.other,
+        label: isReleaseDated(project) ? t.release : fr.shell.projectDate.other,
         value: formatDay(release),
       });
     return {

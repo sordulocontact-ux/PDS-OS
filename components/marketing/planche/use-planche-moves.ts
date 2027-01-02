@@ -27,11 +27,14 @@ export function usePlancheMoves({
   lanes,
   write,
   quiet,
+  sayMove,
 }: {
   base: BoardItem[];
   lanes: BoardLane[];
   write: (item: BoardItem, to: BoardMove) => Promise<WriteResult>;
   quiet?: (item: BoardItem) => boolean;
+  // A board that says days in its own words (the project's Planning).
+  sayMove?: (item: BoardItem, to: BoardMove) => string;
 }) {
   const [items, shift] = useOptimistic(
     base,
@@ -92,15 +95,17 @@ export function usePlancheMoves({
       const span = item.timing === "period" ? spanOf(to) : null;
       const when = span ? t.spanned(span) : whenOf(to);
       const other = to.lane !== from.lane ? laneOf(to.lane)?.name : null;
-      const said = span
-        ? other
-          ? t.spannedFor(span, other)
-          : t.spanned(span)
-        : when
+      const said = sayMove
+        ? sayMove(item, to)
+        : span
           ? other
-            ? t.movedFor(when, other)
-            : t.moved(when)
-          : t.toTray;
+            ? t.spannedFor(span, other)
+            : t.spanned(span)
+          : when
+            ? other
+              ? t.movedFor(when, other)
+              : t.moved(when)
+            : t.toTray;
       // Said beside the board's title, never over the panel's buttons.
       say(said, () => move({ ...item, ...to }, from, true));
     });

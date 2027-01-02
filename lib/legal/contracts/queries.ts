@@ -11,6 +11,7 @@ import {
   type StoredDecision,
 } from "@/lib/legal/contracts/mapping";
 import { loadAwaitingAgreements } from "@/lib/legal/title-contracts";
+import { readGuestTemplate } from "@/lib/legal/confirmation/guest-template";
 import { linkedDealTerms } from "@/lib/legal/contracts/deal-terms";
 import { listTemplates } from "@/lib/legal/contracts/templates";
 import type { ValueContext } from "@/lib/legal/contracts/values";
@@ -208,16 +209,16 @@ export async function loadAgreements(
     for (const title of artist.titles) addTitle(key, title);
   }
 
-  // A deal's terms, only for the people whose template asks one, not
-  // generated yet (a « Contrat d'artiste »).
+  // A deal's terms, for the people not generated yet whose template asks one
+  // or whose fee is still to write.
   const templateFields = new Map(templates.map((t) => [t.id, t.fields]));
-  const askDeal = new Set(
+  const settled = new Set(
     (needs.data ?? []).flatMap((n) =>
-      !n.contract_id &&
-      n.template_id &&
-      (templateFields.get(n.template_id) ?? []).some((f) =>
-        f.startsWith("deal."),
-      )
+      n.contract_id ||
+      (n.fee_cents !== null &&
+        !(templateFields.get(n.template_id ?? "") ?? []).some((f) =>
+          f.startsWith("deal."),
+        ))
         ? [n.contact_id]
         : [],
     ),
@@ -225,7 +226,7 @@ export async function loadAgreements(
   const dealTermsOf = await linkedDealTerms(
     project.id,
     (contacts.data ?? [])
-      .filter((c) => askDeal.has(c.id))
+      .filter((c) => !settled.has(c.id))
       .map((c) => ({ id: c.id, artistId: c.artist_id })),
   );
   const detailsOf = new Map(
@@ -241,7 +242,7 @@ export async function loadAgreements(
         phone: contact.phone,
       },
       details: detailsOf.get(contact.id) ?? {},
-      dealTerms: dealTermsOf.get(contact.id),
+      dealTerms: dealTermsOf.get(contact.id)?.values,
       creditRoles: person?.creditRoles ?? [],
       titles: person ? (titlesOf.get(person.key) ?? []) : [],
       project: { title: project.title, artistName: project.artistName },
@@ -309,6 +310,14 @@ export async function loadAgreements(
       typedValues: asText(n.typed_values),
     })),
     templates,
+    guestTemplateId: project.collective
+      ? ((await readGuestTemplate(project.id))?.id ?? null)
+      : null,
+    dealFeeOf: new Map(
+      [...dealTermsOf].flatMap(([id, d]) =>
+        d.feeCents === null ? [] : [[id, d.feeCents] as const],
+      ),
+    ),
     contracts: rows.contracts.map((c) => ({
       id: c.id,
       title: c.title,

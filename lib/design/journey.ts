@@ -129,7 +129,8 @@ export function designJourney(i: DesignJourneyInput): JourneyStep[] {
   const homeActor = !i.creative
     ? actorOf(i.owner, t.todo.designate)
     : !i.path
-      ? actorOf(i.owner, t.todo.choose)
+      ? // Hers to start, without waiting for the project's owner.
+        actorOf(i.creative, t.todo.choose)
       : i.path === "call" && !i.call
         ? actorOf(i.owner, t.todo.createCall)
         : // Its processing failed: the owner relaunches the report.
@@ -323,7 +324,10 @@ export function designLanding(steps: JourneyStep[]): DesignStepKey {
  */
 export function creativePoints(
   detail: JourneyStep[],
-  i: Pick<DesignJourneyInput, "projectId" | "creative" | "validator" | "direction">,
+  i: Pick<
+    DesignJourneyInput,
+    "projectId" | "creative" | "validator" | "direction"
+  >,
 ): JourneyStep[] {
   const home = detail[0];
   const direction = detail.find((s) => s.key === "direction");
@@ -339,15 +343,22 @@ export function creativePoints(
     href: routes.projectDesignStep(i.projectId, "brief"),
     title: t.steps.brief.title,
     why: t.steps.brief.why,
-    status: !homeDone ? "blocked" : done ? "done" : pending ? "waiting" : "current",
+    status: !homeDone
+      ? "blocked"
+      : done
+        ? "done"
+        : pending
+          ? "waiting"
+          : "current",
     prereq: ["home"],
     roles: direction.roles,
     next: [],
-    actor: !homeDone || done
-      ? null
-      : pending
-        ? actorOf(i.validator, t.todo.validateBrief, true)
-        : actorOf(i.creative, returned ? t.todo.fixBrief : t.todo.writeBrief),
+    actor:
+      !homeDone || done
+        ? null
+        : pending
+          ? actorOf(i.validator, t.todo.validateBrief, true)
+          : actorOf(i.creative, returned ? t.todo.fixBrief : t.todo.writeBrief),
     alert: homeDone && pending ? "decision" : undefined,
     summary: done ? t.summary.briefValidated : null,
   };

@@ -64,7 +64,12 @@ async function loadFramingCall(
 /** When the plan was launched, and by whom (project_plans). */
 async function loadPlanLaunch(
   projectId: string,
-  project: { type: string; masters: unknown[]; collective: boolean },
+  project: {
+    type: string;
+    masters: unknown[];
+    emptyTitles: number;
+    collective: boolean;
+  },
 ) {
   const { data } = await projectPlanRow(projectId);
   if (!data) return null;
@@ -75,7 +80,7 @@ async function loadPlanLaunch(
     launched?.items ?? [],
     applicableWorkflows({
       type: project.type,
-      masterCount: project.masters.length,
+      masterCount: project.masters.length + project.emptyTitles,
       collective: project.collective,
     }),
   );

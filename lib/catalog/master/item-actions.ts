@@ -17,6 +17,7 @@ import {
   trackSchema,
 } from "@/lib/catalog/master/schemas";
 import { fr } from "@/lib/i18n/fr";
+import { addPlanItemsForTitle } from "@/lib/legal/plan/add-on-credit";
 import { createClient } from "@/lib/supabase/server";
 
 // Sessions, tracks and contributors of a master: added or edited from a
@@ -102,6 +103,7 @@ export async function saveContributor(
     p_roles: roles,
     p_detail: detail,
   });
+  if (!error) await addPlanItemsForTitle(masterId);
   return afterWrite("saveContributor", masterId, formData, error);
 }
 

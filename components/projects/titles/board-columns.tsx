@@ -36,7 +36,7 @@ import type { ColumnIcon } from "@/lib/ui/column-icons";
 // 09/12/2026, D9). Back to the whole Excel on 16/12/2026 (Sacha: « il est
 // trop petit comparé à celui d'Ibé »; the 11/12 cut to Artiste, Titre and
 // the five steps left too little to read): Rôle (when they differ), Titre,
-// Statut, Contact, Téléphone, Négociation, Taux, Fiche, Contrat, Son,
+// Statut (only without the deals), Contact, Téléphone, Négociation, Taux, Fiche, Contrat, Son,
 // Déclaration, Sortie label, Distribution, Beatmaker, Notes. Wider than the page,
 // the table scrolls inside its frame (Artiste and « ⋯ » kept in sight). Each
 // step is a dot and its word to its page (board-step-cells.tsx). Shared by
@@ -112,6 +112,8 @@ export function boardColumns({
   title = true,
   compact = false,
   today,
+  hidden = [],
+  onAttach,
 }: {
   recap: Pick<TitleRecap, "dealReach" | "canReadLegal">;
   projectId: string;
@@ -124,6 +126,10 @@ export function boardColumns({
   compact?: boolean;
   // Paris's day: a step's date limit passed.
   today: string;
+  // Keys of the columns left out: empty on every row.
+  hidden?: string[];
+  // « Rattacher un titre du Catalogue » on a title still to be named.
+  onAttach?: (row: BoardRow) => void;
 }): BoardColumn[] {
   const c = fr.projectTitles.recap.columns;
   const s = fr.projectTitles.board.steps;
@@ -153,17 +159,24 @@ export function boardColumns({
       fill: compact,
       className: compact ? NAME_COLUMN : W.title,
       cell: (row) => (
-        <TitleCell row={row} projectId={projectId} links={links} />
+        <TitleCell
+          row={row}
+          projectId={projectId}
+          links={links}
+          onAttach={onAttach}
+        />
       ),
     },
-    board && {
-      key: "status",
-      label: c.status,
-      icon: "status",
-      className: W.status,
-      cell: ({ participation: p }) =>
-        p ? <ContactStatePill status={p.status} /> : <Empty />,
-    },
+    // Said by Négociation when the reader sees the deals.
+    board &&
+      !deals && {
+        key: "status",
+        label: c.status,
+        icon: "status",
+        className: W.status,
+        cell: ({ participation: p }) =>
+          p ? <ContactStatePill status={p.status} /> : <Empty />,
+      },
     board && {
       key: "contact",
       label: c.contact,
@@ -274,5 +287,7 @@ export function boardColumns({
         ),
       },
   ];
-  return columns.filter((column) => column !== false);
+  return columns.filter(
+    (column) => column !== false && !hidden.includes(column.key),
+  ) as BoardColumn[];
 }

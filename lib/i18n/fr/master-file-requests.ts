@@ -1,9 +1,7 @@
 // « Demander des fichiers » in a collective's Master (lot 9 bis of
 // docs/pds-mic-plan.md): the owner asks a member of the team for the source
 // of several titles; one line per title, received by its first audio file.
-// « de » elides before a vowel: « Ouvrir le deal d'Iris Moon ».
-const de = (name: string) =>
-  /^[aeiouyàâéèêëîïôûüh]/i.test(name) ? `d'${name}` : `de ${name}`;
+import { de } from "@/lib/utils/french";
 
 export const masterFileRequests = {
   button: "Demander des fichiers",

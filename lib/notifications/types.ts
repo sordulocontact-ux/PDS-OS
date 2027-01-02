@@ -224,6 +224,11 @@ export const NOTIFICATION_KINDS = [
   "framing_correction_requested",
   "framing_correction_accepted",
   "framing_correction_refused",
+  // The breakdown of a project's budget (20270101220101): sent to the
+  // direction, then its answer to the project's owner.
+  "budget_breakdown_submitted",
+  "budget_breakdown_approved",
+  "budget_breakdown_changes",
 ] as const;
 export type NotificationKind = (typeof NOTIFICATION_KINDS)[number];
 
@@ -348,6 +353,8 @@ export function notificationHref(
       ? routes.artistSelection(subjectId)
       : routes.artistSelections;
   if (!projectId) return routes.app;
+  if (kind.startsWith("budget_breakdown_"))
+    return routes.projectBudget(projectId);
   // A production version: the deliverable's Postproduction (the subject is
   // the deliverable).
   if (kind.startsWith("production_") && subjectId) {

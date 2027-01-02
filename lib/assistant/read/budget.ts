@@ -13,10 +13,13 @@ import {
 } from "@/lib/assistant/read/target";
 import type { Access } from "@/lib/auth/access";
 import { routes } from "@/lib/auth/redirects";
+import { loadBreakdown } from "@/lib/budget/breakdown-queries";
+import { buildBreakdown } from "@/lib/budget/breakdown";
 import { loadBudget } from "@/lib/budget/queries";
 import { budgetTotals, formatEuros } from "@/lib/budget/types";
 import { assistantReadPilot } from "@/lib/i18n/fr/assistant-read-pilot";
 import { budget } from "@/lib/i18n/fr/budget";
+import { budgetBreakdown } from "@/lib/i18n/fr/budget-breakdown";
 import { canSeeProjectBudget } from "@/lib/projects/edit-access";
 import { getProject } from "@/lib/projects/queries";
 
@@ -48,8 +51,18 @@ export async function readBudget(
       sources: [projectSource(project)],
     };
 
-  const { error, lines } = await loadBudget(project.id);
-  if (error) return readFailed();
+  const [{ error, lines }, cut] = await Promise.all([
+    loadBudget(project.id),
+    loadBreakdown(project.id),
+  ]);
+  if (error || cut.error) return readFailed();
+  const breakdown = buildBreakdown(
+    cut.parts,
+    lines,
+    project.budgetCents,
+    budgetBreakdown.loose,
+  );
+  const ttc = (cents: number) => `${formatEuros(cents, { ht: false })} TTC`;
   const totals = budgetTotals(lines, project.budgetCents);
   const s = fr.budget.statuses;
   const eur = (cents: number) => formatEuros(cents);
@@ -68,6 +81,19 @@ export async function readBudget(
     ...(rest === null
       ? []
       : [rest < 0 ? t.overrun(eur(-rest)) : t.rest(eur(rest))]),
+    ...(cut.parts.length > 0
+      ? [
+          t.breakdown.status[cut.review.status],
+          ...breakdown.categories.map((c) =>
+            t.breakdown.category(c.name, ttc(c.totalCents), c.lines.length),
+          ),
+          t.breakdown.total(
+            ttc(breakdown.totalCents),
+            ttc(breakdown.pendingCents),
+            ttc(breakdown.paidCents),
+          ),
+        ]
+      : []),
     ...(lines.length === 0 ? [t.noLines] : []),
     ...lines
       .slice(0, MAX_LINES)

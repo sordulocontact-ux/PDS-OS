@@ -2,20 +2,13 @@ import "server-only";
 
 import { dealFieldOf, type FieldSource } from "@/lib/legal/contracts/fields";
 import { fieldValues } from "@/lib/legal/contracts/values";
-import { loadDealMemos } from "@/lib/deals/memo-queries";
+import { centsOf, loadSaidTerms, payTerm } from "@/lib/deals/said-terms";
 import { formatTermValue } from "@/lib/deals/term-format";
-import { loadDealTerms } from "@/lib/deals/term-queries";
-import type { TermValue } from "@/lib/deals/terms";
 import type { Deal } from "@/lib/deals/types";
 import { deals } from "@/lib/i18n/fr/deals";
 import { createClient } from "@/lib/supabase/server";
 
 export type DealFieldValue = { value: string; source: FieldSource };
-
-const centsOf = (value: TermValue | null): number | null =>
-  value && typeof value === "object" && "cents" in value
-    ? (value.cents as number)
-    : null;
 
 /**
  * What the deal already knows of a contract template's fields (Sacha
@@ -39,9 +32,8 @@ export async function dealFieldValues(
   const contactQuery = supabase
     .from("network_contacts")
     .select("id, kind, name, email, phone, city");
-  const [memos, terms, { data: contact }] = await Promise.all([
-    loadDealMemos(deal.id, deal.kind),
-    loadDealTerms(deal.id, deal.kind),
+  const [said, { data: contact }] = await Promise.all([
+    loadSaidTerms(deal.id, deal.kind),
     deal.counterpartId
       ? contactQuery.eq("id", deal.counterpartId).maybeSingle()
       : deal.artistId
@@ -56,13 +48,7 @@ export async function dealFieldValues(
         .maybeSingle()
     : { data: null };
 
-  const validated = memos.find((m) => m.status === "validated");
-  const said = validated
-    ? validated.terms
-    : terms.filter((t) => t.state !== "to_define");
-  const pay = ["advance", "fee", "minimum_guarantee"]
-    .map((key) => said.find((t) => t.key === key))
-    .find(Boolean);
+  const pay = payTerm(said);
 
   const details = (fiche?.details ?? {}) as Record<string, string>;
   const company = contact?.kind === "organization";

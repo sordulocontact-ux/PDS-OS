@@ -1,3 +1,4 @@
+import { de } from "@/lib/utils/french";
 // The engineer's invoice in the Master's journey and history (proto
 // `master-v2.html`, master:invoice). The invoice itself: lib/i18n/fr/invoices.ts.
 
@@ -23,9 +24,9 @@ export const masterInvoice = {
   doc: {
     title: "Facture",
     slot: (name: string, amount: string | null) =>
-      `Facture de ${name}${amount ? ` · ${amount}` : ""}`,
+      `Facture ${de(name)}${amount ? ` · ${amount}` : ""}`,
     awaited: (name: string) =>
-      `En attente de ${name} : la déposer sur son lien`,
+      `En attente ${de(name)} : la déposer sur son lien`,
     received: "Reçue le",
     viaLink: "Par son lien",
     otherwise: (by: string | null) =>
@@ -36,9 +37,9 @@ export const masterInvoice = {
   },
   // The journey and the history.
   todo: {
-    confirmRib: (name: string) => `Confirmer le nouveau RIB de ${first(name)}`,
+    confirmRib: (name: string) => `Confirmer le nouveau RIB ${de(first(name))}`,
     pay: (name: string, due: string) =>
-      `Payer la facture de ${first(name)} avant le ${due}`,
+      `Payer la facture ${de(first(name))} avant le ${due}`,
   },
   summary: {
     toPay: "facture à payer",

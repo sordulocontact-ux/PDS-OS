@@ -4,7 +4,7 @@ import { StatusDot } from "@/components/ui/status-dot";
 import { planche } from "@/lib/i18n/fr/planche";
 import { cn } from "@/lib/utils";
 
-import type { BoardItem, BoardKind } from "./model";
+import { fullName, type BoardItem, type BoardKind } from "./model";
 
 const t = planche;
 
@@ -31,7 +31,7 @@ export function BoardRowBody({
         <span className="flex min-w-0 items-center gap-1.5 font-[550]">
           {item.done && <IconCheck aria-hidden className="size-3.5 shrink-0" />}
           {item.proposal && <StatusDot tone="warning" label={t.proposal} />}
-          <span className="break-words">{item.name}</span>
+          <span className="break-words">{fullName(item)}</span>
         </span>
         <span className="text-[length:var(--type-caption)] text-[color:var(--text-tertiary)]">
           {kind?.label}

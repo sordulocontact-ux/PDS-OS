@@ -32,6 +32,9 @@ export type MemoSaidInput = {
   dealName: string;
   negotiator: string | null;
   sender: string | null;
+  // The project's owner, else the negotiator: the contract is theirs.
+  preparer: string | null;
+  prepares: boolean;
   counterpart: string | null;
   nextNumber: number;
   // The reader is the direction, the negotiator, the sender.
@@ -62,7 +65,7 @@ export function memoSaids(p: MemoSaidInput): MemoSaids {
   const validated: MemoSaid = { done: r.validated, next: [send] };
   const confirmed: MemoSaid = {
     done: r.confirmed(who),
-    next: [line(p.sends, p.sender, t.acts.ctr)],
+    next: [line(p.prepares, p.preparer, t.acts.ctr)],
   };
   return {
     toDirection: p.director

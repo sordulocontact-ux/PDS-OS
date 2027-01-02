@@ -3,6 +3,8 @@
 // everything once (Questions sur les sons, then Confirmation), then each son
 // only executes. Written here, never in the components.
 
+import { de } from "@/lib/utils/french";
+
 const plural = (n: number, one: string, many: string) => (n === 1 ? one : many);
 
 export const legalCollective = {
@@ -146,7 +148,7 @@ export const legalCollective = {
       musician: "Instrument",
       other: "Autre",
     },
-    rolesOf: (name: string) => `Rôles de ${name}`,
+    rolesOf: (name: string) => `Rôles ${de(name)}`,
     save: "Enregistrer",
     cancel: "Annuler",
     // The three questions of a son, one line each (Sacha, 17/12/2026).
@@ -218,14 +220,14 @@ export const legalCollective = {
     noAgreement: "Pas d'accord nécessaire",
     reason: "Pourquoi aucun accord ?",
     reasonExample: "Ex. : sa facture porte déjà la cession de ses droits.",
-    choose: (name: string) => `Choisissez l'accord de ${name}.`,
+    choose: (name: string) => `Choisissez l'accord ${de(name)}.`,
     // A project of its own: its main artist has a contract like anyone
     // else, so a fiche in the Réseau first (Sacha, 04/12/2026).
     toNetwork: "À ajouter au Réseau",
     network: (name: string) =>
       `Ajoutez ${name} au Réseau pour prévoir son accord.`,
     why: (name: string) => `Dites pourquoi ${name} n'a pas besoin d'accord.`,
-    slotLabel: (name: string) => `Accord de ${name}`,
+    slotLabel: (name: string) => `Accord ${de(name)}`,
     // Short: the line already says the person and their role.
     natures: {
       licence: "Licence du master",
@@ -251,7 +253,7 @@ export const legalCollective = {
     templateMissing: "Choisissez un modèle.",
     templateFailed: "Le modèle n'a pas pu être validé. Réessayez.",
     templateWaiting: (who: string) =>
-      `En attente de ${who} : valider le modèle.`,
+      `En attente ${de(who)} : valider le modèle.`,
     templateTodo: "Valider le modèle de participation",
     sacem: "SACEM",
     sacemPds: "Déclarée par PDS",
@@ -263,7 +265,7 @@ export const legalCollective = {
   son: {
     openDossier: "Ouvrir le Dossier",
     closed: "Se débloque quand le dossier du projet est confirmé.",
-    awaiting: (who: string) => `En attente de ${who} : conclure l'accord.`,
+    awaiting: (who: string) => `En attente ${de(who)} : conclure l'accord.`,
     conclude: "Conclure l'accord",
     deal: (name: string) =>
       `Deal ${/^[AEIOUYÉÈ]/i.test(name) ? "d'" : "de "}${name}`,

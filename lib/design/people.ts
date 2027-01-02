@@ -9,7 +9,11 @@ import {
 import { createClient } from "@/lib/supabase/server";
 
 /** Who holds a designation of the Conception, and since when. */
-export type DesignHolder = { personId: string; name: string; since: string };
+export type DesignHolder = {
+  personId: string;
+  name: string;
+  since: string | null;
+};
 
 /** The people of one scope: the artistic direction, or one Fiche Livrable. */
 export type ScopePeople = {
@@ -68,6 +72,11 @@ export async function loadDesignPeople(
       ...member(a.person_id),
       since: a.assigned_at,
     };
+  // The only creative chosen with the project is its responsible créatif
+  // from the start (P15); start_design writes it when the Conception opens.
+  if (!direction.responsible && creatives.length === 1)
+    direction.responsible = { ...member(creatives[0].personId), since: null };
+
   for (const v of validatorsRes.data ?? [])
     scopeOf(v.scope === "sheet" ? v.sheet_id : null).validators.push(
       member(v.person_id),

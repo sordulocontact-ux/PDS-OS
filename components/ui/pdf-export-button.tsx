@@ -7,7 +7,9 @@ import { toast } from "@/components/ui/toast";
 import { IconDownload } from "@/components/icons";
 import { Button } from "@/components/ui/button";
 import { IconAction } from "@/components/ui/icon-action";
+import { textLinkClass } from "@/components/ui/text-link";
 import { core } from "@/lib/i18n/fr/core";
+import { cn } from "@/lib/utils";
 
 const fr = { pdf: core.pdf };
 
@@ -112,7 +114,8 @@ export function PdfExportButton({
   pendingLabel: string;
   // The generation failed on the server.
   failedLabel: string;
-  variant?: "default" | "outline";
+  // `link`: a document opened from a line of text, without its icon.
+  variant?: "default" | "outline" | "link";
   // « sm » in the head of a document card (DocumentCard).
   size?: "lg" | "sm";
   // Its icon alone, its words in a tooltip (IconAction): beside a card's
@@ -135,7 +138,7 @@ export function PdfExportButton({
       <IconAction
         label={exporting ? pendingLabel : label}
         icon={exporting ? Spinner : IconDownload}
-        variant={variant}
+        variant={variant === "link" ? "outline" : variant}
         size={size === "sm" ? "icon-sm" : "icon"}
         disabled={exporting}
         busy={exporting}
@@ -146,15 +149,17 @@ export function PdfExportButton({
     <Button
       size={size}
       variant={variant}
+      className={cn(variant === "link" && textLinkClass)}
       disabled={exporting}
       aria-busy={exporting}
       onClick={exportPdf}
     >
-      {exporting ? (
-        <IconLoader aria-hidden className="animate-spin" />
-      ) : (
-        <IconDownload aria-hidden />
-      )}
+      {variant !== "link" &&
+        (exporting ? (
+          <IconLoader aria-hidden className="animate-spin" />
+        ) : (
+          <IconDownload aria-hidden />
+        ))}
       {exporting ? pendingLabel : label}
     </Button>
   );

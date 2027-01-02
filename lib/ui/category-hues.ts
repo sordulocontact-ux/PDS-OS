@@ -5,7 +5,7 @@ import type { FileType } from "@/lib/catalog/file-type";
  * in a table (the stage a project is at, its type). A hue carries no state,
  * unlike a tone (lib/ui/state-tones.ts); the label always carries the meaning.
  */
-import type { JourneyModuleKey } from "@/lib/journey/types";
+import type { ActionModuleKey } from "@/lib/journey/types";
 import type { ProjectType } from "@/lib/projects/types";
 
 export type Hue =
@@ -43,8 +43,8 @@ export const projectTypeHue: Record<ProjectType, Hue> = {
   event: "sand",
 };
 
-/** « Projet collectif », beside the type's hue in the projects list and the
- * overview's head: every hue already sits on that row, slate is the quiet one. */
+/** « Projet collectif », beside the type's hue in the overview's head: slate
+ * is the quiet one. */
 export const projectCollectiveHue: Hue = "slate";
 
 /** What a spend goes to (« Pour » of a quick spend): a project or an artist,
@@ -62,12 +62,13 @@ export const budgetTargetHue: Record<
 
 /** One hue per workflow (the Travail's « Module » tag), close to its stage's
  * hue: the Cadrage sky, the Marketing pink, the Distribution teal. */
-export const moduleHue: Record<JourneyModuleKey, Hue> = {
+export const moduleHue: Record<ActionModuleKey, Hue> = {
   framing: "sky",
   marketing: "pink",
   master: "indigo",
   legal: "sand",
   distribution: "teal",
+  budget: "slate",
 };
 
 /** A project's titles in its order (Juridique): the same title keeps the same

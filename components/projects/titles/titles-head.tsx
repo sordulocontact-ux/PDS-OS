@@ -5,6 +5,10 @@ import { SegmentedLinks } from "@/components/ui/segmented-control";
 import { routes } from "@/lib/auth/redirects";
 import { projectTitles } from "@/lib/i18n/fr/project-titles";
 import { titleTracks } from "@/lib/i18n/fr/title-tracks";
+import {
+  invitedArtistIds,
+  type InvitedTitle,
+} from "@/lib/projects/title-rules";
 import { legalParticipationsHref } from "@/lib/ui/legal-steps";
 
 const fr = { projectTitles, titleTracks };
@@ -20,7 +24,7 @@ const fr = { projectTitles, titleTracks };
 /**
  * The head of « Titres », the same on both views: the main artist, the
  * titles by status and the artists of the project; for its owner
- * « Ajouter un titre », then « ⋯ » (TitlesActions): « Changer l'artiste
+ * « Ajouter un invité », then « ⋯ » (TitlesActions): « Changer l'artiste
  * principal », and « Participations et contrats » for whoever reads the
  * Juridique.
  */
@@ -30,7 +34,10 @@ export function TitlesHeader({
   canOpenLegal,
   choices,
   view,
+  titles,
 }: {
+  // For « Ajouter un invité »: who is on a title already.
+  titles: ReadonlyArray<InvitedTitle>;
   project: { id: string; artistName: string | null };
   canManage: boolean;
   canOpenLegal: boolean;
@@ -57,6 +64,7 @@ export function TitlesHeader({
             masterOptions={choices.masterOptions}
             artists={choices.artists}
             canManage={canManage}
+            invited={invitedArtistIds(titles)}
             legalHref={
               canOpenLegal ? legalParticipationsHref(project.id, view) : null
             }

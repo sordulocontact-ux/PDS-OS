@@ -14,18 +14,13 @@ import { allInOrder } from "@/lib/utils/parallel";
 
 import { masterJourney as masterJourneyText } from "@/lib/i18n/fr/master-journey";
 
-import { masterStepHref } from "@/lib/ui/master-steps";
-
 import {
   journeyTitleStatus,
   linkPrereqs,
   masterJourneySteps,
   masterTitleName,
-  mixesToValidate,
-  roundStarted,
   startsOf,
   titleSourceHref,
-  vocalsWaitedFor,
 } from "./journey";
 import {
   loadMasterJourneyFacts,
@@ -137,104 +132,38 @@ export const masterTitleJourney = trackedCache(
     // too, never the project's.
     const received = status?.source === "received";
     const shared = steps.find((s) => s.key === "brief");
-    const others = titlesWithoutSource(facts).filter((x) => x.id !== masterId);
     const t = masterJourneyText;
-    const names = (list: { title: string }[]) =>
-      list.map((x) => `« ${x.title} »`).join(", ");
-    // The package leaves for every title at once (lib/master-workflow/
-    // transmission.ts): until it has left, a title's round waits for what
-    // the others lack too, each named with its shortcut (Sacha 29/11/2026:
-    // « ça me dit que je suis bloqué, mais ne me donne pas de raccourci »).
-    const mixWaits = (): JourneyPrereq[] => {
-      const started = roundStarted(facts, "mix");
-      // This title's own source (a title added after the Brief), and the
-      // other titles' while the package has not left.
-      const sources = [
-        ...(!sourced && title
-          ? [
-              {
-                id: title.id,
-                title: masterTitleName(title),
-                missing: status?.source === "missing",
-              },
-            ]
-          : []),
-        ...(started ? [] : others),
-      ];
-      // The final vocals another title waits for: the sending is refused
-      // for the whole project until they arrive (its own: « Arrivée des
-      // voix définitives », its journey's).
-      const vocals = started
-        ? []
-        : vocalsWaitedFor(facts).filter((x) => x.id !== masterId);
-      return [
-        ...(sources.length > 0
-          ? [
-              {
-                key: "sources",
-                label: t.prereq.othersSource(
-                  names(sources),
-                  sources.length > 1,
-                ),
-                done: false,
-                links: sources.map((x) => ({
-                  label: t.prereq.sourceLink(x.title, x.missing),
-                  href: titleSourceHref(projectId, x.id),
-                })),
-              },
-            ]
-          : []),
-        ...(vocals.length > 0
-          ? [
-              {
-                key: "others-vocals",
-                label: t.prereq.othersVocals(
-                  names(vocals.map((x) => ({ title: masterTitleName(x) }))),
-                ),
-                done: false,
-                links: vocals.map((x) => ({
-                  label: t.prereq.vocalsLink(masterTitleName(x)),
-                  href: titleSourceHref(projectId, x.id),
-                })),
-              },
-            ]
-          : []),
-      ];
-    };
-    // The mastering's package holds every title's mix final: an open
-    // Mastering of this title waits for the others' (audit du 29/11/2026:
-    // « Transmettre au mastering » while another mix was not validated).
-    const masteringWaits = (): JourneyPrereq[] => {
-      if (roundStarted(facts, "mastering")) return [];
-      const mixes = mixesToValidate(facts).filter((x) => x.id !== masterId);
-      return mixes.length > 0
+    // A title's Mixage waits for its own source, never another title's (the
+    // others follow in a later sending).
+    const mixWaits = (): JourneyPrereq[] =>
+      !sourced && title
         ? [
             {
-              key: "others-mix",
-              label: t.prereq.othersMix(
-                names(mixes.map((x) => ({ title: masterTitleName(x) }))),
-                mixes.length > 1,
+              key: "sources",
+              label: t.prereq.othersSource(
+                `« ${masterTitleName(title)} »`,
+                false,
               ),
               done: false,
-              links: mixes.map((x) => ({
-                label: t.prereq.mixLink(masterTitleName(x)),
-                href: `${masterStepHref(projectId, "mix")}?titre=${x.id}`,
-              })),
+              links: [
+                {
+                  label: t.prereq.sourceLink(
+                    masterTitleName(title),
+                    status?.source === "missing",
+                  ),
+                  href: titleSourceHref(projectId, title.id),
+                },
+              ],
             },
           ]
         : [];
-    };
     const changed = own.map((step) => {
       // One Brief for the project (décision 4): the same step on every
       // title, never open on one and locked on another (audit du 28/11).
       if (step.key === "brief" && !received && shared) return shared;
       if (step.status === "done") return step;
       const waits =
-        step.key === "mix" && shared?.status === "done"
-          ? mixWaits()
-          : step.key === "mastering" && step.status !== "blocked"
-            ? masteringWaits()
-            : [];
+        step.key === "mix" && shared?.status === "done" ? mixWaits() : [];
       if (waits.length === 0) return step;
       return {
         ...step,
@@ -288,26 +217,6 @@ export function actionTitle(
     (acting.find((title) => todo.includes(`« ${title.label} »`)) ?? acting[0])
       ?.masterId ?? null
   );
-}
-
-type Unsourced = { id: string; title: string; missing: boolean };
-
-/** The titles in the Master's flow still without a confirmed source (none,
- * a mix validated or a master final received: past it), `missing` when
- * there is no file to confirm yet. */
-function titlesWithoutSource(facts: MasterJourneyFacts): Unsourced[] {
-  return facts.titles.flatMap((title) => {
-    const { source } = journeyTitleStatus(facts, title);
-    return source === "missing" || source === "to_confirm"
-      ? [
-          {
-            id: title.id,
-            title: masterTitleName(title),
-            missing: source === "missing",
-          },
-        ]
-      : [];
-  });
 }
 
 /** The direction (permission `validate`), who pays and arbitrates: the

@@ -1,5 +1,6 @@
 "use client";
 
+import { IconPlus } from "nucleo-sharp-essential";
 import dynamic from "next/dynamic";
 import { useState } from "react";
 
@@ -22,10 +23,13 @@ const NewDealForm = dynamic(() =>
 export function NewDealButton({
   options,
   artistId,
+  projectId,
   label,
 }: {
   options: NewDealOptions;
   artistId?: string | null;
+  // Opened from a project's folder: already chosen.
+  projectId?: string | null;
   label?: string;
 }) {
   const t = fr.deals.create;
@@ -33,7 +37,10 @@ export function NewDealButton({
   return (
     <>
       <div>
-        <Button onClick={() => setOpen(true)}>{label ?? t.button}</Button>
+        <Button onClick={() => setOpen(true)}>
+          <IconPlus aria-hidden data-icon="inline-start" />
+          {label ?? t.button}
+        </Button>
       </div>
       <FormDialog
         open={open}
@@ -47,6 +54,7 @@ export function NewDealButton({
           <NewDealForm
             options={options}
             artistId={artistId ?? null}
+            projectId={projectId ?? null}
             onDone={() => setOpen(false)}
           />
         )}

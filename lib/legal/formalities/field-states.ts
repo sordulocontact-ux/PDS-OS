@@ -36,7 +36,21 @@ function sectionOfCode(code: string): FormalitySection {
 // Codes said on a field's own row, never as a line apart: the choice of a
 // publisher (or none) is the « Éditeur musical » row's (Sacha, 09/11/2026);
 // the rubric G date, the « Contrat d'édition » row's (Verre clair, 07/12).
-const FIELD_CODES = new Set(["dep_dr_check", "publishers_choice", "rubric_g"]);
+const FIELD_CODES = new Set([
+  "dep_dr_check",
+  "publishers_choice",
+  "rubric_g",
+  "title_provisional",
+  "author_missing",
+  "composer_missing",
+]);
+
+// A value that is filled and still refused, said on its field.
+const REFUSED = [
+  ["title", "title_provisional"],
+  ["creators", "author_missing"],
+  ["creators", "composer_missing"],
+] as const;
 
 export type Entry = { value: unknown; typed: boolean };
 export type FieldState = "missing" | "proposed" | "optional";
@@ -75,6 +89,9 @@ export function fieldStates(input: {
   const { entries } = input;
   const creators = (entries.creators?.value as Creator[] | null) ?? [];
   const publishers = (entries.publishers?.value as Publisher[] | null) ?? [];
+  const values = Object.fromEntries(
+    Object.entries(entries).map(([k, e]) => [k, e.value]),
+  );
   const requiredOf = (key: string, required: boolean) =>
     required ||
     (key === "arrangement" &&
@@ -103,6 +120,14 @@ export function fieldStates(input: {
             }
           : { ...base, state: "optional", reason: "" },
       ];
+    const refused = REFUSED.find(
+      ([key, code]) =>
+        key === field.key &&
+        input.missing.includes(code) &&
+        !answeredOnScreen(code, values),
+    );
+    if (refused)
+      return [{ ...base, state: "missing", reason: t.fieldErrors[refused[1]] }];
     if (empty)
       return [
         requiredOf(field.key, field.required)
@@ -137,9 +162,6 @@ export function fieldStates(input: {
     return [];
   });
   const keys = new Set(SACEM_725_FIELDS.map((f) => f.key));
-  const values = Object.fromEntries(
-    Object.entries(entries).map(([k, e]) => [k, e.value]),
-  );
   // The codes come from the last save: one filled on screen since (a first
   // name, a role…) is no longer « à faire ».
   const others = input.missing

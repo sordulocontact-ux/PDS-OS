@@ -1,12 +1,13 @@
-import { Fragment } from "react";
+import { Fragment, type ReactNode } from "react";
 
 import { planche } from "@/lib/i18n/fr/planche";
+import { ViewLink } from "@/components/ui/view-link";
 import { formatDay } from "@/lib/utils/day";
 import { cn } from "@/lib/utils";
 
 import { BoardCard } from "./board-card";
 import { cardTexts } from "./card-text";
-import type { BoardItem, BoardKinds, BoardLane } from "./model";
+import type { BoardDayText, BoardItem, BoardKinds, BoardLane } from "./model";
 
 const t = planche;
 
@@ -29,7 +30,9 @@ export function BoardList({
   selectedKey = null,
   cardIds = false,
   flush = false,
+  footer,
   className,
+  dayText,
 }: {
   lanes: BoardLane[];
   items: BoardItem[];
@@ -41,9 +44,12 @@ export function BoardList({
   // for the focus to come back from the panel.
   cardIds?: boolean;
   flush?: boolean;
+  // A gesture under the lanes (« Pousser un titre »).
+  footer?: ReactNode;
   className?: string;
+  dayText?: BoardDayText;
 }) {
-  const { when, labelOf, dayOfItem } = cardTexts(lanes, kinds);
+  const { when, labelOf, dayOfItem } = cardTexts(lanes, kinds, dayText);
   const several = lanes.length > 1;
   const undated = items.filter((i) => i.offset === null);
   const row = (item: BoardItem) => (
@@ -72,7 +78,8 @@ export function BoardList({
         .filter((i) => i.lane === lane.key && i.offset !== null)
         .sort((a, b) => (a.offset as number) - (b.offset as number)),
     }))
-    .filter((g) => g.items.length > 0);
+    // A lane with a gesture stays, so that it can be reached.
+    .filter((g) => g.items.length > 0 || g.lane.action);
   const frame = cn(
     "flex flex-col [&>*+*]:border-t [&>*+*]:border-[color:var(--border-hairline)]",
     !flush &&
@@ -93,13 +100,32 @@ export function BoardList({
           : -1;
         return (
           <div key={lane.key} className={frame}>
-            {several && (
+            {(several || lane.action || lane.href) && (
               <div className={cn(heading, "flex items-baseline gap-2")}>
-                <span className="font-[550] text-foreground">{lane.name}</span>
-                {lane.date && (
+                {lane.href ? (
+                  <ViewLink
+                    href={lane.href}
+                    className="font-[550] text-foreground"
+                  >
+                    {lane.name}
+                  </ViewLink>
+                ) : (
+                  <span className="font-[550] text-foreground">
+                    {lane.name}
+                  </span>
+                )}
+                {lane.late && (
+                  <span className="text-[color:var(--tone-danger-fg)]">
+                    {lane.late}
+                  </span>
+                )}
+                {lane.date && !lane.hideDate && (
                   <span className="text-[color:var(--text-tertiary)]">
                     {formatDay(lane.date)}
                   </span>
+                )}
+                {lane.action && (
+                  <span className="self-center">{lane.action}</span>
                 )}
               </div>
             )}
@@ -126,6 +152,7 @@ export function BoardList({
           {undated.map(row)}
         </div>
       )}
+      {footer && <div>{footer}</div>}
     </div>
   );
 }

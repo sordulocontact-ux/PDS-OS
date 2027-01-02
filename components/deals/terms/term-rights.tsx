@@ -50,7 +50,13 @@ export function TermRights({
 }: TermControlProps<RightsValue>) {
   const { draft, setDraft, send } = useTermDraft(value, draftOf);
   const give = (next: RightsDraft) => {
-    const read = rightsFromDraft(next);
+    // A publisher not said yet is saved « À confirmer »: the role and the
+    // share typed are never lost (test PDS Mic of 01/01/2027).
+    const unsaid =
+      !next.publisher || (next.publisher === "other" && !next.contact);
+    const read = rightsFromDraft(
+      unsaid ? { ...next, publisher: "to_confirm" } : next,
+    );
     if (!("value" in read)) {
       onIncomplete(begunIn(next));
       return setDraft(next);

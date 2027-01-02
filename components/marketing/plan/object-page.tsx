@@ -1,6 +1,7 @@
 import type { ReactNode } from "react";
 
 import { ProjectHeader } from "@/components/projects/project-header";
+import { moduleTitleClass } from "@/components/shell/module/module-header";
 import { PageAsideHost } from "@/components/shell/page-aside";
 import { routes } from "@/lib/auth/redirects";
 import { marketingActions } from "@/lib/i18n/fr/marketing-actions";
@@ -20,6 +21,8 @@ const t = marketingActions;
 export function ObjectPage({
   projectId,
   title,
+  heading,
+  titleAside,
   back,
   actions,
   frieze,
@@ -27,6 +30,11 @@ export function ObjectPage({
 }: {
   projectId: string;
   title: string;
+  // The h1 when the trail's words are longer than it (beside `titleAside`).
+  heading?: string;
+  // Said beside the name, not part of it (the title a marketing action of a
+  // collective is for).
+  titleAside?: ReactNode;
   // Where the arrow before the name leads: the Marketing page, unless the
   // page is one level deeper (a page reached from a step of the Stratégie).
   back?: { href: string; label: string };
@@ -50,6 +58,16 @@ export function ObjectPage({
             { label: title },
           ]}
           actions={actions}
+          {...(titleAside && {
+            heading: (
+              <div className="flex min-w-0 flex-wrap items-baseline gap-x-3">
+                <h1 className={moduleTitleClass}>{heading ?? title}</h1>
+                <span className="text-[color:var(--text-secondary)]">
+                  {titleAside}
+                </span>
+              </div>
+            ),
+          })}
         />
         {frieze}
         <div className="flex min-w-0 flex-col gap-5">{children}</div>

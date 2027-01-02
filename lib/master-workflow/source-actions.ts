@@ -192,7 +192,7 @@ const declareSchema = z.object({
   projectId: z.uuid(),
   masterId: z.uuid(),
   fileId: z.uuid(),
-  reason: z.string().trim().min(1).max(2000),
+  reason: z.string().trim().max(2000),
 });
 
 /**

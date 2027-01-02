@@ -17,6 +17,8 @@ export function ArtistListViews({
   archived,
   filters,
   pageAction,
+  toggle,
+  folders = false,
   children,
 }: {
   relation: ArtistRelation | null;
@@ -26,6 +28,10 @@ export function ArtistListViews({
   filters: Record<string, string | null>;
   // The page's action, at the end of the views' line in the new style.
   pageAction?: React.ReactNode;
+  // Folders or table, before the action; `folders`: they are what is shown,
+  // without the table's tabs.
+  toggle?: React.ReactNode;
+  folders?: boolean;
   children: React.ReactNode;
 }) {
   const t = fr.catalog.relation.filter;
@@ -35,20 +41,29 @@ export function ArtistListViews({
     <DataTableViews
       label={t.label}
       pageAction={pageAction}
-      views={[
-        {
-          href: viewHref(routes.artists, { ...filters, view }),
-          label: t.all,
-          count: counts.all,
-          current: relation === null,
-        },
-        ...ARTIST_RELATIONS.map((value) => ({
-          href: viewHref(routes.artists, { ...filters, relation: value, view }),
-          label: t[value],
-          count: counts[value],
-          current: relation === value,
-        })),
-      ]}
+      action={toggle}
+      views={
+        folders
+          ? []
+          : [
+              {
+                href: viewHref(routes.artists, { ...filters, view }),
+                label: t.all,
+                count: counts.all,
+                current: relation === null,
+              },
+              ...ARTIST_RELATIONS.map((value) => ({
+                href: viewHref(routes.artists, {
+                  ...filters,
+                  relation: value,
+                  view,
+                }),
+                label: t[value],
+                count: counts[value],
+                current: relation === value,
+              })),
+            ]
+      }
     >
       {children}
     </DataTableViews>

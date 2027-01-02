@@ -41,7 +41,6 @@ export function TitlesFilter({
       {total > 0 && (
         <>
           <FilterPanel
-            align="start"
             filters={[
               {
                 key: "status",

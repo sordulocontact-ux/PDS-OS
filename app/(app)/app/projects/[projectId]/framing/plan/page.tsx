@@ -37,12 +37,20 @@ export default async function FramingPlanPage({
   const { k, stage, canEdit, project } = ctx;
   const t = fr.framingJourney.plan;
   const validated = stage === "validated";
-  const [plan, flows] = validated
+  const [launched, flows] = validated
     ? await Promise.all([
         loadLaunchedPlan(projectId),
         loadWorkflowStates(projectId),
       ])
     : [null, null];
+  // A step with no pilot of its own is the project owner's.
+  const plan = launched && {
+    ...launched,
+    items: launched.items.map((i) => ({
+      ...i,
+      ownerName: i.ownerName ?? project.ownerName,
+    })),
+  };
   const drift = validated ? briefDrift(k) : [];
   const targetRow = k.framing.briefRows.find(
     (r) => r.field_key === "target_date" && r.status === "confirmed",
@@ -65,7 +73,7 @@ export default async function FramingPlanPage({
     // (« Ajouter et lancer »). Only those the project has.
     const applies = applicableWorkflows({
       type: project.type,
-      masterCount: project.masters.length,
+      masterCount: project.masters.length + project.emptyTitles,
       collective: project.collective,
     });
     const { absent } = workflowsToLaunch(plan.items, applies);

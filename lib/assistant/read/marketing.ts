@@ -31,6 +31,7 @@ import { getProject } from "@/lib/projects/queries";
 import { marketingActions } from "@/lib/i18n/fr/marketing-actions";
 import { actionState } from "@/lib/marketing/actions/href";
 import { loadMarketingActions } from "@/lib/marketing/actions/load";
+import { actionName } from "@/lib/marketing/actions/types";
 import { actionDays } from "@/lib/marketing/actions/when";
 import { marketingPlanche } from "@/lib/i18n/fr/marketing-planche";
 import { planche } from "@/lib/i18n/fr/planche";
@@ -76,7 +77,7 @@ async function actionFacts(projectId: string) {
   return {
     facts: actions.map((a) =>
       t.action(
-        a.name,
+        actionName(a),
         marketingPlanche.types[plancheTypeOf(a.type)].label,
         // Its sort, then its days (« du 10 au 20 déc., J-14 → J-4 »).
         planche.timingWord[a.timing],

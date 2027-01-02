@@ -175,16 +175,17 @@ export const networkLists = {
   addPeople: {
     button: "Ajouter des personnes",
     title: "Ajouter des personnes",
-    description: "Chaque personne choisie est ajoutée tout de suite.",
     label: "Rechercher dans le Réseau",
-    placeholder: "Nom, métier…",
-    noResult: (query: string) =>
-      `Personne ne s'appelle « ${query} » dans le Réseau.`,
-    allIn: "Tout le Réseau est déjà dans la liste.",
+    none: "Aucun résultat.",
+    required: "Cochez au moins une personne.",
+    submit: (n: number) =>
+      n === 0
+        ? "Ajouter"
+        : n === 1
+          ? "Ajouter 1 personne"
+          : `Ajouter ${n} personnes`,
     create: "Créer un contact",
     createNamed: (query: string) => `Créer « ${query} » dans le Réseau`,
-    added: (name: string) => `${name} ajouté à la liste`,
-    close: "Terminé",
   },
   validate: {
     button: "Valider la liste",

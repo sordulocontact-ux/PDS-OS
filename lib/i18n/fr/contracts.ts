@@ -1,3 +1,4 @@
+import { de } from "@/lib/utils/french";
 /** Contracts: type, parties, owner, status, dates, files, validation, signature. */
 export const contracts = {
   // « Déposer le contrat » (ContractDepositButton).
@@ -144,15 +145,17 @@ export const contracts = {
     unplanned:
       "Ses contrats se prévoient une fois son État des lieux confirmé, dans son Juridique.",
     openLegal: "Ouvrir le Juridique du projet",
+    none: "Aucun contrat n'est encore à prévoir pour ce projet.",
+    openDeals: "Voir les deals du projet",
     // « Partir d'un modèle »: the people who still need a contract.
     allCreated: "Tous les contrats de ce projet sont créés.",
-    templateOf: (name: string) => `Modèle du contrat de ${name}`,
+    templateOf: (name: string) => `Modèle du contrat ${de(name)}`,
     chooseTemplateShort: "Choisir un modèle",
     chooseTemplate: "Choisissez un modèle.",
     create: "Créer le contrat",
     creating: "Création…",
     missingAfter: (name: string) =>
-      `Il manque des informations pour le contrat de ${name} : complétez-les pour le créer.`,
+      `Il manque des informations pour le contrat ${de(name)} : complétez-les pour le créer.`,
   },
   // The side sheet of a contract, from the list (the Réseau's model,
   // docs/STYLE-FINANCE-PARTOUT.md § 6.7 bis, Sacha 24/11/2026).
@@ -255,9 +258,10 @@ export const contracts = {
       send: "Envoyer le contrat pour signature",
       countersign: "Signer le contrat pour PDS",
       mark_signed: "Marquer le contrat comme signé",
+      proof: "Ajouter la preuve de signature",
     },
     waiting: (who: string, todo: string, viaLink: boolean) =>
-      `En attente de ${who}${viaLink ? " (lien privé)" : ""} : ${todo}`,
+      `En attente ${de(who)}${viaLink ? " (lien privé)" : ""} : ${todo}`,
     todos: {
       decide: "valider le contrat",
       submit: "envoyer le contrat à valider",
@@ -265,6 +269,7 @@ export const contracts = {
       signer: "signer et renvoyer le contrat",
       countersign: "signer le contrat pour PDS",
       mark_signed: "vérifier la signature et marquer le contrat comme signé",
+      proof: "ajouter la preuve de signature",
     },
     greeting: (name: string | null) => (name ? `Bonjour ${name},` : "Bonjour,"),
     // The party who signs, when none is named yet.

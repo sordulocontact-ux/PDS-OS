@@ -8,7 +8,7 @@
 -- him (the project's owner or the direction, once a day, never a concluded deal).
 -- Run with `supabase test db`.
 begin;
-select plan(50);
+select plan(51);
 
 -- Fixtures ------------------------------------------------------------------------------------
 create function pg_temp.new_user(p_email text) returns uuid language plpgsql as $$
@@ -230,8 +230,10 @@ update public.deals set stage = 'agreement', agreement_status = 'validated'
 select lives_ok($$ update public.contracts set status = 'sent' where id = pg_temp.id_of('k') $$,
   'sent once the accord is validated again');
 select is((pg_temp.live('nadia')).stage, 'contracting', 'and the deal follows its contract');
+select is((select tp.status from public.title_participations tp where tp.id = (pg_temp.live('nadia')).participation_id),
+  'confirmed', 'the guest whose deal is agreed is confirmed on the project (02/01/2027)');
 
--- 8. Several business managers: the deal waits for its negotiator. ----------------------------------
+-- 8. Several business managers: the project's negotiator goes on. -------------------------------------
 update public.memberships set role = 'business_manager'
  where person_id = pg_temp.id_of('other_bm_person');
 delete from public.notifications where kind = 'deals_transmitted';
@@ -241,9 +243,11 @@ reset role;
 -- Zoe's deal by its id: the negotiator reads it, not the participations of the project.
 insert into ids select 'zoe_deal', (pg_temp.live('zoe')).id;
 select is(((pg_temp.live('zoe')).stage, (pg_temp.live('zoe')).assignee_person_id),
-  ('to_contact'::text, null::uuid), 'two business managers: the deal opens without negotiator');
-select is((select count(*)::int from public.notifications where kind = 'deals_transmitted'), 0,
-  'nobody to tell');
+  ('to_contact'::text, pg_temp.id_of('glen_person')),
+  'two business managers: the deal goes to who negotiates the project''s others (01/01/2027)');
+select is((select count(*)::int from public.notifications where kind = 'deals_transmitted'), 1,
+  'told once');
+update public.deals set assignee_person_id = null where id = pg_temp.id_of('zoe_deal');
 select pg_temp.act_as(pg_temp.id_of('owner'));
 select throws_ok($$ select public.nudge_deal_negotiator((pg_temp.live('zoe')).id) $$,
   '22023', 'negotiator_required', 'no negotiator to nudge');

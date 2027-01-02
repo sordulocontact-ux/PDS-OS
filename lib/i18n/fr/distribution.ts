@@ -1,5 +1,7 @@
 /** Distribution (ticket « Distribution », docs/ARCHITECTURE.md § 8 octies):
  * PDS OS prepares, checks and follows a manual deposit at The Orchard. */
+import { de } from "@/lib/utils/french";
+
 export const distribution = {
   // What the distributor asks of the audio files, set in /app/settings and
   // read by the Master's Brief (lib/distribution/requirements.ts).
@@ -107,7 +109,7 @@ export const distribution = {
       withoutMaster: (label: string) =>
         `${label} n'est pas encore au Catalogue : il manque à la compilation.`,
       contractsMissing: (names: string) =>
-        `Contrat non signé de ${names}, sans dérogation de sortie.`,
+        `Contrat non signé ${de(names)}, sans dérogation de sortie.`,
       contractsOk: "Signés, ou couverts par une dérogation de sortie.",
       contractsSource: "Titres",
       contractsWhere: "Juridique › Participations et contrats",
@@ -115,7 +117,7 @@ export const distribution = {
         "Pas de pochette : déposez-la dans les fichiers du titre, au Catalogue.",
       coverFile: (name: string) => `« ${name} », fichier « Pochette » du titre`,
       coverSource: "Catalogue",
-      dateMissing: "Date à fixer dans « Sorties »",
+      dateMissing: "Date à fixer dans « Distribution »",
       releaseSource: "Sorties",
     },
     // A borrowing's state, as the Juridique names it (legal_clearances).
@@ -467,7 +469,7 @@ export const distribution = {
     decidedLine: (who: string | null, date: string) =>
       `Décidée le ${date}${who ? ` par ${who}` : ""}`,
     waitingFor: (who: string | null) =>
-      who ? `En attente de ${who}` : "En attente du validateur",
+      who ? `En attente ${de(who)}` : "En attente du validateur",
     drift: (n: number) => `Changé à la source depuis la V${n}`,
     driftLine: (label: string, before: string | null, now: string | null) =>
       `${label} : ${before ?? "vide"} → ${now ?? "vide"}`,
@@ -506,7 +508,7 @@ export const distribution = {
       invalid: "Une valeur n'est pas valide.",
       // A collective (lot 15): a deposit is a release's.
       releaseRequired:
-        "Choisissez la sortie dans « Sorties » : la Distribution d'un projet collectif se fait sortie par sortie.",
+        "Choisissez la sortie dans « Distribution » : la Distribution d'un projet collectif se fait sortie par sortie.",
       validatorInvalid:
         "Cette personne ne peut pas valider : elle doit détenir le droit de valider et ne pas être le responsable.",
       versionOpen:
@@ -743,7 +745,7 @@ export const distribution = {
       invalid: "Une valeur n'est pas valide.",
       // A collective (lot 15): a deposit is a release's.
       releaseRequired:
-        "Choisissez la sortie dans « Sorties » : la Distribution d'un projet collectif se fait sortie par sortie.",
+        "Choisissez la sortie dans « Distribution » : la Distribution d'un projet collectif se fait sortie par sortie.",
       noLink: "Renseignez d'abord le lien officiel.",
       generic: "L'action a échoué. Réessayez.",
     },
@@ -825,7 +827,7 @@ export const distribution = {
       invalid: "Une valeur n'est pas valide.",
       // A collective (lot 15): a deposit is a release's.
       releaseRequired:
-        "Choisissez la sortie dans « Sorties » : la Distribution d'un projet collectif se fait sortie par sortie.",
+        "Choisissez la sortie dans « Distribution » : la Distribution d'un projet collectif se fait sortie par sortie.",
       reasonRequired: "Dites pourquoi.",
       validationPending: "Une version attend sa validation.",
       nothingToSupersede: "Aucune version validée à remplacer.",
@@ -949,7 +951,7 @@ export const distribution = {
       invalid: "Une valeur n'est pas valide.",
       // A collective (lot 15): a deposit is a release's.
       releaseRequired:
-        "Choisissez la sortie dans « Sorties » : la Distribution d'un projet collectif se fait sortie par sortie.",
+        "Choisissez la sortie dans « Distribution » : la Distribution d'un projet collectif se fait sortie par sortie.",
       noValidator: "Désignez d'abord un validateur Distribution.",
       notDeposited: "Le dépôt de la version validée n'est pas déclaré.",
       closureOpen: "Une clôture est déjà proposée ou en cours.",

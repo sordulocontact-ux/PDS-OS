@@ -3,7 +3,7 @@
 -- `supabase test db`. Fixture of the ticket (« Piégée », test data only: the
 -- shares, signatures, deposit, registration and ISWC here are SIMULATED).
 begin;
-select plan(48);
+select plan(57);
 
 -- Fixtures ------------------------------------------------------------------
 create function pg_temp.new_user(p_email text) returns uuid language plpgsql as $$
@@ -123,6 +123,25 @@ select public.save_formality_values(pg_temp.id_of('f'), jsonb_build_object(
   'first_exploitation', jsonb_build_object('value', '2026-11-20', 'source', 'Saisi'),
   'dep_dr', jsonb_build_object('value', jsonb_build_object('choice', 'follow_phono', 'checked', true), 'source', 'Saisi')));
 select is(public.formality_missing(pg_temp.id_of('f')), array['borrowing:Humanisme'], 'only the unsecured borrowing remains');
+-- PDS Mic (…20270101210101): a provisional title, and a category nobody holds.
+reset role;
+create temp table kept as select value from public.legal_formality_values
+ where formality_id = pg_temp.id_of('f') and field_key = 'creators';
+update public.masters set title_is_provisional = true where id = pg_temp.id_of('master');
+update public.legal_formality_values
+   set value = (select jsonb_agg(jsonb_set(c, '{roles}', '["composer"]')
+                                 || jsonb_build_object('shares', jsonb_build_object('composer', '0')))
+                  from jsonb_array_elements(value) c)
+ where formality_id = pg_temp.id_of('f') and field_key = 'creators';
+select ok(public.formality_missing(pg_temp.id_of('f')) @> array['title_provisional', 'author_missing'],
+  'a provisional title and a work without author hold the version to sign');
+update public.masters set instrumental = true where id = pg_temp.id_of('master');
+select ok(not ('author_missing' = any (public.formality_missing(pg_temp.id_of('f')))),
+  'an instrumental has no author');
+update public.masters set title_is_provisional = false, instrumental = false where id = pg_temp.id_of('master');
+update public.legal_formality_values set value = (select value from kept)
+ where formality_id = pg_temp.id_of('f') and field_key = 'creators';
+select pg_temp.act_as(pg_temp.id_of('manager'));
 -- JUR-24 (…20261012100401): a creator without first name nor pseudonym,
 -- and a publisher without denomination, block the bulletin.
 select public.save_formality_values(pg_temp.id_of('f'), jsonb_build_object(
@@ -323,11 +342,34 @@ select is((select via || ' · ' || status from public.legal_formality_signatures
           'house · signed', 'signed in PDS OS, by the direction');
 select pg_temp.act_as(pg_temp.id_of('manager'));
 
+-- A borrowed work declared from the bulletin (20270102180101): it waits for its
+-- authorisation, and the version generated no longer holds.
+savepoint borrowed;
+select throws_ok(format($$ select public.add_formality_clearance(%L, 'sample', '  ') $$, pg_temp.id_of('f')),
+                 'P0001', 'formality_work_required', 'a borrowed work has a name');
+select lives_ok(format($$ select public.add_formality_clearance(%L, 'sample', 'Ancienne chanson', 'Anonyme') $$, pg_temp.id_of('f')),
+                'a borrowed work is declared from the bulletin');
+select ok('borrowing:Ancienne chanson' = any (public.formality_missing(pg_temp.id_of('f')))
+          and pg_temp.status() = 'collecting_data',
+          'the bulletin waits for its authorisation');
+select ok((select bool_and(superseded_at is not null) from public.legal_formality_signatures
+            where formality_id = pg_temp.id_of('f') and document_version = 2),
+          'the signatures of the version generated without it no longer hold');
+rollback to savepoint borrowed;
+
 -- Partial declaration, processing, completion with proof ----------------------------------
 select throws_ok(format($$ select public.declare_formality_partial(%L, null) $$, pg_temp.id_of('f')),
                  'P0001', 'formality_reason_required', 'a partial declaration says why');
 select public.declare_formality_partial(pg_temp.id_of('f'), 'Le J injoignable (SIMULÉ)');
-select public.submit_formality(pg_temp.id_of('f'), 'Renvoyé le 20/10 (SIMULÉ)', pg_temp.proof());
+-- The deposit is dated by who files it (20270102180101), never in the future.
+select throws_ok(format($$ select public.submit_formality(%L, 'Renvoyé', pg_temp.proof(), current_date + 2) $$, pg_temp.id_of('f')),
+                 'P0001', 'formality_day_invalid', 'no deposit in the future');
+select public.submit_formality(pg_temp.id_of('f'), 'Renvoyé le 20/10 (SIMULÉ)', pg_temp.proof(), current_date - 3);
+select is((select (submitted_at at time zone 'Europe/Paris')::date from public.legal_formalities
+            where id = pg_temp.id_of('f')), current_date - 3, 'the deposit keeps its day');
+select is((select declared_on from public.master_declarations
+            where master_id = pg_temp.id_of('master') and organism = 'sacem'), current_date - 3,
+          'and the title''s declaration too');
 select public.mark_formality_processing(pg_temp.id_of('f'));
 select throws_ok(format($$ select public.complete_formality(%L, null, null, null) $$, pg_temp.id_of('f')),
                  'P0001', 'formality_proof_file_required', 'COMPLETED needs the proof of the result, a file');

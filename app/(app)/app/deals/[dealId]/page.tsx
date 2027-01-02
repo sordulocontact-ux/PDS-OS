@@ -21,6 +21,7 @@ import {
   memoReplyTo,
 } from "@/lib/deals/memo-mail-queries";
 import { dealMemos } from "@/lib/i18n/fr/deal-memos";
+import { loadContractAbsentTerms } from "@/lib/deals/absent-terms-queries";
 import { loadParticipationStep } from "@/lib/deals/participation-contract";
 import { loadDealContract, loadDealMemos } from "@/lib/deals/memo-queries";
 import { loadContractPage } from "@/lib/contracts/page-data";
@@ -273,6 +274,11 @@ async function DealTodo({
   const circuit = detail
     ? { contract: detail, data: await loadContractPage(detail, access) }
     : null;
+  // What it leaves out of the deal, said until it leaves for signature.
+  const absentTerms =
+    circuit && ["draft", "in_review", "approved"].includes(detail!.status)
+      ? await loadContractAbsentTerms(deal, circuit.contract.id)
+      : [];
   // A participation's contract, as its project's Juridique knows it, for
   // whoever reads the deal: its owner prepares it from here, the others see
   // who it waits for (Sacha 24/11/2026).
@@ -350,7 +356,7 @@ async function DealTodo({
   // An abandoned deal: the direction opens a new one for its artist.
   const reopenOptions =
     deal.stage === "abandoned" && can(access, "validate")
-      ? await loadNewDealOptions(access, new Set())
+      ? await loadNewDealOptions(access)
       : null;
   // The next call still to hold, its day and hour beside the next action.
   const nextCall = nextDealCall(calls);
@@ -363,6 +369,7 @@ async function DealTodo({
       <NewDealButton
         options={reopenOptions}
         artistId={deal.artistId}
+        projectId={deal.projectId}
         label={t.page.reopen}
       />
     ),
@@ -370,6 +377,7 @@ async function DealTodo({
     memoStep,
     contractStep,
     contractCircuit: circuit,
+    absentTerms,
     nextCall: nextCall ? formatSlot(nextCall) : null,
   };
   return <DealTodoView data={data} events={events} view={view} now={now} />;

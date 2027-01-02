@@ -1,0 +1,58 @@
+<!DOCTYPE html>
+<html lang="fr"><head><meta charset="utf-8"><title>PDS OS, avant et après</title>
+<meta name="claude:search" content="Comparateur d'écrans de l'application PDS OS : l'ancienne et la nouvelle version de chaque écran du parcours PDS Mic, côte à côte ou superposées avec un curseur, et la liste de ce qui a changé. On choisit un écran, on bascule entre avant et après. Aussi appelé before and after, revue de design.">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Google+Sans+Flex:wght@400..600&display=swap">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#fbfbfb,#131313);--card:light-dark(#fff,#1c1c1c);--ink:light-dark(#141414,#f2f2f2);--soft:light-dark(#666,#a5a5a5);--line:light-dark(#e3e3e3,#333);--blue:light-dark(#1456ff,#7fa2ff);--on:light-dark(#141414,#f2f2f2);--onink:light-dark(#fff,#141414)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:450 16px/1.5 "Google Sans Flex","Inter",system-ui,sans-serif;overflow-x:clip}
+.app{display:grid;grid-template-columns:248px minmax(0,1fr);min-height:100vh}
+nav{border-right:1px solid var(--line);padding:22px 12px;background:var(--card)}
+nav h1{font-size:20px;line-height:1.15;font-weight:550;margin:0 8px 18px}
+nav h2{font-size:13px;font-weight:450;color:var(--soft);margin:16px 8px 4px}
+nav button{display:block;width:100%;text-align:left;border:0;background:none;color:inherit;font:inherit;font-size:15px;padding:9px 10px;border-radius:6px;cursor:pointer;min-height:40px}
+nav button:hover{background:color-mix(in srgb,var(--ink) 5%,transparent)}
+nav button[aria-current=true]{background:color-mix(in srgb,var(--ink) 9%,transparent);font-weight:550}
+main{padding:26px 28px 48px;max-width:1320px;width:100%}
+header{display:flex;gap:16px;align-items:center;flex-wrap:wrap;margin-bottom:16px}
+header h2{font-size:32px;line-height:1.05;font-weight:450;margin:0;flex:1 1 260px}
+.seg[hidden]{display:none!important}.seg{display:flex;border:1px solid var(--line);border-radius:8px;padding:3px;background:var(--card)}
+.seg button{border:0;background:none;color:inherit;font:inherit;font-size:15px;padding:0 14px;min-height:38px;border-radius:6px;cursor:pointer}
+.seg button[aria-pressed=true]{background:var(--on);color:var(--onink)}
+:focus-visible{outline:2px solid var(--blue);outline-offset:2px}
+.stage{position:relative;border:1px solid var(--line);border-radius:8px;overflow:hidden;background:#fff;aspect-ratio:1440/900;touch-action:pan-y}
+.stage img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:top left;display:block;user-select:none}
+.stage .a{clip-path:inset(0 0 0 var(--x))}
+.stage.avant .a{clip-path:inset(0 0 0 100%)}.stage.apres .a{clip-path:none}
+.bar{position:absolute;top:0;bottom:0;left:var(--x);width:2px;background:#1456ff;pointer-events:none}
+.bar::after{content:"";position:absolute;top:50%;left:50%;width:36px;height:36px;border-radius:50%;background:#1456ff;transform:translate(-50%,-50%);box-shadow:0 1px 6px #0003}
+.avant .bar,.apres .bar,.avant input,.apres input,.avant .t,.apres .t{display:none}
+.stage input{position:absolute;inset:0;width:100%;height:100%;opacity:0;cursor:ew-resize;margin:0}
+.t{position:absolute;top:10px;font-size:14px;padding:4px 10px;border-radius:6px;background:#141414;color:#fff;pointer-events:none}.t.l{left:10px}.t.r{right:10px;background:#1456ff}
+.chg{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px 28px;margin:22px 0 0;padding:0;list-style:none}
+.chg li{border-top:1px solid var(--line);padding-top:10px}.chg s{color:var(--soft);display:block;font-size:15px}.chg b{font-weight:550}
+.note{color:var(--soft);font-size:15px;margin:22px 0 0}
+.next{display:flex;justify-content:space-between;gap:12px;margin-top:26px}.next button{border:1px solid var(--line);background:var(--card);color:inherit;font:inherit;font-size:15px;border-radius:6px;min-height:44px;padding:0 16px;cursor:pointer}
+@media(max-width:860px){.app{grid-template-columns:minmax(0,1fr)}nav{border-right:0;border-bottom:1px solid var(--line);padding:14px 12px 8px}nav h1{margin-bottom:10px}nav h2{display:none}#list{display:flex;gap:4px;overflow-x:auto}nav button{width:auto;flex:none;white-space:nowrap;min-height:44px}main{padding:18px 16px 40px}header h2{font-size:26px}.chg{grid-template-columns:minmax(0,1fr)}}
+@media(prefers-reduced-motion:reduce){*{transition:none!important}}
+</style></head><body>
+<div class="app"><nav><h1>PDS OS, avant et après</h1><div id="list"></div></nav>
+<main><header><h2 id="title"></h2><div class="seg" role="group" aria-label="Affichage"><button id="m-avant">Avant</button><button id="m-curseur">Comparer</button><button id="m-apres">Après</button></div></header>
+<div class="stage" id="stage"><img class="b" id="imgb" alt=""><img class="a" id="imga" alt=""><span class="t l">Avant</span><span class="t r">Après</span><div class="bar"></div><input id="x" type="range" min="0" max="100" value="50" aria-label="Curseur entre avant et après"></div>
+<ul class="chg" id="chg"></ul><p class="note" id="note"></p>
+<div class="next"><button id="prev">Écran précédent</button><button id="nextb">Écran suivant</button></div></main></div>
+<script src="data.js"></script>
+<script>{
+const $=i=>document.getElementById(i),st=$('stage');let cur=0,mode='curseur';
+const esc=s=>s.replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+let g='';$('list').innerHTML=S.map((s,i)=>(s.g!==g?`<h2>${esc(g=s.g)}</h2>`:'')+`<button data-i="${i}">${esc(s.t)}</button>`).join('');
+function draw(){const s=S[cur];$('title').textContent=s.t;const m0=s.only?'apres':mode;document.querySelector('.seg').hidden=!!s.only;$('imgb').src=(s.only?'apres/':'avant/')+(s.b||s.id)+'.jpg';$('imga').src='apres/'+(s.a||s.id)+'.jpg';$('imgb').alt=s.t+', ancienne version';$('imga').alt=s.t+', nouvelle version';$('chg').innerHTML=s.c.map(([a,b])=>`<li>${a?`<s>${esc(a)}</s>`:''}<b>${esc(b)}</b></li>`).join('');$('note').textContent=s.n||'';document.querySelectorAll('#list button').forEach(b=>b.setAttribute('aria-current',+b.dataset.i===cur));st.className='stage '+m0;for(const m of['avant','curseur','apres'])$('m-'+m).setAttribute('aria-pressed',m===mode);}
+function go(i){cur=(i+S.length)%S.length;try{history.replaceState(null,'','#'+S[cur].id)}catch{}draw();}
+const fromHash=()=>{const i=S.findIndex(s=>'#'+s.id===location.hash);if(i>=0){cur=i;draw()}};
+$('list').onclick=e=>{const b=e.target.closest('button');if(b)go(+b.dataset.i)};
+for(const m of['avant','curseur','apres'])$('m-'+m).onclick=()=>{mode=m;draw()};
+$('x').oninput=e=>st.style.setProperty('--x',e.target.value+'%');st.style.setProperty('--x','50%');
+$('prev').onclick=()=>go(cur-1);$('nextb').onclick=()=>go(cur+1);addEventListener('hashchange',fromHash);draw();fromHash();
+}</script></body></html>

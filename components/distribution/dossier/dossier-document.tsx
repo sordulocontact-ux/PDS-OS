@@ -3,7 +3,11 @@ import type { ReactNode } from "react";
 
 import { CheckLineRow } from "@/components/distribution/dossier/check-line";
 import type { CheckLine } from "@/components/distribution/dossier/checks-block";
-import { DossierFieldCard, ItemCard, type FieldContext } from "@/components/distribution/dossier/dossier-fields";
+import {
+  DossierFieldCard,
+  ItemCard,
+  type FieldContext,
+} from "@/components/distribution/dossier/dossier-fields";
 import { DossierPricing } from "@/components/distribution/dossier/dossier-pricing";
 import { ParamCard } from "@/components/distribution/dossier/param-card";
 import { DocumentCard } from "@/components/ui/document-card";
@@ -61,7 +65,12 @@ export type DossierDocumentProps = {
   coverFromTitle: boolean;
   validatorName: string | null;
   // « Juridique › Prêt pour la sortie », what the deposit waits for.
-  legal: { value: string; source: string | null; done: boolean; href: string | null };
+  legal: {
+    value: string;
+    source: string | null;
+    done: boolean;
+    href: string | null;
+  } | null;
   change?: { tone: "info" | "warning"; text: string } | null;
   failed: boolean;
 };
@@ -75,11 +84,18 @@ export type DossierDocumentProps = {
  */
 export function DossierDocument(props: DossierDocumentProps) {
   const { fields } = props;
-  const keys = new Set(props.sections.flatMap((s) => s.groups.flatMap((g) => g.fields.map((f) => f.key))));
+  const keys = new Set(
+    props.sections.flatMap((s) =>
+      s.groups.flatMap((g) => g.fields.map((f) => f.key)),
+    ),
+  );
   const extras = props.live
-    ? fields.items.filter((i) => !keys.has(i.key) && (i.blocking || fields.blockers.has(i.key)))
+    ? fields.items.filter(
+        (i) => !keys.has(i.key) && (i.blocking || fields.blockers.has(i.key)),
+      )
     : [];
-  const extrasOf = (section: string): ReadinessItem[] => extras.filter((i) => SECTION_OF[i.module] === section);
+  const extrasOf = (section: string): ReadinessItem[] =>
+    extras.filter((i) => SECTION_OF[i.module] === section);
   const check = (key: CheckKey) => {
     const line = props.checks.find((c) => c.key === key);
     return line ? (
@@ -97,26 +113,45 @@ export function DossierDocument(props: DossierDocumentProps) {
     const plain = () =>
       section.groups.map((g) => (
         <div key={g.key} className="flex flex-col gap-2">
-          {section.groups.length > 1 && g.title && <span className="text-caption text-[color:var(--text-tertiary)]">{g.title}</span>}
+          {section.groups.length > 1 && g.title && (
+            <span className="text-caption text-[color:var(--text-tertiary)]">
+              {g.title}
+            </span>
+          )}
           <FactCards>
             {g.fields.map((f) => (
-              <DossierFieldCard key={`${f.key}-${f.label}`} field={f} ctx={fields} />
+              <DossierFieldCard
+                key={`${f.key}-${f.label}`}
+                field={f}
+                ctx={fields}
+              />
             ))}
             {g === section.groups[section.groups.length - 1] &&
-              extrasOf(section.key).map((i) => <ItemCard key={i.key} item={i} ctx={fields} />)}
+              extrasOf(section.key).map((i) => (
+                <ItemCard key={i.key} item={i} ctx={fields} />
+              ))}
           </FactCards>
         </div>
       ));
     // The cover is chosen among the Conception's sheets; with none yet, its
     // slot says where it is delivered (one card, never two).
-    if (section.key === "artwork" && props.edit && !props.coverFromTitle && p.sheets.length > 0)
+    if (
+      section.key === "artwork" &&
+      props.edit &&
+      !props.coverFromTitle &&
+      p.sheets.length > 0
+    )
       return (
         <FactCards>
           <ParamCard
             data={p}
             field="cover"
             hint={fields.items.find((i) => i.key === "cover")?.source}
-            alsoKey={!p.cover && fields.blockers.has("cover") ? "blocker:cover" : undefined}
+            alsoKey={
+              !p.cover && fields.blockers.has("cover")
+                ? "blocker:cover"
+                : undefined
+            }
           />
           {/* Chosen but not delivered yet: where it is delivered. */}
           {p.cover &&
@@ -124,8 +159,12 @@ export function DossierDocument(props: DossierDocumentProps) {
             section.groups
               .flatMap((g) => g.fields)
               .filter((f) => f.key === "cover")
-              .map((f) => <DossierFieldCard key={f.key} field={f} ctx={fields} />)}
-          {extrasOf("artwork").map((i) => <ItemCard key={i.key} item={i} ctx={fields} />)}
+              .map((f) => (
+                <DossierFieldCard key={f.key} field={f} ctx={fields} />
+              ))}
+          {extrasOf("artwork").map((i) => (
+            <ItemCard key={i.key} item={i} ctx={fields} />
+          ))}
         </FactCards>
       );
     if (section.key === "territories")
@@ -136,14 +175,29 @@ export function DossierDocument(props: DossierDocumentProps) {
             .flatMap((g) => g.fields)
             .filter((f) => !(props.edit && f.key === "territories"))
             .map((f) => (
-              <DossierFieldCard key={`${f.key}-${f.label}`} field={f} ctx={fields} />
+              <DossierFieldCard
+                key={`${f.key}-${f.label}`}
+                field={f}
+                ctx={fields}
+              />
             ))}
-          {extrasOf("territories").map((i) => <ItemCard key={i.key} item={i} ctx={fields} />)}
-          <LegalCard legal={props.legal} canGo={fields.canGo} />
+          {extrasOf("territories").map((i) => (
+            <ItemCard key={i.key} item={i} ctx={fields} />
+          ))}
+          {props.legal && (
+            <LegalCard legal={props.legal} canGo={fields.canGo} />
+          )}
         </FactCards>
       );
     if (section.key === "pricing")
-      return <DossierPricing sections={props.sections} edit={props.edit} params={p} validatorName={props.validatorName} />;
+      return (
+        <DossierPricing
+          sections={props.sections}
+          edit={props.edit}
+          params={p}
+          validatorName={props.validatorName}
+        />
+      );
     return plain();
   };
   return (
@@ -166,16 +220,24 @@ export function DossierDocument(props: DossierDocumentProps) {
       change={props.change?.text}
     >
       <div className="flex flex-col gap-6 px-3.5 py-4 modern:px-4">
-        {props.failed && <ToneCallout tone="danger">{fr.distribution.readiness.failed}</ToneCallout>}
+        {props.failed && (
+          <ToneCallout tone="danger">
+            {fr.distribution.readiness.failed}
+          </ToneCallout>
+        )}
         {props.sections
           .filter((s) => s.key !== "notes")
           .map((s) => (
             <section key={s.key} className="flex flex-col gap-3">
               <h3 className="text-caption text-[color:var(--text-secondary)]">
-                {s.key === "tracks" && s.groups.length < 2 ? doc.sections.track : doc.sections[s.key]}
+                {s.key === "tracks" && s.groups.length < 2
+                  ? doc.sections.track
+                  : doc.sections[s.key]}
               </h3>
               {body(s)}
-              <div className="flex flex-col">{(CHECKS_OF[s.key] ?? []).map(check)}</div>
+              <div className="flex flex-col">
+                {(CHECKS_OF[s.key] ?? []).map(check)}
+              </div>
             </section>
           ))}
       </div>
@@ -183,7 +245,13 @@ export function DossierDocument(props: DossierDocumentProps) {
   );
 }
 
-function LegalCard({ legal, canGo }: { legal: DossierDocumentProps["legal"]; canGo: boolean }) {
+function LegalCard({
+  legal,
+  canGo,
+}: {
+  legal: NonNullable<DossierDocumentProps["legal"]>;
+  canGo: boolean;
+}) {
   return (
     <FactCard
       icon={IconShieldCheck}
@@ -192,7 +260,10 @@ function LegalCard({ legal, canGo }: { legal: DossierDocumentProps["legal"]; can
       badge={legal.source ? <FactSourceHint label={legal.source} /> : undefined}
       action={
         !legal.done && legal.href && canGo ? (
-          <ViewLink href={legal.href} className={buttonVariants({ variant: "outline", size: "sm" })}>
+          <ViewLink
+            href={legal.href}
+            className={buttonVariants({ variant: "outline", size: "sm" })}
+          >
             <ButtonRoll>{doc.goTo.legal}</ButtonRoll>
           </ViewLink>
         ) : undefined
@@ -200,4 +271,3 @@ function LegalCard({ legal, canGo }: { legal: DossierDocumentProps["legal"]; can
     />
   );
 }
-

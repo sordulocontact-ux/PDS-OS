@@ -18,6 +18,7 @@ import {
 } from "@/lib/marketing/planche/types";
 import { todayInParis } from "@/lib/insights/dates";
 import { bornDays } from "@/lib/marketing/actions/born";
+import { titledName } from "@/lib/marketing/actions/types";
 import {
   moveBriefAction,
   removeBriefAction,
@@ -40,7 +41,7 @@ const DRAFT = "draft";
 export const briefItems = (rows: BriefRow[], editable: boolean): BoardItem[] =>
   rows.map((r) => ({
     key: rowKey(r),
-    name: r.name,
+    name: titledName(r.name, r.titleName),
     type: r.type,
     lane: laneKey(r.releaseId),
     offset: r.offsetDays,
@@ -286,7 +287,9 @@ export function useBriefPlanche({
       const snapshot = {
         name: r.name,
         type: r.type,
-        releaseId: r.releaseId,
+        // As written, not the single row a collective shows.
+        releaseId: r.releaseRowId,
+        titleId: r.titleId,
         offsetDays: r.offsetDays,
         timing: r.timing,
         endOffsetDays: r.endOffsetDays,
@@ -313,7 +316,12 @@ export function useBriefPlanche({
     form && !form.isNew && form.key === i.key
       ? {
           ...i,
-          name: form.values.name.trim() || i.name,
+          name: form.values.name.trim()
+            ? titledName(
+                form.values.name.trim(),
+                rowOf(i.key)?.titleName ?? null,
+              )
+            : i.name,
           type: form.values.type,
           lane: form.values.lane,
           offset: form.values.offset,

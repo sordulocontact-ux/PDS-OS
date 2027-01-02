@@ -2,25 +2,17 @@
 
 import { useEffect, useRef, useState } from "react";
 
-import {
-  dossierErrors,
-  withToConfirm,
-} from "@/lib/legal/formalities/field-errors";
-import type { FieldStateEntry } from "@/lib/legal/formalities/field-states";
+import { dossierErrors } from "@/lib/legal/formalities/field-errors";
 
 /** Once « Générer la version à signer » is tried, what the dossier misses
- * (codes of formality_missing) and what is still « À vérifier » said in red
- * under each field until its value is fixed or confirmed; the first one —
- * a field in red or a « Confirmer » — takes the focus, whether the attempt
- * was refused on screen or by the server. */
+ * (codes of formality_missing) said in red under each field until it is
+ * fixed; the first one — a field in red, a closed line that holds one —
+ * takes the focus, whether the attempt was refused on screen or by the
+ * server. */
 export function useDossierErrors(
   missing: string[],
   values: Record<string, unknown>,
   pending: boolean,
-  states: {
-    items: FieldStateEntry[];
-    sourceOf: (key: string) => string | null;
-  },
 ) {
   const [tried, setTried] = useState(false);
   // One more per attempt: a refusal on screen changes neither `pending`
@@ -43,13 +35,7 @@ export function useDossierErrors(
 
   return {
     root,
-    errors: tried
-      ? withToConfirm(
-          dossierErrors(missing, values, edited),
-          states.items,
-          states.sourceOf,
-        )
-      : null,
+    errors: tried ? dossierErrors(missing, values, edited) : null,
     markEdited: (key: string) => setEdited((all) => new Set(all).add(key)),
     attempt: () => {
       setTried(true);

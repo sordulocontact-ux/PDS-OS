@@ -113,23 +113,23 @@ export function ListContacts({
       label={t.search.label}
       placeholder={t.search.placeholder}
       noResult={t.search.noResult}
+      views={
+        <FollowFilter
+          listId={listId}
+          counts={counts}
+          current={follow}
+          params={{ metier: filterParamOf(metiers.current) }}
+        />
+      }
       filters={
-        <>
-          <FollowFilter
+        metiers.held.length > 1 && (
+          <ListRoleFilter
             listId={listId}
-            counts={counts}
-            current={follow}
-            params={{ metier: filterParamOf(metiers.current) }}
+            roles={metiers.held}
+            current={metiers.current}
+            follow={follow}
           />
-          {metiers.held.length > 1 && (
-            <ListRoleFilter
-              listId={listId}
-              roles={metiers.held}
-              current={metiers.current}
-              follow={follow}
-            />
-          )}
-        </>
+        )
       }
       empty={<EmptyNote>{t.follow.empty[follow ?? "to_contact"]}</EmptyNote>}
     >

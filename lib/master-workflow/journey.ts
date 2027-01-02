@@ -136,23 +136,6 @@ export function vocalsWaitedFor(facts: MasterJourneyFacts): FactTitle[] {
   );
 }
 
-/**
- * The titles of the mastering's package still without their mix final
- * (a title at its master final, received or not, is out of the package).
- * The package leaves for every title at once (lib/master-workflow/
- * transmission.ts), so a title's Mastering waits for them too.
- */
-export function mixesToValidate(facts: MasterJourneyFacts): FactTitle[] {
-  return facts.titles.filter((x) => {
-    const status = journeyTitleStatus(facts, x);
-    return (
-      status.source !== "received" &&
-      status.master !== "final" &&
-      !mixApproved(facts, x.id)
-    );
-  });
-}
-
 /** A round's package has left: the engineer's link, or the in-house
  * engineer assigned. */
 export function roundStarted(facts: MasterJourneyFacts, stage: Stage) {
@@ -266,6 +249,8 @@ export function masterJourneySteps(
     approved(id, "mix") !== null;
   const toConfirm = inFlow.filter((x) => !confirmed(x.id));
   const sourceConfirmed = inFlow.length > 0 && toConfirm.length === 0;
+  // One ready title is enough for the Brief and the Mixage: the others follow.
+  const someSourceConfirmed = toConfirm.length < inFlow.length;
   // Confirmed on a working version: the final vocals are awaited (the
   // artist records them), then a newer version asks to replace the source.
   const awaited = inFlow.filter(
@@ -318,7 +303,11 @@ export function masterJourneySteps(
     })),
   ];
   const waitingVocals = vocalsWaitedFor({ ...facts, titles: inFlow });
-  const waitForVocals = waitingVocals.length > 0;
+  const heldByVocals = (id: string) => waitingVocals.some((x) => x.id === id);
+  // Closed only when no title can be sent at all.
+  const waitForVocals =
+    waitingVocals.length > 0 &&
+    !inFlow.some((x) => confirmed(x.id) && !heldByVocals(x.id));
   const allDeclared =
     inFlow.length > 0 &&
     inFlow.every((x) => approved(x.id, "mix")?.declared ?? false);
@@ -349,9 +338,21 @@ export function masterJourneySteps(
   const planned = facts.exchanges.find(
     (e) => e.status === "planned" && Date.parse(e.occurredAt) > now.getTime(),
   );
+  // A round every title is past asks for no engineer (round-lock.ts).
+  const needsMix = inFlow.some(
+    (x) => statusOf.get(x.id)?.master !== "final" && !approved(x.id, "mix"),
+  );
+  const needsMastering = inFlow.some(
+    (x) =>
+      statusOf.get(x.id)?.master !== "final" && !approved(x.id, "mastering"),
+  );
   const briefMissing =
-    !brief?.mixContact ||
-    (!brief.masteringSame && !brief.masteringContact) ||
+    !brief ||
+    (needsMix && !brief.mixContact && !brief.mixPerson) ||
+    (needsMastering &&
+      !brief.masteringSame &&
+      !brief.masteringContact &&
+      !brief.masteringPerson) ||
     !brief.hasDirection;
   const briefActions: Action[] = pendingQuestion
     ? [
@@ -403,6 +404,8 @@ export function masterJourneySteps(
         (title) =>
           link?.packageTitles &&
           !link.packageTitles.includes(title.id) &&
+          confirmed(title.id) &&
+          !(stage === "mix" && heldByVocals(title.id)) &&
           !approved(title.id, stage) &&
           (stage === "mix" || approved(title.id, "mix")),
       );
@@ -416,7 +419,8 @@ export function masterJourneySteps(
           ),
         );
       for (const title of inFlow) {
-        if (approved(title.id, stage)) continue;
+        if (approved(title.id, stage) || !confirmed(title.id)) continue;
+        if (stage === "mix" && heldByVocals(title.id)) continue;
         if (stage === "mastering" && !approved(title.id, "mix")) continue;
         if (missing.includes(title)) continue;
         const [last] = versionsOf(title.id, stage);
@@ -483,7 +487,10 @@ export function masterJourneySteps(
   const expected = (facts.brief?.deliverables ?? []).filter(
     (d) => !RESULTS.includes(d),
   );
-  const missingDeliverables = inFlow.reduce(
+  // Asked title by title, as each gets its master; the step is done only
+  // when every title has both (roundDone below).
+  const mastered = inFlow.filter((x) => approved(x.id, "mastering") !== null);
+  const missingDeliverables = mastered.reduce(
     (sum, title) =>
       sum +
       expected.filter(
@@ -593,7 +600,7 @@ export function masterJourneySteps(
   // The titles the Brief waits for, named, each with its shortcut (audit du
   // 29/11/2026: « Source confirmée » read as the Source of the title shown).
   const sourcePrereq: JourneyPrereq =
-    several && toConfirm.length > 0
+    several && toConfirm.length > 0 && !someSourceConfirmed
       ? {
           key: "source-confirmed",
           label: t.prereq.othersSource(
@@ -612,18 +619,19 @@ export function masterJourneySteps(
       : {
           key: "source-confirmed",
           label: t.prereq.sourceConfirmed,
-          done: sourceConfirmed || nothingToDo,
-          ...(toConfirm.length > 0 && {
-            links: [
-              {
-                label: t.prereq.sourceLink(
-                  masterTitleName(toConfirm[0]),
-                  statusOf.get(toConfirm[0].id)?.source === "missing",
-                ),
-                href: masterStepHref(input.projectId, "source"),
-              },
-            ],
-          }),
+          done: someSourceConfirmed || nothingToDo,
+          ...(!someSourceConfirmed &&
+            toConfirm.length > 0 && {
+              links: [
+                {
+                  label: t.prereq.sourceLink(
+                    masterTitleName(toConfirm[0]),
+                    statusOf.get(toConfirm[0].id)?.source === "missing",
+                  ),
+                  href: masterStepHref(input.projectId, "source"),
+                },
+              ],
+            }),
         };
   const externalOf: Record<MasterStepKey, JourneyPrereq[]> = {
     source: [
@@ -701,12 +709,18 @@ export function masterJourneySteps(
     return Boolean(who && (who.viaLink || !who.personId));
   };
   const status = new Map<MasterStepKey, JourneyStep["status"]>();
+  // One title ready opens the round after it: the others follow.
+  const someMixed = inFlow.some((x) => approved(x.id, "mix") !== null);
+  const opened: Partial<Record<MasterStepKey, boolean>> = {
+    mastering: someMixed && doneOf.brief,
+    final: mastered.length > 0,
+  };
   return MASTER_STEP_KEYS.map((key): MasterJourneyStep => {
     const ready =
-      PREREQ[key].every((p) => status.get(p) === "done") &&
+      (opened[key] || PREREQ[key].every((p) => status.get(p) === "done")) &&
       // « Source confirmée », not the Source step done: anticipating with a
       // working version opens the Brief.
-      (key !== "brief" || sourceConfirmed || nothingToDo) &&
+      (key !== "brief" || someSourceConfirmed || nothingToDo) &&
       // Waiting for the final vocals keeps the Mixage closed.
       (key !== "mix" || !waitForVocals);
     const actor = actorOf(actionsOf[key], key);

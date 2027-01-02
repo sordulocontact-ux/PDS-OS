@@ -1,20 +1,15 @@
 import "server-only";
 
 import { can, type Access } from "@/lib/auth/access";
-import { deals } from "@/lib/i18n/fr/deals";
 import { personName } from "@/lib/projects/types";
 import { createClient } from "@/lib/supabase/server";
-
-const t = deals.name;
 
 /** What « Nouveau deal » chooses from, always among what exists (never a
  * name typed for a person): a participation of a collective, else a
  * project and/or an artist, and a member who negotiates. */
 export type NewDealOptions = {
-  participations: Record<string, string>;
-  // Each participation's project, so the form opened from a project's page
-  // offers only its own (a collective's deals go through them).
-  participationProjects: Record<string, string>;
+  // Collective project → its artists, the latest first.
+  projectGuests: Record<string, string[]>;
   projects: Record<string, string>;
   // Each project's artist, filled in when the project is chosen (Sacha
   // 23/11/2026).
@@ -31,15 +26,12 @@ export type NewDealOptions = {
 
 /**
  * Read with the user's session (BIZ 4), for the direction and the project
- * managers: the participations still in play of the projects they may open
- * a deal on, without the ones that already have a live deal; the projects
- * not archived (all for the direction, their own for a project manager);
- * the artists; the negotiators (list_deal_negotiators). Null for anyone
- * else.
+ * managers: the projects not archived (all for the direction, their own for
+ * a project manager), a collective's artists; the artists; the negotiators
+ * (list_deal_negotiators). Null for anyone else.
  */
 export async function loadNewDealOptions(
   access: Access,
-  openParticipations: Set<string>,
 ): Promise<NewDealOptions | null> {
   const director = can(access, "validate");
   const own =
@@ -56,10 +48,8 @@ export async function loadNewDealOptions(
         .order("title"),
       supabase
         .from("title_participations")
-        .select(
-          "id, project_id, status, artist:artists!title_participations_artist_same_org(name), title:project_titles!title_participations_title(position, working_title, master_id, status)",
-        )
-        .in("status", ["proposed", "invited", "confirmed"]),
+        .select("project_id, artist_id")
+        .order("created_at", { ascending: false }),
       supabase
         .from("artists")
         .select("id, name")
@@ -76,32 +66,14 @@ export async function loadNewDealOptions(
   const projects = (projectsRes.data ?? []).filter(
     (p) => director || (me !== null && p.owner_person_id === me),
   );
-  const projectTitle = new Map(projects.map((p) => [p.id, p.title]));
-  const parts = (partsRes.data ?? []).filter(
-    (p) =>
-      projectTitle.has(p.project_id) &&
-      !openParticipations.has(p.id) &&
-      // A title abandoned takes its participations out of play (Maël).
-      p.title?.status !== "abandoned",
-  );
-  const masterIds = parts.flatMap((p) =>
-    p.title?.master_id ? [p.title.master_id] : [],
-  );
   const solo = projects.filter((p) => !p.collective).map((p) => p.id);
-  const [{ data: masters }, { data: projectMasters }] = await Promise.all([
-    masterIds.length
-      ? supabase.from("masters").select("id, title").in("id", masterIds)
-      : Promise.resolve({ data: [] as { id: string; title: string }[] }),
-    solo.length
-      ? supabase
-          .from("project_masters")
-          .select("project_id, master_id, position")
-          .in("project_id", solo)
-          .order("position")
-      : Promise.resolve({
-          data: [] as { project_id: string; master_id: string }[],
-        }),
-  ]);
+  const { data: projectMasters } = solo.length
+    ? await supabase
+        .from("project_masters")
+        .select("project_id, master_id, position")
+        .in("project_id", solo)
+        .order("position")
+    : { data: [] as { project_id: string; master_id: string }[] };
   const firstMaster = new Map<string, string>();
   for (const pm of projectMasters ?? [])
     if (!firstMaster.has(pm.project_id))
@@ -117,33 +89,21 @@ export async function loadNewDealOptions(
   for (const ma of masterArtists ?? [])
     if (!masterArtist.has(ma.master_id))
       masterArtist.set(ma.master_id, ma.artist_id);
-  const masterTitle = new Map((masters ?? []).map((m) => [m.id, m.title]));
-
-  const label = (p: (typeof parts)[number]) => {
-    const title =
-      (p.title?.master_id && masterTitle.get(p.title.master_id)) ||
-      p.title?.working_title ||
-      (p.title ? t.title(p.title.position) : null);
-    return [p.artist?.name, title, projectTitle.get(p.project_id)]
-      .filter(Boolean)
-      .join(" · ");
-  };
-
   const artistIds = new Set((artistsRes.data ?? []).map((a) => a.id));
 
   return {
-    participations: Object.fromEntries(
-      parts
-        .map((p) => [p.id, label(p)] as const)
-        .sort((a, b) => a[1].localeCompare(b[1], "fr")),
-    ),
-    participationProjects: Object.fromEntries(
-      parts.map((p) => [p.id, p.project_id] as const),
-    ),
-    // A collective's deals go through a participation (20261112130101):
-    // never offered as « un projet ».
-    projects: Object.fromEntries(
-      projects.filter((p) => !p.collective).map((p) => [p.id, p.title]),
+    // A collective too: createDeal finds or opens the participation.
+    projects: Object.fromEntries(projects.map((p) => [p.id, p.title])),
+    // A collective's artists, to lead its list.
+    projectGuests: Object.fromEntries(
+      projects
+        .filter((p) => p.collective)
+        .map((p) => [
+          p.id,
+          (partsRes.data ?? []).flatMap((part) =>
+            part.project_id === p.id ? [part.artist_id] : [],
+          ),
+        ]),
     ),
     // The project's artist as project_artist_id reads it: the first
     // artist of its first master, else projects.artist_id.

@@ -3,8 +3,9 @@
 // filters and the search. Decided by code (rule 6). Client-safe.
 
 import { shell } from "@/lib/i18n/fr/shell";
+import { projectKindTag, type ProjectKind } from "@/lib/projects/labels";
 import { progressLabel } from "@/lib/projects/progress";
-import type { ProjectListItem, ProjectType } from "@/lib/projects/types";
+import type { ProjectListItem } from "@/lib/projects/types";
 import { matchesAny } from "@/lib/ui/filter-options";
 import { normalizeSearch } from "@/lib/utils/search";
 
@@ -54,7 +55,8 @@ export type DueChoice = Exclude<DueFilter, "any">;
 // no filter.
 export type ProjectFilters = {
   query: string;
-  type: ProjectType[];
+  // The kind as its badge reads (« Single », « PDS Mic »): projectKindTag.
+  type: string[];
   // The artist by name: the list carries no id (Contrats does the same).
   artist: string[];
   responsible: string[];
@@ -90,7 +92,7 @@ export function matchesFilters(
   f: ProjectFilters,
   today: string,
 ): boolean {
-  if (!matchesAny(f.type, p.type)) return false;
+  if (!matchesAny(f.type, projectKindTag(p))) return false;
   if (!matchesAny(f.artist, p.artistName)) return false;
   if (!matchesAny(f.responsible, p.responsiblePersonId)) return false;
   if (!matchesAny(f.status, adminStatus(p))) return false;
@@ -103,18 +105,15 @@ export function matchesFilters(
   );
 }
 
-/** A draft of the form matches the search by its title, the status filter
- * « Brouillon » and no other filter. */
+/** A draft of the form matches the search by its title, the type filter by
+ * the kind already chosen, the status filter « Brouillon » and no other. */
 export function draftMatches(
-  draft: { title: string },
+  draft: { title: string; kind: ProjectKind | null },
   f: ProjectFilters,
 ): boolean {
-  if (
-    f.type.length > 0 ||
-    f.artist.length > 0 ||
-    f.responsible.length > 0 ||
-    f.due.length > 0
-  )
+  if (f.artist.length > 0 || f.responsible.length > 0 || f.due.length > 0)
+    return false;
+  if (!matchesAny(f.type, draft.kind && projectKindTag(draft.kind)))
     return false;
   if (!matchesAny(f.status, "draft")) return false;
   const q = normalizeSearch(f.query.trim());

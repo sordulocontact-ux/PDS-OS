@@ -1,7 +1,6 @@
 "use client";
 
-import { IconCalendarDays } from "nucleo-sharp-essential";
-import { useState } from "react";
+import { useState, type ReactNode } from "react";
 
 import {
   ActionPanel,
@@ -9,7 +8,7 @@ import {
   type PanelValues,
 } from "@/components/marketing/planche/action-panel";
 import type { BoardLane } from "@/components/ui/planche/model";
-import { RowActions } from "@/components/ui/row-actions";
+import { Button } from "@/components/ui/button";
 import { useWriteSubmit } from "@/components/ui/use-write-submit";
 import { marketingPlanche } from "@/lib/i18n/fr/marketing-planche";
 import { moveMarketingAction } from "@/lib/marketing/actions/gestures";
@@ -20,23 +19,32 @@ const t = marketingPlanche;
 export type ActionDateRef = { kind: "deliverable" | "lever"; id: string };
 
 /**
- * The « ⋯ » of an action's page (Sacha 17/12/2026): « Changer la date »
- * opens the panel of the Planche at the right — its day, its release, its
- * sort and a period's end (move_marketing_action). The Marketing page's
- * cards open the action at once; moving one there stays the drag and the
- * arrows. Only for the project's owner, the Stratégie validated, on an
- * action written in the Brief (a deliverable or its one lever).
+ * The date in the head of an action's page (Sacha 17/12/2026, at the head
+ * since 30/12/2026): it opens the panel of the Planche at the right — its
+ * day, its release, its sort and a period's end (move_marketing_action).
+ * The Marketing page's cards open the action at once; moving one there stays
+ * the drag and the arrows. Only for the project's owner, the Stratégie
+ * validated, on an action written in the Brief (a deliverable or its one
+ * lever).
  */
 export function ActionDateMenu({
   projectId,
   actionRef,
   lanes,
   values,
+  releaseId,
+  label,
+  children,
 }: {
   projectId: string;
   actionRef: ActionDateRef;
   lanes: BoardLane[];
   values: PanelValues & { type: PlancheType };
+  // A collective: the release the action is written with, kept as is.
+  releaseId?: string | null;
+  // The button's accessible name; its content is the date as shown.
+  label: string;
+  children: ReactNode;
 }) {
   const [panel, setPanel] = useState<PanelState | null>(null);
   const saving = useWriteSubmit(() => setPanel(null), t.saved);
@@ -62,7 +70,11 @@ export function ActionDateMenu({
       moveMarketingAction(
         projectId,
         actionRef,
-        v.lane === "project" ? null : v.lane,
+        releaseId !== undefined
+          ? releaseId
+          : v.lane === "project"
+            ? null
+            : v.lane,
         v.offset,
         v.timing,
         period ? (v.end ?? endAfter(v.offset, null)) : null,
@@ -71,18 +83,9 @@ export function ActionDateMenu({
   };
   return (
     <>
-      <RowActions
-        label={t.sheet.menu}
-        size="icon-lg"
-        actions={[
-          {
-            key: "date",
-            label: t.sheet.changeDate,
-            icon: IconCalendarDays,
-            onSelect: open,
-          },
-        ]}
-      />
+      <Button variant="outline" aria-label={label} onClick={open}>
+        {children}
+      </Button>
       <ActionPanel
         state={panel}
         lanes={lanes}

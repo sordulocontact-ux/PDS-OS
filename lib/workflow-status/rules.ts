@@ -165,10 +165,12 @@ export function masterState(facts: MasterFacts): WorkflowState {
       status: "not_started",
       step: "source",
       reason: fr.workflowStatus.notLaunched,
+      // No master yet (a collective's titles still without audio): nothing
+      // is « already final ».
       progress:
-        facts.mix.titles === 0
+        facts.mix.titles === 0 && facts.titles > 0
           ? t.progressAlreadyFinal(facts.titles)
-          : t.progressPrepare(prepareCount),
+          : t.progressPrepare(facts.titles === 0 ? 0 : prepareCount),
       done,
     };
   if (facts.titles === 0)

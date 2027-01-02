@@ -455,6 +455,23 @@ Migration `…20261012101601_sessions_work_files`.
   et projets d'une session, lien au Calendrier : ticket Sessions Studio séparé. **Fait** le
   05/11/2026, § 2 sexies bis.
 
+### 2 quinquies bis. Listes d'artistes, de sessions et de deals (31/12/2026, « comme dans le Réseau »)
+
+Artistes, Sessions studio et Deals s'ouvrent sur leurs **dossiers** (`RecordFolders`) : les listes faites à la main, puis
+des dossiers qui se remplissent seuls (un projet lancé d'au moins deux artistes, un ingé son, le projet d'un deal). Un bouton à deux icônes
+(`FoldersToggle`) passe au tableau entier. Le Réseau garde ses propres listes (`network_lists`), qui portent un suivi.
+- **Base** (`20261231120101_record_lists`) : `record_lists` (`kind` artist / session / deal, auteur, `shared`) et
+  `record_list_items` (une colonne et une clé étrangère par sorte). **Écrites avec la session, sous RLS** : privée =
+  son auteur seul ; partagée = lue et remplie par toute l'équipe, renommée, partagée, supprimée par son auteur. Un deal
+  n'apparaît par une liste qu'à qui lit ce deal. `create_record_list`, `add_records_to_list` (rend les ids vraiment
+  ajoutés, pour « Annuler ») et `remove_records_from_list` sont en `security invoker`.
+- **Une vue, pas une page** (`lib/record-lists/view.ts`) : `?liste=`, `?dossier=`, `?affichage=tableau`, `?listes=` (le
+  filtre « Liste »). Tout autre paramètre (`?vue=`, `?ouvrir=`…) ouvre le tableau : les liens du reste de l'app marchent.
+- **Sélections d'artistes** : reprises en listes partagées, même identifiant ; `/app/catalog/artists/selections/…`
+  redirige. Leurs tables restent, l'app n'y écrit plus. `create_collective_project` copie les artistes d'une liste.
+- **Une page de plus** : une valeur de `kind` (contrainte, colonne et clé étrangère), `recordListPath`, les mots de
+  `lib/i18n/fr/record-lists.ts`, puis `listPageViewOf` dans la page.
+
 ### 2 sexies bis. Sessions studio et Maquettes (retours d'Ibé du 01/11/2026)
 
 Retours « Sessions studio accessibles depuis la barre de menu, jusqu'au master » et « Importer et
@@ -469,9 +486,8 @@ Refonte du 07/11 (retour d'Ibé « Refonte du module Sessions studio », 06/11) 
   titres (`master_session_titles`, existant). Une seule ligne vue de partout : page
   `/app/sessions/[id]`, entrée « Sessions studio » du menu (`/app/sessions`, onglets À venir /
   À compléter / Terminées / Toutes en `?vue=`, **« Toutes » ouvert d'emblée** (Sacha, 08/12/2026 ; avant : « À venir »,
-  qui reste au même rang et garde son compteur), « À venir » la plus proche d'abord ; **« Grouper »** (Aucun / État / Mois,
-  `?grouper=etat|mois`, `lib/sessions/group.ts`, `UrlGroupBy`) : le même tableau sous des en-têtes repliables
-  (`useGroupedRows`), État dans l'ordre À compléter, En cours, À venir, Terminées, Annulées, Mois suivant le tri par date), onglet « Sessions » de l'artiste, section « Sessions studio » du
+  qui reste au même rang et garde son compteur), « À venir » la plus proche d'abord ; filtres ingé son, artiste, projet, studio (`lib/sessions/filters.ts`, 31/12/2026 ; « Grouper » retiré)),
+  onglet « Sessions » de l'artiste, section « Sessions studio » du
   Pilotage d'un projet, bloc Sessions de l'onglet Audio d'un titre (lien vers la page). Une liste
   d'artiste ou de projet reprend aussi les sessions de **ses titres** (`sessionIdsOf`).
   **Portes** (`lib/sessions/door.ts`, comme `lib/calls/door.ts`, Sacha 06/11) : depuis un projet, la
@@ -682,6 +698,10 @@ Premier admin : `supabase/seed.sql` pose `admin@pds.test` en local. En productio
   artiste, responsable ; filtres **combinables** Type, Responsable, Statut, Échéance (dans les
   30 jours, dépassée, non définie) ; onglet et filtres dans l'URL (`?vue=`, `?q=`, `?type=`,
   `?responsable=`, `?statut=`, `?echeance=`), la liste étant déjà chargée (pas de requête de plus).
+  **Type = le format** (Sacha, 31/12/2026) : une seule pastille (« Single », « EP », « PDS Mic »,
+  « Contenu ponctuel », « Événement », `projectKindTag`), juste après Artiste et visible dès 1024 px ;
+  Priorité n'apparaît plus qu'à partir de 1536 px ; « Projet collectif » se lit dans le projet. Le filtre
+  Type propose les formats présents dans la liste (`projectKindTags`), brouillons compris.
   Décision prise sans le ticket : un projet refusé ou en précision demandée est « Actif » (il est
   dans le circuit de transmission).
 
@@ -763,6 +783,18 @@ Migration `20261010002101_credits_at_creation.sql`, 11 tests pgTAP
   (featuring / principal) ; les réponses déjà données par la personne priment. L'artiste
   principal crédité (auteur qui chante) a « Artiste interprète » coché sur sa fiche
   (`formRolesOf`), sans changer ses rôles du plan ni de la cartographie des contrats.
+- **Bulletin SACEM sur une page** (proto V2, 02/01/2027, remplace les cinq sections numérotées et « À choisir /
+  Repris par PDS OS ») : la **part Phono se tape ligne par ligne**, comme sur le bulletin (100 % en tout). Le
+  stockage ne change pas (`phono_split.custom` = part de chaque catégorie, `shares` = part dans la catégorie) :
+  `lib/legal/formalities/phono-lines.ts` les déduit exactement des lignes, et efface `custom` dès que les parts
+  redeviennent les usuelles (test `scripts/phono-lines.test.mjs`). Une personne à deux rôles a deux parts (deux
+  lignes du bulletin). Ce qui reste : `left-to-fill.ts` (les manques du SQL que l'écran n'a pas déjà remplis, les
+  lignes sans champ avec leur lien) ; **une seule confirmation**, au pied. Un participant, un éditeur ou les parts
+  rouverts par la SACEM rouvrent les trois ensemble (`SacemAnswerForm`), une part changeant les autres. Migration
+  `20270102180101_sacem_bulletin_page.sql` : `submit_formality(…, p_on)` date le dépôt (jamais dans le futur ;
+  `declared_on` et `submitted_at` suivent), `add_formality_clearance` ajoute une œuvre préexistante depuis le
+  bulletin sans toucher aux autres (la réponse des Questions, elle, les remplace toutes) ; l'autorisation entre au
+  plan (`addLegalPlanItems`) et une version déjà générée ne vaut plus.
 - **Parts Phono du bulletin SACEM** : la répartition confirmée est lue pour le titre dans
   **n'importe quel projet** (la dernière version confirmée) ; un créateur ou un éditeur
   ajouté à la main prend sa part ; un dossier enregistré avant la confirmation se complète
@@ -1133,6 +1165,9 @@ s'afficher sans chargement.
   `NotificationListener` regroupe une rafale de notifications en un seul `router.refresh()` et
   l'onglet caché attend aussi. Mesure de départ (pré-prod, `pg_stat_statements`) : 10 215 requêtes
   en 44 min pour deux personnes ; `get_my_access` 0,4 ms seul, 140 ms en moyenne sous cette charge.
+- **Une fenêtre avec un formulaire n'est jamais fermée par la mise à jour en direct** (test PDS Mic, 02/01/2027) : l'en-tête d'une page
+  vit dans `ProjectFresh`, recréé à chaque version du projet, donc ses fenêtres se fermaient et la saisie était perdue. `ProjectLive`
+  attend que la fenêtre soit fermée avant de relire (`OPEN_FORM`).
 - **Une lecture par requête** (audit, 26/10) : ce que les états des workflows (layout du projet) et
   les parcours ou pages relisent passe par `cache()` ou `memoPerRequest(argsKey, …)`
   (`lib/utils/request-memo.ts`, clé = tous les arguments) : `listLegalPeople`
@@ -2437,7 +2472,7 @@ livrable, les libellés ou l'action d'import en props.
     extraits des calls.
   - **Budget stratégie** = les **lignes du budget du projet** (`budget_lines`, page Budget),
     rattachées aux leviers : un seul budget, jamais deux qui divergent. Mêmes composants
-    (`BudgetSummary`, `BudgetLines`). Les montants ne sont jamais lus par PO : « Préparer un
+    (`BudgetLines`, `ProjectBreakdown`). Les montants ne sont jamais lus par PO : « Préparer un
     échange » ne cite que les libellés.
   - **Objectifs & KPIs** : `strategy_objectives` (libellé, cible facultative, unité,
     échéance), saisis par une personne, jamais par PO ; écrits par le responsable
@@ -2478,7 +2513,7 @@ livrable, les libellés ou l'action d'import en props.
     0 à 365 j en SQL) ou **accepter le risque** pour la date du temps fort
     (`upstream_risk_accepted_for`, auteur et date par trigger) : l'échéance n'est plus à
     arbitrer (`late` ≠ `passed`), et la question revient si le temps fort change de date.
-  - **Propagées vers le Planning** : type `upstream` de `lib/project-plan/timeline.ts`, avec le
+  - **Propagées vers le Planning** : type `upstream` de `lib/project-plan/timeline.ts` (retiré le 02/01/2027 : le Planning ne les montre plus), avec le
     canal des temps forts ; un clic ouvre `/strategy?d=calendar`.
 - **Budget stratégie** (étape 6) : lecture stratégie des `budget_lines` (`lib/strategy/budget.ts`,
   `strategyBudget`) : **proposé** = toutes les lignes, **validé** = engagé ou payé, **à arbitrer**
@@ -3013,6 +3048,15 @@ Cadrage › Plan du projet `app/(app)/app/projects/[projectId]/framing/plan`, `l
 
 ---
 
+### Page Planning d'un projet (02/01/2027)
+
+`/app/projects/[id]/planning`, menu « Pilotage ». `loadPlanning` (`lib/project-plan/planning.ts`) ne lit que des
+dates en base, avec la session (RLS), ou calculées d'elles (S-3 / S-1 du tournage) : Titres (`loadTitleRecap`),
+deals, `legal_plan_items`, contrats, Brief Mix/Master, actions du Marketing (Stratégie validée), sorties et
+dossiers de distribution. Regroupement, comptes et retards : `milestones.ts` (pur,
+`scripts/project-planning.test.mjs`). Sans date « fait » en base (mix V1, mix final, mastering), jamais de retard.
+Se déplacent : les actions du Marketing et, en projet collectif, accords et contrats (écritures existantes).
+
 ## 7. Sortie et smartlink (étape 6)
 
 - `lib/release/detect.ts` : Deezer (ISRC) → iTunes (**UPC** de l'album puis numéro de
@@ -3321,8 +3365,9 @@ pour l'écran, les lots 1 et 4 ci-dessous (la logique `lib/workflow-status/` res
   grand, son pourquoi, « Ouvrir l'étape », « Aussi à vous : … » ; sinon « Rien à faire pour vous » et qui est
   attendu) et `OverviewProgress` (avant le plan : les 4 étapes du Cadrage en fil, cochées / en cours en couleur
   de sélection avec « À vous » ou le nom / à venir ; après : une ligne par workflow, `ProgressRing`, « Étape n sur
-  N · titre » ou « À vous : … », modèle `lib/overview/cards.ts`). Dessous, avant le plan : `FramingDeliverable`
-  (le Brief de cadrage, son état lu de l'étape `brief` du Cadrage, « Ouvrir le Brief ») ; après : rien (« Ce qui
+  N · titre » ou « À vous : … », modèle `lib/overview/cards.ts`). Dessous : rien avant le plan non plus (`FramingDeliverable`
+  supprimé le 01/01/2027 : il redisait l'action de « Maintenant » et l'étape « Brief de cadrage » de la Progression), et
+  « Cadrage › étape » n'est plus écrit dans « Maintenant » (`showPlace`) ; après : rien (« Ce qui
   dépend d'un autre workflow », `DependencyRows` et `lib/overview/dependencies.ts`, supprimés le 23/11/2026). `BeforeWorkflows`, `WorkflowCards` et l'en-tête « nom seul » du 29/10 sont supprimés.
   **Pochette d'un projet** : `projects.cover_path` (bucket privé `project-covers`, « org/projet/uuid.ext »),
   écrite par `set_project_cover` seulement (`can_edit_project_cover` : la direction `create_projects` avant
@@ -4176,10 +4221,32 @@ justificatif », P2 du ticket Cockpit Finance).
   (`readBudgets`, un budget nommé : une phrase par part et le non réparti).
 - **Le responsable d'un projet range ses dépenses** (24/11/2026, `20261124180101_budget_parts_project_owner.sql`) : il lit
   les parts des projets dont il est responsable (`is_project_owner`), `assign_budget_part` et `finance_budget_part_lines()`
-  l'acceptent pour les dépenses de ses projets seulement ; découper (écrire les parts) reste `manage_finance`. Il choisit
+  l'acceptent pour les dépenses de ses projets seulement (depuis le 01/01/2027 il découpe aussi, « Découpage du budget d'un projet »). Il choisit
   donc le sous-budget dans le formulaire de son Budget et dans « Pour » (`loadExpenseTargets` lit les parts sous RLS pour
   tous). `check_budget_part` est `security definer` : une business manager sans `view_all_projects` découpe un budget de
   projet qu'elle ne voit pas.
+
+### Découpage du budget d'un projet (01/01/2027, Ibé 21/12/2026, D1)
+
+Demande : `docs/reunions/2026-12-21-ibe.md` D1 ; modèle : sa feuille, `docs/reunions/2026-12-21-exemple-decoupage-budget.pdf`.
+- **Pas de second budget** : une catégorie = une part du budget du projet (`finance_budget_parts`), une ligne = une dépense
+  (`budget_lines`, `part_id`). Une dépense ajoutée ailleurs (Marketing, « + », Finance) arrive donc dans le découpage, sous
+  « Sans catégorie » tant qu'elle n'est pas rangée. Calculs : `lib/budget/breakdown.ts`, jamais stockés.
+- **Trois états** lus des cinq statuts : Prévu (estimé, proposé), En attente de paiement (engagé, facturé), Réglé (payé).
+  Choisir « En attente » écrit `committed` ; une dépense déjà facturée le reste.
+- **Tout est en TTC** : le montant tapé est converti en HT avec la TVA de la dépense (`htOfTtc`) ; sans TVA connue, il est gardé tel
+  quel. À 10 % ou 5,5 %, un TTC rond peut revenir à un centime près (le HT est gardé au centime) ; exact à 20 %. Le budget du projet est comparé au total TTC. HT, TVA, fournisseur, justificatif : « ⋯ » de la ligne (`BudgetLineForm`).
+- **Droits** (`20270101220101_project_budget_breakdown.sql`) : le responsable écrit les catégories de **ses** projets (avant : la Finance
+  seule) ; la direction les lit. Une catégorie créée par lui vaut 0 € en base : son montant est la somme de ses lignes. Une part à
+  laquelle la Finance a donné un montant l'affiche (« sur 10 000 € ») et Finance › Budgets garde alors l'écran « Sous-budgets ».
+- **Circuit** : `project_budget_breakdowns` (`draft` → `submitted` → `approved` ou `changes`), écrit par `submit_budget_breakdown`,
+  `withdraw_budget_breakdown`, `decide_budget_breakdown` seules. Valide : permission `validate`, jamais l'expéditeur. Envoyé, le
+  découpage n'est plus modifiable à l'écran (les états de paiement, si). La validation porte le total lu : si une ligne a changé
+  entre-temps, elle est refusée (`breakdown_changed`). `approved_lines` garde la version validée : la page dit ce qui a changé
+  depuis, et le responsable peut renvoyer. Un dépassement se confirme, il ne bloque pas.
+- **Travail et Validations** : `budgetActionsOf` ajoute l'action (module `budget`) à celles des parcours ; le Budget n'est pas un
+  workflow (`ActionModuleKey`). Notifications : `budget_breakdown_submitted`, `_approved`, `_changes`.
+- Tests SQL : `project-budget-breakdown` (20).
 
 ### Charges récurrentes (30/11/2026, Ibé 17/11 : « des charges répétitives… qui apparaissent dans le planning »)
 
@@ -6584,8 +6651,9 @@ Ticket `PDSMIC-retours-ibe-18-11.md`. Migrations `20261121200101_collective_reca
   le manager principal de l'artiste au Catalogue ; lu sous RLS, un contact privé est masqué (aucune fonction
   SECURITY DEFINER ne lit `network_contacts`). `personKeyOf` s'aligne sur `formPeople`. Contrat de la personne et « En
   attente de l'accord » (dès qu'une participation de l'artiste est sans accord, règle de la base) ; taux = terme
-  `master_split` du deal. Collectif accepté : récap compact (`TitlesRecapCompact`) en bas de la Vue d'ensemble,
-  sans les notes (23/11/2026 : long, il cachait le reste) ; depuis le 25/11/2026 ses colonnes sont celles du tableau
+  `master_split` du deal. Collectif accepté : plus de récap sur la Vue d'ensemble depuis le
+  01/01/2027 (c'est la page d'arrivée, « Titres »), qui ne garde que ses titres nommés (`TitleLines`, « À nommer n » en
+  une bande-lien) ; le récap compact (`TitlesRecapCompact`) reste « Artistes » sur la page d'un titre ; depuis le 25/11/2026 ses colonnes sont celles du tableau
   en mots courts — Statut en tag, Accord, Fiche, Contrat (deux colonnes, plus de « Juridique »), Mix — et, sous
   1280 px, seules celles qui ont une valeur passent sous le nom ; collectif non accepté : tableau complet en bas
   d'`UnlaunchedOverview` (après le bloc de transmission), `TitlesBoard notes={false}`, la page Titres y est 404.
@@ -7651,6 +7719,29 @@ Le dernier retour d'Ibé fait foi sur ses tickets précédents. Migrations `2026
   foi ; le texte ne dit plus « pas encore déclarée » quand les cinq sont vérifiées.
 
 ## 8 nonies bis. Marketing par action (03/12/2026, proto `marketing-action.html`)
+
+**PDS Mic : une rangée par projet, « Pousser un titre » (30/12/2026, proto « Marketing d'un PDS Mic » v6).**
+- **Une seule rangée** (`projects.collective`) : une émission, une vidéo, tous les singles sortis le même jour.
+  `loadMarketingReleases` (règles pures : `lib/marketing/actions/title-of.ts`) rend `list = [main]` (nom du projet ;
+  date de la compilation, sinon des singles, sinon du projet ; `id` = la compilation ou nul) et `all` = les sorties
+  vivantes, où l'on retrouve celle d'une action. `release` d'une action = la principale ; `releaseRowId` = celle
+  écrite sur sa ligne, **gardée par tout déplacement** (planche, date en tête de l'action, Brief : `keepsStoredRelease`),
+  et lue par le pitch (lien d'écoute du titre). Un projet non collectif ne change pas.
+- **Titre d'une action** (`MarketingAction.title`) : `deliverable_titles` (un seul titre) ou `levers.title_id`, à
+  défaut sa sortie si c'est celle d'un titre autre que l'ancienne sortie par défaut du Brief. Deux campagnes de titres
+  différents ne sont jamais fusionnées (`groupLevers`). Hors de sa rangée, l'action dit son titre (`actionName`).
+- **Ajout après validation** : `add_marketing_action` (responsable seule, Stratégie validée, titre non abandonné),
+  commune (« + » de la rangée) ou pour un titre (« Pousser un titre »), Server Actions de
+  `lib/marketing/actions/add.ts`. Le jour est calculé (`defaultOffset`), jamais passé (`bornDays`). « Annuler » =
+  `remove_marketing_action` (refusé si l'action a commencé). On entre toujours par l'action.
+- **Tête d'une action et « Retirer du plan »** (tous les projets) : date (bouton du geste « changer la date » pour qui
+  le peut), responsable du projet (lecture), titre visé à côté du nom ; « ⋯ › Retirer du plan » seulement si
+  `marketing_action_begun` rend `false` et que l'action tient en une ligne (`lib/marketing/actions/removable.ts` ; pas
+  plusieurs leviers, ni l'unique contenu d'un levier, qui reparaîtrait). « Annuler » (`remove.ts`) l'ajoute à neuf puis
+  remet sortie, portée et estimation. En révision du Brief, contenu → campagne ne garde le titre que par la sortie
+  (`levers.title_id` n'est pas accordé à l'écriture).
+- **Brief envoyé ou validé** : lu depuis son contenu figé (`brief.frozen`, page et PDF), pour qu'une action ajoutée
+  ensuite ne paraisse pas validée ; sauf révision ouverte ou version d'avant `v: 2` (lignes vivantes).
 
 **Brief de sortie en conversation (14/12/2026, proto `brief-questions` v13).** En haut de `BriefView`, pour l'auteur
 qui écrit (Stratégie démarrée, Brief ni envoyé ni validé), `MarketingBriefTalk` : le moteur `lib/brief-talk/` sur les

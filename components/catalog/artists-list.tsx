@@ -1,5 +1,6 @@
 "use client";
 
+import type { TableLists } from "@/components/record-lists/list-selection-gestures";
 import { ArtistsTable } from "@/components/catalog/artists-table";
 import { SearchableList } from "@/components/ui/searchable-list";
 import type { RecordRights } from "@/lib/archive/types";
@@ -15,6 +16,8 @@ export function ArtistsList({
   rights,
   filters,
   empty,
+  folders,
+  lists,
 }: {
   artists: ArtistRow[];
   showRelation: boolean;
@@ -22,6 +25,10 @@ export function ArtistsList({
   // The page's filters, beside the search; what stands for no row at all.
   filters?: React.ReactNode;
   empty?: React.ReactNode;
+  // The entry's folders, while the search is empty.
+  folders?: React.ReactNode;
+  // The rows are ticked for the lists.
+  lists?: TableLists;
 }) {
   const t = fr.catalog.artists.search;
   return (
@@ -33,6 +40,7 @@ export function ArtistsList({
       noResult={t.noResult}
       filters={filters}
       empty={empty}
+      folders={folders}
     >
       {(visible) => (
         <ArtistsTable
@@ -40,6 +48,7 @@ export function ArtistsList({
           artists={visible}
           showRelation={showRelation}
           rights={rights}
+          lists={lists}
         />
       )}
     </SearchableList>

@@ -67,16 +67,24 @@ export function ProjectContractsPick({
               />
             ) : (
               <div className="flex flex-col items-start gap-3">
-                <p className="text-sm text-muted-foreground">
-                  {data.state === "unplanned" ? t.unplanned : t.unavailable}
-                </p>
-                {data.state === "unplanned" && (
+                <p className="text-sm text-muted-foreground">{t[data.state]}</p>
+                {data.state !== "unavailable" && (
                   <Button
                     variant="outline"
                     nativeButton={false}
-                    render={<Link href={routes.projectLegal(projectId)} />}
+                    render={
+                      <Link
+                        href={
+                          data.state === "none" && data.collective
+                            ? `${routes.deals}?dossier=${projectId}`
+                            : routes.projectLegal(projectId)
+                        }
+                      />
+                    }
                   >
-                    {t.openLegal}
+                    {data.state === "none" && data.collective
+                      ? t.openDeals
+                      : t.openLegal}
                   </Button>
                 )}
               </div>

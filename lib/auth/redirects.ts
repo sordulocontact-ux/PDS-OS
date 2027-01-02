@@ -238,10 +238,10 @@ export const routes = {
   artistBusiness: (id: string) => `/app/catalog/artists/${id}/business`,
   artistBudget: (id: string) => `/app/catalog/artists/${id}/business#budget`,
   artistIdentity: (id: string) => `/app/catalog/artists/${id}/identity`,
-  // Selections of artists, before a project (lot 4 of docs/pds-mic-plan.md):
-  // under the artists, a static segment beside [artistId].
-  artistSelections: "/app/catalog/artists/selections",
-  artistSelection: (id: string) => `/app/catalog/artists/selections/${id}`,
+  // A list of artists (lib/record-lists), before a project; the selections
+  // of before 31/12/2026 are lists under the same id.
+  artistSelections: "/app/catalog/artists",
+  artistSelection: (id: string) => `/app/catalog/artists?liste=${id}`,
   artistSessions: (id: string) => `/app/catalog/artists/${id}/sessions`,
   // Studio sessions: their own page, seen from each artist, project and
   // title they concern (retour d'Ibé du 01/11/2026).

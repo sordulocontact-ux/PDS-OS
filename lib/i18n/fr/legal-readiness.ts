@@ -33,7 +33,7 @@ export const legalReadiness = {
   contractOf: (name: string) => `Contrat ${de(name)}`,
   // An invoice received and not paid: followed, never blocking (20/10/2026).
   invoice: {
-    label: (name: string) => `Facture de ${name}`,
+    label: (name: string) => `Facture ${de(name)}`,
     rib: (at: string) => `Reçue le ${at} : nouveau RIB à confirmer`,
     toPay: (at: string, due: string) =>
       `Reçue le ${at} : à payer avant le ${due}`,
@@ -107,7 +107,7 @@ export const legalReadiness = {
     body: "La sortie passe « À risque ».",
     done: "Dérogation accordée",
     by: (who: string, at: string, reason: string) =>
-      `Dérogation de ${who} le ${at} : « ${reason} »`,
+      `Dérogation ${de(who)} le ${at} : « ${reason} »`,
   },
   all: "Le détail des contrôles",
   allCount: (done: number, total: number) => `${done} faits sur ${total}`,
@@ -145,7 +145,7 @@ export const legalReadiness = {
     blocking: (n: number) =>
       n > 1 ? `${n} points bloquent la sortie` : "1 point bloque la sortie",
     nothing: "plus rien ne bloque",
-    waived: (who: string) => `avec une dérogation de ${who}`,
+    waived: (who: string) => `avec une dérogation ${de(who)}`,
     validatedBy: (who: string, at: string) =>
       `par ${who} le ${at} : la Distribution peut livrer à The Orchard`,
     deliveredOn: (date: string) => `le distributeur l'a reçue le ${date}`,
@@ -156,7 +156,7 @@ export const legalReadiness = {
     done: (n: number) => `Fait · ${n}`,
   },
   mine: (what: string) => `À vous · ${what}`,
-  waitFor: (who: string, what: string) => `En attente de ${who} : ${what}`,
+  waitFor: (who: string, what: string) => `En attente ${de(who)} : ${what}`,
   fixIn: (source: string) => `Corriger dans ${withArticle(source)}`,
   openIn: (source: string) => `Ouvrir ${withArticle(source)}`,
   menu: "Plus d'actions",

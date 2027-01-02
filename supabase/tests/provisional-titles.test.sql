@@ -96,8 +96,8 @@ select is(public.ensure_project_title_master(pg_temp.id_of('t1')), pg_temp.id_of
   'the same master the second time, none created');
 reset role;
 select is((select title from public.masters where id = pg_temp.id_of('m1')),
-  'Sans titre · Nadia ' || pg_temp.tag() || ' · Mic ' || pg_temp.tag(),
-  'a readable provisional name: its first artist and the project');
+  'Titre de Nadia ' || pg_temp.tag() || ' (à nommer)',
+  'the project''s own name for it: its guest');
 select is((select title_is_provisional from public.masters where id = pg_temp.id_of('m1')),
   true, 'marked provisional');
 select is((select demo_status from public.masters where id = pg_temp.id_of('m1')),
@@ -128,7 +128,7 @@ select pg_temp.act_as(pg_temp.id_of('director'));
 insert into ids select 'm2', public.ensure_project_title_master(pg_temp.id_of('t2'));
 reset role;
 select is((select title from public.masters where id = pg_temp.id_of('m2')),
-  'Sans titre · Lou ' || pg_temp.tag() || ' · Mic ' || pg_temp.tag(),
+  'Titre de Lou ' || pg_temp.tag() || ' (à nommer)',
   'the direction (sessions, launched project) starts « Titre 2 »; a proposed guest names it');
 select is((select array_agg(role order by position) from public.master_artists
             where master_id = pg_temp.id_of('m2')),

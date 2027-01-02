@@ -1,30 +1,8 @@
-/** Budget page of a project: envelope, lines and totals (computed by code). */
+/** The spends: their form, their table (the breakdown of a project's budget:
+ * budget-breakdown.ts). */
 export const budget = {
   title: "Budget",
-  description:
-    "L'enveloppe du projet et chaque dépense, d'estimée à payée. Un montant proposé ne consomme pas l'enveloppe : accepté, il devient engagé. Les totaux sont calculés à partir des lignes.",
-  tiles: {
-    envelope: "Enveloppe",
-    planned: "Estimé",
-    proposed: "Proposé",
-    committed: "Engagé",
-    paid: "Payé",
-    remaining: "Reste",
-    // MKT-S1-12: three amounts, three remainders.
-    forecast: "Prévisionnel",
-    real: "Réel",
-    restOf: (amount: string) => `Reste ${amount}`,
-    overrunOf: (amount: string) => `Dépassement de ${amount}`,
-    hints: {
-      forecast: "Toutes les lignes, d'estimée à payée.",
-      committed: "Engagé, facturé ou payé : ce que le projet doit.",
-      real: "Facturé ou payé : ce qui est réellement dépensé.",
-    },
-  },
   loadError: "Impossible de charger le budget. Rechargez la page.",
-  noEnvelope: "Non définie",
-  overrun: (amount: string) => `Dépassement de ${amount}`,
-  envelopeHint: "L'enveloppe est celle fixée à la création du projet.",
   statuses: {
     planned: "Estimé",
     proposed: "Proposé",
@@ -74,14 +52,6 @@ export const budget = {
     food_delivery: "Uber Eats, Deliveroo.",
     misc: "Fournitures, abonnements, logiciels.",
     other: "Ce qui n'entre nulle part ailleurs : précisez ce que c'est.",
-  },
-  // « Par poste » (retour du 09/11/2026, repris du Budget de l'artiste).
-  byFamily: {
-    title: "Par poste",
-    hint: "Toutes les lignes, quel que soit leur état, additionnées par poste.",
-    none: "Sans poste",
-    count: (count: number) => `${count} ligne${count > 1 ? "s" : ""}`,
-    pending: (amount: string) => `dont ${amount} pas encore engagés`,
   },
   filters: {
     label: "Filtrer par statut",
@@ -172,6 +142,7 @@ export const budget = {
     offBudget: "Hors budget",
     subpost: "Sous-poste",
     part: "Sous-budget",
+    category: "Catégorie",
     partNone: "Aucun",
     // Nothing to put a spend in. The Finance's own budgets are created in
     // Finance › Budgets (Structure, Vie quotidienne, Salaires…).

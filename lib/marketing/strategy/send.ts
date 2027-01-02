@@ -71,6 +71,7 @@ export async function sendMarketingBrief(
       audience: brief.audience.value,
       actions: brief.rows.map((r) => ({
         name: r.name,
+        titleName: r.titleName,
         family: r.family,
         type: r.type,
         releaseId: r.releaseId,

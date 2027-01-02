@@ -657,17 +657,15 @@ export const legal = {
       send: (name: string) => `Envoyer la fiche à ${name}`,
       sending: "Envoi…",
       linkInstead: "Copier le lien plutôt",
-      noAddress: (name: string) =>
-        `PDS OS n'a pas encore l'adresse de ${name} : c'est justement la fiche qui la recueille. Créez le lien, envoyez-le par votre canal habituel, puis marquez la fiche comme envoyée.`,
       createLink: "Créer le lien de la fiche",
       sendYourself: (name: string) =>
         `Envoyez ce lien à ${name} par votre canal habituel, puis marquez la fiche comme envoyée.`,
       markSent: "Marquer la fiche comme envoyée",
       waitingComplement: (name: string, fields: string, at: string) =>
-        `En attente de ${name} : compléter sa fiche (${fields}), demandé le ${at}.`,
+        `En attente ${deOf(name)} : compléter sa fiche (${fields}), demandé le ${at}.`,
       answers: (name: string) => `Ce que ${name} a rempli`,
       // Received (audit du Juridique, lot 3): only what is new or changed.
-      check: (name: string) => `Vérifier la fiche de ${name}`,
+      check: (name: string) => `Vérifier la fiche ${deOf(name)}`,
       known: (count: number) => `Déjà connu · ${count}`,
       before: (value: string) => `Avant : ${value}`,
       corrections: "Corrections à vérifier",
@@ -685,7 +683,7 @@ export const legal = {
       toMapping: "Aller au Plan d'action",
       // Who is awaited, in the Master's blue (Sacha, 06/11/2026).
       waitingDirection: (direction: string) =>
-        `En attente de ${direction} : valider le contrat.`,
+        `En attente ${deOf(direction)} : valider le contrat.`,
       generate: "Générer le contrat",
       submit: "Relire, puis soumettre à la direction",
       submitAction: "Soumettre à la direction",
@@ -709,7 +707,7 @@ export const legal = {
       },
       // Which fiche is awaited, for which contract (JUR-10).
       missingFromFiche: (name: string, fields: string) =>
-        `Il manque les renseignements de ${name} pour préparer son contrat : ${fields}. Ils arrivent avec sa fiche de renseignements.`,
+        `Il manque les renseignements ${deOf(name)} pour préparer son contrat : ${fields}. Ils arrivent avec sa fiche de renseignements.`,
       complete: "Compléter",
       values: (total: number, missing: number) =>
         missing > 0
@@ -933,9 +931,9 @@ export const legal = {
       chooseContract: (name: string) => `Décider l'accord ${deOf(name)}`,
       decideSacem: "Décider si une déclaration SACEM est à prévoir",
       sign: (name: string) => `Faire signer ${name}`,
-      fiche: (name: string) => `Obtenir la fiche de ${name}`,
-      template: (name: string) => `Choisir le modèle du contrat de ${name}`,
-      generate: (name: string) => `Générer le contrat de ${name}`,
+      fiche: (name: string) => `Obtenir la fiche ${deOf(name)}`,
+      template: (name: string) => `Choisir le modèle du contrat ${deOf(name)}`,
+      generate: (name: string) => `Générer le contrat ${deOf(name)}`,
       declare: "Déclarer le titre à la SACEM",
       follow: (who: string | null) =>
         who

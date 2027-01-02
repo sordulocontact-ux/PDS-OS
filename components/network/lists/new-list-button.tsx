@@ -55,6 +55,7 @@ export function NewListButton({ tile = false }: { tile?: boolean }) {
         </Button>
       )}
       <FormDialog
+        size="compact"
         open={open}
         onOpenChange={setOpen}
         title={t.title}

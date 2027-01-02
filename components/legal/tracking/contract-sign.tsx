@@ -65,6 +65,10 @@ export function ContractSign({
             label={s.evidenceSlot}
             hint={s.evidenceHint}
             present={proof?.evidence ?? false}
+            required
+            error={
+              proof?.signed && !proof.evidence ? s.evidenceRequired : undefined
+            }
           />
         </div>
       )}

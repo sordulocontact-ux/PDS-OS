@@ -2,6 +2,8 @@
 
 import { z } from "zod";
 
+import { influenceLaunchRefusal } from "@/lib/activations/influence/launch-check";
+
 import {
   activationDone,
   activationFailure,
@@ -82,6 +84,10 @@ export async function moveActivation(input: {
     .object({ ...scope, to: z.enum(["in_progress", "done_declared"]) })
     .safeParse(input);
   if (!v.success) return invalid();
+  if (v.data.to === "in_progress") {
+    const refusal = await influenceLaunchRefusal(v.data.activationId);
+    if (refusal) return invalid(refusal);
+  }
   return update(
     v.data.projectId,
     v.data.activationId,

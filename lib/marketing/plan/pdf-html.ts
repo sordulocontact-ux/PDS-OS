@@ -1,8 +1,14 @@
 import { marketingActions } from "@/lib/i18n/fr/marketing-actions";
+import { marketingPlanche } from "@/lib/i18n/fr/marketing-planche";
 import { marketingStrategy } from "@/lib/i18n/fr/marketing-strategy";
 import { planche } from "@/lib/i18n/fr/planche";
-import type { MarketingAction } from "@/lib/marketing/actions/types";
+import {
+  titledName,
+  type MarketingAction,
+} from "@/lib/marketing/actions/types";
+import type { TimingKind } from "@/lib/marketing/planche/types";
 import type { BriefData } from "@/lib/marketing/strategy/brief-data";
+import { addDays } from "@/lib/strategy/calendar";
 import { escapeHtml as esc } from "@/lib/strategy/documents/brief-html";
 import { formatDay } from "@/lib/utils/day";
 import { formatAmount } from "@/lib/utils/money";
@@ -11,15 +17,46 @@ const t = marketingStrategy;
 const a = marketingActions;
 const p = planche;
 
+/** A line of the rétroplanning, live or as the version sent has it. */
+type RetroLine = {
+  releaseId: string | null;
+  name: string;
+  type: string;
+  date: string | null;
+  endDate: string | null;
+  offsetDays: number | null;
+  endOffsetDays: number | null;
+  timing: TimingKind;
+};
+
+const liveLines = (actions: MarketingAction[]): RetroLine[] =>
+  actions
+    .filter((x) => !x.cancelled)
+    .map((x) => ({ ...x, releaseId: x.release.id, type: a.types[x.type] }));
+
+const frozenLines = (brief: NonNullable<BriefData["frozen"]>): RetroLine[] =>
+  brief.rows.map((r) => {
+    const from = brief.releases.find((x) => x.id === r.releaseId)?.date;
+    return {
+      ...r,
+      name: titledName(r.name, r.titleName),
+      type: marketingPlanche.types[r.type].label,
+      endDate:
+        from && r.endOffsetDays !== null
+          ? addDays(from, r.endOffsetDays)
+          : null,
+    };
+  });
+
 // Its days (12/12/2026): a period from its start to its end, « du 10 au 20
 // déc. » and « J-14 → J-4 »; its sort in words beside them.
-const dayCell = (x: MarketingAction) =>
+const dayCell = (x: RetroLine) =>
   !x.date
     ? "—"
     : x.timing === "period" && x.endDate
       ? p.span(x.date, x.endDate)
       : formatDay(x.date);
-const jnCell = (x: MarketingAction) =>
+const jnCell = (x: RetroLine) =>
   x.offsetDays === null
     ? "—"
     : x.timing === "period" && x.endOffsetDays !== null
@@ -29,13 +66,17 @@ const jnCell = (x: MarketingAction) =>
 /**
  * The Brief de sortie and its rétroplanning as one printable page: the
  * export that replaces the Plan de sortie's generator (Marketing par action,
- * 03/12/2026; « à valider avec Ibé »). Drawn from the live Brief.
+ * 03/12/2026; « à valider avec Ibé »). Drawn from the live Brief while it
+ * is written; once sent or validated, from the version sent, as the page
+ * reads it (`brief.frozen`).
  */
 export function marketingPlanHtml(
   projectTitle: string,
-  brief: BriefData,
+  live: BriefData,
   actions: MarketingAction[],
 ): string {
+  const brief: BriefData = { ...live, ...live.frozen };
+  const lines = live.frozen ? frozenLines(live.frozen) : liveLines(actions);
   const row = (k: string, v: string) =>
     `<tr><th>${esc(k)}</th><td>${esc(v)}</td></tr>`;
   const facts = [
@@ -56,13 +97,11 @@ export function marketingPlanHtml(
   ].join("");
   const retro = brief.releases
     .map((r) => {
-      const list = actions
-        .filter(
-          (x) => !x.cancelled && (x.release.id ?? null) === (r.id ?? null),
-        )
+      const list = lines
+        .filter((x) => x.releaseId === r.id)
         .map(
           (x) =>
-            `<tr><td>${esc(dayCell(x))}</td><td>${esc(jnCell(x))}</td><td>${esc(p.timing[x.timing])}</td><td>${esc(x.name)}</td><td>${esc(a.types[x.type])}</td></tr>`,
+            `<tr><td>${esc(dayCell(x))}</td><td>${esc(jnCell(x))}</td><td>${esc(p.timing[x.timing])}</td><td>${esc(x.name)}</td><td>${esc(x.type)}</td></tr>`,
         )
         .join("");
       return list

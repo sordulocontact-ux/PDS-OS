@@ -9,7 +9,7 @@ import {
   withModule,
   type JourneyStep,
 } from "@/lib/ui/journey";
-import type { JourneyModuleKey } from "@/lib/journey/types";
+import type { ActionModuleKey } from "@/lib/journey/types";
 import { addDays, weekStartOf } from "@/lib/utils/calendar-period";
 import { formatShortDay } from "@/lib/utils/day";
 import type { MyJourneyWork } from "@/lib/work/journeys";
@@ -59,7 +59,7 @@ export type WorkRow = {
   // a task); else the page words it from `kind`.
   title: string | null;
   // Its workflow (the « Module » tag), when it has one.
-  module: JourneyModuleKey | null;
+  module: ActionModuleKey | null;
   // Where in it, « Production › Pochette › Valider », or an artist's name.
   place: string | null;
   // Its project: the hue of its tag in the table (lib/ui/category-hues.ts).

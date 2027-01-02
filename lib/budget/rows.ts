@@ -16,7 +16,7 @@ type Supabase = Awaited<ReturnType<typeof createClient>>;
 // an artist's, Dépenses): the same columns, the same mapping, the proofs of
 // both libraries signed for an hour. Read with the user's session (RLS).
 const LINE_SELECT =
-  "id, project_id, artist_id, cost_center_id, off_budget, subpost, vat_bp, supplier_contact_id, supplier_name, due_on, rebillable, validator_person_id, proof_path, proof_name, label, amount_cents, status, family, family_detail, spent_on, lever_id, deliverable_id, note, invoice_id, committed_cents, lever:levers!budget_lines_lever_same_org(label), deliverable:strategy_deliverables!budget_lines_deliverable_id_fkey(title), attachment:project_files!budget_lines_attachment_file_id_fkey(id, file_name, path), receipt:artist_files!budget_lines_artist_attachment_file_id_fkey(id, file_name, path), project:projects!budget_lines_project_same_org(title), artist:artists!budget_lines_artist_same_org(name), author:people!budget_lines_created_by_fkey(first_name, last_name), supplier:network_contacts!budget_lines_supplier_same_org(name), center:finance_cost_centers!budget_lines_cost_center_same_org(name)";
+  "id, project_id, artist_id, cost_center_id, off_budget, subpost, vat_bp, supplier_contact_id, supplier_name, due_on, rebillable, validator_person_id, part_id, proof_path, proof_name, label, amount_cents, status, family, family_detail, spent_on, lever_id, deliverable_id, note, invoice_id, committed_cents, lever:levers!budget_lines_lever_same_org(label), deliverable:strategy_deliverables!budget_lines_deliverable_id_fkey(title), attachment:project_files!budget_lines_attachment_file_id_fkey(id, file_name, path), receipt:artist_files!budget_lines_artist_attachment_file_id_fkey(id, file_name, path), project:projects!budget_lines_project_same_org(title), artist:artists!budget_lines_artist_same_org(name), author:people!budget_lines_created_by_fkey(first_name, last_name), supplier:network_contacts!budget_lines_supplier_same_org(name), center:finance_cost_centers!budget_lines_cost_center_same_org(name)";
 
 export function selectBudgetLines(supabase: Supabase) {
   return supabase.from("budget_lines").select(LINE_SELECT);
@@ -120,6 +120,7 @@ export async function toBudgetLines(
       dueOn: row.due_on,
       rebillable: row.rebillable,
       validatorId: row.validator_person_id,
+      partId: row.part_id,
     };
   });
 }
