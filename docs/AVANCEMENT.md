@@ -5162,3 +5162,16 @@ Proto validé par Sacha le 02/01 (« les catégories deals, contrats, etc. »). 
 Planche du Marketing avec une ligne par catégorie (Deals, Contrats, Sons et master, SACEM, Marketing, Distribution), tournage et sortie
 marqués, « n sur m » et retards comptés par le code, panneau des personnes concernées. Dates réelles seulement ; une action du Marketing
 déplacée ici l'est aussi là-bas. Sans migration. Aussi ce jour : « Avant l'envoi » du dossier de livraison (à compléter / à vérifier).
+
+## Parcours joué jusqu'à la clôture et corrections (02/01/2027, branche `pre-prod`)
+
+Premier PDS Mic joué de la création à la clôture de la sortie (`ux-tests/2027-01-01-pds-mic/sessions/C1` à `C3`). Migrations
+`20270102200101`, `20270102210301`, `20270102220101` (**à pousser en pré-prod et en prod AVANT le code**, la dernière est lue par l'écran SACEM).
+- **Contrat d'un invité** : `titre.nom` rempli par le titre de la participation ; un champ de modèle inconnu se saisit à la main, jamais bloquant.
+- **SACEM** : titre renommé après génération = « Le titre a changé », nouvelle version, et plus de signature possible sur l'ancienne.
+- **Distribution** : état réel après clôture, contrat non signé dans « Prêt pour la sortie », dérogation accordée sur place, date de précommande
+  exigée, confirmation avant la date de sortie, titre nommé dans Travail et les notifications.
+- **Master** : « Lien créé, e-mail non parti » au lieu de « Dossier envoyé ». **Calendrier** : tournages et actions marketing.
+- **Fiche** : « Je n'ai pas d'éditeur » (Ibé, PDS MIC 3). **Titres** : bouton principal selon le format (Ibé, 09/12).
+- Reste : demande de dérogation de contrat par la cheffe de projet ; auteur crédité à rajouter au bulletin SACEM ; environ 45 clics par titre
+  en distribution (liens et preuves des plateformes).

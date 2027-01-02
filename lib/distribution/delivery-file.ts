@@ -382,7 +382,12 @@ export function missingParams(params: DossierParams): string[] {
   const t = fr.distribution.dossier.fields;
   return [
     params.priceTier === null ? t.priceTier : null,
-    params.preorder === null ? t.preorder : null,
-    params.prelisten === null ? t.prelisten : null,
+    // « Oui » without its date is still to say.
+    params.preorder === null || (params.preorder && !params.preorderOn)
+      ? t.preorder
+      : null,
+    params.prelisten === null || (params.prelisten && !params.prelistenOn)
+      ? t.prelisten
+      : null,
   ].filter((value): value is string => value !== null);
 }

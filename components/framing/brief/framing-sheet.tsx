@@ -44,11 +44,16 @@ export function FramingSheet({
   framed?: boolean;
 }) {
   const topics = w.framing.topics;
-  const item = (key: BriefFieldKey): SheetItem => {
+  // A line passed or never asked is not written at all, unless the document
+  // cannot do without it.
+  const items = (...keys: BriefFieldKey[]) =>
+    keys.map(item).filter((x): x is SheetItem => x !== null);
+  const item = (key: BriefFieldKey): SheetItem | null => {
     const f = fieldOf(model, key);
     const q = questions?.find((x) => x.key === key);
     const none = q?.value?.kind === "none";
     const text = f?.value ?? (none ? (q?.text ?? null) : null);
+    if (!text && !f?.required) return null;
     return {
       key,
       label: topics[key as keyof typeof topics] ?? f?.label ?? key,
@@ -56,12 +61,10 @@ export function FramingSheet({
       items: text ? itemsOf(key, f, q) : null,
       empty: text
         ? null
-        : f?.required
-          ? {
-              text: questions ? w.panel.toAnswer : fr.framingBrief.notProvided,
-              missing: Boolean(questions),
-            }
-          : { text: w.panel.nothing, missing: false },
+        : {
+            text: questions ? w.panel.toAnswer : fr.framingBrief.notProvided,
+            missing: Boolean(questions),
+          },
       fixed: !q,
     };
   };
@@ -89,13 +92,13 @@ export function FramingSheet({
       cover={cover}
       kind={kind}
       name={name}
-      essentials={[item("target_date"), item("budget_envelope")]}
+      essentials={items("target_date", "budget_envelope")}
       lead={item("objective")}
-      pair={[item("success_criteria"), item("main_priority")]}
+      pair={items("success_criteria", "main_priority")}
       columns={[
-        { items: [item("needs")] },
-        { items: [item("calendar_constraints"), item("deadlines")] },
-      ]}
+        { items: items("needs") },
+        { items: items("calendar_constraints", "deadlines") },
+      ].filter((column) => column.items.length > 0)}
       team={{ title: w.framing.team, people }}
       onOpen={onOpen}
       onEdit={onEdit}

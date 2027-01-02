@@ -30,6 +30,7 @@ export type ReleaseDistributionKey =
   | "deposited"
   | "accepted"
   | "closing"
+  | "closed_reserves"
   | "closed";
 
 export type ReleaseDistribution = {
@@ -46,6 +47,7 @@ export const releaseDistributionTone: Record<ReleaseDistributionKey, Tone> = {
   deposited: "info",
   accepted: "success",
   closing: "warning",
+  closed_reserves: "warning",
   closed: "success",
 };
 
@@ -64,9 +66,10 @@ export function releaseDistributionOf(
 ): ReleaseDistribution {
   if (!row) return { key: "to_prepare", number: null };
   if (row.closure_status === "closed") return { key: "closed", number: null };
-  // Closed with reserves still open (« closed_open »): not closed yet.
-  if (row.closure_status === "pending" || row.closure_status === "closed_open")
-    return { key: "closing", number: null };
+  if (row.closure_status === "pending") return { key: "closing", number: null };
+  // Decided, with reserves still open.
+  if (row.closure_status === "closed_open")
+    return { key: "closed_reserves", number: null };
   const n = row.version_number;
   if (n === null || row.superseded) return { key: "to_prepare", number: null };
   if (row.version_status === "pending") return { key: "pending", number: n };

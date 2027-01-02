@@ -8,6 +8,7 @@ import { FormMessage } from "@/components/auth/form-message";
 import { CodeInput } from "@/components/catalog/codes/code-input";
 import { TitleCover } from "@/components/catalog/title/title-cover";
 import { IconDisc } from "@/components/icons";
+import { ReleaseWaiverButtons } from "@/components/legal/participations/waiver-actions";
 import { NameTitleButton } from "@/components/projects/releases/name-title-button";
 import { OptionSelect } from "@/components/projects/option-select";
 import { EmptyState } from "@/components/shell/empty-state";
@@ -63,7 +64,8 @@ const muted = "text-[color:var(--text-tertiary)]";
 const COLUMN = {
   date: "w-32",
   upc: "w-40",
-  isrc: "w-44",
+  // A whole ISRC (« FR-Z03-27-90001 ») in its field.
+  isrc: "w-52",
   state: "w-28",
   distribution: "w-40",
 } as const;
@@ -260,6 +262,8 @@ type CatalogCells = {
   covers: Record<string, MasterCover>;
   organizationId: string | null;
   canCatalog: boolean;
+  // The direction waives a missing contract from the row.
+  canWaive: boolean;
 };
 
 function ReleaseRow({
@@ -269,6 +273,7 @@ function ReleaseRow({
   covers,
   organizationId,
   canCatalog,
+  canWaive,
 }: {
   projectId: string;
   release: CollectiveRelease;
@@ -377,6 +382,14 @@ function ReleaseRow({
                 className={cn(caption, "text-[color:var(--tone-warning-fg)]")}
               >
                 {t.gaps(gaps)}
+              </span>
+            )}
+            {canWaive && gaps && !release.abandoned && (
+              <span className="flex flex-wrap gap-2">
+                <ReleaseWaiverButtons
+                  projectId={projectId}
+                  gaps={release.gaps}
+                />
               </span>
             )}
             {!release.abandoned &&

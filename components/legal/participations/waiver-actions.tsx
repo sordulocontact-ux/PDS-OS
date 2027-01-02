@@ -6,6 +6,7 @@ import { useState } from "react";
 import { Field } from "@/components/auth/field";
 import { FormMessage } from "@/components/auth/form-message";
 import { TextareaField } from "@/components/auth/textarea-field";
+import { Button } from "@/components/ui/button";
 import { ChipChoice } from "@/components/ui/chip-choice";
 import { DialogFormActions } from "@/components/ui/dialog-form-actions";
 import { FactList } from "@/components/ui/fact-list";
@@ -112,6 +113,54 @@ export function WaiverActions({
             projectId={projectId}
             waiver={dialog.waiver}
             onDone={() => setDialog(null)}
+          />
+        )}
+      </FormDialog>
+    </>
+  );
+}
+
+/**
+ * « Accorder une dérogation » where the missing contract is read as a
+ * blocker (the dossier, the releases, « Prêt pour la sortie »): the release
+ * waiver of each participation still uncovered. The direction only.
+ */
+export function ReleaseWaiverButtons({
+  projectId,
+  gaps,
+}: {
+  projectId: string;
+  gaps: Array<{ participationId: string; artist: string; title: string }>;
+}) {
+  const [open, setOpen] = useState<string | null>(null);
+  const gap = gaps.find((g) => g.participationId === open);
+  return (
+    <>
+      {gaps.map((g) => (
+        <Button
+          key={g.participationId}
+          type="button"
+          variant="outline"
+          size="sm"
+          // Above a row's stretched link.
+          className="relative z-10"
+          onClick={() => setOpen(g.participationId)}
+        >
+          {gaps.length > 1 ? t.grant.title(g.artist, g.title) : t.actions.grant}
+        </Button>
+      ))}
+      <FormDialog
+        open={Boolean(gap)}
+        onOpenChange={(next) => !next && setOpen(null)}
+        title={gap ? t.grant.title(gap.artist, gap.title) : ""}
+        closeLabel={fr.dialogs.close}
+      >
+        {gap && (
+          <GrantForm
+            projectId={projectId}
+            participationId={gap.participationId}
+            grantable={["release"]}
+            onDone={() => setOpen(null)}
           />
         )}
       </FormDialog>

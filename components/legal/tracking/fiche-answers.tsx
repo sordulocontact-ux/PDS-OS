@@ -10,11 +10,17 @@ import type { FormRow } from "@/lib/legal/forms/queries";
 const fr = { legal, legalForms };
 
 const factsOf = (values: Record<string, string>) =>
-  Object.entries(values).map(([id, value]) => ({
-    id,
-    label: fr.legalForms.fields[id] ?? id,
-    value: fr.legalForms.options[id]?.[value] ?? value,
-  }));
+  Object.entries(values)
+    // « Pas d'éditeur » says it alone: no empty publisher, no unticked box.
+    .filter(
+      ([id, value]) =>
+        value.trim() !== "" && !(id === "no_publisher" && value !== "yes"),
+    )
+    .map(([id, value]) => ({
+      id,
+      label: fr.legalForms.fields[id] ?? id,
+      value: fr.legalForms.options[id]?.[value] ?? value,
+    }));
 
 /** What a person filled in their fiche, as fact rows with their source
  * (proto juridique-v3 `review`): who they are, then their contribution. */
@@ -43,9 +49,12 @@ export function FicheAnswers({
   ].filter((fact) => !omit.includes(fact.id));
   const known = check ? (submission.known ?? {}) : {};
   const corrected = check ? submission.corrections : {};
+  // A publisher removed by the box: its « before » goes under « Pas d'éditeur ».
+  const beforeOf = (id: string) =>
+    (id === "no_publisher" ? corrected.publisher : corrected[id])?.before;
   const same = facts.filter(
     (f) =>
-      !corrected[f.id] &&
+      !beforeOf(f.id) &&
       known[f.id] !== undefined &&
       known[f.id].trim() ===
         (submission.person[f.id] ?? submission.contribution[f.id] ?? "").trim(),
@@ -68,9 +77,9 @@ export function FicheAnswers({
               label={fact.label}
               value={fact.value}
               note={
-                corrected[fact.id] ? (
+                beforeOf(fact.id) && beforeOf(fact.id) !== "no" ? (
                   <span className="text-caption text-[color:var(--text-secondary)]">
-                    {p.before(corrected[fact.id].before)}
+                    {p.before(beforeOf(fact.id)!)}
                   </span>
                 ) : undefined
               }

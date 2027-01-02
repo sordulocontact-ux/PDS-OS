@@ -188,16 +188,21 @@ export function FichePill({
     fiche.status === "toValidate"
       ? r.ficheToValidate
       : r.ficheStates[fiche.state];
+  const label = fiche.afterDossier
+    ? r.ficheAfterDossier
+    : r.ficheStates[fiche.state];
   const full = !fiche.href
     ? r.ficheLater
-    : name
-      ? r.openFiche(name, state)
-      : state;
+    : fiche.afterDossier
+      ? r.ficheAfterDossierFull
+      : name
+        ? r.openFiche(name, state)
+        : state;
   return (
     <LinkedPill
       href={fiche.href}
       tone={RECAP_FICHE_TONE[fiche.state]}
-      label={r.ficheStates[fiche.state]}
+      label={label}
       full={full}
     />
   );

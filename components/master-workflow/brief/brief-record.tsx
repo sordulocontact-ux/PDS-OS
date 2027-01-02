@@ -47,7 +47,9 @@ export function BriefRecord({
   const lacking = tried ? missingSentence(missing.map((m) => m.label)) : null;
   return (
     <div className="flex flex-col gap-2">
-      <FormMessage kind="error">{lacking ?? submit.error}</FormMessage>
+      <FormMessage kind="error">
+        {lacking ?? (submit.pending ? null : submit.error)}
+      </FormMessage>
       <Button
         type="button"
         className="self-start"
@@ -55,8 +57,14 @@ export function BriefRecord({
         aria-busy={submit.pending || undefined}
         onClick={() => {
           setTried(true);
-          if (missing.length > 0) return goToField(missing[0].field);
-          submit.run(() => recordBrief(projectId));
+          // Always asked of the server: the click that leaves a field just
+          // filled comes before its save is read back, and the queued action
+          // reads the Brief as saved.
+          submit.run(async () => {
+            const result = await recordBrief(projectId);
+            if (!result.ok && missing[0]) goToField(missing[0].field);
+            return result;
+          });
         }}
       >
         {submit.pending ? t.recording : recorded ? t.recordChanges : t.record}

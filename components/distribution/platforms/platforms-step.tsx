@@ -7,6 +7,7 @@ import {
   PlatformRow,
   type PlatformLine,
 } from "@/components/distribution/platforms/platform-row";
+import { todayInParis } from "@/lib/contracts/types";
 import { buttonVariants, ButtonRoll } from "@/components/ui/button";
 import { FactSourceHint } from "@/components/ui/fact-source-hint";
 import { ToneCallout } from "@/components/ui/tone-callout";
@@ -112,7 +113,14 @@ export function PlatformsStep({ ctx }: { ctx: DistributionContext }) {
           />
         </span>
         {mine && view.canEdit && !declared && (
-          <DeclareAvailability projectId={ctx.project.id} />
+          <DeclareAvailability
+            projectId={ctx.project.id}
+            early={
+              (ctx.paramsData.releaseDate ?? "") > todayInParis(new Date())
+                ? ctx.paramsData.releaseDay
+                : null
+            }
+          />
         )}
       </div>
       {/* The detection only helps: a person pastes the links (D-B4). */}

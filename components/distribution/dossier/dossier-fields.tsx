@@ -1,4 +1,3 @@
-
 import { BlockerSlot } from "@/components/distribution/dossier/blocker-slot";
 import { fieldIcon } from "@/components/distribution/dossier/field-icon";
 import { UpcCard } from "@/components/distribution/dossier/upc-card";
@@ -37,7 +36,13 @@ const HINTED = /^(releaseDate|credits-|pline-|legal|constraint-)/;
  * master final with its player; the UPC on its own card (editable after
  * the sending). What is empty and optional is not shown.
  */
-export function DossierFieldCard({ field, ctx }: { field: DossierField; ctx: FieldContext }) {
+export function DossierFieldCard({
+  field,
+  ctx,
+}: {
+  field: DossierField;
+  ctx: FieldContext;
+}) {
   const item = ctx.items.find((i) => i.key === field.key);
   const icon = fieldIcon(field.key);
   if (field.key === "upc") return <UpcCard data={ctx.params} />;
@@ -45,9 +50,20 @@ export function DossierFieldCard({ field, ctx }: { field: DossierField; ctx: Fie
     return <ItemSlot item={item} label={field.label} ctx={ctx} />;
   if (field.key.startsWith("others-") && field.value === d.none) return null;
   if (field.value === null)
-    return <FactSlot icon={icon} label={field.label} actionText="" emptyLabel={item?.detail ?? d.missing} />;
+    return (
+      <FactSlot
+        icon={icon}
+        label={field.label}
+        actionText=""
+        emptyLabel={item?.detail ?? d.missing}
+      />
+    );
   const hint =
-    field.key === "releaseDate" ? ctx.releaseSource : HINTED.test(field.key) ? (item?.source ?? d.origins[field.origin]) : null;
+    field.key === "releaseDate"
+      ? ctx.releaseSource
+      : HINTED.test(field.key)
+        ? (item?.source ?? d.origins[field.origin])
+        : null;
   if (field.key.startsWith("final-"))
     return (
       <FactCard
@@ -57,7 +73,9 @@ export function DossierFieldCard({ field, ctx }: { field: DossierField; ctx: Fie
         note={
           <span className="flex flex-col gap-2">
             {item?.media && (
-              <span className="text-caption text-[color:var(--text-secondary)]">{field.value}</span>
+              <span className="text-caption text-[color:var(--text-secondary)]">
+                {field.value}
+              </span>
             )}
             {item?.media && (
               <AudioFile
@@ -78,11 +96,13 @@ export function DossierFieldCard({ field, ctx }: { field: DossierField; ctx: Fie
         label={field.label}
         value={
           <span className="flex items-center gap-3">
-            <CoverThumb title={field.value} />
+            <CoverThumb title={field.value} src={item?.thumbUrl} />
             <span>{field.value}</span>
           </span>
         }
-        badge={item?.source ? <FactSourceHint label={item.source} /> : undefined}
+        badge={
+          item?.source ? <FactSourceHint label={item.source} /> : undefined
+        }
       />
     );
   return (
@@ -99,8 +119,15 @@ export function DossierFieldCard({ field, ctx }: { field: DossierField; ctx: Fie
 /** An element the Préparation reads that is not a value of the document
  * (contracts of a collective, an authorisation to secure…): a card when
  * ready, a slot with « Aller au … » when it blocks. */
-export function ItemCard({ item, ctx }: { item: ReadinessItem; ctx: FieldContext }) {
-  if (ctx.blockers.has(item.key)) return <ItemSlot item={item} label={item.label} ctx={ctx} />;
+export function ItemCard({
+  item,
+  ctx,
+}: {
+  item: ReadinessItem;
+  ctx: FieldContext;
+}) {
+  if (ctx.blockers.has(item.key))
+    return <ItemSlot item={item} label={item.label} ctx={ctx} />;
   return (
     <FactCard
       icon={fieldIcon(item.key)}
@@ -111,7 +138,15 @@ export function ItemCard({ item, ctx }: { item: ReadinessItem; ctx: FieldContext
   );
 }
 
-function ItemSlot({ item, label, ctx }: { item: ReadinessItem; label: string; ctx: FieldContext }) {
+function ItemSlot({
+  item,
+  label,
+  ctx,
+}: {
+  item: ReadinessItem;
+  label: string;
+  ctx: FieldContext;
+}) {
   return (
     <BlockerSlot
       itemKey={item.key}

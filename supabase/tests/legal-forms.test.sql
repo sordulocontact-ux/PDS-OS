@@ -111,7 +111,7 @@ reset role;
 set local role anon;
 select is(public.submit_legal_form((select token from links), array['composer'], null,
           '{"ipi_coad": "99999999999"}'::jsonb, '{}'::jsonb, 1),
-          'action_required', 'a value that differs from the known one waits for review');
+          'corrected', 'a value that differs from the known one waits for review');
 reset role;
 select is((select details ->> 'ipi_coad' from public.contact_legal_details
             where contact_id = (select contact_id from public.master_contributors where id = pg_temp.id_of('credit'))),

@@ -33,6 +33,7 @@ export const signedReturns = {
       file: "Le bulletin signé",
       send: "Envoyer le bulletin signé",
       sent: "Bulletin signé envoyé",
+      updating: "Ce bulletin est en cours de mise à jour par PDS.",
       signed: (date: string, owner: string) =>
         `Bulletin signé le ${date}. Merci : ${owner} le déposera à la SACEM.`,
     },

@@ -265,6 +265,7 @@ export const loadDistributionSources = trackedCache(async function load(
           ? {
               masterId: titleCoverMaster,
               fileName: titleCovers?.get(titleCoverMaster)?.fileName ?? null,
+              thumbUrl: titleCovers?.get(titleCoverMaster)?.thumbUrl,
             }
           : null,
       }

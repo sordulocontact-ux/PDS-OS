@@ -9314,6 +9314,7 @@ export type Database = {
           rejection_reason: string | null
           reopened: string[]
           responsible_person_id: string | null
+          stale_title: string | null
           status: string
           submission_file: string | null
           submission_proof: string | null

@@ -12,6 +12,7 @@ import { RowActions } from "@/components/ui/row-actions";
 import { dialogs } from "@/lib/i18n/fr/dialogs";
 import { legalBulletin } from "@/lib/i18n/fr/legal-bulletin";
 import { legalFormalities } from "@/lib/i18n/fr/legal-formalities";
+import { regenerateRenamedBulletin } from "@/lib/legal/formalities/actions";
 import { formalityStep } from "@/lib/legal/formalities/step-actions";
 import type { FormalityView } from "@/lib/legal/formalities/types";
 
@@ -31,9 +32,11 @@ const GENERATED = ["document_ready", "signatures_pending", "ready_to_submit"];
  */
 export function BulletinActions({
   projectId,
+  masterId,
   f,
 }: {
   projectId: string;
+  masterId: string;
   f: FormalityView;
 }) {
   const t = fr.legalFormalities.page;
@@ -43,6 +46,21 @@ export function BulletinActions({
   return (
     <div className="flex flex-wrap items-center gap-2 empty:hidden">
       {GENERATED.includes(f.status) && <EditButton f={f} />}
+      {GENERATED.includes(f.status) && f.staleTitle && (
+        <Button
+          disabled={pending}
+          aria-busy={pending || undefined}
+          onClick={() =>
+            run(
+              () => regenerateRenamedBulletin(projectId, masterId, f.id),
+              undefined,
+              a.newVersion,
+            )
+          }
+        >
+          {a.newVersion}
+        </Button>
+      )}
       {f.status === "signatures_pending" && (
         <RowActions
           label={a.more}
@@ -71,7 +89,7 @@ export function BulletinActions({
           ]}
         />
       )}
-      {f.status === "ready_to_submit" && (
+      {f.status === "ready_to_submit" && !f.staleTitle && (
         <DialogButton
           label={t.submit}
           size="default"

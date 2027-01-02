@@ -11,6 +11,7 @@ import { FactSourceHint } from "@/components/ui/fact-source-hint";
 import { legalContracts } from "@/lib/i18n/fr/legal-contracts";
 import { legalDemarches } from "@/lib/i18n/fr/legal-demarches";
 import { isBlocking } from "@/lib/legal/contracts/completeness";
+import { isContractField } from "@/lib/legal/contracts/fields";
 import type { ValueFix } from "@/lib/legal/contracts/fix";
 import type { AgreementField } from "@/lib/legal/contracts/mapping";
 import { cn } from "@/lib/utils";
@@ -163,6 +164,10 @@ export function ContractDocument({
 
 const PLACEHOLDER = /\{\{\s*([a-z0-9_.]+)\s*\}\}/g;
 
+// Written at its place: a deal's term, or a field the app does not know.
+const isWritten = (id: string) =>
+  id.startsWith("deal.") || !isContractField(id);
+
 /** The contract before its generation, read in its template's words. */
 function TemplateText({
   template,
@@ -192,14 +197,14 @@ function TemplateText({
       used.has(f.id) &&
       !f.value &&
       isBlocking(f.status) &&
-      !f.id.startsWith("deal.") &&
+      !isWritten(f.id) &&
       f.id !== "remuneration",
   );
   const value = (id: string, key: number) => {
     const field = byId.get(id);
     if (!field) return null;
     const hint = sourceOf(field, personName);
-    const onWrite = id.startsWith("deal.")
+    const onWrite = isWritten(id)
       ? write && ((v: string) => write(id, v))
       : id === "remuneration"
         ? fee?.onSave

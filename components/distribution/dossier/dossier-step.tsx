@@ -169,6 +169,7 @@ export async function DossierStep({ ctx }: { ctx: DistributionContext }) {
           label: [item?.label, item?.subject].filter(Boolean).join(" · "),
           href: item?.href,
           fill: v.canEdit ? item?.fill : undefined,
+          waive: item?.waivable,
         },
       ];
     }),

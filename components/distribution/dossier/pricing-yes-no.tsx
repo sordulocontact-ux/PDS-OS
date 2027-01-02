@@ -47,7 +47,8 @@ export function PricingYesNo({
   const error =
     refused ??
     save.error ??
-    (missing && value === "yes" ? t.errors.date : missing);
+    (missing && value === "yes" ? t.errors.date : missing) ??
+    (value === "yes" && !day ? t.errors.date : undefined);
   const pick = (date: string) => {
     if (!date || date === data.params[on]) return;
     if (data.releaseDate && date >= data.releaseDate)
@@ -94,7 +95,12 @@ export function PricingYesNo({
             if (next === "later" || next === value) return;
             setValue(next);
             setRefused(null);
-            if (next === "no") save.run({ [field]: "no", [on]: null });
+            // « Oui » is kept, its date asked in red until it is given.
+            save.run(
+              next === "no"
+                ? { [field]: "no", [on]: null }
+                : { [field]: "yes", [on]: day || null },
+            );
           }}
         />
       </div>

@@ -1,5 +1,6 @@
 "use client";
 
+import { NameTitleButton } from "@/components/projects/releases/name-title-button";
 import { Button } from "@/components/ui/button";
 import { FactRow, FactRows } from "@/components/ui/fact-row";
 import { ViewLink } from "@/components/ui/view-link";
@@ -26,6 +27,7 @@ export function ContractValueRows({
   personName,
   fix,
   fee,
+  write,
   className,
 }: {
   fields: AgreementField[];
@@ -33,6 +35,8 @@ export function ContractValueRows({
   fix?: (field: AgreementField) => ValueFix;
   // The fee, changed in place (« Contrats à prévoir »), before generation.
   fee?: { value: string; onSave: (value: string) => Promise<WriteResult> };
+  // Types a field the app does not know (saveAgreementValue).
+  write?: (fieldId: string, value: string) => Promise<WriteResult>;
   // « rounded-none border-0 » inside a DocumentCard.
   className?: string;
 }) {
@@ -84,20 +88,38 @@ export function ContractValueRows({
               }}
             />
           );
+        if (field.home === "typed" && write)
+          return (
+            <FactRow
+              key={field.id}
+              {...row}
+              openOnRow
+              edit={{
+                kind: "text",
+                value: field.value ?? "",
+                done: c.feeSaved,
+                onSave: (value: string) => write(field.id, value),
+              }}
+            />
+          );
         return (
           <FactRow
             key={field.id}
             {...row}
             side={
-              target && (
-                <Button
-                  variant="ghost"
-                  size="sm"
-                  nativeButton={false}
-                  render={<ViewLink href={target.href} />}
-                >
-                  {target.label}
-                </Button>
+              field.nameTitle ? (
+                <NameTitleButton {...field.nameTitle} named={false} />
+              ) : (
+                target && (
+                  <Button
+                    variant="ghost"
+                    size="sm"
+                    nativeButton={false}
+                    render={<ViewLink href={target.href} />}
+                  >
+                    {target.label}
+                  </Button>
+                )
               )
             }
           />

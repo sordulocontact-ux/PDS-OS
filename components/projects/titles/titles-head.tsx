@@ -38,7 +38,7 @@ export function TitlesHeader({
 }: {
   // For « Ajouter un invité »: who is on a title already.
   titles: ReadonlyArray<InvitedTitle>;
-  project: { id: string; artistName: string | null };
+  project: { id: string; type: string; artistName: string | null };
   canManage: boolean;
   canOpenLegal: boolean;
   // titleBoardChoices: what « Ajouter un titre » and « Changer l'artiste
@@ -64,6 +64,7 @@ export function TitlesHeader({
             masterOptions={choices.masterOptions}
             artists={choices.artists}
             canManage={canManage}
+            guestFirst={project.type === "content"}
             invited={invitedArtistIds(titles)}
             legalHref={
               canOpenLegal ? legalParticipationsHref(project.id, view) : null

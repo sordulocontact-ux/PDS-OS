@@ -3,7 +3,7 @@
 // 25/11/2026: « qu'on voie directement le contrat en PDF avec les
 // variables »). Client-safe: strings only, no DOM.
 
-import { legalContracts } from "@/lib/i18n/fr/legal-contracts";
+import { contractFieldLabel } from "@/lib/legal/contracts/field-label";
 import { documentFontCss } from "@/lib/legal/contracts/document-fonts";
 import { bodySegments } from "@/lib/legal/contracts/template-text";
 
@@ -73,7 +73,7 @@ export function bodyHtml(
 }
 
 /** A field's label (« Nom civil »), never {{personne.nom_civil}}. */
-export const fieldLabelOf = (id: string) => legalContracts.fields[id] ?? id;
+export const fieldLabelOf = contractFieldLabel;
 
 /**
  * A template's text laid out, each value it fills as a blank labeled with

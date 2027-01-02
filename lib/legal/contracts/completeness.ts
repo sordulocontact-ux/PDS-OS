@@ -76,7 +76,7 @@ export function valueStatus(input: {
 }
 
 const homeOf = (id: string): FieldSource =>
-  isContractField(id) ? FIELD_HOME[id] : "fiche";
+  isContractField(id) ? FIELD_HOME[id] : "typed";
 
 /** Who must act for a value kept at this home. */
 export function providerOf(home: FieldSource): ValueProvider {

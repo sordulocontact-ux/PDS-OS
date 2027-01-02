@@ -1,3 +1,4 @@
+import { NameTitleButton } from "@/components/projects/releases/name-title-button";
 import { ToneCallout } from "@/components/ui/tone-callout";
 import { ViewLink } from "@/components/ui/view-link";
 import { legalDemarches } from "@/lib/i18n/fr/legal-demarches";
@@ -46,6 +47,9 @@ export function MissingValues({
               className="flex flex-wrap items-center gap-x-2"
             >
               <span>{t.missingValue(field.label, sourceOf(field))}</span>
+              {field.nameTitle && (
+                <NameTitleButton {...field.nameTitle} named={false} />
+              )}
               {target && (
                 <ViewLink
                   href={target.href}

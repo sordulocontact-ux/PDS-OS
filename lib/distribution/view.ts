@@ -180,6 +180,9 @@ export async function loadDistributionView(
       : null;
 
   const readiness = distributionReadiness(sources.input, formatDate);
+  if (can(access, "validate"))
+    for (const item of readiness.items)
+      if (item.key === "contracts") item.waivable = contractGaps;
   const sections = deliveryFile({
     sources: sources.input,
     readiness,

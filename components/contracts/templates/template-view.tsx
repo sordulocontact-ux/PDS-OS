@@ -1,12 +1,15 @@
 import { TemplateSourceLink } from "@/components/contracts/templates/template-source-link";
 import { Button } from "@/components/ui/button";
 import { StatusBadge } from "@/components/ui/status-badge";
+import { ToneCallout } from "@/components/ui/tone-callout";
 import {
   templatePdfHref,
   templatePreviewHref,
 } from "@/lib/contracts/template-links";
 import { contracts } from "@/lib/i18n/fr/contracts";
 import { legalContracts } from "@/lib/i18n/fr/legal-contracts";
+import { contractFieldLabel } from "@/lib/legal/contracts/field-label";
+import { unknownPlaceholders } from "@/lib/legal/contracts/fields";
 import type { TemplateSeries } from "@/lib/legal/contracts/templates";
 import { templateStatusTone } from "@/lib/ui/state-tones";
 import { formatInstant } from "@/lib/utils/instant";
@@ -40,6 +43,7 @@ export function TemplateView({
   head?: React.ReactNode;
 }) {
   const t = fr.legalContracts.templates;
+  const unknown = unknownPlaceholders(template.body);
   return (
     <div className="@container">
       <div className="grid gap-5 @5xl:grid-cols-[minmax(0,1fr)_22rem] @5xl:items-start">
@@ -48,6 +52,11 @@ export function TemplateView({
           <p className="text-sm text-muted-foreground">
             {templateKind(template)}
           </p>
+          {unknown.length > 0 && (
+            <ToneCallout tone="warning">
+              {t.unknownAsked(unknown.map(contractFieldLabel).join(", "))}
+            </ToneCallout>
+          )}
           <div className="flex flex-wrap gap-2">
             <Button
               variant="outline"

@@ -1,3 +1,4 @@
+import { AfterPress } from "@/components/ui/after-press";
 import { cn } from "@/lib/utils";
 
 // Inline form message. Errors are announced (role="alert"), information is
@@ -38,8 +39,10 @@ export function FieldError({
 }) {
   if (!children) return null;
   return (
-    <p id={id} className="text-xs font-medium text-error">
-      {children}
-    </p>
+    <AfterPress>
+      <p id={id} className="text-xs font-medium text-error">
+        {children}
+      </p>
+    </AfterPress>
   );
 }

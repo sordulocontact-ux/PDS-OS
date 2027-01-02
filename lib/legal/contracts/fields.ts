@@ -21,6 +21,8 @@ export const CONTRACT_FIELD_IDS = [
   "projet.titre",
   "projet.artiste",
   "projet.titres",
+  // The title the person is on; a title still « à nommer » is missing.
+  "titre.nom",
   "remuneration",
   "organisation.nom",
   // « Fait à Paris, le … »: the day the document is written (Sacha
@@ -72,7 +74,7 @@ export const CONTRACT_FIELD_GROUPS: Record<
     "personne.siret",
     "personne.ipi",
   ],
-  project: ["projet.titre", "projet.artiste", "projet.titres"],
+  project: ["projet.titre", "projet.artiste", "projet.titres", "titre.nom"],
   agreement: [
     "remuneration",
     "personne.roles",
@@ -149,6 +151,7 @@ export const FIELD_HOME = {
   "projet.titre": "project",
   "projet.artiste": "project",
   "projet.titres": "credits",
+  "titre.nom": "project",
   remuneration: "mapping",
   "organisation.nom": "organization",
   "contrat.date": "document",

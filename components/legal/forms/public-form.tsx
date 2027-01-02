@@ -48,7 +48,7 @@ export function PublicForm({
   if (sent)
     return (
       <FormDone
-        status={sent.status}
+        differs={sent.differs}
         sentAt={sent.sentAt}
         requester={requester}
       />
@@ -64,7 +64,7 @@ export function PublicForm({
 }
 
 type Sent = {
-  status: "complete" | "action_required";
+  differs: boolean;
   // When the fiche left: the receipt says it (JUR-14).
   sentAt: string;
 };
@@ -136,7 +136,7 @@ function FormSteps({
         answers: given,
       });
       if (result.ok) {
-        onSent({ status: result.status, sentAt: new Date().toISOString() });
+        onSent({ differs: result.differs, sentAt: new Date().toISOString() });
       } else {
         setError(result.error);
         const flags = [...(result.missing ?? []), ...(result.invalid ?? [])];
@@ -228,6 +228,11 @@ function FormSteps({
           <h2 className="text-lg font-semibold">{t.blocks[block]}</h2>
           {asked
             .filter((field) => field.block === block)
+            // « Je n'ai pas d'éditeur » ticked: what was typed is kept.
+            .filter(
+              (field) =>
+                field.id !== "publisher" || answers.no_publisher !== "yes",
+            )
             .map((field) => {
               const hint =
                 [

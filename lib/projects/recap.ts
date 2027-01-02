@@ -47,8 +47,9 @@ import {
   titleGuestNames,
 } from "@/lib/projects/title-rules";
 import { createClient } from "@/lib/supabase/server";
+import { legalIntakeRow, legalPlanRow } from "@/lib/legal/shared-rows";
 import { withTitre } from "@/lib/legal/title-groups";
-import { legalDemarcheHref } from "@/lib/ui/legal-steps";
+import { legalDemarcheHref, legalStepHref } from "@/lib/ui/legal-steps";
 import { normalizeSearch } from "@/lib/utils/search";
 
 const record = (v: unknown): Record<string, unknown> =>
@@ -300,6 +301,16 @@ export async function loadTitleRecap(
           submittedAt: s.created_at,
         }),
       );
+  // A collective's fiches are sent once its Dossier is confirmed and the
+  // plan launched (closedUntil, lib/legal/title-layout.ts).
+  let closed = false;
+  if (canReadLegal) {
+    const [intake, plan] = await Promise.all([
+      legalIntakeRow(project.id),
+      legalPlanRow(project.id),
+    ]);
+    closed = !(intake.data?.status === "confirmed" && plan.data?.launched_at);
+  }
   // The fiche's pill opens the fiche itself in the person's démarche
   // (`?partie=fiche`, JUR-10), filled or not, even while their contract is
   // the part at work (Maël 22/11/2026): the Juridique shows it, under its
@@ -309,7 +320,7 @@ export async function loadTitleRecap(
     demarche: string | null,
   ): RecapFiche => {
     const form = contactId ? formOf.get(contactId) : undefined;
-    return recapFiche(
+    const fiche = recapFiche(
       form ? ficheForm(form) : null,
       form ? (submissionOf.get(form.id) ?? null) : null,
       now,
@@ -318,6 +329,13 @@ export async function loadTitleRecap(
         ? `${demarche}${demarche.includes("?") ? "&" : "?"}partie=fiche`
         : null,
     );
+    return closed && fiche.href && fiche.state === "toSend"
+      ? {
+          ...fiche,
+          href: legalStepHref(project.id, "confirmation"),
+          afterDossier: true,
+        }
+      : fiche;
   };
 
   const recapCredits: RecapCredit[] = (credits.data ?? []).map((c) => ({

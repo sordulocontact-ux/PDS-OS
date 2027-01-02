@@ -24,6 +24,8 @@ export type FormalityView = {
     { value: unknown; source: string; status: "validated" | "to_verify" }
   >;
   missing: string[];
+  // The old title written on the latest bulletin, renamed since.
+  staleTitle: string | null;
   documents: Array<{ version: number; at: string }>;
   signatures: Array<{
     id: string;

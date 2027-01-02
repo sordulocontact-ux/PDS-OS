@@ -11,6 +11,8 @@ export function signedReturnError(message: string | undefined): string {
   if (message.includes("contract_not_sent")) return e.notSent;
   if (message.includes("already_deposited")) return e.already;
   if (message.includes("formality_signature_closed")) return e.signatureClosed;
+  if (message.includes("bulletin_being_updated"))
+    return fr.signedReturns.portal.bulletin.updating;
   if (message.includes("not_pdf")) return e.notPdf;
   if (message.includes("upload_missing")) return e.upload;
   return e.failed;

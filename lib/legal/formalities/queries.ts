@@ -73,7 +73,7 @@ export async function loadFormalities(
     supabase
       .from("legal_formalities")
       .select(
-        "id, master_id, status, reopened, partial_reason, submission_proof, submitted_at, completion_proof, completed_at, external_id, submission_file, completion_file, rejected_at, rejection_reason",
+        "id, master_id, status, reopened, partial_reason, submission_proof, submitted_at, completion_proof, completed_at, external_id, submission_file, completion_file, rejected_at, rejection_reason, stale_title",
       )
       .eq("project_id", project.id)
       .eq("definition_key", SACEM_725),
@@ -330,6 +330,7 @@ export async function loadFormalities(
               ]),
           ),
           missing,
+          staleTitle: f.stale_title,
           documents: (documents.data ?? [])
             .filter((d) => d.formality_id === f.id)
             .map((d) => ({ version: d.version, at: d.created_at })),

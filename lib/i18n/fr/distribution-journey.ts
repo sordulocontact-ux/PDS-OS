@@ -501,6 +501,9 @@ export const distributionJourney = {
       `déclarée le ${at}${by ? ` par ${by}` : ""}, ${proof ? "preuve jointe" : "sans preuve"}`,
     count: (n: number) => `${n} sur 5`,
     declare: "Déclarer la disponibilité publique",
+    declareEarly: (day: string) =>
+      `La sortie est prévue le ${day}. Déclarer quand même ?`,
+    declareAnyway: "Déclarer",
     declared:
       "Disponibilité déclarée : elle reste à vérifier plateforme par plateforme",
     waitingDetection: (day: string | null) =>
@@ -729,6 +732,8 @@ export const distributionJourney = {
     notValidated:
       "Juridique › Prêt pour la sortie · pas encore validée par la direction",
     open: "Ouvrir Prêt pour la sortie",
+    todo: "Valider la sortie avant The Orchard",
+    direction: "la direction",
     restricted:
       "Le détail se lit avec l'accès au Juridique ; la validation de la direction se voit ici.",
     states: { ok: "Validé à la source", open: "Non validé" },
@@ -757,7 +762,10 @@ export const distributionJourney = {
     controlDossier: (n: number) => `Contrôler le dossier de distribution V${n}`,
     submit: (n: number) =>
       `Soumettre le dossier de distribution V${n} à validation`,
-    validate: (n: number) => `Valider le dossier de distribution V${n}`,
+    validate: (n: number, title?: string | null) =>
+      title
+        ? `Valider le dossier de « ${title} » (V${n})`
+        : `Valider le dossier de distribution V${n}`,
     prepareNext: (n: number) => `Préparer le dossier de distribution V${n}`,
     deposit: "Déclarer le dépôt chez The Orchard",
     receive: "recevoir le dossier",

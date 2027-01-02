@@ -34,6 +34,8 @@ export type DistributionJourneyInput = {
   owner: JourneyPerson | null;
   // The validator designated in the parameters, else the one proposed.
   validator: JourneyPerson | null;
+  // A collective's release: the title its dossier is of.
+  releaseLabel?: string | null;
   prep: {
     ready: number;
     total: number;
@@ -181,7 +183,9 @@ export function distributionJourney(
           ? {
               done: false,
               summary: null,
-              actor: validator(t.todo.validate(i.dossier.open.number)),
+              actor: validator(
+                t.todo.validate(i.dossier.open.number, i.releaseLabel),
+              ),
             }
           : {
               done: false,

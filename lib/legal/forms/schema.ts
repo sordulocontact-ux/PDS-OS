@@ -44,6 +44,12 @@ export function checkSubmission(input: SubmissionInput): CheckedSubmission {
   const contribution: Record<string, string> = {};
 
   for (const field of fields) {
+    // « Pas d'éditeur »: an explicit empty publisher, so a name already
+    // known comes back to the team as a correction.
+    if (field.id === "publisher" && input.answers.no_publisher === "yes") {
+      person.publisher = "";
+      continue;
+    }
     const value = (input.answers[field.id] ?? "").trim();
     if (!value) {
       if (field.required || needed.has(field.id)) missing.push(field.id);

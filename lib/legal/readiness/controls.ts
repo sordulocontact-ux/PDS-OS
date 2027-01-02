@@ -9,6 +9,8 @@
 import { legalDemarches } from "@/lib/i18n/fr/legal-demarches";
 import { legalReadiness as frLegalReadiness } from "@/lib/i18n/fr/legal-readiness";
 import type { ReadinessItem } from "@/lib/distribution/readiness";
+import { routes } from "@/lib/auth/redirects";
+import type { ContractGap } from "@/lib/legal/contract-gaps";
 import type { InvoiceStateRow } from "@/lib/invoices/states";
 import { invoiceHref } from "@/lib/invoices/href";
 import type { Demarche } from "@/lib/legal/demarches/build";
@@ -41,6 +43,9 @@ export type ReadinessControl = {
   source: string;
   href: string | null;
   waiver: { reason: string; by: string; at: string } | null;
+  // A guest's contract not signed nor waived (list_contract_gaps, the rule
+  // of the Distribution and its dossier): waived per participation.
+  gaps?: ContractGap[];
   // The final validation itself.
   final?: boolean;
 };
@@ -244,11 +249,13 @@ export function legalReadiness(input: {
   // The project's invoices, where each one stands (never their content).
   invoices?: InvoiceStateRow[];
   projectId?: string;
+  // The release's contract gaps: each one blocks, as in the Distribution.
+  contractGaps?: ContractGap[];
   // The people (agreement keys) said to need no agreement.
   noAgreement?: ReadonlySet<string>;
 }): LegalReadiness {
   const waiverOf = new Map(input.waivers.map((w) => [w.key, w]));
-  const controls = [
+  const found = [
     ...fromDistribution(input.distribution ?? []),
     ...fromDemarches(
       input.demarches,
@@ -260,8 +267,35 @@ export function legalReadiness(input: {
       input.projectId ?? null,
       input.direction,
     ),
-  ]
+  ];
+  for (const name of new Set((input.contractGaps ?? []).map((g) => g.artist))) {
+    const label = t.contractOf(name);
+    const gaps = (input.contractGaps ?? []).filter((g) => g.artist === name);
+    const own = found.find((c) => c.label === label);
+    const blocked = {
+      blocking: true,
+      status: "open" as const,
+      reason: t.unsigned,
+      gaps,
+    };
+    if (own) Object.assign(own, blocked);
+    else
+      found.push({
+        key: keyOf(`gap:${gaps[0]!.participationId}`),
+        domain: "rights",
+        label,
+        next: null,
+        responsible: null,
+        source: t.sources.legal,
+        href: input.projectId ? routes.projectLegal(input.projectId) : null,
+        waiver: null,
+        ...blocked,
+      });
+  }
+  const controls = found
     .map((c) => {
+      // A contract gap is waived on its participation only.
+      if (c.gaps) return c;
       const w = c.status === "open" ? waiverOf.get(c.key) : undefined;
       return w
         ? {

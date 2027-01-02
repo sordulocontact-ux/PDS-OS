@@ -1,5 +1,6 @@
 "use server";
 
+import { generateFormality } from "@/lib/legal/formalities/step-actions";
 import { z } from "zod";
 
 import { requireApproved } from "@/lib/auth/dal";
@@ -168,6 +169,21 @@ export async function saveFormalityValues(
       }),
     fr.legalJourney.done.formality.valuesSaved,
   );
+}
+
+/** « Générer une nouvelle version » after a title was renamed: the title
+ * read again from its source, then the bulletin generated. The signed copies
+ * of the former version are kept as they are. */
+export async function regenerateRenamedBulletin(
+  projectId: string,
+  masterId: string,
+  formalityId: string,
+) {
+  const saved = await saveFormalityValues(projectId, masterId, formalityId, {
+    title: { value: "", typed: false },
+  });
+  if (!saved.ok) return saved;
+  return generateFormality(projectId, formalityId);
 }
 
 /** The dossier saved as it is filled (Sacha, 10/11/2026): only what the

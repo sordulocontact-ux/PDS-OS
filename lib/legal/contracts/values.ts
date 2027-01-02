@@ -22,6 +22,14 @@ export type ValueContext = {
   details: Record<string, string>;
   creditRoles: ContributorRole[];
   titles: string[];
+  // {{titre.nom}} (title-name.ts), and the title to name while it is not.
+  titleName?: string | null;
+  unnamedTitle?: {
+    projectId: string;
+    titleId: string;
+    label: string;
+    canName: boolean;
+  } | null;
   project: { title: string; artistName: string | null };
   feeCents: number | null;
   organizationName: string | null;
@@ -154,6 +162,8 @@ function read(id: ContractFieldId, ctx: ValueContext): FieldValue {
       return from(ctx.project.artistName, "project");
     case "projet.titres":
       return from(ctx.titles.join(", "), "credits");
+    case "titre.nom":
+      return from(ctx.titleName, "project");
     case "remuneration":
       return ctx.feeCents
         ? from(feeIn(ctx.feeCents, language), "mapping")

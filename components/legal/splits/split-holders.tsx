@@ -1,4 +1,4 @@
-import { AddEmailButton } from "@/components/legal/splits/add-email-button";
+import { AddEmailButton } from "@/components/network/add-email-button";
 import { FromDealBadge } from "@/components/legal/splits/from-deal-badge";
 import {
   holderCardClass,

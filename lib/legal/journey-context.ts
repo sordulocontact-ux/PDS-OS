@@ -3,6 +3,7 @@ import "server-only";
 import { notFound } from "next/navigation";
 import { trackedCache } from "@/lib/projects/live-deps";
 
+import { loadContractGaps } from "@/lib/legal/contract-gaps";
 import { can } from "@/lib/auth/access";
 import { requireApproved } from "@/lib/auth/dal";
 import { fr } from "@/lib/i18n/fr";
@@ -263,6 +264,9 @@ export const legalJourneyContext = trackedCache(
           ...(readinessInputs ?? (await loadReadinessInputs(project, access))),
           demarches,
           direction: direction ?? fr.legalDemarches.direction,
+          contractGaps: project.collective
+            ? await loadContractGaps(project.id, "release")
+            : [],
           invoices: invoiceStates,
           projectId,
           noAgreement: new Set(

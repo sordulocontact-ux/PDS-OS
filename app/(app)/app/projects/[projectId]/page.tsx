@@ -325,6 +325,7 @@ async function collectiveTitles(project: ProjectDetail, access: Access) {
             masterOptions={masterOptions}
             artists={artists}
             mainArtist={false}
+            guestFirst={project.type === "content"}
             invited={invitedArtistIds(board.titles)}
           />
         ) : undefined

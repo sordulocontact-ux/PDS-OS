@@ -137,8 +137,7 @@ export const masterRound = {
     validity: (day: string) =>
       `Lien privé, sans compte, valable jusqu'au ${day}.`,
     sent: (name: string) => `Dossier envoyé par e-mail à ${name}`,
-    failed:
-      "Le dossier est prêt, mais l'e-mail n'est pas parti : copiez le lien ci-dessous et envoyez-le vous-même.",
+    failed: "Lien créé, e-mail non parti",
   },
   stems: {
     title: "Envoyer sans les pistes séparées ?",
@@ -149,8 +148,9 @@ export const masterRound = {
     sameEngineer: "Transmettre au mastering",
     sending: "Envoi…",
     done: (name: string) => `Dossier envoyé à ${name}`,
+    notMailed: "Lien créé, e-mail non parti",
     resend: "Renvoyer le dossier",
-    resent: "Dossier renvoyé",
+    resent: "Dossier mis à jour sur son lien",
     briefChanged: (name: string) =>
       `Le Brief a changé depuis l'envoi : ${first(name)} a toujours l'ancien dossier.`,
     // A collective's title added after the sending (audit du 28/11/2026).
@@ -248,7 +248,7 @@ export const masterRound = {
     ) =>
       `Dossier retiré ${day}${by ? ` par ${by}` : ""} : « ${reason} ». ${first(name)} ne le voit plus sur sa page ; ce qu'il a déposé reste.`,
     resend: "Renvoyer le dossier",
-    resent: "Dossier renvoyé",
+    resent: "Dossier mis à jour sur son lien",
     revoke: "Révoquer le lien",
     revokeHint:
       "Le lien cesse de marcher tout de suite, pour tout le projet ; ce qui a été déposé reste.",
@@ -283,14 +283,13 @@ export const masterRound = {
     withdrawnLine: (reason: string) =>
       `« ${reason} » · ce qu'il a déposé reste.`,
     resend: "Renvoyer le dossier",
-    resent: "Dossier renvoyé",
+    resent: "Dossier mis à jour sur son lien",
   },
   // The package sent without an e-mail by PDS OS (no address in the
   // Réseau): the owner sends the link herself (audit Master, 06/12/2026).
   sendLink: {
-    title: (name: string) => `Envoyer son lien à ${name}`,
-    line: (name: string) =>
-      `PDS OS n'a pas l'adresse ${de(first(name))} : copiez le lien, envoyez-le-lui, puis marquez-le comme envoyé.`,
+    title: "Lien créé, e-mail non parti",
+    noAddress: (name: string) => `Adresse ${de(first(name))} inconnue`,
     copy: "Copier le lien",
     copied: "Lien copié",
   },

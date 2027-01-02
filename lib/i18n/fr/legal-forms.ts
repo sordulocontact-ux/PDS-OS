@@ -66,6 +66,7 @@ export const legalForms = {
     back: "Modifier mes rôles",
     known: "Déjà connu : vérifiez et corrigez si besoin.",
     submit: "Envoyer ma fiche",
+    noPublisher: "Je n'ai pas d'éditeur",
     // Vérifier, consentir, envoyer, then a dated receipt (JUR-14).
     review: {
       next: "Vérifier ma fiche",
@@ -190,6 +191,7 @@ export const legalForms = {
     ipi_coad: "Numéro IPI / COAD",
     declared_pseudonym: "Pseudonyme déclaré",
     publisher: "Votre éditeur",
+    no_publisher: "Votre éditeur",
     contribution: "Votre contribution au morceau",
     // JUR-13: which share, in what unit, and that it binds nobody.
     proposed_split: "Votre part d'auteur ou de compositeur, à votre avis",
@@ -234,6 +236,7 @@ export const legalForms = {
   } as Record<string, string>,
   options: {
     entity_type: { person: "Personne", company: "Société" },
+    no_publisher: { yes: "Pas d'éditeur" },
     management_org: {
       sacem: "SACEM",
       other: "Une autre société",

@@ -102,7 +102,7 @@ export const talkWords = {
     pickWrong: "Qu'est-ce qui n'est pas juste ?",
     pickAll: "Que voulez-vous modifier ?",
     toAnswer: "À répondre",
-    nothing: "Rien",
+    nothing: "Non précisé",
     said: "Vous l'avez dit",
     yours: "Votre réponse",
     now: "Réponse actuelle",

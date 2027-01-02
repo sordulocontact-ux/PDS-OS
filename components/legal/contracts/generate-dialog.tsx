@@ -10,7 +10,10 @@ import { Button } from "@/components/ui/button";
 import { FormDialog } from "@/components/ui/form-dialog";
 import { routes } from "@/lib/auth/redirects";
 import { legalContracts } from "@/lib/i18n/fr/legal-contracts";
-import { generateLegalContract } from "@/lib/legal/contracts/actions";
+import {
+  generateLegalContract,
+  saveAgreementValue,
+} from "@/lib/legal/contracts/actions";
 import { isBlocking } from "@/lib/legal/contracts/completeness";
 import type { AgreementRow } from "@/lib/legal/contracts/mapping";
 
@@ -78,6 +81,9 @@ export function GenerateDialog({
             fields={row.fields}
             personName={row.name}
             fix={contractFix(row, projectId)}
+            write={(field, value) =>
+              saveAgreementValue({ projectId, key: row.key, field, value })
+            }
           />
           {ready && (
             <Button

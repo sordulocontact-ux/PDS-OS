@@ -1,4 +1,11 @@
 import { StepPanel } from "@/components/shell/journey/step-panel";
+import { StepWaiting } from "@/components/shell/journey/step-waiting";
+import { buttonVariants } from "@/components/ui/button";
+import { ViewLink } from "@/components/ui/view-link";
+import { can } from "@/lib/auth/access";
+import { routes } from "@/lib/auth/redirects";
+import { LEGAL_READY_KEY } from "@/lib/ui/legal-steps";
+import { cn } from "@/lib/utils";
 import {
   StepBlockers,
   StepToolsBlock,
@@ -56,6 +63,7 @@ export function DistributionStep({
       steps={ctx.steps}
       badge={badge}
       returned={locked ? undefined : returned}
+      review={<ReleaseValidationBand ctx={ctx} stepKey={stepKey} />}
       blockers={<StepBlockers stepRef={stepRef} steps={choices} />}
       // Its noted informations stay readable on a locked step; the tools
       // themselves are never offered there (StepToolsBlock `locked`).
@@ -91,6 +99,43 @@ export function DistributionStep({
         children
       )}
     </StepPanel>
+  );
+}
+
+/** The dossier validated, the deposit waits for the direction's « Valider
+ * la sortie »: who acts, said where the project's owner stops, with the
+ * direction's button on its side. */
+function ReleaseValidationBand({
+  ctx,
+  stepKey,
+}: {
+  ctx: DistributionContext;
+  stepKey: StepKey;
+}) {
+  if (stepKey !== "dossier" && stepKey !== "deposit") return null;
+  const dossier = ctx.steps.find((s) => s.key === "dossier");
+  if (
+    dossier?.status !== "done" ||
+    !ctx.legalReady ||
+    ctx.legalReady.done ||
+    ctx.cycle?.deposit
+  )
+    return null;
+  const todo = t.legalReady.todo;
+  if (can(ctx.access, "validate"))
+    return (
+      <ViewLink
+        href={routes.projectLegalStep(ctx.project.id, LEGAL_READY_KEY)}
+        className={cn(buttonVariants(), "self-start")}
+      >
+        {todo}
+      </ViewLink>
+    );
+  return (
+    <StepWaiting
+      who={ctx.validator?.name ?? t.legalReady.direction}
+      todo={todo}
+    />
   );
 }
 

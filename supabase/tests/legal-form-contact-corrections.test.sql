@@ -83,7 +83,7 @@ reset role;
 set local role anon;
 select is(public.submit_legal_form((select token from links), array['artist'], null,
           '{"legal_first_name": "Maya", "legal_last_name": "Lenoir", "entity_type": "person", "address": "3 rue des Lilas, Paris", "email": "maya.lenoir@example.com"}'::jsonb, '{}'::jsonb, 1),
-          'action_required', 'a fiche that changes the Réseau''s e-mail waits for review');
+          'corrected', 'a fiche that changes the Réseau''s e-mail waits for review');
 reset role;
 select is((select corrections #>> '{email,before}' from public.legal_form_submissions
             where form_id = (select form from links)),

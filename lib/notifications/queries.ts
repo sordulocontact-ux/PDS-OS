@@ -3,6 +3,7 @@ import "server-only";
 import { REQUEST_KINDS } from "@/lib/notifications/families";
 import {
   loadDealSubjects,
+  loadDossierSubjects,
   loadParticipationSubjects,
 } from "@/lib/notifications/subjects";
 import {
@@ -122,7 +123,11 @@ function toItem(
   const actor = row.actor
     ? personName(row.actor.first_name, row.actor.last_name)
     : null;
-  const project = row.project?.title ?? subjectName ?? null;
+  // A release's dossier is named by its title, not by the project.
+  const project =
+    row.kind.startsWith("distribution_version_") && subjectName
+      ? subjectName
+      : (row.project?.title ?? subjectName ?? null);
   const text = notificationText(row.kind, actor, project, subject);
   const named = actor !== null && text.startsWith(`${actor} `);
   return {
@@ -180,6 +185,7 @@ export async function loadNotifications(limit = 20): Promise<{
   const validationIds = rows
     .filter((r) => r.kind.startsWith("validation_") && r.subject_id)
     .map((r) => r.subject_id!);
+  const dossiers = await loadDossierSubjects(supabase, rows);
   const [stageKeys, targets, selections, participations, dealSubjects] =
     await Promise.all([
       loadStageKeys(supabase, validationIds),
@@ -194,8 +200,14 @@ export async function loadNotifications(limit = 20): Promise<{
         toItem(
           row,
           row.subject_id ? (stageKeys.get(row.subject_id) ?? null) : null,
-          row.subject_id ? targets.get(row.subject_id) : undefined,
-          row.subject_id ? selections.get(row.subject_id) : undefined,
+          row.subject_id
+            ? (targets.get(row.subject_id) ??
+                dossiers.get(row.subject_id)?.href)
+            : undefined,
+          row.subject_id
+            ? (selections.get(row.subject_id) ??
+                dossiers.get(row.subject_id)?.title)
+            : undefined,
           row.subject_id
             ? (participations.get(row.subject_id) ??
                 dealSubjects.get(row.subject_id))
@@ -234,11 +246,16 @@ export async function loadNotification(
           new Map<string, NotificationSubject>(),
           new Map<string, NotificationSubject>(),
         ];
+  const dossier = row.subject_id
+    ? (await loadDossierSubjects(supabase, [row])).get(row.subject_id)
+    : undefined;
   return toItem(
     row,
     row.subject_id ? (stageKeys.get(row.subject_id) ?? null) : null,
-    row.subject_id ? targets.get(row.subject_id) : undefined,
-    row.subject_id ? selections.get(row.subject_id) : undefined,
+    row.subject_id ? (targets.get(row.subject_id) ?? dossier?.href) : undefined,
+    row.subject_id
+      ? (selections.get(row.subject_id) ?? dossier?.title)
+      : undefined,
     row.subject_id
       ? (participations.get(row.subject_id) ?? dealSubjects.get(row.subject_id))
       : undefined,

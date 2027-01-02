@@ -230,7 +230,7 @@ export async function saveAgreementFee(
 const valueSchema = z.object({
   projectId: catalogIdSchema,
   key: z.string().min(1).max(200),
-  field: z.string().regex(/^deal\.[a-z_]{1,40}$/),
+  field: z.string().regex(/^[a-z0-9_.]{1,60}$/),
   value: z.string().max(2000),
 });
 

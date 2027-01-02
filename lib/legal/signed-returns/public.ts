@@ -46,6 +46,7 @@ const schema = z.object({
         title: z.string(),
         version: z.number(),
         status: z.enum(["pending", "signed"]),
+        stale: z.boolean().catch(false),
         via: z.enum(["link", "other"]).nullable().catch(null),
         signedAt: text,
         signedOn: text,

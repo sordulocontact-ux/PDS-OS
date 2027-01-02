@@ -1,5 +1,6 @@
 "use client";
 
+import { ReleaseWaiverButtons } from "@/components/legal/participations/waiver-actions";
 import { FormMessage } from "@/components/auth/form-message";
 import { useDistributionRelease } from "@/components/distribution/frame/release-scope";
 import { TitleNameField } from "@/components/projects/titles/title-name-field";
@@ -30,6 +31,8 @@ export type DossierGap = {
   href?: string;
   // Typed on its line.
   fill?: ReadinessItem["fill"];
+  // The direction's contract waivers, from the blocker.
+  waive?: ReadinessItem["waivable"];
   // A check read as coherent: marked on its line.
   check?: CheckKey;
 };
@@ -99,7 +102,15 @@ export function DossierGapsList({
                     <span className="min-w-0 text-body-sm font-medium">
                       {gap.label}
                     </span>
-                    <Gesture projectId={projectId} gap={gap} goTo={goTo} />
+                    <span className="flex flex-wrap items-center gap-2">
+                      {gap.waive && (
+                        <ReleaseWaiverButtons
+                          projectId={projectId}
+                          gaps={gap.waive}
+                        />
+                      )}
+                      <Gesture projectId={projectId} gap={gap} goTo={goTo} />
+                    </span>
                   </>
                 )}
               </li>

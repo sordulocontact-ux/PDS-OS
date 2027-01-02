@@ -270,7 +270,7 @@ export async function RoundStep({
                     ? t.send.resent
                     : mailed
                       ? t.email.sent(view.engineer.name)
-                      : t.send.done(view.engineer.name)
+                      : t.send.notMailed
                 }
                 withoutStems={stage === "mix" && noStems.length > 0}
                 mail={

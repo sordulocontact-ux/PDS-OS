@@ -178,6 +178,8 @@ export const legalContracts = {
     validateBody:
       "Une fois validé, il pourra être proposé pour générer des contrats. Il ne se modifie plus : une correction se fait par une nouvelle version.",
     validating: "Validation…",
+    unknownAsked: (labels: string) =>
+      `Inconnu de PDS OS, demandé à la main sur chaque contrat : ${labels}.`,
     version: (n: number) => `v${n}`,
     form: {
       title: "Nouveau modèle",

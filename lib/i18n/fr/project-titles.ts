@@ -659,6 +659,10 @@ export const projectTitles = {
       },
       // The nuance of a fiche received and not yet validated, read on hover.
       ficheToValidate: "Renseignée, à valider",
+      // A collective before its Dossier is confirmed: nothing to send yet.
+      ficheAfterDossier: "Après le Dossier",
+      ficheAfterDossierFull:
+        "La fiche s'envoie une fois le Dossier confirmé : ouvrir le Dossier",
       // The fiche's pill opens the fiche itself, for a screen reader.
       openFiche: (name: string, state: string) =>
         `Ouvrir la fiche de renseignement ${de(name)} : ${state}`,

@@ -350,6 +350,9 @@ export type RecapFiche = {
   status: FicheStatus;
   state: RecapFicheState;
   href: string | null;
+  // A collective before its Dossier is confirmed: the fiche cannot be sent
+  // yet, `href` leads to the Dossier.
+  afterDossier?: boolean;
 };
 
 /** The fiche's status, read as loadForms does: an open link past its date

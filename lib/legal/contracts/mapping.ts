@@ -22,6 +22,7 @@ import {
   type ValueProvider,
   type ValueStatus,
 } from "@/lib/legal/contracts/completeness";
+import { contractFieldLabel } from "@/lib/legal/contracts/field-label";
 import { guestTemplateRank } from "@/lib/legal/contracts/guest-order";
 import {
   agreementStateOf,
@@ -86,6 +87,8 @@ export type AgreementField = {
   status: ValueStatus;
   required: boolean;
   provider: ValueProvider;
+  // {{titre.nom}} missing for a title « à nommer »: named where it is read.
+  nameTitle?: NonNullable<ValueContext["unnamedTitle"]>;
 };
 
 export type AgreementRow = {
@@ -246,8 +249,14 @@ export function agreementRows(input: MappingInput): AgreementRow[] {
         })
       : null;
     const fields: AgreementField[] = (template?.fields ?? []).map((id) => {
-      const found = values && isContractField(id) ? values[id] : null;
-      const home = isContractField(id) ? FIELD_HOME[id] : "fiche";
+      // A field the app does not know is typed on the contract.
+      const typed = need?.typedValues?.[id]?.trim();
+      const found = isContractField(id)
+        ? (values?.[id] ?? null)
+        : typed
+          ? { value: typed, source: "typed" as const, notApplicable: false }
+          : null;
+      const home = isContractField(id) ? FIELD_HOME[id] : "typed";
       const status = valueStatus({
         id,
         value: found?.value ?? null,
@@ -259,7 +268,10 @@ export function agreementRows(input: MappingInput): AgreementRow[] {
       });
       return {
         id,
-        label: fr.legalContracts.fields[id] ?? id,
+        label: contractFieldLabel(id),
+        ...(id === "titre.nom" && !found && ctx?.unnamedTitle
+          ? { nameTitle: ctx.unnamedTitle }
+          : {}),
         value: found?.value ?? null,
         source: found?.source ?? null,
         home,

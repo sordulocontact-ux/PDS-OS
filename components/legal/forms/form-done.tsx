@@ -15,11 +15,12 @@ const fr = { legalForms };
  * data notice of the form.
  */
 export function FormDone({
-  status,
+  differs,
   sentAt,
   requester,
 }: {
-  status: "complete" | "action_required";
+  // A value already known was changed: the team checks it.
+  differs: boolean;
   sentAt: string | null;
   requester: FormRequester;
 }) {
@@ -30,9 +31,7 @@ export function FormDone({
         <p role="status" className="font-semibold">
           {t.done.title}
         </p>
-        {status === "action_required" && (
-          <ToneCallout tone="info">{t.done.differs}</ToneCallout>
-        )}
+        {differs && <ToneCallout tone="info">{t.done.differs}</ToneCallout>}
         {sentAt && (
           <p className="text-sm text-muted-foreground">
             {t.review.receipt(formatInstant(sentAt))}

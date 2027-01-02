@@ -71,6 +71,7 @@ export default async function ProjectReleasesPage({
         covers={Object.fromEntries(covers)}
         organizationId={access.organizationId}
         canCatalog={can(access, "manage_catalog")}
+        canWaive={can(access, "validate")}
       />
     </div>
   );

@@ -3,7 +3,7 @@
 -- generated (set_legal_agreement_value), and a person's details moving the projects that
 -- read them. Run with `supabase test db`.
 begin;
-select plan(13);
+select plan(14);
 
 create function pg_temp.new_user(p_email text) returns uuid language plpgsql as $$
 declare v_id uuid := gen_random_uuid();
@@ -78,6 +78,9 @@ select is((select typed_values from public.legal_agreement_needs where id = pg_t
 select throws_ok($$ select public.set_legal_agreement_value(pg_temp.id_of('need'),
   'personne.adresse', '1 rue X') $$, '22023', 'contract_field_invalid',
   'a value with a source (the fiche) is never typed here');
+select throws_ok($$ select public.set_legal_agreement_value(pg_temp.id_of('need'),
+  'titre.nom', 'X') $$, '22023', 'contract_field_invalid',
+  'a title''s name comes from the title, never typed');
 select throws_ok($$ select public.set_legal_agreement_value(pg_temp.id_of('need'),
   'deal.duration', repeat('x', 2001)) $$, '22023', 'contract_value_too_long',
   'a value stays a value');

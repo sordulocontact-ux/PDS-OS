@@ -75,8 +75,11 @@ export const legalBulletin = {
     cancel: "Annuler",
   },
   // The generated version: one heading says where it stands.
+  renamed: (from: string, to: string) =>
+    `Bulletin au nom de « ${from} », le titre est « ${to} ».`,
   heading: {
     ready: "Version à signer prête",
+    renamed: "Le titre a changé",
     signatures: (signed: number, total: number) =>
       `${signed} signature${s(signed)} sur ${total}`,
     signed: "Signé par tous",
@@ -96,6 +99,7 @@ export const legalBulletin = {
   actions: {
     more: "Autres actions sur le bulletin",
     edit: "Modifier",
+    newVersion: "Générer une nouvelle version",
     editTitle: "Modifier le bulletin ?",
     editBody: (signed: number) =>
       `${

@@ -91,6 +91,7 @@ export const calendar = {
     mastering: "Mastering attendu",
     masterFinal: "Master final attendu",
     shoot: (deliverable: string) => `Tournage · ${deliverable}`,
+    projectShoot: "Tournage",
   },
   // A studio session, by its studio (else its kind).
   session: (what: string) => `Session studio · ${what}`,

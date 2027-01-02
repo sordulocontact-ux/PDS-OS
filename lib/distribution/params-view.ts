@@ -66,8 +66,13 @@ export type ParamsData = {
 export function missingParams(data: ParamsData): ParamKey[] {
   const p = data.params;
   return [
-    p.preorder === null && !data.preorderProposal ? "preorder" : null,
-    p.prelisten === null ? "prelisten" : null,
+    (p.preorder === null && !data.preorderProposal) ||
+    (p.preorder && !p.preorderOn && !data.preorderProposal)
+      ? "preorder"
+      : null,
+    p.prelisten === null || (p.prelisten && !p.prelistenOn)
+      ? "prelisten"
+      : null,
     p.priceTier === null ? "priceTier" : null,
     data.validator ? null : "validator",
   ].filter((key): key is ParamKey => key !== null);

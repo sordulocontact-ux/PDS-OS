@@ -2,6 +2,8 @@ import "server-only";
 
 import type { SupabaseClient } from "@supabase/supabase-js";
 
+import { routes } from "@/lib/auth/redirects";
+import { withRelease } from "@/lib/distribution/scope";
 import type { NotificationSubject } from "@/lib/notifications/types";
 import {
   masterNameOf,
@@ -103,4 +105,41 @@ export async function loadDealSubjects(
       subjects.set(row.id, { artist: row.artist.name, title: project });
   }
   return subjects;
+}
+
+/** A release's delivery file submitted or decided (test PDS Mic C2): the
+ * notification names the title and opens its dossier, by version id. */
+export async function loadDossierSubjects(
+  supabase: SupabaseClient<Database>,
+  rows: ReadonlyArray<{ kind: string; subject_id: string | null }>,
+): Promise<Map<string, { title: string; href: string }>> {
+  const ids = rows
+    .filter((r) => r.kind.startsWith("distribution_version_") && r.subject_id)
+    .map((r) => r.subject_id!);
+  if (ids.length === 0) return new Map();
+  const { data, error } = await supabase
+    .from("distribution_versions")
+    .select(
+      "id, project_id, release_id, release:releases!distribution_versions_release(title)",
+    )
+    .in("id", ids);
+  if (error) console.error("loadDossierSubjects:", error.message);
+  return new Map(
+    (data ?? []).flatMap((row) =>
+      row.release_id && row.release
+        ? [
+            [
+              row.id,
+              {
+                title: row.release.title,
+                href: withRelease(
+                  routes.projectReleaseStep(row.project_id, "dossier"),
+                  row.release_id,
+                ),
+              },
+            ] as const,
+          ]
+        : [],
+    ),
+  );
 }

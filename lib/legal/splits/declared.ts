@@ -15,7 +15,8 @@ const CREDIT_OF: Record<string, ContributorRole> = {
   arranger: "arranger",
 };
 
-// The fiche's publisher is free text: only these words say there is none.
+// A fiche says there is no publisher by its box (`no_publisher`). Older ones
+// only have free text: only these words say there is none.
 export const NO_PUBLISHER =
   /^(aucun( éditeur)?|non|néant|pas d['’ ]éditeur|sans( éditeur)?|-|—)\.?$/i;
 
@@ -57,7 +58,8 @@ export async function loadDeclared(projectId: string, rows: InventoryRows) {
       roles: (s.roles ?? []).flatMap((r) => CREDIT_OF[r] ?? []),
       ipi: text("ipi_coad"),
     });
-    if (NO_PUBLISHER.test(text("publisher"))) noPublisher.add(s.contact_id);
+    if (text("no_publisher") === "yes" || NO_PUBLISHER.test(text("publisher")))
+      noPublisher.add(s.contact_id);
   }
 
   for (const master of rows.titles) {

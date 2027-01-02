@@ -2,6 +2,7 @@ import { StepSection } from "@/components/shell/journey/step-section";
 import { buttonVariants } from "@/components/ui/button";
 import { PdfExportButton } from "@/components/ui/pdf-export-button";
 import { textLinkClass } from "@/components/ui/text-link";
+import { ToneCallout } from "@/components/ui/tone-callout";
 import { routes } from "@/lib/auth/redirects";
 import { legalBulletin } from "@/lib/i18n/fr/legal-bulletin";
 import { legalClearance } from "@/lib/i18n/fr/legal-clearance";
@@ -35,6 +36,14 @@ const fr = { legalBulletin, legalClearance, legalDocuments, legalFormalities };
 /** Where a generated bulletin stands, in a few words. */
 function headingOf(f: FormalityView): string {
   const h = fr.legalBulletin.heading;
+  // Never « prête à signer » under a title it no longer has.
+  if (
+    f.staleTitle &&
+    ["document_ready", "signatures_pending", "ready_to_submit"].includes(
+      f.status,
+    )
+  )
+    return h.renamed;
   const day = (value: string | null) =>
     value ? formatDay(value, { weekday: false }) : "";
   switch (f.status) {
@@ -123,8 +132,17 @@ export function BulletinRead({
             {proof(f.completionFileUrl, t.docs.registration)}
           </div>
         </StepSection>
-        <BulletinActions projectId={projectId} f={f} />
+        <BulletinActions
+          projectId={projectId}
+          masterId={title.masterId}
+          f={f}
+        />
       </div>
+      {f.staleTitle && (
+        <ToneCallout tone="warning">
+          {t.renamed(f.staleTitle, title.title)}
+        </ToneCallout>
+      )}
       <BulletinPeople
         projectId={projectId}
         projectTitle={projectTitle}

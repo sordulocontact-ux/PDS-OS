@@ -2,6 +2,7 @@
 
 import { IconMicrophone, IconPlus, IconScale } from "nucleo-sharp-essential";
 
+import { IconUserPlus } from "@/components/icons";
 import { AddGuestButton } from "@/components/projects/titles/add-guest-button";
 import {
   AddTitleForm,
@@ -19,8 +20,8 @@ const fr = { legalParticipations, projectTitles };
 
 /**
  * The gestures at the head of « Titres » (lot 6 of docs/pds-mic-plan.md):
- * « Ajouter un invité » for whoever writes the project, the rest (« Ajouter
- * un titre ») in « ⋯ » (Sacha 27/11/2026: never three text buttons side by side):
+ * « Ajouter un invité » (PDS Mic) or « Ajouter un titre » (musical collective)
+ * for whoever writes the project, the other one in « ⋯ » (Sacha 27/11/2026: never three text buttons side by side):
  * « Changer l'artiste principal » in its modal, « Participations et
  * contrats » for whoever reads the Juridique; a single one left stays a
  * button (a reader: « Participations et contrats »). Before the launch the main
@@ -34,6 +35,7 @@ export function TitlesActions({
   canManage = true,
   legalHref = null,
   invited = [],
+  guestFirst,
 }: {
   projectId: string;
   // The Catalogue's titles not in the project yet: id → « Titre · Artistes ».
@@ -46,6 +48,9 @@ export function TitlesActions({
   legalHref?: string | null;
   // Artists already on a title: not offered by « Ajouter un invité ».
   invited?: string[];
+  // A PDS Mic starts from its artists (Ibé 09/12/2026): « Ajouter un invité »
+  // leads; a musical collective starts from its titles.
+  guestFirst: boolean;
 }) {
   const t = fr.projectTitles;
   const current = artists.mainArtistId
@@ -58,27 +63,42 @@ export function TitlesActions({
         artist !== artists.mainArtistId && !invited.includes(artist),
     ),
   );
+  // The one of the two gestures that does not lead, in « ⋯ ».
+  const addTitle = (close: () => void) => (
+    <AddTitleForm
+      projectId={projectId}
+      masterOptions={masterOptions}
+      onDone={close}
+    />
+  );
+  const other: RowAction = guestFirst
+    ? {
+        key: "add-title",
+        label: t.add.button,
+        icon: IconPlus,
+        dialog: {
+          title: t.add.title,
+          description: t.add.description,
+          body: addTitle,
+        },
+      }
+    : {
+        key: "add-guest",
+        label: t.guest.add,
+        icon: IconUserPlus,
+        dialog: {
+          title: t.guest.add,
+          body: (close: () => void) => (
+            <AddGuestButton
+              projectId={projectId}
+              options={guests}
+              onDone={close}
+            />
+          ),
+        },
+      };
   const more: RowAction[] = [
-    ...(canManage
-      ? [
-          {
-            key: "add-title",
-            label: t.add.button,
-            icon: IconPlus,
-            dialog: {
-              title: t.add.title,
-              description: t.add.description,
-              body: (close: () => void) => (
-                <AddTitleForm
-                  projectId={projectId}
-                  masterOptions={masterOptions}
-                  onDone={close}
-                />
-              ),
-            },
-          },
-        ]
-      : []),
+    ...(canManage ? [other] : []),
     ...(canManage && mainArtist
       ? [
           {
@@ -113,7 +133,21 @@ export function TitlesActions({
   return (
     <div className="flex flex-wrap items-center gap-2">
       {/* The page's main gesture (PDS MIC, 02/01/2027). */}
-      {canManage && <AddGuestButton projectId={projectId} options={guests} />}
+      {canManage &&
+        (guestFirst ? (
+          <AddGuestButton projectId={projectId} options={guests} />
+        ) : (
+          <DialogButton
+            label={t.add.button}
+            icon={IconPlus}
+            variant="default"
+            size="default"
+            title={t.add.title}
+            description={t.add.description}
+          >
+            {addTitle}
+          </DialogButton>
+        ))}
       {/* One gesture left: a button, never a menu of one. */}
       {more.length === 1 && more[0].href ? (
         <ViewLink
@@ -125,7 +159,7 @@ export function TitlesActions({
         >
           <ButtonRoll>{more[0].label}</ButtonRoll>
         </ViewLink>
-      ) : more.length === 1 && more[0].dialog ? (
+      ) : more.length === 1 && more[0].dialog && more[0].key !== "add-guest" ? (
         <DialogButton
           label={more[0].label}
           variant="ghost"

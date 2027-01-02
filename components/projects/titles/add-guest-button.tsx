@@ -19,19 +19,22 @@ const CreateArtistDialog = dynamic(() =>
   ),
 );
 
+// `onDone`: asked from « ⋯ », the same choice is the field of its modal.
 /** « Ajouter un invité » in two clicks: the button opens the artists, the
  * choice adds him (his title « à nommer » and his deal follow). An artist
  * missing from the Catalogue is created there, then invited at once. */
 export function AddGuestButton({
   projectId,
   options,
+  onDone,
 }: {
   projectId: string;
   // The artists not invited yet: id → name.
   options: Record<string, string>;
+  onDone?: () => void;
 }) {
   const t = fr.projectTitles.guest;
-  const { pending, run } = useWriteSubmit(undefined, t.done);
+  const { pending, run } = useWriteSubmit(onDone, t.done);
   const picker = fr.artistSelections.picker;
   const [dialogName, setDialogName] = useState<string | null>(null);
   const invite = (artistId: string) =>
@@ -45,7 +48,9 @@ export function AddGuestButton({
       <SearchSelect
         id="add-project-guest"
         label={t.add}
-        button={t.add}
+        button={onDone ? undefined : t.add}
+        fill={Boolean(onDone)}
+        placeholder={t.search}
         options={options}
         value=""
         disabled={pending}

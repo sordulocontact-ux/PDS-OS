@@ -45,10 +45,11 @@ export async function loadPublishingHints(
   for (const id of contactIds) {
     const raw = (details.data ?? []).find((d) => d.contact_id === id)?.details;
     // « Aucun » typed as a publisher names nobody.
-    const typed =
+    const kept =
       raw && typeof raw === "object" && !Array.isArray(raw)
-        ? String((raw as Record<string, unknown>).publisher ?? "").trim()
-        : "";
+        ? (raw as Record<string, unknown>)
+        : {};
+    const typed = String(kept.publisher ?? "").trim();
     const named = NO_PUBLISHER.test(typed) ? "" : typed;
     const planned = (needs.data ?? []).some(
       (n) => n.contact_id === id && n.contract_type === "publishing",
@@ -64,7 +65,7 @@ export async function loadPublishingHints(
       out[id] = { mode: "house", coedition: false, source: t.planned };
     else if (reason)
       out[id] = { mode: "none", coedition: false, source: t.none(reason) };
-    else if (noPublisher.has(id))
+    else if (noPublisher.has(id) || kept.no_publisher === "yes")
       out[id] = { mode: "none", coedition: false, source: t.ficheNone };
   }
   return out;

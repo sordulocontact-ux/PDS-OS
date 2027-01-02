@@ -1,7 +1,7 @@
 -- What comes back signed comes back by the person's private link (20261020070101): a token only
 -- signs the documents of its own contact, in its own project.
 begin;
-select plan(39);
+select plan(45);
 
 create function pg_temp.new_user(p_email text) returns uuid language plpgsql as $$
 declare v_id uuid := gen_random_uuid();
@@ -229,6 +229,32 @@ reset role;
 select is((select status || ' · ' || via || ' · ' || file_name from public.legal_formality_signatures
             where id = pg_temp.id_of('sig_sami')),
           'signed · link · Bulletin_signe.pdf', 'their signature is recorded with its file');
+
+-- Renamed after generation (20270102220101): nothing left to sign until a new version.
+update public.legal_formality_documents
+   set content = '{"title": {"value": "Titre (à nommer)", "source": "Saisi"}}'
+ where formality_id = pg_temp.id_of('formality');
+set local role anon;
+select is((public.get_contact_signatures(pg_temp.v('yanis_token')) -> 'bulletins' -> 0 ->> 'stale'),
+          'true', 'a renamed title: the version to sign is being updated');
+select is((public.get_contact_signatures(pg_temp.v('sami_token')) -> 'bulletins' -> 0 ->> 'stale'),
+          'false', 'a signature already given is left alone');
+select throws_ok(format($$ select public.open_signed_return_slot(%L, 'bulletin', %L) $$,
+                        pg_temp.v('yanis_token'), pg_temp.id_of('sig_yanis')),
+                 'P0001', 'bulletin_being_updated', 'no upload under the former title');
+select throws_ok(format($$ select public.submit_signed_bulletin(%L, %L, 'x.pdf', 'x.pdf') $$,
+                        pg_temp.v('yanis_token'), pg_temp.id_of('sig_yanis')),
+                 'P0001', 'bulletin_being_updated', 'nor a deposit');
+reset role;
+select is((select public.stale_title(f) from public.legal_formalities f where f.id = pg_temp.id_of('formality')),
+          'Titre (à nommer)', 'the same answer for PDS''s screen');
+update public.legal_formality_documents
+   set content = '{"title": {"value": "Néons", "source": "Saisi"}}'
+ where formality_id = pg_temp.id_of('formality');
+set local role anon;
+select is((public.get_contact_signatures(pg_temp.v('yanis_token')) -> 'bulletins' -> 0 ->> 'stale'),
+          'false', 'the current title: the link offers it again');
+reset role;
 
 -- « A signé autrement », by the team, with its day and the signed bulletin scanned
 -- (JUR-11, …20261024000601): the last signature passes the bulletin on.

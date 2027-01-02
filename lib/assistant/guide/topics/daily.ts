@@ -92,7 +92,7 @@ export const dailyTopics: GuideTopic[] = [
     nav: "/app/calendar",
     facts: [
       "Le Calendrier ne se remplit pas à la main : il montre les dates que PDS OS connaît déjà et chaque date s'ouvre là où elle se décide.",
-      "On y voit les sorties ou échéances de projet, les dates attendues du Master, les tournages, les temps forts de la Stratégie, les calls et réunions, et les étapes ouvertes datées.",
+      "On y voit les sorties ou échéances de projet, les dates attendues du Master, les tournages, les temps forts de la Stratégie, les actions Marketing datées, les calls et réunions, et les étapes ouvertes datées.",
       "Vue Mois par défaut, vue Semaine avec les heures ; sur téléphone, un agenda par jour.",
       "Chaque projet a sa couleur ; un point bleu marque ce qui est à vous, un point rouge ce qui est en retard.",
       "C'est ici qu'on planifie les calls et les sessions studio : le bouton principal « Nouveau », sur la même ligne que Semaine / Mois, propose « Session studio » (si vous gérez les sessions) ou « Call » et ouvre le formulaire de celui qu'on choisit, sur aujourd'hui (sans le choix, « Nouveau call », si vous ne pouvez créer que des calls) ; en cliquant sur la partie libre d'un jour (vue Mois) ou sur un créneau libre (vue Semaine, un clic ou un glissé pour dessiner la durée), le même choix s'ouvre sous le curseur, puis le formulaire sur ce jour et cette heure. On peut aussi déplacer ses propres calls (glisser). Le call ou la session créés restent dans le Calendrier, à leur jour.",

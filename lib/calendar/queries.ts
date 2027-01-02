@@ -14,8 +14,11 @@ import { calendar } from "@/lib/i18n/fr/calendar";
 import { masterPage } from "@/lib/i18n/fr/master-page";
 import { timeInParis, todayInParis } from "@/lib/insights/dates";
 import { freeTasksOf, loadMyTodo } from "@/lib/insights/todo";
+import { loadMarketingActions } from "@/lib/marketing/actions/load";
+import { actionName } from "@/lib/marketing/actions/types";
 import { isReleaseDated } from "@/lib/projects/labels";
-import { listProjects } from "@/lib/projects/queries";
+import { getProject, listProjects } from "@/lib/projects/queries";
+import { isStageValidated } from "@/lib/projects/types";
 import { isSessionMovable, sessionRowState } from "@/lib/sessions/move";
 import { createClient } from "@/lib/supabase/server";
 import { actionHref, lowerFirst } from "@/lib/ui/journey";
@@ -27,6 +30,7 @@ import {
   type CalendarPeriod,
 } from "@/lib/utils/calendar-period";
 import { loadLaunchedJourneys } from "@/lib/work/journeys";
+import { settleWithLimit } from "@/lib/utils/parallel";
 
 const fr = { calendar, masterPage };
 
@@ -59,8 +63,8 @@ const minuteOfTime = (time: string) => {
 /**
  * The Calendrier of a period (docs/ARCHITECTURE.md § 8, « Calendrier »): every date
  * PDS OS already knows in the projects the viewer sees — the project's date,
- * the Brief Mix et Master's four, the shoots decided, the Stratégie's temps
- * forts, the calls, the open steps with a due date (whoever acts) and the
+ * the Brief Mix et Master's four, the shoots (a sheet's, a PDS Mic's), the
+ * Stratégie's temps forts, the dated Marketing actions, the calls, the open steps with a due date (whoever acts) and the
  * viewer's own tasks. Nothing is typed here: each item opens where its date
  * is decided. Read with the user's session (RLS); an archived project's
  * dates are left out with it. A source that fails is said (`error`), the
@@ -87,6 +91,7 @@ export async function loadCalendar(
     calls,
     todo,
     sessions,
+    projectShoots,
   ] = await Promise.all([
     listProjects(),
     loadLaunchedJourneys(),
@@ -127,11 +132,23 @@ export async function loadCalendar(
       .neq("status", "cancelled")
       .gte("session_date", first)
       .lte("session_date", last),
+    // A PDS Mic's one shoot day, as its Planning draws it.
+    supabase
+      .from("projects")
+      .select("id, shoot_on")
+      .eq("collective", true)
+      .gte("shoot_on", first)
+      .lte("shoot_on", last),
   ]);
 
-  const failed = [briefs, decisions, sheets, milestones, sessions].find(
-    (r) => r.error,
-  );
+  const failed = [
+    briefs,
+    decisions,
+    sheets,
+    milestones,
+    sessions,
+    projectShoots,
+  ].find((r) => r.error);
   if (failed) console.error("loadCalendar:", failed.error?.message);
 
   // Only the projects the list shows (RLS, archive left out) lend their dates.
@@ -211,6 +228,53 @@ export async function loadCalendar(
         sheet.deliverable_id,
       ),
     });
+  }
+
+  for (const p of projectShoots.data ?? []) {
+    const day = p.shoot_on;
+    // A sheet of the project already shoots that day: said once.
+    if (
+      !day ||
+      items.some(
+        (i) => i.projectId === p.id && i.day === day && i.kind === "shoot",
+      )
+    )
+      continue;
+    add("shoot", {
+      key: `shoot|project|${p.id}`,
+      day,
+      minute: null,
+      label: t.projectShoot,
+      projectId: p.id,
+      href: routes.projectPlanning(p.id),
+    });
+  }
+
+  // The Marketing actions, dated from the validated Stratégie on (as the
+  // Marketing page and the Planning).
+  const marketing = await settleWithLimit(launched.projects, 8, async (x) => {
+    const project = await getProject(x.project.id);
+    return project && isStageValidated(project.stages, "launch_strategy")
+      ? { id: project.id, actions: await loadMarketingActions(project.id) }
+      : null;
+  });
+  for (const result of marketing) {
+    if (result.status === "rejected") {
+      console.error("loadCalendar: marketing", result.reason);
+      continue;
+    }
+    if (!result.value) continue;
+    const { id, actions } = result.value;
+    for (const a of actions)
+      if (!a.cancelled && inPeriod(a.date))
+        add("milestone", {
+          key: `action|${a.id}`,
+          day: a.date,
+          minute: null,
+          label: actionName(a),
+          projectId: id,
+          href: routes.projectMarketingAction(id, a.id),
+        });
   }
 
   for (const m of milestones.data ?? [])
@@ -305,6 +369,7 @@ export async function loadCalendar(
     calls: calls ?? [],
     error:
       Boolean(failed) ||
+      marketing.some((r) => r.status === "rejected") ||
       calls === null ||
       listed.error ||
       launched.error ||

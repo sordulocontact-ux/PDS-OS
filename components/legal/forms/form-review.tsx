@@ -46,7 +46,10 @@ export function FormReview({
   const shown = (field: FormField) => {
     const value = answers[field.id]?.trim();
     if (!value) return null;
-    return field.type === "select"
+    // « Pas d'éditeur » says it alone; unticked, the box says nothing.
+    if (field.id === "publisher" && answers.no_publisher === "yes") return null;
+    if (field.id === "no_publisher" && value !== "yes") return null;
+    return field.type === "select" || field.type === "checkbox"
       ? (t.options[field.id]?.[value] ?? value)
       : value;
   };

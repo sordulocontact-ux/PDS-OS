@@ -30,6 +30,7 @@ export const legalReadiness = {
     project: "Distribution",
     legal: "Juridique",
   } as Record<string, string>,
+  unsigned: "Contrat non signé",
   contractOf: (name: string) => `Contrat ${de(name)}`,
   // An invoice received and not paid: followed, never blocking (20/10/2026).
   invoice: {

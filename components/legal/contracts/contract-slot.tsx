@@ -3,6 +3,7 @@
 import { IconPlus } from "nucleo-sharp-essential";
 import { useState, useTransition } from "react";
 
+import { NameTitleButton } from "@/components/projects/releases/name-title-button";
 import { Button } from "@/components/ui/button";
 import { FactSourceHint } from "@/components/ui/fact-source-hint";
 import { Input } from "@/components/ui/input";
@@ -118,6 +119,9 @@ export function ContractSlot({
     <span className={frame}>
       {field.label}
       {hint && <FactSourceHint label={hint} />}
+      {field.nameTitle && (
+        <NameTitleButton {...field.nameTitle} named={false} />
+      )}
       {fix && (
         <ViewLink
           href={fix.href}

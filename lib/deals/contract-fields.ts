@@ -90,6 +90,9 @@ export async function dealFieldValues(
   // in Wagram's memo).
   if (!out["projet.titre"] && deal.artistName)
     out["projet.titre"] = { value: deal.artistName, source: "project" };
+  // The deal's title, never its provisional « (à nommer) » name.
+  if (deal.titleLabel && !deal.titleLabel.endsWith("(à nommer)"))
+    out["titre.nom"] = { value: deal.titleLabel, source: "project" };
   // The remuneration as the term says it (« Avance de 15 000 € HT »).
   if (pay) {
     const said = formatTermValue(pay.format, pay.value);

@@ -20,7 +20,7 @@ type Props = {
 };
 
 /** « Ajouter son e-mail »: one field, written on the person's Réseau card,
- * without leaving the split. */
+ * without leaving the page. */
 export function AddEmailButton(props: Props) {
   const t = fr.legalSplits.fix;
   return (

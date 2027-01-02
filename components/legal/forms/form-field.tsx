@@ -3,6 +3,7 @@
 import { Field } from "@/components/auth/field";
 import { TextareaField } from "@/components/auth/textarea-field";
 import { OptionSelect } from "@/components/projects/option-select";
+import { CheckboxField } from "@/components/ui/checkbox-field";
 import { ChoiceCards } from "@/components/ui/choice-cards";
 import { legalForms } from "@/lib/i18n/fr/legal-forms";
 import type { FormField } from "@/lib/legal/forms/definition";
@@ -37,6 +38,15 @@ export function FormFieldInput({
   onChange: (value: string) => void;
 }) {
   const t = fr.legalForms;
+  if (field.type === "checkbox")
+    return (
+      <CheckboxField
+        name={field.id}
+        label={t.public.noPublisher}
+        checked={value === "yes"}
+        onChange={(checked) => onChange(checked ? "yes" : "no")}
+      />
+    );
   if (field.type === "select" && CARD_CHOICES.has(field.id))
     return (
       <ChoiceCards

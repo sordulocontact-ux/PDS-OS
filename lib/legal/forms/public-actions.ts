@@ -9,7 +9,7 @@ import { createClient } from "@/lib/supabase/server";
 import { LINK_KEY, linkKeyArgs } from "@/lib/portal/link-key";
 
 export type SubmitFormResult =
-  | { ok: true; status: "complete" | "action_required" }
+  | { ok: true; differs: boolean }
   | { ok: false; error: string; missing?: string[]; invalid?: string[] };
 
 const TOKEN = z.string().regex(LINK_KEY);
@@ -56,7 +56,8 @@ export async function submitLegalForm(
   }
   return {
     ok: true,
-    status: data === "action_required" ? "action_required" : "complete",
+    // « corrected »: a value already known was changed.
+    differs: data === "corrected",
   };
 }
 

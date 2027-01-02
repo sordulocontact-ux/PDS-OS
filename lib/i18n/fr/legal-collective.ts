@@ -118,6 +118,8 @@ export const legalCollective = {
     after: "Après : Confirmation",
     done: "Terminé",
     dossierDone: "Dossier confirmé",
+    // Said beside the son's point: Travail asks it too.
+    creditsMissing: "auteurs à créditer",
     me: "À vous",
     line: (who: string, what: string) => `${who} · ${what}`,
     // The banner after the Confirmation, on the list.

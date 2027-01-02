@@ -1,3 +1,4 @@
+import { ReleaseWaiverButtons } from "@/components/legal/participations/waiver-actions";
 import { WaiverButton } from "@/components/legal/readiness/readiness-gestures";
 import { buttonVariants, ButtonRoll } from "@/components/ui/button";
 import { FactSourceHint } from "@/components/ui/fact-source-hint";
@@ -61,7 +62,10 @@ export function BlockCard({
                 </ButtonRoll>
               </ViewLink>
             )}
-            {canDecide && c.status === "open" && !c.final && (
+            {canDecide && c.gaps && (
+              <ReleaseWaiverButtons projectId={projectId} gaps={c.gaps} />
+            )}
+            {canDecide && c.status === "open" && !c.final && !c.gaps && (
               <WaiverButton
                 projectId={projectId}
                 controlKey={c.key}

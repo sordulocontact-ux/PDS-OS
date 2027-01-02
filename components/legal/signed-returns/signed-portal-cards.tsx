@@ -125,7 +125,7 @@ function bulletinCard(
   return {
     id: `ps-bulletin-${b.id.slice(0, 8)}`,
     title: b2.title(b.title),
-    state: b.status === "signed" ? "done" : "todo",
+    state: b.status === "signed" ? "done" : b.stale ? "waiting" : "todo",
     badge: b.status === "signed" ? t.signedBadge : undefined,
     action: { label: b2.action },
     order: 45 + index,
@@ -135,6 +135,8 @@ function bulletinCard(
         <p className="font-medium">
           {b2.signed(signedOn ? formatDay(signedOn) : "", frame.owner)}
         </p>
+      ) : b.stale ? (
+        <ToneCallout tone="info">{b2.updating}</ToneCallout>
       ) : (
         <>
           <ToneCallout tone="info">{b2.intro(b.title)}</ToneCallout>

@@ -87,6 +87,8 @@ export function roundTodos(
                 projectId={projectId}
                 stage={stage}
                 engineer={engineer}
+                contactId={round.view.engineer?.id ?? null}
+                email={round.view.engineer?.email ?? null}
                 transmissionId={link.id}
                 linkId={unsent.linkId}
                 path={unsent.path}

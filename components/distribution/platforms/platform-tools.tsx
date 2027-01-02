@@ -5,10 +5,12 @@ import { useState } from "react";
 import { Field } from "@/components/auth/field";
 import { FormMessage } from "@/components/auth/form-message";
 import { Button } from "@/components/ui/button";
+import { ConfirmDialog } from "@/components/ui/confirm-dialog";
 import { useWriteSubmit } from "@/components/ui/use-write-submit";
 import { checkRelease } from "@/app/(app)/app/projects/[projectId]/release/actions";
 import { saveDistributionPlatform } from "@/lib/distribution/platforms-actions";
 import { declareDistribution } from "@/lib/distribution/tracking-actions";
+import { dialogs } from "@/lib/i18n/fr/dialogs";
 import { distributionJourney } from "@/lib/i18n/fr/distribution-journey";
 import { useDistributionRelease } from "@/components/distribution/frame/release-scope";
 
@@ -90,34 +92,57 @@ export function AddPlatform({ projectId }: { projectId: string }) {
 }
 
 /** « Déclarer la disponibilité publique »: said, never read as verified. */
-export function DeclareAvailability({ projectId }: { projectId: string }) {
+export function DeclareAvailability({
+  projectId,
+  early,
+}: {
+  projectId: string;
+  // The release's day while it is still ahead: a short confirmation first.
+  early: string | null;
+}) {
   const releaseId = useDistributionRelease();
   const { pending, error, run } = useWriteSubmit(() => {}, t.declared);
+  const [asking, setAsking] = useState(false);
+  const declare = () =>
+    run(() =>
+      declareDistribution({
+        projectId,
+        releaseId,
+        kind: "available",
+        declaredOn: "",
+        orchardId: "",
+        note: "",
+        proofPath: "",
+        proofName: "",
+        proofUrl: "",
+      }),
+    );
   return (
     <span className="flex flex-col gap-1">
       <Button
         size="sm"
         variant="outline"
         disabled={pending}
-        onClick={() =>
-          run(() =>
-            declareDistribution({
-              projectId,
-              releaseId,
-              kind: "available",
-              declaredOn: "",
-              orchardId: "",
-              note: "",
-              proofPath: "",
-              proofName: "",
-              proofUrl: "",
-            }),
-          )
-        }
+        onClick={() => (early ? setAsking(true) : declare())}
       >
         {t.declare}
       </Button>
       <FormMessage kind="error">{error}</FormMessage>
+      {early && (
+        <ConfirmDialog
+          open={asking}
+          onOpenChange={setAsking}
+          title={t.declare}
+          description={t.declareEarly(early)}
+          cancelLabel={dialogs.cancel}
+          closeLabel={dialogs.close}
+          confirmLabel={t.declareAnyway}
+          onConfirm={() => {
+            setAsking(false);
+            declare();
+          }}
+        />
+      )}
     </span>
   );
 }

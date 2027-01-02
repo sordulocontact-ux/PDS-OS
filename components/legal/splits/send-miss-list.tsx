@@ -3,7 +3,7 @@
 import type { ReactNode } from "react";
 
 import { FieldError } from "@/components/auth/form-message";
-import { AddEmailButton } from "@/components/legal/splits/add-email-button";
+import { AddEmailButton } from "@/components/network/add-email-button";
 import type { SendMiss } from "@/lib/legal/splits/send-check";
 
 /** What stops the sending, line by line, each with the gesture that mends

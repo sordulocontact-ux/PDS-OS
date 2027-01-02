@@ -6,6 +6,7 @@
 // computed on each read from lib/distribution/sources.ts, so the server
 // checks with the same rule as the screen.
 
+import type { ContractGap } from "@/lib/legal/contract-gaps";
 import { routes } from "@/lib/auth/redirects";
 import type { SheetStatus } from "@/lib/design/states";
 import { distribution } from "@/lib/i18n/fr/distribution";
@@ -38,6 +39,8 @@ export type ReadinessState =
   | "later";
 
 export type ReadinessItem = {
+  // « Contrats » of a collective, for the direction: what it may waive.
+  waivable?: ContractGap[];
   key: string;
   module: SourceModule;
   label: string;
@@ -65,6 +68,8 @@ export type ReadinessItem = {
   // The master final itself, listened and downloaded here without a new
   // import: the same file as the Master's (PROJ-BUG-10).
   media?: { fileName: string; listenUrl: string; downloadUrl: string | null };
+  // The cover's image, shown in the dossier.
+  thumbUrl?: string;
 };
 
 export type ReadinessTitle = {
@@ -121,7 +126,11 @@ export type ReadinessCollective = {
   // The compilation's active titles not in the Catalogue yet.
   withoutMaster: string[];
   // A title's release: its title's cover in the Catalogue.
-  catalogCover: { masterId: string; fileName: string | null } | null;
+  catalogCover: {
+    masterId: string;
+    fileName: string | null;
+    thumbUrl?: string;
+  } | null;
 };
 
 /** A borrowing not secured at the Juridique (distribution_legal_blockers):
@@ -486,6 +495,7 @@ function titleCoverItem(
     state: cover?.fileName ? "available" : "missing",
     blocking: true,
     detail: cover?.fileName ? c.coverFile(cover.fileName) : c.coverNone,
+    thumbUrl: cover?.thumbUrl,
     source: c.coverSource,
     href: cover
       ? withReturn(routes.masterFiles(cover.masterId), back)

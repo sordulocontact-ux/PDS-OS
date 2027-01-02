@@ -16,6 +16,7 @@ import {
   loadDealContractDraft,
   type DealContractDraft,
 } from "@/lib/deals/contract-generate-actions";
+import { contractFieldLabel } from "@/lib/legal/contracts/field-label";
 import { absentTerms } from "@/lib/deals/absent-terms";
 import { dealMemos } from "@/lib/i18n/fr/deal-memos";
 import { dialogs } from "@/lib/i18n/fr/dialogs";
@@ -107,7 +108,7 @@ function GenerateForm({
                 key={id}
                 id={`deal-contract-${id}`}
                 name={id}
-                label={fr.legalContracts.fields[id] ?? id}
+                label={contractFieldLabel(id)}
                 required
                 value={value}
                 onChange={(event) =>

@@ -13,7 +13,8 @@
 // v4 (28/11/2026): the person or the company chosen first (each its own
 // fields), one « Votre rôle sur le titre » (category, with composer and
 // other), Oui / Non before the label and the existing contract.
-export const LEGAL_FORM_VERSION = 4;
+// v5 (02/01/2027): « Je n'ai pas d'éditeur » beside the publisher.
+export const LEGAL_FORM_VERSION = 5;
 
 // « Quel est votre rôle sur ce projet ? », multi-selection with « Autre ».
 export const FORM_ROLES = [
@@ -56,7 +57,8 @@ export const BLOCKS_OF: Record<FormRole, FormBlock[]> = {
   other: [],
 };
 
-export type FieldType = "text" | "email" | "tel" | "textarea" | "select";
+export type FieldType =
+  "text" | "email" | "tel" | "textarea" | "select" | "checkbox";
 
 // Who a field is for: « Je réponds en mon nom » (person) or « Je représente
 // une société » (company). No `only`: both.
@@ -178,6 +180,15 @@ export const FORM_FIELDS: readonly FormField[] = [
     target: "person",
   },
   { id: "publisher", block: "creator", type: "text", target: "person" },
+  // « Je n'ai pas d'éditeur » (PDS Mic 3): ticked it hides the publisher;
+  // neither ticked nor filled stays unknown. "no": unticked after a yes.
+  {
+    id: "no_publisher",
+    block: "creator",
+    type: "checkbox",
+    target: "person",
+    options: ["yes", "no"],
+  },
   {
     id: "contribution",
     block: "creator",

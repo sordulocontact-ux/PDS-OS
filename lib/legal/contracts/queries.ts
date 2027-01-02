@@ -14,6 +14,10 @@ import { loadAwaitingAgreements } from "@/lib/legal/title-contracts";
 import { readGuestTemplate } from "@/lib/legal/confirmation/guest-template";
 import { linkedDealTerms } from "@/lib/legal/contracts/deal-terms";
 import { listTemplates } from "@/lib/legal/contracts/templates";
+import {
+  titleNameOf,
+  type ContractTitle,
+} from "@/lib/legal/contracts/title-name";
 import type { ValueContext } from "@/lib/legal/contracts/values";
 import { FORM_ROLES, type FormRole } from "@/lib/legal/forms/definition";
 import {
@@ -24,6 +28,8 @@ import {
 } from "@/lib/legal/forms/people";
 import { readInventoryRows } from "@/lib/legal/inventory-rows";
 import { abandonedMasterIds } from "@/lib/legal/shared-rows";
+import { canEditProject } from "@/lib/projects/edit-access";
+import { projectTitleLabel } from "@/lib/projects/title-rules";
 import { personName } from "@/lib/projects/types";
 import { createClient } from "@/lib/supabase/server";
 import { normalizeSearch } from "@/lib/utils/search";
@@ -232,10 +238,29 @@ export async function loadAgreements(
   const detailsOf = new Map(
     (details.data ?? []).map((d) => [d.contact_id, asText(d.details)]),
   );
+  // {{titre.nom}}: read only when a template asks it.
+  const { titles: contractTitles, ownerPersonId } = templates.some((t) =>
+    t.fields.includes("titre.nom"),
+  )
+    ? await loadContractTitles(project.id)
+    : { titles: [], ownerPersonId: null };
+  const canName = canEditProject(access, { ownerPersonId });
   const contextOf = new Map<string, Omit<ValueContext, "feeCents">>();
   for (const contact of contacts.data ?? []) {
     const person = people.find((p) => p.contactId === contact.id);
+    const title = titleNameOf(contractTitles, {
+      contactId: contact.id,
+      artistId: contact.artist_id,
+      masterIds: person?.masterIds ?? [],
+    });
     contextOf.set(contact.id, {
+      titleName: title.name,
+      unnamedTitle: title.unnamed && {
+        projectId: project.id,
+        titleId: title.unnamed.id,
+        label: title.unnamed.label,
+        canName,
+      },
       contact: {
         name: contact.name,
         email: contact.email,
@@ -368,6 +393,51 @@ export async function loadAgreements(
         }
       : null,
   };
+}
+
+async function loadContractTitles(
+  projectId: string,
+): Promise<{ titles: ContractTitle[]; ownerPersonId: string | null }> {
+  const supabase = await createClient();
+  const { data: project } = await supabase
+    .from("projects")
+    .select("owner_person_id")
+    .eq("id", projectId)
+    .maybeSingle();
+  const { data, error } = await supabase
+    .from("project_titles")
+    .select(
+      "id, position, working_title, master_id, link:project_masters!project_titles_link(master:masters!project_masters_master_same_org(title, title_is_provisional)), participations:title_participations!title_participations_title(artist_id, contact_id, status, artist:artists!title_participations_artist_same_org(name))",
+    )
+    .eq("project_id", projectId)
+    .neq("status", "abandoned")
+    .order("position");
+  if (error) console.error("loadContractTitles:", error.message);
+  const titles = (data ?? []).map((row) => {
+    const on = row.participations.filter(
+      (p) => p.status !== "declined" && p.status !== "withdrawn",
+    );
+    const master = row.link?.master;
+    const masterTitle = master?.title_is_provisional
+      ? null
+      : (master?.title ?? null);
+    return {
+      id: row.id,
+      masterId: row.master_id,
+      name: row.working_title ?? masterTitle,
+      label: projectTitleLabel({
+        position: row.position,
+        workingTitle: row.working_title,
+        masterTitle,
+        artists: on.flatMap((p) => (p.artist ? [p.artist.name] : [])),
+      }),
+      guests: on.map((p) => ({
+        artistId: p.artist_id,
+        contactId: p.contact_id,
+      })),
+    };
+  });
+  return { titles, ownerPersonId: project?.owner_person_id ?? null };
 }
 
 // The roles ticked on each person's complete fiche, by contact.

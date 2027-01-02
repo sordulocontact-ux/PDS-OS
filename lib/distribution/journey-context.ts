@@ -188,6 +188,7 @@ async function readContext(projectId: string, releaseId: string | null) {
   const steps = distributionJourney({
     projectId: project.id,
     releaseId: release?.id ?? null,
+    releaseLabel: release?.label ?? null,
     owner: project.ownerPersonId
       ? {
           name: project.ownerName ?? "—",

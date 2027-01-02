@@ -1,6 +1,6 @@
 import "server-only";
 
-import { fr } from "@/lib/i18n/fr";
+import { contractFieldLabel } from "@/lib/legal/contracts/field-label";
 import {
   asContractLanguage,
   type ContractLanguage,
@@ -111,7 +111,7 @@ export async function getContractDocument(
     font: isDocumentFont(template.data?.font) ? template.data.font : null,
     fields: Object.entries(injected).map(([id, v]) => ({
       id,
-      label: fr.legalContracts.fields[id] ?? id,
+      label: contractFieldLabel(id),
       value: String(v?.value ?? ""),
       source: String(v?.source ?? ""),
     })),

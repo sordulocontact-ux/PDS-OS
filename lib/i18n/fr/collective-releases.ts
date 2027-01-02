@@ -58,6 +58,7 @@ export const collectiveReleases = {
     deposited: () => "Déposée",
     accepted: () => "Acceptée",
     closing: () => "Clôture à valider",
+    closed_reserves: () => "Clôturée avec réserves",
     closed: () => "Clôturée",
   },
   // Under a release still under a provisional name: named on place.
@@ -130,7 +131,7 @@ export const collectiveReleases = {
     no: "Non",
     unchanged: "Inchangé",
     submit: "Appliquer",
-    done: (n: number) => `Réglages appliqués à ${n} sortie${n > 1 ? "s" : ""}.`,
+    done: (n: number) => `Réglages appliqués à ${n} sortie${n > 1 ? "s" : ""}`,
     none: "Choisissez au moins une sortie.",
     empty: "Rien à appliquer : remplissez au moins un réglage.",
     stopped: (release: string, error: string) => `${release} : ${error}`,

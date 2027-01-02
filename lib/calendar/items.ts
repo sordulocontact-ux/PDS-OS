@@ -4,8 +4,9 @@
 /**
  * - release: the project's date (« Sortie », else « Échéance du projet »);
  * - master: the Brief Mix et Master's four dates;
- * - shoot: a deliverable's shoot (Production);
- * - milestone: a temps fort of the Stratégie's Calendrier de lancement;
+ * - shoot: a deliverable's shoot (Production), or a PDS Mic's shoot day;
+ * - milestone: a temps fort of the Stratégie's Calendrier de lancement, or a
+ *   dated Marketing action;
  * - call: a call or an internal meeting;
  * - session: a studio session (Sessions studio), unless cancelled;
  * - step: an open step of a journey with a due date (mine or someone's);

@@ -3,6 +3,7 @@
 import { useSyncExternalStore } from "react";
 
 import { FormMessage } from "@/components/auth/form-message";
+import { AddEmailButton } from "@/components/network/add-email-button";
 import { Button } from "@/components/ui/button";
 import { CopyButton } from "@/components/ui/copy-button";
 import { useWriteSubmit } from "@/components/ui/use-write-submit";
@@ -21,16 +22,17 @@ const useOrigin = () =>
   );
 
 /**
- * « Envoyer son lien à Karl Mixe » at the head of the step, for the owner,
- * when PDS OS could not e-mail the package (no address in the Réseau): the
- * link to copy, then « Marquer comme envoyé » — the same server action as
- * the link's « ⋯ » in the round's frame. Without it, the step waited for
- * an engineer who had received nothing.
+ * « Lien créé, e-mail non parti » at the head of the step, for the owner:
+ * the link to copy, then « Marquer comme envoyé » — the same server action
+ * as the link's « ⋯ » in the round's frame. The address is asked for only
+ * when the Réseau has none.
  */
 export function SendLinkTodo({
   projectId,
   stage,
   engineer,
+  contactId,
+  email,
   transmissionId,
   linkId,
   path,
@@ -38,6 +40,8 @@ export function SendLinkTodo({
   projectId: string;
   stage: "mix" | "mastering";
   engineer: string;
+  contactId: string | null;
+  email: string | null;
   transmissionId: string;
   linkId: string;
   path: string;
@@ -46,10 +50,17 @@ export function SendLinkTodo({
   const mark = useWriteSubmit(() => undefined, t.link.marked);
   return (
     <>
-      <p className="text-body-md font-semibold">{t.sendLink.title(engineer)}</p>
-      <p className="text-body-sm text-[color:var(--text-secondary)]">
-        {t.sendLink.line(engineer)}
-      </p>
+      <p className="text-body-md font-semibold">{t.sendLink.title}</p>
+      {contactId && !email && (
+        <p className="flex flex-wrap items-center gap-2 text-body-sm text-[color:var(--text-secondary)]">
+          {t.sendLink.noAddress(engineer)}
+          <AddEmailButton
+            projectId={projectId}
+            contactId={contactId}
+            name={engineer}
+          />
+        </p>
+      )}
       <span className="flex flex-wrap gap-2">
         <CopyButton
           value={() => `${origin}${path}`}
