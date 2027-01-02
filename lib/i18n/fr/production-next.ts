@@ -184,19 +184,9 @@ export const productionNext = {
       link: "Ouvrir les incidents",
     },
     organizePost: {
-      title: "Organiser la postproduction",
-      why: "Montage, étalonnage, son, sous-titres : chaque étape confiée à un intervenant, avec son échéance.",
-      link: "Ouvrir les étapes",
-    },
-    assignStep: {
-      title: (step: string) => `Confier l'étape « ${step} »`,
-      why: "Chaque étape a un intervenant identifié, qui reçoit sa mission et son échéance.",
-      link: "Ouvrir les étapes",
-    },
-    sendLink: {
-      title: (who: string) => `Envoyer à ${who} son lien de prestataire`,
-      why: "Sans compte, il retrouve sur ce lien sa mission, les références et les corrections, et dépose lui-même ses versions.",
-      link: "Ouvrir les étapes",
+      title: "Envoyer le montage au monteur",
+      why: "Il reçoit les rushes, le brief et les références sur sa page, et y dépose sa vidéo.",
+      link: "Ouvrir le montage",
     },
     awaitVersion: {
       title: (n: number, who: string | null) =>
@@ -208,14 +198,14 @@ export const productionNext = {
       link: "Déposer une version",
     },
     submitDraft: {
-      title: (n: number) => `Soumettre la V${n} aux retours`,
-      why: "Une version en brouillon n'est vue par personne : la soumettre ouvre la revue.",
-      link: "Ouvrir les versions",
+      title: (n: number) => `Déposer la V${n}`,
+      why: "Elle est commencée, sans sa vidéo.",
+      link: "Ouvrir le montage",
     },
     review: {
-      title: (n: number) => `Relire la V${n} et décider`,
-      why: "Commenter, puis une seule décision : valider, demander des corrections ou refuser.",
-      link: "Ouvrir la décision",
+      title: (n: number) => `Regarder la V${n} et décider`,
+      why: "Écrire ses retours, puis valider ou demander des corrections.",
+      link: "Regarder",
     },
     sendCorrections: {
       title: (n: number) =>

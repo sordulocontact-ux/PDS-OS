@@ -3,22 +3,22 @@ import { ProductionStepPanel } from "@/components/production/journey/production-
 import { stepContext } from "@/lib/production/journey/context";
 import { notFound, redirect } from "next/navigation";
 
+import { MontageView } from "@/components/production/montage/montage-view";
 import { CutDecision } from "@/components/production/post/cut-decision";
-import { DecisionSection } from "@/components/production/post/decision-section";
 import { ReferencesSection } from "@/components/production/post/references-section";
 import { ShootAlert } from "@/components/production/post/shoot-alert";
-import { StepsSection } from "@/components/production/post/steps-section";
 import { VersionsSection } from "@/components/production/post/versions-section";
 import { LightVersionsStep } from "@/components/production/light/light-steps";
+import { can } from "@/lib/auth/access";
 import { requireApproved } from "@/lib/auth/dal";
+import { actionPointHref } from "@/lib/marketing/actions/href";
 import { loadLightFacts } from "@/lib/production/light/queries";
 import { trackOf } from "@/lib/production/track";
 import { createClient } from "@/lib/supabase/server";
 import { routes } from "@/lib/auth/redirects";
 import { productionPost } from "@/lib/i18n/fr/production-post";
-import { todayInParis } from "@/lib/insights/dates";
 import { effectiveLogistics } from "@/lib/production/logistics";
-import { suggestPostSteps } from "@/lib/production/post/suggestions";
+import { montageReferences } from "@/lib/production/post/montage";
 import { loadProductionSheet } from "@/lib/production/sheet";
 import { postFor } from "@/lib/production/tab-data";
 import { requireLaunchedProject } from "@/lib/projects/queries";
@@ -30,16 +30,13 @@ const t = fr.productionPost;
 
 /**
  * Marketing › Production › one deliverable › Postproduction (ticket
- * « Workflow Production complet », parcours 14 à 18): the references of the
- * edit, its steps and who does them, every version with its timed feedback
- * and the corrections addressed to someone, then the one decision per version
- * (PROD-029 to PROD-033). The owner
- * organises; the owner and the project's creative directors review, while
- * the « production » stage runs.
+ * « Workflow Production complet », parcours 14 to 18). Produced by PDS:
+ * « Montage » with one editor (MontageView, Sacha 01 and 02/01/2027), its
+ * page, the versions watched, one decision each. Produced by a company: the
+ * references, the versions it deposits on its link and the decision on them,
+ * an external validation beside ours when there is one.
  */
-export async function ProductionPostBody({
-  params,
-}: DeliverableStepProps) {
+export async function ProductionPostBody({ params }: DeliverableStepProps) {
   const { projectId, deliverableId } = await params;
   // A cover or teasers drawn from the clip: the light journey's Versions.
   const ctx = await stepContext(projectId, deliverableId, "post");
@@ -71,7 +68,7 @@ export async function ProductionPostBody({
       </ProductionStepPanel>
     );
   }
-  const [access] = await allInOrder([
+  const [access, project] = await allInOrder([
     requireApproved(),
     requireLaunchedProject(projectId),
   ]);
@@ -100,29 +97,8 @@ export async function ProductionPostBody({
     },
   };
   const role = { canOrganize: data.canOrganize, canReview: post.canReview };
-  const suggestions = suggestPostSteps({
-    existing: post.steps.map((s) => s.key),
-    soundCapture: sheet.brief.soundCapture,
-    subtitles: data.heritage.fiche?.subtitles ?? null,
-  });
-  // The editing step's provider is proposed as a version's author and as
-  // the one who corrects it, its end date as the due date (PROD-031).
-  const editStep =
-    post.steps.find((s) => s.key === "edit" && s.holder) ??
-    post.steps.find((s) => s.holder) ??
-    null;
-  const today = todayInParis();
-  const correctionDefaults = {
-    recipient: editStep?.holder ?? null,
-    dueOn:
-      editStep?.endsOn && editStep.endsOn >= today ? editStep.endsOn : null,
-  };
-  const versionDefaults = {
-    author: editStep?.holder ?? null,
-    nextNumber: (post.versions[0]?.number ?? 0) + 1,
-  };
-  // External: the company deposits on its link, no post step to create;
-  // the proto's decision on the latest version (PR-12).
+  // External: the company deposits on its link; the proto's decision on the
+  // latest version, internal then external (PR-12).
   const external = sheet.organization.kind === "external";
   const cutWaiting =
     post.versions.find(
@@ -150,51 +126,59 @@ export async function ProductionPostBody({
       steps={journeySteps}
     >
       {status && <p className="text-sm text-muted-foreground">{status}</p>}
-      {post.shootAlert && <ShootAlert alert={post.shootAlert} />}
-      <ReferencesSection
-        scope={scope}
-        fiche={data.heritage.fiche}
-        brief={data.heritage.references}
-        references={post.references}
-        canOrganize={role.canOrganize}
-      />
-      {!external && (
-        <StepsSection
-          scope={scope}
-          people={people}
-          steps={post.steps}
-          suggestions={suggestions}
-          canOrganize={role.canOrganize}
-          links={post.providerLinks}
-          deliverableId={deliverableId}
-        />
-      )}
-      <VersionsSection
-        scope={scope}
-        people={people}
-        versions={post.versions}
-        role={role}
-        defaults={versionDefaults}
-        links={post.providerLinks}
-      />
       {external ? (
-        cutWaiting &&
-        role.canReview && (
-          <CutDecision
-            projectId={projectId}
-            versionId={cutWaiting.id}
-            number={cutWaiting.number}
+        <>
+          {post.shootAlert && <ShootAlert alert={post.shootAlert} />}
+          <ReferencesSection
+            scope={scope}
+            fiche={data.heritage.fiche}
+            brief={data.heritage.references}
+            references={post.references}
+            canOrganize={role.canOrganize}
           />
-        )
+          <VersionsSection
+            scope={scope}
+            people={people}
+            versions={post.versions}
+            role={role}
+            defaults={{
+              author: null,
+              nextNumber: (post.versions[0]?.number ?? 0) + 1,
+            }}
+            links={post.providerLinks}
+          />
+          {cutWaiting && role.canReview && (
+            <CutDecision
+              projectId={projectId}
+              versionId={cutWaiting.id}
+              number={cutWaiting.number}
+            />
+          )}
+        </>
       ) : (
-        <DecisionSection
+        <MontageView
           projectId={projectId}
+          projectTitle={project.title}
           deliverableId={deliverableId}
-          versions={post.versions}
-          canReview={role.canReview}
-          reviewers={post.reviewers}
+          scope={scope}
+          post={post}
           people={people}
-          defaults={correctionDefaults}
+          references={montageReferences({
+            fiche: data.heritage.fiche?.references ?? [],
+            brief: data.heritage.references,
+            own: post.references,
+          })}
+          briefHref={
+            data.heritage.fiche
+              ? actionPointHref(projectId, deliverableId, "fiche")
+              : null
+          }
+          canOrganize={role.canOrganize}
+          canAddContact={can(access, "manage_network")}
+          viewer={
+            data.members.find((m) => m.personId === access.personId)?.name ??
+            null
+          }
         />
       )}
     </ProductionStepPanel>

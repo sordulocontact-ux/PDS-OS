@@ -127,7 +127,7 @@ export type PostProductionData = {
   // Newest first.
   versions: PostVersion[];
   shootAlert: ShootAlert | null;
-  // Where the shoot left the rushes (production_shoots.files_location).
+  // Where the shoot left the rushes: their link, else the place written.
   rushesLocation: string | null;
   canReview: boolean;
   // Who takes the decision on a version: the owner and the project's

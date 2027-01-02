@@ -81,7 +81,7 @@ export const productionJourney = {
       shoot:
         "Préparation confirmée, tournage déclaré, puis rushes et sauvegarde vérifiés séparément.",
       post: {
-        title: "Versions",
+        title: "Montage",
         why: "Chaque version a son fichier et ses retours ; elle est validée sur pièce, jamais par absence de commentaire.",
       },
     },

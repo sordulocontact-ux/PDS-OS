@@ -1,5 +1,6 @@
 import type { PortalCardItem } from "@/components/portal/portal-sections";
 import { portal } from "@/lib/i18n/fr/portal";
+import { productionMontage } from "@/lib/i18n/fr/production-montage";
 import { productionProvider } from "@/lib/i18n/fr/production-provider";
 import type { LinkJourney } from "@/lib/production/provider/journey";
 import type {
@@ -11,7 +12,7 @@ import { formatDate } from "@/lib/release/format";
 import { linkJourneyCards } from "./link-journey";
 import { ProviderSpaceView } from "./provider-space";
 
-const fr = { productionProvider, portal };
+const fr = { productionMontage, productionProvider, portal };
 
 const t = fr.productionProvider;
 
@@ -49,12 +50,26 @@ export function providerPortalCards({
       space.requests.length > 0 ||
       (space.versions.length > 0 && !journey?.cut));
   const open = space.requests.some((r) => r.status !== "treated");
+  // The edit is theirs to deposit while no version waits for PDS.
+  const latest = space.versions[0]?.status;
+  const awaited =
+    space.writable &&
+    !space.approved &&
+    space.steps.some((s) => s.key === "edit") &&
+    latest !== "in_review" &&
+    latest !== "final_review";
   if (post)
     cards.push({
       id: "ps-space",
-      title: fr.portal.provider.post,
-      state: open ? "todo" : space.approved ? "done" : "waiting",
-      action: open ? { label: t.corrections.title } : null,
+      title: space.steps.some((s) => s.key === "edit")
+        ? fr.productionMontage.page.card
+        : fr.portal.provider.post,
+      state: open || awaited ? "todo" : space.approved ? "done" : "waiting",
+      action: open
+        ? { label: t.corrections.title }
+        : awaited
+          ? { label: fr.productionMontage.page.deposit }
+          : null,
       order: 50,
       body: (
         <>

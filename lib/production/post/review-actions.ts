@@ -6,7 +6,6 @@ import { requireApproved } from "@/lib/auth/dal";
 import {
   COMMENT_CATEGORIES,
   COMMENT_STATUSES,
-  VERSION_DECISIONS,
 } from "@/lib/production/post/rules";
 import {
   forbiddenPost,
@@ -19,7 +18,7 @@ import { parseTimecode } from "@/lib/production/post/timecode";
 import { prepDone } from "@/lib/production/prep-result";
 import { createClient } from "@/lib/supabase/server";
 
-// Feedback and decisions (parcours 17 and 18), by the owner or a creative
+// Feedback (parcours 17; the decision: montage-actions), by the owner or a creative
 // director of the project while Production runs (production_can_review, in
 // RLS and in the functions). The statuses' rules live in the database.
 
@@ -89,28 +88,23 @@ export async function setPostCommentStatus(
   return data.length === 0 ? forbiddenPost : prepDone(parsed.data.projectId);
 }
 
-const decisionSchema = z
-  .object({
-    projectId: z.uuid(),
-    versionId: z.uuid(),
-    decision: z.enum(VERSION_DECISIONS).exclude(["changes"]),
-    note: z.string().trim().max(2000),
-  })
-  .refine((d) => d.decision === "approve" || d.note !== "");
+const commentRef = z.object({ projectId: z.uuid(), commentId: z.uuid() });
 
-/** « Valider » or « Refuser » a version under review (PROD-033); a refusal
- * says why. Corrections go through requestCorrections (correction-actions). */
-export async function decidePostVersion(
-  input: z.input<typeof decisionSchema>,
+/** A feedback written by mistake, removed by whoever wrote it while the
+ * version waits for its decision (RLS). */
+export async function deletePostComment(
+  input: z.input<typeof commentRef>,
 ): Promise<PostResult> {
   await requireApproved();
-  const parsed = decisionSchema.safeParse(input);
+  const parsed = commentRef.safeParse(input);
   if (!parsed.success) return invalidPost;
   const supabase = await createClient();
-  const { error } = await supabase.rpc("decide_production_version", {
-    p_version_id: parsed.data.versionId,
-    p_decision: parsed.data.decision,
-    p_note: parsed.data.note,
-  });
-  return error ? postFailure(error) : prepDone(parsed.data.projectId);
+  const { data, error } = await supabase
+    .from("production_version_comments")
+    .delete()
+    .eq("id", parsed.data.commentId)
+    .eq("project_id", parsed.data.projectId)
+    .select("id");
+  if (error) return postFailure(error);
+  return data.length === 0 ? forbiddenPost : prepDone(parsed.data.projectId);
 }

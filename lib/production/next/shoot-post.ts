@@ -1,6 +1,6 @@
 // The next action once the shoot ended and during the postproduction: the
-// rushes secured, the blocking incidents resolved, every step given to a
-// provider, then one decision per version (PROD-033). Client-safe.
+// rushes secured, the blocking incidents resolved, the edit sent to its
+// editor, then one decision per version (PROD-033). Client-safe.
 
 import { productionNext } from "@/lib/i18n/fr/production-next";
 import { productionShoot } from "@/lib/i18n/fr/production-shoot";
@@ -68,20 +68,22 @@ function organizePost(ctx: NextContext, done: string | null): ProductionNext {
     title: t.steps.organizePost.title,
     why: t.steps.organizePost.why,
     done,
-    link: ctx.link(t.steps.organizePost.link, "post", "steps", "steps"),
+    link: ctx.link(t.steps.organizePost.link, "post", "montage", "steps"),
   });
 }
 
 export function postNext(ctx: NextContext): ProductionNext {
   const { input, link, by, owner } = ctx;
   const p = input.post;
-  if (!p || p.steps.length === 0) return organizePost(ctx, null);
+  const latest = p?.versions[0] ?? null;
+  // Nothing deposited, and the editor has nothing yet: send it to them.
+  if (!p || (!latest && (!p.maker || p.makerNeedsLink)))
+    return organizePost(ctx, null);
 
-  const latest = p.versions[0] ?? null;
   const versionsLink = link(
     t.steps.submitDraft.link,
     "post",
-    "versions",
+    "montage",
     "versions",
   );
   const reviewer = { name: null, isViewer: p.viewerReviews };
@@ -95,26 +97,7 @@ export function postNext(ctx: NextContext): ProductionNext {
       link: versionsLink,
     });
   if (!latest || latest.status === "changes_requested") {
-    // Before a version arrives, every step has its provider.
-    const unassigned = p.steps.filter((s) => s.holder === null);
-    if (unassigned.length > 0)
-      return owner({
-        ...blank,
-        kind: "act",
-        title: t.steps.assignStep.title(unassigned[0].label),
-        why: t.steps.assignStep.why,
-        missing: unassigned.slice(1).map((s) => s.label),
-        link: link(t.steps.assignStep.link, "post", "steps", "steps"),
-      });
     const n = latest ? latest.number + 1 : 1;
-    if (p.makerNeedsLink && p.maker)
-      return owner({
-        ...blank,
-        kind: "act",
-        title: t.steps.sendLink.title(p.maker),
-        why: t.steps.sendLink.why,
-        link: link(t.steps.sendLink.link, "post", "steps", "steps"),
-      });
     return {
       ...blank,
       due: input.due.validation ?? null,
@@ -130,7 +113,7 @@ export function postNext(ctx: NextContext): ProductionNext {
       done: latest ? t.done.changes(latest.number) : null,
       // The owner may still record a version received elsewhere.
       link: input.owner.isViewer
-        ? link(t.steps.awaitVersion.link, "post", "versions", "versions")
+        ? link(t.steps.awaitVersion.link, "post", "montage", "versions")
         : null,
     };
   }
@@ -151,7 +134,7 @@ export function postNext(ctx: NextContext): ProductionNext {
         dueKey: "validation",
         title: t.steps.review.title(latest.number),
         why: t.steps.review.why,
-        link: link(t.steps.review.link, "post", "decision", "decision"),
+        link: link(t.steps.review.link, "post", "montage", "decision"),
       });
     case "refused":
       return owner({

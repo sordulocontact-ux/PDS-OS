@@ -68,6 +68,7 @@ export function PersonLinkCard({
   empty,
   badge,
   bare = false,
+  open = false,
   children,
 }: {
   name: string;
@@ -90,6 +91,9 @@ export function PersonLinkCard({
   empty?: ReactNode;
   badge?: { tone: Tone; label: string };
   bare?: boolean;
+  // Open on arrival though there is a link: the page waits for it (the
+  // « Montage »'s editor).
+  open?: boolean;
   children?: ReactNode;
 }) {
   const hasLink = state !== "none";
@@ -177,7 +181,7 @@ export function PersonLinkCard({
       // (Sacha, 10/11/2026): its pill says where it stands. Open while there
       // is no link yet, « Créer le lien » being the gesture to make.
       collapsible
-      defaultOpen={!hasLink}
+      defaultOpen={open || !hasLink}
       action={
         <StatusBadge tone={badge?.tone ?? TONE[state]}>
           {badge?.label ?? t.states[state]}

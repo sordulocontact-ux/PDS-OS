@@ -5077,4 +5077,7 @@ Suite de la Fiche en formulaire (oui de Sacha). Sans migration.
 - **Les derniers formulaires** (proto « Les derniers formulaires » validé le 01/01, cinq pages sur six) : vue « ISRC et ISWC »
   des Titres d'un collectif (saisie à la suite ou liste collée) ; ISRC, ISWC et ℗ écrits sur leur ligne dans la fiche d'un
   titre ; lien d'une plateforme toujours dans son champ ; chiffres du Bilan notés sur leur ligne ; statut, contact et note
-  d'un artiste changés dans sa fiche. Sans migration. La sixième (Montage) est refaite en proto : « La page Montage », à valider.
+  d'un artiste changés dans sa fiche. Sans migration. La sixième (Montage) est codée à part, plus bas.
+- **Montage à un seul monteur** (proto « La page Montage » validé le 02/01) : envoyer le lien au monteur ou déposer la vidéo
+  soi-même, la regarder, valider ou demander des corrections ; plus d'étapes à programmer. La page du monteur reçoit le Brief et
+  les références. Migration `20270102130101_montage_editor_page.sql` (**à pousser en pré-prod et en prod avec le code**).

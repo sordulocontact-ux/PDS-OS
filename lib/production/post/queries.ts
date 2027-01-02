@@ -70,7 +70,7 @@ export async function loadPostProduction(input: {
       supabase
         .from("production_shoots")
         .select(
-          "state, missing_sequences, video_rushes, audio_sources, backup_verified, files_location",
+          "state, missing_sequences, video_rushes, audio_sources, backup_verified, files_location, rushes_url",
         )
         .eq("sheet_id", sheetId)
         .maybeSingle(),
@@ -224,7 +224,8 @@ export async function loadPostProduction(input: {
       extNote: v.ext_note,
     })),
     shootAlert: alertShows ? shootAlert : null,
-    rushesLocation: shoot.data?.files_location ?? null,
+    rushesLocation:
+      shoot.data?.rushes_url ?? shoot.data?.files_location ?? null,
     canReview: review.data === true,
     reviewers,
     providerLinks,

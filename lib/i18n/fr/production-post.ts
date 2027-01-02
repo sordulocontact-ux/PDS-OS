@@ -67,40 +67,9 @@ export const productionPost = {
     untitled: "Référence",
   },
 
+  // The steps still shown to whoever holds one (the provider's page).
   steps: {
-    title: "Étapes de postproduction",
-    description:
-      "Plusieurs spécialistes ou un prestataire unique : vous confirmez la personne, les responsabilités, les dates et les accès.",
-    none: "Aucune étape organisée pour l'instant.",
-    add: "Ajouter une étape",
-    addTitle: "Ajouter une étape",
-    editTitle: (label: string) => `Modifier « ${label} »`,
-    formDescription:
-      "Rien n'est affecté par défaut : choisissez qui s'en charge quand c'est confirmé.",
-    suggestionsTitle: "Étapes proposées par PO",
-    addAll: (n: number) => `Créer les ${n} étapes proposées`,
-    inputs: {
-      files_prep: "Les rushes et sources du tournage",
-      edit: "Les rushes préparés, le brief et les références",
-      live_mix: "Les sources audio du tournage",
-      grading: "Le montage validé",
-      subtitles: "Le montage validé",
-      exports_qc: "La version finale validée et les fichiers attendus",
-      other: null,
-    },
-    inputsLabel: "Entrées",
-    afterLabel: "Après",
     withoutHolder: "Confiez l'étape avant de la démarrer.",
-    allAdded: "Étapes créées : confiez chacune à son intervenant.",
-    suggestionsHint:
-      "Modulables : ajoutez celles qui servent, rien n'est créé sans vous.",
-    addSuggestion: (label: string) => `Ajouter « ${label} »`,
-    addShort: "Ajouter",
-    because: {
-      always: "Étape habituelle d'un montage.",
-      liveSound: "Le brief réalisateur prévoit un son capté en direct.",
-      subtitles: "La Fiche Livrable demande des sous-titres.",
-    },
     keys: {
       files_prep: "Préparation des fichiers",
       edit: "Montage vidéo",
@@ -110,59 +79,6 @@ export const productionPost = {
       exports_qc: "Exports et contrôle qualité",
       other: "Autre étape",
     },
-    statuses: { todo: "À faire", in_progress: "En cours", done: "Fait" },
-    key: "Étape",
-    label: "Nom de l'étape",
-    holder: "Qui s'en charge",
-    holderNone: "À confirmer",
-    members: "Membres de PDS",
-    network: "Réseau",
-    responsibilities: "Ce qui est attendu",
-    responsibilitiesHint:
-      "Proposé selon l'étape, à ajuster. Le prestataire le lit sur son lien.",
-    access: "Accès aux fichiers",
-    accessHint:
-      "Où trouver les rushes, les sons et les références. Le prestataire le lit sur son lien.",
-    accessPlaceholder: "Drive « Clip X / Rushes », Frame.io du projet…",
-    // What a new step starts from (PROD-003), with its origin.
-    prefill: {
-      dates: {
-        production:
-          "Proposé d'après les dates de postproduction de la fiche, à ajuster.",
-        conception:
-          "Proposé d'après la Fiche Livrable (dates de postproduction), à confirmer.",
-      },
-      access:
-        "Repris du tournage (emplacement des rushes), à compléter. Le prestataire le lit sur son lien.",
-    },
-    expected: {
-      files_prep:
-        "Récupérer les rushes et les sources, les organiser et les mettre à disposition du montage.",
-      edit: "Monter la V1 à partir des rushes et du brief, puis les versions suivantes jusqu'à validation.",
-      live_mix: "Mixer le son capté en direct et le livrer au montage.",
-      grading: "Étalonner la version validée et livrer les fichiers étalonnés.",
-      subtitles: "Écrire et caler les sous-titres de la version validée.",
-      exports_qc:
-        "Exporter chaque fichier attendu et contrôler sa conformité avant livraison.",
-      other: "",
-    },
-    startsOn: "Début",
-    endsOn: "Fin",
-    status: "Avancement",
-    period: (from: string, to: string) => `Du ${from} au ${to}`,
-    from: (date: string) => `À partir du ${date}`,
-    until: (date: string) => `Jusqu'au ${date}`,
-    toConfirm: "Personne à confirmer",
-    missing: {
-      label: "Nommez l'étape.",
-      dates: "La fin ne peut pas précéder le début.",
-    },
-    done: "Étape enregistrée.",
-    menu: (label: string) => `Actions pour « ${label} »`,
-    removeTitle: "Supprimer l'étape ?",
-    removeBody: (label: string) =>
-      `« ${label} » sera retirée de l'organisation de la postproduction.`,
-    removed: "Étape supprimée.",
   },
 
   versions: {
@@ -287,49 +203,6 @@ export const productionPost = {
     copied: "Corrections copiées.",
     heading: (name: string) => `Corrections — ${name}`,
     line: (timecode: string, body: string) => `- ${timecode} — ${body}`,
-  },
-
-  decision: {
-    title: "Décision sur la version",
-    description:
-      "Une seule décision par version soumise, après ses retours. Commenter n'est pas décider : rien ne change tant que la décision n'est pas prise.",
-    none: "Aucune version n'attend de décision.",
-    waiting: (name: string) => `${name} attend une décision.`,
-    deciders: (names: string) => `Décide : ${names}.`,
-    decidersNone: "Décide : le responsable du projet ou un directeur créatif.",
-    readOnly:
-      "Le responsable du projet ou un directeur créatif de l'équipe décide.",
-    openComments: (n: number) =>
-      n === 0
-        ? "Aucun retour ouvert sur cette version."
-        : n === 1
-          ? "1 retour encore ouvert sur cette version."
-          : `${n} retours encore ouverts sur cette version.`,
-    fiche: "Relire la Fiche Livrable",
-    seeVersion: "Voir la version et ses retours",
-    legend: "Décision",
-    choices: {
-      approve: {
-        label: "Valider",
-        hint: "Validation créative finale : la revue se clôt et la préparation de la livraison s'ouvre.",
-      },
-      changes: {
-        label: "Demander des corrections",
-        hint: "Vous choisissez les retours à transmettre, à qui et pour quand ; une nouvelle version est attendue.",
-      },
-      refuse: {
-        label: "Refuser",
-        hint: "La version est écartée sans corrections : une nouvelle version repart de zéro.",
-      },
-    },
-    note: "Motif",
-    noteHint: "Obligatoire pour refuser.",
-    toCorrections: "Préparer la demande de corrections",
-    noteMissing: "Expliquez la décision.",
-    choiceMissing: "Choisissez une décision.",
-    submit: "Enregistrer la décision",
-    done: "Décision enregistrée.",
-    approved: (name: string) => `${name} est la version validée du livrable.`,
   },
 
   errors: {

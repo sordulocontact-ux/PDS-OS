@@ -90,6 +90,24 @@ const spaceSchema = z.discriminatedUnion("state", [
       }),
     ),
     approved: z.boolean(),
+    // The Brief handed over by the Conception, for who makes the edit only.
+    brief: z
+      .object({
+        concept: text,
+        intention: text,
+        durationMinSeconds: z.number().nullable(),
+        durationMaxSeconds: z.number().nullable(),
+        ratios: z.array(z.string()),
+        subtitles: z.boolean().nullable(),
+        constraints: text,
+        notes: text,
+        references: z.array(
+          z.object({ title: text, url: text, fileName: text, note: text }),
+        ),
+      })
+      .nullable()
+      .optional()
+      .default(null),
   }),
   z.object({ state: z.enum(["replaced", "expired"]) }),
 ]);

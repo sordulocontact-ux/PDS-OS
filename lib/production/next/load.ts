@@ -10,7 +10,6 @@ import {
 } from "@/lib/production/delivery/rules";
 import { effectiveLogistics } from "@/lib/production/logistics";
 import type { ProductionPhase } from "@/lib/production/phase";
-import { stepLabel } from "@/lib/production/post/labels";
 import { isPendingCorrection } from "@/lib/production/post/rules";
 import { isConfirmedEquipment } from "@/lib/production/preprod/equipment";
 import { preprodOverview } from "@/lib/production/preprod/overview";
@@ -156,15 +155,9 @@ export async function loadProductionNext(
 
   if (post) {
     const latest = post.versions[0];
-    const maker =
-      post.steps.find((s) => s.key === "edit" && s.holder) ??
-      post.steps.find((s) => s.holder);
+    const maker = post.steps.find((s) => s.key === "edit" && s.holder);
     input.post = {
       viewerReviews: post.canReview,
-      steps: post.steps.map((s) => ({
-        label: stepLabel(s),
-        holder: s.holder?.name ?? null,
-      })),
       maker: maker?.holder?.name ?? null,
       makerNeedsLink:
         maker?.holder?.kind === "contact" &&

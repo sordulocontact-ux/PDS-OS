@@ -4,7 +4,7 @@
 -- opens her link, reads her corrections, deposits her V2 and an export.
 -- Run with `supabase test db`.
 begin;
-select plan(24);
+select plan(33);
 
 -- Fixtures ------------------------------------------------------------------
 create function pg_temp.new_user(p_email text) returns uuid language plpgsql as $$
@@ -183,6 +183,58 @@ insert into ids select 'call2', public.create_production_call(pg_temp.id_of('she
   timestamptz '2026-11-03 10:00+01', null, '[]'::jsonb, 'Suite', '[]'::jsonb, 'phone');
 select is((select ends_at from public.calls where id = pg_temp.id_of('call2')),
           timestamptz '2026-11-03 11:00+01', 'one hour when the agenda says none');
+
+-- 6. The Brief on the editor's page, a feedback removed (Sacha, 02/01/2027) ----------------
+reset role;
+select is((public._production_sheet_brief(pg_temp.id_of('sheet'))) -> 'references', '[]'::jsonb,
+          'no Brief handed over: nothing invented');
+insert into public.design_references (organization_id, project_id, url, note)
+values (pg_temp.id_of('org'), pg_temp.id_of('project'), 'https://vimeo.com/nuits', 'Le grain'),
+       (pg_temp.id_of('org'), pg_temp.id_of('project'), 'https://vimeo.com/autre', null);
+insert into public.design_reference_links (organization_id, project_id, reference_id, target)
+select organization_id, project_id, id, 'direction' from public.design_references
+ where project_id = pg_temp.id_of('project') and url = 'https://vimeo.com/nuits';
+select is((public._production_sheet_brief(pg_temp.id_of('sheet'))) -> 'references' -> 0 ->> 'url',
+          'https://vimeo.com/nuits', 'the links noted for the project come with it');
+select is(jsonb_array_length((public._production_sheet_brief(pg_temp.id_of('sheet'))) -> 'references'),
+          1, 'a link noted for nothing stays out');
+select is(has_function_privilege('authenticated', 'public._production_sheet_brief(uuid)', 'execute')
+          or has_function_privilege('anon', 'public._production_sheet_brief(uuid)', 'execute'),
+          false, 'read through a link only');
+select isnt(public._get_production_provider_space_h(l.token_hash) -> 'brief', 'null'::jsonb,
+            'the editor reads the Brief')
+  from public.production_provider_links l
+ where l.sheet_id = pg_temp.id_of('sheet') and l.contact_id = pg_temp.id_of('lina') and l.revoked_at is null;
+update public.production_post_steps set step_key = 'grading'
+ where sheet_id = pg_temp.id_of('sheet') and contact_id = pg_temp.id_of('lina');
+select is(public._get_production_provider_space_h(l.token_hash) -> 'brief', 'null'::jsonb,
+          'another mission does not')
+  from public.production_provider_links l
+ where l.sheet_id = pg_temp.id_of('sheet') and l.contact_id = pg_temp.id_of('lina') and l.revoked_at is null;
+
+select pg_temp.act_as(pg_temp.id_of('manager'));
+insert into public.production_versions (organization_id, project_id, sheet_id, url)
+values (pg_temp.id_of('org'), pg_temp.id_of('project'), pg_temp.id_of('sheet'), 'https://frame.example.com/v8');
+insert into ids select 'v8', id from public.production_versions
+ where sheet_id = pg_temp.id_of('sheet') and url = 'https://frame.example.com/v8';
+select public.submit_production_version(pg_temp.id_of('v8'), 'review');
+insert into public.production_version_comments (organization_id, project_id, sheet_id, version_id, category, body)
+values (pg_temp.id_of('org'), pg_temp.id_of('project'), pg_temp.id_of('sheet'), pg_temp.id_of('v8'), 'edit', 'Erreur'),
+       (pg_temp.id_of('org'), pg_temp.id_of('project'), pg_temp.id_of('sheet'), pg_temp.id_of('v8'), 'edit', 'Plus court');
+select pg_temp.act_as(pg_temp.id_of('creative'));
+delete from public.production_version_comments where version_id = pg_temp.id_of('v8');
+select is((select count(*)::int from public.production_version_comments where version_id = pg_temp.id_of('v8')),
+          2, 'somebody else''s feedback stays');
+select pg_temp.act_as(pg_temp.id_of('manager'));
+delete from public.production_version_comments where version_id = pg_temp.id_of('v8') and body = 'Erreur';
+select is((select count(*)::int from public.production_version_comments where version_id = pg_temp.id_of('v8')),
+          1, 'its author removes it while the version waits');
+select public.request_production_corrections(pg_temp.id_of('v8'),
+  array(select id from public.production_version_comments where version_id = pg_temp.id_of('v8')),
+  pg_temp.id_of('manager_person'), null, (now() at time zone 'Europe/Paris')::date + 3, '');
+delete from public.production_version_comments where version_id = pg_temp.id_of('v8');
+select is((select count(*)::int from public.production_version_comments where version_id = pg_temp.id_of('v8')),
+          1, 'once sent, a feedback stays');
 
 select * from finish();
 rollback;

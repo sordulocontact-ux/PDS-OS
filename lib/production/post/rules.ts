@@ -35,11 +35,6 @@ export type VersionStatus = (typeof VERSION_STATUSES)[number];
 export const VERSION_TARGETS = ["draft", "review"] as const;
 export type VersionTarget = (typeof VERSION_TARGETS)[number];
 
-// « Demander des corrections » is a request addressed to someone
-// (request_production_corrections), not a bare decision.
-export const VERSION_DECISIONS = ["approve", "changes", "refuse"] as const;
-export type VersionDecision = (typeof VERSION_DECISIONS)[number];
-
 export const COMMENT_CATEGORIES = [
   "edit",
   "audio",

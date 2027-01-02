@@ -8347,9 +8347,8 @@ Référence métier et questions ouvertes : `docs/PRODUCTION-METIER.md`. Branche
   **domaines touchés** (sécurité, planning, budget, qualité, livrables) ; sans domaine coché, c'est un
   « simple fait » que « Clore sans suite » clôt sans tâche. Le compte rendu montre début et fin et est
   **figé à sa validation** (`report_snapshot`, effacé si la validation est retirée). Postproduction :
-  **« Créer les N étapes proposées »** crée d'un coup les étapes adaptées au brief et à la Fiche, avec
-  « ce qui est attendu » prérempli, personne affecté par défaut ; la prochaine action y mène quand les
-  rushes sont déclarés et qu'aucun incident ne bloque.
+  les étapes proposées ont été retirées le 02/01/2027 (« Montage à un seul monteur », plus bas) ; la prochaine
+  action y mène quand les rushes sont déclarés et qu'aucun incident ne bloque.
 
 - **Missions de postproduction et références** (PROD-025, 026, 034 ; migration
   `20261014001101_production_post_missions.sql`, tests `production-post-missions.test.sql`) : chaque
@@ -8361,6 +8360,19 @@ Référence métier et questions ouvertes : `docs/PRODUCTION-METIER.md`. Branche
   reprennent celles de la Fiche **et du Brief créatif** (liens de la Conception, dédoublonnés), chacune
   avec son **origine** ; une référence ajoutée dit qui l'a ajoutée et quand ; retirer une référence de
   travail ne touche jamais la source.
+- **Montage à un seul monteur** (Sacha, 01 et 02/01/2027, proto « La page Montage » ; migration
+  `20270102130101_montage_editor_page.sql`, tests `production-provider-space.test.sql` § 6) : pour un contenu produit par PDS,
+  `MontageView` (`components/production/montage/`) remplace les étapes, les états à la main et la décision à part. Le monteur
+  est qui tient l'étape `edit` (`production_post_steps` : personne, `ends_on`, `responsibilities` = le mot, `access_note` = les
+  rushes), écrite champ par champ par `saveEditor` (`lib/production/post/montage-actions.ts`). Son état se calcule : `todo` tant
+  que rien n'est envoyé, `in_progress` à l'envoi, `done` à la validation ; en changer coupe l'accès du précédent
+  (`releaseContact`). `sendToEditor` ouvre le contenu sur la page de la personne (`/c`, `create_production_provider_link` sans
+  montrer `/p`) et l'e-maile (`emailContact`), comme le Master et le Juridique. `askCorrections` envoie tous les retours
+  ouverts, pour trois jours plus tard, au monteur (sinon l'auteur, sinon qui demande). Un retour se supprime par son auteur
+  tant que la version attend (`deletePostComment`, RLS). Page du monteur : `ProviderMontage`, avec le Brief et les références de
+  la Conception (`_production_sheet_brief`, lu par le jeton seulement, pour qui tient l'étape `edit`). Les autres étapes
+  déjà créées restent en base et sur la page de leur intervenant. Un contenu produit par une **société** garde références,
+  versions et `CutDecision`, avec la validation externe.
 - **Livraison et clôture** (PROD-035 à PROD-040 ; migration
   `20261014001201_production_delivery_closure.sql`, tests `production-delivery-closure.test.sql`) :
   chaque fichier attendu dit **ce qui est attendu** (`spec` : ratio, durée, sous-titres, langue repris

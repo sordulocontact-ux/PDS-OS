@@ -14,6 +14,7 @@ import { productionVersionTone } from "@/lib/ui/state-tones";
 import { DepositVersion } from "./deposit-version";
 import { FinishStepButton } from "./finish-step-button";
 import { ExportLine } from "./export-line";
+import { ProviderMontage } from "./provider-montage";
 import { ProviderLocationsList } from "./provider-locations";
 import { ProviderSection } from "./provider-section";
 
@@ -62,7 +63,11 @@ export function ProviderSpaceView({
   // The places this provider is consulted on (PROD-012), if any.
   locations: ProviderLocations | null;
 }) {
-  const open = space.requests.filter((r) => r.status !== "treated");
+  // Who makes the edit: their part as one card, said where it stands
+  // (proto « La page Montage »); another mission of theirs stays a line.
+  const edit = space.steps.find((s) => s.key === "edit") ?? null;
+  const steps = space.steps.filter((s) => s !== edit);
+  const open = edit ? [] : space.requests.filter((r) => r.status !== "treated");
   const show = (filled: boolean) => !quiet || filled;
   const label = (s: string) =>
     t.versions.statuses[s as keyof typeof t.versions.statuses] ?? s;
@@ -72,13 +77,15 @@ export function ProviderSpaceView({
         <p className="text-sm font-medium text-muted-foreground">{t.locked}</p>
       )}
 
-      {show(space.steps.length > 0) && (
+      {edit && <ProviderMontage token={token} space={space} step={edit} />}
+
+      {(edit ? steps.length > 0 : show(steps.length > 0)) && (
         <ProviderSection title={t.mission.title}>
-          {space.steps.length === 0 ? (
+          {steps.length === 0 ? (
             <p className="text-sm text-muted-foreground">{t.mission.none}</p>
           ) : (
             <ul className="flex flex-col divide-y divide-border">
-              {space.steps.map((s) => (
+              {steps.map((s) => (
                 <li key={s.id} className="flex flex-col gap-1 py-3 first:pt-0">
                   <span className="flex flex-wrap items-center gap-2">
                     <span className="font-medium">{stepName(s)}</span>
@@ -135,7 +142,7 @@ export function ProviderSpaceView({
         </ProviderSection>
       )}
 
-      {show(space.requests.length > 0) && (
+      {!edit && show(space.requests.length > 0) && (
         <ProviderSection title={t.corrections.title}>
           {open.length === 0 ? (
             <p className="text-sm text-muted-foreground">
@@ -176,13 +183,13 @@ export function ProviderSpaceView({
           )}
         </ProviderSection>
       )}
-      {space.writable && !space.approved && show(space.steps.length > 0) && (
+      {!edit && space.writable && !space.approved && show(steps.length > 0) && (
         <ProviderSection title={t.deposit.title} hint={t.deposit.hint}>
           <DepositVersion token={token} />
         </ProviderSection>
       )}
 
-      {!hideVersions && show(space.versions.length > 0) && (
+      {!edit && !hideVersions && show(space.versions.length > 0) && (
         <ProviderSection title={t.versions.title}>
           {space.versions.length === 0 ? (
             <p className="text-sm text-muted-foreground">{t.versions.none}</p>
@@ -228,7 +235,7 @@ export function ProviderSpaceView({
         </ProviderSection>
       )}
 
-      {show(space.references.length > 0) && (
+      {!edit && show(space.references.length > 0) && (
         <ProviderSection title={t.references.title}>
           {space.references.length === 0 ? (
             <p className="text-sm text-muted-foreground">{t.references.none}</p>

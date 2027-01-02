@@ -19,6 +19,7 @@ export async function PersonLink({
   badge,
   tools,
   bare = false,
+  open = false,
   fallback = null,
   children,
 }: {
@@ -31,6 +32,8 @@ export async function PersonLink({
   tools?: ReactNode;
   // The link's row alone, in the card of what it carries.
   bare?: boolean;
+  // Open on arrival: the page waits for this link.
+  open?: boolean;
   fallback?: ReactNode;
   children?: ReactNode;
 }) {
@@ -49,6 +52,7 @@ export async function PersonLink({
       badge={badge}
       tools={tools}
       bare={bare}
+      open={open}
     >
       {children}
     </ContactLinkCard>

@@ -138,6 +138,7 @@ import { productionProvider } from "./production-provider";
 import { productionNext } from "./production-next";
 import { productionImport } from "./production-import";
 import { productionNeeds } from "./production-needs";
+import { productionMontage } from "./production-montage";
 import { productionPost } from "./production-post";
 import { productionPrep } from "./production-prep";
 import { productionQuotes } from "./production-quotes";
@@ -245,6 +246,7 @@ export const fr = {
   productionImport,
   productionPreprod,
   productionShoot,
+  productionMontage,
   productionPost,
   productionDelivery,
   productionDirection,

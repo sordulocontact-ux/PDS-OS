@@ -54,6 +54,7 @@ export function ContactLinkCard({
   badge,
   tools,
   bare = false,
+  open = false,
   children,
 }: {
   projectId: string;
@@ -69,6 +70,8 @@ export function ContactLinkCard({
   tools?: ReactNode;
   // The link's row alone, in the card of what it carries (`PersonLinkCard`).
   bare?: boolean;
+  // Open on arrival (`PersonLinkCard`).
+  open?: boolean;
   // Under the link: what it carries (a signature of the SACEM bulletin).
   children?: ReactNode;
 }) {
@@ -95,6 +98,7 @@ export function ContactLinkCard({
       badge={badge}
       tools={tools}
       bare={bare}
+      open={open}
       state={state}
       url={url}
       pending={write.pending}

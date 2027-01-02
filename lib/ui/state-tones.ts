@@ -898,13 +898,6 @@ export const shootReportTone: Record<string, Tone> = {
   validated: "success",
 };
 
-/** A step of the postproduction (lib/production/post/rules.ts). */
-export const postStepTone: Record<string, Tone> = {
-  todo: "neutral",
-  in_progress: "info",
-  done: "success",
-};
-
 /** A version of the postproduction: a draft, under review, back to the
  * provider, waiting for the validator's decision, validated or refused. */
 export const productionVersionTone: Record<string, Tone> = {

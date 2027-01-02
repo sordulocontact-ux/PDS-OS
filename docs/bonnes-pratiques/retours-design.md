@@ -1639,3 +1639,10 @@ commune du tableau (`useGroupedRows`), pas un tableau à part ; une liste reste 
   claire », avec ses étapes à passer à la main de « À faire » à « Fait ». **À retenir** : un état que l'app peut déduire (une
   version déposée, validée) se calcule, on ne le demande pas ; une page de travail commence par ce qui est en cours et qui doit
   agir, les consignes et les références viennent après. La même valeur à remplir pour dix titres = une liste où l'on colle.
+- **La page Montage (01 et 02/01/2027)** : les étapes, même à l'état automatique, étaient encore « trop compliquées » (« on dirait
+  qu'on peut programmer un truc ») ; puis « c'est quoi, copier son lien de dépôt ? » ; puis le lien d'abord, comme au Master et au
+  Juridique, le bouton d'envoi après ce qu'on envoie, des pièces avec leur icône, sans traits entre elles, repliées une fois
+  envoyées. **À retenir** : tant qu'on ne sait pas comment quelqu'un travaille, le chemin le plus court (une personne, un dépôt,
+  une décision). Deux façons de faire = la principale d'abord, l'autre dite « Ou … vous-même ». Un trait sépare deux gestes,
+  jamais deux informations. Une pièce jointe ressemble à une pièce, pas à un lien souligné. En simplifiant, relire la page
+  d'origine fonction par fonction : un ajout de référence, une alerte, un mot pour la personne se perdent sans bruit.

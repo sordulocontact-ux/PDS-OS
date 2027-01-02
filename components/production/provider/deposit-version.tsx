@@ -10,17 +10,12 @@ import { Button } from "@/components/ui/button";
 import { ChoiceCards } from "@/components/ui/choice-cards";
 import { FilePickField } from "@/components/ui/file-pick-field";
 import { productionProvider } from "@/lib/i18n/fr/production-provider";
-import { MAX_PRODUCTION_FILE_BYTES } from "@/lib/production/files/rules";
-import {
-  depositProviderVersion,
-  openProviderSlot,
-} from "@/lib/production/provider/public-actions";
-import { createClient } from "@/lib/supabase/client";
+
+import { depositByLink } from "./deposit-by-link";
 
 const fr = { productionProvider };
 
 const t = fr.productionProvider.deposit;
-const e = fr.productionProvider.errors;
 const HTTPS = /^https:\/\/\S+$/;
 type Media = "link" | "file";
 
@@ -47,31 +42,12 @@ export function DepositVersion({ token }: { token: string }) {
       form.querySelector<HTMLElement>("[aria-invalid=true]")?.focus();
       return;
     }
-    if (file && file.size > MAX_PRODUCTION_FILE_BYTES) {
-      setError(e.tooLarge);
-      return;
-    }
     setPending(true);
     try {
-      let path: string | null = null;
-      if (media === "file" && file) {
-        const slot = await openProviderSlot({ token, fileName: file.name });
-        if (!slot.ok) return setError(slot.error);
-        const { error: upload } = await createClient()
-          .storage.from("production-files")
-          .upload(slot.path, file, {
-            contentType: file.type || "application/octet-stream",
-            upsert: false,
-          });
-        if (upload) return setError(e.upload);
-        path = slot.path;
-      }
-      const result = await depositProviderVersion({
+      const result = await depositByLink({
         token,
-        url: media === "link" ? url : null,
-        path,
-        fileName: file?.name ?? null,
         notes,
+        ...(media === "file" && file ? { file } : { url }),
       });
       if (!result.ok) return setError(result.error);
       toast.success(t.done(result.number));
